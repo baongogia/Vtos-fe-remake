@@ -9,10 +9,11 @@ import EditableCell from "@/components/editableCell";
 import generateFieldConfig from "@/utils/validationEditCell";
 import { IoIosAddCircle } from "react-icons/io";
 import { toast } from "react-toastify";
+import MyTable from "@/components/basicUI/Ctable";
 //khai báo kiểu dữ liệu validate editCell
 const shipFields = {
   bay: Number,
-  tier: "Select", // Định nghĩa kiểu Dropdown
+  tier: Number, // Định nghĩa kiểu Dropdown
   khoang: Number,
 };
 // Sinh ra fieldConfig tự động dựa trên shipFields
@@ -193,36 +194,32 @@ function InfoShip() {
   return (
     <>
       <LayoutContent
-        layoutType={3}
+        layoutType={1}
         content1={
-          <ActionButtons
-            onAdd={() => setModalVisible(true)}
-            onSave={saveAll}
-            onDelete={handleDelete}
-            onQuery={() => {}}
-            isQueryHidden
-          />
-        }
-        content2={
-          <Form form={form} component={false}>
-            <div className="tableHT">
-              <Table
+          <>
+            <ActionButtons
+              onAdd={() => setModalVisible(true)}
+              onSave={saveAll}
+              onDelete={handleDelete}
+              onQuery={() => {}}
+              isQueryHidden
+            />
+
+            <Form form={form} component={false}>
+              <MyTable
                 components={{
                   body: {
                     cell: EditableCell,
                   },
                 }}
                 columns={columns}
-                pagination={{ pageSize: 14 }}
+                pageSize={14}
                 dataSource={data}
-                onRow={(record) => ({
-                  onDoubleClick: () => onRowDoubleClick(record),
-                })}
-                scroll={{ x: "max-content" }}
+                onRowDoubleClick={onRowDoubleClick}
                 rowKey="id"
               />
-            </div>
-          </Form>
+            </Form>
+          </>
         }
       />
       <Modal

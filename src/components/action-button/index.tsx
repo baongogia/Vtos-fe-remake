@@ -27,7 +27,14 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   isQueryHidden = false, // Mặc định là không ẩn
 }) => {
   return (
-    <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+    <div
+      style={{
+        display: "flex",
+        gap: "10px",
+        justifyContent: "flex-end",
+        marginBottom: "12px ",
+      }}
+    >
       <>
         {/* Button Add */}
         <Button
@@ -54,9 +61,9 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
           style={{
             padding: "20px",
             borderRadius: "10px",
-            backgroundColor: isSaveHidden ? "#ffcc80" : "orange", 
+            backgroundColor: isSaveHidden ? "#ffcc80" : "orange",
             fontWeight: "bold",
-            opacity: isSaveHidden ? 0.5 : 1, 
+            opacity: isSaveHidden ? 0.5 : 1,
           }}
         >
           <FaRegSave size={20} /> Lưu
@@ -71,7 +78,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
             padding: "20px",
             borderRadius: "10px",
             fontWeight: "bold",
-            backgroundColor: isQueryHidden ? "#30d1b0" : "#1abc9c", 
+            backgroundColor: isQueryHidden ? "#30d1b0" : "#1abc9c",
             color: "white",
             opacity: isQueryHidden ? 0.5 : 1,
           }}
