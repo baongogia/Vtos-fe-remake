@@ -1,14 +1,16 @@
 "use client";
+import Cbutton from "@/components/basicUI/Cbutton";
+import Ctable from "@/components/basicUI/Ctable";
 import LayoutContent from "@/components/layoutContent";
+import { Ship } from "@/model/ship-definition/ship";
 import type { TableColumnsType, TableProps } from "antd";
-import { Button, Form, Input, Table } from "antd";
+import { Button, Form, Input } from "antd";
 import React, { useState } from "react";
+import { CiSearch } from "react-icons/ci";
 import { FaRegSave } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import "./index.scss";
-import { Ship } from "@/model/ship-definition/ship";
-import { CiSearch } from "react-icons/ci";
 
 const data: Ship[] = [
   {
@@ -219,7 +221,6 @@ function ShipDefinition() {
   };
   const onButtonClick = () => {
     if (selectedData) {
-
       localStorage.setItem("selectedData", JSON.stringify(selectedData));
       // Trigger a custom event to notify other components that localStorage has changed
       const storageEvent = new Event("localStorageUpdate");
@@ -244,24 +245,21 @@ function ShipDefinition() {
                 </div>
               </div>
               <div className="antd-query__rightside">
-                <Button type="primary" size="large" onClick={onButtonClick}>
+                <Cbutton type="primary" size="large" onClick={onButtonClick}>
                   Mở
-                </Button>
+                </Cbutton>
               </div>
             </div>
-            <div className="tableHT">
-              <Table<Ship>
-                columns={columns}
-                pagination={{ pageSize: 14 }}
-                dataSource={data}
-                onChange={onChange}
-                rowClassName={rowClassName}
-                onRow={(record) => ({
-                  onClick: () => onRowClick(record),
-                })}
-                scroll={{ x: "max-content" }}
-              />
-            </div>
+            <Ctable<Ship>
+              columns={columns}
+              dataSource={data}
+              onChange={onChange}
+              rowClassName={rowClassName}
+              pageSize={14}
+              onRow={(record) => ({
+                onClick: () => onRowClick(record),
+              })}
+            />
           </>
         }
         content2={

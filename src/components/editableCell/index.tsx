@@ -1,15 +1,7 @@
-import React, { useState } from "react";
-import {
-  Form,
-  Input,
-  Checkbox,
-  DatePicker,
-  InputNumber,
-  Dropdown,
-  Menu,
-  Select,
-} from "antd";
+import { Checkbox, DatePicker, Form, Input, Select } from "antd";
 import moment from "moment";
+import React from "react";
+import CinputNumber from "../basicUI/CinputNumber";
 
 interface EditableCellProps {
   editing: boolean;
@@ -31,39 +23,12 @@ const EditableCell: React.FC<EditableCellProps> = ({
   children,
   ...restProps
 }) => {
-  const [inputValue, setInputValue] = useState(record ? record[dataIndex] : "");
-  const [isCustomInput, setIsCustomInput] = useState(
-    !dropdownOptions.includes(record[dataIndex]) // Mặc định là Input nếu giá trị không có trong danh sách
-  );
-
-  const handleInput = (value: string) => {
-    setInputValue(value);
-    // Nếu giá trị mới nằm trong dropdownOptions, chuyển về Select
-    if (dropdownOptions.includes(value)) {
-      setIsCustomInput(false);
-    } else {
-      setIsCustomInput(true); // Nếu không, chuyển thành Input
-    }
-  };
-
-  const handleBlur = () => {
-    handleUpdateRow(inputValue); // Cập nhật giá trị mới khi người dùng click ra ngoài
-  };
-
-  const handleSelectChange = (value: string) => {
-    if (dropdownOptions.includes(value)) {
-      setIsCustomInput(false);
-    } else {
-      setIsCustomInput(true); // Nếu không, chuyển thành Input
-    }
-    handleInput(value);
-  };
   const getInputComponent = () => {
     const config = fieldConfig[dataIndex];
     switch (config?.inputType) {
       case "number":
         return (
-          <InputNumber
+          <CinputNumber
             defaultValue={record ? record[dataIndex] : ""}
             onChange={(value) => handleUpdateRow(value)}
           />
@@ -86,27 +51,14 @@ const EditableCell: React.FC<EditableCellProps> = ({
           />
         );
       case "Select":
-        return isCustomInput ? (
-          <Input
-            value={inputValue}
-            onChange={(e) => handleInput(e.target.value)}
-            onBlur={handleBlur}
-          />
-        ) : (
-          <Select
-            showSearch
-            value={inputValue}
-            onChange={handleSelectChange}
-            onBlur={handleBlur}
-            placeholder="Chọn giá trị..."
-          >
-            {dropdownOptions.map((option) => (
-              <Select.Option key={option} value={option}>
-                {option}
-              </Select.Option>
-            ))}
-          </Select>
-        );
+        <Select showSearch placeholder="Chọn giá trị...">
+          {dropdownOptions.map((option) => (
+            <Select.Option key={option} value={option}>
+              {option}
+            </Select.Option>
+          ))}
+        </Select>;
+
       default:
         return (
           <Input
