@@ -17,9 +17,11 @@ const Cbutton: React.FC<CustomButtonProps> = ({
   size,
   children,
   type,
+  className,
 }) => {
   return (
     <Button
+      className={className}
       size={size}
       type={type}
       onClick={onClick} // Sự kiện onClick

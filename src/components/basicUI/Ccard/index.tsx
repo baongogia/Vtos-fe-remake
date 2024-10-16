@@ -2,11 +2,10 @@ import React from "react";
 import { Card } from "antd";
 import type { CardProps } from "antd";
 
-interface MyCardProps
-  extends Pick<
+type MyCardProps = Pick<
     CardProps,
-    "title" | "extra" | "children" | "style" | "actions"
-  > {}
+    "title" | "extra" | "children" | "style" | "actions" | "className"
+  >
 
 const Ccard: React.FC<MyCardProps> = ({
   title,
@@ -14,9 +13,11 @@ const Ccard: React.FC<MyCardProps> = ({
   children,
   style,
   actions,
+  className,
 }) => {
   return (
     <Card
+      className={className}
       title={title} // Tiêu đề của card
       extra={extra} // Phần thêm (extra), thường là nút hoặc liên kết
       style={style} // Áp dụng style tuỳ chỉnh

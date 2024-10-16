@@ -2,11 +2,10 @@ import React from "react";
 import { Modal } from "antd";
 import type { ModalProps } from "antd";
 
-interface MyModalProps
-  extends Pick<
+type MyModalProps = Pick<
     ModalProps,
-    "onCancel" | "onOk" | "title" | "children" | "footer" | "open"
-  > {}
+    "onCancel" | "onOk" | "title" | "children" | "footer" | "open" | "className"
+  >
 
 const Cmodal: React.FC<MyModalProps> = ({
   onCancel,
@@ -15,10 +14,12 @@ const Cmodal: React.FC<MyModalProps> = ({
   title,
   children,
   footer,
+  className,
 }) => {
   return (
     <Modal
       open={open}
+      className={className}
       onCancel={onCancel} // Hàm callback khi Modal bị đóng
       onOk={onOk} // Hàm callback khi người dùng xác nhận
       title={title} // Tiêu đề của Modal

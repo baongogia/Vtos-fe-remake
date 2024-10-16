@@ -2,8 +2,7 @@ import React from "react";
 import { DatePicker } from "antd";
 import type { DatePickerProps } from "antd";
 
-interface MyDatePickerProps
-  extends Pick<
+type MyDatePickerProps = Pick<
     DatePickerProps,
     | "value"
     | "onChange"
@@ -12,11 +11,13 @@ interface MyDatePickerProps
     | "style"
     | "format"
     | "showTime"
-  > {}
+    | "className"
+  >
 
 const CdatePicker: React.FC<MyDatePickerProps> = ({
   value,
   onChange,
+  className,
   placeholder,
   disabled,
   style,
@@ -25,6 +26,7 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
 }) => {
   return (
     <DatePicker
+      className={className}
       value={value} // Giá trị hiện tại (ngày và/hoặc thời gian được chọn)
       onChange={onChange} // Hàm callback khi chọn ngày hoặc thời gian
       placeholder={placeholder} // Văn bản nhắc trong DatePicker

@@ -5,6 +5,7 @@ import type { TableProps, TableColumnsType } from "antd";
 interface MyTableProps<T> extends TableProps<T> {
   columns: TableColumnsType<T>;
   dataSource: T[];
+  className?: TableProps<T>["className"];
   rowClassName?: (record: T, index: number) => string; // Nhận rowClassName từ props
   components?: TableProps<T>["components"]; // Nhận components cho bảng
   onRowDoubleClick?: (record: T) => void; // Nhận sự kiện onRowDoubleClick
@@ -16,6 +17,7 @@ const Ctable = <T extends object>({
   columns,
   dataSource,
   rowClassName,
+  className,
   onRow,
   pageSize = 14, // Số dòng để tính chiều cao cuộn
   components,
@@ -33,6 +35,7 @@ const Ctable = <T extends object>({
   return (
     <div className="tableHT">
       <Table<T>
+        className={className}
         columns={columns}
         dataSource={dataSource}
         rowClassName={rowClassName} // Áp dụng rowClassName cho từng dòng
