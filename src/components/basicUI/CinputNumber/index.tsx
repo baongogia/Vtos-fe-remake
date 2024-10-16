@@ -2,8 +2,7 @@ import React from "react";
 import { InputNumber } from "antd";
 import type { InputNumberProps } from "antd";
 
-interface MyInputNumberProps
-  extends Pick<
+type MyInputNumberProps = Pick<
     InputNumberProps,
     | "min"
     | "max"
@@ -12,7 +11,8 @@ interface MyInputNumberProps
     | "placeholder"
     | "disabled"
     | "defaultValue"
-  > {}
+    | "className"
+  >
 
 const CinputNumber: React.FC<MyInputNumberProps> = ({
   min,
@@ -22,10 +22,12 @@ const CinputNumber: React.FC<MyInputNumberProps> = ({
   onChange,
   placeholder,
   disabled,
+  className,
 }) => {
   return (
     <InputNumber
       defaultValue={defaultValue}
+      className={className}
       min={min} // Giá trị nhỏ nhất
       max={max} // Giá trị lớn nhất
       value={value} // Giá trị hiện tại

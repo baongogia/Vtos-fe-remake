@@ -245,7 +245,7 @@ function ShipDefinition() {
                 </div>
               </div>
               <div className="antd-query__rightside">
-                <Cbutton type="primary" size="large" onClick={onButtonClick}>
+                <Cbutton ctype="primary" size="large" onClick={onButtonClick}>
                   Mở
                 </Cbutton>
               </div>

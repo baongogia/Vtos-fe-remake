@@ -2,8 +2,7 @@ import React from "react";
 import { Select } from "antd";
 import type { SelectProps } from "antd";
 
-interface MySelectProps
-  extends Pick<
+type MySelectProps = Pick<
     SelectProps,
     | "options"
     | "value"
@@ -13,7 +12,8 @@ interface MySelectProps
     | "style"
     | "showSearch"
     | "mode"
-  > {}
+    | "className"
+  >
 
 const Cselect: React.FC<MySelectProps> = ({
   options,
@@ -23,10 +23,12 @@ const Cselect: React.FC<MySelectProps> = ({
   disabled,
   style,
   showSearch,
+  className,
   mode,
 }) => {
   return (
     <Select
+      className={className}
       options={options} // Các lựa chọn cho Select
       value={value} // Giá trị hiện tại được chọn
       onChange={onChange} // Hàm callback khi thay đổi lựa chọn

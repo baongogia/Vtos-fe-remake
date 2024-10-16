@@ -16,10 +16,12 @@ function Cinput({
   placeholder,
   maxLength,
   defaultValue,
+  className,
 }: CustomInputProps) {
   return (
     <>
       <Input
+        className={className}
         placeholder={placeholder}
         maxLength={maxLength}
         defaultValue={defaultValue}
