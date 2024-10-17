@@ -155,8 +155,6 @@ const Login = () => {
             </div>
           </div>
         </div>
-        {/* Choose */}
-        <div className=""></div>
       </div>
     </div>
   );
