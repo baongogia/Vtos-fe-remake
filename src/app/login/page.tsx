@@ -8,15 +8,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IoIosMail } from "react-icons/io";
 import { RiLockPasswordFill } from "react-icons/ri";
-
+interface LoginFormValues {
+  email: string;
+  password: string;
+}
 const Login = () => {
-  const [signInForm] = useForm();
-  const [loginError, setLoginError] = useState("");
+  const [signInForm] = useForm<LoginFormValues>();
+  const [loginError, setLoginError] = useState<string>("");
   const router = useRouter();
-  const handleLogin = () => {
+  const handleLogin = (value: LoginFormValues) => {
     router.push("/chon_phan_he", { scroll: false });
+    console.log(value);
   };
-
   return (
     <div className="">
       <div className="page-container">
@@ -83,7 +86,10 @@ const Login = () => {
               <Form
                 form={signInForm}
                 className="antd-form"
-                onFinish={handleLogin}
+                onFinish={(values) => handleLogin(values)}
+                onFinishFailed={(errorInfo) => {
+                  console.log("Failed:", errorInfo);
+                }}
               >
                 <Form.Item
                   name="email"
@@ -103,11 +109,12 @@ const Login = () => {
                     <div className="antd-form__input--icon">
                       <IoIosMail className="antd-form__input--icon-svg" />
                     </div>
-                    <Input
-                      className="antd-form__input--text"
-                      placeholder={"Email"}
-                      name="email"
-                    />
+                    <Form.Item noStyle name="email">
+                      <Input
+                        className="antd-form__input--text"
+                        placeholder={"Email"}
+                      />
+                    </Form.Item>
                   </div>
                 </Form.Item>
 
@@ -128,11 +135,12 @@ const Login = () => {
                     <div className="antd-form__input--icon">
                       <RiLockPasswordFill className="antd-form__input--icon-svg" />
                     </div>
-                    <Input.Password
-                      className="antd-form__input--text"
-                      placeholder={"Password"}
-                      name="password"
-                    />
+                    <Form.Item noStyle name="password">
+                      <Input.Password
+                        className="antd-form__input--text"
+                        placeholder={"Password"}
+                      />
+                    </Form.Item>
                   </div>
                 </Form.Item>
                 <Link
@@ -145,9 +153,7 @@ const Login = () => {
                 <Button
                   type="primary"
                   className="antd-form__submit"
-                  onClick={() => {
-                    signInForm.submit();
-                  }}
+                  htmlType="submit"
                 >
                   Đăng nhập
                 </Button>
@@ -155,6 +161,7 @@ const Login = () => {
             </div>
           </div>
         </div>
+        {/* Category */}
       </div>
     </div>
   );
