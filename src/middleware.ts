@@ -1,9 +1,5 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import createMiddleware from "next-intl/middleware";
-import { routing } from "./i18n/routing";
-
-export default createMiddleware(routing);
 // Define all the submodules (e.g., ship, om, yard, etc.)
 const submodules = ["/ship", "/om", "/yard", "/anotherModule"]; // Thêm tất cả phân hệ bạn cần
 
@@ -37,8 +33,6 @@ export function middleware(req: NextRequest) {
 // Define the paths where the middleware will apply
 export const config = {
   matcher: [
-    "/",
-    "/(en|vi)/:path*",
     "/ship/:path*",
     "/om/:path*",
     "/yard/:path*",

@@ -6,7 +6,7 @@ import LayoutContent from "@/components/layoutContent";
 import { ShipInfo } from "@/model/ship-definition/shipInfo";
 
 import EditableCell from "@/components/editableCell";
-import generateFieldConfig from "@/utils/validationEditCell";
+import generateFieldConfig from "@/utils/client/validationEditCell";
 import { IoIosAddCircle } from "react-icons/io";
 import { toast } from "react-toastify";
 import MyTable from "@/components/basicUI/Ctable";
