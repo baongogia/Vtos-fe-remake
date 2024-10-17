@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./index.scss";
 import "./login.scss";
 import { Button, Form, Input } from "antd";
@@ -8,18 +8,38 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IoIosMail } from "react-icons/io";
 import { RiLockPasswordFill } from "react-icons/ri";
+import ChooseCategory from "../chon_phan_he/page";
 interface LoginFormValues {
   email: string;
   password: string;
 }
+
 const Login = () => {
   const [signInForm] = useForm<LoginFormValues>();
+  const [openCategory, setOpenCategory] = useState<boolean>(false);
+  const [password, setPassword] = useState<string>("");
+  console.log(password);
   const [loginError, setLoginError] = useState<string>("");
-  const router = useRouter();
+  // const router = useRouter();
+  const blockScroll = () => {
+    document.body.classList.add("no-scroll");
+  };
+  const unblockScroll = () => {
+    document.body.classList.remove("no-scroll");
+  };
+  // Chặn cuộn khi component mount và bỏ chặn khi unmount
+  useEffect(() => {
+    blockScroll();
+    return () => {
+      unblockScroll();
+    };
+  }, []);
   const handleLogin = (value: LoginFormValues) => {
-    router.push("/chon_phan_he", { scroll: false });
+    // router.push("/chon_phan_he", { scroll: false });
+    setOpenCategory(true);
     console.log(value);
   };
+
   return (
     <div className="">
       <div className="page-container">
@@ -76,8 +96,17 @@ const Login = () => {
         <div className="page-container__gradient-overlay"></div>
         {/* Login form */}
         <div className={`page-container__form-container`}>
-          <div className="page-container__form-container__form">
-            <div className="login_form">
+          {/* Category */}
+          <div
+            className={`page-container__additional-container ${
+              openCategory ? "open" : ""
+            }`}
+          >
+            <ChooseCategory />
+          </div>
+          {/* Form */}
+          <div className={`page-container__form-container__form`}>
+            <div className={`login_form ${openCategory ? "slide" : ""}`}>
               <h1 className="login_form__title">Đăng nhập</h1>
               <div className="login_form__subtitle">
                 Vui lòng đăng nhập để truy cập tài khoản của bạn.
@@ -123,8 +152,8 @@ const Login = () => {
                   rules={[
                     { required: true, message: "Vui lòng nhập mật khẩu!" },
                   ]}
-                  validateStatus={loginError ? "error" : ""}
-                  help={loginError}
+                  // validateStatus={loginError ? "error" : ""}
+                  // help={loginError}
                   className="antd-form__item"
                 >
                   <div className="antd-form__label-container">
@@ -139,10 +168,12 @@ const Login = () => {
                       <Input.Password
                         className="antd-form__input--text"
                         placeholder={"Password"}
+                        onChange={(e) => setPassword(e.target.value)}
                       />
                     </Form.Item>
                   </div>
                 </Form.Item>
+
                 <Link
                   className="antd-form__forgot-password"
                   style={{ margin: "0 0 8px 0" }}
@@ -161,7 +192,6 @@ const Login = () => {
             </div>
           </div>
         </div>
-        {/* Category */}
       </div>
     </div>
   );

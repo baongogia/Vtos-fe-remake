@@ -31,10 +31,31 @@
     left: 0;
   }
 
+  &__additional-container {
+    width: 30%;
+    height: 65vh;
+    position: absolute;
+    left: 65%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    top: 15%;
+    transform: translateX(120%);
+    opacity: 0;
+    padding: 20px;
+    border-radius: 10px;
+    transition: all 0.5s ease;
+    z-index: 100;
+    &.open {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
   &__form-container {
     width: 60vw;
     height: 100vh;
-    background-color: var(--bg);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -42,8 +63,6 @@
     &__form {
       width: 45%;
       height: 50%;
-      margin-left: 15vw;
-      overflow: hidden;
     }
   }
 
@@ -55,6 +74,16 @@
     position: absolute;
     top: 30%;
     left: 70%;
+    transition: all 0.5s ease-out;
+    opacity: 1;
+    transform: translateX(0);
+    z-index: 100;
+
+    &.slide {
+      transform: translateY(20%);
+      opacity: 0;
+      pointer-events: none;
+    }
 
     &__title {
       font-size: 2.25rem;
@@ -172,6 +201,7 @@
 .wave-container {
   position: absolute;
   bottom: 0;
+  transform: translateY(2px);
   z-index: 100;
   text-align: center;
   color: white;
@@ -237,4 +267,8 @@
   .content {
     height: 30vh;
   }
+}
+.no-scroll {
+  overflow: hidden;
+  height: 100%;
 }
