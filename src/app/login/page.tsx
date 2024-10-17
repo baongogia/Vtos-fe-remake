@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./index.scss";
 import "./login.scss";
 import { Button, Form, Input } from "antd";
@@ -9,73 +9,43 @@ import { useRouter } from "next/navigation";
 import { IoIosMail } from "react-icons/io";
 import { FaArrowRight } from "react-icons/fa";
 import { RiLockPasswordFill } from "react-icons/ri";
-// import { useDispatch } from "react-redux";
-// import { login } from "../../redux/features/userSlice";
-// import { LoginFormValues, RegisterFormValues } from "../../model/login";
-// import { loginUser, register } from "../../services/api";
+import ChooseCategory from "../chon_phan_he/page";
+interface LoginFormValues {
+  email: string;
+  password: string;
+}
 
 const Login = () => {
-  const [signInForm] = useForm();
-  // const navigate = useNavigate();
-  // const dispatch = useDispatch();
-  const [loginError, setLoginError] = useState("");
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const router = useRouter();
-  const handleLogin = () => {
-    router.push("/chon_phan_he", { scroll: false });
+  const [signInForm] = useForm<LoginFormValues>();
+  const [openCategory, setOpenCategory] = useState<boolean>(false);
+  const [password, setPassword] = useState<string>("");
+  console.log(password);
+  const [loginError, setLoginError] = useState<string>("");
+  // const router = useRouter();
+  const blockScroll = () => {
+    document.body.classList.add("no-scroll");
   };
-  // const handleLogin = async (values: LoginFormValues) => {
-  //   try {
-  //     const response = await loginUser(values);
-  //     const user = response.data.user;
-  //     console.log(response.data);
-  //     localStorage.setItem("token", response.data.token);
-  //     dispatch(login(response.data.user));
+  const unblockScroll = () => {
+    document.body.classList.remove("no-scroll");
+  };
+  // Chặn cuộn khi component mount và bỏ chặn khi unmount
+  useEffect(() => {
+    blockScroll();
+    return () => {
+      unblockScroll();
+    };
+  }, []);
+  const handleLogin = (value: LoginFormValues) => {
+    // router.push("/chon_phan_he", { scroll: false });
+    setOpenCategory(true);
+    console.log(value);
+  };
 
-  //     setLoginError("");
-  //     if (user.roleId === "R1") {
-  //       navigate("/dashboard/manage-user");
-  //       toast.success("Successfully Admin");
-  //     } else if (user.roleId === "R2") {
-  //       navigate("/dashboard/manage-time");
-  //       toast.success("Successfully Doctor");
-  //     } else {
-  //       toast.success("Successfully Patient");
-  //     }
-  //   } catch (error: any) {
-  //     setLoginError(error.response?.data?.message);
-  //     toast.error(error.response?.data?.message || "Error occurred");
-  //   }
-  // };
-
-  // const handleRegister = async (values: RegisterFormValues) => {
-  //   try {
-  //     const data = {
-  //       email: values.email,
-  //       password: values.password,
-  //       firstName: values.firstName,
-  //       lastName: values.lastName,
-  //     };
-  //     const res = await register(data);
-  //     toast.success(res.data.message);
-  //     signUpForm.resetFields();
-  //     setRightPanelActive(false);
-  //   } catch (error: any) {
-  //     toast.error(error.response.data.message);
-  //   }
-  // };
   return (
     <div className="">
       <div className="page-container">
         {/* Ship background */}
-        <div
-          style={{
-            backgroundImage: `url("/images/ship-nobg.png")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-          className="page-container__background-image"
-        ></div>
+        <div className="page-container__background-image"></div>
         {/* Wave animation */}
         <div className="wave-container">
           <div className="inner-header wave-flex"></div>
@@ -123,11 +93,21 @@ const Login = () => {
             </svg>
           </div>
         </div>
-        {/* Login form */}
+        {/* Overlay */}
         <div className="page-container__gradient-overlay"></div>
-        <div className="page-container__form-container">
-          <div className="page-container__form-container__form">
-            <div className="login_form">
+        {/* Login form */}
+        <div className={`page-container__form-container`}>
+          {/* Category */}
+          <div
+            className={`page-container__additional-container ${
+              openCategory ? "open" : ""
+            }`}
+          >
+            <ChooseCategory />
+          </div>
+          {/* Form */}
+          <div className={`page-container__form-container__form`}>
+            <div className={`login_form ${openCategory ? "slide" : ""}`}>
               <h1 className="login_form__title">Đăng nhập</h1>
               <div className="login_form__subtitle">
                 Vui lòng đăng nhập để truy cập tài khoản của bạn.
@@ -136,7 +116,10 @@ const Login = () => {
               <Form
                 form={signInForm}
                 className="antd-form"
-                onFinish={handleLogin}
+                onFinish={(values) => handleLogin(values)}
+                onFinishFailed={(errorInfo) => {
+                  console.log("Failed:", errorInfo);
+                }}
               >
                 <Form.Item
                   name="email"
@@ -156,11 +139,12 @@ const Login = () => {
                     <div className="antd-form__input--icon">
                       <IoIosMail className="antd-form__input--icon-svg" />
                     </div>
-                    <Input
-                      className="antd-form__input--text"
-                      placeholder={"Email"}
-                      name="email"
-                    />
+                    <Form.Item noStyle name="email">
+                      <Input
+                        className="antd-form__input--text"
+                        placeholder={"Email"}
+                      />
+                    </Form.Item>
                   </div>
                 </Form.Item>
 
@@ -169,8 +153,8 @@ const Login = () => {
                   rules={[
                     { required: true, message: "Vui lòng nhập mật khẩu!" },
                   ]}
-                  validateStatus={loginError ? "error" : ""}
-                  help={loginError}
+                  // validateStatus={loginError ? "error" : ""}
+                  // help={loginError}
                   className="antd-form__item"
                 >
                   <div className="antd-form__label-container">
@@ -181,13 +165,16 @@ const Login = () => {
                     <div className="antd-form__input--icon">
                       <RiLockPasswordFill className="antd-form__input--icon-svg" />
                     </div>
-                    <Input.Password
-                      className="antd-form__input--text"
-                      placeholder={"Password"}
-                      name="password"
-                    />
+                    <Form.Item noStyle name="password">
+                      <Input.Password
+                        className="antd-form__input--text"
+                        placeholder={"Password"}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                    </Form.Item>
                   </div>
                 </Form.Item>
+
                 <Link
                   className="antd-form__forgot-password"
                   style={{ margin: "0 0 8px 0" }}
@@ -198,7 +185,7 @@ const Login = () => {
                 <Button
                   type="primary"
                   className="antd-form__submit"
-                  onClick={() => signInForm.submit()}
+                  htmlType="submit"
                 >
                   Tiếp theo <FaArrowRight />
                 </Button>

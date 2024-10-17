@@ -13,6 +13,7 @@ import {
 } from "antd";
 import React, { useState } from "react";
 import "./index.scss";
+import Ctable from "@/components/basicUI/Ctable";
 
 function ShipPlan() {
   const [value, setValue] = useState(1);
@@ -241,7 +242,7 @@ function ShipPlan() {
             </div>
           </div>
           <div className="tableHT">
-            <Table<Schedule>
+            <Ctable<Schedule>
               columns={columns}
               dataSource={data}
               onChange={onChange}
