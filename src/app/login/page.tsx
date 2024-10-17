@@ -7,6 +7,7 @@ import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IoIosMail } from "react-icons/io";
+import { FaArrowRight } from "react-icons/fa";
 import { RiLockPasswordFill } from "react-icons/ri";
 // import { useDispatch } from "react-redux";
 // import { login } from "../../redux/features/userSlice";
@@ -69,7 +70,7 @@ const Login = () => {
         {/* Ship background */}
         <div
           style={{
-            backgroundImage: `url("/assets/image/ship-nobg.png")`,
+            backgroundImage: `url("/images/ship-nobg.png")`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -197,11 +198,9 @@ const Login = () => {
                 <Button
                   type="primary"
                   className="antd-form__submit"
-                  onClick={() => {
-                    signInForm.submit();
-                  }}
+                  onClick={() => signInForm.submit()}
                 >
-                  Đăng nhập
+                  Tiếp theo <FaArrowRight />
                 </Button>
               </Form>
             </div>

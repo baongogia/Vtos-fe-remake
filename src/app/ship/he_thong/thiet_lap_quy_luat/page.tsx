@@ -1,31 +1,131 @@
 "use client";
+import ActionButtons from "@/components/action-button";
+import Ctable from "@/components/basicUI/Ctable";
+import EditableCell from "@/components/editableCell";
 import LayoutContent from "@/components/layoutContent";
 import { Setting } from "@/model/setting";
-import { Table } from "antd";
+import generateFieldConfig from "@/utils/validationEditCell";
+import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useState } from "react";
+import { IoIosAddCircle } from "react-icons/io";
+import { toast } from "react-toastify";
 
+//khai báo kiểu dữ liệu validate editCell
+const ruleFields = {
+  terminal: String,
+  code: String,
+  dienGai: String,
+};
+const fieldConfig = generateFieldConfig(ruleFields);
 const SetTing = () => {
+  const [form] = Form.useForm();
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingRows, setEditingRows] = useState<number[]>([]);
+  const [selectedRows, setSelectedRows] = useState<number[]>([]);
   // Sample data
   const [data, setData] = useState<Setting[]>([
     {
-      choose: "chosse 1",
+      id: 1,
       terminal: "Terminal 1",
       code: "Code 1",
       dienGai: "Event 1",
     },
     {
-      choose: "chosse 2",
+      id: 2,
       terminal: "Terminal 2",
       code: "Code 2",
       dienGai: "Event 2",
     },
     {
-      choose: "chosse 3",
+      id: 3,
       terminal: "Terminal 3",
       code: "Code 3",
       dienGai: "Event 3",
     },
   ]);
+  const [rowForms, setRowForms] = useState<{ [key: number]: Setting }>({});
+  const isEditing = (record: Setting) => editingRows.includes(record.id);
+
+  const onRowDoubleClick = (record: Setting) => {
+    if (!isEditing(record)) {
+      setEditingRows([...editingRows, record.id]);
+      setRowForms((prev) => ({
+        ...prev,
+        [record.id]: { ...record },
+      }));
+    }
+  };
+
+  const saveAll = () => {
+    try {
+      // Mảng để lưu các hàng đã được chỉnh sửa
+      const updatedRows = [];
+
+      const updatedData = data.map((row) => {
+        if (rowForms[row.id]) {
+          const hasChanges = Object.keys(rowForms[row.id]).some(
+            (key) => rowForms[row.id][key] !== row[key as keyof Setting]
+          );
+
+          if (hasChanges) {
+            updatedRows.push(rowForms[row.id]); // Thêm các hàng đã chỉnh sửa vào mảng
+            return { ...rowForms[row.id] }; // Cập nhật hàng đã chỉnh sửa
+          }
+        }
+        return row;
+      });
+
+      // Cập nhật dữ liệu trong state
+      setData(updatedData);
+
+      // Log ra mảng các hàng đã chỉnh sửa
+      if (updatedRows.length > 0) {
+        console.log("Updated rows:", updatedRows);
+      } else {
+        console.log("No rows updated.");
+      }
+
+      // Xóa trạng thái chỉnh sửa và form
+      setEditingRows([]);
+      setRowForms({});
+    } catch (errInfo) {
+      console.log("Save failed:", errInfo);
+    }
+  };
+
+  const handleDelete = () => {
+    const newData = data.filter((item) => !selectedRows.includes(item.id));
+    setData(newData);
+    setSelectedRows([]);
+  };
+
+  const handleAdd = (values: Setting) => {
+    const newData = {
+      id: data.length + 1,
+      terminal: values.terminal,
+      code: values.code,
+      dienGai: values.dienGai,
+    };
+    toast.success("Thêm thành công");
+    setData([...data, newData]);
+    setModalVisible(false);
+    form.resetFields();
+  };
+
+  const handleSelect = (id: number) => {
+    const updatedSelectedRows = selectedRows.includes(id)
+      ? selectedRows.filter((selectedId) => selectedId !== id)
+      : [...selectedRows, id];
+    setSelectedRows(updatedSelectedRows);
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedRows(data.map((row) => row.id)); // Chọn tất cả
+    } else {
+      setSelectedRows([]); // Bỏ chọn tất cả
+    }
+  };
 
   // Handle checkbox change
   const handleCheckboxChange = (checkedValues: any) => {
@@ -43,46 +143,146 @@ const SetTing = () => {
       fixed: true,
     },
     {
-      title: "Chọn",
-      dataIndex: "choose",
-      key: "choose",
-      // Enable sorting if you have relevant data, otherwise keep it undefined
-      sorter: (a, b) => (a.select ? 1 : 0) - (b.select ? 1 : 0), // Example sorter, adjust as needed
+      title: (
+        <Checkbox
+          checked={selectedRows.length === data.length}
+          indeterminate={
+            selectedRows.length > 0 && selectedRows.length < data.length
+          }
+          onChange={(e) => handleSelectAll(e.target.checked)}
+        />
+      ),
+      width: "50px",
+      dataIndex: "select",
+      key: "select",
+      render: (_, record) => (
+        <Checkbox
+          checked={selectedRows.includes(record.id)}
+          onChange={() => handleSelect(record.id)}
+        />
+      ),
     },
     {
       title: "Terminal",
       dataIndex: "terminal",
       key: "terminal",
+      editable: true,
       sorter: (a, b) => a.terminal.localeCompare(b.terminal), // Sorting based on string values
     },
     {
       title: "Code",
       dataIndex: "code",
       key: "code",
+      editable: true,
       sorter: (a, b) => a.code.localeCompare(b.code), // Sorting based on string values
     },
     {
       title: "Diễn giải",
       dataIndex: "dienGai",
       key: "dienGai",
+      editable: true,
       sorter: (a, b) => a.dienGai.localeCompare(b.dienGai), // Sorting based on string values
     },
-  ];
+  ].map((col) => ({
+    ...col,
+    onCell: (record: Setting) => ({
+      record,
+      editable: col.editable,
+      dataIndex: col.dataIndex,
+      title: col.title,
+      editing: isEditing(record),
+      onUpdateRow: (updatedRow: Setting) => {
+        setRowForms((prev) => {
+          const previousRow = prev[record.id] || record;
+          // Chỉ cập nhật giá trị nào đã thay đổi, giữ nguyên các giá trị khác
+          const mergedRow = {
+            ...previousRow,
+            [col.dataIndex]:
+              updatedRow[col.dataIndex] ?? previousRow[col.dataIndex],
+          };
+          return {
+            ...prev,
+            [record.id]: mergedRow,
+          };
+        });
+      },
+      fieldConfig,
+      dropdownOptions: col.dropdownOptions,
+    }),
+  }));
 
   return (
+    <>
       <LayoutContent
         layoutType={1}
         content1={
-          <div className="tableHT">
-            <Table<Setting>
-              columns={columns}
-              dataSource={data}
-              rowKey="terminal" // Set a unique key for each row
-              scroll={{ x: "max-content" }}
+          <>
+            <ActionButtons
+              onAdd={() => setModalVisible(true)}
+              onSave={saveAll}
+              onDelete={handleDelete}
+              onQuery={() => {}}
+              isQueryHidden
             />
-          </div>
+            <Form form={form} component={false}>
+              <Ctable
+                components={{
+                  body: {
+                    cell: EditableCell,
+                  },
+                }}
+                columns={columns}
+                pageSize={14}
+                dataSource={data}
+                onRowDoubleClick={onRowDoubleClick}
+                rowKey="id"
+              />
+            </Form>
+          </>
         }
       />
+      <Modal
+        title="Thêm quy luật"
+        visible={modalVisible}
+        onCancel={() => setModalVisible(false)}
+        footer={null}
+      >
+        <Form form={form} onFinish={handleAdd} layout="vertical">
+          <Form.Item
+            name="terminal"
+            label="Terminal"
+            className="antd-form__item"
+            required={false}
+            rules={[{ required: true, message: "Vui lòng nhập terminal" }]}
+          >
+            <Input type="string" />
+          </Form.Item>
+          <Form.Item
+            className="antd-form__item"
+            required={false}
+            name="code"
+            label="Code"
+            rules={[{ required: true, message: "Vui lòng nhập code" }]}
+          >
+            <Input type="string" />
+          </Form.Item>
+          <Form.Item
+            className="antd-form__item"
+            required={false}
+            name="dienGiai"
+            label="Diễn giải"
+            rules={[{ required: true, message: "Vui lòng nhập diễn giải" }]}
+          >
+            <Input type="string" />
+          </Form.Item>
+          <Form.Item style={{ textAlign: "right" }}>
+            <Button type="primary" htmlType="submit">
+              <IoIosAddCircle size={20} /> Thêm mới
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </>
   );
 };
 
