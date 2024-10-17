@@ -1,5 +1,5 @@
 export interface Setting {
-  choose: string;
+  id: number;
   terminal: string;
   code: string;
   dienGai: string;

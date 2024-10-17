@@ -1,4 +1,5 @@
 import React from "react";
+import "./index.scss";
 import { Button, Popconfirm } from "antd";
 import { FaRegSave } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
@@ -30,60 +31,48 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
     <div
       style={{
         display: "flex",
-        gap: "10px",
+        gap: "12px",
         justifyContent: "flex-end",
         marginBottom: "12px ",
       }}
     >
       <>
-        {/* Button Add */}
-        <Button
-          type="primary"
-          onClick={onAdd}
-          disabled={isAddHidden}
-          style={{
-            padding: "20px",
-            borderRadius: "10px",
-            fontWeight: "bold",
-            backgroundColor: "#5DC9EF",
-            color: "white",
-            opacity: isAddHidden ? 0.5 : 1,
-          }}
-        >
-          <IoIosAddCircle size={20} /> Thêm mới
-        </Button>
-
-        {/* Button Save */}
-        <Button
-          type="primary"
-          onClick={onSave}
-          disabled={isSaveHidden}
-          style={{
-            padding: "20px",
-            borderRadius: "10px",
-            backgroundColor: isSaveHidden ? "#ffcc80" : "orange",
-            fontWeight: "bold",
-            opacity: isSaveHidden ? 0.5 : 1,
-          }}
-        >
-          <FaRegSave size={20} /> Lưu
-        </Button>
-
         {/* Button Query */}
         <Button
+          className="btn-query"
           type="default"
           onClick={onQuery}
           disabled={isQueryHidden}
           style={{
-            padding: "20px",
-            borderRadius: "10px",
+            padding: "18px",
+            border: "1px solid #EFB008",
+            borderRadius: "4px",
             fontWeight: "bold",
-            backgroundColor: isQueryHidden ? "#30d1b0" : "#1abc9c",
-            color: "white",
-            opacity: isQueryHidden ? 0.5 : 1,
+            backgroundColor: "white",
+            color: "#EFB008",
+            opacity: isQueryHidden ? 0.3 : 1,
           }}
         >
           <BiSearchAlt size={20} /> Truy vấn
+        </Button>
+
+        {/* Button Add */}
+        <Button
+          className="btn-add"
+          type="primary"
+          onClick={onAdd}
+          disabled={isAddHidden}
+          style={{
+            padding: "18px",
+            border: "1px solid #5DC9EF",
+            borderRadius: "4px",
+            fontWeight: "bold",
+            backgroundColor: "white",
+            color: "#5DC9EF",
+            opacity: isAddHidden ? 0.3 : 1,
+          }}
+        >
+          <IoIosAddCircle size={20} /> Thêm dòng
         </Button>
 
         {/* Button Delete */}
@@ -94,18 +83,42 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
           cancelText="No"
         >
           <Button
+            className="btn-delete"
             danger
             disabled={isDeleteHidden}
             style={{
-              padding: "20px",
-              borderRadius: "10px",
+              padding: "18px",
+              border: "1px solid #D83232",
+              backgroundColor: "white",
+              borderRadius: "4px",
               fontWeight: "bold",
-              opacity: isDeleteHidden ? 0.5 : 1,
+              opacity: isDeleteHidden ? 0.3 : 1,
             }}
           >
-            <RiDeleteBin6Line size={20} /> Xóa
+            <RiDeleteBin6Line size={20} /> Xóa dòng
           </Button>
         </Popconfirm>
+
+        <div className="vertical-divider"></div>
+
+        {/* Button Save */}
+        <Button
+          className="btn-save"
+          type="primary"
+          onClick={onSave}
+          disabled={isSaveHidden}
+          style={{
+            padding: "18px",
+            border: "1px solid #12825F",
+            borderRadius: "4px",
+            backgroundColor: "white",
+            color: "#12825F",
+            fontWeight: "bold",
+            opacity: isSaveHidden ? 0.3 : 1,
+          }}
+        >
+          <FaRegSave size={20} /> Lưu
+        </Button>
       </>
     </div>
   );

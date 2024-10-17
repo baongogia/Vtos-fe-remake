@@ -7,6 +7,7 @@ import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IoIosMail } from "react-icons/io";
+import { FaArrowRight } from "react-icons/fa";
 import { RiLockPasswordFill } from "react-icons/ri";
 import ChooseCategory from "../chon_phan_he/page";
 interface LoginFormValues {
@@ -186,7 +187,7 @@ const Login = () => {
                   className="antd-form__submit"
                   htmlType="submit"
                 >
-                  Đăng nhập
+                  Tiếp theo <FaArrowRight />
                 </Button>
               </Form>
             </div>
