@@ -1,36 +1,24 @@
 "use client";
 import { useState } from "react";
 import "./index.scss";
-import { FaFacebookF, FaGooglePlusG, FaLinkedinIn } from "react-icons/fa";
+import "./login.scss";
 import { Button, Form, Input } from "antd";
-// import { toast } from "react-toastify";
 import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { IoIosMail } from "react-icons/io";
+import { RiLockPasswordFill } from "react-icons/ri";
 // import { useDispatch } from "react-redux";
 // import { login } from "../../redux/features/userSlice";
 // import { LoginFormValues, RegisterFormValues } from "../../model/login";
 // import { loginUser, register } from "../../services/api";
 
 const Login = () => {
-  const [rightPanelActive, setRightPanelActive] = useState(false);
   const [signInForm] = useForm();
-  const [signUpForm] = useForm();
-
   // const navigate = useNavigate();
   // const dispatch = useDispatch();
   const [loginError, setLoginError] = useState("");
-  const handleSignUpClick = () => {
-    signInForm.resetFields();
-    setLoginError("");
-    setRightPanelActive(true);
-  };
-
-  const handleSignInClick = () => {
-    signUpForm.resetFields();
-    setRightPanelActive(false);
-  };
-
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const router = useRouter();
   const handleLogin = () => {
     router.push("/chon_phan_he", { scroll: false });
@@ -76,174 +64,146 @@ const Login = () => {
   //   }
   // };
   return (
-    <div className="body">
-      <div
-        className={`container ${rightPanelActive ? "right-panel-active" : ""}`}
-        id="container"
-      >
-        <div className="form-container sign-up-container">
-          <Form form={signUpForm} className="login_form">
-            <h1>Create Account</h1>
-            <div className="social-container">
-              <Link href="#" className="social">
-                <FaFacebookF />
-              </Link>
-              <Link href="#" className="social">
-                <FaGooglePlusG />
-              </Link>
-              <Link href="#" className="social">
-                <FaLinkedinIn />
-              </Link>
-            </div>
-            <span style={{ paddingBottom: "5px" }}>
-              or use your email for registration
-            </span>
-            <div className="inputName">
-              <Form.Item
-                name="firstName"
-                rules={[{ required: true, message: "Vui lòng nhập Tên!" }]}
-                validateStatus={loginError ? "error" : ""}
-                normalize={(value) => value.trim()}
-              >
-                <Input
-                  className="input"
-                  style={{ width: "140px" }}
-                  placeholder="First Name"
+    <div className="">
+      <div className="page-container">
+        {/* Ship background */}
+        <div
+          style={{
+            backgroundImage: `url("/assets/image/ship-nobg.png")`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+          className="page-container__background-image"
+        ></div>
+        {/* Wave animation */}
+        <div className="wave-container">
+          <div className="inner-header wave-flex"></div>
+          <div>
+            <svg
+              className="waves"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+              viewBox="0 24 150 28"
+              preserveAspectRatio="none"
+              shape-rendering="auto"
+            >
+              <defs>
+                <path
+                  id="gentle-wave"
+                  d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"
                 />
-              </Form.Item>
-              <Form.Item
-                name="lastName"
-                rules={[{ required: true, message: "Vui lòng nhập Tên!" }]}
-                validateStatus={loginError ? "error" : ""}
-                normalize={(value) => value.trim()}
-              >
-                <Input
-                  className="input"
-                  style={{ width: "140px" }}
-                  placeholder="Last Name"
+              </defs>
+              <g className="parallax">
+                <use
+                  xlinkHref="#gentle-wave"
+                  x="48"
+                  y="0"
+                  fill="rgba(140, 216, 255, 0.7)"
                 />
-              </Form.Item>
-            </div>
-            <Form.Item
-              name="email"
-              rules={[
-                { type: "email", message: "E-mail không hợp lệ" },
-                { required: true, message: "Vui lòng nhập E-mail!" },
-              ]}
-              validateStatus={loginError ? "error" : ""}
-              normalize={(value) => value.trim()}
-            >
-              <Input className="input" placeholder="Email" />
-            </Form.Item>
-            <Form.Item
-              name="password"
-              rules={[
-                { required: true, message: "Vui lòng nhập mật khẩu!" },
-                {
-                  pattern: new RegExp("^(?=.*[A-Za-z])(?=.*\\d).{8,}$"),
-                  message:
-                    "Mật khẩu phải dài ít nhất 8 ký tự, một chữ số và một chữ cái.",
-                },
-              ]}
-              hasFeedback
-            >
-              <Input.Password className="inputpass" placeholder="Password" />
-            </Form.Item>
-            <Form.Item
-              name="confirmPassword"
-              dependencies={["password"]}
-              rules={[
-                { required: true, message: "Nhập lại mật khẩu!!!" },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value || getFieldValue("password") === value) {
-                      return Promise.resolve();
-                    }
-                    return Promise.reject(new Error("Mật khẩu không hợp lệ!"));
-                  },
-                }),
-              ]}
-            >
-              <Input.Password
-                className="inputpass"
-                placeholder="Confirm Password"
-              />
-            </Form.Item>
-            <Button
-              type="primary"
-              className="button"
-              onClick={() => signUpForm.submit()}
-            >
-              Sign Up
-            </Button>
-          </Form>
+                <use
+                  xlinkHref="#gentle-wave"
+                  x="48"
+                  y="3"
+                  fill="rgba(120, 216, 255, 0.5)"
+                />
+                <use
+                  xlinkHref="#gentle-wave"
+                  x="48"
+                  y="5"
+                  fill="rgba(160, 216, 255, 0.3)"
+                />
+                <use
+                  xlinkHref="#gentle-wave"
+                  x="48"
+                  y="7"
+                  fill="rgba(255, 255, 255, 0.7)"
+                />
+              </g>
+            </svg>
+          </div>
         </div>
-        <div className="form-container sign-in-container">
-          <Form form={signInForm} className="login_form" onFinish={handleLogin}>
-            <h1>Login Account</h1>
-            <div className="social-container">
-              <Link href="#" className="social">
-                <FaFacebookF />
-              </Link>
-              <Link href="#" className="social">
-                <FaGooglePlusG />
-              </Link>
-              <Link href="#" className="social">
-                <FaLinkedinIn />
-              </Link>
-            </div>
-            <span>or use your account</span>
-            <Form.Item
-              name="email"
-              rules={[
-                { type: "email", message: "E-mail không hợp lệ" },
-                { required: true, message: "Vui lòng nhập E-mail!" },
-              ]}
-              validateStatus={loginError ? "error" : ""}
-              normalize={(value) => value.trim()} // Trim spaces from email input
-            >
-              <Input className="input" placeholder="Email" />
-            </Form.Item>
+        {/* Login form */}
+        <div className="page-container__gradient-overlay"></div>
+        <div className="page-container__form-container">
+          <div className="page-container__form-container__form">
+            <div className="login_form">
+              <h1 className="login_form__title">Đăng nhập</h1>
+              <div className="login_form__subtitle">
+                Vui lòng đăng nhập để truy cập tài khoản của bạn.
+              </div>
+              {/* Login form */}
+              <Form
+                form={signInForm}
+                className="antd-form"
+                onFinish={handleLogin}
+              >
+                <Form.Item
+                  name="email"
+                  rules={[
+                    { type: "email", message: "E-mail không hợp lệ" },
+                    { required: true, message: "Vui lòng nhập E-mail!" },
+                  ]}
+                  validateStatus={loginError ? "error" : ""}
+                  normalize={(value) => value.trim()}
+                  className="antd-form__item"
+                >
+                  <div className="antd-form__label-container">
+                    <div className="antd-form__label">{"Email"}</div>
+                    <div className="antd-form__required">*</div>
+                  </div>
+                  <div className="antd-form__input">
+                    <div className="antd-form__input--icon">
+                      <IoIosMail className="antd-form__input--icon-svg" />
+                    </div>
+                    <Input
+                      className="antd-form__input--text"
+                      placeholder={"Email"}
+                      name="email"
+                    />
+                  </div>
+                </Form.Item>
 
-            <Form.Item
-              name="password"
-              rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
-              validateStatus={loginError ? "error" : ""}
-              help={loginError}
-            >
-              <Input.Password className="inputpass" placeholder="Password" />
-            </Form.Item>
-            <Link style={{ margin: "0 0 8px 0" }} href="#">
-              Forgot your password?
-            </Link>
-            <Button
-              type="primary"
-              className="button"
-              onClick={() => {
-                signInForm.submit();
-              }}
-            >
-              Sign In
-            </Button>
-          </Form>
-        </div>
-        <div className="overlay-container">
-          <div className="overlay">
-            <div className="overlay-panel overlay-left">
-              <h1>Welcome Back!</h1>
-              <p>
-                To keep connected with us please login with your personal info
-              </p>
-              <button className="ghost" id="signIn" onClick={handleSignInClick}>
-                Sign In
-              </button>
-            </div>
-            <div className="overlay-panel overlay-right">
-              <h1>Hello, Friend!</h1>
-              <p>Enter your personal details and start your journey with us</p>
-              <button className="ghost" id="signUp" onClick={handleSignUpClick}>
-                Sign Up
-              </button>
+                <Form.Item
+                  name="password"
+                  rules={[
+                    { required: true, message: "Vui lòng nhập mật khẩu!" },
+                  ]}
+                  validateStatus={loginError ? "error" : ""}
+                  help={loginError}
+                  className="antd-form__item"
+                >
+                  <div className="antd-form__label-container">
+                    <div className="antd-form__label">{"Password"}</div>
+                    <div className="antd-form__required">*</div>
+                  </div>
+                  <div className="antd-form__input">
+                    <div className="antd-form__input--icon">
+                      <RiLockPasswordFill className="antd-form__input--icon-svg" />
+                    </div>
+                    <Input.Password
+                      className="antd-form__input--text"
+                      placeholder={"Password"}
+                      name="password"
+                    />
+                  </div>
+                </Form.Item>
+                <Link
+                  className="antd-form__forgot-password"
+                  style={{ margin: "0 0 8px 0" }}
+                  href="#"
+                >
+                  Quên mật khẩu?
+                </Link>
+                <Button
+                  type="primary"
+                  className="antd-form__submit"
+                  onClick={() => {
+                    signInForm.submit();
+                  }}
+                >
+                  Đăng nhập
+                </Button>
+              </Form>
             </div>
           </div>
         </div>
