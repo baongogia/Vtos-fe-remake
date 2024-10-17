@@ -8,73 +8,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IoIosMail } from "react-icons/io";
 import { RiLockPasswordFill } from "react-icons/ri";
-// import { useDispatch } from "react-redux";
-// import { login } from "../../redux/features/userSlice";
-// import { LoginFormValues, RegisterFormValues } from "../../model/login";
-// import { loginUser, register } from "../../services/api";
 
 const Login = () => {
   const [signInForm] = useForm();
-  // const navigate = useNavigate();
-  // const dispatch = useDispatch();
   const [loginError, setLoginError] = useState("");
-  const [passwordVisible, setPasswordVisible] = useState(false);
   const router = useRouter();
   const handleLogin = () => {
     router.push("/chon_phan_he", { scroll: false });
   };
-  // const handleLogin = async (values: LoginFormValues) => {
-  //   try {
-  //     const response = await loginUser(values);
-  //     const user = response.data.user;
-  //     console.log(response.data);
-  //     localStorage.setItem("token", response.data.token);
-  //     dispatch(login(response.data.user));
 
-  //     setLoginError("");
-  //     if (user.roleId === "R1") {
-  //       navigate("/dashboard/manage-user");
-  //       toast.success("Successfully Admin");
-  //     } else if (user.roleId === "R2") {
-  //       navigate("/dashboard/manage-time");
-  //       toast.success("Successfully Doctor");
-  //     } else {
-  //       toast.success("Successfully Patient");
-  //     }
-  //   } catch (error: any) {
-  //     setLoginError(error.response?.data?.message);
-  //     toast.error(error.response?.data?.message || "Error occurred");
-  //   }
-  // };
-
-  // const handleRegister = async (values: RegisterFormValues) => {
-  //   try {
-  //     const data = {
-  //       email: values.email,
-  //       password: values.password,
-  //       firstName: values.firstName,
-  //       lastName: values.lastName,
-  //     };
-  //     const res = await register(data);
-  //     toast.success(res.data.message);
-  //     signUpForm.resetFields();
-  //     setRightPanelActive(false);
-  //   } catch (error: any) {
-  //     toast.error(error.response.data.message);
-  //   }
-  // };
   return (
     <div className="">
       <div className="page-container">
         {/* Ship background */}
-        <div
-          style={{
-            backgroundImage: `url("/assets/image/ship-nobg.png")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-          className="page-container__background-image"
-        ></div>
+        <div className="page-container__background-image"></div>
         {/* Wave animation */}
         <div className="wave-container">
           <div className="inner-header wave-flex"></div>
@@ -122,9 +69,10 @@ const Login = () => {
             </svg>
           </div>
         </div>
-        {/* Login form */}
+        {/* Overlay */}
         <div className="page-container__gradient-overlay"></div>
-        <div className="page-container__form-container">
+        {/* Login form */}
+        <div className={`page-container__form-container`}>
           <div className="page-container__form-container__form">
             <div className="login_form">
               <h1 className="login_form__title">Đăng nhập</h1>
@@ -207,6 +155,8 @@ const Login = () => {
             </div>
           </div>
         </div>
+        {/* Choose */}
+        <div className=""></div>
       </div>
     </div>
   );
