@@ -1,6 +1,10 @@
 {
-  "Wellcome": {
+  "HomePage": {
     "title": "Chào",
-    "login": "Đăng Nhập"
+    "login": "Đăng nhập đi nè"
+  },
+  "HeaderMain": {
+    "title": "Đăng Nhập",
+    "email": "nguyenvana@gmail.com"
   }
 }

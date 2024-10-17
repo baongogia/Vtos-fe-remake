@@ -1,15 +1,15 @@
+import LocaleSwitcher from "@/components/changeLanguage";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import React from "react";
 
-function Wellcome() {
+export default function HomePage() {
+  const t = useTranslations("HomePage");
   return (
-    <div>
-      Helloo Work =={" "}
-      <Link prefetch={false} href={"/login"}>
-        Login
-      </Link>
-    </div>
+    <>
+      {" "}
+      <h1>{t("title")}</h1>
+      <LocaleSwitcher />
+      <Link href={"/login"}>{t("login")}</Link>
+    </>
   );
 }
-
-export default Wellcome;

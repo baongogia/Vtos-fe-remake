@@ -1,6 +1,10 @@
 {
-  "Wellcome": {
+  "HomePage": {
     "title": "Hello world!",
     "login": "Login"
+  },
+  "HeaderMain": {
+    "title": "Login",
+    "email": "tienganhas@gmail.com"
   }
 }
