@@ -82,7 +82,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
           />
           <Content
             style={{
-              margin: collapsed ? "24px 16px 24px 24px" : "24px 24px",
+              margin: collapsed ? "12px 16px 24px 12px" : "12px 12px",
               minHeight: 280,
               background: "transparent",
               borderRadius: borderRadiusLG,

@@ -153,6 +153,12 @@ const SiderMain = ({
 
   useEffect(() => {
     localStorage.setItem("selectedMenuItem", selectedMenuItem);
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith("activeIndex_")) {
+        localStorage.removeItem(key);
+      }
+    });
+    localStorage.setItem(`activeIndex_${selectedMenuItem}`, "0");
   }, [selectedMenuItem]);
 
   const handleMouseEnter = (key: string) => {
@@ -169,106 +175,108 @@ const SiderMain = ({
   };
   const handleCategoryClick = (key: string) => {
     setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
-    // localStorage.removeItem(`activeIndex_${key}`); // Xóa activeIndex liên quan
+    // localStorage.removeItem(`activeIndex_${key}`);
+    // Xóa activeIndex liên quan
     clearShipInfo(); // Xóa thông tin tàu hiện tại
   };
   return (
-    <Sider
-      trigger={null}
-      collapsible
-      collapsed={collapsed}
-      className={!collapsed ? "sider" : "siderMain"}
-      style={{
-        background: "#fff",
-        textAlign: "center",
-        minWidth: `${collapsed ? "71px" : "250px !important"}`,
-        height: "100vh",
-        position: "relative", // Quan trọng cho layout
-      }}
-    >
-      <div
+    <div>
+      <Sider
+        trigger={null}
+        collapsible
+        collapsed={collapsed}
+        className={!collapsed ? "sider" : "siderMain"}
         style={{
-          display: "flex",
-          position: "relative", // Để đảm bảo SiderComponents không bị ngắt kết nối
+          background: "#fff",
+          textAlign: "center",
+          minWidth: `${collapsed ? "71px" : "250px !important"}`,
+          height: "100vh",
+          position: "relative", // Quan trọng cho layout
+          zIndex: "1000",
         }}
-        onMouseLeave={handleMouseLeave} // Xử lý khi rời khỏi toàn bộ khu vực
       >
-        <div>
-          <div className="logo-layout">
-            <div
-              style={{
-                textAlign: "right",
-                flexGrow: "1",
-                paddingRight: `${!collapsed ? "20px" : ""}`,
-              }}
-            >
-              <Image
-                src="https://cehsoft.com/wp-content/uploads/2024/09/logo-cehsoft-300x87.png"
-                width={110}
-                height={35.24}
-                alt="CEHSOFT Logo"
-                style={{ display: `${collapsed ? "none" : ""}` }}
+        <div
+          style={{
+            display: "flex",
+            position: "relative", // Để đảm bảo SiderComponents không bị ngắt kết nối
+          }}
+          onMouseLeave={handleMouseLeave} // Xử lý khi rời khỏi toàn bộ khu vực
+        >
+          <div>
+            <div className="logo-layout">
+              <div
+                style={{
+                  textAlign: "right",
+                  flexGrow: "1",
+                  paddingRight: `${!collapsed ? "20px" : ""}`,
+                }}
+              >
+                <Image
+                  src="https://cehsoft.com/wp-content/uploads/2024/09/logo-cehsoft-300x87.png"
+                  width={110}
+                  height={35.24}
+                  alt="CEHSOFT Logo"
+                  style={{ display: `${collapsed ? "none" : ""}` }}
+                />
+              </div>
+              <Button
+                type="text"
+                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                onClick={() => setCollapsed(!collapsed)}
+                style={{
+                  fontSize: "16px",
+                  width: 64,
+                  height: 64,
+                  padding: "10px 0px ",
+                }}
               />
             </div>
-            <Button
-              type="text"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
-              style={{
-                fontSize: "16px",
-                width: 64,
-                height: 64,
-              }}
-            />
-          </div>
-          <Menu
-            theme="light"
-            style={{ width: `${collapsed ? "71px" : "249px"}` }}
-            defaultSelectedKeys={["1"]}
-            selectedKeys={[selectedMenuItem]}
-            mode="inline"
-          >
-            {Object.keys(moduleData).map((key) => (
-              <Menu.Item
-                key={key}
-                icon={moduleData[key].icon}
-                onMouseEnter={() => handleMouseEnter(key)}
-              >
-                <Link
-                  href={categoriesData[key]?.[0]?.link || "#"}
-                  onClick={() => handleClick(key)}
+            <Menu
+              theme="light"
+              style={{ width: `${collapsed ? "71px" : "249px"}` }}
+              defaultSelectedKeys={["1"]}
+              selectedKeys={[selectedMenuItem]}
+              mode="inline"
+            >
+              {Object.keys(moduleData).map((key) => (
+                <Menu.Item
+                  title={false}
+                  key={key}
+                  icon={moduleData[key].icon}
+                  onMouseEnter={() => handleMouseEnter(key)}
                 >
-                  <p>{moduleData[key].title}</p>
-                </Link>
-              </Menu.Item>
-            ))}
-          </Menu>
-        </div>
-
-        {hoveredItem && (
-          <div
-            style={{
-              position: "absolute",
-              left: collapsed ? "71px" : "249px",
-              top: 0,
-              height: "100vh",
-              backgroundColor: "#fff",
-              zIndex: 10,
-            }}
-            onMouseEnter={() => setHoveredItem(hoveredItem)} // Giữ trạng thái khi hover vào SiderComponents
-            onMouseLeave={handleMouseLeave} // Đặt lại trạng thái khi rời khỏi
-          >
-            <SiderComponents
-              categories={categoriesData[hoveredItem]}
-              titleIcon={moduleData[hoveredItem]?.icon}
-              titleText={moduleData[hoveredItem]?.title}
-              selectedMenuItem={hoveredItem}
-              onCategoryClick={handleCategoryClick} // Truyền hàm xuống
-            />
+                  <Link
+                    href={categoriesData[key]?.[0]?.link || "#"}
+                    onClick={() => handleClick(key)}
+                  >
+                    <p>{moduleData[key].title}</p>
+                  </Link>
+                </Menu.Item>
+              ))}
+            </Menu>
           </div>
-        )}
-      </div>
-    </Sider>
+        </div>
+      </Sider>
+      {hoveredItem && (
+        <div
+          className={`sider-submenu ${hoveredItem ? "slide-in" : "slide-out"}`}
+          style={{
+            display: collapsed ? "block" : "none",
+            borderRadius: "0px 12px 12px 0px",
+          }}
+          onMouseEnter={() => setHoveredItem(hoveredItem)} // Giữ trạng thái khi hover vào SiderComponents
+          onMouseLeave={handleMouseLeave} // Đặt lại trạng thái khi rời khỏi
+        >
+          <SiderComponents
+            categories={categoriesData[hoveredItem]}
+            titleIcon={moduleData[hoveredItem]?.icon}
+            titleText={moduleData[hoveredItem]?.title}
+            selectedMenuItem={hoveredItem}
+            onCategoryClick={handleCategoryClick} // Truyền hàm xuống
+          />
+        </div>
+      )}
+    </div>
   );
 };
 
