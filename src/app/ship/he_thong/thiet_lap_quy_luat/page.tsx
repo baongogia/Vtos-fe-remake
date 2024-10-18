@@ -4,7 +4,7 @@ import Ctable from "@/components/basicUI/Ctable";
 import EditableCell from "@/components/editableCell";
 import LayoutContent from "@/components/layoutContent";
 import { Setting } from "@/model/setting";
-import generateFieldConfig from "@/utils/validationEditCell";
+import generateFieldConfig from "@/utils/client/validationEditCell";
 import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useState } from "react";
 import { IoIosAddCircle } from "react-icons/io";

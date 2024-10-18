@@ -4,6 +4,7 @@ import { FaRegUser } from "react-icons/fa";
 import { IoSettingsOutline } from "react-icons/io5";
 import { IoMdLogOut, IoMdNotificationsOutline } from "react-icons/io";
 import { useEffect, useState } from "react";
+import LocaleSwitcher from "../changeLanguage";
 
 const { Header } = Layout;
 const listModule = JSON.parse(
@@ -112,7 +113,7 @@ const HeaderMain = ({
       <Header
         style={{
           padding: 0,
-          margin: collapsed ? "0px 16px 0px 274px" : "0px 24px",
+          margin: collapsed ? "0px 16px 0px 24px" : "0px 24px",
         }}
         className="headerS"
       >
@@ -125,6 +126,9 @@ const HeaderMain = ({
             <FaRegUser size={20} />
             <span>nguyenvana@gmail.com</span>
           </div>
+
+          <LocaleSwitcher />
+
           <div className="icon">
             <IoSettingsOutline size={20} />
             <IoMdNotificationsOutline size={20} />

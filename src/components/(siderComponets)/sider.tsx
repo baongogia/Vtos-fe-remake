@@ -13,6 +13,7 @@ interface SiderComponentsProps {
   titleIcon: JSX.Element;
   titleText: string;
   selectedMenuItem: string; // Nhận key của category hiện tại
+  onCategoryClick: (key: string) => void;
 }
 
 const SiderComponents: React.FC<SiderComponentsProps> = ({
@@ -20,6 +21,7 @@ const SiderComponents: React.FC<SiderComponentsProps> = ({
   titleIcon,
   titleText,
   selectedMenuItem, // category key
+  onCategoryClick,
 }) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
@@ -32,10 +34,10 @@ const SiderComponents: React.FC<SiderComponentsProps> = ({
       setActiveIndex(0); // Nếu chưa có thì set mặc định là 0
     }
   }, [selectedMenuItem]);
-
   const handleClick = (index: number) => {
     setActiveIndex(index);
-    localStorage.setItem(`activeIndex_${selectedMenuItem}`, index.toString()); // Lưu lại activeIndex khi click
+    localStorage.setItem(`activeIndex_${selectedMenuItem}`, index.toString());
+    onCategoryClick(selectedMenuItem); // Gọi hàm onCategoryClick
   };
 
   return (

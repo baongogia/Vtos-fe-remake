@@ -1,15 +1,15 @@
 "use client";
-import React, { useState } from "react";
-import { Button, Form, Input, Modal, Table, Checkbox } from "antd";
 import ActionButtons from "@/components/action-button";
 import LayoutContent from "@/components/layoutContent";
 import { ShipInfo } from "@/model/ship-definition/shipInfo";
+import { Button, Checkbox, Form, Input, Modal } from "antd";
+import { useState } from "react";
 
+import MyTable from "@/components/basicUI/Ctable";
 import EditableCell from "@/components/editableCell";
 import generateFieldConfig from "@/utils/client/validationEditCell";
 import { IoIosAddCircle } from "react-icons/io";
 import { toast } from "react-toastify";
-import MyTable from "@/components/basicUI/Ctable";
 //khai báo kiểu dữ liệu validate editCell
 const shipFields = {
   bay: Number,
