@@ -33,6 +33,7 @@ export default function LocaleSwitcher() {
       <Select
         value={locale} // Sử dụng state để theo dõi giá trị
         style={{ width: "98px" }}
+        dropdownAlign={{ points: ["tr", "br"] }}
         dropdownRender={(menu) => <div className="custom-dropdown">{menu}</div>}
         onChange={handleChange} // Gọi hàm xử lý khi thay đổi
         options={[

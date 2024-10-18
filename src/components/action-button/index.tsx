@@ -10,22 +10,22 @@ type ActionButtonsProps = {
   onAdd: () => void;
   onSave: () => void;
   onDelete: () => void;
-  onQuery: () => void; // Thêm hàm cho nút Truy vấn
+  // onQuery: () => void; // Thêm hàm cho nút Truy vấn
   isAddHidden?: boolean;
   isSaveHidden?: boolean;
   isDeleteHidden?: boolean;
-  isQueryHidden?: boolean; // Ẩn hoặc hiện nút Truy vấn
+  // isQueryHidden?: boolean; // Ẩn hoặc hiện nút Truy vấn
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = ({
   onAdd,
   onSave,
   onDelete,
-  onQuery,
+  // onQuery,
   isAddHidden = false,
   isSaveHidden = false,
   isDeleteHidden = false,
-  isQueryHidden = false, // Mặc định là không ẩn
+  // isQueryHidden = false, // Mặc định là không ẩn
 }) => {
   return (
     <div
@@ -38,7 +38,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
     >
       <>
         {/* Button Query */}
-        <Button
+        {/* <Button
           className="btn-query"
           type="default"
           onClick={onQuery}
@@ -54,7 +54,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
           }}
         >
           <BiSearchAlt size={20} /> Truy vấn
-        </Button>
+        </Button> */}
 
         {/* Button Add */}
         <Button

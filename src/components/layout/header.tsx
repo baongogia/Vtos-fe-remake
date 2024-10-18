@@ -1,8 +1,9 @@
-import { Layout } from "antd";
+import { Dropdown, Layout, Modal } from "antd";
 import "./index.scss";
 import { FaRegUser } from "react-icons/fa";
 import { IoSettingsOutline } from "react-icons/io5";
 import { IoMdLogOut, IoMdNotificationsOutline } from "react-icons/io";
+import ChooseCategory from "../chooseCategory";
 import { useEffect, useState } from "react";
 import LocaleSwitcher from "../changeLanguage";
 
@@ -108,12 +109,33 @@ const HeaderMain = ({
     };
   }, []);
 
+  const items: MenuProps["items"] = [
+    {
+      label: <div onClick={() => showModal()}>Chọn phân hệ</div>,
+      key: "0",
+    },
+    // {
+    //   label: <a href="https://www.aliyun.com">2nd menu item</a>,
+    //   key: "1",
+    // },
+  ];
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const showModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleClose = () => {
+    setIsModalOpen(false);
+  };
+
   return (
     <>
       <Header
         style={{
           padding: 0,
-          margin: collapsed ? "0px 16px 0px 24px" : "0px 24px",
+          margin: collapsed ? "0px 16px 0px 12px" : "0px 12px",
         }}
         className="headerS"
       >
@@ -130,7 +152,14 @@ const HeaderMain = ({
           <LocaleSwitcher />
 
           <div className="icon">
-            <IoSettingsOutline size={20} />
+            <Dropdown
+              menu={{ items }}
+              trigger={["click"]}
+              placement="bottomRight"
+              arrow={{ pointAtCenter: true }}
+            >
+              <IoSettingsOutline size={20} />
+            </Dropdown>
             <IoMdNotificationsOutline size={20} />
             <IoMdLogOut size={20} />
           </div>
@@ -165,6 +194,14 @@ const HeaderMain = ({
           </div>
         </div>
       ) : null}
+      <Modal
+        title="Chọn phân hệ"
+        open={isModalOpen}
+        onCancel={handleClose}
+        footer={null}
+      >
+        <ChooseCategory />
+      </Modal>
     </>
   );
 };
