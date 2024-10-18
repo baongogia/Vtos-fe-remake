@@ -9,6 +9,7 @@ import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useState } from "react";
 import { IoIosAddCircle } from "react-icons/io";
 import { toast } from "react-toastify";
+// import ChooseCategory from "@/components/categoryModal";
 
 //khai báo kiểu dữ liệu validate editCell
 const ruleFields = {
@@ -18,6 +19,14 @@ const ruleFields = {
 };
 const fieldConfig = generateFieldConfig(ruleFields);
 const SetTing = () => {
+  //Khai báo state quản lý mở modal
+  // const [isModalOpen, setIsModalOpen] = useState(false);
+  // const showModal = () => {
+  //   setIsModalOpen(true);
+  // };
+  // const handleClose = () => {
+  //   setIsModalOpen(false);
+  // };
   const [form] = Form.useForm();
   const [modalVisible, setModalVisible] = useState(false);
   const [editingRows, setEditingRows] = useState<number[]>([]);
@@ -217,6 +226,7 @@ const SetTing = () => {
         layoutType={1}
         content1={
           <>
+            {/* <ChooseCategory /> */}
             <ActionButtons
               onAdd={() => setModalVisible(true)}
               onSave={saveAll}
