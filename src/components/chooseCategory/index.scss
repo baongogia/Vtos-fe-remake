@@ -1,24 +1,19 @@
-.ant-modal-header {
-  border-bottom: 1px solid #e2e8f0 !important;
-  padding-bottom: 12px !important;
-}
+.category {
+  &__name {
+    padding: 20px;
+    margin: 12px 0px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    text-wrap: nowrap;
+    text-align: center;
+    background-color: #fff;
+  }
 
-.gutter-row {
-  padding-left: 0px !important;
-  padding-right: 0px !important;
-}
-
-.cate-name {
-  padding: 20px;
-  margin: 12px;
-  border: 2px solid #e2e8f0;
-  border-radius: 8px;
-  text-align: center;
-}
-
-.cate-name:hover {
-  cursor: pointer;
-  border-color: #128dba;
-  color: #128dba;
-  background-color: #e8f7fd;
+  &__name:hover {
+    cursor: pointer;
+    transform: tra;
+    border-color: #128dba;
+    color: #128dba;
+    background-color: #e8f7fd;
+  }
 }
