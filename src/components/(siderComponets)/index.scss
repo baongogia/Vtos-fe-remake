@@ -1,9 +1,12 @@
 @import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap");
 
 .sider-main {
+  border-radius: 0px 12px 12px 0px;
   width: 250px;
   height: 100vh;
-  background-color: rgb(203, 212, 225,0.15);
+  background-color: #f0f3f8;
+  z-index: 1000 !important;
+
   &__title {
     display: flex;
     justify-content: center;

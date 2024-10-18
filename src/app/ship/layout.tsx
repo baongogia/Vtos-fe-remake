@@ -11,7 +11,7 @@ import LoadingTruck from "@/components/loading";
 const { Content } = Layout;
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [ready, setReady] = useState(false); // Thêm biến ready để chờ trạng thái collapsed
   const {
     token: { colorBgContainer, borderRadiusLG },
@@ -82,7 +82,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
           />
           <Content
             style={{
-              margin: collapsed ? "24px 16px 24px 274px" : "24px 24px",
+              margin: collapsed ? "24px 16px 24px 24px" : "24px 24px",
               minHeight: 280,
               background: "transparent",
               borderRadius: borderRadiusLG,

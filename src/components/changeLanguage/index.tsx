@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import setLanguageValue from "@/utils/servers/set-language-action";
 import { Select } from "antd";
-
+import Image from "next/image";
+import "./index.scss";
 export default function LocaleSwitcher() {
   const [locale, setLocale] = useState<string>("en"); // Giá trị mặc định là "en"
 
@@ -28,16 +29,68 @@ export default function LocaleSwitcher() {
   };
 
   return (
-    <Select
-      value={locale} // Sử dụng state để theo dõi giá trị
-      style={{ width: 120 }}
-      onChange={handleChange} // Gọi hàm xử lý khi thay đổi
-      options={[
-        { value: "en", label: "English" },
-        { value: "vi", label: "Tiếng Việt" },
-        { value: "jp", label: "日本語" },
-      ]}
-      dropdownStyle={{ minWidth: 120 }} // Đảm bảo kích thước dropdown
-    />
+    <div className="select">
+      <Select
+        value={locale} // Sử dụng state để theo dõi giá trị
+        style={{ width: "98px" }}
+        dropdownRender={(menu) => <div className="custom-dropdown">{menu}</div>}
+        onChange={handleChange} // Gọi hàm xử lý khi thay đổi
+        options={[
+          {
+            value: "en",
+            label: (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-evenly",
+                }}
+              >
+                <Image
+                  src="/assets/image/FlagsE.png"
+                  alt="En"
+                  width={35}
+                  height={25}
+                />
+                <span
+                  style={{
+                    padding: "0px 5px",
+                  }}
+                >
+                  Eng
+                </span>
+              </div>
+            ),
+          },
+          {
+            value: "vi",
+            label: (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-evenly",
+                }}
+              >
+                <Image
+                  src="/assets/image/Flags.png"
+                  alt="Vied"
+                  width={35}
+                  height={25}
+                />
+                <span
+                  style={{
+                    padding: "0px 5px",
+                  }}
+                >
+                  Vie
+                </span>
+              </div>
+            ),
+          },
+        ]}
+        dropdownStyle={{ minWidth: 130 }} // Đảm bảo kích thước dropdown
+      />
+    </div>
   );
 }

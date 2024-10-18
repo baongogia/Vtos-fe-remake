@@ -1,0 +1,27 @@
+.select {
+  display: flex;
+  .ant-select-selector {
+    border: none !important;
+    background-color: transparent !important;
+    padding: 0px;
+  }
+  .ant-select-selection-item {
+    text-align: right;
+  }
+  .ant-select-arrow {
+    color: #fff !important;
+  }
+  span {
+    color: #fff;
+  }
+}
+.custom-dropdown {
+  .ant-select-item-option {
+    color: black; // Màu chữ mặc định cho các item
+
+    &:hover {
+      color: black; // Màu chữ khi hover
+      background-color: #1890ff; // Đổi màu nền khi hover
+    }
+  }
+}

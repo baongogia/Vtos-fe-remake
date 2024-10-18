@@ -137,18 +137,6 @@ const moduleData = {
   },
 };
 
-const getItem = (
-  label: React.ReactNode,
-  key: React.Key,
-  icon?: React.ReactNode
-) => {
-  return {
-    key,
-    icon,
-    label,
-  };
-};
-
 const SiderMain = ({
   collapsed,
   setCollapsed,
@@ -158,78 +146,32 @@ const SiderMain = ({
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   clearShipInfo: () => void;
 }) => {
-  //
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
     () => localStorage.getItem("selectedMenuItem") || "1"
   );
-  const selectedModule = moduleData[selectedMenuItem];
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+
   useEffect(() => {
     localStorage.setItem("selectedMenuItem", selectedMenuItem);
   }, [selectedMenuItem]);
 
-  const items = [
-    getItem(
-      <Link
-        prefetch={false}
-        href={"/ship/he_thong/thiet_lap_quy_luat"}
-        onClick={() => {
-          setCollapsed(true);
-          localStorage.removeItem("activeIndex_1"); // Reset activeIndex của category "1"
-          clearShipInfo();
-        }}
-      >
-        <p>Hệ Thống</p>
-      </Link>,
-      "1",
-      <PieChartOutlined />
-    ),
-    getItem(
-      <Link
-        prefetch={false}
-        href={"/ship/dinh_dang/dinh_nghia_tau"}
-        onClick={() => {
-          setCollapsed(true);
-          localStorage.removeItem("activeIndex_2"); // Reset activeIndex của category "2"
-          clearShipInfo();
-        }}
-      >
-        <p>Định Dạng</p>
-      </Link>,
-      "2",
-      <DesktopOutlined />
-    ),
-    getItem(
-      <Link
-        prefetch={false}
-        href={"/ship/ke_hoach/ke_hoach_tau"}
-        onClick={() => {
-          setCollapsed(true);
-          localStorage.removeItem("activeIndex_3"); // Reset activeIndex của category "3"
-          localStorage.removeItem("selectedData");
-          clearShipInfo();
-        }}
-      >
-        <p>Kế Hoạch</p>
-      </Link>,
-      "3",
-      <UserOutlined />
-    ),
-    getItem(
-      <p
-        onClick={() => {
-          setCollapsed(!collapsed);
-          localStorage.removeItem("activeIndex_4"); // Reset activeIndex của category "4"
-          localStorage.removeItem("selectedData");
-          clearShipInfo();
-        }}
-      >
-        Pre-Planning
-      </p>,
-      "4",
-      <TeamOutlined />
-    ),
-  ];
+  const handleMouseEnter = (key: string) => {
+    setHoveredItem(key);
+  };
 
+  const handleMouseLeave = () => {
+    setHoveredItem(null);
+  };
+  const handleClick = (key: string) => {
+    setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
+    // localStorage.removeItem(`activeIndex_${key}`); // Xóa activeIndex liên quan
+    clearShipInfo(); // Xóa thông tin tàu hiện tại
+  };
+  const handleCategoryClick = (key: string) => {
+    setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
+    // localStorage.removeItem(`activeIndex_${key}`); // Xóa activeIndex liên quan
+    clearShipInfo(); // Xóa thông tin tàu hiện tại
+  };
   return (
     <Sider
       trigger={null}
@@ -239,11 +181,18 @@ const SiderMain = ({
       style={{
         background: "#fff",
         textAlign: "center",
-        minWidth: `${collapsed ? "71px" : "250px !important "}`,
+        minWidth: `${collapsed ? "71px" : "250px !important"}`,
         height: "100vh",
+        position: "relative", // Quan trọng cho layout
       }}
     >
-      <div style={{ display: "flex" }}>
+      <div
+        style={{
+          display: "flex",
+          position: "relative", // Để đảm bảo SiderComponents không bị ngắt kết nối
+        }}
+        onMouseLeave={handleMouseLeave} // Xử lý khi rời khỏi toàn bộ khu vực
+      >
         <div>
           <div className="logo-layout">
             <div
@@ -278,21 +227,45 @@ const SiderMain = ({
             defaultSelectedKeys={["1"]}
             selectedKeys={[selectedMenuItem]}
             mode="inline"
-            items={items}
-            onClick={(e) => {
-              setSelectedMenuItem(e.key);
-            }}
-          />
+          >
+            {Object.keys(moduleData).map((key) => (
+              <Menu.Item
+                key={key}
+                icon={moduleData[key].icon}
+                onMouseEnter={() => handleMouseEnter(key)}
+              >
+                <Link
+                  href={categoriesData[key]?.[0]?.link || "#"}
+                  onClick={() => handleClick(key)}
+                >
+                  <p>{moduleData[key].title}</p>
+                </Link>
+              </Menu.Item>
+            ))}
+          </Menu>
         </div>
-        {collapsed ? (
-          <SiderComponents
-            categories={categoriesData[selectedMenuItem]}
-            titleIcon={selectedModule.icon}
-            titleText={selectedModule.title}
-            selectedMenuItem={selectedMenuItem} // Pass selected category
-          />
-        ) : (
-          ""
+
+        {hoveredItem && (
+          <div
+            style={{
+              position: "absolute",
+              left: collapsed ? "71px" : "249px",
+              top: 0,
+              height: "100vh",
+              backgroundColor: "#fff",
+              zIndex: 10,
+            }}
+            onMouseEnter={() => setHoveredItem(hoveredItem)} // Giữ trạng thái khi hover vào SiderComponents
+            onMouseLeave={handleMouseLeave} // Đặt lại trạng thái khi rời khỏi
+          >
+            <SiderComponents
+              categories={categoriesData[hoveredItem]}
+              titleIcon={moduleData[hoveredItem]?.icon}
+              titleText={moduleData[hoveredItem]?.title}
+              selectedMenuItem={hoveredItem}
+              onCategoryClick={handleCategoryClick} // Truyền hàm xuống
+            />
+          </div>
         )}
       </div>
     </Sider>
