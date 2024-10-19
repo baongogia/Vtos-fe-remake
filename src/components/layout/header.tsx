@@ -1,4 +1,4 @@
-import { Dropdown, Layout, Modal } from "antd";
+import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
 import "./index.scss";
 import { FaRegUser } from "react-icons/fa";
 import { IoSettingsOutline } from "react-icons/io5";
@@ -35,7 +35,7 @@ const HeaderMain = ({
     } | null>
   >;
 }) => {
-  const [submoduleName, setSubmoduleName] = useState<string>("Ship Planning");
+  const [submoduleName, setSubmoduleName] = useState<string>("");
 
   const loadShipInfo = () => {
     const storageData = localStorage.getItem("selectedData");
@@ -141,7 +141,21 @@ const HeaderMain = ({
       >
         <div className="headerS__title-left">
           <p>VIETNAM TERMINAL OPERATION SYSTEM</p>
-          <span>{submoduleName}</span>
+          <span>
+            <Breadcrumb
+              items={[
+                {
+                  title: `${submoduleName}`,
+                },
+                {
+                  title: "Application Center",
+                },
+                {
+                  title: " Application List",
+                },
+              ]}
+            />
+          </span>
         </div>
         <div className="headerS__title-right">
           <div className="user">

@@ -16,7 +16,12 @@ const handleClick = async (module: string) => {
   deleteCookie("submodule");
   localStorage.removeItem("selectedMenuItem");
   localStorage.removeItem("siderCollapsed");
-
+  Object.keys(localStorage).forEach((key) => {
+    if (key.startsWith("activeIndex_")) {
+      localStorage.removeItem(key);
+    }
+  });
+  localStorage.setItem("activeIndex_1", "0");
   switch (module) {
     case "SHIP":
       window.location.href = "/ship/he_thong/thiet_lap_quy_luat";

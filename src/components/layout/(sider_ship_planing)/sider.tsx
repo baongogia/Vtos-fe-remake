@@ -13,6 +13,7 @@ import SiderComponents from "@/components/(siderComponets)/sider";
 import { GiBus, GiCarWheel, GiTruck } from "react-icons/gi";
 import "@/components/layout/index.scss";
 import Link from "next/link";
+import { FiInfo } from "react-icons/fi";
 const { Sider } = Layout;
 const categoriesData = {
   "1": [
@@ -27,11 +28,6 @@ const categoriesData = {
       icon: <GiTruck />,
       title: "Định nghĩa tàu",
       link: "/ship/dinh_dang/dinh_nghia_tau",
-    },
-    {
-      icon: <GiCarWheel />,
-      title: "Thông tin tàu",
-      link: "/ship/dinh_dang/thong_tin_tau",
     },
     {
       icon: <GiBus />,
@@ -122,18 +118,27 @@ const moduleData = {
   "1": {
     title: "Hệ Thống",
     icon: <PieChartOutlined />,
+    link: null,
   },
   "2": {
     title: "Định Dạng",
     icon: <DesktopOutlined />,
+    link: null,
   },
   "3": {
     title: "Kế Hoạch",
     icon: <UserOutlined />,
+    link: null,
   },
   "4": {
     title: "Pre-Planning",
     icon: <TeamOutlined />,
+    link: null,
+  },
+  "5": {
+    title: "Thông tin tàu",
+    icon: <FiInfo />,
+    link: "/ship/thong_tin_tau",
   },
 };
 
@@ -153,12 +158,6 @@ const SiderMain = ({
 
   useEffect(() => {
     localStorage.setItem("selectedMenuItem", selectedMenuItem);
-    Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith("activeIndex_")) {
-        localStorage.removeItem(key);
-      }
-    });
-    localStorage.setItem(`activeIndex_${selectedMenuItem}`, "0");
   }, [selectedMenuItem]);
 
   const handleMouseEnter = (key: string) => {
@@ -171,6 +170,12 @@ const SiderMain = ({
   const handleClick = (key: string) => {
     setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
     // localStorage.removeItem(`activeIndex_${key}`); // Xóa activeIndex liên quan
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith("activeIndex_")) {
+        localStorage.removeItem(key);
+      }
+    });
+    localStorage.setItem(`activeIndex_${key}`, "0");
     clearShipInfo(); // Xóa thông tin tàu hiện tại
   };
   const handleCategoryClick = (key: string) => {
@@ -243,10 +248,14 @@ const SiderMain = ({
                   title={false}
                   key={key}
                   icon={moduleData[key].icon}
-                  onMouseEnter={() => handleMouseEnter(key)}
+                  onMouseEnter={() => {
+                    moduleData[key].link === null ? handleMouseEnter(key) : "";
+                  }}
                 >
                   <Link
-                    href={categoriesData[key]?.[0]?.link || "#"}
+                    href={
+                      categoriesData[key]?.[0]?.link || moduleData[key].link
+                    }
                     onClick={() => handleClick(key)}
                   >
                     <p>{moduleData[key].title}</p>
