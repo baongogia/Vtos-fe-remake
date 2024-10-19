@@ -231,8 +231,8 @@ const SetTing = () => {
               onAdd={() => setModalVisible(true)}
               onSave={saveAll}
               onDelete={handleDelete}
-              onQuery={() => {}}
-              isQueryHidden
+              // onQuery={() => {}}
+              // isQueryHidden
             />
             <Form form={form} component={false}>
               <Ctable
