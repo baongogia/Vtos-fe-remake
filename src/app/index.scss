@@ -1,3 +1,4 @@
+// Login page
 .page-container {
   position: relative;
   height: 100vh;
@@ -5,6 +6,21 @@
   align-items: center;
   justify-content: space-between;
   perspective: 1000px;
+
+  &__logo {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    z-index: 100;
+    width: 210px;
+    height: 63px;
+    cursor: pointer;
+    background-image: url("/assets/logo/logo CEH.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
   &__background-image {
     position: absolute;
     z-index: 10;
@@ -32,10 +48,10 @@
   }
 
   &__additional-container {
-    width: 30%;
+    width: 38%;
     height: 65vh;
     position: absolute;
-    left: 65%;
+    left: 62%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -86,15 +102,13 @@
     }
 
     &__title {
-      font-size: 2.25rem;
+      font-size: 1.1rem;
       font-weight: bold;
       line-height: 1.5rem;
-    }
-
-    &__subtitle {
-      color: rgba(100, 116, 139, 0.45);
-      margin-top: 8px;
-      line-height: 0;
+      background: linear-gradient(to right, #4cb1dc, #266e8d);
+      -webkit-background-clip: text;
+      color: transparent;
+      text-transform: uppercase;
     }
   }
 
@@ -157,12 +171,15 @@
       }
       &--text {
         flex-grow: 1;
-        padding: 8px 8px 8px 25px;
         border-radius: 10px;
         font-size: 1.125rem;
         color: #03053d;
         outline: none;
         text-indent: 18px;
+        &-password {
+          font-size: 1.125rem;
+          padding: 8px 8px 8px 25px;
+        }
       }
     }
 
@@ -197,7 +214,7 @@
     }
   }
 }
-
+// Wave animation
 .wave-container {
   position: absolute;
   bottom: 0;
@@ -205,70 +222,108 @@
   z-index: 100;
   text-align: center;
   color: white;
-}
-
-.wave-flex {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.waves {
-  position: relative;
-  width: 100vw;
-  height: 15vh;
-  margin-bottom: -7px;
-  min-height: 100px;
-  max-height: 150px;
-}
-
-.content {
-  position: relative;
-  height: 20vh;
-  text-align: center;
-  background-color: white;
-}
-
-/* Animation */
-.parallax > use {
-  animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
-}
-.parallax > use:nth-child(1) {
-  animation-delay: -2s;
-  animation-duration: 7s;
-}
-.parallax > use:nth-child(2) {
-  animation-delay: -3s;
-  animation-duration: 10s;
-}
-.parallax > use:nth-child(3) {
-  animation-delay: -4s;
-  animation-duration: 13s;
-}
-.parallax > use:nth-child(4) {
-  animation-delay: -5s;
-  animation-duration: 20s;
-}
-@keyframes move-forever {
-  0% {
-    transform: translate3d(-90px, 0, 0);
+  .wave-flex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
   }
-  100% {
-    transform: translate3d(85px, 0, 0);
-  }
-}
-/*Shrinking for mobile*/
-@media (max-width: 768px) {
+
   .waves {
-    height: 40px;
-    min-height: 40px;
+    position: relative;
+    width: 100vw;
+    height: 15vh;
+    margin-bottom: -7px;
+    min-height: 100px;
+    max-height: 150px;
   }
+
   .content {
-    height: 30vh;
+    position: relative;
+    height: 20vh;
+    text-align: center;
+    background-color: white;
+  }
+
+  /* Animation */
+  .parallax > use {
+    animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+  }
+  .parallax > use:nth-child(1) {
+    animation-delay: -2s;
+    animation-duration: 7s;
+  }
+  .parallax > use:nth-child(2) {
+    animation-delay: -3s;
+    animation-duration: 10s;
+  }
+  .parallax > use:nth-child(3) {
+    animation-delay: -4s;
+    animation-duration: 13s;
+  }
+  .parallax > use:nth-child(4) {
+    animation-delay: -5s;
+    animation-duration: 20s;
+  }
+  @keyframes move-forever {
+    0% {
+      transform: translate3d(-90px, 0, 0);
+    }
+    100% {
+      transform: translate3d(85px, 0, 0);
+    }
+  }
+  /*Shrinking for mobile*/
+  @media (max-width: 768px) {
+    .waves {
+      height: 40px;
+      min-height: 40px;
+    }
+    .content {
+      height: 30vh;
+    }
   }
 }
+// Disable scroll behavior
 .no-scroll {
   overflow: hidden;
   height: 100%;
+}
+// antd box
+.antd-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  position: relative;
+
+  &__divider {
+    position: absolute !important;
+    height: 54px !important;
+    top: 16px;
+    left: -18px;
+  }
+
+  &__header {
+    align-items: center;
+    &-icon {
+      margin-right: 16px;
+      position: absolute;
+      top: 14px;
+      left: -40px;
+      :hover {
+        cursor: pointer;
+      }
+    }
+  }
+  &__text {
+    font-size: 30px;
+    font-weight: 500;
+    text-align: left;
+    &-sub {
+      font-size: 16px;
+      opacity: 50%;
+      font-weight: 400;
+    }
+  }
 }

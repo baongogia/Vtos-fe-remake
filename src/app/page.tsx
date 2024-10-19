@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import "./index.scss";
-import { Button, Form, Input } from "antd";
+import { Button, Divider, Form, Input } from "antd";
 import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
 import { IoIosMail } from "react-icons/io";
 import { FaArrowRight } from "react-icons/fa";
 import { RiLockPasswordFill } from "react-icons/ri";
-import ChooseCategory from "./chon_phan_he/page";
+import { AiOutlineLeftCircle } from "react-icons/ai";
+import ChooseCategory from "@/components/chooseCategory";
 
 interface LoginFormValues {
   email: string;
@@ -35,7 +36,6 @@ const Login = () => {
     };
   }, []);
   const handleLogin = (value: LoginFormValues) => {
-    // router.push("/chon_phan_he", { scroll: false });
     setOpenCategory(true);
     console.log(value);
   };
@@ -45,6 +45,8 @@ const Login = () => {
       <div className="page-container">
         {/* Ship background */}
         <div className="page-container__background-image"></div>
+        {/* Logo */}
+        <div className="page-container__logo"></div>
         {/* Wave animation */}
         <div className="wave-container">
           <div className="inner-header wave-flex"></div>
@@ -102,14 +104,31 @@ const Login = () => {
               openCategory ? "open" : ""
             }`}
           >
-            <ChooseCategory />
+            <div className="antd-box">
+              <div className="antd-box__header">
+                <div className="antd-box__header-icon">
+                  <AiOutlineLeftCircle
+                    onClick={() => setOpenCategory(false)}
+                    size={24}
+                    color="#128DBA"
+                  />
+                </div>
+                <Divider type="vertical" className="antd-box__divider" />
+                <div className="antd-box__title">
+                  <p className="antd-box__text">Chọn phân hệ</p>
+                  <p className="antd-box__text-sub">
+                    Vui lòng chọn phân hệ muốn truy cập
+                  </p>
+                </div>
+                <ChooseCategory />
+              </div>
+            </div>
           </div>
           {/* Form */}
           <div className={`page-container__form-container__form`}>
             <div className={`login_form ${openCategory ? "slide" : ""}`}>
-              <h1 className="login_form__title">Đăng nhập</h1>
-              <div className="login_form__subtitle">
-                Vui lòng đăng nhập để truy cập tài khoản của bạn.
+              <div className="login_form__title">
+                vietnam terminal operation system
               </div>
               {/* Login form */}
               <Form
@@ -166,7 +185,7 @@ const Login = () => {
                     </div>
                     <Form.Item noStyle name="password">
                       <Input.Password
-                        className="antd-form__input--text"
+                        className="antd-form__input--text-password"
                         placeholder={"Password"}
                         onChange={(e) => setPassword(e.target.value)}
                       />
