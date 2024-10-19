@@ -20,6 +20,10 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
   max-width: 72px !important;
   width: 72px !important;
 }
+.ant-menu-title-content {
+  flex: initial !important;
+  margin-left: 25px !important;
+}
 // Sub menu
 .sider-submenu {
   position: absolute;

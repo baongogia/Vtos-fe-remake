@@ -5,7 +5,6 @@ import { Button, Divider, Form, Input } from "antd";
 import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
 import { IoIosMail } from "react-icons/io";
-import { FaArrowRight } from "react-icons/fa";
 import { RiLockPasswordFill } from "react-icons/ri";
 import { AiOutlineLeftCircle } from "react-icons/ai";
 import ChooseCategory from "@/components/chooseCategory";
@@ -18,23 +17,30 @@ interface LoginFormValues {
 const Login = () => {
   const [signInForm] = useForm<LoginFormValues>();
   const [openCategory, setOpenCategory] = useState<boolean>(false);
-  const [password, setPassword] = useState<string>("");
-  console.log(password);
+  const [backgroundActive, setBackgroundActive] = useState<boolean>(false);
   const [loginError, setLoginError] = useState<string>("");
   // const router = useRouter();
-  const blockScroll = () => {
-    document.body.classList.add("no-scroll");
-  };
-  const unblockScroll = () => {
-    document.body.classList.remove("no-scroll");
-  };
   // Chặn cuộn khi component mount và bỏ chặn khi unmount
   useEffect(() => {
+    const blockScroll = () => {
+      document.body.classList.add("no-scroll");
+    };
+    const unblockScroll = () => {
+      document.body.classList.remove("no-scroll");
+    };
     blockScroll();
+
+    const timer = setTimeout(() => {
+      setBackgroundActive(true);
+    }, 50);
+
     return () => {
       unblockScroll();
+      clearTimeout(timer);
     };
   }, []);
+
+  // Handle login
   const handleLogin = (value: LoginFormValues) => {
     setOpenCategory(true);
     console.log(value);
@@ -44,7 +50,11 @@ const Login = () => {
     <div className="">
       <div className="page-container">
         {/* Ship background */}
-        <div className="page-container__background-image"></div>
+        <div
+          className={`page-container__background-image ${
+            backgroundActive ? "active" : ""
+          }`}
+        ></div>
         {/* Logo */}
         <div className="page-container__logo"></div>
         {/* Wave animation */}
@@ -125,8 +135,9 @@ const Login = () => {
             </div>
           </div>
           {/* Form */}
-          <div className={`page-container__form-container__form`}>
+          <div className="">
             <div className={`login_form ${openCategory ? "slide" : ""}`}>
+              {/* System name */}
               <div className="login_form__title">
                 vietnam terminal operation system
               </div>
@@ -187,7 +198,6 @@ const Login = () => {
                       <Input.Password
                         className="antd-form__input--text-password"
                         placeholder={"Password"}
-                        onChange={(e) => setPassword(e.target.value)}
                       />
                     </Form.Item>
                   </div>
@@ -205,7 +215,7 @@ const Login = () => {
                   className="antd-form__submit"
                   htmlType="submit"
                 >
-                  Tiếp theo <FaArrowRight />
+                  Đăng nhập
                 </Button>
               </Form>
             </div>
