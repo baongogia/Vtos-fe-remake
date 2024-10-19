@@ -23,7 +23,7 @@ const SiderComponents: React.FC<SiderComponentsProps> = ({
   selectedMenuItem, // category key
   onCategoryClick,
 }) => {
-  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   // Khi reload, lấy activeIndex từ localStorage
   useEffect(() => {
@@ -31,10 +31,15 @@ const SiderComponents: React.FC<SiderComponentsProps> = ({
     if (savedIndex !== null) {
       setActiveIndex(parseInt(savedIndex, 10)); // Lấy activeIndex từ localStorage
     } else {
-      setActiveIndex(0); // Nếu chưa có thì set mặc định là 0
+      setActiveIndex(null); // Nếu chưa có thì set mặc định là 0
     }
   }, [selectedMenuItem]);
   const handleClick = (index: number) => {
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith("activeIndex_")) {
+        localStorage.removeItem(key);
+      }
+    });
     setActiveIndex(index);
     localStorage.setItem(`activeIndex_${selectedMenuItem}`, index.toString());
     onCategoryClick(selectedMenuItem); // Gọi hàm onCategoryClick

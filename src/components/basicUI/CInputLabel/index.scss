@@ -1,0 +1,38 @@
+// InputWithLabel.scss
+
+.input-with-label {
+  position: relative;
+  width: 100%; // Đảm bảo chiều rộng của input linh động
+
+  .input-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .input-field {
+    padding: 12px;
+    border-radius: 10px;
+    outline: none; // Bỏ outline mặc định của input
+  }
+
+  .label {
+    position: absolute;
+    left: 12px;
+    top: 60%;
+    background-color: #fff;
+    padding: 0px 500px 8px 0px ;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: #999;
+    pointer-events: none;
+    transition: all 0.2s ease-in-out;
+
+    &.active {
+      top: 0px;
+      background-color: #fff !important;
+      padding: 0px 5px;
+      font-size: 12px;
+      color: #4f575e; // Màu label khi focus
+    }
+  }
+}

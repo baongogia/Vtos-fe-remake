@@ -1,5 +1,6 @@
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Ctable from "@/components/basicUI/Ctable";
 import LayoutContent from "@/components/layoutContent";
 import { Ship } from "@/model/ship-definition/ship";
@@ -189,20 +190,18 @@ function ShipDefinition() {
       <Form.Item
         className="antd-form__item"
         name="shipId"
-        label="Ship ID"
         rules={[{ required: true, message: "Please input the ship ID!" }]}
         required={false}
       >
-        <Input placeholder="Enter ship ID" />
+        <CInputLabel label="Ship ID" placeholder="Enter your password" />
       </Form.Item>
       <Form.Item
         className="antd-form__item"
         name="shipName"
-        label="Ship Name"
         rules={[{ required: true, message: "Please input the ship name!" }]}
         required={false}
       >
-        <Input placeholder="Enter ship name" />
+        <CInputLabel label="Ship Name" placeholder="Enter ship name" />
       </Form.Item>
       <Form.Item
         className="antd-form__item"
@@ -238,7 +237,6 @@ function ShipDefinition() {
           <>
             <div className="antd-query">
               <div className="antd-query__left">
-                <label htmlFor="">Mã</label>
                 <div className="search">
                   <CiSearch size={20} className="search__icon" />
                   <input type="text" placeholder="Search...." />

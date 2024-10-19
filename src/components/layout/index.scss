@@ -20,6 +20,48 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
   max-width: 72px !important;
   width: 72px !important;
 }
+// Sub menu
+.sider-submenu {
+  position: absolute;
+  text-align: center;
+  z-index: 10;
+  top: 0;
+  left: 71px;
+  height: 100vh;
+  background-color: #fff;
+  animation-duration: 0.5s;
+  animation-fill-mode: forwards;
+
+  &.slide-in {
+    animation-name: slideIn;
+  }
+
+  &.slide-out {
+    animation-name: slideOut;
+  }
+}
+// Animations
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
 ///////////////////////////HEADER//////////////////////////
 @import url("https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap");
 .headerS {
