@@ -29,6 +29,9 @@ const Cbutton: React.FC<CustomButtonProps> = ({
         color: origin?.color || "white", // Màu chữ mặc định
         backgroundColor: origin?.bgcolor || "#5DC9EF", // Màu nền mặc định
         ...style, // Kết hợp với style từ props
+        borderRadius: "4px",
+        height: "36px",
+        border: "none",
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.backgroundColor =
