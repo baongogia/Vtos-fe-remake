@@ -36,6 +36,19 @@ const HeaderMain = ({
   >;
 }) => {
   const [submoduleName, setSubmoduleName] = useState<string>("");
+  const [subCategoryName, setSubCategoryName] = useState<string>("");
+  const [category, setCategory] = useState<string>("");
+  // Wrapping localStorage.setItem to automatically trigger the custom event
+  const originalSetItem = localStorage.setItem;
+  localStorage.setItem = function (key, value) {
+    const oldValue = localStorage.getItem(key);
+    if (oldValue !== value) {
+      // Chỉ phát sự kiện khi giá trị thay đổi
+      originalSetItem.apply(this, arguments);
+      const event = new Event("localStorageUpdate");
+      window.dispatchEvent(event);
+    }
+  };
 
   const loadShipInfo = () => {
     const storageData = localStorage.getItem("selectedData");
@@ -82,24 +95,48 @@ const HeaderMain = ({
 
       const matchedModule = listModule.find(
         (module) =>
-          module.module_code.toLowerCase() === savedSubmodule.toLowerCase()
+          module.module_code.toLowerCase() === savedSubmodule?.toLowerCase()
       );
-      console.log(matchedModule);
-
       if (matchedModule) {
         setSubmoduleName(matchedModule.module_name);
       }
     }
   };
+  const findSubCategoryTitle = () => {
+    const category = localStorage.getItem("selectedMenuItem");
+    setCategory(category || "");
+
+    const activeIndex = parseInt(
+      localStorage.getItem(`activeIndex_${category}`) || "0",
+      10
+    );
+
+    const categoriesData = JSON.parse(
+      localStorage.getItem("categoriesData") || "{}"
+    );
+    if (
+      category &&
+      categoriesData[category] &&
+      categoriesData[category].length > 0 && // Check if there are items in categoriesData[category]
+      categoriesData[category][activeIndex]
+    ) {
+      setSubCategoryName(categoriesData[category][activeIndex].title);
+    } else {
+      setSubCategoryName(""); // Set to empty string if no valid data is found
+    }
+  };
 
   useEffect(() => {
-    loadShipInfo();
-    getSubmoduleNameFromCookies();
-
     const handleStorageChange = () => {
       loadShipInfo();
+      getSubmoduleNameFromCookies();
+      findSubCategoryTitle();
     };
 
+    // Initial load
+    handleStorageChange();
+
+    // Listen for custom "localStorageUpdate" and "storage" events
     window.addEventListener("localStorageUpdate", handleStorageChange);
     window.addEventListener("storage", handleStorageChange);
 
@@ -107,7 +144,14 @@ const HeaderMain = ({
       window.removeEventListener("localStorageUpdate", handleStorageChange);
       window.removeEventListener("storage", handleStorageChange);
     };
-  }, []);
+  }, []); // Ensure you don't put unnecessary dependencies here
+
+  // Kiểm tra để hiển thị Breadcrumb chỉ với giá trị hợp lệ
+  const breadcrumbItems = [
+    submoduleName && { title: submoduleName },
+    category && { title: category },
+    subCategoryName && { title: subCategoryName },
+  ].filter(Boolean); // Lọc những giá trị null/undefined
 
   const items: MenuProps["items"] = [
     {
@@ -142,19 +186,7 @@ const HeaderMain = ({
         <div className="headerS__title-left">
           <p>VIETNAM TERMINAL OPERATION SYSTEM</p>
           <span>
-            <Breadcrumb
-              items={[
-                {
-                  title: `${submoduleName}`,
-                },
-                {
-                  title: "Application Center",
-                },
-                {
-                  title: " Application List",
-                },
-              ]}
-            />
+            <Breadcrumb items={breadcrumbItems as any[]} />
           </span>
         </div>
         <div className="headerS__title-right">

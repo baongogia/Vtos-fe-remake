@@ -12,19 +12,21 @@ const deleteCookie = (cookieName: string) => {
 
 // Hàm điều hướng và xử lý loading
 const handleClick = async (module: string) => {
-  console.log(module);
+  const category = localStorage.getItem("selectedMenuItem");
   deleteCookie("submodule");
   localStorage.removeItem("selectedMenuItem");
   localStorage.removeItem("siderCollapsed");
+  localStorage.removeItem("selectedData");
+  localStorage.removeItem("categoriesData");
   Object.keys(localStorage).forEach((key) => {
     if (key.startsWith("activeIndex_")) {
       localStorage.removeItem(key);
     }
   });
-  localStorage.setItem("activeIndex_1", "0");
+  localStorage.setItem(`activeIndex_${category}`, "0");
   switch (module) {
     case "SHIP":
-      window.location.href = "/ship/he_thong/thiet_lap_quy_luat";
+      window.location.href = "/ship/thiet_lap_quy_luat";
       break;
     case "CA":
       window.location.href = "/category/quan_ly";
