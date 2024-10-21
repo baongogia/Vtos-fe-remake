@@ -1,10 +1,28 @@
 {
-  "HomePage": {
-    "title": "Hello world!",
-    "login": "Login"
-  },
   "HeaderMain": {
     "title": "Login",
-    "email": "tienganhas@gmail.com"
+    "email": "tienganhas@gmail.com",
+    "category": "Choose category"
+  },
+  "ActionButtons": {
+    "add": "Add new row",
+    "delete": "Delete row",
+    "save": "Save"
+  },
+  "SetTing": {
+    "terminal": "Terminal",
+    "code": "Code",
+    "description": "Description",
+    "search": "Search for code..."
+  },
+  "InfoShip": {
+    "bay": "Bay No.",
+    "tier": "Tier No.",
+    "compartment": "Compartment No.",
+    "search": "Search for bay...",
+    "title": "Add new row",
+    "error_bay": "Please fill in Bay No.",
+    "error_tier": "Please fill in Tier No.",
+    "error_compartment": "Please fill in Compartment No."
   }
 }

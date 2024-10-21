@@ -11,6 +11,8 @@ import EditableCell from "@/components/editableCell";
 import generateFieldConfig from "@/utils/client/validationEditCell";
 import { IoIosAddCircle } from "react-icons/io";
 import { toast } from "react-toastify";
+import InputSearch from "@/components/basicUI/InputSearch";
+import { useTranslations } from "next-intl";
 //khai báo kiểu dữ liệu validate editCell
 const shipFields = {
   bay: Number,
@@ -20,6 +22,7 @@ const shipFields = {
 // Sinh ra fieldConfig tự động dựa trên shipFields
 const fieldConfig = generateFieldConfig(shipFields);
 function InfoShip() {
+  const t = useTranslations("InfoShip");
   const [form] = Form.useForm();
   const [modalVisible, setModalVisible] = useState(false);
   const [editingRows, setEditingRows] = useState<number[]>([]); // Chỉ lưu id của các row đang được chỉnh sửa
@@ -145,14 +148,14 @@ function InfoShip() {
       ),
     },
     {
-      title: "Số bay",
+      title: t("bay"),
       dataIndex: "bay",
       key: "bay",
       editable: true,
       sorter: (a: ShipInfo, b: ShipInfo) => a.bay - b.bay,
     },
     {
-      title: "Số tier",
+      title: t("tier"),
       dataIndex: "tier",
       key: "tier",
       editable: true,
@@ -160,7 +163,7 @@ function InfoShip() {
       dropdownOptions: ["Option 1", "Option 2", "Option 3"],
     },
     {
-      title: "Số khoang",
+      title: t("compartment"),
       dataIndex: "khoang",
       key: "khoang",
       editable: true,
@@ -204,14 +207,14 @@ function InfoShip() {
         layoutType={1}
         content1={
           <>
-            <ActionButtons
-              onAdd={() => setModalVisible(true)}
-              onSave={saveAll}
-              onDelete={handleDelete}
-              // onQuery={() => {}}
-              // isQueryHidden
-            />
-
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <InputSearch placeholder={t("search")} />
+              <ActionButtons
+                onAdd={() => setModalVisible(true)}
+                onSave={saveAll}
+                onDelete={handleDelete}
+              />
+            </div>
             <Form form={form} component={false}>
               <MyTable
                 components={{
@@ -230,7 +233,7 @@ function InfoShip() {
         }
       />
       <Modal
-        title="Thêm Thông tin tàu"
+        title={t("title")}
         visible={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={null}
@@ -238,10 +241,10 @@ function InfoShip() {
         <Form form={form} onFinish={handleAdd} layout="vertical">
           <Form.Item
             name="bay"
-            label="Số bay"
+            label={t("bay")}
             className="antd-form__item"
             required={false}
-            rules={[{ required: true, message: "Vui lòng nhập số bay" }]}
+            rules={[{ required: true, message: t("error_bay") }]}
           >
             <Input type="number" />
           </Form.Item>
@@ -249,8 +252,8 @@ function InfoShip() {
             className="antd-form__item"
             required={false}
             name="tier"
-            label="Số tier"
-            rules={[{ required: true, message: "Vui lòng nhập số tier" }]}
+            label={t("tier")}
+            rules={[{ required: true, message: t("error_tier") }]}
           >
             <Input type="number" />
           </Form.Item>
@@ -258,8 +261,8 @@ function InfoShip() {
             className="antd-form__item"
             required={false}
             name="khoang"
-            label="Số khoang"
-            rules={[{ required: true, message: "Vui lòng nhập số khoang" }]}
+            label={t("compartment")}
+            rules={[{ required: true, message: t("error_compartment") }]}
           >
             <Input type="number" />
           </Form.Item>

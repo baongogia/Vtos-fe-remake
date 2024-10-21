@@ -6,6 +6,7 @@ import { IoMdLogOut, IoMdNotificationsOutline } from "react-icons/io";
 import ChooseCategory from "../chooseCategory";
 import { useCallback, useEffect, useState } from "react";
 import LocaleSwitcher from "../changeLanguage";
+import { useTranslations } from "next-intl";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
 interface Module {
@@ -40,6 +41,7 @@ const HeaderMain = ({
   shipInfo: ShipInfo | null;
   setShipInfo: React.Dispatch<React.SetStateAction<ShipInfo | null>>;
 }) => {
+  const t = useTranslations("HeaderMain");
   const [submoduleName, setSubmoduleName] = useState<string>("");
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
@@ -155,7 +157,7 @@ const HeaderMain = ({
 
   const items: MenuProps["items"] = [
     {
-      label: <div onClick={() => showModal()}>Chọn phân hệ</div>,
+      label: <div onClick={() => showModal()}>{t("category")}</div>,
       key: "0",
     },
     // {
@@ -204,7 +206,7 @@ const HeaderMain = ({
               placement="bottomRight"
               arrow={{ pointAtCenter: true }}
             >
-              <IoSettingsOutline size={20} />
+              <IoSettingsOutline size={20} className="icon-setting" />
             </Dropdown>
             <IoMdNotificationsOutline size={20} />
             <IoMdLogOut size={20} />
