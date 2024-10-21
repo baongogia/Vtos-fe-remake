@@ -7,7 +7,7 @@ import EditableCell from "@/components/editableCell";
 import LayoutContent from "@/components/layoutContent";
 import { maxWeight } from "@/model/ship-definition/maxWeight";
 import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal, Table } from "antd";
+import { Button, Checkbox, Form, Input, Modal } from "antd";
 import React, { ReactNode, useState } from "react";
 import { IoIosAddCircle } from "react-icons/io";
 import { toast } from "react-toastify";
