@@ -350,65 +350,6 @@ const jsonData = {
 };
 
 // Danh sách các mục với icon và title thay thế
-const menuMapping: MenuMapping = {
-  thiet_lap_quy_luat: { icon: <GiShipWheel />, title: "Thiết Lập Quy Luật" },
-  thong_tin_so_do: { icon: <GiBus />, title: "Thông tin sơ đồ" },
-  thiet_ke_tau: { icon: <GiShipWheel />, title: "Thiết kế tàu" },
-  trong_luong_toi_da: { icon: <GiBus />, title: "Trọng lượng tối đa" },
-  in_so_do_tau: { icon: <GiBus />, title: "In sơ đồ tàu" },
-  ke_hoach_tau: { icon: <GiTruck />, title: "Kế hoạch tàu" },
-  ke_hoach_do_container: {
-    icon: <GiCarWheel />,
-    title: "Kế hoạch dỡ container",
-  },
-  ke_hoach_xep_container: {
-    icon: <GiBus />,
-    title: "Kế hoạch xếp container",
-  },
-  thong_ke_ke_hoach_xep_do: {
-    icon: <GiBus />,
-    title: "Thống kê kế hoạch xếp dỡ",
-  },
-  gan_cau: { icon: <GiBus />, title: "Gán cẩu" },
-  in_ke_hoach: { icon: <GiBus />, title: "In kế hoạch" },
-  cap_nhat_danh_sach_container_xuat_tau: {
-    icon: <GiBus />,
-    title: "Cập nhật danh sách container xuất tàu",
-  },
-  CMC: {
-    icon: <GiBus />,
-    title: "CMC",
-  },
-};
-
-// Đối tượng gộp chứa cả tiêu đề tiếng Việt và icon
-const groupMapping: GroupMapping = {
-  thiet_lap_quy_luat: {
-    title: "Thiết Lập Quy Luật",
-    icon: <DesktopOutlined />,
-    order: 1, // Vị trí thứ 1
-  },
-  dinh_dang: {
-    title: "Định Dạng",
-    icon: <UserOutlined />,
-    order: 2, // Vị trí thứ 2
-  },
-  thong_tin_tau: {
-    title: "Thông Tin Tàu",
-    icon: <FiInfo />,
-    order: 3, // Vị trí thứ 3
-  },
-  ke_hoach: {
-    title: "Kế Hoạch",
-    icon: <TeamOutlined />,
-    order: 4, // Vị trí thứ 4
-  },
-  pre_planning: {
-    title: "Pre Planning",
-    icon: <PieChartOutlined />,
-    order: 5, // Vị trí thứ 5
-  },
-};
 
 const SiderMain: React.FC<SiderMainProps> = ({
   collapsed,
@@ -419,6 +360,66 @@ const SiderMain: React.FC<SiderMainProps> = ({
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   clearShipInfo: () => void;
 }) => {
+  const menuMapping: MenuMapping = {
+    thiet_lap_quy_luat: { icon: <GiShipWheel />, title: "Thiết Lập Quy Luật" },
+    thong_tin_so_do: { icon: <GiBus />, title: "Thông tin sơ đồ" },
+    thiet_ke_tau: { icon: <GiShipWheel />, title: "Thiết kế tàu" },
+    trong_luong_toi_da: { icon: <GiBus />, title: "Trọng lượng tối đa" },
+    in_so_do_tau: { icon: <GiBus />, title: "In sơ đồ tàu" },
+    ke_hoach_tau: { icon: <GiTruck />, title: "Kế hoạch tàu" },
+    ke_hoach_do_container: {
+      icon: <GiCarWheel />,
+      title: "Kế hoạch dỡ container",
+    },
+    ke_hoach_xep_container: {
+      icon: <GiBus />,
+      title: "Kế hoạch xếp container",
+    },
+    thong_ke_ke_hoach_xep_do: {
+      icon: <GiBus />,
+      title: "Thống kê kế hoạch xếp dỡ",
+    },
+    gan_cau: { icon: <GiBus />, title: "Gán cẩu" },
+    in_ke_hoach: { icon: <GiBus />, title: "In kế hoạch" },
+    cap_nhat_danh_sach_container_xuat_tau: {
+      icon: <GiBus />,
+      title: "Cập nhật danh sách container xuất tàu",
+    },
+    CMC: {
+      icon: <GiBus />,
+      title: "CMC",
+    },
+  };
+
+  // Đối tượng gộp chứa cả tiêu đề tiếng Việt và icon
+  const groupMapping: GroupMapping = {
+    thiet_lap_quy_luat: {
+      title: "Thiết Lập Quy Luật",
+      icon: <DesktopOutlined />,
+      order: 1, // Vị trí thứ 1
+    },
+    dinh_dang: {
+      title: "Định Dạng",
+      icon: <UserOutlined />,
+      order: 3, // Vị trí thứ 2
+    },
+    thong_tin_tau: {
+      title: "Thông Tin Tàu",
+      icon: <FiInfo />,
+      order: 2, // Vị trí thứ 3
+    },
+    ke_hoach: {
+      title: "Kế Hoạch",
+      icon: <TeamOutlined />,
+      order: 4, // Vị trí thứ 4
+    },
+    pre_planning: {
+      title: "Pre Planning",
+      icon: <PieChartOutlined />,
+      order: 5, // Vị trí thứ 5
+    },
+  };
+
   const { categoriesData, moduleData } = createCategoriesData(
     jsonData,
     groupMapping,
@@ -445,9 +446,14 @@ const SiderMain: React.FC<SiderMainProps> = ({
 
   useEffect(() => {
     localStorage.setItem("selectedMenuItem", selectedMenuItem);
-    localStorage.setItem("categoriesData", JSON.stringify(categoriesData));
-    const storageEvent = new Event("localStorageUpdate");
+    try {
+      const dataToStore = JSON.stringify(categoriesData);
+      localStorage.setItem("categoriesData", dataToStore);
+      const storageEvent = new Event("localStorageUpdate");
       window.dispatchEvent(storageEvent);
+    } catch (error) {
+      console.error("Error saving categoriesData to localStorage:", error);
+    }
   }, [selectedMenuItem, categoriesData]);
 
   const handleMouseEnter = (key: string) => {
@@ -468,7 +474,7 @@ const SiderMain: React.FC<SiderMainProps> = ({
     localStorage.removeItem("selectedData");
     localStorage.setItem(`activeIndex_${key}`, "0");
     const storageEvent = new Event("localStorageUpdate");
-      window.dispatchEvent(storageEvent);
+    window.dispatchEvent(storageEvent);
     clearShipInfo(); // Xóa thông tin tàu hiện tại
   };
   const handleCategoryClick = (key: string) => {
@@ -510,7 +516,7 @@ const SiderMain: React.FC<SiderMainProps> = ({
                 }}
               >
                 <Image
-                  src="https://cehsoft.com/wp-content/uploads/2024/09/logo-cehsoft-300x87.png"
+                  src="/assets/logo/logo CEH.png"
                   width={110}
                   height={35.24}
                   alt="CEHSOFT Logo"
