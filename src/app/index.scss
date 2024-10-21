@@ -3,17 +3,41 @@
   position: relative;
   height: 100vh;
   display: flex;
+  background: linear-gradient(to right, #70c2f5, #ffffff);
   align-items: center;
   justify-content: space-between;
-  perspective: 1000px;
+
+  &__background-image {
+    width: 60vw;
+    height: 100%;
+    pointer-events: none;
+    background-image: url("/assets/image/ship-nobg.png");
+    background-repeat: no-repeat;
+    background-position: -25.5vw;
+    margin-top: 5vh;
+    background-size: 96vw;
+    transition: all 1.5s ease-in-out;
+    transform: translateX(-100%);
+    &.active {
+      transform: translateX(0%);
+    }
+  }
+
+  &__form-container {
+    width: 40vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 
   &__logo {
     position: absolute;
     top: 16px;
     right: 16px;
     z-index: 100;
-    width: 210px;
-    height: 60px;
+    width: 12vw;
+    height: 6vh;
     cursor: pointer;
     background-image: url("/assets/logo/logo CEH.png");
     background-size: cover;
@@ -21,40 +45,10 @@
     background-position: center;
   }
 
-  &__background-image {
+  &__form-category {
     position: absolute;
-    z-index: 10;
-    top: 1%;
-    // left: -27%;
-    left: -90%;
-    pointer-events: none;
-    width: 100%;
-    height: 100%;
-    background-image: url("/assets/image/ship-nobg.png");
-    background-size: cover;
-    background-position: center;
-    transition: all 1.5s ease-in-out;
-    &.active {
-      transform: translateX(65%);
-    }
-    img {
-      width: 77.5%;
-    }
-  }
-
-  &__gradient-overlay {
-    position: absolute;
-    height: 100vh;
-    width: 100vw;
-    background: linear-gradient(to right, #70c2f5, #ffffff);
-    top: 0;
-    left: 0;
-  }
-
-  &__additional-container {
     width: 38%;
     height: 65vh;
-    position: absolute;
     left: 62%;
     display: flex;
     flex-direction: column;
@@ -65,7 +59,7 @@
     opacity: 0;
     padding: 20px;
     border-radius: 10px;
-    transition: all 0.5s ease;
+    transition: all 0.7s ease;
     z-index: 100;
     &.open {
       transform: translateX(0);
@@ -73,36 +67,28 @@
     }
   }
 
-  &__form-container {
-    width: 60vw;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
   .login_form {
+    width: 26.5vw;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
     color: #000;
-    position: absolute;
-    width: 25%;
-    top: 30%;
-    left: 70%;
     transition: all 0.5s ease-out;
     opacity: 1;
     transform: translateX(0);
     z-index: 100;
+    box-sizing: border-box;
 
     &.slide {
-      transform: translateY(20%);
+      transform: translateY(30%);
       opacity: 0;
       pointer-events: none;
     }
 
     &__title {
-      font-size: 1.4rem;
+      width: 100%;
+      font-size: 1.36vw;
+      flex-grow: 1;
       font-weight: bold;
       line-height: 1.5rem;
       background: linear-gradient(to right, #4cb1dc, #266e8d);
@@ -174,11 +160,11 @@
         font-size: 1.125rem;
         color: #03053d;
         outline: none;
-        text-indent: 18px;
+        text-indent: 20px;
         &-password {
           font-size: 1.125rem;
           border-radius: 10px;
-          padding: 8px 8px 8px 25px;
+          padding: 8px 8px 8px 27px;
         }
       }
     }
@@ -190,6 +176,7 @@
       line-height: 1.5rem;
       &:hover {
         cursor: pointer;
+        text-decoration: underline;
       }
     }
 
@@ -296,7 +283,7 @@
 // Disable scroll behavior
 .no-scroll {
   overflow: hidden;
-  height: 100%;
+  height: 100vh;
 }
 // antd box
 .antd-box {
