@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import Ctable from "@/components/basicUI/Ctable";
 import LayoutContent from "@/components/layoutContent";
 import { Schedule } from "@/model/ship-schedule/schedule";
 import {
@@ -8,12 +10,10 @@ import {
   RadioChangeEvent,
   Select,
   Space,
-  Table,
-  TableProps,
+  TableProps
 } from "antd";
 import React, { useState } from "react";
 import "./index.scss";
-import Ctable from "@/components/basicUI/Ctable";
 
 function ShipPlan() {
   const [value, setValue] = useState(1);
@@ -21,7 +21,7 @@ function ShipPlan() {
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
-  const [data, setData] = useState<Schedule[]>([
+  const [data] = useState<Schedule[]>([
     {
       shipId: "ABC123",
       trip: 1001,
@@ -90,8 +90,8 @@ function ShipPlan() {
       dataIndex: "key",
       width: "60px",
       key: "index",
-      render: (_, __, index) => index + 1,
-      sorter: (a, b) => a.key - b.key,
+      render: (_: any, __: any, index: number) => index + 1,
+      sorter: (a: any, b: any) => a.key - b.key,
       fixed: true,
     },
     {
@@ -99,28 +99,28 @@ function ShipPlan() {
       dataIndex: "shipId",
       key: "shipId",
       // Enable sorting if you have relevant data, otherwise keep it undefined
-      sorter: (a, b) => a.shipId.localeCompare(b.shipId), // Example sorter, adjust as needed
+      sorter: (a: Schedule, b: Schedule) => a.shipId.localeCompare(b.shipId), // Example sorter, adjust as needed
       width: "315px",
     },
     {
       title: "Chuyến",
       dataIndex: "trip",
       key: "trip",
-      sorter: (a, b) => parseFloat(a.trip) - parseFloat(b.trip), // Sorting based on string values
+      sorter: (a: Schedule, b: Schedule) => a.trip - b.trip, // Sorting based on string values
       width: "315px",
     },
     {
       title: "Năm",
       dataIndex: "year",
       key: "year",
-      sorter: (a, b) => parseFloat(a.year) - parseFloat(b.year), // Sorting based on string values
+      sorter: (a: Schedule, b: Schedule) => a.year - b.year, // Sorting based on string values
       width: "315px",
     },
     {
       title: "Key tàu",
       dataIndex: "shipKey",
       key: "shipKey",
-      sorter: (a, b) => parseFloat(a.shipKey) - parseFloat(b.shipKey), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.shipKey - b.shipKey, // Sorting based on number values
       width: "315px",
     },
     {
@@ -128,42 +128,42 @@ function ShipPlan() {
       dataIndex: "imVoyNo",
       key: "imVoyNo",
       width: "315px",
-      sorter: (a, b) => parseFloat(a.imVoyNo) - parseFloat(b.imVoyNo), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.imVoyNo - b.imVoyNo, // Sorting based on number values
     },
     {
       title: "Out-Voy.No",
       dataIndex: "outVoyNo",
       key: "outVoyNo",
       width: "315px",
-      sorter: (a, b) => parseFloat(a.outVoyNo) - parseFloat(b.outVoyNo), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.outVoyNo - b.outVoyNo,// Sorting based on number values
     },
     {
       title: "Service in",
       dataIndex: "serviceIn",
       key: "serviceIn",
       width: "315px",
-      sorter: (a, b) => a.serviceIn.localeCompare(b.serviceIn), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.serviceIn.localeCompare(b.serviceIn), // Sorting based on number values
     },
     {
       title: "Hãng tàu",
       dataIndex: "shipBrand",
       key: "shipBrand",
       width: "315px",
-      sorter: (a, b) => a.shipBrand.localeCompare(b.shipBrand), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.shipBrand.localeCompare(b.shipBrand), // Sorting based on number values
     },
     {
       title: "ATB",
       dataIndex: "ATB",
       key: "ATB",
       width: "315px",
-      sorter: (a, b) => a.ATB.localeCompare(b.ATB), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.ATB.localeCompare(b.ATB), // Sorting based on number values
     },
     {
       title: "ATD",
       dataIndex: "ATD",
       key: "ATD",
       width: "315px",
-      sorter: (a, b) => a.ATD.localeCompare(b.ATD), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.ATD.localeCompare(b.ATD), // Sorting based on number values
     },
   ];
 
@@ -199,9 +199,9 @@ function ShipPlan() {
   const onButtonClick = () => {
     if (selectedData) {
       localStorage.setItem("selectedData", JSON.stringify(selectedData));
-      // Trigger a custom event to notify other components that localStorage has changed
-      const storageEvent = new Event("localStorageUpdate");
-      window.dispatchEvent(storageEvent);
+      // // Trigger a custom event to notify other components that localStorage has changed
+      // const storageEvent = new Event("localStorageUpdate");
+      // window.dispatchEvent(storageEvent);
     } else {
       console.log("No data selected");
     }

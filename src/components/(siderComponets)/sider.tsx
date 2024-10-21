@@ -42,6 +42,8 @@ const SiderComponents: React.FC<SiderComponentsProps> = ({
     });
     setActiveIndex(index);
     localStorage.setItem(`activeIndex_${selectedMenuItem}`, index.toString());
+    const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
     onCategoryClick(selectedMenuItem); // Gọi hàm onCategoryClick
   };
 

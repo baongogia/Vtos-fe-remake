@@ -44,7 +44,7 @@ interface CategoriesData {
 }
 
 interface SortedModuleData {
-  [key: string]: ModuleData;
+  [key: string]: ModuleData; // Đã thêm chữ ký chỉ mục để giải quyết lỗi
 }
 
 export const createCategoriesData = (
@@ -54,11 +54,12 @@ export const createCategoriesData = (
   prefix: string
 ): { categoriesData: CategoriesData; moduleData: SortedModuleData } => {
   const categoriesData: CategoriesData = {};
-  const moduleData: { [key: string]: ModuleData } = {};
+  const moduleData: SortedModuleData = {}; // Sử dụng SortedModuleData với chữ ký chỉ mục
 
   jsonData.permission.forEach((permissionItem) => {
     const menu = permissionItem.menu;
     const status = permissionItem.status;
+
     // Kiểm tra nếu menu bắt đầu bằng tiền tố được truyền vào (prefix)
     if (status === "PERMIT" && menu.startsWith(prefix)) {
       const splitMenu = menu.split("/");
@@ -107,7 +108,7 @@ export const createCategoriesData = (
     .reduce((acc, key) => {
       acc[key] = moduleData[key];
       return acc;
-    }, {});
+    }, {} as SortedModuleData);
 
   return { categoriesData, moduleData: sortedModuleData };
 };

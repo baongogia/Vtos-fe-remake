@@ -14,7 +14,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   const [collapsed, setCollapsed] = useState(true);
   const [ready, setReady] = useState(false); // Thêm biến ready để chờ trạng thái collapsed
   const {
-    token: { colorBgContainer, borderRadiusLG },
+    token: { borderRadiusLG },
   } = theme.useToken();
 
   const [shipInfo, setShipInfo] = useState<{
@@ -40,6 +40,8 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (ready) {
       localStorage.setItem("siderCollapsed", JSON.stringify(collapsed));
+      const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
     }
   }, [collapsed, ready]);
 
@@ -58,7 +60,6 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
         token: {
           colorPrimary: "#5DC9EF",
           colorBgLayout: "#F3F4F6",
-          colorTextMenuSelected: "#10B981",
         },
         components: {
           Radio: {

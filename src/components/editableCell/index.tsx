@@ -2,7 +2,7 @@ import { Checkbox, DatePicker, Form, Input, Select } from "antd";
 import moment from "moment";
 import React from "react";
 import CinputNumber from "../basicUI/CinputNumber";
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 interface EditableCellProps {
   editing: boolean;
   dataIndex: string;
@@ -12,6 +12,7 @@ interface EditableCellProps {
   onUpdateRow: (updatedRow: any) => void;
   fieldConfig: any; // Nhận fieldConfig từ component cha
   dropdownOptions?: string[];
+  children: React.ReactNode;
 }
 const EditableCell: React.FC<EditableCellProps> = ({
   editing,

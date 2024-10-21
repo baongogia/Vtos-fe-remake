@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
 import Ctable from "@/components/basicUI/Ctable";
@@ -6,7 +7,7 @@ import LayoutContent from "@/components/layoutContent";
 import { Setting } from "@/model/setting";
 import generateFieldConfig from "@/utils/client/validationEditCell";
 import { Button, Checkbox, Form, Input, Modal } from "antd";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { IoIosAddCircle } from "react-icons/io";
 import { toast } from "react-toastify";
 // import ChooseCategory from "@/components/categoryModal";
@@ -68,12 +69,13 @@ const SetTing = () => {
   const saveAll = () => {
     try {
       // Mảng để lưu các hàng đã được chỉnh sửa
-      const updatedRows = [];
+      const updatedRows: Setting[] = [];
+
 
       const updatedData = data.map((row) => {
         if (rowForms[row.id]) {
           const hasChanges = Object.keys(rowForms[row.id]).some(
-            (key) => rowForms[row.id][key] !== row[key as keyof Setting]
+            (key) => rowForms[row.id][key as keyof Setting] !== row[key as keyof Setting]
           );
 
           if (hasChanges) {
@@ -136,10 +138,10 @@ const SetTing = () => {
     }
   };
 
-  // Handle checkbox change
-  const handleCheckboxChange = (checkedValues: any) => {
-    console.log("Checked values: ", checkedValues);
-  };
+  // // Handle checkbox change
+  // const handleCheckboxChange = (checkedValues: any) => {
+  //   console.log("Checked values: ", checkedValues);
+  // };
 
   const columns = [
     {
@@ -147,8 +149,8 @@ const SetTing = () => {
       dataIndex: "key",
       width: "60px",
       key: "index",
-      render: (_, __, index) => index + 1,
-      sorter: (a, b) => a.key - b.key,
+      render: (_: any, __: any, index: number) => index + 1,
+      sorter: (a: any, b: any) => a.key - b.key,
       fixed: true,
     },
     {
@@ -164,7 +166,7 @@ const SetTing = () => {
       width: "50px",
       dataIndex: "select",
       key: "select",
-      render: (_, record) => (
+      render: (_: any, record: Setting) => (
         <Checkbox
           checked={selectedRows.includes(record.id)}
           onChange={() => handleSelect(record.id)}
@@ -176,49 +178,54 @@ const SetTing = () => {
       dataIndex: "terminal",
       key: "terminal",
       editable: true,
-      sorter: (a, b) => a.terminal.localeCompare(b.terminal), // Sorting based on string values
+      sorter: (a: Setting, b: Setting) => a.terminal.localeCompare(b.terminal), // Sorting based on string values
     },
     {
       title: "Code",
       dataIndex: "code",
       key: "code",
       editable: true,
-      sorter: (a, b) => a.code.localeCompare(b.code), // Sorting based on string values
+      sorter: (a: Setting, b: Setting) => a.code.localeCompare(b.code), // Sorting based on string values
     },
     {
       title: "Diễn giải",
       dataIndex: "dienGai",
       key: "dienGai",
       editable: true,
-      sorter: (a, b) => a.dienGai.localeCompare(b.dienGai), // Sorting based on string values
+      sorter: (a: Setting, b: Setting) => a.dienGai.localeCompare(b.dienGai), // Sorting based on string values
     },
-  ].map((col) => ({
-    ...col,
-    onCell: (record: Setting) => ({
-      record,
-      editable: col.editable,
-      dataIndex: col.dataIndex,
-      title: col.title,
-      editing: isEditing(record),
-      onUpdateRow: (updatedRow: Setting) => {
-        setRowForms((prev) => {
-          const previousRow = prev[record.id] || record;
-          // Chỉ cập nhật giá trị nào đã thay đổi, giữ nguyên các giá trị khác
-          const mergedRow = {
-            ...previousRow,
-            [col.dataIndex]:
-              updatedRow[col.dataIndex] ?? previousRow[col.dataIndex],
-          };
-          return {
-            ...prev,
-            [record.id]: mergedRow,
-          };
-        });
-      },
-      fieldConfig,
-      dropdownOptions: col.dropdownOptions,
-    }),
-  }));
+  ].map((col) => {
+    // Add a type guard to handle `dropdownOptions`
+    const { dropdownOptions, ...restCol } = col as any; // casting to handle dropdownOptions
+
+    return {
+      ...restCol,
+      onCell: (record: Setting) => ({
+        record,
+        editable: col.editable,
+        dataIndex: col.dataIndex as keyof Setting,
+        title: col.title as ReactNode,
+        editing: isEditing(record),
+        onUpdateRow: (updatedRow: Setting) => {
+          setRowForms((prev) => {
+            const previousRow = prev[record.id] || record;
+            const mergedRow = {
+              ...previousRow,
+              [col.dataIndex as keyof Setting]:
+                updatedRow[col.dataIndex as keyof Setting] ??
+                previousRow[col.dataIndex as keyof Setting],
+            };
+            return {
+              ...prev,
+              [record.id]: mergedRow,
+            };
+          });
+        },
+        fieldConfig,
+        dropdownOptions: dropdownOptions || undefined, // Only add dropdownOptions if available
+      }),
+    };
+  });
 
   return (
     <>

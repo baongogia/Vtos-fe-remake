@@ -18,7 +18,8 @@ const Login = () => {
   const [signInForm] = useForm<LoginFormValues>();
   const [openCategory, setOpenCategory] = useState<boolean>(false);
   const [backgroundActive, setBackgroundActive] = useState<boolean>(false);
-  const [loginError, setLoginError] = useState<string>("");
+  // const [loginError, setLoginError] = useState<string>("");
+  const [loginError] = useState<string>("");
   // const router = useRouter();
   // Chặn cuộn khi component mount và bỏ chặn khi unmount
   useEffect(() => {

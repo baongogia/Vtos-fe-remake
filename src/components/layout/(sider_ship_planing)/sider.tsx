@@ -446,6 +446,8 @@ const SiderMain: React.FC<SiderMainProps> = ({
   useEffect(() => {
     localStorage.setItem("selectedMenuItem", selectedMenuItem);
     localStorage.setItem("categoriesData", JSON.stringify(categoriesData));
+    const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
   }, [selectedMenuItem, categoriesData]);
 
   const handleMouseEnter = (key: string) => {
@@ -465,6 +467,8 @@ const SiderMain: React.FC<SiderMainProps> = ({
     });
     localStorage.removeItem("selectedData");
     localStorage.setItem(`activeIndex_${key}`, "0");
+    const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
     clearShipInfo(); // Xóa thông tin tàu hiện tại
   };
   const handleCategoryClick = (key: string) => {

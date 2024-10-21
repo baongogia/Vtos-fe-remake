@@ -86,6 +86,9 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
     gap: 5px;
     padding-left: 12px;
     margin-bottom: 20px;
+    li.ant-breadcrumb-separator {
+      color: white !important;
+    }
     p {
       text-transform: capitalize;
       font-size: 20px;
