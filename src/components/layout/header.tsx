@@ -12,9 +12,18 @@ interface Module {
   module_code: string;
   module_name: string;
 }
-const listModule: Module[] = JSON.parse(
-  `[{\"module_code\": \"CA\", \"module_name\": \"Category\"},{\"module_code\": \"OM\", \"module_name\": \"Operation Management\"},{\"module_code\": \"MC\", \"module_name\": \"Monitoring and Control\"},{\"module_code\": \"YARD\", \"module_name\": \"Yard Planning\"}, \t\t\t\t{\"module_code\": \"SHIP\", \"module_name\": \"Ship Planning\"},{\"module_code\": \"CD\", \"module_name\": \"Change Data\"},{\"module_code\": \"BERTH\", \"module_name\": \"Berth Planning\"}, \t\t\t\t{\"module_code\": \"HIS\", \"module_name\": \"His Viewer\"},{\"module_code\": \"RP\", \"module_name\": \"Report\"},{\"module_code\": \"EDI\", \"module_name\": \"Electronic Data Interchange\"}]`
-);
+const listModule: Module[] = JSON.parse(`
+  [{"module_code": "CA", "module_name": "Category"},
+  {"module_code": "OM", "module_name": "Operation Management"},
+  {"module_code": "MC", "module_name": "Monitoring and Control"},
+  {"module_code": "YARD", "module_name": "Yard Planning"},
+  {"module_code": "SHIP", "module_name": "Ship Planning"},
+  {"module_code": "CD", "module_name": "Change Data"},
+  {"module_code": "BERTH", "module_name": "Berth Planning"},
+  {"module_code": "HIS", "module_name": "His Viewer"},
+  {"module_code": "RP", "module_name": "Report"},
+  {"module_code": "EDI", "module_name": "Electronic Data Interchange"}]
+`);
 interface ShipInfo {
   shipId: string;
   trip?: number;
@@ -46,34 +55,28 @@ const HeaderMain = ({
   //   }
   // };
 
-  const loadShipInfo = () => {
+  const loadShipInfo = useCallback(() => {
     const storageData = localStorage.getItem("selectedData");
     if (storageData) {
       try {
         const parsedData = JSON.parse(storageData);
-        if (parsedData.shipId) {
-          if (
-            !shipInfo ||
-            parsedData.shipId !== shipInfo.shipId ||
-            parsedData.trip !== shipInfo.trip ||
-            parsedData.year !== shipInfo.year ||
-            parsedData.shipName !== shipInfo.shipName ||
-            parsedData.shipBrand !== shipInfo.shipBrand
-          ) {
-            setShipInfo({
-              shipId: parsedData.shipId,
-              trip: parsedData.trip || "",
-              year: parsedData.year || "",
-              shipName: parsedData.shipName || "",
-              shipBrand: parsedData.shipBrand || "",
-            });
-          }
+        if (
+          parsedData.shipId &&
+          (!shipInfo || parsedData.shipId !== shipInfo.shipId)
+        ) {
+          setShipInfo({
+            shipId: parsedData.shipId,
+            trip: parsedData.trip || "",
+            year: parsedData.year || "",
+            shipName: parsedData.shipName || "",
+            shipBrand: parsedData.shipBrand || "",
+          });
         }
       } catch (error) {
         console.error("Error parsing localStorage data:", error);
       }
     }
-  };
+  }, [shipInfo, setShipInfo]);
 
   const getCookie = (name: string): string | null => {
     const value = `; ${document.cookie}`;
@@ -98,29 +101,24 @@ const HeaderMain = ({
       }
     }
   }, []);
-  const findSubCategoryTitle = () => {
-    const category = localStorage.getItem("selectedMenuItem");
-    setCategory(category || "");
+  const findSubCategoryTitle = useCallback(() => {
+    const category = localStorage.getItem("selectedMenuItem") || "";
+    setCategory(category);
 
     const activeIndex = parseInt(
       localStorage.getItem(`activeIndex_${category}`) || "0",
       10
     );
-
     const categoriesData = JSON.parse(
       localStorage.getItem("categoriesData") || "{}"
     );
-    if (
-      category &&
-      categoriesData[category] &&
-      categoriesData[category].length > 0 && // Check if there are items in categoriesData[category]
-      categoriesData[category][activeIndex]
-    ) {
+
+    if (category && categoriesData[category]?.[activeIndex]) {
       setSubCategoryName(categoriesData[category][activeIndex].title);
     } else {
-      setSubCategoryName(""); // Set to empty string if no valid data is found
+      setSubCategoryName("");
     }
-  };
+  }, []);
 
   useEffect(() => {
     const handleStorageChange = () => {

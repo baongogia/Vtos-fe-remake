@@ -10,7 +10,7 @@ import {
   RadioChangeEvent,
   Select,
   Space,
-  TableProps
+  TableProps,
 } from "antd";
 import React, { useState } from "react";
 import "./index.scss";
@@ -135,21 +135,23 @@ function ShipPlan() {
       dataIndex: "outVoyNo",
       key: "outVoyNo",
       width: "315px",
-      sorter: (a: Schedule, b: Schedule) => a.outVoyNo - b.outVoyNo,// Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.outVoyNo - b.outVoyNo, // Sorting based on number values
     },
     {
       title: "Service in",
       dataIndex: "serviceIn",
       key: "serviceIn",
       width: "315px",
-      sorter: (a: Schedule, b: Schedule) => a.serviceIn.localeCompare(b.serviceIn), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) =>
+        a.serviceIn.localeCompare(b.serviceIn), // Sorting based on number values
     },
     {
       title: "Hãng tàu",
       dataIndex: "shipBrand",
       key: "shipBrand",
       width: "315px",
-      sorter: (a: Schedule, b: Schedule) => a.shipBrand.localeCompare(b.shipBrand), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) =>
+        a.shipBrand.localeCompare(b.shipBrand), // Sorting based on number values
     },
     {
       title: "ATB",
@@ -200,8 +202,8 @@ function ShipPlan() {
     if (selectedData) {
       localStorage.setItem("selectedData", JSON.stringify(selectedData));
       // // Trigger a custom event to notify other components that localStorage has changed
-      // const storageEvent = new Event("localStorageUpdate");
-      // window.dispatchEvent(storageEvent);
+      const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
     } else {
       console.log("No data selected");
     }
