@@ -9,13 +9,13 @@
 
   &__background-image {
     width: 60vw;
-    height: 100%;
+    height: 120vh;
     pointer-events: none;
     background-image: url("/assets/image/ship-nobg.png");
     background-repeat: no-repeat;
     background-position: -25.5vw;
     margin-top: 5vh;
-    background-size: 96vw;
+    background-size: 94vw;
     transition: all 1.5s ease-in-out;
     transform: translateX(-100%);
     &.active {
@@ -34,13 +34,13 @@
   &__logo {
     position: absolute;
     top: 16px;
-    right: 16px;
     z-index: 100;
+    right: 16px;
     width: 12vw;
     height: 6vh;
     cursor: pointer;
     background-image: url("/assets/logo/logo CEH.png");
-    background-size: cover;
+    background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
   }
