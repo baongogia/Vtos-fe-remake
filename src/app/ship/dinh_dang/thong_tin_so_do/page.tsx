@@ -1,10 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
 import LayoutContent from "@/components/layoutContent";
 import { ShipInfo } from "@/model/ship-definition/shipInfo";
 import { Button, Checkbox, Form, Input, Modal } from "antd";
-import { useState } from "react";
-
+import { ReactNode, useState } from "react";
+import { ColumnsType } from "antd/lib/table";
 import MyTable from "@/components/basicUI/Ctable";
 import EditableCell from "@/components/editableCell";
 import generateFieldConfig from "@/utils/client/validationEditCell";
@@ -45,12 +46,14 @@ function InfoShip() {
   const saveAll = () => {
     try {
       // Mảng để lưu các hàng đã được chỉnh sửa
-      const updatedRows = [];
+      const updatedRows: ShipInfo[] = [];
 
       const updatedData = data.map((row) => {
         if (rowForms[row.id]) {
           const hasChanges = Object.keys(rowForms[row.id]).some(
-            (key) => rowForms[row.id][key] !== row[key as keyof ShipInfo]
+            (key) =>
+              rowForms[row.id][key as keyof ShipInfo] !==
+              row[key as keyof ShipInfo]
           );
 
           if (hasChanges) {
@@ -113,13 +116,13 @@ function InfoShip() {
     }
   };
 
-  const columns = [
+  const column: ColumnsType<ShipInfo> = [
     {
       title: "",
       dataIndex: "key",
       key: "index",
       width: "50px",
-      render: (_, __, index) => index + 1,
+      render: (_: any, __: any, index: number) => index + 1,
     },
     {
       title: (
@@ -134,7 +137,7 @@ function InfoShip() {
       width: "50px",
       dataIndex: "select",
       key: "select",
-      render: (_, record) => (
+      render: (_: any, record: ShipInfo) => (
         <Checkbox
           checked={selectedRows.includes(record.id)}
           onChange={() => handleSelect(record.id)}
@@ -146,14 +149,14 @@ function InfoShip() {
       dataIndex: "bay",
       key: "bay",
       editable: true,
-      sorter: (a, b) => a.bay - b.bay,
+      sorter: (a: ShipInfo, b: ShipInfo) => a.bay - b.bay,
     },
     {
       title: "Số tier",
       dataIndex: "tier",
       key: "tier",
       editable: true,
-      sorter: (a, b) => a.tier - b.tier,
+      sorter: (a: ShipInfo, b: ShipInfo) => a.tier - b.tier,
       dropdownOptions: ["Option 1", "Option 2", "Option 3"],
     },
     {
@@ -161,36 +164,40 @@ function InfoShip() {
       dataIndex: "khoang",
       key: "khoang",
       editable: true,
-      sorter: (a, b) => a.khoang - b.khoang,
+      sorter: (a: ShipInfo, b: ShipInfo) => a.khoang - b.khoang,
     },
-  ].map((col) => ({
-    ...col,
-    onCell: (record: ShipInfo) => ({
-      record,
-      editable: col.editable,
-      dataIndex: col.dataIndex,
-      title: col.title,
-      editing: isEditing(record),
-      onUpdateRow: (updatedRow: ShipInfo) => {
-        setRowForms((prev) => {
-          const previousRow = prev[record.id] || record;
-          // Chỉ cập nhật giá trị nào đã thay đổi, giữ nguyên các giá trị khác
-          const mergedRow = {
-            ...previousRow,
-            [col.dataIndex]:
-              updatedRow[col.dataIndex] ?? previousRow[col.dataIndex],
-          };
-          return {
-            ...prev,
-            [record.id]: mergedRow,
-          };
-        });
-      },
-      fieldConfig,
-      dropdownOptions: col.dropdownOptions,
-    }),
-  }));
+  ].map((col) => {
+    // Add a type guard to handle `dropdownOptions`
+    const { dropdownOptions, ...restCol } = col as any; // casting to handle dropdownOptions
 
+    return {
+      ...restCol,
+      onCell: (record: ShipInfo) => ({
+        record,
+        editable: col.editable,
+        dataIndex: col.dataIndex as keyof ShipInfo,
+        title: col.title as ReactNode,
+        editing: isEditing(record),
+        onUpdateRow: (updatedRow: ShipInfo) => {
+          setRowForms((prev) => {
+            const previousRow = prev[record.id] || record;
+            const mergedRow = {
+              ...previousRow,
+              [col.dataIndex as keyof ShipInfo]:
+                updatedRow[col.dataIndex as keyof ShipInfo] ??
+                previousRow[col.dataIndex as keyof ShipInfo],
+            };
+            return {
+              ...prev,
+              [record.id]: mergedRow,
+            };
+          });
+        },
+        fieldConfig,
+        dropdownOptions: dropdownOptions || undefined, // Only add dropdownOptions if available
+      }),
+    };
+  });
   return (
     <>
       <LayoutContent
@@ -212,7 +219,7 @@ function InfoShip() {
                     cell: EditableCell,
                   },
                 }}
-                columns={columns}
+                columns={column}
                 pageSize={14}
                 dataSource={data}
                 onRowDoubleClick={onRowDoubleClick}

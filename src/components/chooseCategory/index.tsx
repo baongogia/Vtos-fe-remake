@@ -1,7 +1,11 @@
 import { Col, Row } from "antd";
 import "./index.scss";
 
-const listModule = JSON.parse(
+interface Module {
+  module_code: string;
+  module_name: string;
+}
+const listModule: Module[] = JSON.parse(
   `[{\"module_code\": \"CA\", \"module_name\": \"Category\"},{\"module_code\": \"OM\", \"module_name\": \"Operation Management\"},{\"module_code\": \"MC\", \"module_name\": \"Monitoring and Control\"},{\"module_code\": \"YARD\", \"module_name\": \"Yard Planning\"}, {\"module_code\": \"SHIP\", \"module_name\": \"Ship Planning\"},{\"module_code\": \"CD\", \"module_name\": \"Change Data\"},{\"module_code\": \"BERTH\", \"module_name\": \"Berth Planning\"}, {\"module_code\": \"HIS\", \"module_name\": \"His Viewer\"},{\"module_code\": \"RP\", \"module_name\": \"Report\"},{\"module_code\": \"EDI\", \"module_name\": \"Electronic Data Interchange\"}]`
 );
 
@@ -24,6 +28,8 @@ const handleClick = async (module: string) => {
     }
   });
   localStorage.setItem(`activeIndex_${category}`, "0");
+  const storageEvent = new Event("localStorageUpdate");
+  window.dispatchEvent(storageEvent);
   switch (module) {
     case "SHIP":
       window.location.href = "/ship/thiet_lap_quy_luat";

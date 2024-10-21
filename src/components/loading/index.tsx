@@ -1,6 +1,6 @@
 import "./index.scss";
 
-const LoadingTruck = () => {
+const LoadingTruck: React.FC = () => {
   return (
     <div className="loading_container">
       <section className="wrap">
@@ -225,7 +225,7 @@ const LoadingTruck = () => {
               xmlns="http://www.w3.org/2000/svg"
               xmlnsXlink="http://www.w3.org/1999/xlink"
               viewBox="0 0 13685.8 298.5"
-              style={{ enableBackground: "new 0 0 13685.8 298.5" }}
+              // style={{ enableBackground: "new 0 0 13685.8 298.5" }}
               xmlSpace="preserve"
             >
               <path

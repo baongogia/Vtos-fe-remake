@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import { Layout, ConfigProvider, theme } from "antd";
 import HeaderMain from "@/components/layout/header";
 import SiderMain from "@/components/layout/(sider_ship_planing)/sider";
-
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import LoadingTruck from "@/components/loading";
@@ -11,10 +10,10 @@ import LoadingTruck from "@/components/loading";
 const { Content } = Layout;
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [ready, setReady] = useState(false); // Thêm biến ready để chờ trạng thái collapsed
   const {
-    token: { colorBgContainer, borderRadiusLG },
+    token: { borderRadiusLG },
   } = theme.useToken();
 
   const [shipInfo, setShipInfo] = useState<{
@@ -40,6 +39,8 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (ready) {
       localStorage.setItem("siderCollapsed", JSON.stringify(collapsed));
+      const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
     }
   }, [collapsed, ready]);
 
@@ -58,7 +59,6 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
         token: {
           colorPrimary: "#5DC9EF",
           colorBgLayout: "#F3F4F6",
-          colorTextMenuSelected: "#10B981",
         },
         components: {
           Radio: {
@@ -82,7 +82,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
           />
           <Content
             style={{
-              margin: collapsed ? "24px 16px 24px 274px" : "24px 24px",
+              margin: collapsed ? "12px 16px 24px 12px" : "12px 12px",
               minHeight: 280,
               background: "transparent",
               borderRadius: borderRadiusLG,

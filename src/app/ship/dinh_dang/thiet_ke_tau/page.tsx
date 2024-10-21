@@ -140,7 +140,6 @@ function ShipDesign() {
       key: "index",
       width: "50px",
       render: (_, __, index) => index + 1,
-      sorter: (a, b) => a.key - b.key,
       fixed: true,
     },
     {
@@ -207,8 +206,8 @@ function ShipDesign() {
     if (selectedData) {
       localStorage.setItem("selectedData", JSON.stringify(selectedData));
       // Trigger a custom event to notify other components that localStorage has changed
-      const storageEvent = new Event("localStorageUpdate");
-      window.dispatchEvent(storageEvent);
+      // const storageEvent = new Event("localStorageUpdate");
+      // window.dispatchEvent(storageEvent);
       setOpen(false);
     } else {
       console.log("No data selected");

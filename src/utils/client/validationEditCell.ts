@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 const generateFieldConfig = (fields: { [key: string]: any }) => {
+ 
   const config: any = {};
 
   Object.keys(fields).forEach((key) => {

@@ -1,10 +1,9 @@
-import React from "react";
-import "./index.scss";
 import { Button, Popconfirm } from "antd";
+import React from "react";
 import { FaRegSave } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
 import { RiDeleteBin6Line } from "react-icons/ri";
-import { BiSearchAlt } from "react-icons/bi"; // Icon cho nút Truy vấn
+import "./index.scss";
 
 type ActionButtonsProps = {
   onAdd: () => void;
