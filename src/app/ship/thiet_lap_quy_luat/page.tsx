@@ -2,11 +2,13 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import Ctable from "@/components/basicUI/Ctable";
+import InputSearch from "@/components/basicUI/InputSearch";
 import EditableCell from "@/components/editableCell";
 import LayoutContent from "@/components/layoutContent";
 import { Setting } from "@/model/setting";
 import generateFieldConfig from "@/utils/client/validationEditCell";
 import { Button, Checkbox, Form, Input, Modal } from "antd";
+import { useTranslations } from "next-intl";
 import { ReactNode, useState } from "react";
 import { IoIosAddCircle } from "react-icons/io";
 import { toast } from "react-toastify";
@@ -20,6 +22,7 @@ const ruleFields = {
 };
 const fieldConfig = generateFieldConfig(ruleFields);
 const SetTing = () => {
+  const t = useTranslations("SetTing");
   //Khai báo state quản lý mở modal
   // const [isModalOpen, setIsModalOpen] = useState(false);
   // const showModal = () => {
@@ -71,11 +74,12 @@ const SetTing = () => {
       // Mảng để lưu các hàng đã được chỉnh sửa
       const updatedRows: Setting[] = [];
 
-
       const updatedData = data.map((row) => {
         if (rowForms[row.id]) {
           const hasChanges = Object.keys(rowForms[row.id]).some(
-            (key) => rowForms[row.id][key as keyof Setting] !== row[key as keyof Setting]
+            (key) =>
+              rowForms[row.id][key as keyof Setting] !==
+              row[key as keyof Setting]
           );
 
           if (hasChanges) {
@@ -174,21 +178,21 @@ const SetTing = () => {
       ),
     },
     {
-      title: "Terminal",
+      title: t("terminal"),
       dataIndex: "terminal",
       key: "terminal",
       editable: true,
       sorter: (a: Setting, b: Setting) => a.terminal.localeCompare(b.terminal), // Sorting based on string values
     },
     {
-      title: "Code",
+      title: t("code"),
       dataIndex: "code",
       key: "code",
       editable: true,
       sorter: (a: Setting, b: Setting) => a.code.localeCompare(b.code), // Sorting based on string values
     },
     {
-      title: "Diễn giải",
+      title: t("description"),
       dataIndex: "dienGai",
       key: "dienGai",
       editable: true,
@@ -233,14 +237,14 @@ const SetTing = () => {
         layoutType={1}
         content1={
           <>
-            {/* <ChooseCategory /> */}
-            <ActionButtons
-              onAdd={() => setModalVisible(true)}
-              onSave={saveAll}
-              onDelete={handleDelete}
-              // onQuery={() => {}}
-              // isQueryHidden
-            />
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <InputSearch placeholder={t("search")} />
+              <ActionButtons
+                onAdd={() => setModalVisible(true)}
+                onSave={saveAll}
+                onDelete={handleDelete}
+              />
+            </div>
             <Form form={form} component={false}>
               <Ctable
                 components={{
@@ -267,7 +271,7 @@ const SetTing = () => {
         <Form form={form} onFinish={handleAdd} layout="vertical">
           <Form.Item
             name="terminal"
-            label="Terminal"
+            label={t("terminal")}
             className="antd-form__item"
             required={false}
             rules={[{ required: true, message: "Vui lòng nhập terminal" }]}
@@ -278,7 +282,7 @@ const SetTing = () => {
             className="antd-form__item"
             required={false}
             name="code"
-            label="Code"
+            label={t("code")}
             rules={[{ required: true, message: "Vui lòng nhập code" }]}
           >
             <Input type="string" />
@@ -287,7 +291,7 @@ const SetTing = () => {
             className="antd-form__item"
             required={false}
             name="dienGiai"
-            label="Diễn giải"
+            label={t("description")}
             rules={[{ required: true, message: "Vui lòng nhập diễn giải" }]}
           >
             <Input type="string" />

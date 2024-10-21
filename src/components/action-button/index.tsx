@@ -4,6 +4,7 @@ import { FaRegSave } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import "./index.scss";
+import { useTranslations } from "next-intl";
 
 type ActionButtonsProps = {
   onAdd: () => void;
@@ -26,6 +27,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   isDeleteHidden = false,
   // isQueryHidden = false, // Mặc định là không ẩn
 }) => {
+  const t = useTranslations("ActionButtons");
   return (
     <div
       style={{
@@ -71,7 +73,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
             opacity: isAddHidden ? 0.3 : 1,
           }}
         >
-          <IoIosAddCircle size={20} /> Thêm dòng
+          <IoIosAddCircle size={20} /> {t("add")}
         </Button>
 
         {/* Button Delete */}
@@ -94,7 +96,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
               opacity: isDeleteHidden ? 0.3 : 1,
             }}
           >
-            <RiDeleteBin6Line size={20} /> Xóa dòng
+            <RiDeleteBin6Line size={20} /> {t("delete")}
           </Button>
         </Popconfirm>
 
@@ -116,7 +118,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
             opacity: isSaveHidden ? 0.3 : 1,
           }}
         >
-          <FaRegSave size={20} /> Lưu
+          <FaRegSave size={20} /> {t("save")}
         </Button>
       </>
     </div>

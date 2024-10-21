@@ -1,10 +1,28 @@
 {
-  "HomePage": {
-    "title": "Chào",
-    "login": "Đăng nhập đi nè"
-  },
   "HeaderMain": {
     "title": "Đăng Nhập",
-    "email": "nguyenvana@gmail.com"
+    "email": "nguyenvana@gmail.com",
+    "category": "Chọn phân hệ"
+  },
+  "ActionButtons": {
+    "add": "Thêm dòng",
+    "delete": "Xóa dòng",
+    "save": "Lưu"
+  },
+  "SetTing": {
+    "terminal": "Hệ thống",
+    "code": "Mã",
+    "description": "Diễn giải",
+    "search": "Tìm kiếm mã quy luật..."
+  },
+  "InfoShip": {
+    "bay": "Số Bay",
+    "tier": "Số Tier",
+    "compartment": "Số khoang",
+    "search": "Tìm kiếm bay...",
+    "title": "Thêm mới",
+    "error_bay": "Vui lòng nhập số bay",
+    "error_tier": "Vui lòng nhập số tier",
+    "error_compartment": "Vui lòng nhập số khoang"
   }
 }
