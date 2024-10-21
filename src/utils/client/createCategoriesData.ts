@@ -93,9 +93,9 @@ export const createCategoriesData = (
         categoriesData[groupKeyFormatted].push(category);
 
         // Điều chỉnh link dựa trên số lượng phân mục
-        if (categoriesData[groupKeyFormatted].length === 2) {
+        if (categoriesData[groupKeyFormatted].length === 1) {
           moduleData[groupKeyFormatted].link = `/${groupKey}`;
-        } else if (categoriesData[groupKeyFormatted].length > 2) {
+        } else if (categoriesData[groupKeyFormatted].length >= 0) {
           moduleData[groupKeyFormatted].link = null;
         }
       }
