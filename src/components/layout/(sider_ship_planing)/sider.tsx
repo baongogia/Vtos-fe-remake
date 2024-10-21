@@ -349,6 +349,8 @@ const jsonData = {
   ],
 };
 
+// Danh sách các mục với icon và title thay thế
+
 const SiderMain: React.FC<SiderMainProps> = ({
   collapsed,
   setCollapsed,
@@ -358,7 +360,6 @@ const SiderMain: React.FC<SiderMainProps> = ({
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   clearShipInfo: () => void;
 }) => {
-  // Danh sách các mục với icon và title thay thế
   const menuMapping: MenuMapping = {
     thiet_lap_quy_luat: { icon: <GiShipWheel />, title: "Thiết Lập Quy Luật" },
     thong_tin_so_do: { icon: <GiBus />, title: "Thông tin sơ đồ" },
@@ -418,6 +419,7 @@ const SiderMain: React.FC<SiderMainProps> = ({
       order: 5, // Vị trí thứ 5
     },
   };
+
   const { categoriesData, moduleData } = createCategoriesData(
     jsonData,
     groupMapping,
@@ -442,14 +444,18 @@ const SiderMain: React.FC<SiderMainProps> = ({
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
-  try {
-    const dataToStore = JSON.stringify(categoriesData);
-    localStorage.setItem("categoriesData", dataToStore);
-    const storageEvent = new Event("localStorageUpdate");
-    window.dispatchEvent(storageEvent);
-  } catch (error) {
-    console.error("Error saving categoriesData to localStorage:", error);
-  }
+  useEffect(() => {
+    localStorage.setItem("selectedMenuItem", selectedMenuItem);
+    try {
+      const dataToStore = JSON.stringify(categoriesData);
+      localStorage.setItem("categoriesData", dataToStore);
+      const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
+    } catch (error) {
+      console.error("Error saving categoriesData to localStorage:", error);
+    }
+  }, [selectedMenuItem, categoriesData]);
+
   const handleMouseEnter = (key: string) => {
     setHoveredItem(key);
   };
