@@ -24,5 +24,21 @@
     "error_bay": "Please fill in Bay No.",
     "error_tier": "Please fill in Tier No.",
     "error_compartment": "Please fill in Compartment No."
+  },
+  "SiderCategory": {
+    "title_group_1": "General category",
+    "title_group_2": "Container",
+    "title_group_3": "Commodity",
+    "customer": "Customer",
+    "chassis": "Chassis",
+    "terminal": "Terminals",
+    "transport": "Transport",
+    "method": "Method",
+    "plan": "Plan",
+    "map_size": "Size",
+    "shared_directory": "Shared directory",
+    "commodity_type": "Commodity type ",
+    "commodity": "Commodity",
+    "worker_team": "Worker's team"
   }
 }

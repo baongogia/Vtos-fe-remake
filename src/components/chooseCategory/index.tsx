@@ -35,7 +35,7 @@ const handleClick = async (module: string) => {
       window.location.href = "/ship/thiet_lap_quy_luat";
       break;
     case "CA":
-      window.location.href = "/category/quan_ly";
+      window.location.href = "/ca/danh_muc_chung/khach_hang";
       break;
     case "OM":
       window.location.href = "/om/tau_ben/xem_ke_hoach_ben";
