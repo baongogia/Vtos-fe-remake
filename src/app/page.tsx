@@ -145,27 +145,26 @@ const Login = () => {
             }}
           >
             <Form.Item
-              name="email"
+              name="userName"
               rules={[
-                { type: "email", message: "E-mail không hợp lệ" },
-                { required: true, message: "Vui lòng nhập E-mail!" },
+                { required: true, message: "Vui lòng nhập tên đăng nhập !" },
               ]}
               validateStatus={loginError ? "error" : ""}
               normalize={(value) => value.trim()}
               className="antd-form__item"
             >
               <div className="antd-form__label-container">
-                <div className="antd-form__label">{"Email"}</div>
+                <div className="antd-form__label">{"Tên đăng nhập"}</div>
                 <div className="antd-form__required">*</div>
               </div>
               <div className="antd-form__input">
                 <div className="antd-form__input--icon">
                   <IoIosMail className="antd-form__input--icon-svg" />
                 </div>
-                <Form.Item noStyle name="email">
+                <Form.Item noStyle name="userName">
                   <Input
                     className="antd-form__input--text"
-                    placeholder={"Email"}
+                    placeholder={"Tên đăng nhập"}
                   />
                 </Form.Item>
               </div>
@@ -179,7 +178,7 @@ const Login = () => {
               className="antd-form__item"
             >
               <div className="antd-form__label-container">
-                <div className="antd-form__label">{"Password"}</div>
+                <div className="antd-form__label">{"Mật khẩu"}</div>
                 <div className="antd-form__required">*</div>
               </div>
               <div className="antd-form__input">
@@ -189,7 +188,7 @@ const Login = () => {
                 <Form.Item noStyle name="password">
                   <Input.Password
                     className="antd-form__input--text-password"
-                    placeholder={"Password"}
+                    placeholder={"Nhập mật khẩu..."}
                   />
                 </Form.Item>
               </div>
