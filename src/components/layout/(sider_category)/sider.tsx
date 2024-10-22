@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
@@ -262,16 +263,38 @@ const SiderCate: React.FC<SiderMainProps> = ({
   useEffect(() => {
     localStorage.setItem("selectedMenuItem", selectedMenuItem);
 
+    // Function to remove circular references
+    function removeCircularReferences() {
+      const seen = new WeakSet(); // Track seen objects to avoid circular references
+      return function (key: string, value: any) {
+        // Check if the value is an object
+        if (typeof value === "object" && value !== null) {
+          if (seen.has(value)) {
+            return; // Skip objects already seen to prevent circular references
+          }
+          seen.add(value);
+        }
+        // Filter out any specific non-serializable properties like _context or Provider
+        if (key === "_context" || key === "Provider") {
+          return undefined;
+        }
+        return value;
+      };
+    }
+    const storageEvent = new Event("localStorageUpdate");
+    window.dispatchEvent(storageEvent);
     try {
-      const dataToStore = JSON.stringify(categoriesData);
+      // Use the removeCircularReferences function to handle circular structures
+      const dataToStore = JSON.stringify(
+        categoriesData,
+        removeCircularReferences()
+      );
       localStorage.setItem("categoriesData", dataToStore);
     } catch (error) {
       console.error("Error saving categoriesData to localStorage:", error);
     }
-
-    const storageEvent = new Event("localStorageUpdate");
-    window.dispatchEvent(storageEvent);
   }, [selectedMenuItem, categoriesData]);
+
   const handleMouseEnter = (key: string) => {
     setHoveredItem(key);
   };
