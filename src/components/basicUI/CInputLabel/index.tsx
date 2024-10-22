@@ -23,7 +23,10 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
         />
         {/* Label vẫn nằm trong input */}
         <div
-          className={`label ${hasFocus || inputProps.value ? "active" : ""}`}
+          className={`label 
+          ${hasFocus || inputProps.value ? "active" : ""} 
+          ${inputProps.disabled ? "disabled" : ""}
+          ${inputProps.disabled && inputProps.value ? "active" : ""}`}
         >
           {label}
         </div>

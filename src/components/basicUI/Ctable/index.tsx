@@ -1,6 +1,7 @@
 import React from "react";
 import { Table } from "antd";
 import type { TableProps, TableColumnsType } from "antd";
+import { useTranslations } from "next-intl";
 
 interface MyTableProps<T> extends TableProps<T> {
   columns: TableColumnsType<T>;
@@ -25,6 +26,7 @@ const Ctable = <T extends object>({
   onRowDoubleClick,
   ...restProps
 }: MyTableProps<T>) => {
+  const t = useTranslations("Ctable");
   // Tính chiều cao bảng dựa trên pageSize (giả sử mỗi dòng có chiều cao là 55px)
   const rowHeight = 56; // Giả sử mỗi dòng cao 55px
   const tableScroll = {
@@ -54,7 +56,7 @@ const Ctable = <T extends object>({
         className="table-info"
         style={{ textAlign: "right", paddingTop: "12px" }}
       >
-        Tổng số dòng: {dataSource.length}
+        {t("total")}: {dataSource.length}
       </div>
     </div>
   );
