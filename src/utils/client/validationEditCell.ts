@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const generateFieldConfig = (fields: { [key: string]: any }) => {
- 
   const config: any = {};
 
   Object.keys(fields).forEach((key) => {
@@ -56,6 +55,11 @@ const generateFieldConfig = (fields: { [key: string]: any }) => {
         config[key] = {
           inputType: "Date",
           rules: [{ required: true, message: `${key} is required!` }],
+        };
+        break;
+      case "Checkbox":
+        config[key] = {
+          inputType: "checkbox",
         };
         break;
       case "Select":

@@ -281,8 +281,7 @@ const SiderCate: React.FC<SiderMainProps> = ({
         return value;
       };
     }
-    const storageEvent = new Event("localStorageUpdate");
-    window.dispatchEvent(storageEvent);
+
     try {
       // Use the removeCircularReferences function to handle circular structures
       const dataToStore = JSON.stringify(
@@ -290,6 +289,8 @@ const SiderCate: React.FC<SiderMainProps> = ({
         removeCircularReferences()
       );
       localStorage.setItem("categoriesData", dataToStore);
+      const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
     } catch (error) {
       console.error("Error saving categoriesData to localStorage:", error);
     }
@@ -387,8 +388,6 @@ const SiderCate: React.FC<SiderMainProps> = ({
                   key={key}
                   icon={moduleData[key].icon}
                   onMouseEnter={() => {
-                    console.log(moduleData[key].link);
-
                     if (moduleData[key].link === null) {
                       handleMouseEnter(key);
                     }
@@ -419,7 +418,6 @@ const SiderCate: React.FC<SiderMainProps> = ({
           }}
           onMouseEnter={() => {
             setHoveredItem(hoveredItem);
-            console.log("asda");
           }} // Giữ trạng thái khi hover vào SiderComponents
           onMouseLeave={handleMouseLeave} // Đặt lại trạng thái khi rời khỏi
         >
