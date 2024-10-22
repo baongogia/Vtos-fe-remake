@@ -2,7 +2,7 @@
 import HeaderMain from "@/components/layout/header";
 import { ConfigProvider, Layout, theme } from "antd";
 import React, { useEffect, useState } from "react";
-// import "./index.scss";
+import "./index.scss";
 import SiderCate from "@/components/layout/(sider_category)/sider";
 import LoadingTruck from "@/components/loading";
 import { ToastContainer } from "react-toastify";
