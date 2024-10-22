@@ -1,11 +1,11 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { Layout, ConfigProvider, theme } from "antd";
+import SiderOM from "@/components/layout/(sider_om)/sider";
 import HeaderMain from "@/components/layout/header";
-import SiderMain from "@/components/layout/(sider_ship_planing)/sider";
+import LoadingTruck from "@/components/loading";
+import { ConfigProvider, Layout, theme } from "antd";
+import React, { useEffect, useState } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import LoadingTruck from "@/components/loading";
 
 const { Content } = Layout;
 
@@ -69,7 +69,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       }}
     >
       <Layout>
-        <SiderMain
+        <SiderOM
           collapsed={collapsed}
           setCollapsed={setCollapsed}
           clearShipInfo={clearShipInfo}
