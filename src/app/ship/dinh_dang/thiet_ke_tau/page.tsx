@@ -10,6 +10,7 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 
 function ShipDesign() {
+  const existedShip = localStorage.getItem("selectedData");
   const [selectedRowKey, setSelectedRowKey] = useState<React.Key | null>(null);
   const [selectedData, setSelectedData] = useState<Ship | null>(null);
   const [open, setOpen] = useState(true);
@@ -249,39 +250,42 @@ function ShipDesign() {
   ];
   return (
     <>
-      <div>
+      {existedShip ? (
         <div>ShipDesign</div>
+      ) : (
+        <Modal
+          title="Chọn tàu"
+          open={open}
+          width={1000}
+          onOk={onButtonClick}
+          onCancel={handleCancel}
+          className="modal-container"
+          footer={[
+            <Cbutton key="submit" onClick={onButtonClick}>
+              Chọn
+            </Cbutton>,
+            <Cbutton
+              onClick={handleCancel}
+              origin={{ color: "white", bgcolor: "#D83232" }}
+              key="back"
+            >
+              Hủy
+            </Cbutton>,
+          ]}
+        >
+          <>
+            <Tabs defaultActiveKey="1" items={items} />
+            <div className="modal-container__search">
+              <InputSearch placeholder="Tìm kiếm tàu..." />
+            </div>
+          </>
+        </Modal>
+      )}
+      <div>
         <Button type="primary" onClick={showModal}>
           Open Modal
         </Button>
       </div>
-      <Modal
-        title="Chọn tàu"
-        open={open}
-        width={1000}
-        onOk={onButtonClick}
-        onCancel={handleCancel}
-        className="modal-container"
-        footer={[
-          <Cbutton key="submit" onClick={onButtonClick}>
-            Chọn
-          </Cbutton>,
-          <Cbutton
-            onClick={handleCancel}
-            origin={{ color: "white", bgcolor: "#D83232" }}
-            key="back"
-          >
-            Hủy
-          </Cbutton>,
-        ]}
-      >
-        <>
-          <Tabs defaultActiveKey="1" items={items} />
-          <div className="modal-container__search">
-            <InputSearch placeholder="Tìm kiếm tàu..." />
-          </div>
-        </>
-      </Modal>
     </>
   );
 }
