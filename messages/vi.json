@@ -24,5 +24,21 @@
     "error_bay": "Vui lòng nhập số bay",
     "error_tier": "Vui lòng nhập số tier",
     "error_compartment": "Vui lòng nhập số khoang"
+  },
+  "SiderCategory": {
+    "title_group_1": "Danh mục chung",
+    "title_group_2": "Container",
+    "title_group_3": "Hàng hóa",
+    "customer": "Khách hàng",
+    "chassis": "Chassis",
+    "terminal": "Cảng",
+    "transport": "Phương tiện",
+    "method": "Phương thức",
+    "plan": "Phương án",
+    "map_size": "Kích cỡ",
+    "shared_directory": "Danh mục dùng chung",
+    "commodity_type": "Loại hàng",
+    "commodity": "Hàng hóa",
+    "worker_team": "Tổ đội công nhân"
   }
 }
