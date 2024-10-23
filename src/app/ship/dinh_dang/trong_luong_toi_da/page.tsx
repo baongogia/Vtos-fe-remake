@@ -5,7 +5,7 @@ import Ctable from "@/components/basicUI/Ctable";
 import InputSearch from "@/components/basicUI/InputSearch";
 import EditableCell from "@/components/editableCell";
 import LayoutContent from "@/components/layoutContent";
-import { maxWeight } from "@/model/ship-definition/maxWeight";
+import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
 import generateFieldConfig from "@/utils/client/validationEditCell";
 import { Button, Checkbox, Form, Input, Modal } from "antd";
 import React, { ReactNode, useState } from "react";

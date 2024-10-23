@@ -4,7 +4,7 @@ import { Button, Modal } from "antd";
 import Ctable from "@/components/basicUI/Ctable";
 import { Tabs } from "antd";
 import type { TableColumnsType, TableProps, TabsProps } from "antd";
-import { Ship } from "@/model/ship-definition/ship";
+import { Ship } from "@/model/ship/ship-definition/ship";
 import Cbutton from "@/components/basicUI/Cbutton";
 import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";

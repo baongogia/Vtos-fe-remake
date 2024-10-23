@@ -2,7 +2,7 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import LayoutContent from "@/components/layoutContent";
-import { ShipInfo } from "@/model/ship-definition/shipInfo";
+import { ShipInfo } from "@/model/ship/ship-definition/shipInfo";
 import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { ReactNode, useState } from "react";
 import { ColumnsType } from "antd/lib/table";

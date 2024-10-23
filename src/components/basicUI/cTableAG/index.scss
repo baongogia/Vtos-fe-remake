@@ -1,0 +1,88 @@
+.ag-theme-quartz {
+  // Customize header styles
+  --ag-header-height: 60px;
+  --ag-selected-row-background-color: #f9f8ec;
+  --ag-hover-row-background-color: #f9f8ec; // Set hover background color to match selected
+
+  .ag-header {
+    background-color: #e6f7ff; // Header background color
+    color: #000; // Header text color
+    border-bottom: 2px solid #e6f7ff; // Header bottom border
+    font-family: "Roboto", sans-serif;
+    font-weight: bold;
+    font-style: normal;
+    font-size: 16px;
+  }
+  .ag-cell.ag-cell-not-inline-editing.ag-cell-normal-height.ag-cell-value {
+    padding: 5px 15px;
+  }
+
+  .stt-column {
+    background-color: #e6f7ff !important; // Default background color for STT column
+  }
+
+  // Ensure the header of the first column (STT) also has a different background
+  .ag-header-cell:first-of-type {
+    background-color: #e6f7ff !important; // Background color for STT header
+  }
+
+  // Customize body cells with border for all cells
+  .ag-cell {
+    border: 1px solid #b9e7f8; // Border for all sides of the cell
+    background-color: transparent; // Reset any background interference
+  }
+
+  // Zebra striping for rows
+  .ag-row {
+    background-color: transparent !important; // Reset any default background interference
+
+    &:nth-child(odd) {
+      background-color: #fff !important; // White background for odd rows
+    }
+
+    &:nth-child(even) {
+      background-color: #f3f4f6 !important; // Light gray background for even rows
+    }
+
+    // When hovering over a row, change the entire row background to #f9f8ec
+    &:hover {
+      background-color: #f9f8ec !important; // Hover background for the entire row
+
+      // Keep the STT column's background color unchanged on hover
+      .stt-column {
+        background-color: #e6f7ff !important; // Keep STT column color the same on hover
+      }
+    }
+
+    // When the row is selected (clicked), change the entire row background including STT
+    &.ag-row-selected {
+      background-color: #f9f8ec !important; // Set the selected background color
+
+      // Change the background for the STT column when the row is selected
+      .stt-column {
+        background-color: #f9f8ec !important; // STT column also changes on row selection
+      }
+    }
+
+    // When the selected row is hovered, ensure consistency
+    &.ag-row-selected:hover {
+      background-color: #f9f8ec !important; // Hover background is the same as selected
+
+      // STT column should stay in the selected background color on hover
+      .stt-column {
+        background-color: #f9f8ec !important;
+      }
+    }
+  }
+
+  // Adding a border to the entire grid
+  .ag-root-wrapper {
+    border: 1px solid #b9e7f8; // Main grid border
+  }
+  .no-underline-header .ag-header-cell-resize {
+    display: none !important;
+  }
+  .ag-header-cell.ag-header-parent-hidden.ag-header-cell-sortable.ag-focus-managed {
+    border-right: 2px solid #b9e7f8;
+  }
+}

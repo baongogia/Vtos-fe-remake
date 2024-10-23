@@ -2,7 +2,7 @@
 "use client";
 import Ctable from "@/components/basicUI/Ctable";
 import LayoutContent from "@/components/layoutContent";
-import { Schedule } from "@/model/ship-schedule/schedule";
+import { Schedule } from "@/model/ship/ship-schedule/schedule";
 import {
   Button,
   Form,
