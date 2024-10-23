@@ -79,15 +79,15 @@
     "search": "Tìm kiếm mã tên và VAT..."
   },
   "ContainerStatus": {
-    "title": "Trạng thái container",
+    "title": "Tình trạng container",
     "search": "Tìm kiếm",
     "noId": "ID",
     "code": "Mã",
     "description": "Mô tả",
-    "damaged": "Hư hại",
+    "damaged": "Tình trạng hư hỏng",
     "error_code": "Vui lòng nhập mã container",
     "error_description": "Vui lòng nhập mô tả container",
-    "error_damaged": "Vui lòng chọn trạng thái hư hại của container"
+    "error_damaged": "Vui lòng chọn tình trạng hư hỏng của container"
   },
   "Country": {
     "title": "Thêm Quốc Gia Mới",
@@ -98,8 +98,8 @@
     "error_nationName": "Vui lòng nhập tên quốc gia!"
   },
   "CleaningType": {
-    "title": "Thêm Loại Dọn Dẹp Mới",
-    "code": "Mã Dọn Dẹp",
+    "title": "Thêm Loại Vệ Sinh Mới",
+    "code": "Mã",
     "description": "Mô Tả",
     "search": "Tìm Loại Dọn Dẹp",
     "error_code": "Vui lòng nhập mã dọn dẹp!",
@@ -107,7 +107,7 @@
   },
   "DamageType": {
     "title": "Thêm Loại Hư Hỏng Mới",
-    "code": "Mã Hư Hỏng",
+    "code": "Mã",
     "description": "Mô Tả",
     "search": "Tìm Loại Hư Hỏng",
     "error_code": "Vui lòng nhập mã hư hỏng!",
@@ -115,23 +115,23 @@
   },
   "DamageUnit": {
     "title": "Thêm Đơn Vị Hư Hỏng Mới",
-    "code": "Mã Đơn Vị Hư Hỏng",
+    "code": "Mã",
     "description": "Mô Tả",
     "search": "Tìm Đơn Vị Hư Hỏng",
     "error_code": "Vui lòng nhập mã đơn vị hư hỏng!",
     "error_description": "Vui lòng nhập mô tả!"
   },
   "ContainerSection": {
-    "title": "Thêm Khu Vực Container Mới",
-    "code": "Mã Khu Vực Container",
+    "title": "Thêm Bộ phận Container Mới",
+    "code": "Mã ",
     "description": "Mô Tả",
-    "search": "Tìm Khu Vực Container",
-    "error_code": "Vui lòng nhập mã khu vực container!",
+    "search": "Tìm bộ phận Container",
+    "error_code": "Vui lòng nhập mã bộ phận container!",
     "error_description": "Vui lòng nhập mô tả!"
   },
   "ReviewStatus": {
     "title": "Thêm Trạng Thái Đánh Giá Mới",
-    "code": "Mã Trạng Thái Đánh Giá",
+    "code": "Mã ",
     "description": "Mô Tả",
     "search": "Tìm Trạng Thái Đánh Giá",
     "error_code": "Vui lòng nhập mã trạng thái đánh giá!",
@@ -139,7 +139,7 @@
   },
   "DamageStatus": {
     "title": "Thêm Trạng Thái Hư Hỏng Mới",
-    "code": "Mã Trạng Thái Hư Hỏng",
+    "code": "Mã ",
     "description": "Mô Tả",
     "search": "Tìm Trạng Thái Hư Hỏng",
     "error_code": "Vui lòng nhập mã trạng thái hư hỏng!",
