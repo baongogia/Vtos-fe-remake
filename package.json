@@ -12,9 +12,16 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@ag-grid-community/client-side-row-model": "^32.3.0",
+    "@ag-grid-community/core": "^32.3.0",
+    "@ag-grid-community/react": "^32.3.0",
+    "@ag-grid-community/styles": "^32.3.0",
+    "@ag-grid-enterprise/menu": "^32.3.0",
     "@ant-design/nextjs-registry": "1.0.0",
     "@fortawesome/fontawesome-svg-core": "^6.6.0",
     "@reduxjs/toolkit": "^2.3.0",
+    "ag-grid-community": "^32.3.0",
+    "ag-grid-react": "^32.3.0",
     "antd": "5.19.3",
     "antd-style": "^3.7.0",
     "axios": "^1.7.7",

@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import "@/app/globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
+
 export default async function RootLayout({
   children,
 }: {

@@ -1,7 +1,48 @@
-import React from "react";
+"use client";
+import LayoutContent from "@/components/layoutContent";
+import { Tabs } from "antd";
+import { TabsProps } from "antd/lib";
+import { useTranslations } from "next-intl";
+import FinalLoadList from "./FinalLoadList";
+import TemporaryLoadList from "./TemporaryLoadList";
+import PreBooked from "./PreBooked";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+// Define the SharedDirectory interface
 
 function ContainerShippingList() {
-  return <div>ContainerShippingList</div>;
+  const t = useTranslations("ContainerShippingList");
+  const items: TabsProps["items"] = [
+    {
+      key: "1",
+      label: t("temporaryLoadList"), // Translated key for "Danh sách tải tạm thời"
+      children: (
+        <>
+          <TemporaryLoadList />
+        </>
+      ),
+    },
+    {
+      key: "2",
+      label: t("preBooked"), // Translated key for "Đã đặt Trước"
+      children: <PreBooked />,
+    },
+    {
+      key: "3",
+      label: t("finalLoadList"), // Translated key for "Danh sách tải cuối cùng"
+      children: <FinalLoadList />,
+    },
+  ];
+  return (
+    <>
+      <LayoutContent
+        layoutType={4}
+        content1={<Tabs defaultActiveKey="1" items={items} />}
+        content2={<p>a</p>}
+      />
+    </>
+  );
 }
 
 export default ContainerShippingList;
