@@ -6,7 +6,7 @@ export default getRequestConfig(async () => {
   // read from `cookies()`, `headers()`, etc.
   const locale = cookies().get("language")?.value
     ? cookies().get("language")?.value
-    : "en";
+    : "vi";
 
   return {
     locale,

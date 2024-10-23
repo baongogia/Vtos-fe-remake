@@ -6,7 +6,7 @@ import { ConfigProvider, Layout, theme } from "antd";
 import React, { useEffect, useState } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
+import "./index.scss";
 const { Content } = Layout;
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {

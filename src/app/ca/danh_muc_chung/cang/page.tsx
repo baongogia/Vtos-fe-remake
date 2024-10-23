@@ -15,6 +15,7 @@ import { LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 import { message, Upload } from "antd";
 import type { GetProp, UploadProps } from "antd";
 import { FaRegSave } from "react-icons/fa";
+import LayoutContent from "@/components/layoutContent";
 type FileType = Parameters<GetProp<UploadProps, "beforeUpload">>[0];
 
 const getBase64 = (img: FileType, callback: (url: string) => void) => {
@@ -393,65 +394,47 @@ const Port = () => {
 
   return (
     <>
-      <div style={{ display: "flex", width: "100%" }}>
-        {/* Table */}
-        <div
-          style={{
-            width: "65%",
-            background: "white",
-            padding: "20px",
-            borderRadius: "8px",
-            border: "1px solid #ccc",
-            height: "auto",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <InputSearch placeholder={t("search")} />
-            <ActionButtons
-              onAdd={() => setModalVisible(true)}
-              onSave={saveAll}
-              onDelete={handleDelete}
-            />
-          </div>
-          <Form form={form} component={false}>
-            <Ctable
-              components={{
-                body: {
-                  cell: EditableCell,
-                },
-              }}
-              columns={columns}
-              pageSize={14}
-              dataSource={data}
-              onRowDoubleClick={onRowDoubleClick}
-              rowKey="id"
-            />
-          </Form>
-        </div>
-
-        {/* Information Box */}
-        <div
-          style={{
-            flexGrow: 1,
-            marginLeft: "12px",
-            background: "white",
-            padding: "20px",
-            borderRadius: "8px",
-            border: "1px solid #ccc",
-            height: "74vh",
-          }}
-        >
-          <Form
-            form={form}
-            colon={false}
-            layout="vertical"
-            className="antd-form"
-          >
-            {formItem}
-          </Form>
-        </div>
-      </div>
-
+      <LayoutContent
+        layoutType={2}
+        content1={
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <InputSearch placeholder={t("search")} />
+              <ActionButtons
+                onAdd={() => setModalVisible(true)}
+                onSave={saveAll}
+                onDelete={handleDelete}
+              />
+            </div>
+            <Form form={form} component={false}>
+              <Ctable
+                components={{
+                  body: {
+                    cell: EditableCell,
+                  },
+                }}
+                columns={columns}
+                pageSize={14}
+                dataSource={data}
+                onRowDoubleClick={onRowDoubleClick}
+                rowKey="id"
+              />
+            </Form>
+          </>
+        }
+        content2={
+          <>
+            <Form
+              form={form}
+              colon={false}
+              layout="vertical"
+              className="antd-form"
+            >
+              {formItem}
+            </Form>
+          </>
+        }
+      />
       {/* Edit modal */}
       <Modal
         title={t("Add rule")}

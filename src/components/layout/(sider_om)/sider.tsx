@@ -524,8 +524,7 @@ const SiderOM: React.FC<SiderMainProps> = ({
         return value;
       };
     }
-    const storageEvent = new Event("localStorageUpdate");
-    window.dispatchEvent(storageEvent);
+
     try {
       // Use the removeCircularReferences function to handle circular structures
       const dataToStore = JSON.stringify(
@@ -533,6 +532,8 @@ const SiderOM: React.FC<SiderMainProps> = ({
         removeCircularReferences()
       );
       localStorage.setItem("categoriesData", dataToStore);
+      const storageEvent = new Event("localStorageUpdate");
+      window.dispatchEvent(storageEvent);
     } catch (error) {
       console.error("Error saving categoriesData to localStorage:", error);
     }

@@ -6,7 +6,7 @@ import { Select } from "antd";
 import Image from "next/image";
 import "./index.scss";
 export default function LocaleSwitcher() {
-  const [locale, setLocale] = useState<string>("en"); // Giá trị mặc định là "en"
+  const [locale, setLocale] = useState<string>("vi"); // Giá trị mặc định là "en"
 
   // Lấy cookie khi component được mount
   useEffect(() => {
