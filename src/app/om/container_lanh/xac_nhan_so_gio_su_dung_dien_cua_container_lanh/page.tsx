@@ -1,15 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Button, Col, DatePicker, Input, Row, Select } from "antd";
-import LayoutContent from "@/components/layoutContent";
-import React, { useState } from "react";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import ActionButtons from "@/components/action-button";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import Cinput from "@/components/basicUI/Cinput";
+import Cselect from "@/components/basicUI/Cselect";
 import Ctable from "@/components/basicUI/Ctable";
-import { ColumnsType } from "antd/es/table";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { Button, Col, Row } from "antd";
+import { ColumnsType } from "antd/es/table";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 interface usageHours {
   containerNo: string;
@@ -130,13 +133,13 @@ function ReeferElectricityUsageHours() {
         <div>
           <Row gutter={12}>
             <Col className="gutter-row" span={3}>
-              <DatePicker
+              <CdatePicker
                 placeholder={t("selectMonth")}
                 style={{ width: "100%", height: "36px" }}
               />
             </Col>
             <Col className="gutter-row" span={3}>
-              <DatePicker
+              <CdatePicker
                 placeholder={t("selectYear")}
                 style={{ width: "100%", height: "36px" }}
               />
@@ -145,16 +148,14 @@ function ReeferElectricityUsageHours() {
               <InputShip />
             </Col>
             <Col className="gutter-row" span={3}>
-              <Input
+              <Cinput
                 placeholder={t("inputSize")}
                 style={{ width: "100%", height: "36px" }}
               />
             </Col>
             <Col className="gutter-row" span={3}>
-              <Select
-                showSearch
+              <Cselect
                 placeholder={t("selectStatus")}
-                optionFilterProp="label"
                 style={{ width: "100%", height: "36px" }}
                 options={[
                   { value: "jack", label: "Jack" },
@@ -164,10 +165,8 @@ function ReeferElectricityUsageHours() {
               />
             </Col>
             <Col className="gutter-row" span={3}>
-              <Select
-                showSearch
+              <Cselect
                 placeholder={t("selectShipCompany")}
-                optionFilterProp="label"
                 style={{ width: "100%", height: "36px" }}
                 options={[
                   { value: "jack", label: "Jack" },
@@ -178,16 +177,13 @@ function ReeferElectricityUsageHours() {
               />
             </Col>
             <Col className="gutter-row" span={3}>
-              <Select
-                showSearch
+              <Cselect
                 placeholder={t("selectDirection")}
-                optionFilterProp="label"
                 style={{ width: "100%", height: "36px" }}
                 options={[
                   { value: "jack", label: "Jack" },
                   { value: "lucy", label: "Lucy" },
                   { value: "Yiminghe", label: "Yiminghe" },
-                  { value: "disabled", label: "Disabled", disabled: true },
                 ]}
               />
             </Col>
