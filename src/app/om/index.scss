@@ -84,3 +84,14 @@
   background-color: #efb008 !important;
   color: white !important;
 }
+
+.container {
+  display: flex;
+  width: 100%;
+  &__section1 {
+    flex-basis: 30%;
+  }
+  &__section2 {
+    flex-basis: 70%;
+  }
+}

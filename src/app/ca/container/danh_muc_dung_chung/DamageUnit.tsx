@@ -1,16 +1,13 @@
-"use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
 import ActionButtons from "@/components/action-button";
-import MyTable from "@/components/basicUI/Ctable";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
-import { ColumnsType } from "antd/lib/table";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // Define interface for DamageUnit
 interface DamageUnit {
@@ -18,22 +15,11 @@ interface DamageUnit {
   description: string;
 }
 
-// Define validation fields for DamageUnit
-const damageUnitFields = {
-  code: String,
-  description: String,
-};
-
-// Generate field configuration based on DamageUnit interface
-const fieldConfig = generateFieldConfig(damageUnitFields);
-
 function DamageUnit() {
   const t = useTranslations("DamageUnit");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<string[]>([]);
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const [data, setData] = useState<DamageUnit[]>([
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<DamageUnit[]>([]);
+  const [rowData, setRowData] = useState<DamageUnit[]>([
     { code: "DU001", description: "Minor scratch" },
     { code: "DU002", description: "Dent on surface" },
     { code: "DU003", description: "Broken handle" },
@@ -46,217 +32,131 @@ function DamageUnit() {
     { code: "DU010", description: "Surface corrosion" },
   ]);
 
-  const [rowForms, setRowForms] = useState<{ [key: string]: DamageUnit }>({});
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const gridRef = useRef<AgGridReact>(null);
 
-  const isEditing = (record: DamageUnit) => editingRows.includes(record.code);
-
-  const onRowDoubleClick = (record: DamageUnit) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.code]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.code]: { ...record },
-      }));
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "code",
+        headerName: t("code"),
+        editable: true,
+        width: 230,
+      },
+      {
+        field: "description",
+        headerName: t("description"),
+        editable: true,
+        width: 230,
+      },
+    ],
+    [t]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
+  }, [t]);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
-  const saveAll = () => {
-    try {
-      const updatedRows: DamageUnit[] = [];
-      const updatedData = data.map((row) => {
-        if (rowForms[row.code]) {
-          const hasChanges = Object.keys(rowForms[row.code]).some(
-            (key) =>
-              rowForms[row.code][key as keyof DamageUnit] !==
-              row[key as keyof DamageUnit]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.code]);
-            return { ...rowForms[row.code] };
-          }
-        }
-        return row;
-      });
-
-      setData(updatedData);
-
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.code === event.data.code);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.code === event.data.code ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success("Data saved successfully!");
+  }, [editedRows]);
 
-  const handleDelete = () => {
-    const newData = data.filter((item) => !selectedRows.includes(item.code));
-    setData(newData);
-    setSelectedRows([]);
-  };
+  const addRow = useCallback(() => {
+    setIsModalVisible(true);
+  }, []);
 
-  const handleAdd = (values: DamageUnit) => {
-    const newData = {
-      code: `DU${data.length + 1}`,
-      description: values.description,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (code: string) => {
-    const updatedSelectedRows = selectedRows.includes(code)
-      ? selectedRows.filter((selectedCode) => selectedCode !== code)
-      : [...selectedRows, code];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.code));
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: DamageUnit[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          code: "",
+          description: "",
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]);
+      setIsModalVisible(false);
+      message.success(`${newRowsCount} rows added successfully!`);
     } else {
-      setSelectedRows([]);
+      message.error("Please enter a valid number of rows to add.");
     }
-  };
+  }, [newRowsCount, rowData]);
 
-  const column: ColumnsType<DamageUnit> = [
-    {
-      title: "",
-      dataIndex: "key",
-      key: "index",
-      width: "50px",
-      render: (_: any, __: any, index: number) => index + 1,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: DamageUnit) => (
-        <Checkbox
-          checked={selectedRows.includes(record.code)}
-          onChange={() => handleSelect(record.code)}
-        />
-      ),
-    },
-    {
-      title: t("code"),
-      dataIndex: "code",
-      key: "code",
-      editable: true,
-      sorter: (a: DamageUnit, b: DamageUnit) => a.code.localeCompare(b.code),
-    },
-    {
-      title: t("description"),
-      dataIndex: "description",
-      key: "description",
-      editable: true,
-    },
-  ].map((col) => {
-    const { dropdownOptions, ...restCol } = col as any;
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false);
+  }, []);
 
-    return {
-      ...restCol,
-      onCell: (record: DamageUnit) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof DamageUnit,
-        title: col.title as React.ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: DamageUnit) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.code] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof DamageUnit]:
-                updatedRow[col.dataIndex as keyof DamageUnit] ??
-                previousRow[col.dataIndex as keyof DamageUnit],
-            };
-            return {
-              ...prev,
-              [record.code]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined,
-      }),
-    };
-  });
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success("Selected rows deleted successfully!");
+    } else {
+      message.warning("No rows selected to delete.");
+    }
+  }, [rowData]);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
-    <>
-      <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <InputSearch placeholder={t("search")} />
-        <ActionButtons
-          onAdd={() => setModalVisible(true)}
-          onSave={saveAll}
-          onDelete={handleDelete}
-        />
-      </div>
-      <Form form={form} component={false}>
-        <MyTable
-          components={{
-            body: {
-              cell: EditableCell,
-            },
-          }}
-          columns={column}
-          pageSize={14}
-          dataSource={data}
-          onRowDoubleClick={onRowDoubleClick}
-          rowKey="code"
-        />
-      </Form>
-
+    <div style={{ width: "100%", height: "100%" }}>
       <Modal
         title={t("title")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
       >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="code"
-            label={t("code")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("error_code") }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="description"
-            label={t("description")}
-            rules={[{ required: true, message: t("error_description") }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> Add New
-            </Button>
-          </Form.Item>
-        </Form>
+        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)}
+          style={{ marginLeft: "5px" }}
+        />
       </Modal>
-    </>
+
+      <>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <InputSearch placeholder={t("search")} />
+          <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
+        </div>
+        <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          onCellValueChanged={onCellValueChanged}
+          gridRef={gridRef}
+          maxRowsVisible={10}
+          columnFlex={1}
+        />
+      </>
+    </div>
   );
 }
 

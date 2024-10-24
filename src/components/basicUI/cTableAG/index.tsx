@@ -14,6 +14,7 @@ import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
 import React, { useMemo, useState } from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
+import { useTranslations } from "next-intl";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -42,6 +43,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   columnFlex = 0, // The flex value passed by the user
   rowSelection = "multiple",
 }) => {
+  const t = useTranslations("AgGridComponent");
   const [totalRows] = useState<number>(rowData.length); // Total number of rows in the table
 
   // Default column properties with user-specified flex value
@@ -108,7 +110,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
       {/* Display total row count below the table */}
       <div style={{ marginTop: "10px", textAlign: "right" }}>
-        <strong>Total rows: {totalRows}</strong>
+        <strong>{t("totalRow")}: {totalRows}</strong>
       </div>
     </div>
   );

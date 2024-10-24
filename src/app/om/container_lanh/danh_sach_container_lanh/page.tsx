@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Button, Checkbox, Col, Row, Select } from "antd";
+import { Button, Col, Row } from "antd";
 import LayoutContent from "@/components/layoutContent";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -10,6 +10,8 @@ import Ctable from "@/components/basicUI/Ctable";
 import { ColumnsType } from "antd/es/table";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import InputShip from "@/components/chooseShip";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import Cselect from "@/components/basicUI/Cselect";
 
 interface coldReefer {
   shipNo: string;
@@ -226,18 +228,14 @@ function ReeferList() {
         <div>
           <Row gutter={12}>
             <Col className="gutter-row" span={2}>
-              <Checkbox style={{ padding: "7px 0px 0px 30px" }}>
-                {t("saveyard")}
-              </Checkbox>
+              <CcheckBox>{t("saveyard")}</CcheckBox>
             </Col>
             <Col className="gutter-row" span={4}>
               <InputShip />
             </Col>
             <Col className="gutter-row" span={4}>
-              <Select
-                showSearch
+              <Cselect
                 placeholder={t("shipBrand")}
-                optionFilterProp="label"
                 style={{ width: "100%", height: "36px" }}
                 options={[
                   { value: "jack", label: "Jack" },
@@ -247,10 +245,8 @@ function ReeferList() {
               />
             </Col>
             <Col className="gutter-row" span={4}>
-              <Select
-                showSearch
+              <Cselect
                 placeholder={t("shipStatus")}
-                optionFilterProp="label"
                 style={{ width: "100%", height: "36px" }}
                 options={[
                   { value: "jack", label: "Jack" },
@@ -260,30 +256,24 @@ function ReeferList() {
               />
             </Col>
             <Col className="gutter-row" span={4}>
-              <Select
-                showSearch
+              <Cselect
                 placeholder={t("operator")}
-                optionFilterProp="label"
                 style={{ width: "100%", height: "36px" }}
                 options={[
                   { value: "jack", label: "Jack" },
                   { value: "lucy", label: "Lucy" },
                   { value: "Yiminghe", label: "Yiminghe" },
-                  { value: "disabled", label: "Disabled", disabled: true },
                 ]}
               />
             </Col>
             <Col className="gutter-row" span={4}>
-              <Select
-                showSearch
+              <Cselect
                 placeholder={t("plugDirection")}
-                optionFilterProp="label"
                 style={{ width: "100%", height: "36px" }}
                 options={[
                   { value: "jack", label: "Jack" },
                   { value: "lucy", label: "Lucy" },
                   { value: "Yiminghe", label: "Yiminghe" },
-                  { value: "disabled", label: "Disabled", disabled: true },
                 ]}
               />
             </Col>
