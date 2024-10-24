@@ -754,13 +754,13 @@ const ContainerListQuery = () => {
                   Cảng
                 </div>
                 <Form.Item>
-                  <Cselect placeholder={`${t("chontau")}`} />
+                  <Cselect placeholder={`${t("portOfLoading")}`} />
                 </Form.Item>
                 <Form.Item>
-                  <Cselect placeholder={`${t("chontau")}`} />
+                  <Cselect placeholder={`${t("dischargePort")}`} />
                 </Form.Item>
                 <Form.Item>
-                  <Cselect placeholder={`${t("chontau")}`} />
+                  <Cselect placeholder={`${t("destinationPort")}`} />
                 </Form.Item>
               </div>
               <div className="vertical-divider"></div>
@@ -785,31 +785,31 @@ const ContainerListQuery = () => {
                   }}
                 >
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cinput placeholder={`${t("entercon")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cinput placeholder={`${t("operator")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("feType")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("enterblock")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("domesticOrForeign")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("Region")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("enterdirection")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("status")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("cargoType")}`} />
                   </Form.Item>
                 </div>
               </div>
@@ -866,7 +866,6 @@ const ContainerListQuery = () => {
                 columns={columns}
                 pageSize={14}
                 dataSource={data}
-                // onRowDoubleClick={onRowDoubleClick}
                 rowKey="Masid"
               />
             </Form>
