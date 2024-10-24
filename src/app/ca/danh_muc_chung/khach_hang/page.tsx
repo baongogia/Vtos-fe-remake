@@ -140,11 +140,12 @@ const Customer: React.FC = () => {
   }, []);
 
   // Lưu các dòng đã chỉnh sửa
+  // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
-  }, [editedRows]);
+    message.success(t("datasave"));
+  }, [editedRows, t]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -167,11 +168,11 @@ const Customer: React.FC = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} rows added successfully!`);
+      message.success(`${newRowsCount} ${t("addrow")}`);
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      message.error(t("plsvalid"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, rowData, t]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -188,11 +189,11 @@ const Customer: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      message.success(t("selectrowdel"));
     } else {
-      message.warning("No rows selected to delete.");
+      message.warning(t("norowdel"));
     }
-  }, [rowData]);
+  }, [rowData, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -218,12 +219,12 @@ const Customer: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Add Rows"
+        title={t("rowadd")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <InputNumber
           id="newRowsCount"
           min={1}
