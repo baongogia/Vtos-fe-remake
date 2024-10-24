@@ -1,44 +1,35 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { Modal, InputNumber, message, Tabs } from "antd";
 import ActionButtons from "@/components/action-button";
-import Ctable from "@/components/basicUI/Ctable";
-import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
+import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
-import { Tabs } from "antd";
-import type { TabsProps } from "antd";
+import InputSearch from "@/components/basicUI/InputSearch";
 
-// import ChooseCategory from "@/components/categoryModal";
-interface Custommer {
+// Định nghĩa interface Customer
+export interface Customer {
   noID: number;
   cusName: string;
   noTax: string;
   typeCus: string;
   phone: number;
 }
-const ruleFields = {
-  noID: Number,
-  cusName: String,
-  noTax: String,
-  typeCus: String,
-  phone: Number,
-};
 
-const fieldConfig = generateFieldConfig(ruleFields);
-const Custommer = () => {
-  const t = useTranslations("Custommer");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]);
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  // Sample data
-  const [data, setData] = useState<Custommer[]>([
+const Customer: React.FC = () => {
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<Customer[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<Customer[]>([
     {
       noID: 2,
       cusName: "Customer A",
@@ -60,195 +51,152 @@ const Custommer = () => {
       typeCus: "Retail",
       phone: 234567890,
     },
+    {
+      noID: 4,
+      cusName: "Customer D",
+      noTax: "TX456789",
+      typeCus: "Wholesale",
+      phone: 345678901,
+    },
+    {
+      noID: 5,
+      cusName: "Customer E",
+      noTax: "TX567890",
+      typeCus: "Retail",
+      phone: 456789012,
+    },
+    {
+      noID: 6,
+      cusName: "Customer F",
+      noTax: "TX678901",
+      typeCus: "Wholesale",
+      phone: 567890123,
+    },
+    {
+      noID: 7,
+      cusName: "Customer G",
+      noTax: "TX789123",
+      typeCus: "Retail",
+      phone: 678901234,
+    },
+    {
+      noID: 8,
+      cusName: "Customer H",
+      noTax: "TX890234",
+      typeCus: "Wholesale",
+      phone: 789012345,
+    },
+    {
+      noID: 9,
+      cusName: "Customer I",
+      noTax: "TX901345",
+      typeCus: "Retail",
+      phone: 890123456,
+    },
+    {
+      noID: 10,
+      cusName: "Customer J",
+      noTax: "TX012456",
+      typeCus: "Wholesale",
+      phone: 901234567,
+    },
   ]);
-  const [rowForms, setRowForms] = useState<{ [key: number]: Custommer }>({});
-  const isEditing = (record: Custommer) => editingRows.includes(record.noID);
+  const t = useTranslations("Custommer");
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
 
-  const onRowDoubleClick = (record: Custommer) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.noID]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.noID]: { ...record },
-      }));
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "noID", headerName: t("noID"), editable: true },
+      { field: "cusName", headerName: t("Customer Name"), editable: true },
+      { field: "noTax", headerName: t("Tax Number"), editable: true },
+      { field: "typeCus", headerName: t("Customer Type"), editable: true },
+      { field: "phone", headerName: t("Phone"), editable: true },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
+  }, [t]);
 
-  const saveAll = () => {
-    try {
-      // Mảng để lưu các hàng đã được chỉnh sửa
-      const updatedRows: Custommer[] = [];
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
 
-      const updatedData = data.map((row) => {
-        if (rowForms[row.noID]) {
-          const hasChanges = Object.keys(rowForms[row.noID]).some(
-            (key) =>
-              rowForms[row.noID][key as keyof Custommer] !==
-              row[key as keyof Custommer]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.noID]); // Thêm các hàng đã chỉnh sửa vào mảng
-            return { ...rowForms[row.noID] }; // Cập nhật hàng đã chỉnh sửa
-          }
-        }
-        return row;
-      });
-
-      // Cập nhật dữ liệu trong state
-      setData(updatedData);
-
-      // Log ra mảng các hàng đã chỉnh sửa
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.noID === event.data.noID);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.noID === event.data.noID ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      // Xóa trạng thái chỉnh sửa và form
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success("Data saved successfully!");
+  }, [editedRows]);
 
-  const handleDelete = () => {
-    const newData = data.filter((item) => !selectedRows.includes(item.noID));
-    setData(newData);
-    setSelectedRows([]);
-  };
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
 
-  const handleAdd = (values: Custommer) => {
-    const newData = {
-      id: data.length + 1,
-      noID: values.noID,
-      cusName: values.cusName,
-      noTax: values.noTax,
-      typeCus: values.typeCus,
-      phone: values.phone,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.noID)); // Chọn tất cả
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: Customer[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          noID: currentRowCount + i + 1,
+          cusName: "",
+          noTax: "",
+          typeCus: "",
+          phone: 0,
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(`${newRowsCount} rows added successfully!`);
     } else {
-      setSelectedRows([]); // Bỏ chọn tất cả
+      message.error("Please enter a valid number of rows to add.");
     }
-  };
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: Custommer) => (
-        <Checkbox
-          checked={selectedRows.includes(record.noID)}
-          onChange={() => handleSelect(record.noID)}
-        />
-      ),
-    },
-    {
-      title: t("noID"),
-      dataIndex: "noID",
-      key: "noID",
-      editable: true,
-      sorter: (a: Custommer, b: Custommer) => a.noID - b.noID,
-    },
-    {
-      title: t("Customer Name"),
-      dataIndex: "cusName",
-      key: "cusName",
-      width: "350px",
-      editable: true,
-      sorter: (a: Custommer, b: Custommer) =>
-        a.cusName.localeCompare(b.cusName),
-    },
-    {
-      title: t("Tax Number"),
-      dataIndex: "noTax",
-      key: "noTax",
-      editable: true,
-      sorter: (a: Custommer, b: Custommer) => a.noTax.localeCompare(b.noTax),
-    },
-    {
-      title: t("Customer Type"),
-      dataIndex: "typeCus",
-      key: "typeCus",
-      editable: true,
-      sorter: (a: Custommer, b: Custommer) =>
-        a.typeCus.localeCompare(b.typeCus),
-    },
-    {
-      title: t("Phone"),
-      dataIndex: "phone",
-      key: "phone",
-      editable: true,
-      sorter: (a: Custommer, b: Custommer) => a.phone - b.phone,
-    },
-  ].map((col) => {
-    // Add a type guard to handle `dropdownOptions`
-    const { dropdownOptions, ...restCol } = col as any; // casting to handle dropdownOptions
+  }, [newRowsCount, rowData]);
 
-    return {
-      ...restCol,
-      onCell: (record: Custommer) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof Custommer,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: Custommer) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.noID] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof Custommer]:
-                updatedRow[col.dataIndex as keyof Custommer] ??
-                previousRow[col.dataIndex as keyof Custommer],
-            };
-            return {
-              ...prev,
-              [record.noID]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined, // Only add dropdownOptions if available
-      }),
-    };
-  });
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
 
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success("Selected rows deleted successfully!");
+    } else {
+      message.warning("No rows selected to delete.");
+    }
+  }, [rowData]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
   const items: TabsProps["items"] = [
     {
       key: "1",
@@ -268,7 +216,22 @@ const Custommer = () => {
   ];
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title="Add Rows"
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
       <LayoutContent
         layoutType={1}
         content1={
@@ -277,107 +240,25 @@ const Custommer = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="id"
-              />
-            </Form>
+
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
       />
-      <Modal
-        title={t("Add rule")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="noID"
-            label={t("noID")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: `Vui lòng nhập ${t("noID")}` }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="cusName"
-            label={t("Customer Name")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("Customer Name")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="noTax"
-            label={t("Tax Number")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              { required: true, message: `Vui lòng nhập ${t("Tax Number")}` },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="typeCus"
-            label={t("Customer Type")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("Customer Type")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="phone"
-            label={t("Phone")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("Phone")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} />
-              <div className="">{t("add")}</div>
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 
-export default Custommer;
+export default Customer;
