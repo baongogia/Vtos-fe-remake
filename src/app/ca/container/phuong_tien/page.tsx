@@ -268,7 +268,7 @@ const Transportation = () => {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
+    message.success(t("dataSaved"));
   }, [editedRows]);
 
   // Thêm Modal để nhập số dòng mới
@@ -295,9 +295,9 @@ const Transportation = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} rows added successfully!`);
+      message.success(t("rowsAdded"));
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      message.error(t("invalidRowCount"));
     }
   }, [newRowsCount, rowData]);
 
@@ -316,9 +316,9 @@ const Transportation = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      message.success(t("rowsDeleted"));
     } else {
-      message.warning("No rows selected to delete.");
+      message.warning(t("noRowsSelected"));
     }
   }, [rowData]);
 
