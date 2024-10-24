@@ -1,264 +1,160 @@
-"use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
 import ActionButtons from "@/components/action-button";
-import MyTable from "@/components/basicUI/Ctable";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
-import { ColumnsType } from "antd/lib/table";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, message, Modal } from "antd"; // Import Modal and InputNumber from Ant Design
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
-// Define interface for CleaningType
-interface CleaningType {
+// Define the CleaningType interface
+export interface CleaningType {
   code: string;
   description: string;
 }
 
-// Define validation fields for CleaningType
-const cleaningTypeFields = {
-  code: String,
-  description: String,
-};
-
-// Generate field configuration based on CleaningType interface
-const fieldConfig = generateFieldConfig(cleaningTypeFields);
-
-function CleaningType() {
-  const t = useTranslations("CleaningType");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<string[]>([]);
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const [data, setData] = useState<CleaningType[]>([
-    { code: "CT001", description: "General Cleaning" },
-    { code: "CT002", description: "Deep Cleaning" },
-    { code: "CT003", description: "Window Cleaning" },
-    { code: "CT004", description: "Carpet Cleaning" },
-    { code: "CT005", description: "Office Cleaning" },
-    { code: "CT006", description: "Home Cleaning" },
-    { code: "CT007", description: "After-Party Cleaning" },
-    { code: "CT008", description: "Move-in/Move-out Cleaning" },
-    { code: "CT009", description: "Sanitization" },
-    { code: "CT010", description: "Spring Cleaning" },
+const CleaningType: React.FC = () => {
+  const t = useTranslations("CleaningType"); // Use translations for CleaningType
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<CleaningType[]>([]); // Track edited rows
+  const [rowData, setRowData] = useState<CleaningType[]>([
+    { code: "001", description: "Standard Cleaning" },
+    { code: "002", description: "Deep Cleaning" },
+    { code: "003", description: "Window Cleaning" },
+    { code: "004", description: "Carpet Cleaning" },
+    { code: "005", description: "Office Cleaning" },
+    { code: "006", description: "Residential Cleaning" },
+    { code: "007", description: "Post-Renovation Cleaning" },
+    { code: "008", description: "Move-in/Move-out Cleaning" },
+    { code: "009", description: "Commercial Cleaning" },
+    { code: "010", description: "Industrial Cleaning" },
+    { code: "011", description: "Emergency Cleaning" },
+    { code: "012", description: "Pressure Washing" },
   ]);
 
-  const [rowForms, setRowForms] = useState<{ [key: string]: CleaningType }>({});
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
+  const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
+  const gridRef = useRef<AgGridReact>(null);
 
-  const isEditing = (record: CleaningType) => editingRows.includes(record.code);
-
-  const onRowDoubleClick = (record: CleaningType) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.code]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.code]: { ...record },
-      }));
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "code", headerName: t("code"), editable: false }, // Dynamic column header
+      { field: "description", headerName: t("description"), editable: true },
+    ],
+    [t]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
-
-  const saveAll = () => {
-    try {
-      const updatedRows: CleaningType[] = [];
-      const updatedData = data.map((row) => {
-        if (rowForms[row.code]) {
-          const hasChanges = Object.keys(rowForms[row.code]).some(
-            (key) =>
-              rowForms[row.code][key as keyof CleaningType] !==
-              row[key as keyof CleaningType]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.code]);
-            return { ...rowForms[row.code] };
-          }
-        }
-        return row;
-      });
-
-      setData(updatedData);
-
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  }, [t]);
+  useEffect(() => {
+    setIsClient(true); // Client-side rendering check
+  }, []);
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.code === event.data.code);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.code === event.data.code ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log(t("allEditedRows"), editedRows);
+    message.success(t("dataSaved"));
+  }, [editedRows,t]);
 
-  const handleDelete = () => {
-    const newData = data.filter((item) => !selectedRows.includes(item.code));
-    setData(newData);
-    setSelectedRows([]);
-  };
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Show modal
+  }, []);
 
-  const handleAdd = (values: CleaningType) => {
-    const newData = {
-      code: `CT${data.length + 1}`,
-      description: values.description,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (code: string) => {
-    const updatedSelectedRows = selectedRows.includes(code)
-      ? selectedRows.filter((selectedCode) => selectedCode !== code)
-      : [...selectedRows, code];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.code));
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: CleaningType[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          code: `${currentRowCount + i + 1}`, // Ensure unique code
+          description: `Cleaning Type ${currentRowCount + i + 1}`,
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Add new rows
+      setIsModalVisible(false); // Hide modal
+      message.success(t("rowsAdded", { count: newRowsCount }));
     } else {
-      setSelectedRows([]);
+      message.error(t("invalidRowCount"));
     }
-  };
+  }, [newRowsCount, rowData,t]);
 
-  const column: ColumnsType<CleaningType> = [
-    {
-      title: "",
-      dataIndex: "key",
-      key: "index",
-      width: "50px",
-      render: (_: any, __: any, index: number) => index + 1,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: CleaningType) => (
-        <Checkbox
-          checked={selectedRows.includes(record.code)}
-          onChange={() => handleSelect(record.code)}
-        />
-      ),
-    },
-    {
-      title: t("code"),
-      dataIndex: "code",
-      key: "code",
-      editable: true,
-      sorter: (a: CleaningType, b: CleaningType) =>
-        a.code.localeCompare(b.code),
-    },
-    {
-      title: t("description"),
-      dataIndex: "description",
-      key: "description",
-      editable: true,
-    },
-  ].map((col) => {
-    const { dropdownOptions, ...restCol } = col as any;
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Hide modal
+  }, []);
 
-    return {
-      ...restCol,
-      onCell: (record: CleaningType) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof CleaningType,
-        title: col.title as React.ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: CleaningType) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.code] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof CleaningType]:
-                updatedRow[col.dataIndex as keyof CleaningType] ??
-                previousRow[col.dataIndex as keyof CleaningType],
-            };
-            return {
-              ...prev,
-              [record.code]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined,
-      }),
-    };
-  });
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("rowsDeleted"));
+    } else {
+      message.warning(t("noRowsSelected"));
+    }
+  }, [rowData,t]);
+
+  if (!isClient) {
+    return null; // Prevent server-side rendering
+  }
 
   return (
-    <>
-      <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <InputSearch placeholder={t("search")} />
-        <ActionButtons
-          onAdd={() => setModalVisible(true)}
-          onSave={saveAll}
-          onDelete={handleDelete}
-        />
-      </div>
-      <Form form={form} component={false}>
-        <MyTable
-          components={{
-            body: {
-              cell: EditableCell,
-            },
-          }}
-          columns={column}
-          pageSize={14}
-          dataSource={data}
-          onRowDoubleClick={onRowDoubleClick}
-          rowKey="code"
-        />
-      </Form>
-
+    <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title={t("title")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
+        title={t("addRows")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
       >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="code"
-            label={t("code")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("error_code") }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="description"
-            label={t("description")}
-            rules={[{ required: true, message: t("error_description") }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> Add New
-            </Button>
-          </Form.Item>
-        </Form>
+        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)} // Handle empty input
+          style={{ marginLeft: "5px" }}
+        />
       </Modal>
-    </>
+
+      <>
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <InputSearch placeholder={t("search")} />
+          <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
+        </div>
+        <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          onCellValueChanged={onCellValueChanged}
+          gridRef={gridRef}
+          maxRowsVisible={12}
+          columnFlex={1}
+        />
+      </>
+    </div>
   );
-}
+};
 
 export default CleaningType;

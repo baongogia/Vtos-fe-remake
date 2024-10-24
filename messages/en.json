@@ -42,6 +42,8 @@
     "worker_team": "Worker's team"
   },
   "InfoMethod": {
+    "title": "Add new Method",
+    "placeholder": "Number of rows want to add",
     "serviceCode": "Service Code",
     "serviceName": "Service Name",
     "cfsService": "CFS Service",
@@ -59,7 +61,9 @@
     "SZ_CD": "SZ_CD",
     "heigh_CD": "Heigh_CD",
     "cntrType_CD": "CntrType_CD",
-    "search": "Search code name and VAT"
+    "search": "Search code name and VAT",
+    "title": "Add new Map Size",
+    "placeholder": "Number of rows want to add"
   },
   "SharedDirectory": {
     "productionShift": "Production Shift",
@@ -73,37 +77,58 @@
     "damageStatus": "Damage Status"
   },
   "ProductionShift": {
-    "noId": "No Id",
+    "noId": "ID",
     "fromTime": "From Time",
     "toTime": "To Time",
-    "search": "Search code name and VAT"
+    "search": "Search code name and VAT",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Number of rows you want to add",
+    "allEditedRows": "All Edited Rows:",
+    "dataSaved": "Data saved successfully!",
+    "rowsAdded": "{count} rows added successfully!",
+    "invalidRowCount": "Please enter a valid number of rows to add.",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete."
   },
   "ContainerStatus": {
-    "title": "Container Status",
-    "search": "Search",
-    "noId": "ID",
     "code": "Code",
     "description": "Description",
     "damaged": "Damaged",
-    "error_code": "Please input the container code",
-    "error_description": "Please input the container description",
-    "error_damaged": "Please indicate if the container is damaged"
+    "allEditedRows": "All Edited Rows:",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows have been deleted",
+    "noRowsSelected": "No rows selected",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows",
+    "search": "Search"
   },
-  "Country": {
-    "title": "Add New Country",
+  "CountryStatus": {
     "nationNo": "Country Code",
     "nationName": "Country Name",
-    "search": "Search Country",
-    "error_nationNo": "Please input the country code!",
-    "error_nationName": "Please input the country name!"
+    "allEditedRows": "All Edited Rows:",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows have been deleted",
+    "noRowsSelected": "No rows selected",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows",
+    "search": "Search"
   },
   "CleaningType": {
-    "title": "Add New Cleaning Type",
-    "code": "Cleaning Code",
+    "code": "Code",
     "description": "Description",
-    "search": "Search Cleaning Type",
-    "error_code": "Please input the cleaning code!",
-    "error_description": "Please input the description!"
+    "allEditedRows": "All Edited Rows:",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows have been deleted",
+    "noRowsSelected": "No rows selected",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows",
+    "search": "Search"
   },
   "DamageType": {
     "title": "Add New Damage Type",
@@ -111,9 +136,11 @@
     "description": "Description",
     "search": "Search Damage Type",
     "error_code": "Please input the damage code!",
-    "error_description": "Please input the description!"
+    "error_description": "Please input the description!",
+    "placeholder": "Number of rows want to add"
   },
   "DamageUnit": {
+    "placeholder": "Number of rows want to add",
     "title": "Add New Damage Unit",
     "code": "Damage Unit Code",
     "description": "Description",
@@ -134,16 +161,14 @@
     "code": "Review Status Code",
     "description": "Description",
     "search": "Search Review Status",
-    "error_code": "Please input the review status code!",
-    "error_description": "Please input the description!"
+    "addQuestion": "The number of rows you would like to add"
   },
   "DamageStatus": {
     "title": "Add New Damage Status",
     "code": "Damage Status Code",
     "description": "Description",
     "search": "Search Damage Status",
-    "error_code": "Please input the damage status code!",
-    "error_description": "Please input the description!"
+    "addQuestion": "The number of rows you would like to add"
   },
   "SiderOM": {
     "title_group_1": "Inbound",
@@ -179,7 +204,8 @@
     "commodityTypeDescription": "Commodity Type Description",
     "fillIn": "Please fill in ",
     "addModalTitle": "Add Commodity Type",
-    "addModalBtn": "Add New"
+    "addModalBtn": "Add New",
+    "addQuestion": "The number of rows you would like to add"
   },
   "Commodity": {
     "search": "Search for code...",
@@ -188,7 +214,8 @@
     "commodityType": "Commodity Type",
     "fillIn": "Please fill in ",
     "addModalTitle": "Add Commodity",
-    "addModalBtn": "Add New"
+    "addModalBtn": "Add New",
+    "addQuestion": "The number of rows you would like to add"
   },
   "WorkerTeam": {
     "search": "Tìm kiếm theo mã...",
@@ -199,12 +226,15 @@
     "branch": "Branch",
     "fillIn": "Please fill in ",
     "addModalTitle": "Add Worker",
-    "addModalBtn": "Add New"
+    "addModalBtn": "Add New",
+    "addQuestion": "The number of rows you would like to add"
   },
-  "Ctable": {
-    "total": "Total rows"
+  "AgGridComponent": {
+    "totalRow": "Total rows"
   },
+
   "Transportation": {
+    "placeholder": "Number of rows want to add",
     "transportNo": "License Plate Number",
     "remoocNo": "Remooc Plate Number",
     "truckWeight": "Truck Weight",
@@ -224,6 +254,7 @@
     "addNew": "Add new transport"
   },
   "Method": {
+    "placeholder": "Number of rows want to add",
     "transportationCode": "Transportation Method Code",
     "transportationName": "Transportation Method Name",
     "deliveryDirection": "Delivery Method Direction",
