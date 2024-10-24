@@ -170,7 +170,7 @@
     "reefer_list": "Danh sách container lạnh",
     "reefer_monitor_history": "Lịch sử giám sát container lạnh",
     "reefer_electricity_usage_hours": "Số giờ sử dụng điện của container lạnh",
-    "report_electrical_refrigeration": "Kế toán sản lượng điện lạnh",
+    "report_electrical_refrigeration": "Kết toán sản lượng điện lạnh",
     "report_on_reefer_container": "Sản lượng cắm rút container lạnh"
   },
   "CommodityType": {
@@ -382,12 +382,6 @@
     "search": "Tìm kiếm container lạnh...",
     "query": "Truy vấn"
   },
-  "InputShip": {
-    "selectShip": "Chọn tàu",
-    "choose": "Chọn",
-    "cancel": "Hủy",
-    "search": "Tìm kiếm tàu..."
-  },
   "ContainerInforQuery": {
     "internalCode": "Mã nội bộ",
     "size": "Kích cỡ"
@@ -537,10 +531,47 @@
     "oogFront": "OOG Trước",
     "paymentTerms": "Điều khoản thanh toán",
     "unloadingInstructions": "Hướng dẫn dỡ hàng",
+    "domesticOrForeign": "Hàng nội/ngoại",
     "All": "Tất cả",
-    "Reffer": "Dry",
+    "Reffer": "Reffer",
+    "Dry": "Dry",
     "Other": "Khác",
     "chontau": "Chọn tàu",
-    "Characteristics": "Đặc tính"
+    "Characteristics": "Đặc tính",
+    "enterdirection": "Chọn hướng",
+    "entercon": "Nhập số container",
+    "enterblock": "Block",
+    "Region": "Vùng"
+  },
+  "InputShip": {
+    "selectShip": "Chọn tàu",
+    "choose": "Chọn",
+    "cancel": "Hủy",
+    "search": "Tìm kiếm",
+    "shipId": "Mã tàu",
+    "shipName": "Tên tàu",
+    "year": "Năm",
+    "trip": "Chuyến đi",
+    "shipBrand": "Hãng tàu",
+    "imVoyNo": "Chuyến nhập",
+    "outVoyNo": "Chuyến xuất",
+    "serviceIn": "Thời gian cập bến",
+    "tabArriving": "Tàu đến cảng",
+    "tabDeparting": "Tàu rời cảng"
+  },
+  "ReportElectricalOutput": {
+    "select": "Chọn",
+    "shipNo": "Mã tàu",
+    "trip": "Chuyến",
+    "shipKey": "Key Tàu",
+    "containerNo": "Số container",
+    "operator": "Hãng khai thác",
+    "isoSize": "Kích cỡ ISO",
+    "status": "Trạng thái",
+    "direction": "Hướng",
+    "plugDate": "Ngày cắm",
+    "unplugDate": "Ngày rút",
+    "realTimePlug": "Ngày cắm thực tế",
+    "search": "Tìm kiếm tàu..."
   }
 }

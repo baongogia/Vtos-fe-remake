@@ -1,29 +1,33 @@
 "use client";
+import { Ship } from "@/model/ship/ship-definition/ship";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import type { InputProps } from "antd";
 import { Input, Modal, Tabs } from "antd";
-import React, { useState } from "react";
-import type { InputProps, TableColumnsType } from "antd";
-import Cbutton from "../basicUI/Cbutton";
-import { Ship } from "@/model/ship-definition/ship";
-import { TableProps, TabsProps } from "antd/lib";
-import Ctable from "../basicUI/Ctable";
-import InputSearch from "../basicUI/InputSearch";
-import { AiOutlineEnvironment } from "react-icons/ai";
-import "./index.scss";
+import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
+import React, { useRef, useState } from "react";
+import { AiOutlineEnvironment } from "react-icons/ai";
+import Cbutton from "../basicUI/Cbutton";
+import AgGridComponent from "../basicUI/cTableAG";
+import InputSearch from "../basicUI/InputSearch";
+import "./index.scss";
 
-const InputShip: React.FC<InputProps> = () => {
+interface InputShipProps extends InputProps {
+  onSelectShip?: (selectedShip: Ship) => void;
+}
+
+const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
   const t = useTranslations("InputShip");
-  const [selectedRowKey, setSelectedRowKey] = useState<React.Key | null>(null);
-  const [selectedData, setSelectedData] = useState<Ship | null>(null);
   const [inputValue, setInputValue] = useState("");
 
-  const data: Ship[] = [
+  const [rowData] = useState<Ship[]>([
     {
       shipId: "S001",
       shipName: "Titanic",
-      shipBrand: "White Star Line",
-      trip: 1,
       year: 1912,
+      trip: 1,
+      shipBrand: "White Star Line",
       imVoyNo: 123,
       outVoyNo: 456,
       serviceIn: "1912-04-10",
@@ -118,114 +122,95 @@ const InputShip: React.FC<InputProps> = () => {
       outVoyNo: 465,
       serviceIn: "2020-06-01",
     },
-  ];
-  const onRowClick = (record: Ship) => {
-    if (record.shipId === selectedRowKey) {
-      setSelectedRowKey(null);
-      setSelectedData(null);
-    } else {
-      setSelectedRowKey(record.shipId);
-      setSelectedData(record);
+  ]);
+  const handleDoubleClick = (event: any) => {
+    const selectedData = event.data;
+    const formattedValue = `${selectedData.shipId} - ${selectedData.shipName}/${selectedData.year}/${selectedData.trip}`;
+    setInputValue(formattedValue);
+    if (onSelectShip) {
+      onSelectShip(selectedData);
     }
+    setIsModalOpen(false);
   };
-  const onChange: TableProps<Ship>["onChange"] = (
-    pagination,
-    filters,
-    sorter,
-    extra
-  ) => {
-    console.log("params", pagination, filters, sorter, extra);
-  };
-  const rowClassName = (record: Ship) => {
-    return record.shipId === selectedRowKey ? "selected-row" : "";
-  };
-  const columns: TableColumnsType<Ship> = [
+  // Dịch các cột qua i18n
+  const [columnDefs] = useState<ColDef[]>([
     {
-      title: "",
-      dataIndex: "key",
-      key: "index",
-      width: "50px",
-      render: (_, __, index) => index + 1,
-      fixed: true,
+      headerName: t("shipId"),
+      field: "shipId",
+      width: 150,
+      editable: false,
+      sortable: true,
     },
     {
-      title: "Mã tàu",
-      dataIndex: "shipId",
-      key: "shipId",
-      width: "100px",
-      sorter: (a, b) => a.shipId.localeCompare(b.shipId),
+      headerName: t("shipName"),
+      field: "shipName",
+      sortable: true,
+      editable: false,
     },
     {
-      title: "Tên tàu",
-      dataIndex: "shipName",
-      key: "shipName",
-      sorter: (a, b) => a.shipName.localeCompare(b.shipName),
+      headerName: t("year"),
+      field: "year",
+      width: 100,
+      editable: false,
+      sortable: true,
     },
     {
-      title: "Hãng tàu",
-      dataIndex: "shipBrand",
-      key: "shipBrand",
-      sorter: (a, b) => a.shipBrand.localeCompare(b.shipBrand),
+      headerName: t("trip"),
+      field: "trip",
+      width: 150,
+      editable: false,
+      sortable: true,
     },
     {
-      title: "Chuyến đi",
-      dataIndex: "trip",
-      key: "trip",
-      width: "150px",
-      sorter: (a, b) => a.trip - b.trip,
+      headerName: t("shipBrand"),
+      field: "shipBrand",
+      sortable: true,
+      editable: false,
     },
     {
-      title: "Năm",
-      dataIndex: "year",
-      key: "year",
-      width: "100px",
-      sorter: (a, b) => a.year - b.year,
+      headerName: t("imVoyNo"),
+      field: "imVoyNo",
+      width: 150,
+      sortable: true,
+      editable: false,
     },
     {
-      title: "Số chuyến vào",
-      dataIndex: "imVoyNo",
-      key: "imVoyNo",
-      width: "150px",
-      sorter: (a, b) => a.imVoyNo - b.imVoyNo,
+      headerName: t("outVoyNo"),
+      field: "outVoyNo",
+      width: 150,
+      sortable: true,
+      editable: false,
     },
     {
-      title: "Số chuyến ra",
-      dataIndex: "outVoyNo",
-      key: "outVoyNo",
-      width: "150px",
-      sorter: (a, b) => a.outVoyNo - b.outVoyNo,
+      headerName: t("serviceIn"),
+      field: "serviceIn",
+      width: 200,
+      sortable: true,
+      editable: false,
     },
-    {
-      title: "Thời gian cập bến",
-      dataIndex: "serviceIn",
-      key: "serviceIn",
-      width: "200px",
-      sorter: (a, b) =>
-        new Date(a.serviceIn).getTime() - new Date(b.serviceIn).getTime(),
-    },
-  ];
+  ]);
+
+  const gridRef = useRef<AgGridReact>(null);
   const items: TabsProps["items"] = [
     {
       key: "1",
-      label: "Tàu đến cảng",
+      label: t("tabArriving"),
       children: (
         <>
-          <Ctable<Ship>
-            columns={columns}
-            dataSource={data}
-            onChange={onChange}
-            rowClassName={rowClassName}
-            pageSize={6}
-            onRow={(record) => ({
-              onClick: () => onRowClick(record),
-            })}
+          <AgGridComponent
+            rowData={rowData}
+            columnDefs={columnDefs}
+            gridRef={gridRef}
+            maxRowsVisible={8}
+            rowSelection="single"
+            onRowDoubleClicked={handleDoubleClick}
           />
         </>
       ),
     },
     {
       key: "2",
-      label: "Tàu rời cảng",
+      label: t("tabDeparting"),
       children: "Content of Tab Pane 2",
     },
   ];
@@ -236,9 +221,14 @@ const InputShip: React.FC<InputProps> = () => {
   };
 
   const handleOk = () => {
-    if (selectedData) {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes[0].data;
       const formattedValue = `${selectedData.shipId} - ${selectedData.shipName}/${selectedData.year}/${selectedData.trip}`;
       setInputValue(formattedValue);
+      if (onSelectShip) {
+        onSelectShip(selectedData);
+      }
     }
     setIsModalOpen(false);
   };
