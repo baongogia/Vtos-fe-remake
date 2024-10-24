@@ -382,12 +382,6 @@
     "search": "Search for cold reefer...",
     "query": "Query"
   },
-  "InputShip": {
-    "selectShip": "Select ship",
-    "choose": "Choose",
-    "cancel": "Cancel",
-    "search": "Search for ship..."
-  },
   "ContainerInforQuery": {
     "internalCode": "Internal Code",
     "size": "Size"
@@ -542,6 +536,41 @@
     "Dry": "Dry",
     "Other": "Other",
     "chontau": "Choose vessel...",
-    "Characteristics": "Characteristics"
+    "Characteristics": "Characteristics",
+    "enterdirection": "Direction",
+    "entercon": "Container Number",
+    "enterblock": "Block",
+    "Region": "Region"
+  },
+  "InputShip": {
+    "selectShip": "Select Ship",
+    "choose": "Choose",
+    "cancel": "Cancel",
+    "search": "Search",
+    "shipId": "Ship ID",
+    "shipName": "Ship Name",
+    "year": "Year",
+    "trip": "Trip",
+    "shipBrand": "Ship Brand",
+    "imVoyNo": "Inbound Voyage No.",
+    "outVoyNo": "Outbound Voyage No.",
+    "serviceIn": "Service In",
+    "tabArriving": "Ships Arriving",
+    "tabDeparting": "Ships Departing"
+  },
+  "ReportElectricalOutput": {
+    "select": "Select",
+    "shipNo": "Ship No.",
+    "trip": "Trip",
+    "shipKey": "Ship Key",
+    "containerNo": "Container No.",
+    "operator": "Operator",
+    "isoSize": "ISO Size",
+    "status": "Status",
+    "direction": "Direction",
+    "plugDate": "Plugin Date",
+    "unplugDate": "Plugout Date",
+    "realTimePlug": "Real Time Plug",
+    "search": "Search for ship..."
   }
 }

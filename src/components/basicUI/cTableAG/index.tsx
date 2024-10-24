@@ -5,6 +5,7 @@ import {
   CellValueChangedEvent,
   ColDef,
   ModuleRegistry,
+  RowDoubleClickedEvent,
 } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import "@ag-grid-community/styles/ag-grid.css";
@@ -23,29 +24,34 @@ ModuleRegistry.registerModules([
 interface AgGridComponentProps {
   rowData: any[];
   columnDefs: ColDef[];
-  onCellValueChanged: (event: CellValueChangedEvent) => void;
+  onCellValueChanged?: (event: CellValueChangedEvent) => void;
+  onRowDoubleClicked?: (event: RowDoubleClickedEvent) => void;
   gridRef: React.RefObject<AgGridReact>;
-  maxRowsVisible: number; // Prop to limit the number of visible rows
+  maxRowsVisible?: number; // Prop to limit the number of visible rows
+  columnFlex?: number; // New prop to allow users to define flex
+  rowSelection?: "single" | "multiple";
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
   rowData,
   columnDefs,
   onCellValueChanged,
+  onRowDoubleClicked,
   gridRef,
-  maxRowsVisible, // This prop controls how many rows are visible at once
+  maxRowsVisible = 7,
+  columnFlex = 0, // The flex value passed by the user
+  rowSelection = "multiple",
 }) => {
   const [totalRows] = useState<number>(rowData.length); // Total number of rows in the table
 
-  // const gridStyle = useMemo(() => ({ height: "100%", width: "100%" }), []);
-
-  // Default column properties
+  // Default column properties with user-specified flex value
   const defaultColDef = useMemo<ColDef>(() => {
     return {
+      flex: columnFlex, // Use the flex value passed by the user
       editable: true,
       resizable: true, // Allow resizing columns
     };
-  }, []);
+  }, [columnFlex]);
 
   // Add STT column as the first column
   const extendedColumnDefs = useMemo<ColDef[]>(() => {
@@ -65,6 +71,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       ...columnDefs, // Spread the existing columns after STT
     ];
   }, [columnDefs]);
+
   // Calculate table height dynamically based on row count
   const gridHeight = useMemo(() => {
     // Default row height is 48px (adjust if different)
@@ -90,11 +97,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           columnDefs={extendedColumnDefs} // Use extended column definitions
           defaultColDef={defaultColDef}
           editType={"fullRow"}
+          onRowDoubleClicked={onRowDoubleClicked}
           onCellValueChanged={onCellValueChanged}
-          rowSelection="multiple"
+          rowSelection={rowSelection}
           domLayout="normal" // Allow table to adjust height automatically
           suppressRowHoverHighlight={false}
-          rowHeight={50}
+          rowHeight={42}
         />
       </div>
 

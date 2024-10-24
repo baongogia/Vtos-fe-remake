@@ -1,6 +1,6 @@
 .ag-theme-quartz {
   // Customize header styles
-  --ag-header-height: 60px;
+  --ag-header-height: 55px;
   --ag-selected-row-background-color: #f9f8ec;
   --ag-hover-row-background-color: #f9f8ec; // Set hover background color to match selected
 
@@ -11,10 +11,10 @@
     font-family: "Roboto", sans-serif;
     font-weight: bold;
     font-style: normal;
-    font-size: 16px;
+    font-size: 14px;
   }
   .ag-cell.ag-cell-not-inline-editing.ag-cell-normal-height.ag-cell-value {
-    padding: 5px 15px;
+    padding: 0px 15px;
   }
 
   .stt-column {
