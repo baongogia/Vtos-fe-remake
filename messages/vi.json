@@ -42,6 +42,8 @@
     "worker_team": "Tổ đội công nhân"
   },
   "InfoMethod": {
+    "title": "Thêm phương án mới",
+    "placeholder": "Số dòng bạn muốn thêm",
     "serviceCode": "Mã Dịch Vụ",
     "serviceName": "Tên Dịch Vụ",
     "cfsService": "Dịch vụ CFS",
@@ -59,7 +61,9 @@
     "SZ_CD": "SZ_CD",
     "heigh_CD": "Heigh_CD",
     "cntrType_CD": "CntrType_CD",
-    "search": "Tìm kiếm mã tên và VAT..."
+    "search": "Tìm kiếm mã tên và VAT...",
+    "title": "Thêm kích cỡ mới",
+    "placeholder": "Số dòng bạn muốn thêm"
   },
   "SharedDirectory": {
     "productionShift": "Ca sản xuất",
@@ -73,37 +77,58 @@
     "damageStatus": "Tình trạng hư hỏng"
   },
   "ProductionShift": {
-    "noId": "Mã ca",
-    "fromTime": "Thời gian từ",
-    "toTime": "Thời Gian đến ",
-    "search": "Tìm kiếm mã tên và VAT..."
+    "noId": "Mã ID",
+    "fromTime": "Thời gian bắt đầu",
+    "toTime": "Thời gian kết thúc",
+    "search": "Tìm kiếm mã code và VAT",
+    "addRows": "Thêm Dòng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
+    "allEditedRows": "Tất cả các dòng đã chỉnh sửa:",
+    "dataSaved": "Dữ liệu đã được lưu thành công!",
+    "rowsAdded": "Đã thêm thành công {count} dòng!",
+    "invalidRowCount": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
+    "rowsDeleted": "Đã xóa các dòng đã chọn thành công!",
+    "noRowsSelected": "Không có dòng nào được chọn để xóa."
   },
   "ContainerStatus": {
-    "title": "Tình trạng container",
-    "search": "Tìm kiếm",
-    "noId": "ID",
     "code": "Mã",
     "description": "Mô tả",
-    "damaged": "Tình trạng hư hỏng",
-    "error_code": "Vui lòng nhập mã container",
-    "error_description": "Vui lòng nhập mô tả container",
-    "error_damaged": "Vui lòng chọn tình trạng hư hỏng của container"
+    "damaged": "Bị hư hỏng",
+    "allEditedRows": "Tất cả các hàng đã chỉnh sửa:",
+    "dataSaved": "Dữ liệu đã được lưu thành công",
+    "rowsAdded": "{count} hàng đã được thêm",
+    "invalidRowCount": "Số lượng hàng không hợp lệ",
+    "rowsDeleted": "Các hàng đã chọn đã bị xóa",
+    "noRowsSelected": "Không có hàng nào được chọn",
+    "addRows": "Thêm hàng",
+    "enterRowsCount": "Nhập số lượng hàng",
+    "search": "Tìm kiếm"
   },
-  "Country": {
-    "title": "Thêm Quốc Gia Mới",
+  "CountryStatus": {
     "nationNo": "Mã Quốc Gia",
     "nationName": "Tên Quốc Gia",
-    "search": "Tìm Quốc Gia",
-    "error_nationNo": "Vui lòng nhập mã quốc gia!",
-    "error_nationName": "Vui lòng nhập tên quốc gia!"
+    "allEditedRows": "Tất cả các hàng đã chỉnh sửa:",
+    "dataSaved": "Dữ liệu đã được lưu thành công",
+    "rowsAdded": "{count} hàng đã được thêm",
+    "invalidRowCount": "Số lượng hàng không hợp lệ",
+    "rowsDeleted": "Các hàng đã chọn đã bị xóa",
+    "noRowsSelected": "Không có hàng nào được chọn",
+    "addRows": "Thêm hàng",
+    "enterRowsCount": "Nhập số lượng hàng",
+    "search": "Tìm kiếm"
   },
   "CleaningType": {
-    "title": "Thêm Loại Vệ Sinh Mới",
     "code": "Mã",
-    "description": "Mô Tả",
-    "search": "Tìm Loại Dọn Dẹp",
-    "error_code": "Vui lòng nhập mã dọn dẹp!",
-    "error_description": "Vui lòng nhập mô tả!"
+    "description": "Mô tả",
+    "allEditedRows": "Tất cả các hàng đã chỉnh sửa:",
+    "dataSaved": "Dữ liệu đã được lưu thành công",
+    "rowsAdded": "{count} hàng đã được thêm",
+    "invalidRowCount": "Số lượng hàng không hợp lệ",
+    "rowsDeleted": "Các hàng đã chọn đã bị xóa",
+    "noRowsSelected": "Không có hàng nào được chọn",
+    "addRows": "Thêm hàng",
+    "enterRowsCount": "Nhập số lượng hàng",
+    "search": "Tìm kiếm"
   },
   "DamageType": {
     "title": "Thêm Loại Hư Hỏng Mới",
@@ -111,7 +136,8 @@
     "description": "Mô Tả",
     "search": "Tìm Loại Hư Hỏng",
     "error_code": "Vui lòng nhập mã hư hỏng!",
-    "error_description": "Vui lòng nhập mô tả!"
+    "error_description": "Vui lòng nhập mô tả!",
+    "placeholder": "Số dòng bạn muốn thêm"
   },
   "DamageUnit": {
     "title": "Thêm Đơn Vị Hư Hỏng Mới",
@@ -119,7 +145,8 @@
     "description": "Mô Tả",
     "search": "Tìm Đơn Vị Hư Hỏng",
     "error_code": "Vui lòng nhập mã đơn vị hư hỏng!",
-    "error_description": "Vui lòng nhập mô tả!"
+    "error_description": "Vui lòng nhập mô tả!",
+    "placeholder": "Số dòng bạn muốn thêm"
   },
   "ContainerSection": {
     "title": "Thêm Bộ phận Container Mới",
@@ -134,16 +161,14 @@
     "code": "Mã ",
     "description": "Mô Tả",
     "search": "Tìm Trạng Thái Đánh Giá",
-    "error_code": "Vui lòng nhập mã trạng thái đánh giá!",
-    "error_description": "Vui lòng nhập mô tả!"
+    "addQuestion": "Số dòng bạn muốn thêm"
   },
   "DamageStatus": {
     "title": "Thêm Trạng Thái Hư Hỏng Mới",
     "code": "Mã ",
     "description": "Mô Tả",
     "search": "Tìm Trạng Thái Hư Hỏng",
-    "error_code": "Vui lòng nhập mã trạng thái hư hỏng!",
-    "error_description": "Vui lòng nhập mô tả!"
+    "addQuestion": "Số dòng bạn muốn thêm"
   },
   "SiderOM": {
     "title_group_1": "Hàng nhập",
@@ -179,7 +204,8 @@
     "commodityTypeDescription": "Mô tả loại hàng hóa",
     "fillIn": "Vui lòng nhập ",
     "addModalTitle": "Thêm Loại hàng",
-    "addModalBtn": "Thêm mới"
+    "addModalBtn": "Thêm mới",
+    "addQuestion": "Số dòng bạn muốn thêm"
   },
   "Commodity": {
     "search": "Tìm kiếm theo mã...",
@@ -188,7 +214,8 @@
     "commodityType": "Loại hàng hóa",
     "fillIn": "Vui lòng nhập ",
     "addModalTitle": "Thêm Hàng hóa",
-    "addModalBtn": "Thêm mới"
+    "addModalBtn": "Thêm mới",
+    "addQuestion": "Số dòng bạn muốn thêm"
   },
   "WorkerTeam": {
     "search": "Tìm kiếm theo mã...",
@@ -199,18 +226,19 @@
     "branch": "Chi nhánh",
     "fillIn": "Vui lòng nhập ",
     "addModalTitle": "Thêm Công nhân",
-    "addModalBtn": "Thêm mới"
+    "addModalBtn": "Thêm mới",
+    "addQuestion": "Số dòng bạn muốn thêm"
   },
-  "Ctable": {
-    "total": "Tổng số dòng"
+  "AgGridComponent": {
+    "totalRow": "Tổng số dòng"
   },
   "Transportation": {
     "transportNo": "Biển số xe",
     "remoocNo": "Biển số remooc",
     "truckWeight": "Trọng lượng đầu kéo",
     "remoocWeight": "Trọng lượng Remooc",
-    "truckWeightAllowed": "Trọng lượng cho phép của đầu kéo",
-    "remoocWeightAllowed": "Trọng lượng cho phép của remooc",
+    "truckWeightAllowed": "TL cho phép của đầu kéo",
+    "remoocWeightAllowed": "TL cho phép của remooc",
     "driverNum": "Số điện thoại tài xế",
     "tittle": "Thêm phương tiện",
     "search": "Tìm kiếm phương tiện...",
@@ -221,7 +249,8 @@
     "error_truckWeight": "Vui lòng nhập trọng lượng tối đa cho phép đầu kéo",
     "error_remoocWeight": "Vui lòng nhập trọng lượng tối đa cho phép remooc",
     "error_num": "Vui lòng nhập số xe tài xế",
-    "addNew": "Thêm mới"
+    "addNew": "Thêm mới",
+    "placeholder": "Số dòng bạn muốn thêm"
   },
   "Method": {
     "transportationCode": "Mã phương thức vận chuyển",
@@ -234,7 +263,8 @@
     "error_code": "Vui lòng nhập mã phương thức vận chuyển",
     "error_name": "Vui lòng nhập tên phương thức vận chuyển",
     "error_direction": "Vui lòng nhập hướng phương thức giao hàng",
-    "error_type": "Vui lòng nhập phương thức"
+    "error_type": "Vui lòng nhập phương thức",
+    "placeholder": "Số dòng bạn muốn thêm"
   },
   "Custommer": {
     "noID": "Mã khách hàng",
