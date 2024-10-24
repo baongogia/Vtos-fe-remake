@@ -1,12 +1,13 @@
-// import api from "../config/axios";
+import api from "@/config/axios";
+import { Customerr } from "@/model/ca/danh_muc_chung/customer";
 
-// export const loginUser = (values: LoginFormValues) => {
-//   return api.post("login", values);
-// };
+export const getCustomer = () => {
+  return api.get("/v1/category/customer");
+};
 
-// export const register = (data: RegisterFormValues) => {
-//   return api.post("register", data);
-// };
+export const addCustomer = (data: Customerr) => {
+  return api.post("/v1/category/customer", data);
+};
 // export const getDoctor = (limit: number) => {
 //   return api.get(`get-doctor/${limit}`);
 // };

@@ -173,7 +173,7 @@ const ProductionShift: React.FC = () => {
           columnDefs={columnDefs}
           onCellValueChanged={onCellValueChanged}
           gridRef={gridRef}
-          maxRowsVisible={15}
+          maxRowsVisible={11}
           columnFlex={1}
         />
       </>
