@@ -436,7 +436,7 @@ const DirectDelivery: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }

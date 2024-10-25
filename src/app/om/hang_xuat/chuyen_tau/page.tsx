@@ -830,13 +830,34 @@ const VesselTransfer: React.FC = () => {
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
-                maxRowsVisible={5}
+                maxRowsVisible={11}
                 columnFlex={0}
               />
             </div>
           </>
         }
-        content2={<div className=""></div>}
+        content2={
+          <div className="">
+            <AgGridComponent
+              rowData={[
+                { shipcode: "SC001", year: "2023" },
+                { shipcode: "SC002", year: "2024" },
+              ]}
+              columnDefs={[
+                {
+                  field: "shipcode",
+                  headerName: t("shipcode"),
+                  editable: true,
+                },
+                { field: "year", headerName: t("year"), editable: true },
+              ]}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={2}
+              columnFlex={1}
+            />
+          </div>
+        }
       />
     </div>
   );
