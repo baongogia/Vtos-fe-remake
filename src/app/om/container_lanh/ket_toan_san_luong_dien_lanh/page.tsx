@@ -432,8 +432,7 @@ function ReportElectricalOutput() {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={12}
-              columnFlex={1}
+              maxRowsVisible={10}
             />
           </>
         }

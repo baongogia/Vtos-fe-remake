@@ -574,13 +574,13 @@ function PlugUnPlugReeferContainer() {
                 <Row className="row-gap-right">
                   <Col className="gutter-row" span={24}>
                     <CdatePicker
-                      placeholder="Từ ngày"
+                      placeholder={t("fromDate")}
                       style={{ width: "100%", height: "36px" }}
                     />
                   </Col>
                   <Col className="gutter-row col-gap" span={24}>
                     <CdatePicker
-                      placeholder="Đến ngày"
+                      placeholder={t("toDate")}
                       style={{ width: "100%", height: "36px" }}
                     />
                   </Col>
@@ -611,7 +611,7 @@ function PlugUnPlugReeferContainer() {
               <Row gutter={12} style={{ marginTop: "12px" }}>
                 <Col className="gutter-row" span={17}>
                   <CInputLabel
-                    label="Số container"
+                    label={t("containerNo")}
                     style={{ width: "100%", height: "36px" }}
                   />
                 </Col>

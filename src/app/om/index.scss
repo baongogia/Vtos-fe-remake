@@ -137,3 +137,49 @@
     }
   }
 }
+
+.monitor-container {
+  display: flex;
+  flex-basis: 100%;
+  &__section1 {
+    flex-basis: 50%;
+    border-right: 1px solid #cbd4e1;
+    .rows-gap {
+      margin-bottom: 12px;
+    }
+  }
+  &__section2 {
+    flex-basis: 50%;
+    margin-left: 14px;
+  }
+}
+
+.report-container {
+  display: flex;
+  flex-basis: 100%;
+  &__section1 {
+    flex-basis: 40%;
+    margin-right: 12px;
+  }
+  &__section2 {
+    flex-basis: 60%;
+  }
+}
+
+.history-container {
+  display: flex;
+  flex-basis: 100%;
+  &__section1 {
+    flex-basis: 30%;
+    margin-right: 12px;
+    .rows-gap {
+      margin-top: 12px;
+    }
+  }
+  &__section2 {
+    flex-basis: 30%;
+  }
+  &__section3 {
+    flex-basis: 40%;
+  }
+}

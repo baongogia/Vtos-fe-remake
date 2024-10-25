@@ -4,7 +4,7 @@ import type { CheckboxProps } from "antd";
 
 type MyCheckBoxProps = Pick<
   CheckboxProps,
-  "checked" | "onChange" | "disabled" | "children" | "className"
+  "checked" | "onChange" | "disabled" | "children" | "className" | "value"
 >;
 
 const CcheckBox: React.FC<MyCheckBoxProps> = ({
@@ -13,9 +13,11 @@ const CcheckBox: React.FC<MyCheckBoxProps> = ({
   disabled,
   children,
   className,
+  value,
 }) => {
   return (
     <Checkbox
+      value={value}
       className={className}
       checked={checked} // Trạng thái được chọn (checked) của checkbox
       onChange={onChange} // Hàm xử lý khi giá trị của checkbox thay đổi

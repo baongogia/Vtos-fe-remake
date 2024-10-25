@@ -492,7 +492,6 @@ function ReeferList() {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
-              columnFlex={1}
             />
           </>
         }

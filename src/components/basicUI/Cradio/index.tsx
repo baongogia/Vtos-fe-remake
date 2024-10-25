@@ -4,7 +4,7 @@ import type { RadioProps } from "antd";
 
 type MyRadioProps = Pick<
   RadioProps,
-  "checked" | "onChange" | "disabled" | "children" | "className"
+  "checked" | "onChange" | "disabled" | "children" | "className" | "value"
 >;
 
 const CRadio: React.FC<MyRadioProps> = ({
@@ -13,9 +13,11 @@ const CRadio: React.FC<MyRadioProps> = ({
   disabled,
   children,
   className,
+  value,
 }) => {
   return (
     <Radio
+      value={value}
       className={className}
       checked={checked} // Trạng thái được chọn (checked) của radio
       onChange={onChange} // Hàm xử lý khi giá trị của radio thay đổi
