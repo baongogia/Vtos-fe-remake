@@ -15,6 +15,8 @@ type ActionButtonsProps = {
   isSaveHidden?: boolean;
   isDeleteHidden?: boolean;
   // isQueryHidden?: boolean; // Ẩn hoặc hiện nút Truy vấn
+  isAddDelete?: boolean;
+  isDeleteDelete?: boolean;
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = ({
@@ -26,6 +28,8 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   isSaveHidden = false,
   isDeleteHidden = false,
   // isQueryHidden = false, // Mặc định là không ẩn
+  isAddDelete = false,
+  isDeleteDelete = false,
 }) => {
   const t = useTranslations("ActionButtons");
   return (
@@ -71,6 +75,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
             backgroundColor: "white",
             color: "#5DC9EF",
             opacity: isAddHidden ? 0.3 : 1,
+            display: isAddDelete ? "none" : "",
           }}
         >
           <IoIosAddCircle size={20} /> {t("add")}
@@ -94,6 +99,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
               borderRadius: "4px",
               fontWeight: "bold",
               opacity: isDeleteHidden ? 0.3 : 1,
+              display: isDeleteDelete ? "none" : "",
             }}
           >
             <RiDeleteBin6Line size={20} /> {t("delete")}
