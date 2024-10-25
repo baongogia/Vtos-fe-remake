@@ -1,232 +1,152 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
-import Ctable from "@/components/basicUI/Ctable";
-import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import InputSearch from "@/components/basicUI/InputSearch";
 
 interface Commodity {
-  id: number;
+  // id: number;
   commodityCode: string,
   commodityName: string,
   commodityType: string
 }
 
 // Declare validation rules for fields
-const ruleFields = {
-  commodityCode: String,
-  commodityName: String,
-  commodityType: String
-};
-const fieldConfig = generateFieldConfig(ruleFields);
+// const ruleFields = {
+//   commodityCode: String,
+//   commodityName: String,
+//   commodityType: String
+// };
 
-const Commodity = () => {
+const Commodity: React.FC = () => {
   const t = useTranslations("Commodity");
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<Commodity[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<Commodity[]>(
+    Array.from({ length: 20 }, (_, index) => ({
+      commodityCode: `Code ${index + 1}`,
+      commodityName: t("commodityName") +` ${String.fromCharCode(65 + index)}`,
+      commodityType: t("commodityType") + ` ${String.fromCharCode(65 + index)}`,
+    }))
+  );
+  
 
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]);
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
 
-  // Sample data
-  const [data, setData] = useState<Commodity[]>([
-    {
-      id: 1,
-      commodityCode: "Code 1",
-      commodityName: "Name 1",
-      commodityType: "Type 1",
-    },
-    {
-      id: 2,
-      commodityCode: "Code 2",
-      commodityName: "Name 2",
-      commodityType: "Type 2",
-    },
-    {
-      id: 3,
-      commodityCode: "Code 3",
-      commodityName: "Name 3",
-      commodityType: "Type 3",
-    },
-  ]);
+  const columnDefs: ColDef[] = useMemo(() => [
+    { field: "commodityCode", headerName: t("commodityCode"), editable: true, valueFormatter: ({ value }) => new Date(value).toLocaleString(), },
+    { field: "commodityName", headerName: t("commodityName"), editable: true, valueFormatter: ({ value }) => new Date(value).toLocaleString(), },
+    { field: "commodityType", headerName: t("commodityType"), editable: true, valueFormatter: ({ value }) => new Date(value).toLocaleString(), },
+  ], [t]);
 
-  const [rowForms, setRowForms] = useState<{ [key: number]: Commodity }>({});
-  const isEditing = (record: Commodity) => editingRows.includes(record.id);
-
-  const onRowDoubleClick = (record: Commodity) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.id]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.id]: { ...record },
-      }));
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
+  }, [t]); 
+  
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
 
-  const saveAll = () => {
-    try {
-      const updatedRows: Commodity[] = [];
-
-      const updatedData = data.map((row) => {
-        if (rowForms[row.id]) {
-          const hasChanges = Object.keys(rowForms[row.id]).some(
-            (key) =>
-              rowForms[row.id][key as keyof Commodity] !==
-              row[key as keyof Commodity]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.id]);
-            return { ...rowForms[row.id] };
-          }
-        }
-        return row;
-      });
-
-      setData(updatedData);
-
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find(
+        (row) => row.commodityCode === event.data.commodityCode
+      );
+      if (existingRow) {
+        return prev.map((row) =>
+          row.commodityCode === event.data.commodityCode ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success("Data saved successfully!");
+  }, [editedRows]);
 
-  const handleDelete = () => {
-    const newData = data.filter((item) => !selectedRows.includes(item.id));
-    setData(newData);
-    setSelectedRows([]);
-  };
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
 
-  const handleAdd = (values: Commodity) => {
-    const newData = {
-      id: data.length + 1,
-      commodityCode: values.commodityCode,
-      commodityName: values.commodityName,
-      commodityType: values.commodityType
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.id));
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: Commodity[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          commodityCode: `Commodity${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
+          commodityName: "",
+          commodityType: "",
+        });
+      }
+      setRowData((prev: any) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(`${newRowsCount} rows added successfully!`);
     } else {
-      setSelectedRows([]);
+      message.error("Please enter a valid number of rows to add.");
     }
-  };
+  }, [newRowsCount, rowData]);
 
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: Commodity) => (
-        <Checkbox
-          checked={selectedRows.includes(record.id)}
-          onChange={() => handleSelect(record.id)}
-        />
-      ),
-    },
-    {
-      title: t("commodityCode"),
-      dataIndex: "commodityCode",
-      key: "commodityCode",
-      editable: true,
-      sorter: (a: Commodity, b: Commodity) =>
-        a.commodityCode.localeCompare(b.commodityCode),
-    },
-    {
-      title: t("commodityName"),
-      dataIndex: "commodityName",
-      key: "commodityName",
-      editable: true,
-      sorter: (a: Commodity, b: Commodity) =>
-        a.commodityName.localeCompare(b.commodityName),
-    },
-    {
-      title: t("commodityType"),
-      dataIndex: "commodityType",
-      key: "commodityType",
-      editable: true,
-      sorter: (a: Commodity, b: Commodity) =>
-        a.commodityType.localeCompare(b.commodityType),
-    },
-  ].map((col) => {
-    const { dropdownOptions, ...restCol } = col as any;
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
 
-    return {
-      ...restCol,
-      onCell: (record: Commodity) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof Commodity,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: Commodity) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.id] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof Commodity]:
-                updatedRow[col.dataIndex as keyof Commodity] ??
-                previousRow[col.dataIndex as keyof Commodity],
-            };
-            return {
-              ...prev,
-              [record.id]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined,
-      }),
-    };
-  });
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success("Selected rows deleted successfully!");
+    } else {
+      message.warning("No rows selected to delete.");
+    }
+  }, [rowData]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title="Add Rows"
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("addQuestion")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={1}
         content1={
@@ -234,80 +154,23 @@ const Commodity = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="id"
-              />
-            </Form>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
       />
-      <Modal
-        title={t("addModalTitle")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="commodityCode"
-            label={t("commodityCode")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: t("fillIn") + t("commodityCode"),
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="commodityName"
-            label={t("commodityName")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: t("fillIn") + t("commodityName"),
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="commodityType"
-            label={t("commodityType")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("fillIn") + t("commodityType") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> {t("addModalBtn")}
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 

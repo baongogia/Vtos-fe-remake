@@ -1,20 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import LayoutContent from "@/components/layoutContent";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
-import { ReactNode, useState } from "react";
-import { ColumnsType } from "antd/lib/table";
-import MyTable from "@/components/basicUI/Ctable";
-import EditableCell from "@/components/editableCell";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // Define the interface for your method data
-interface Method {
+export interface Method {
   serviceCode: number;
   serviceName: string;
   cfsService: string;
@@ -25,31 +22,14 @@ interface Method {
   executionTime: Date;
 }
 
-// Declare validation field types based on the Method interface
-const methodFields = {
-  serviceCode: Number,
-  serviceName: String,
-  cfsService: String,
-  shipService: Checkbox,
-  yardService: Checkbox,
-  nonContainerService: Checkbox,
-  sanitationService: Checkbox,
-  executionTime: Date,
-};
-
-// Automatically generate fieldConfig based on the methodFields
-const fieldConfig = generateFieldConfig(methodFields);
-
 function InfoMethod() {
   const t = useTranslations("InfoMethod");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]); // Store IDs of rows being edited
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  const [data, setData] = useState<Method[]>([
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<Method[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<Method[]>([
     {
       serviceCode: 1,
-      serviceName: "Service 1",
+      serviceName: "Service A",
       cfsService: "CFS 1",
       shipService: true,
       yardService: false,
@@ -59,279 +39,281 @@ function InfoMethod() {
     },
     {
       serviceCode: 2,
-      serviceName: "Service 2",
+      serviceName: "Service B",
       cfsService: "CFS 2",
-      shipService: true,
+      shipService: false,
       yardService: true,
       nonContainerService: false,
       sanitationService: true,
       executionTime: new Date(),
     },
+    {
+      serviceCode: 3,
+      serviceName: "Service C",
+      cfsService: "CFS 3",
+      shipService: false,
+      yardService: true,
+      nonContainerService: false,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 4,
+      serviceName: "Service D",
+      cfsService: "CFS 4",
+      shipService: false,
+      yardService: true,
+      nonContainerService: false,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 5,
+      serviceName: "Service E",
+      cfsService: "CFS 5",
+      shipService: false,
+      yardService: true,
+      nonContainerService: false,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 6,
+      serviceName: "Service F",
+      cfsService: "CFS 6",
+      shipService: true,
+      yardService: false,
+      nonContainerService: true,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 7,
+      serviceName: "Service G",
+      cfsService: "CFS 7",
+      shipService: false,
+      yardService: true,
+      nonContainerService: false,
+      sanitationService: false,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 8,
+      serviceName: "Service H",
+      cfsService: "CFS 8",
+      shipService: true,
+      yardService: true,
+      nonContainerService: true,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 9,
+      serviceName: "Service I",
+      cfsService: "CFS 9",
+      shipService: false,
+      yardService: false,
+      nonContainerService: true,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 10,
+      serviceName: "Service J",
+      cfsService: "CFS 10",
+      shipService: true,
+      yardService: true,
+      nonContainerService: false,
+      sanitationService: false,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 11,
+      serviceName: "Service K",
+      cfsService: "CFS 11",
+      shipService: false,
+      yardService: true,
+      nonContainerService: true,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 12,
+      serviceName: "Service L",
+      cfsService: "CFS 12",
+      shipService: true,
+      yardService: false,
+      nonContainerService: false,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 13,
+      serviceName: "Service M",
+      cfsService: "CFS 13",
+      shipService: false,
+      yardService: true,
+      nonContainerService: true,
+      sanitationService: false,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 14,
+      serviceName: "Service N",
+      cfsService: "CFS 14",
+      shipService: true,
+      yardService: true,
+      nonContainerService: false,
+      sanitationService: false,
+      executionTime: new Date(),
+    },
+    {
+      serviceCode: 15,
+      serviceName: "Service O",
+      cfsService: "CFS 15",
+      shipService: false,
+      yardService: false,
+      nonContainerService: true,
+      sanitationService: true,
+      executionTime: new Date(),
+    },
   ]);
 
-  const [rowForms, setRowForms] = useState<{ [key: number]: Method }>({});
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
 
-  const isEditing = (record: Method) =>
-    editingRows.includes(record.serviceCode);
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "serviceCode", headerName: t("serviceCode"), editable: true },
+      { field: "serviceName", headerName: t("serviceName"), editable: true },
+      { field: "cfsService", headerName: t("cfsService"), editable: true },
+      { field: "shipService", headerName: t("shipService"), editable: true },
+      { field: "yardService", headerName: t("yardService"), editable: true },
+      {
+        field: "nonContainerService",
+        headerName: t("nonContainerService"),
+        editable: true,
+      },
+      {
+        field: "sanitationService",
+        headerName: t("sanitationService"),
+        editable: true,
+      },
+      {
+        field: "executionTime",
+        headerName: t("executionTime"),
+        editable: true,
+        type: "date",
+      },
+    ],
+    [t]
+  );
 
-  const onRowDoubleClick = (record: Method) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.serviceCode]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.serviceCode]: { ...record },
-      }));
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
+  }, [t]);
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
 
-  const saveAll = () => {
-    try {
-      const updatedRows: Method[] = [];
-
-      const updatedData = data.map((row) => {
-        if (rowForms[row.serviceCode]) {
-          const hasChanges = Object.keys(rowForms[row.serviceCode]).some(
-            (key) =>
-              rowForms[row.serviceCode][key as keyof Method] !==
-              row[key as keyof Method]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.serviceCode]);
-            return { ...rowForms[row.serviceCode] };
-          }
-        }
-        return row;
-      });
-
-      setData(updatedData);
-
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find(
+        (row) => row.serviceCode === event.data.serviceCode
+      );
+      if (existingRow) {
+        return prev.map((row) =>
+          row.serviceCode === event.data.serviceCode ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success(t("dataSaved"));
+  }, [editedRows, t]);
 
-  const handleDelete = () => {
-    const newData = data.filter(
-      (item) => !selectedRows.includes(item.serviceCode)
-    );
-    setData(newData);
-    setSelectedRows([]);
-  };
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
 
-  const handleAdd = (values: Method) => {
-    const newData = {
-      serviceCode: data.length + 1,
-      serviceName: values.serviceName,
-      cfsService: values.cfsService,
-      shipService: values.shipService,
-      yardService: values.yardService,
-      nonContainerService: values.nonContainerService,
-      sanitationService: values.sanitationService,
-      executionTime: values.executionTime,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.serviceCode));
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: Method[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          serviceCode: currentRowCount + i + 1, // Đảm bảo serviceCode là duy nhất
+          serviceName: "",
+          cfsService: "",
+          shipService: false,
+          yardService: false,
+          nonContainerService: false,
+          sanitationService: false,
+          executionTime: new Date(),
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(t("rowsAdded"));
     } else {
-      setSelectedRows([]);
+      message.error(t("invalidRowCount"));
     }
-  };
+  }, [newRowsCount, rowData, t]);
 
-  const columns: ColumnsType<Method> = [
-    {
-      title: "",
-      dataIndex: "key",
-      key: "index",
-      width: "50px",  
-      render: (_: any, __: any, index: number) => index + 1,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: Method) => (
-        <Checkbox
-          checked={selectedRows.includes(record.serviceCode)}
-          onChange={() => handleSelect(record.serviceCode)}
-        />
-      ),
-    },
-    {
-      title: t("serviceCode"),
-      dataIndex: "serviceCode",
-      key: "serviceCode",
-      width: "150px",
-      editable: true,
-      sorter: (a: Method, b: Method) => a.serviceCode - b.serviceCode,
-    },
-    {
-      title: t("serviceName"),
-      dataIndex: "serviceName",
-      key: "serviceName",
-      editable: true,
-      width: "300px",
-      sorter: (a: Method, b: Method) =>
-        a.serviceName.localeCompare(b.serviceName),
-    },
-    {
-      title: t("cfsService"),
-      dataIndex: "cfsService",
-      key: "cfsService",
-      editable: true,
-    },
-    {
-      title: t("shipService"),
-      dataIndex: "shipService",
-      key: "shipService",
-      editable: true,
-      render: (value: boolean, record: Method) => (
-        <Checkbox
-          checked={value}
-          onChange={(e) =>
-            setRowForms((prev) => ({
-              ...prev,
-              [record.serviceCode]: {
-                ...prev[record.serviceCode],
-                shipService: e.target.checked,
-              },
-            }))
-          }
-        />
-      ),
-    },
-    {
-      title: t("yardService"),
-      dataIndex: "yardService",
-      key: "yardService",
-      editable: true,
-      render: (value: boolean, record: Method) => (
-        <Checkbox
-          checked={value}
-          onChange={(e) =>
-            setRowForms((prev) => ({
-              ...prev,
-              [record.serviceCode]: {
-                ...prev[record.serviceCode],
-                yardService: e.target.checked,
-              },
-            }))
-          }
-        />
-      ),
-    },
-    {
-      title: t("nonContainerService"),
-      dataIndex: "nonContainerService",
-      key: "nonContainerService",
-      editable: true,
-      render: (value: boolean, record: Method) => (
-        <Checkbox
-          checked={value}
-          onChange={(e) =>
-            setRowForms((prev) => ({
-              ...prev,
-              [record.serviceCode]: {
-                ...prev[record.serviceCode],
-                nonContainerService: e.target.checked,
-              },
-            }))
-          }
-        />
-      ),
-    },
-    {
-      title: t("sanitationService"),
-      dataIndex: "sanitationService",
-      key: "sanitationService",
-      editable: true,
-      render: (value: boolean, record: Method) => (
-        <Checkbox
-          checked={value}
-          onChange={(e) =>
-            setRowForms((prev) => ({
-              ...prev,
-              [record.serviceCode]: {
-                ...prev[record.serviceCode],
-                sanitationService: e.target.checked,
-              },
-            }))
-          }
-        />
-      ),
-    },
-    {
-      title: t("executionTime"),
-      dataIndex: "executionTime",
-      key: "executionTime",
-      editable: true,
-      render: (value: Date) => value.toLocaleString(),
-      sorter: (a: Method, b: Method) =>
-        a.executionTime.getTime() - b.executionTime.getTime(),
-    },
-  ].map((col) => {
-    const { ...restCol } = col as any;
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
 
-    return {
-      ...restCol,
-      onCell: (record: Method) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof Method,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: Method) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.serviceCode] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof Method]:
-                updatedRow[col.dataIndex as keyof Method] ??
-                previousRow[col.dataIndex as keyof Method],
-            };
-            return {
-              ...prev,
-              [record.serviceCode]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-      }),
-    };
-  });
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("rowsDeleted"));
+    } else {
+      message.warning(t("noRowsSelected"));
+    }
+  }, [rowData, t]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("title")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={1}
         content1={
@@ -339,113 +321,23 @@ function InfoMethod() {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <MyTable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="serviceCode"
-              />
-            </Form>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
       />
-      <Modal
-        title={t("title")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="serviceCode"
-            label={t("serviceCode")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_serviceCode") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item
-            name="serviceName"
-            label={t("serviceName")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_serviceName") }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="cfsService"
-            label={t("cfsService")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_cfsService") }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item
-            name="shipService"
-            label={t("shipService")}
-            className="antd-form__item"
-            valuePropName="checked"
-            rules={[{ required: true, message: t("error_shipService") }]}
-          >
-            <Checkbox />
-          </Form.Item>
-          <Form.Item
-            name="yardService"
-            label={t("yardService")}
-            className="antd-form__item"
-            valuePropName="checked"
-            rules={[{ required: true, message: t("error_yardService") }]}
-          >
-            <Checkbox />
-          </Form.Item>
-          <Form.Item
-            name="nonContainerService"
-            label={t("nonContainerService")}
-            className="antd-form__item"
-            valuePropName="checked"
-            rules={[
-              { required: true, message: t("error_nonContainerService") },
-            ]}
-          >
-            <Checkbox />
-          </Form.Item>
-          <Form.Item
-            name="sanitationService"
-            label={t("sanitationService")}
-            className="antd-form__item"
-            valuePropName="checked"
-            rules={[{ required: true, message: t("error_sanitationService") }]}
-          >
-            <Checkbox />
-          </Form.Item>
-          <Form.Item
-            name="executionTime"
-            label={t("executionTime")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_executionTime") }]}
-          >
-            <Input type="datetime-local" />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> Add New
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 }
 

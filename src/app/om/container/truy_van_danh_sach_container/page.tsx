@@ -1,21 +1,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { Modal, InputNumber, message, Form, Button } from "antd";
 import ActionButtons from "@/components/action-button";
-import Ctable from "@/components/basicUI/Ctable";
-import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import Cinput from "@/components/basicUI/Cinput";
 import { BiSearchAlt } from "react-icons/bi";
+import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
+import Cinput from "@/components/basicUI/Cinput";
 import CcheckBox from "@/components/basicUI/CcheckBox";
+import InputShip from "@/components/chooseShip";
 
-interface ContainerListQuery {
+// Định nghĩa interface ContainerListQuery
+export interface ContainerListQuery {
   Masid: number;
   stt: number;
   status: string;
@@ -46,46 +53,11 @@ interface ContainerListQuery {
   unloadingInstructions: string;
 }
 
-// Declare valMasidation rules for fields
-const ruleFields = {
-  stt: Number,
-  status: String,
-  containerNumber: String,
-  operator: String,
-  size: String,
-  isoSize: String,
-  feType: String,
-  cargoWeight: Number,
-  vgm: Number,
-  weightGroup: String,
-  portOfLoading: String,
-  dischargePort: String,
-  destinationPort: String,
-  owner: String,
-  cargoType: String,
-  cargoDescription: String,
-  class: String,
-  unno: String,
-  temperature: Number,
-  notes: String,
-  oogTop: Number,
-  oogLeft: Number,
-  oogRight: Number,
-  oogBack: Number,
-  oogFront: Number,
-  paymentTerms: String,
-  unloadingInstructions: String,
-};
+const ContainerListQuery: React.FC = () => {
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<ContainerListQuery[]>([]); // Track các dòng đã được chỉnh sửa
 
-const fieldConfig = generateFieldConfig(ruleFields);
-
-const ContainerListQuery = () => {
-  const t = useTranslations("ContainerListQuery");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-
-  // Sample data
-  const [data] = useState<ContainerListQuery[]>([
+  const [rowData, setRowData] = useState<ContainerListQuery[]>([
     {
       Masid: 1,
       stt: 1,
@@ -387,274 +359,188 @@ const ContainerListQuery = () => {
       unloadingInstructions: "Use refrigerated truck for unloading",
     },
   ]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
+  const t = useTranslations("ContainerListQuery");
 
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: <Checkbox />,
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: () => <Checkbox />,
-    },
-    {
-      title: t("stt"),
-      dataIndex: "stt",
-      key: "stt",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) => a.stt - b.stt,
-      width: "100px",
-    },
-    {
-      title: t("status"),
-      dataIndex: "status",
-      key: "status",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.status.localeCompare(b.status),
-      width: "100px",
-    },
-    {
-      title: t("containerNumber"),
-      dataIndex: "containerNumber",
-      key: "containerNumber",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.containerNumber.localeCompare(b.containerNumber),
-      width: "150px",
-    },
-    {
-      title: t("operator"),
-      dataIndex: "operator",
-      key: "operator",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.operator.localeCompare(b.operator),
-      width: "150px",
-    },
-    {
-      title: t("size"),
-      dataIndex: "size",
-      key: "size",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.size.localeCompare(b.size),
-      width: "100px",
-    },
-    {
-      title: t("isoSize"),
-      dataIndex: "isoSize",
-      key: "isoSize",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.isoSize.localeCompare(b.isoSize),
-      width: "100px",
-    },
-    {
-      title: t("feType"),
-      dataIndex: "feType",
-      key: "feType",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.feType.localeCompare(b.feType),
-      width: "100px",
-    },
-    {
-      title: t("cargoWeight"),
-      dataIndex: "cargoWeight",
-      key: "cargoWeight",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.cargoWeight - b.cargoWeight,
-      width: "150px",
-    },
-    {
-      title: t("weightGroup"),
-      dataIndex: "weightGroup",
-      key: "weightGroup",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.weightGroup.localeCompare(b.weightGroup),
-      width: "150px",
-    },
-    {
-      title: t("portOfLoading"),
-      dataIndex: "portOfLoading",
-      key: "portOfLoading",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.portOfLoading.localeCompare(b.portOfLoading),
-      width: "150px",
-    },
-    {
-      title: t("dischargePort"),
-      dataIndex: "dischargePort",
-      key: "dischargePort",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.dischargePort.localeCompare(b.dischargePort),
-      width: "150px",
-    },
-    {
-      title: t("destinationPort"),
-      dataIndex: "destinationPort",
-      key: "destinationPort",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.destinationPort.localeCompare(b.destinationPort),
-      width: "150px",
-    },
-    {
-      title: t("owner"),
-      dataIndex: "owner",
-      key: "owner",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.owner.localeCompare(b.owner),
-      width: "150px",
-    },
-    {
-      title: t("cargoType"),
-      dataIndex: "cargoType",
-      key: "cargoType",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.cargoType.localeCompare(b.cargoType),
-      width: "150px",
-    },
-    {
-      title: t("cargoDescription"),
-      dataIndex: "cargoDescription",
-      key: "cargoDescription",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.cargoDescription.localeCompare(b.cargoDescription),
-      width: "200px",
-    },
-    {
-      title: t("class"),
-      dataIndex: "class",
-      key: "class",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.class.localeCompare(b.class),
-      width: "100px",
-    },
-    {
-      title: t("unno"),
-      dataIndex: "unno",
-      key: "unno",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.unno.localeCompare(b.unno),
-      width: "100px",
-    },
-    {
-      title: t("temperature"),
-      dataIndex: "temperature",
-      key: "temperature",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.temperature - b.temperature,
-      width: "150px",
-    },
-    {
-      title: t("notes"),
-      dataIndex: "notes",
-      key: "notes",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.notes.localeCompare(b.notes),
-      width: "200px",
-    },
-    {
-      title: t("oogTop"),
-      dataIndex: "oogTop",
-      key: "oogTop",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.oogTop - b.oogTop,
-      width: "150px",
-    },
-    {
-      title: t("oogLeft"),
-      dataIndex: "oogLeft",
-      key: "oogLeft",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.oogLeft - b.oogLeft,
-      width: "150px",
-    },
-    {
-      title: t("oogRight"),
-      dataIndex: "oogRight",
-      key: "oogRight",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.oogRight - b.oogRight,
-      width: "150px",
-    },
-    {
-      title: t("oogBack"),
-      dataIndex: "oogBack",
-      key: "oogBack",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.oogBack - b.oogBack,
-      width: "150px",
-    },
-    {
-      title: t("oogFront"),
-      dataIndex: "oogFront",
-      key: "oogFront",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.oogFront - b.oogFront,
-      width: "150px",
-    },
-    {
-      title: t("paymentTerms"),
-      dataIndex: "paymentTerms",
-      key: "paymentTerms",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.paymentTerms.localeCompare(b.paymentTerms),
-      width: "200px",
-    },
-    {
-      title: t("unloadingInstructions"),
-      dataIndex: "unloadingInstructions",
-      key: "unloadingInstructions",
-      editable: true,
-      sorter: (a: ContainerListQuery, b: ContainerListQuery) =>
-        a.unloadingInstructions.localeCompare(b.unloadingInstructions),
-      width: "200px",
-    },
-  ].map((col) => {
-    const { dropdownOptions, ...restCol } = col as any;
-    return {
-      ...restCol,
-      onCell: (record: ContainerListQuery) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex,
-        title: typeof col.title === "string" ? col.title : "",
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined,
-      }),
-    };
-  });
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "status", headerName: t("status"), editable: true },
+      {
+        field: "containerNumber",
+        headerName: t("containerNumber"),
+        editable: true,
+      },
+      { field: "operator", headerName: t("operator"), editable: true },
+      { field: "size", headerName: t("size"), editable: true },
+      { field: "isoSize", headerName: t("isoSize"), editable: true },
+      { field: "feType", headerName: t("feType"), editable: true },
+      { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
+      { field: "vgm", headerName: t("vgm"), editable: true },
+      { field: "weightGroup", headerName: t("weightGroup"), editable: true },
+      {
+        field: "portOfLoading",
+        headerName: t("portOfLoading"),
+        editable: true,
+      },
+      {
+        field: "dischargePort",
+        headerName: t("dischargePort"),
+        editable: true,
+      },
+      {
+        field: "destinationPort",
+        headerName: t("destinationPort"),
+        editable: true,
+      },
+      { field: "owner", headerName: t("owner"), editable: true },
+      { field: "cargoType", headerName: t("cargoType"), editable: true },
+      {
+        field: "cargoDescription",
+        headerName: t("cargoDescription"),
+        editable: true,
+      },
+      { field: "class", headerName: t("class"), editable: true },
+      { field: "unno", headerName: t("unno"), editable: true },
+      { field: "temperature", headerName: t("temperature"), editable: true },
+      { field: "notes", headerName: t("notes"), editable: true },
+      { field: "oogTop", headerName: t("oogTop"), editable: true },
+      { field: "oogLeft", headerName: t("oogLeft"), editable: true },
+      { field: "oogRight", headerName: t("oogRight"), editable: true },
+      { field: "oogBack", headerName: t("oogBack"), editable: true },
+      { field: "oogFront", headerName: t("oogFront"), editable: true },
+      { field: "paymentTerms", headerName: t("paymentTerms"), editable: true },
+      {
+        field: "unloadingInstructions",
+        headerName: t("unloadingInstructions"),
+        editable: true,
+      },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.Masid === event.data.Masid);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.Masid === event.data.Masid ? { ...event.data } : row
+        );
+      }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
+
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success(t("datasave"));
+  }, [editedRows, t]);
+
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
+
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: ContainerListQuery[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          Masid: currentRowCount + i + 1,
+          stt: currentRowCount + i + 1,
+          status: "",
+          containerNumber: "",
+          operator: "",
+          size: "",
+          isoSize: "",
+          feType: "",
+          cargoWeight: 0,
+          vgm: 0,
+          weightGroup: "",
+          portOfLoading: "",
+          dischargePort: "",
+          destinationPort: "",
+          owner: "",
+          cargoType: "",
+          cargoDescription: "",
+          class: "",
+          unno: "",
+          temperature: 0,
+          notes: "",
+          oogTop: 0,
+          oogLeft: 0,
+          oogRight: 0,
+          oogBack: 0,
+          oogFront: 0,
+          paymentTerms: "",
+          unloadingInstructions: "",
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(`${newRowsCount} ${t("addrow")}`);
+    } else {
+      message.error(t("plsvalid"));
+    }
+  }, [newRowsCount, rowData, t]);
+
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
+
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("selectrowdel"));
+    } else {
+      message.warning(t("norowdel"));
+    }
+  }, [rowData, t]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("rowadd")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
@@ -662,121 +548,99 @@ const ContainerListQuery = () => {
             <Form
               style={{
                 display: "flex",
-                justifyContent: "flex-end",
-                gap: "12px",
+                justifyContent: "space-between", // Giãn đều các phần tử
+                gap: "12px", // Khoảng cách giữa các nhóm
               }}
               layout="inline"
             >
-              <div style={{ flexGrow: 0.5 }} className="">
+              <div
+                style={{
+                  flexGrow: 0.4,
+                }}
+                className=""
+              >
                 {/* Choose vessel */}
-                <Form.Item>
-                  <Cinput placeholder={`${t("chontau")}`} />
+                <Form.Item style={{ width: "100%" }}>
+                  <InputShip />
                 </Form.Item>
-                {/* Check bopx */}
+
                 <div
                   style={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: "12px",
+                    gap: "10px",
+                    marginLeft: "4px",
                   }}
                 >
+                  <div style={{ fontWeight: "500", marginTop: "6px" }}>
+                    {t("Characteristics")}
+                  </div>
                   <div
                     style={{
                       display: "flex",
-                      flexDirection: "column",
                       gap: "12px",
                     }}
                   >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        flex: 1,
-                        gap: "6px",
-                      }}
-                    >
-                      <div style={{ fontWeight: "500", marginTop: "6px" }}>
-                        {t("Characteristics")}
-                      </div>{" "}
-                      {/* Tiêu đề cho nhóm 1 */}
-                      <div
-                        style={{
-                          display: "flex",
-                          flexDirection: "row",
-                          gap: "8px",
-                        }}
-                      >
-                        <CcheckBox>{t("All")}</CcheckBox>
-                        <CcheckBox>{t("Dry")}</CcheckBox>
-                        <CcheckBox>{t("Reffer")}</CcheckBox>
-                        <CcheckBox>{t("Other")}</CcheckBox>
-                      </div>
-                    </div>
+                    <CcheckBox>{t("All")}</CcheckBox>
+                    <CcheckBox>{t("Dry")}</CcheckBox>
+                    <CcheckBox>{t("Reffer")}</CcheckBox>
+                    <CcheckBox>{t("Other")}</CcheckBox>
+                  </div>
 
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        flex: 1,
-                        gap: "6px",
-                      }}
-                    >
-                      <div style={{ fontWeight: "500" }}>{t("size")}</div>{" "}
-                      {/* Tiêu đề cho nhóm 2 */}
-                      <div
-                        style={{
-                          display: "flex",
-                          flexDirection: "row",
-                          gap: "8px",
-                        }}
-                      >
-                        <CcheckBox>{t("All")}</CcheckBox>
-                        <CcheckBox>{"20'"}</CcheckBox>
-                        <CcheckBox>{"40'"}</CcheckBox>
-                        <CcheckBox>{"45'"}</CcheckBox>
-                      </div>
-                    </div>
+                  <div style={{ fontWeight: "500", marginTop: "6px" }}>
+                    {t("size")}
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "12px",
+                    }}
+                  >
+                    <CcheckBox>{t("All")}</CcheckBox>
+                    <CcheckBox>{"20'"}</CcheckBox>
+                    <CcheckBox>{"40'"}</CcheckBox>
+                    <CcheckBox>{"45'"}</CcheckBox>
                   </div>
                 </div>
               </div>
+
               <div className="vertical-divider"></div>
+
               {/* Vessel */}
               <div
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
                   flexGrow: 1,
                   gap: "12px",
+                  display: "flex",
+                  flexDirection: "column",
                 }}
                 className=""
               >
-                <div style={{ fontWeight: "600" }} className="">
-                  Cảng
-                </div>
-                <Form.Item>
-                  <Cselect placeholder={`${t("chontau")}`} />
+                <div style={{ fontWeight: "600" }}>{t("port")}</div>
+                <Form.Item style={{ width: "100%" }}>
+                  <Cselect placeholder={`${t("portOfLoading")}`} />
                 </Form.Item>
-                <Form.Item>
-                  <Cselect placeholder={`${t("chontau")}`} />
+                <Form.Item style={{ width: "100%" }}>
+                  <Cselect placeholder={`${t("dischargePort")}`} />
                 </Form.Item>
-                <Form.Item>
-                  <Cselect placeholder={`${t("chontau")}`} />
+                <Form.Item style={{ width: "100%" }}>
+                  <Cselect placeholder={`${t("destinationPort")}`} />
                 </Form.Item>
               </div>
+
               <div className="vertical-divider"></div>
+
               {/* Information */}
               <div
                 style={{
                   flexGrow: 0.6,
+                  gap: "12px",
                   display: "flex",
                   flexDirection: "column",
-                  gap: "12px",
                 }}
                 className=""
               >
-                <div style={{ fontWeight: "600" }} className="">
-                  Thông tin container
-                </div>
+                <div style={{ fontWeight: "600" }}>{t("coninfor")}</div>
                 <div
                   style={{
                     display: "grid",
@@ -785,35 +649,36 @@ const ContainerListQuery = () => {
                   }}
                 >
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cinput placeholder={`${t("entercon")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cinput placeholder={`${t("operator")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("feType")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("enterblock")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("domesticOrForeign")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("Region")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("enterdirection")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("status")}`} />
                   </Form.Item>
                   <Form.Item>
-                    <Cselect placeholder={`${t("chontau")}`} />
+                    <Cselect placeholder={`${t("cargoType")}`} />
                   </Form.Item>
                 </div>
               </div>
             </Form>
+
             <Button
               className="btn-query"
               type="default"
@@ -823,259 +688,38 @@ const ContainerListQuery = () => {
                 borderRadius: "4px",
                 fontWeight: "bold",
                 float: "right",
-                marginTop: "12px",
                 backgroundColor: "white",
                 color: "#EFB008",
+                marginRight: "14px",
               }}
             >
-              <BiSearchAlt size={20} /> Truy vấn
+              <BiSearchAlt size={20} /> {t("truyvan")}
             </Button>
           </div>
         }
         content2={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-                className=""
-              >
-                <ActionButtons
-                  onAdd={() => console.log("")}
-                  onSave={() => console.log("")}
-                  onDelete={() => console.log("")}
-                />
-              </div>
-            </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                // onRowDoubleClick={onRowDoubleClick}
-                rowKey="Masid"
+              <ActionButtons
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
-            </Form>
+            </div>
+
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={0}
+            />
           </>
         }
       />
-      <Modal
-        title={t("addModalTitle")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} layout="vertical">
-          <div style={{ display: "flex", flexWrap: "wrap" }}>
-            <div style={{ flex: "1 1 50%", paddingRight: "8px" }}>
-              <Form.Item
-                name="quantity"
-                label={t("quantity")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("quantity"),
-                  },
-                ]}
-              >
-                <Input type="number" />
-              </Form.Item>
-              <Form.Item
-                name="containerNumber"
-                label={t("containerNumber")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("containerNumber"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="size"
-                label={t("size")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("size"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="feType"
-                label={t("feType")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("feType"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="vgm"
-                label={t("vgm")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("vgm"),
-                  },
-                ]}
-              >
-                <Input type="number" />
-              </Form.Item>
-              <Form.Item
-                name="secondarySealNumber"
-                label={t("secondarySealNumber")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("secondarySealNumber"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-            </div>
-            <div style={{ flex: "1 1 50%", paddingLeft: "8px" }}>
-              <Form.Item
-                name="blNumber"
-                label={t("blNumber")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("blNumber"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="operator"
-                label={t("operator")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("operator"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="isoSize"
-                label={t("isoSize")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("isoSize"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="cargoWeight"
-                label={t("cargoWeight")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("cargoWeight"),
-                  },
-                ]}
-              >
-                <Input type="number" />
-              </Form.Item>
-              <Form.Item
-                name="category"
-                label={t("category")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("category"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="sealNumber"
-                label={t("sealNumber")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("sealNumber"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-            </div>
-          </div>
-          <Form.Item
-            name="portOfLoading"
-            label={t("portOfLoading")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: t("fillIn") + t("portOfLoading"),
-              },
-            ]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> {t("add")}
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 

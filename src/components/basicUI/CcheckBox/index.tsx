@@ -3,9 +3,9 @@ import { Checkbox } from "antd";
 import type { CheckboxProps } from "antd";
 
 type MyCheckBoxProps = Pick<
-    CheckboxProps,
-    "checked" | "onChange" | "disabled" | "children" | "className"
-  >
+  CheckboxProps,
+  "checked" | "onChange" | "disabled" | "children" | "className"
+>;
 
 const CcheckBox: React.FC<MyCheckBoxProps> = ({
   checked,

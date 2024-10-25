@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { Ship } from "@/model/ship/ship-definition/ship";
-import { ColDef } from "@ag-grid-community/core";
+import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import type { InputProps } from "antd";
 import { Input, Modal, Tabs } from "antd";
@@ -123,7 +124,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
       serviceIn: "2020-06-01",
     },
   ]);
-  const handleDoubleClick = (event: any) => {
+  const handleDoubleClick = (event: RowDoubleClickedEvent) => {
     const selectedData = event.data;
     const formattedValue = `${selectedData.shipId} - ${selectedData.shipName}/${selectedData.year}/${selectedData.trip}`;
     setInputValue(formattedValue);

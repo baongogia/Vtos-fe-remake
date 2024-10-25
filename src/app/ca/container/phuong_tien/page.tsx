@@ -1,16 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import Ctable from "@/components/basicUI/Ctable";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
 import LayoutContent from "@/components/layoutContent";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface Transport {
   transportId: number;
@@ -22,26 +20,12 @@ interface Transport {
   remoocWeightAllowed: number;
   driverNum: number;
 }
-//khai báo kiểu dữ liệu validate editCell
-const ruleFields = {
-  transportNo: String,
-  remoocNo: String,
-  truckWeight: String,
-  remoocWeight: Number,
-  truckWeightAllowed: Number,
-  remoocWeightAllowed: Number,
-  driverNum: Number,
-};
-const fieldConfig = generateFieldConfig(ruleFields);
+
 const Transportation = () => {
   const t = useTranslations("Transportation");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]);
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  // Sample data
-
-  const [data, setData] = useState<Transport[]>([
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<Transport[]>([]);
+  const [rowData, setRowData] = useState<Transport[]>([
     {
       transportId: 1,
       transportNo: "T001",
@@ -142,230 +126,224 @@ const Transportation = () => {
       remoocWeightAllowed: 2950,
       driverNum: 10,
     },
+    {
+      transportId: 11,
+      transportNo: "T011",
+      remoocNo: "R011",
+      truckWeight: 6100,
+      remoocWeight: 2500,
+      truckWeightAllowed: 7900,
+      remoocWeightAllowed: 2950,
+      driverNum: 11,
+    },
+    {
+      transportId: 12,
+      transportNo: "T012",
+      remoocNo: "R012",
+      truckWeight: 6200,
+      remoocWeight: 2550,
+      truckWeightAllowed: 8000,
+      remoocWeightAllowed: 3000,
+      driverNum: 12,
+    },
+    {
+      transportId: 13,
+      transportNo: "T013",
+      remoocNo: "R013",
+      truckWeight: 6300,
+      remoocWeight: 2600,
+      truckWeightAllowed: 8100,
+      remoocWeightAllowed: 3050,
+      driverNum: 13,
+    },
+    {
+      transportId: 14,
+      transportNo: "T014",
+      remoocNo: "R014",
+      truckWeight: 6400,
+      remoocWeight: 2650,
+      truckWeightAllowed: 8200,
+      remoocWeightAllowed: 3100,
+      driverNum: 14,
+    },
+    {
+      transportId: 15,
+      transportNo: "T015",
+      remoocNo: "R015",
+      truckWeight: 6500,
+      remoocWeight: 2700,
+      truckWeightAllowed: 8300,
+      remoocWeightAllowed: 3150,
+      driverNum: 15,
+    },
+    {
+      transportId: 16,
+      transportNo: "T016",
+      remoocNo: "R016",
+      truckWeight: 6600,
+      remoocWeight: 2750,
+      truckWeightAllowed: 8400,
+      remoocWeightAllowed: 3200,
+      driverNum: 16,
+    },
   ]);
-  const [rowForms, setRowForms] = useState<{ [key: number]: Transport }>({});
-  const isEditing = (record: Transport) =>
-    editingRows.includes(record.transportId);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
 
-  const onRowDoubleClick = (record: Transport) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.transportId]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.transportId]: { ...record },
-      }));
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "transportNo",
+        headerName: t("transportNo"),
+        editable: true,
+        width: 230,
+      },
+      {
+        field: "remoocNo",
+        headerName: t("remoocNo"),
+        editable: true,
+        width: 230,
+      },
+      {
+        field: "truckWeight",
+        headerName: t("truckWeight"),
+        editable: true,
+        width: 230,
+      },
+      {
+        field: "remoocWeight",
+        headerName: t("remoocWeight"),
+        editable: true,
+        width: 230,
+      },
+      {
+        field: "truckWeightAllowed",
+        headerName: t("truckWeightAllowed"),
+        editable: true,
+        width: 300,
+      },
+      {
+        field: "remoocWeightAllowed",
+        headerName: t("remoocWeightAllowed"),
+        editable: true,
+        width: 300,
+      },
+      {
+        field: "driverNum",
+        headerName: t("driverNum"),
+        editable: true,
+        width: 230,
+      },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
+  );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
+  }, [t]);
 
-  const saveAll = () => {
-    try {
-      // Mảng để lưu các hàng đã được chỉnh sửa
-      const updatedRows: Transport[] = [];
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
 
-      const updatedData = data.map((row) => {
-        if (rowForms[row.transportId]) {
-          const hasChanges = Object.keys(rowForms[row.transportId]).some(
-            (key) =>
-              rowForms[row.transportId][key as keyof Transport] !==
-              row[key as keyof Transport]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.transportId]); // Thêm các hàng đã chỉnh sửa vào mảng
-            return { ...rowForms[row.transportId] }; // Cập nhật hàng đã chỉnh sửa
-          }
-        }
-        return row;
-      });
-
-      // Cập nhật dữ liệu trong state
-      setData(updatedData);
-
-      // Log ra mảng các hàng đã chỉnh sửa
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find(
+        (row) => row.transportId === event.data.transportId
+      );
+      if (existingRow) {
+        return prev.map((row) =>
+          row.transportId === event.data.transportId ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      // Xóa trạng thái chỉnh sửa và form
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success(t("dataSaved"));
+  }, [editedRows]);
 
-  const handleDelete = () => {
-    const newData = data.filter(
-      (item) => !selectedRows.includes(item.transportId)
-    );
-    setData(newData);
-    setSelectedRows([]);
-  };
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
 
-  const handleAdd = (values: Transport) => {
-    const newData = {
-      transportId: data.length + 1,
-      transportNo: values.transportNo,
-      remoocNo: values.remoocNo,
-      truckWeight: values.truckWeight,
-      remoocWeight: values.remoocWeight,
-      truckWeightAllowed: values.truckWeightAllowed,
-      remoocWeightAllowed: values.remoocWeightAllowed,
-      driverNum: values.driverNum,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.transportId)); // Chọn tất cả
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: Transport[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          transportId: currentRowCount + i + 1, // Đảm bảo transportId là duy nhất
+          transportNo: "",
+          remoocNo: "",
+          truckWeight: 0,
+          remoocWeight: 0,
+          truckWeightAllowed: 0,
+          remoocWeightAllowed: 0,
+          driverNum: 0,
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(t("rowsAdded"));
     } else {
-      setSelectedRows([]); // Bỏ chọn tất cả
+      message.error(t("invalidRowCount"));
     }
-  };
+  }, [newRowsCount, rowData]);
 
-  // // Handle checkbox change
-  // const handleCheckboxChange = (checkedValues: any) => {
-  //   console.log("Checked values: ", checkedValues);
-  // };
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
 
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: Transport) => (
-        <Checkbox
-          checked={selectedRows.includes(record.transportId)}
-          onChange={() => handleSelect(record.transportId)}
-        />
-      ),
-    },
-    {
-      title: t("transportNo"),
-      dataIndex: "transportNo",
-      key: "transportNo",
-      width: "300px",
-      editable: true,
-      sorter: (a: Transport, b: Transport) =>
-        a.transportNo.localeCompare(b.transportNo), // Sorting based on string values
-    },
-    {
-      title: t("remoocNo"),
-      dataIndex: "remoocNo",
-      key: "remoocNo",
-      width: "300px",
-      editable: true,
-      sorter: (a: Transport, b: Transport) =>
-        a.remoocNo.localeCompare(b.remoocNo), // Sorting based on string values
-    },
-    {
-      title: t("truckWeight"),
-      dataIndex: "truckWeight",
-      key: "truckWeight",
-      width: "300px",
-      editable: true,
-      sorter: (a: Transport, b: Transport) => a.truckWeight - b.truckWeight, // Sorting based on string values
-    },
-    {
-      title: t("remoocWeight"),
-      dataIndex: "remoocWeight",
-      key: "remoocWeight",
-      width: "300px",
-      editable: true,
-      sorter: (a: Transport, b: Transport) => a.remoocWeight - b.remoocWeight, // Sorting based on string values
-    },
-    {
-      title: t("truckWeightAllowed"),
-      dataIndex: "truckWeightAllowed",
-      key: "truckWeightAllowed",
-      width: "300px",
-      editable: true,
-      sorter: (a: Transport, b: Transport) =>
-        a.truckWeightAllowed - b.truckWeightAllowed, // Sorting based on string values
-    },
-    {
-      title: t("remoocWeightAllowed"),
-      dataIndex: "remoocWeightAllowed",
-      key: "remoocWeightAllowed",
-      width: "300px",
-      editable: true,
-      sorter: (a: Transport, b: Transport) =>
-        a.remoocWeightAllowed - b.remoocWeightAllowed, // Sorting based on string values
-    },
-    {
-      title: t("driverNum"),
-      dataIndex: "driverNum",
-      key: "driverNum",
-      width: "300px",
-      editable: true,
-      sorter: (a: Transport, b: Transport) => a.driverNum - b.driverNum, // Sorting based on string values
-    },
-  ].map((col) => {
-    // Add a type guard to handle `dropdownOptions`
-    const { dropdownOptions, ...restCol } = col as any; // casting to handle dropdownOptions
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-    return {
-      ...restCol,
-      onCell: (record: Transport) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof Transport,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: Transport) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.transportId] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof Transport]:
-                updatedRow[col.dataIndex as keyof Transport] ??
-                previousRow[col.dataIndex as keyof Transport],
-            };
-            return {
-              ...prev,
-              [record.transportId]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined, // Only add dropdownOptions if available
-      }),
-    };
-  });
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("rowsDeleted"));
+    } else {
+      message.warning(t("noRowsSelected"));
+    }
+  }, [rowData]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("tittle")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={1}
         content1={
@@ -373,101 +351,23 @@ const Transportation = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="transportId"
-              />
-            </Form>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
       />
-      <Modal
-        title={t("tittle")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="transportNo"
-            label={t("transportNo")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_transport") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="remoocNo"
-            label={t("remoocNo")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_remoocNo") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="truckWeight"
-            label={t("truckWeight")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_truck") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item
-            name="remoocWeight"
-            label={t("remoocWeight")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_remooc") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item
-            name="truckWeightAllowed"
-            label={t("truckWeightAllowed")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_truckWeight") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item
-            name="remoocWeightAllowed"
-            label={t("remoocWeightAllowed")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_remoocWeight") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item
-            name="driverNum"
-            label={t("driverNum")}
-            className="antd-form__item"
-            rules={[{ required: true, message: t("error_num") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-
-          {/* Submit Button */}
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> {t("addNew")}
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 

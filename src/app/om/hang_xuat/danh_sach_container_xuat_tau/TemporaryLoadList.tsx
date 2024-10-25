@@ -363,9 +363,8 @@ const TemporaryLoadListComponent: React.FC = () => {
       field: "vgm",
       headerName: "VGM",
       editable: true,
-      checkboxSelection: true,
       width: 150,
-    }, // Checkbox for boolean
+    }, 
     {
       field: "sealNumber",
       headerName: "Seal Number",

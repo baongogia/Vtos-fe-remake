@@ -1,241 +1,208 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { Modal, InputNumber, message } from "antd";
 import ActionButtons from "@/components/action-button";
-import Ctable from "@/components/basicUI/Ctable";
-import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import InputSearch from "@/components/basicUI/InputSearch";
 
-// import ChooseCategory from "@/components/categoryModal";
-interface Chassis {
+// Định nghĩa interface Chassis
+export interface Chassis {
   chassisID: number;
   group: string;
   description: string;
   weight: string;
 }
-const ruleFields = {
-  chassisID: Number,
-  group: String,
-  description: String,
-  weight: String,
-};
 
-const fieldConfig = generateFieldConfig(ruleFields);
-const Chassis = () => {
-  const t = useTranslations("Chassis");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]);
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  // Sample data
-  const [data, setData] = useState<Chassis[]>([
+const Chassis: React.FC = () => {
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<Chassis[]>([]);
+  const [rowData, setRowData] = useState<Chassis[]>([
     {
       chassisID: 1,
-      group: "string",
-      description: "string",
-      weight: "string",
+      group: "Group A",
+      description: "Heavy-duty chassis for large vehicles",
+      weight: "1500kg",
     },
     {
       chassisID: 2,
-      group: "string",
-      description: "string",
-      weight: "string",
+      group: "Group B",
+      description: "Lightweight chassis for compact cars",
+      weight: "900kg",
     },
     {
       chassisID: 3,
-      group: "string",
-      description: "string",
-      weight: "string",
+      group: "Group A",
+      description: "Reinforced chassis for trucks",
+      weight: "1800kg",
+    },
+    {
+      chassisID: 4,
+      group: "Group C",
+      description: "Standard chassis for mid-size sedans",
+      weight: "1200kg",
+    },
+    {
+      chassisID: 5,
+      group: "Group B",
+      description: "Economy chassis for fuel-efficient vehicles",
+      weight: "950kg",
+    },
+    {
+      chassisID: 6,
+      group: "Group D",
+      description: "Chassis designed for electric vehicles",
+      weight: "1100kg",
+    },
+    {
+      chassisID: 7,
+      group: "Group A",
+      description: "Heavy-duty chassis for construction vehicles",
+      weight: "2000kg",
+    },
+    {
+      chassisID: 8,
+      group: "Group C",
+      description: "Lightweight chassis for performance cars",
+      weight: "1000kg",
+    },
+    {
+      chassisID: 9,
+      group: "Group B",
+      description: "Chassis designed for hybrid vehicles",
+      weight: "1050kg",
+    },
+    {
+      chassisID: 10,
+      group: "Group D",
+      description: "Advanced chassis for autonomous vehicles",
+      weight: "1300kg",
     },
   ]);
-  const [rowForms, setRowForms] = useState<{ [key: number]: Chassis }>({});
-  const isEditing = (record: Chassis) => editingRows.includes(record.chassisID);
+  const t = useTranslations("Chassis");
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
 
-  const onRowDoubleClick = (record: Chassis) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.chassisID]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.chassisID]: { ...record },
-      }));
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "chassisID", headerName: t("chassisID"), editable: true },
+      { field: "group", headerName: t("group"), editable: true },
+      { field: "description", headerName: t("description"), editable: true },
+      { field: "weight", headerName: t("weight"), editable: true },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
+  }, [t]);
 
-  const saveAll = () => {
-    try {
-      // Mảng để lưu các hàng đã được chỉnh sửa
-      const updatedRows: Chassis[] = [];
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
 
-      const updatedData = data.map((row) => {
-        if (rowForms[row.chassisID]) {
-          const hasChanges = Object.keys(rowForms[row.chassisID]).some(
-            (key) =>
-              rowForms[row.chassisID][key as keyof Chassis] !==
-              row[key as keyof Chassis]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.chassisID]); // Thêm các hàng đã chỉnh sửa vào mảng
-            return { ...rowForms[row.chassisID] }; // Cập nhật hàng đã chỉnh sửa
-          }
-        }
-        return row;
-      });
-
-      // Cập nhật dữ liệu trong state
-      setData(updatedData);
-
-      // Log ra mảng các hàng đã chỉnh sửa
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find(
+        (row) => row.chassisID === event.data.chassisID
+      );
+      if (existingRow) {
+        return prev.map((row) =>
+          row.chassisID === event.data.chassisID ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      // Xóa trạng thái chỉnh sửa và form
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success(t("datasave"));
+  }, [editedRows, t]);
 
-  const handleDelete = () => {
-    const newData = data.filter(
-      (item) => !selectedRows.includes(item.chassisID)
-    );
-    setData(newData);
-    setSelectedRows([]);
-  };
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
 
-  const handleAdd = (values: Chassis) => {
-    const newData = {
-      id: data.length + 1,
-      chassisID: values.chassisID,
-      group: values.group,
-      description: values.description,
-      weight: values.weight,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.chassisID)); // Chọn tất cả
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: Chassis[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          chassisID: currentRowCount + i + 1,
+          group: "",
+          description: "",
+          weight: "",
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(`${newRowsCount} ${t("addrow")}`);
     } else {
-      setSelectedRows([]); // Bỏ chọn tất cả
+      message.error(t("plsvalid"));
     }
-  };
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: Chassis) => (
-        <Checkbox
-          checked={selectedRows.includes(record.chassisID)}
-          onChange={() => handleSelect(record.chassisID)}
-        />
-      ),
-    },
-    // {
-    //   title: t("chassisID"),
-    //   dataIndex: "chassisID",
-    //   key: "chassisID",
-    //   editable: true,
-    //   sorter: (a: Chassis, b: Chassis) => a.chassisID - b.chassisID,
-    // },
-    {
-      title: t("group"),
-      dataIndex: "group",
-      key: "group",
-      editable: true,
-      sorter: (a: Chassis, b: Chassis) => a.group.localeCompare(b.group),
-    },
-    {
-      title: t("description"),
-      dataIndex: "description",
-      key: "description",
-      editable: true,
-      sorter: (a: Chassis, b: Chassis) =>
-        a.description.localeCompare(b.description),
-    },
-    {
-      title: t("weight"),
-      dataIndex: "weight",
-      key: "weight",
-      editable: true,
-      sorter: (a: Chassis, b: Chassis) => a.weight.localeCompare(b.weight),
-    },
-  ].map((col) => {
-    // Add a type guard to handle `dropdownOptions`
-    const { dropdownOptions, ...restCol } = col as any; // casting to handle dropdownOptions
+  }, [newRowsCount, rowData, t]);
 
-    return {
-      ...restCol,
-      onCell: (record: Chassis) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof Chassis,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: Chassis) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.chassisID] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof Chassis]:
-                updatedRow[col.dataIndex as keyof Chassis] ??
-                previousRow[col.dataIndex as keyof Chassis],
-            };
-            return {
-              ...prev,
-              [record.chassisID]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined, // Only add dropdownOptions if available
-      }),
-    };
-  });
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
+
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("selectrowdel"));
+    } else {
+      message.warning(t("norowdel"));
+    }
+  }, [rowData, t]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("rowadd")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
       <LayoutContent
         layoutType={1}
         content1={
@@ -243,97 +210,24 @@ const Chassis = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="id"
-              />
-            </Form>
+
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
       />
-      <Modal
-        title={t("Add rule")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          {/* <Form.Item
-            name="chassisID"
-            label={t("chassisID")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              { required: true, message: `Vui lòng nhập ${t("chassisID")}` },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item> */}
-          <Form.Item
-            name="group"
-            label={t("group")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("group")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="description"
-            label={t("description")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("description")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="weight"
-            label={t("weight")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("weight")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} />
-              <div className="">{t("add")}</div>
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 

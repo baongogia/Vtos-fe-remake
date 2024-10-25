@@ -1,289 +1,184 @@
-"use client"; /* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
 import ActionButtons from "@/components/action-button";
-import MyTable from "@/components/basicUI/Ctable";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
-import { ColumnsType } from "antd/lib/table";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, message, Modal } from "antd"; // Import Modal và InputNumber từ Ant Design
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
-interface ProductionShift {
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+// Định nghĩa interface ProductionShift
+export interface ProductionShift {
   noId: number;
   fromTime: Date;
   toTime: Date;
 }
 
-// Define validation fields for ProductionShift
-const ProductionShiftFields = {
-  noId: Number,
-  fromTime: Date,
-  toTime: Date,
-};
-
-// Generate field configuration based on ProductionShift interface
-const fieldConfig = generateFieldConfig(ProductionShiftFields);
-function ProductionShift() {
-  const t = useTranslations("ProductionShift");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]);
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  const [data, setData] = useState<ProductionShift[]>([
-    {
-      noId: 1,
-      fromTime: new Date("2024-10-01"),
-      toTime: new Date("2024-10-15"),
-    },
-    {
-      noId: 2,
-      fromTime: new Date("2024-11-01"),
-      toTime: new Date("2024-11-15"),
-    },
+const ProductionShift: React.FC = () => {
+  const t = useTranslations("ProductionShift"); // Sử dụng useTranslations để lấy chuỗi dịch
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<ProductionShift[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<ProductionShift[]>([
+    { noId: 1, fromTime: new Date(), toTime: new Date() },
+    { noId: 2, fromTime: new Date(), toTime: new Date() },
+    { noId: 3, fromTime: new Date(), toTime: new Date() },
+    { noId: 4, fromTime: new Date(), toTime: new Date() },
+    { noId: 5, fromTime: new Date(), toTime: new Date() },
+    { noId: 6, fromTime: new Date(), toTime: new Date() },
+    { noId: 7, fromTime: new Date(), toTime: new Date() },
+    { noId: 8, fromTime: new Date(), toTime: new Date() },
+    { noId: 9, fromTime: new Date(), toTime: new Date() },
+    { noId: 10, fromTime: new Date(), toTime: new Date() },
+    { noId: 11, fromTime: new Date(), toTime: new Date() },
+    { noId: 12, fromTime: new Date(), toTime: new Date() },
+    { noId: 13, fromTime: new Date(), toTime: new Date() },
+    { noId: 14, fromTime: new Date(), toTime: new Date() },
+    { noId: 15, fromTime: new Date(), toTime: new Date() },
   ]);
 
-  const [rowForms, setRowForms] = useState<{ [key: number]: ProductionShift }>(
-    {}
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "noId", headerName: t("noId"), editable: false }, // Sử dụng t để dịch
+      {
+        field: "fromTime",
+        headerName: t("fromTime"), // Dịch tiêu đề cột
+        editable: true,
+        valueFormatter: ({ value }) => new Date(value).toLocaleString(),
+      },
+      {
+        field: "toTime",
+        headerName: t("toTime"), // Dịch tiêu đề cột
+        editable: true,
+        valueFormatter: ({ value }) => new Date(value).toLocaleString(),
+      },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
-
-  const isEditing = (record: ProductionShift) =>
-    editingRows.includes(record.noId);
-
-  const onRowDoubleClick = (record: ProductionShift) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.noId]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.noId]: { ...record },
-      }));
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
+  }, [t]);
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
 
-  const saveAll = () => {
-    try {
-      const updatedRows: ProductionShift[] = [];
-      const updatedData = data.map((row) => {
-        if (rowForms[row.noId]) {
-          const hasChanges = Object.keys(rowForms[row.noId]).some(
-            (key) =>
-              rowForms[row.noId][key as keyof ProductionShift] !==
-              row[key as keyof ProductionShift]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.noId]);
-            return { ...rowForms[row.noId] };
-          }
-        }
-        return row;
-      });
-
-      setData(updatedData);
-
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.noId === event.data.noId);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.noId === event.data.noId ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log(t("allEditedRows"), editedRows);
+    message.success(t("dataSaved"));
+  }, [editedRows]);
 
-  const handleDelete = () => {
-    const newData = data.filter((item) => !selectedRows.includes(item.noId));
-    setData(newData);
-    setSelectedRows([]);
-  };
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
 
-  const handleAdd = (values: ProductionShift) => {
-    const newData = {
-      noId: data.length + 1,
-      fromTime: values.fromTime,
-      toTime: values.toTime,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.noId));
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: ProductionShift[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          noId: currentRowCount + i + 1, // Đảm bảo noId là duy nhất
+          fromTime: new Date(),
+          toTime: new Date(),
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(t("rowsAdded", { count: newRowsCount }));
     } else {
-      setSelectedRows([]);
+      message.error(t("invalidRowCount"));
     }
-  };
+  }, [newRowsCount, rowData]);
 
-  const column: ColumnsType<ProductionShift> = [
-    {
-      title: "",
-      dataIndex: "key",
-      key: "index",
-      width: "50px",
-      render: (_: any, __: any, index: number) => index + 1,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: ProductionShift) => (
-        <Checkbox
-          checked={selectedRows.includes(record.noId)}
-          onChange={() => handleSelect(record.noId)}
-        />
-      ),
-    },
-    {
-      title: t("noId"),
-      dataIndex: "noId",
-      key: "noId",
-      editable: true,
-      sorter: (a: ProductionShift, b: ProductionShift) => a.noId - b.noId,
-    },
-    {
-      title: t("fromTime"),
-      dataIndex: "fromTime",
-      key: "fromTime",
-      editable: true,
-      sorter: (a: ProductionShift, b: ProductionShift) =>
-        new Date(a.fromTime).getTime() - new Date(b.fromTime).getTime(),
-      render: (text: string, record: ProductionShift) =>
-        record.fromTime.toLocaleDateString(),
-    },
-    {
-      title: t("toTime"),
-      dataIndex: "toTime",
-      key: "toTime",
-      editable: true,
-      sorter: (a: ProductionShift, b: ProductionShift) =>
-        new Date(a.toTime).getTime() - new Date(b.toTime).getTime(),
-      render: (text: string, record: ProductionShift) =>
-        record.toTime.toLocaleDateString(),
-    },
-  ].map((col) => {
-    const { dropdownOptions, ...restCol } = col as any;
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
 
-    return {
-      ...restCol,
-      onCell: (record: ProductionShift) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof ProductionShift,
-        title: col.title as React.ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: ProductionShift) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.noId] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof ProductionShift]:
-                updatedRow[col.dataIndex as keyof ProductionShift] ??
-                previousRow[col.dataIndex as keyof ProductionShift],
-            };
-            return {
-              ...prev,
-              [record.noId]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined,
-      }),
-    };
-  });
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("rowsDeleted"));
+    } else {
+      message.warning(t("noRowsSelected"));
+    }
+  }, [rowData]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
+
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("addRows")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <InputSearch placeholder={t("search")} />
-          <ActionButtons
-            onAdd={() => setModalVisible(true)}
-            onSave={saveAll}
-            onDelete={handleDelete}
-          />
+          <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
         </div>
-        <Form form={form} component={false}>
-          <MyTable
-            components={{
-              body: {
-                cell: EditableCell,
-              },
-            }}
-            columns={column}
-            pageSize={14}
-            dataSource={data}
-            onRowDoubleClick={onRowDoubleClick}
-            rowKey="noId"
-          />
-        </Form>
+        <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          onCellValueChanged={onCellValueChanged}
+          gridRef={gridRef}
+          maxRowsVisible={11}
+          columnFlex={1}
+        />
       </>
-
-      <Modal
-        title={t("title")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="noId"
-            label={t("noId")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("error_noId") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="fromTime"
-            label={t("fromTime")}
-            rules={[{ required: true, message: t("error_fromTime") }]}
-          >
-            <Input type="date" />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="toTime"
-            label={t("toTime")}
-            rules={[{ required: true, message: t("error_toTime") }]}
-          >
-            <Input type="date" />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> Add New
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
-}
+};
 
 export default ProductionShift;

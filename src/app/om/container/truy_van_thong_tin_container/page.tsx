@@ -760,7 +760,8 @@ const ContainerInforQuery = () => {
                             <CInputLabel label="Lệnh hết hạn" disabled />
                           </Form.Item>
                         </Col>
-                        <Col span={4.8}>
+                        <div style={{ width: "100%", display: "flex", justifyContent: "space-bet" }}>
+                        <Col>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
@@ -771,7 +772,7 @@ const ContainerInforQuery = () => {
                             <CInputLabel label="OOG Top" disabled />
                           </Form.Item>
                         </Col>
-                        <Col span={4.8}>
+                        <Col>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
@@ -782,7 +783,7 @@ const ContainerInforQuery = () => {
                             <CInputLabel label="OOG Left" disabled />
                           </Form.Item>
                         </Col>
-                        <Col span={4.8}>
+                        <Col>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
@@ -793,7 +794,7 @@ const ContainerInforQuery = () => {
                             <CInputLabel label="OOG Right" disabled />
                           </Form.Item>
                         </Col>
-                        <Col span={4.8}>
+                        <Col>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
@@ -804,7 +805,7 @@ const ContainerInforQuery = () => {
                             <CInputLabel label="OOG Back" disabled />
                           </Form.Item>
                         </Col>
-                        <Col span={4.8}>
+                        <Col>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
@@ -815,6 +816,7 @@ const ContainerInforQuery = () => {
                             <CInputLabel label="OOG Front" disabled />
                           </Form.Item>
                         </Col>
+                        </div>
                         <Col span={24}>
                           <Form.Item
                             className="antd-form__item"

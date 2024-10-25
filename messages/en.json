@@ -42,6 +42,8 @@
     "worker_team": "Worker's team"
   },
   "InfoMethod": {
+    "title": "Add new Method",
+    "placeholder": "Number of rows want to add",
     "serviceCode": "Service Code",
     "serviceName": "Service Name",
     "cfsService": "CFS Service",
@@ -50,7 +52,12 @@
     "nonContainerService": "Non-Container Service",
     "sanitationService": "Sanitation Service",
     "executionTime": "Execution Time",
-    "search": "Search code name and VAT"
+    "search": "Search code name and VAT",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete."
   },
   "MapSize": {
     "operator": "Operator",
@@ -59,7 +66,14 @@
     "SZ_CD": "SZ_CD",
     "heigh_CD": "Heigh_CD",
     "cntrType_CD": "CntrType_CD",
-    "search": "Search code name and VAT"
+    "search": "Search code name and VAT",
+    "title": "Add new Map Size",
+    "placeholder": "Number of rows want to add",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete."
   },
   "SharedDirectory": {
     "productionShift": "Production Shift",
@@ -73,37 +87,58 @@
     "damageStatus": "Damage Status"
   },
   "ProductionShift": {
-    "noId": "No Id",
+    "noId": "ID",
     "fromTime": "From Time",
     "toTime": "To Time",
-    "search": "Search code name and VAT"
+    "search": "Search code name and VAT",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Number of rows you want to add",
+    "allEditedRows": "All Edited Rows:",
+    "dataSaved": "Data saved successfully!",
+    "rowsAdded": "{count} rows added successfully!",
+    "invalidRowCount": "Please enter a valid number of rows to add.",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete."
   },
   "ContainerStatus": {
-    "title": "Container Status",
-    "search": "Search",
-    "noId": "ID",
     "code": "Code",
     "description": "Description",
     "damaged": "Damaged",
-    "error_code": "Please input the container code",
-    "error_description": "Please input the container description",
-    "error_damaged": "Please indicate if the container is damaged"
+    "allEditedRows": "All Edited Rows:",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows have been deleted",
+    "noRowsSelected": "No rows selected",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows",
+    "search": "Search"
   },
-  "Country": {
-    "title": "Add New Country",
+  "CountryStatus": {
     "nationNo": "Country Code",
     "nationName": "Country Name",
-    "search": "Search Country",
-    "error_nationNo": "Please input the country code!",
-    "error_nationName": "Please input the country name!"
+    "allEditedRows": "All Edited Rows:",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows have been deleted",
+    "noRowsSelected": "No rows selected",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows",
+    "search": "Search"
   },
   "CleaningType": {
-    "title": "Add New Cleaning Type",
-    "code": "Cleaning Code",
+    "code": "Code",
     "description": "Description",
-    "search": "Search Cleaning Type",
-    "error_code": "Please input the cleaning code!",
-    "error_description": "Please input the description!"
+    "allEditedRows": "All Edited Rows:",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows have been deleted",
+    "noRowsSelected": "No rows selected",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows",
+    "search": "Search"
   },
   "DamageType": {
     "title": "Add New Damage Type",
@@ -111,9 +146,11 @@
     "description": "Description",
     "search": "Search Damage Type",
     "error_code": "Please input the damage code!",
-    "error_description": "Please input the description!"
+    "error_description": "Please input the description!",
+    "placeholder": "Number of rows want to add"
   },
   "DamageUnit": {
+    "placeholder": "Number of rows want to add",
     "title": "Add New Damage Unit",
     "code": "Damage Unit Code",
     "description": "Description",
@@ -134,16 +171,14 @@
     "code": "Review Status Code",
     "description": "Description",
     "search": "Search Review Status",
-    "error_code": "Please input the review status code!",
-    "error_description": "Please input the description!"
+    "addQuestion": "The number of rows you would like to add"
   },
   "DamageStatus": {
     "title": "Add New Damage Status",
     "code": "Damage Status Code",
     "description": "Description",
     "search": "Search Damage Status",
-    "error_code": "Please input the damage status code!",
-    "error_description": "Please input the description!"
+    "addQuestion": "The number of rows you would like to add"
   },
   "SiderOM": {
     "title_group_1": "Inbound",
@@ -179,7 +214,8 @@
     "commodityTypeDescription": "Commodity Type Description",
     "fillIn": "Please fill in ",
     "addModalTitle": "Add Commodity Type",
-    "addModalBtn": "Add New"
+    "addModalBtn": "Add New",
+    "addQuestion": "The number of rows you would like to add"
   },
   "Commodity": {
     "search": "Search for code...",
@@ -188,7 +224,8 @@
     "commodityType": "Commodity Type",
     "fillIn": "Please fill in ",
     "addModalTitle": "Add Commodity",
-    "addModalBtn": "Add New"
+    "addModalBtn": "Add New",
+    "addQuestion": "The number of rows you would like to add"
   },
   "WorkerTeam": {
     "search": "Tìm kiếm theo mã...",
@@ -199,12 +236,15 @@
     "branch": "Branch",
     "fillIn": "Please fill in ",
     "addModalTitle": "Add Worker",
-    "addModalBtn": "Add New"
+    "addModalBtn": "Add New",
+    "addQuestion": "The number of rows you would like to add"
   },
-  "Ctable": {
-    "total": "Total rows"
+  "AgGridComponent": {
+    "totalRow": "Total rows"
   },
+
   "Transportation": {
+    "placeholder": "Number of rows want to add",
     "transportNo": "License Plate Number",
     "remoocNo": "Remooc Plate Number",
     "truckWeight": "Truck Weight",
@@ -221,9 +261,15 @@
     "error_truckWeight": "Please fill in truck weight allowed",
     "error_remoocWeight": "Please fill in remooc weight allowed",
     "error_num": "Please fill in driver number",
-    "addNew": "Add new transport"
+    "addNew": "Add new transport",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete."
   },
   "Method": {
+    "placeholder": "Number of rows want to add",
     "transportationCode": "Transportation Method Code",
     "transportationName": "Transportation Method Name",
     "deliveryDirection": "Delivery Method Direction",
@@ -234,7 +280,12 @@
     "error_code": "Please fill in transportation method code",
     "error_name": "Please fill in transportation method name",
     "error_direction": "Please fill in delivery method direction",
-    "error_type": "Please fill in method type"
+    "error_type": "Please fill in method type",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete."
   },
   "Custommer": {
     "noID": "Customer ID",
@@ -250,7 +301,15 @@
     "Customer Type": "Customer Type",
     "Phone": "Phone",
     "add": "Add new row",
-    "Customer Name": "Customer Name"
+    "Customer Name": "Customer Name",
+    "datasave": "Data saved successfully!",
+    "addrow": "rows added successfully!",
+    "rowadd": "Add rows",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows deleted successfully!",
+    "norowdel": "No rows selected to delete.",
+    "truyvan": "Query",
+    "rownumber": "Number of rows you want to add"
   },
   "Chassis": {
     "chassisID": "Chassis ID",
@@ -258,7 +317,15 @@
     "description": "Description",
     "weight": "Weight",
     "search": "Search by code, name and VAT...",
-    "add": "Add new row"
+    "add": "Add new row",
+    "datasave": "Data saved successfully!",
+    "addrow": "rows added successfully!",
+    "rowadd": "Add rows",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows deleted successfully!",
+    "norowdel": "No rows selected to delete.",
+    "truyvan": "Query",
+    "rownumber": "Number of rows you want to add"
   },
   "Port": {
     "portID": "Port ID",
@@ -281,7 +348,15 @@
     "taxCode": "Tax Code",
     "registrationName": "Registration Name",
     "certificate": "Certificate",
-    "save": "Save"
+    "save": "Save",
+    "datasave": "Data saved successfully!",
+    "addrow": "rows added successfully!",
+    "rowadd": "Add rows",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows deleted successfully!",
+    "norowdel": "No rows selected to delete.",
+    "truyvan": "Query",
+    "rownumber": "Number of rows you want to add"
   },
   "ContainerShippingList": {
     "temporaryLoadList": "Temporary Load List",
@@ -339,7 +414,14 @@
   "SettingContInspectionTime": {
     "usage": "Usage",
     "checkTime": "Test Time",
-    "search": "Search for time..."
+    "search": "Search for time...",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "Row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete.",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows"
   },
   "ReeferElectricityUsageHours": {
     "containerNo": "Container No.",
@@ -355,7 +437,14 @@
     "selectShipCompany": "Select Ship Brand",
     "selectDirection": "Select Direction",
     "query": "Query",
-    "search": "Search for container..."
+    "search": "Search for container...",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete.",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows"
   },
   "ReeferList": {
     "shipNo": "Ship No.",
@@ -380,7 +469,14 @@
     "operator": "Select operator",
     "plugDirection": "Select plug direction",
     "search": "Search for cold reefer...",
-    "query": "Query"
+    "query": "Query",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete.",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows"
   },
   "ContainerInforQuery": {
     "internalCode": "Internal Code",
@@ -406,12 +502,22 @@
     "category": "Category",
     "sealNumber": "Seal Number",
     "secondarySealNumber": "Seal Number 1",
-    "portOfLoading": "Port of Loading"
+    "portOfLoading": "Port of Loading",
+
+    "datasave": "Data saved successfully!",
+    "addrow": "rows added successfully!",
+    "rowadd": "Add rows",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows deleted successfully!",
+    "norowdel": "No rows selected to delete.",
+    "truyvan": "Query",
+    "rownumber": "Number of rows you want to add"
   },
   "StowageBayPlan": {
     "addModalTitle": "Add new row",
     "kt": "KT Operator",
     "importExcel": "Import Excel",
+    "rowadd": "Add rows",
     "chontau": "Choose vessel...",
     "target": "Destination port",
     "search": "Search...",
@@ -426,13 +532,20 @@
     "isoSize": "ISO Size",
     "feType": "F/E",
     "cargoWeight": "Cargo Weight",
+    "rownumber": "Number of rows you want to add",
     "vgm": "VGM",
     "exportExcel": "Export Excel",
     "category": "Category",
     "sealNumber": "Seal Number",
     "secondarySealNumber": "Seal Number 1",
     "portOfLoading": "Port of Loading",
-    "method": "Delivery method"
+    "method": "Delivery method",
+    "datasave": "Data saved successfully!",
+    "addrow": "rows added successfully!",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows deleted successfully!",
+    "norowdel": "No rows selected to delete.",
+    "truyvan": "Query"
   },
   "Reconcile": {
     "addModalTitle": "Add new row",
@@ -443,6 +556,8 @@
     "search": "Search...",
     "fillIn": "Please fill in ",
     "add": "Add new row",
+    "rownumber": "Number of rows you want to add",
+    "rowadd": "Add rows",
     "quantity": "Quantity",
     "protype": "Product Type",
     "blNumber": "BL Number",
@@ -474,40 +589,79 @@
     "all": "All",
     "fit": "Match",
     "nofit": "Mismatch",
-    "full/empty": "Full/Empty"
+    "full/empty": "Full/Empty",
+    "datasave": "Data saved successfully!",
+    "addrow": "rows added successfully!",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows deleted successfully!",
+    "norowdel": "No rows selected to delete.",
+    "truyvan": "Query"
   },
   "TransitContainer": {
-    "addModalTitle": "Add new row",
-    "kt": "KT Operator",
-    "importExcel": "Import Excel",
-    "chontau": "Choose vessel...",
-    "target": "Destination port",
+    "stt": "Number",
+    "position": "Position",
+    "print": "Print report",
+    "sealNumber": "Seal Number",
     "search": "Search...",
-    "fillIn": "Please fill in ",
-    "add": "Add new row",
-    "quantity": "Quantity",
-    "protype": "Product Type",
-    "blNumber": "BL Number",
+    "rowadd": "Add rows",
+    "rownumber": "Number of rows you want to add",
+    "shifting": "Shifting",
+    "planCode": "Plan Code",
     "containerNumber": "Container Number",
     "operator": "Operator",
+    "newPosition": "New Position",
     "size": "Size",
+    "ptgn": "Delivery method",
+    "towingVehicle": "Towing Vehicle",
+    "region": "Region",
+    "tag": "Tem",
     "isoSize": "ISO Size",
     "feType": "F/E",
     "cargoWeight": "Cargo Weight",
     "vgm": "VGM",
-    "exportExcel": "Export Excel",
-    "category": "Category",
-    "sealNumber": "Seal Number",
-    "secondarySealNumber": "Seal Number 1",
+    "weightGroup": "Weight Group",
     "portOfLoading": "Port of Loading",
-    "method": "Delivery method",
-    "print": "Print Report"
+    "dischargePort": "Discharge Port",
+    "destinationPort": "Destination Port",
+    "owner": "Owner",
+    "cargoType": "Cargo Type",
+    "cargoDescription": "Cargo Description",
+    "class": "Class",
+    "unno": "UNNO",
+    "temperature": "Temperature",
+    "notes": "Notes",
+    "oogTop": "OOG Top",
+    "oogLeft": "OOG Left",
+    "oogRight": "OOG Right",
+    "oogBack": "OOG Back",
+    "oogFront": "OOG Front",
+    "paymentTerms": "Payment Terms",
+    "unloadingInstructions": "Unloading Instructions",
+    "All": "All",
+    "Reffer": "Reffer",
+    "Dry": "Dry",
+    "Other": "Other",
+    "chontau": "Choose vessel...",
+    "Characteristics": "Characteristics",
+    "enterdirection": "Direction",
+    "entercon": "Container Number",
+    "status": "Status",
+    "enterblock": "Block",
+    "Region": "Region",
+    "datasave": "Data saved successfully!",
+    "addrow": "rows added successfully!",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows deleted successfully!",
+    "norowdel": "No rows selected to delete.",
+    "truyvan": "Query"
   },
   "ContainerListQuery": {
     "stt": "Number",
     "status": "Status",
     "containerNumber": "Container Number",
     "operator": "Operator",
+    "port": "Port",
+    "coninfor": "Container information",
     "size": "Size",
     "isoSize": "ISO Size",
     "feType": "F/E",
@@ -540,7 +694,17 @@
     "enterdirection": "Direction",
     "entercon": "Container Number",
     "enterblock": "Block",
-    "Region": "Region"
+    "Region": "Region",
+    "datasave": "Data saved successfully!",
+    "addrow": "rows added successfully!",
+    "plsvalid": "Please enter a valid number of rows to add.",
+    "selectrowdel": "Selected rows deleted successfully!",
+    "norowdel": "No rows selected to delete.",
+    "truyvan": "Query",
+    "rowadd": "Add rows",
+    "rownumber": "Number of rows you want to add",
+    "domesticOrForeign": "Domestic/Foreign",
+    "search": "Search..."
   },
   "InputShip": {
     "selectShip": "Select Ship",
@@ -572,5 +736,65 @@
     "unplugDate": "Plugout Date",
     "realTimePlug": "Real Time Plug",
     "search": "Search for ship..."
+  },
+  "QueryContainerByList": {
+    "search": "Search for container...",
+    "addQuestion": "The number of rows you would like to add",
+    "successData": "Data saved successfully!",
+    "containerNum": "Container Number",
+    "shipPosition": "Ship Position",
+    "shipName": "Ship Name",
+    "year": "Year",
+    "voyage": "Voyage",
+    "operator":"Operator",
+    "size": "Size",
+    "sizeISO": "Size ISO",
+    "fullEmpty": "F/E",
+    "loadingPort": "Loading Port",
+    "dischargePort": "Discharge Port",
+    "destinationPort": "Destination Port",
+    "cargoType": "Cargo Type",
+    "class": "Class",
+    "ctnStatus": "Container Status",
+    "block": "Block",
+    "bay": "Bay",
+    "row": "Row",
+    "tier": "Tier",
+    "enteredYardDate": "Entered Yard Date",
+    "exitedYardDate": "Exited Yard Date",
+    "bookingNum": "Booking Number",
+    "billLandingNum": "bill Landing Number",
+    "shellStatus": "Shell Status",
+    "manufactureYear": "Manufacture Year",
+    "tlhq": "TLHQ"
+  },
+  "UpdateInforVGM": {
+    "update": "Update",
+    "query": "Query"
+  },
+  "UpdateVGMInfor": {
+    "errorEnterCtnNo": "Please fill in Container Number",
+    "operator": "Operator",
+    "internalCode": "Internal Code",
+    "ship": "Ship",
+    "year": "Year",
+    "voyage": "Voyage",
+    "class": "Class",
+    "size": "Size",
+    "importVoyage": "Import Voyage",
+    "exportVoyage": "Export Voyage",
+    "status": "Status",
+    "sealNum": "Seal Number",
+    "weight": "Weight",
+    "sealNum1": "Seal 1",
+    "documentNum": "Document Number",
+    "weighingOperator": "Weighing Operator",
+    "company": "Company",
+    "documentDate": "Document Date",
+    "method": "Method",
+    "address": "Address",
+    "city": "City",
+    "nation": "Nation",
+    "note": "Notes"
   }
 }

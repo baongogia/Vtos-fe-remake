@@ -1,23 +1,36 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import Ctable from "@/components/basicUI/Ctable";
-import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal, Col, Row } from "antd";
-import { useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import {
+  Modal,
+  InputNumber,
+  message,
+  Form,
+  Row,
+  Col,
+  Upload,
+  Button,
+  GetProp,
+  Image,
+} from "antd";
 import { LoadingOutlined, PlusOutlined } from "@ant-design/icons";
-import { message, Upload } from "antd";
-import type { GetProp, UploadProps } from "antd";
-import { FaRegSave } from "react-icons/fa";
+import ActionButtons from "@/components/action-button";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { useTranslations } from "next-intl";
+import InputSearch from "@/components/basicUI/InputSearch";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import { UploadProps } from "antd/lib";
+import { FaRegSave } from "react-icons/fa";
 type FileType = Parameters<GetProp<UploadProps, "beforeUpload">>[0];
-
 const getBase64 = (img: FileType, callback: (url: string) => void) => {
   const reader = new FileReader();
   reader.addEventListener("load", () => callback(reader.result as string));
@@ -35,28 +48,19 @@ const beforeUpload = (file: FileType) => {
   }
   return isJpgOrPng && isLt2M;
 };
-interface Port {
+
+// Định nghĩa interface Port
+export interface Port {
   PortID: number;
   CountryCode: string;
   PortCode: string;
   PortName: string;
 }
-const ruleFields = {
-  PortID: Number,
-  CountryCode: String,
-  PortCode: String,
-  PortName: String,
-};
 
-const fieldConfig = generateFieldConfig(ruleFields);
-const Port = () => {
-  const t = useTranslations("Port");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]);
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  // Sample data
-  const [data, setData] = useState<Port[]>([
+const Port: React.FC = () => {
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<Port[]>([]);
+  const [rowData, setRowData] = useState<Port[]>([
     { PortID: 1, CountryCode: "CC829", PortCode: "PC6881", PortName: "Port1" },
     { PortID: 2, CountryCode: "CC694", PortCode: "PC8214", PortName: "Port2" },
     { PortID: 3, CountryCode: "CC757", PortCode: "PC9923", PortName: "Port3" },
@@ -91,175 +95,12 @@ const Port = () => {
       PortName: "Port13",
     },
   ]);
+  const t = useTranslations("Port");
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
+  const [form] = Form.useForm();
 
-  const [rowForms, setRowForms] = useState<{ [key: number]: Port }>({});
-  const isEditing = (record: Port) => editingRows.includes(record.PortID);
-
-  const onRowDoubleClick = (record: Port) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.PortID]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.PortID]: { ...record },
-      }));
-    }
-  };
-
-  const saveAll = () => {
-    try {
-      // Mảng để lưu các hàng đã được chỉnh sửa
-      const updatedRows: Port[] = [];
-
-      const updatedData = data.map((row) => {
-        if (rowForms[row.PortID]) {
-          const hasChanges = Object.keys(rowForms[row.PortID]).some(
-            (key) =>
-              rowForms[row.PortID][key as keyof Port] !== row[key as keyof Port]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.PortID]); // Thêm các hàng đã chỉnh sửa vào mảng
-            return { ...rowForms[row.PortID] }; // Cập nhật hàng đã chỉnh sửa
-          }
-        }
-        return row;
-      });
-
-      // Cập nhật dữ liệu trong state
-      setData(updatedData);
-
-      // Log ra mảng các hàng đã chỉnh sửa
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
-      }
-
-      // Xóa trạng thái chỉnh sửa và form
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
-
-  const handleDelete = () => {
-    const newData = data.filter((item) => !selectedRows.includes(item.PortID));
-    setData(newData);
-    setSelectedRows([]);
-  };
-
-  const handleAdd = (values: Port) => {
-    const newData = {
-      id: data.length + 1,
-      PortID: values.PortID,
-      CountryCode: values.CountryCode,
-      PortCode: values.PortCode,
-      PortName: values.PortName,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.PortID)); // Chọn tất cả
-    } else {
-      setSelectedRows([]); // Bỏ chọn tất cả
-    }
-  };
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: Port) => (
-        <Checkbox
-          checked={selectedRows.includes(record.PortID)}
-          onChange={() => handleSelect(record.PortID)}
-        />
-      ),
-    },
-    {
-      title: t("CountryCode"),
-      dataIndex: "CountryCode",
-      key: "CountryCode",
-      editable: true,
-      sorter: (a: Port, b: Port) => a.CountryCode.localeCompare(b.CountryCode),
-    },
-    {
-      title: t("PortCode"),
-      dataIndex: "PortCode",
-      key: "PortCode",
-      editable: true,
-      sorter: (a: Port, b: Port) => a.PortCode.localeCompare(b.PortCode),
-    },
-    {
-      title: t("PortName"),
-      dataIndex: "PortName",
-      key: "PortName",
-      editable: true,
-      sorter: (a: Port, b: Port) => a.PortName.localeCompare(b.PortName),
-    },
-  ].map((col) => {
-    // Add a type guard to handle `dropdownOptions`
-    const { dropdownOptions, ...restCol } = col as any; // casting to handle dropdownOptions
-
-    return {
-      ...restCol,
-      onCell: (record: Port) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof Port,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: Port) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.PortID] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof Port]:
-                updatedRow[col.dataIndex as keyof Port] ??
-                previousRow[col.dataIndex as keyof Port],
-            };
-            return {
-              ...prev,
-              [record.PortID]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined, // Only add dropdownOptions if available
-      }),
-    };
-  });
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>();
 
@@ -283,6 +124,97 @@ const Port = () => {
       <div style={{ marginTop: 8 }}>Upload</div>
     </button>
   );
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "PortID", headerName: t("portID"), editable: true },
+      { field: "CountryCode", headerName: t("CountryCode"), editable: true },
+      { field: "PortCode", headerName: t("PortCode"), editable: true },
+      { field: "PortName", headerName: t("PortName"), editable: true },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.PortID === event.data.PortID);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.PortID === event.data.PortID ? { ...event.data } : row
+        );
+      }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
+
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success(t("datasave"));
+  }, [editedRows, t]);
+
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
+
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: Port[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          PortID: currentRowCount + i + 1,
+          CountryCode: "",
+          PortCode: "",
+          PortName: "",
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(`${newRowsCount} ${t("addrow")}`);
+    } else {
+      message.error(t("plsvalid"));
+    }
+  }, [newRowsCount, rowData, t]);
+
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
+
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("selectrowdel"));
+    } else {
+      message.warning(t("norowdel"));
+    }
+  }, [rowData, t]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
+
   const createFormItem = (name: string, label: string) => (
     <Form.Item
       className="antd-form__item"
@@ -293,7 +225,7 @@ const Port = () => {
       <CInputLabel label={label} />
     </Form.Item>
   );
-  // Form
+
   const formItem = (
     <>
       {/* Thông tin chung */}
@@ -308,7 +240,7 @@ const Port = () => {
         </Col>
         {/* Upload image */}
         <Col
-          span={6}
+          span={5}
           style={{
             display: "flex",
             justifyContent: "flex-end",
@@ -326,10 +258,10 @@ const Port = () => {
             onChange={handleChange}
           >
             {imageUrl ? (
-              <img
+              <Image
                 src={imageUrl}
                 alt="avatar"
-                style={{ width: "100%", height: "100%" }}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             ) : (
               uploadButton
@@ -393,7 +325,23 @@ const Port = () => {
   );
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("rowadd")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={2}
         content1={
@@ -401,25 +349,20 @@ const Port = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="id"
-              />
-            </Form>
+
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
         content2={
@@ -435,65 +378,7 @@ const Port = () => {
           </>
         }
       />
-      {/* Edit modal */}
-      <Modal
-        title={t("Add rule")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="CountryCode"
-            label={t("CountryCode")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("CountryCode")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="PortCode"
-            label={t("PortCode")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("PortCode")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="PortName"
-            label={t("PortName")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: `Vui lòng nhập ${t("PortName")}`,
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} />
-              <div className="">{t("add")}</div>
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 

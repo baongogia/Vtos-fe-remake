@@ -14,6 +14,7 @@ import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
 import React, { useMemo, useState } from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
+import { useTranslations } from "next-intl";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -24,7 +25,7 @@ ModuleRegistry.registerModules([
 interface AgGridComponentProps {
   rowData: any[];
   columnDefs: ColDef[];
-  onCellValueChanged?: (event: CellValueChangedEvent) => void;
+  onCellValueChanged?: (event: CellValueChangedEvent) => void; //Edit table
   onRowDoubleClicked?: (event: RowDoubleClickedEvent) => void;
   gridRef: React.RefObject<AgGridReact>;
   maxRowsVisible?: number; // Prop to limit the number of visible rows
@@ -42,6 +43,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   columnFlex = 0, // The flex value passed by the user
   rowSelection = "multiple",
 }) => {
+  const t = useTranslations("AgGridComponent");
   const [totalRows] = useState<number>(rowData.length); // Total number of rows in the table
 
   // Default column properties with user-specified flex value
@@ -75,7 +77,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Calculate table height dynamically based on row count
   const gridHeight = useMemo(() => {
     // Default row height is 48px (adjust if different)
-    const rowHeight = 63;
+    const rowHeight = 55;
     // Calculate height based on rowData length, or limit to maxRowsVisible if provided
     const visibleRows = Math.min(rowData.length, maxRowsVisible);
     return visibleRows * rowHeight;
@@ -102,13 +104,15 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           rowSelection={rowSelection}
           domLayout="normal" // Allow table to adjust height automatically
           suppressRowHoverHighlight={false}
-          rowHeight={42}
+          rowHeight={50}
         />
       </div>
 
       {/* Display total row count below the table */}
       <div style={{ marginTop: "10px", textAlign: "right" }}>
-        <strong>Total rows: {totalRows}</strong>
+        <strong>
+          {t("totalRow")}: {totalRows}
+        </strong>
       </div>
     </div>
   );

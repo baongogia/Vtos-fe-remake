@@ -1,15 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import Ctable from "@/components/basicUI/Ctable";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
 import LayoutContent from "@/components/layoutContent";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
-import { toast } from "react-toastify";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface InfoMethod {
   methodId: number;
@@ -18,21 +17,11 @@ interface InfoMethod {
   deliveryDirection: string;
   methodType: string;
 }
-//khai báo kiểu dữ liệu validate editCell
-const ruleFields = {
-  transportationCode: String,
-  transportationName: String,
-  deliveryDirection: String,
-  methodType: String,
-};
-const fieldConfig = generateFieldConfig(ruleFields);
 const Method = () => {
   const t = useTranslations("Method");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]);
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  const [data, setData] = useState<InfoMethod[]>([
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<InfoMethod[]>([]);
+  const [rowData, setRowData] = useState<InfoMethod[]>([
     {
       methodId: 1,
       transportationCode: "T001",
@@ -103,195 +92,184 @@ const Method = () => {
       deliveryDirection: "South",
       methodType: "Type A",
     },
+    {
+      methodId: 11,
+      transportationCode: "T011",
+      transportationName: "Transport 11",
+      deliveryDirection: "East",
+      methodType: "Type D",
+    },
+    {
+      methodId: 12,
+      transportationCode: "T012",
+      transportationName: "Transport 12",
+      deliveryDirection: "North",
+      methodType: "Type E",
+    },
+    {
+      methodId: 13,
+      transportationCode: "T013",
+      transportationName: "Transport 13",
+      deliveryDirection: "West",
+      methodType: "Type F",
+    },
+    {
+      methodId: 14,
+      transportationCode: "T014",
+      transportationName: "Transport 14",
+      deliveryDirection: "South",
+      methodType: "Type G",
+    },
+    {
+      methodId: 15,
+      transportationCode: "T015",
+      transportationName: "Transport 15",
+      deliveryDirection: "Northeast",
+      methodType: "Type H",
+    },
+    {
+      methodId: 16,
+      transportationCode: "T016",
+      transportationName: "Transport 16",
+      deliveryDirection: "Southeast",
+      methodType: "Type I",
+    },
   ]);
-  const [rowForms, setRowForms] = useState<{ [key: number]: InfoMethod }>({});
-  const isEditing = (record: InfoMethod) =>
-    editingRows.includes(record.methodId);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Number of new rows to add
+  const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
+  const gridRef = useRef<AgGridReact>(null);
 
-  const onRowDoubleClick = (record: InfoMethod) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.methodId]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.methodId]: { ...record },
-      }));
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "transportationCode",
+        headerName: t("transportationCode"),
+        editable: true,
+        width: 230,
+      },
+      {
+        field: "transportationName",
+        headerName: t("transportationName"),
+        editable: true,
+        width: 230,
+      },
+      {
+        field: "deliveryDirection",
+        headerName: t("deliveryDirection"),
+        editable: true,
+        width: 230,
+      },
+      {
+        field: "methodType",
+        headerName: t("methodType"),
+        editable: true,
+        width: 230,
+      },
+    ],
+    [t]
+  );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  };
+  }, [t]);
 
-  const saveAll = () => {
-    try {
-      const updatedRows: InfoMethod[] = [];
+  useEffect(() => {
+    setIsClient(true); // Client-side rendering
+  }, []);
 
-      const updatedData = data.map((row) => {
-        if (rowForms[row.methodId]) {
-          const hasChanges = Object.keys(rowForms[row.methodId]).some(
-            (key) =>
-              rowForms[row.methodId][key as keyof InfoMethod] !==
-              row[key as keyof InfoMethod]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.methodId]);
-            return { ...rowForms[row.methodId] };
-          }
-        }
-        return row;
-      });
-
-      setData(updatedData);
-
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  // Handle cell value changes
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find(
+        (row) => row.methodId === event.data.methodId
+      );
+      if (existingRow) {
+        return prev.map((row) =>
+          row.methodId === event.data.methodId ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  // Save edited rows
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success(t("dataSaved"));
+  }, [editedRows]);
 
-  const handleDelete = () => {
-    const newData = data.filter(
-      (item) => !selectedRows.includes(item.methodId)
-    );
-    setData(newData);
-    setSelectedRows([]);
-  };
+  // Show modal to add new rows
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Show modal
+  }, []);
 
-  const handleAdd = (values: InfoMethod) => {
-    const newData: InfoMethod = {
-      methodId: data.length + 1,
-      transportationCode: values.transportationCode,
-      transportationName: values.transportationName,
-      deliveryDirection: values.deliveryDirection,
-      methodType: values.methodType,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.methodId));
+  // Handle modal OK button
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: InfoMethod[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          methodId: currentRowCount + i + 1, // Ensure unique methodId
+          transportationCode: "",
+          transportationName: "",
+          deliveryDirection: "",
+          methodType: "",
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Add new rows to rowData
+      setIsModalVisible(false); // Close modal
+      message.success(t("rowsAdded"));
     } else {
-      setSelectedRows([]);
+      message.error(t("invalidRowCount"));
     }
-  };
+  }, [newRowsCount, rowData]);
 
-  // // Handle checkbox change
-  // const handleCheckboxChange = (checkedValues: any) => {
-  //   console.log("Checked values: ", checkedValues);
-  // };
+  // Handle modal cancel button
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Close modal
+  }, []);
 
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: InfoMethod) => (
-        <Checkbox
-          checked={selectedRows.includes(record.methodId)}
-          onChange={() => handleSelect(record.methodId)}
-        />
-      ),
-    },
-    {
-      title: t("transportationCode"),
-      dataIndex: "transportationCode",
-      key: "transportationCode",
-      editable: true,
-      sorter: (a: InfoMethod, b: InfoMethod) =>
-        a.transportationCode.localeCompare(b.transportationCode),
-    },
-    {
-      title: t("transportationName"),
-      dataIndex: "transportationName",
-      key: "transportationName",
-      editable: true,
-      sorter: (a: InfoMethod, b: InfoMethod) =>
-        a.transportationName.localeCompare(b.transportationName),
-    },
-    {
-      title: t("deliveryDirection"),
-      dataIndex: "deliveryDirection",
-      key: "deliveryDirection",
-      editable: true,
-      sorter: (a: InfoMethod, b: InfoMethod) =>
-        a.deliveryDirection.localeCompare(b.deliveryDirection),
-    },
-    {
-      title: t("methodType"),
-      dataIndex: "methodType",
-      key: "methodType",
-      editable: true,
-      sorter: (a: InfoMethod, b: InfoMethod) =>
-        a.methodType.localeCompare(b.methodType),
-    },
-  ].map((col) => {
-    // Add a type guard to handle `dropdownOptions`
-    const { dropdownOptions, ...restCol } = col as any; // casting to handle dropdownOptions
+  // Delete selected rows
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("rowsDeleted"));
+    } else {
+      message.warning(t("noRowsSelected"));
+    }
+  }, [rowData]);
 
-    return {
-      ...restCol,
-      onCell: (record: InfoMethod) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof InfoMethod,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: InfoMethod) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.methodId] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof InfoMethod]:
-                updatedRow[col.dataIndex as keyof InfoMethod] ??
-                previousRow[col.dataIndex as keyof InfoMethod],
-            };
-            return {
-              ...prev,
-              [record.methodId]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined, // Only add dropdownOptions if available
-      }),
-    };
-  });
+  if (!isClient) {
+    return null; // Prevent server-side rendering
+  }
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("tittle")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={1}
         content1={
@@ -299,77 +277,23 @@ const Method = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="methodId"
-              />
-            </Form>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
       />
-      <Modal
-        title={t("tittle")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="transportationCode"
-            label={t("transportationCode")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("error_code") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="transportationName"
-            label={t("transportationName")}
-            rules={[{ required: true, message: t("error_name") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="deliveryDirection"
-            label={t("deliveryDirection")}
-            rules={[{ required: true, message: t("error_direction") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="methodType"
-            label={t("methodType")}
-            rules={[{ required: true, message: t("error_type") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Button htmlType="submit" type="primary">
-            {t("btnSave")}
-          </Button>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 

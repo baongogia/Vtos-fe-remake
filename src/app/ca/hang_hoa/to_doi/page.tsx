@@ -1,19 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
-import Ctable from "@/components/basicUI/Ctable";
-import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import InputSearch from "@/components/basicUI/InputSearch";
 
 interface WorkerTeam {
-  id: number;
   workerCode: string;
   fullName: string;
   groupType: string;
@@ -21,241 +18,134 @@ interface WorkerTeam {
   branch: string;
 }
 
-// Declare validation rules for fields
-const ruleFields = {
-  workerCode: String,
-  fullName: String,
-  groupType: String,
-  operationalStatus: String,
-  branch: String,
-};
-
-const fieldConfig = generateFieldConfig(ruleFields);
-
-const WorkerTeam = () => {
+const WorkerTeam: React.FC = () => {
   const t = useTranslations("WorkerTeam");
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<WorkerTeam[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<WorkerTeam[]>(
+    Array.from({ length: 20 }, (_, index) => ({
+      workerCode: `Code ${index + 1}`,
+      fullName: t("fullName") + ` ${String.fromCharCode(65 + index)}`,
+      groupType: t("groupType") + ` ${String.fromCharCode(65 + index)}`,
+      operationalStatus: t("operationalStatus") + ` ${String.fromCharCode(65 + index)}`,
+      branch: t("branch") + ` ${String.fromCharCode(65 + index)}`,
+    }))
+  );
 
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]);
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
 
-  // Sample data
-  const [data, setData] = useState<WorkerTeam[]>([
-    {
-      id: 1,
-      workerCode: "W001",
-      fullName: "John Doe",
-      groupType: "Type A",
-      operationalStatus: "Active",
-      branch: "New York"
-    },
-    {
-      id: 2,
-      workerCode: "W002",
-      fullName: "Jane Smith",
-      groupType: "Type B",
-      operationalStatus: "Inactive",
-      branch: "Los Angeles"
-    },
-    {
-      id: 3,
-      workerCode: "W003",
-      fullName: "Emily Johnson",
-      groupType: "Type C",
-      operationalStatus: "Active",
-      branch: "Chicago"
+  const columnDefs: ColDef[] = useMemo(() => [
+    { field: "workerCode", headerName: t("workerCode"), editable: true },
+    { field: "fullName", headerName: t("fullName"), editable: true },
+    { field: "groupType", headerName: t("groupType"), editable: true },
+    { field: "operationalStatus", headerName: t("operationalStatus"), editable: true },
+    { field: "branch", headerName: t("branch"), editable: true },
+  ], [t]);
+  
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  ]);
+  }, [t]); 
 
-  const [rowForms, setRowForms] = useState<{ [key: number]: WorkerTeam }>({});
-  const isEditing = (record: WorkerTeam) => editingRows.includes(record.id);
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
 
-  const onRowDoubleClick = (record: WorkerTeam) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.id]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.id]: { ...record },
-      }));
-    }
-  };
-
-  const saveAll = () => {
-    try {
-      const updatedRows: WorkerTeam[] = [];
-
-      const updatedData = data.map((row) => {
-        if (rowForms[row.id]) {
-          const hasChanges = Object.keys(rowForms[row.id]).some(
-            (key) =>
-              rowForms[row.id][key as keyof WorkerTeam] !==
-              row[key as keyof WorkerTeam]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.id]);
-            return { ...rowForms[row.id] };
-          }
-        }
-        return row;
-      });
-
-      setData(updatedData);
-
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find(
+        (row) => row.workerCode === event.data.workerCode
+      );
+      if (existingRow) {
+        return prev.map((row) =>
+          row.workerCode === event.data.workerCode ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success("Data saved successfully!");
+  }, [editedRows]);
 
-  const handleDelete = () => {
-    const newData = data.filter((item) => !selectedRows.includes(item.id));
-    setData(newData);
-    setSelectedRows([]);
-  };
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
 
-  const handleAdd = (values: WorkerTeam) => {
-    const newData = {
-      id: data.length + 1,
-      workerCode: values.workerCode,
-      fullName: values.fullName,
-      groupType: values.groupType,
-      operationalStatus: values.operationalStatus,
-      branch: values.branch
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.id));
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: WorkerTeam[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          workerCode: `CommodityType${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
+          fullName: "",
+          groupType: "",
+          operationalStatus: "",
+          branch: "",
+        });
+      }
+      setRowData((prev: any) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(`${newRowsCount} rows added successfully!`);
     } else {
-      setSelectedRows([]);
+      message.error("Please enter a valid number of rows to add.");
     }
-  };
+  }, [newRowsCount, rowData]);
 
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: WorkerTeam) => (
-        <Checkbox
-          checked={selectedRows.includes(record.id)}
-          onChange={() => handleSelect(record.id)}
-        />
-      ),
-    },
-    {
-      title: t("workerCode"),
-      dataIndex: "workerCode",
-      key: "workerCode",
-      editable: true,
-      sorter: (a: WorkerTeam, b: WorkerTeam) =>
-        a.workerCode.localeCompare(b.workerCode),
-    },
-    {
-      title: t("fullName"),
-      dataIndex: "fullName",
-      key: "fullName",
-      editable: true,
-      sorter: (a: WorkerTeam, b: WorkerTeam) =>
-        a.fullName.localeCompare(b.fullName),
-    },
-    {
-      title: t("groupType"),
-      dataIndex: "groupType",
-      key: "groupType",
-      editable: true,
-      sorter: (a: WorkerTeam, b: WorkerTeam) =>
-        a.groupType.localeCompare(b.groupType),
-    },
-    {
-      title: t("operationalStatus"),
-      dataIndex: "operationalStatus",
-      key: "operationalStatus",
-      editable: true,
-      sorter: (a: WorkerTeam, b: WorkerTeam) =>
-        a.operationalStatus.localeCompare(b.operationalStatus),
-    },
-    {
-      title: t("branch"),
-      dataIndex: "branch",
-      key: "branch",
-      editable: true,
-      sorter: (a: WorkerTeam, b: WorkerTeam) =>
-        a.branch.localeCompare(b.branch),
-    },
-  ].map((col) => {
-    const { dropdownOptions, ...restCol } = col as any;
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
 
-    return {
-      ...restCol,
-      onCell: (record: WorkerTeam) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof WorkerTeam,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: WorkerTeam) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.id] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof WorkerTeam]:
-                updatedRow[col.dataIndex as keyof WorkerTeam] ??
-                previousRow[col.dataIndex as keyof WorkerTeam],
-            };
-            return {
-              ...prev,
-              [record.id]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined,
-      }),
-    };
-  });
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success("Selected rows deleted successfully!");
+    } else {
+      message.warning("No rows selected to delete.");
+    }
+  }, [rowData]);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title="Add Rows"
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("addQuestion")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={1}
         content1={
@@ -263,99 +153,23 @@ const WorkerTeam = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="id"
-              />
-            </Form>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
       />
-      
-      <Modal
-        title={t("addModalTitle")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="workerCode"
-            label={t("workerCode")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: t("fillIn") + t("workerCode"),
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="fullName"
-            label={t("fullName")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: t("fillIn") + t("fullName"),
-              },
-            ]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="groupType"
-            label={t("groupType")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("fillIn") + t("groupType") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="operationalStatus"
-            label={t("operationalStatus")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("fillIn") + t("operationalStatus") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item
-            name="branch"
-            label={t("branch")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("fillIn") + t("branch") }]}
-          >
-            <Input type="string" />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> {t("addModalBtn")}
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 

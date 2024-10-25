@@ -328,7 +328,7 @@ const jsonData = {
         { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
       ],
       status: "PERMIT",
-      menu: "om/container_lanh/ke_toan_san_luong_dien_lanh",
+      menu: "om/container_lanh/ket_toan_san_luong_dien_lanh",
       scope: ["view", "update", "create", "delete"],
     },
     {
@@ -444,7 +444,7 @@ const SiderOM: React.FC<SiderMainProps> = ({
       icon: <AiOutlineThunderbolt />,
       title: t("reefer_electricity_usage_hours"),
     },
-    ke_toan_san_luong_dien_lanh: {
+    ket_toan_san_luong_dien_lanh: {
       icon: <AiOutlineContainer />,
       title: t("report_electrical_refrigeration"),
     },
