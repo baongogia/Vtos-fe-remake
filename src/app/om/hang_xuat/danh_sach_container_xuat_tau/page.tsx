@@ -1,11 +1,12 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import { Tabs } from "antd";
+import { Col, Row, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import FinalLoadList from "./FinalLoadList";
 import TemporaryLoadList from "./TemporaryLoadList";
 import PreBooked from "./PreBooked";
+import InputShip from "@/components/chooseShip";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -38,7 +39,16 @@ function ContainerShippingList() {
     <>
       <LayoutContent
         layoutType={4}
-        content1={<Tabs defaultActiveKey="1" items={items} />}
+        content1={
+          <>
+            <Row className="gutter-row">
+              <Col className="" span={5}>
+                <InputShip />
+              </Col>
+            </Row>
+            <Tabs defaultActiveKey="1" items={items} />
+          </>
+        }
         content2={<p>a</p>}
       />
     </>

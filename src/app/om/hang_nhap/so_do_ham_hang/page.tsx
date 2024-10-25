@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message, Form, Button } from "antd";
+import { Modal, InputNumber, message, Button, Col, Row } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -351,39 +351,54 @@ const StowageBayPlan: React.FC = () => {
         layoutType={3}
         content1={
           <div className="">
-            <Form layout="inline">
-              <Form.Item style={{ flexGrow: 1 }}>
+            <Row gutter={12}>
+              <Col className="gutter-row" span={5}>
                 <InputShip />
-              </Form.Item>
-              <Form.Item style={{ flexGrow: 1 }}>
-                <Cselect placeholder={`${t("kt")}`} />
-              </Form.Item>
-              <Form.Item style={{ flexGrow: 1 }}>
-                <Cselect placeholder={`${t("protype")}`} />
-              </Form.Item>
-              <Form.Item style={{ flexGrow: 1 }}>
-                <Cselect placeholder={`${t("target")}`} />
-              </Form.Item>
-              <Form.Item style={{ flexGrow: 1 }}>
-                <Cselect placeholder={`${t("method")}`} />
-              </Form.Item>
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  padding: "12px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                <BiSearchAlt size={20} /> {t("truyvan")}
-              </Button>
-            </Form>
+              </Col>
+              <Col className="gutter-row" span={5}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder={`${t("kt")}`}
+                />
+              </Col>
+              <Col className="gutter-row" span={4}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder={`${t("protype")}`}
+                />
+              </Col>
+              <Col className="gutter-row" span={4}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder={`${t("target")}`}
+                />
+              </Col>
+              <Col className="gutter-row" span={4}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder={`${t("method")}`}
+                />
+              </Col>
+              <Col className="gutter-row" span={2}>
+                <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    width: "100%",
+                    padding: "17px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  <BiSearchAlt size={20} /> {t("truyvan")}
+                </Button>
+              </Col>
+            </Row>
           </div>
         }
         content2={
