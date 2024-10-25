@@ -1,22 +1,26 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { Modal, InputNumber, message, Form, Button } from "antd";
 import ActionButtons from "@/components/action-button";
-import Ctable from "@/components/basicUI/Ctable";
-import InputSearch from "@/components/basicUI/InputSearch";
-import EditableCell from "@/components/editableCell";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { IoIosAddCircle } from "react-icons/io";
-// import { toast } from "react-toastify";
-import { AiOutlineImport } from "react-icons/ai";
-import Cinput from "@/components/basicUI/Cinput";
 import { BiSearchAlt } from "react-icons/bi";
+import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
+import InputShip from "@/components/chooseShip";
 
-interface ProductManifest {
+// Định nghĩa interface ProductManifest
+export interface ProductManifest {
   Masid: number;
   quantity: number;
   blNumber: string;
@@ -33,33 +37,11 @@ interface ProductManifest {
   portOfLoading: string;
 }
 
-// Declare valMasidation rules for fields
-const ruleFields = {
-  quantity: Number,
-  blNumber: String,
-  containerNumber: String,
-  operator: String,
-  size: String,
-  isoSize: String,
-  feType: String,
-  cargoWeight: Number,
-  vgm: Number,
-  category: String,
-  sealNumber: String,
-  secondarySealNumber: String,
-  portOfLoading: String,
-};
+const ProductManifest: React.FC = () => {
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<ProductManifest[]>([]); // Track các dòng đã được chỉnh sửa
 
-const fieldConfig = generateFieldConfig(ruleFields);
-const ProductManifest = () => {
-  const t = useTranslations("ProductManifest");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  // const [editingRows, setEditingRows] = useState<number[]>([]);
-  // const [selectedRows, setSelectedRows] = useState<number[]>([]);
-
-  // Sample data
-  const [data] = useState<ProductManifest[]>([
+  const [rowData, setRowData] = useState<ProductManifest[]>([
     {
       Masid: 1,
       quantity: 10,
@@ -221,260 +203,156 @@ const ProductManifest = () => {
       portOfLoading: "Port J",
     },
   ]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
+  const t = useTranslations("ProductManifest");
 
-  // const [rowForms, setRowForms] = useState<{ [key: number]: ProductManifest }>(
-  //   {}
-  // );
-  // const isEditing = (record: ProductManifest) =>
-  //   editingRows.includes(record.Masid);
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "quantity", headerName: t("quantity"), editable: true },
+      { field: "blNumber", headerName: t("blNumber"), editable: true },
+      {
+        field: "containerNumber",
+        headerName: t("containerNumber"),
+        editable: true,
+      },
+      { field: "operator", headerName: t("operator"), editable: true },
+      { field: "size", headerName: t("size"), editable: true },
+      { field: "isoSize", headerName: t("isoSize"), editable: true },
+      { field: "feType", headerName: t("feType"), editable: true },
+      { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
+      { field: "vgm", headerName: t("vgm"), editable: true },
+      { field: "category", headerName: t("category"), editable: true },
+      { field: "sealNumber", headerName: t("sealNumber"), editable: true },
+      {
+        field: "secondarySealNumber",
+        headerName: t("secondarySealNumber"),
+        editable: true,
+      },
+      {
+        field: "portOfLoading",
+        headerName: t("portOfLoading"),
+        editable: true,
+      },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
 
-  // const onRowDoubleClick = (record: ProductManifest) => {
-  //   if (!isEditing(record)) {
-  //     setEditingRows([...editingRows, record.Masid]);
-  //     setRowForms((prev) => ({
-  //       ...prev,
-  //       [record.Masid]: { ...record },
-  //     }));
-  //   }
-  // };
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
 
-  // const saveAll = () => {
-  //   try {
-  //     const updatedRows: ProductManifest[] = [];
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.Masid === event.data.Masid);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.Masid === event.data.Masid ? { ...event.data } : row
+        );
+      }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-  //     const updatedData = data.map((row) => {
-  //       if (rowForms[row.Masid]) {
-  //         const hasChanges = Object.keys(rowForms[row.Masid]).some(
-  //           (key) =>
-  //             rowForms[row.Masid][key as keyof ProductManifest] !==
-  //             row[key as keyof ProductManifest]
-  //         );
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("All Edited Rows: ", editedRows);
+    message.success(t("datasave"));
+  }, [editedRows, t]);
 
-  //         if (hasChanges) {
-  //           updatedRows.push(rowForms[row.Masid]);
-  //           return { ...rowForms[row.Masid] };
-  //         }
-  //       }
-  //       return row;
-  //     });
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
 
-  //     setData(updatedData);
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: ProductManifest[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          Masid: currentRowCount + i + 1,
+          quantity: 0,
+          blNumber: "",
+          containerNumber: "",
+          operator: "",
+          size: "",
+          isoSize: "",
+          feType: "",
+          cargoWeight: 0,
+          vgm: 0,
+          category: "",
+          sealNumber: "",
+          secondarySealNumber: "",
+          portOfLoading: "",
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setIsModalVisible(false); // Đóng modal
+      message.success(`${newRowsCount} ${t("addrow")}`);
+    } else {
+      message.error(t("plsvalid"));
+    }
+  }, [newRowsCount, rowData, t]);
 
-  //     if (updatedRows.length > 0) {
-  //       console.log("Updated rows:", updatedRows);
-  //     } else {
-  //       console.log("No rows updated.");
-  //     }
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
 
-  //     setEditingRows([]);
-  //     setRowForms({});
-  //   } catch (errInfo) {
-  //     console.log("Save failed:", errInfo);
-  //   }
-  // };
+  // Xóa các dòng được chọn
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-  // const handleDelete = () => {
-  //   const newData = data.filter((item) => !selectedRows.includes(item.Masid));
-  //   setData(newData);
-  //   setSelectedRows([]);
-  // };
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("selectrowdel"));
+    } else {
+      message.warning(t("norowdel"));
+    }
+  }, [rowData, t]);
 
-  // const handleAdd = (values: ProductManifest) => {
-  //   const newData = {
-  //     ...values,
-  //     Masid: data.length + 1,
-  //   };
-  //   toast.success("Thêm thành công");
-  //   setData([...data, newData]);
-  //   setModalVisible(false);
-  //   form.resetFields();
-  // };
-
-  // const handleSelect = (Masid: number) => {
-  //   const updatedSelectedRows = selectedRows.includes(Masid)
-  //     ? selectedRows.filter((selectedMasid) => selectedMasid !== Masid)
-  //     : [...selectedRows, Masid];
-  //   setSelectedRows(updatedSelectedRows);
-  // };
-
-  // const handleSelectAll = (checked: boolean) => {
-  //   if (checked) {
-  //     setSelectedRows(data.map((row) => row.Masid));
-  //   } else {
-  //     setSelectedRows([]);
-  //   }
-  // };
-
-  const columns = [
-    {
-      title: "",
-      dataIndex: "key",
-      width: "60px",
-      key: "index",
-      render: (_: any, __: any, index: number) => index + 1,
-      sorter: (a: any, b: any) => a.key - b.key,
-      fixed: true,
-    },
-    {
-      title: (
-        <Checkbox
-        // checked={selectedRows.length === data.length}
-        // indeterminate={
-        //   selectedRows.length > 0 && selectedRows.length < data.length
-        // }
-        // onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: () => (
-        <Checkbox
-        // checked={selectedRows.includes(record.Masid)}
-        // onChange={() => handleSelect(record.Masid)}
-        />
-      ),
-    },
-    {
-      title: t("quantity"),
-      dataIndex: "quantity",
-      key: "quantity",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.quantity - b.quantity,
-      width: "100px",
-    },
-    {
-      title: t("blNumber"),
-      dataIndex: "blNumber",
-      key: "blNumber",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.blNumber.localeCompare(b.blNumber),
-      width: "100px",
-    },
-    {
-      title: t("containerNumber"),
-      dataIndex: "containerNumber",
-      key: "containerNumber",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.containerNumber.localeCompare(b.containerNumber),
-      width: "100px",
-    },
-    {
-      title: t("operator"),
-      dataIndex: "operator",
-      key: "operator",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.operator.localeCompare(b.operator),
-      width: "100px",
-    },
-    {
-      title: t("size"),
-      dataIndex: "size",
-      key: "size",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.size.localeCompare(b.size),
-      width: "100px",
-    },
-    {
-      title: t("isoSize"),
-      dataIndex: "isoSize",
-      key: "isoSize",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.isoSize.localeCompare(b.isoSize),
-      width: "100px",
-    },
-    {
-      title: t("feType"),
-      dataIndex: "feType",
-      key: "feType",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.feType.localeCompare(b.feType),
-      width: "100px",
-    },
-    {
-      title: t("cargoWeight"),
-      dataIndex: "cargoWeight",
-      key: "cargoWeight",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.cargoWeight - b.cargoWeight,
-      width: "100px",
-    },
-    {
-      title: t("vgm"),
-      dataIndex: "vgm",
-      key: "vgm",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) => a.vgm - b.vgm,
-      width: "100px",
-    },
-    {
-      title: t("category"),
-      dataIndex: "category",
-      key: "category",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.category.localeCompare(b.category),
-      width: "100px",
-    },
-    {
-      title: t("sealNumber"),
-      dataIndex: "sealNumber",
-      key: "sealNumber",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.sealNumber.localeCompare(b.sealNumber),
-      width: "100px",
-    },
-    {
-      title: t("secondarySealNumber"),
-      dataIndex: "secondarySealNumber",
-      key: "secondarySealNumber",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.secondarySealNumber.localeCompare(b.secondarySealNumber),
-      width: "100px",
-    },
-    {
-      title: t("portOfLoading"),
-      dataIndex: "portOfLoading",
-      key: "portOfLoading",
-      editable: true,
-      sorter: (a: ProductManifest, b: ProductManifest) =>
-        a.portOfLoading.localeCompare(b.portOfLoading),
-      width: "100px",
-    },
-  ].map((col) => {
-    const { dropdownOptions, ...restCol } = col as any;
-    return {
-      ...restCol,
-      onCell: (record: ProductManifest) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex,
-        title: typeof col.title === "string" ? col.title : "",
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined,
-      }),
-    };
-  });
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
 
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("rowadd")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
           <div className="">
             <Form layout="inline">
               <Form.Item style={{ flexGrow: 1 }}>
-                <Cinput placeholder={`${t("chontau")}`} />
+                <InputShip />
               </Form.Item>
               <Form.Item style={{ flexGrow: 1 }}>
                 <Cselect placeholder={`${t("blNumber")}`} />
@@ -496,275 +374,34 @@ const ProductManifest = () => {
                   flexShrink: 0,
                 }}
               >
-                <BiSearchAlt size={20} /> Truy vấn
+                <BiSearchAlt size={20} /> {t("truyvan")}
               </Button>
             </Form>
           </div>
         }
         content2={
           <>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-                className=""
-              >
-                <Button
-                  className="btn-add"
-                  type="primary"
-                  style={{
-                    padding: "18px",
-                    border: "1px solid #5DC9EF",
-                    borderRadius: "4px",
-                    marginLeft: "10px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    backgroundColor: "white",
-                    color: "#5DC9EF",
-                  }}
-                >
-                  <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                  {t("importExcel")}
-                </Button>
-                <div
-                  style={{ height: "37px" }}
-                  className="vertical-divider"
-                ></div>
-                <ActionButtons
-                  onAdd={() => console.log("")}
-                  onSave={() => console.log("")}
-                  onDelete={() => console.log("")}
-                />
-              </div>
-            </div>
-            <Form form={form} component={false}>
-              <Ctable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={columns}
-                pageSize={14}
-                dataSource={data}
-                rowKey="Masid"
+              <ActionButtons
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
-            </Form>
+            </div>
+
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={10}
+              columnFlex={1}
+            />
           </>
         }
       />
-      <Modal
-        title={t("addModalTitle")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} layout="vertical">
-          <div style={{ display: "flex", flexWrap: "wrap" }}>
-            <div style={{ flex: "1 1 50%", paddingRight: "8px" }}>
-              <Form.Item
-                name="quantity"
-                label={t("quantity")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("quantity"),
-                  },
-                ]}
-              >
-                <Input type="number" />
-              </Form.Item>
-              <Form.Item
-                name="containerNumber"
-                label={t("containerNumber")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("containerNumber"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="size"
-                label={t("size")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("size"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="feType"
-                label={t("feType")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("feType"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="vgm"
-                label={t("vgm")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("vgm"),
-                  },
-                ]}
-              >
-                <Input type="number" />
-              </Form.Item>
-              <Form.Item
-                name="secondarySealNumber"
-                label={t("secondarySealNumber")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("secondarySealNumber"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-            </div>
-            <div style={{ flex: "1 1 50%", paddingLeft: "8px" }}>
-              <Form.Item
-                name="blNumber"
-                label={t("blNumber")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("blNumber"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="operator"
-                label={t("operator")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("operator"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="isoSize"
-                label={t("isoSize")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("isoSize"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="cargoWeight"
-                label={t("cargoWeight")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("cargoWeight"),
-                  },
-                ]}
-              >
-                <Input type="number" />
-              </Form.Item>
-              <Form.Item
-                name="category"
-                label={t("category")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("category"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                name="sealNumber"
-                label={t("sealNumber")}
-                className="antd-form__item"
-                required={false}
-                rules={[
-                  {
-                    required: true,
-                    message: t("fillIn") + t("sealNumber"),
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-            </div>
-          </div>
-          <Form.Item
-            name="portOfLoading"
-            label={t("portOfLoading")}
-            className="antd-form__item"
-            required={false}
-            rules={[
-              {
-                required: true,
-                message: t("fillIn") + t("portOfLoading"),
-              },
-            ]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> {t("add")}
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 };
 
