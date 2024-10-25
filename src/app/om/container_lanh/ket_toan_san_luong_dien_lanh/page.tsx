@@ -1,15 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
-import Ctable from "@/components/basicUI/Ctable";
+import CRadio from "@/components/basicUI/Cradio";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Row } from "antd";
-import { ColumnsType } from "antd/es/table";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, InputNumber, message, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 interface ReportReferOutput {
   Id: number;
@@ -30,7 +33,9 @@ interface ReportReferOutput {
 
 function ReportElectricalOutput() {
   const t = useTranslations("ReportElectricalOutput");
-  const [data, setData] = useState<ReportReferOutput[]>([
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<ReportReferOutput[]>([]);
+  const [rowData, setRowData] = useState<ReportReferOutput[]>([
     {
       Id: 1,
       select: true,
@@ -111,175 +116,329 @@ function ReportElectricalOutput() {
       unplugDate: new Date("2024-10-22T17:00:00Z"),
       realTimePlug: 30,
     },
+    {
+      Id: 6,
+      select: false,
+      shipNo: "Odyssey",
+      trip: "Trip6",
+      containerNo: "PQR678",
+      operator: "Operator6",
+      type20: "TypeK",
+      type40: "TypeL",
+      isoSize: "ISO6",
+      status: "Inactive",
+      direction: "South",
+      plugDate: new Date(),
+      unplugDate: new Date(),
+      realTimePlug: 144,
+    },
+    {
+      Id: 7,
+      select: false,
+      shipNo: "Seafarer",
+      trip: "Trip7",
+      containerNo: "STU901",
+      operator: "Operator7",
+      type20: "TypeM",
+      type40: "TypeN",
+      isoSize: "ISO7",
+      status: "Active",
+      direction: "East",
+      plugDate: new Date(),
+      unplugDate: new Date(),
+      realTimePlug: 168,
+    },
+    {
+      Id: 8,
+      select: false,
+      shipNo: "Navigator",
+      trip: "Trip8",
+      containerNo: "VWX234",
+      operator: "Operator8",
+      type20: "TypeO",
+      type40: "TypeP",
+      isoSize: "ISO8",
+      status: "Inactive",
+      direction: "West",
+      plugDate: new Date(),
+      unplugDate: new Date(),
+      realTimePlug: 192,
+    },
   ]);
-  const handleCheckboxChange = (index: number) => {
-    const newData = [...data];
-    newData[index].select = !newData[index].select;
-    setData(newData);
-  };
-  const columns: ColumnsType<ReportReferOutput> = [
-    {
-      title: "",
-      dataIndex: "key",
-      key: "index",
-      width: "50px",
-      render: (_: any, __: any, index: number) => index + 1,
-    },
-    {
-      title: t("select"),
-      dataIndex: "select",
-      key: "select",
-      width: "80px",
-      render: (_: any, record: ReportReferOutput, index: number) => (
-        <div style={{ display: "flex", justifyContent: "center" }}>
-          <CcheckBox
-            checked={record.select}
-            onChange={() => handleCheckboxChange(index)}
-          />
-        </div>
-      ),
-    },
-    {
-      title: t("shipNo"),
-      dataIndex: "shipNo",
-      key: "shipNo",
-      width: "150px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.shipNo.localeCompare(b.shipNo),
-    },
-    {
-      title: t("trip"),
-      dataIndex: "trip",
-      key: "trip",
-      width: "150px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.trip.localeCompare(b.trip),
-    },
-    {
-      title: t("containerNo"),
-      dataIndex: "containerNo",
-      key: "containerNo",
-      width: "150px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.containerNo.localeCompare(b.containerNo),
-    },
-    {
-      title: t("operator"),
-      dataIndex: "operator",
-      key: "operator",
-      width: "170px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.operator.localeCompare(b.operator),
-    },
-    {
-      title: "20",
-      dataIndex: "type20",
-      key: "type20",
-      width: "100px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.type20.localeCompare(b.type20),
-    },
-    {
-      title: "40",
-      dataIndex: "type40",
-      key: "type40",
-      width: "100px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.type40.localeCompare(b.type40),
-    },
-    {
-      title: t("isoSize"),
-      dataIndex: "isoSize",
-      key: "isoSize",
-      width: "170px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.isoSize.localeCompare(b.isoSize),
-    },
-    {
-      title: t("status"),
-      dataIndex: "status",
-      key: "status",
-      width: "170px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.status.localeCompare(b.status),
-    },
-    {
-      title: t("direction"),
-      dataIndex: "direction",
-      key: "direction",
-      width: "150px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.direction.localeCompare(b.direction),
-    },
-    {
-      title: t("plugDate"),
-      dataIndex: "plugDate",
-      key: "plugDate",
-      width: "170px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        new Date(a.plugDate).getTime() - new Date(b.plugDate).getTime(),
-      render: (date: Date) => new Date(date).toLocaleDateString(),
-    },
-    {
-      title: t("unplugDate"),
-      dataIndex: "unplugDate",
-      key: "unplugDate",
-      width: "170px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        new Date(a.unplugDate).getTime() - new Date(b.unplugDate).getTime(),
-      render: (date: Date) => new Date(date).toLocaleDateString(),
-    },
-    {
-      title: t("realTimePlug"),
-      dataIndex: "realTimePlug",
-      key: "realTimePlug",
-      width: "200px",
-      sorter: (a: ReportReferOutput, b: ReportReferOutput) =>
-        a.realTimePlug - b.realTimePlug,
-    },
-  ];
+
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
+  const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
+  const gridRef = useRef<AgGridReact>(null);
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "Id", headerName: "Id", hide: true },
+      { field: "select", headerName: t("select") },
+      { field: "shipNo", headerName: t("shipNo"), editable: true },
+      { field: "trip", headerName: t("trip"), editable: true },
+      { field: "containerNo", headerName: t("containerNo"), editable: true },
+      { field: "operator", headerName: t("operator"), editable: true },
+      { field: "type20", headerName: "20", editable: true },
+      { field: "type40", headerName: "40", editable: true },
+      { field: "isoSize", headerName: t("isoSize"), editable: true },
+      { field: "status", headerName: t("status"), editable: true },
+      { field: "direction", headerName: t("direction"), editable: true },
+      { field: "plugDate", headerName: t("plugDate"), editable: true },
+      { field: "unplugDate", headerName: t("unplugDate"), editable: true },
+      { field: "realTimePlug", headerName: t("realTimePlug"), editable: true },
+    ],
+    [t]
+  );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader();
+    }
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.Id === event.data.Id);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.Id === event.data.Id ? { ...event.data } : row
+        );
+      }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
+
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("allEditedRows", editedRows);
+    message.success(t("dataSaved"));
+  }, [editedRows, t]);
+
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Show modal
+  }, []);
+
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: ReportReferOutput[] = [];
+      const currentRowCount = rowData.length;
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          Id: currentRowCount + i + 1,
+          select: false,
+          shipNo: `Ship${currentRowCount + i + 1}`,
+          trip: "",
+          containerNo: "",
+          operator: "",
+          type20: "",
+          type40: "",
+          isoSize: "",
+          status: "",
+          direction: "",
+          plugDate: new Date(),
+          unplugDate: new Date(),
+          realTimePlug: 24,
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]); // Add new rows
+      setIsModalVisible(false); // Hide modal
+      message.success(t("rowsAdded", { count: newRowsCount }));
+    } else {
+      message.error(t("invalidRowCount"));
+    }
+  }, [newRowsCount, rowData, t]);
+
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false);
+  }, []);
+
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("rowsDeleted"));
+    } else {
+      message.warning(t("noRowsSelected"));
+    }
+  }, [rowData, t]);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
-    <LayoutContent
-      layoutType={3}
-      content1={
-        <div className="container">
-          <div className="container__section1">
-            <Row gutter={12}>
-              <Col className="gutter-row" span={1}>
-                <CcheckBox></CcheckBox>
-              </Col>
-              <Col className="gutter-row" span={10}>
-                <CdatePicker
-                  placeholder="Từ ngày"
-                  style={{ width: "100%", height: "36px" }}
-                />
-              </Col>
-              <Col className="gutter-row" span={10}>
-                <CdatePicker
-                  placeholder="Đến ngày"
-                  style={{ width: "100%", height: "36px" }}
-                />
-              </Col>
-            </Row>
-          </div>
-          <div className="container__section2"></div>
-        </div>
-      }
-      content2={
-        <>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <InputSearch placeholder={t("search")} />
-            <ActionButtons
-              onAdd={() => console.log("Add clicked")}
-              onSave={() => console.log("Save clicked")}
-              onDelete={() => console.log("Delete clicked")}
+    <div>
+      <Modal
+        title={t("addRows")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+      <LayoutContent
+        layoutType={3}
+        content1={
+          <>
+            <h4 style={{ marginBottom: "12px" }}>Thời gian tập hợp</h4>
+            <div className="container">
+              <div className="container__section1">
+                <Row gutter={12} className="container__rows">
+                  <Col className="gutter-row" span={1}>
+                    <div className="container__radio">
+                      <CRadio></CRadio>
+                    </div>
+                  </Col>
+                  <Col className="gutter-row" span={11}>
+                    <CdatePicker
+                      placeholder="Từ ngày"
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={11}>
+                    <CdatePicker
+                      placeholder="Đến ngày"
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Col>
+                </Row>
+                <Row gutter={12}>
+                  <Col className="gutter-row" span={1}>
+                    <div className="container__radio">
+                      <CRadio></CRadio>
+                    </div>
+                  </Col>
+                  <Col className="gutter-row" span={11}>
+                    <CdatePicker
+                      placeholder="Chọn tháng"
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={11}>
+                    <CdatePicker
+                      placeholder="Chọn năm"
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Col>
+                </Row>
+              </div>
+              <div className="container__section2">
+                <Row gutter={12} className="rows">
+                  <Col className="gutter-row" span={6}>
+                    <Cselect
+                      placeholder={t("operator")}
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: "jack", label: "Jack" },
+                        { value: "lucy", label: "Lucy" },
+                        { value: "Yiminghe", label: "Yiminghe" },
+                      ]}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={6}>
+                    <Cselect
+                      placeholder={t("isoSize")}
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: "jack", label: "Jack" },
+                        { value: "lucy", label: "Lucy" },
+                        { value: "Yiminghe", label: "Yiminghe" },
+                      ]}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={6}>
+                    <Cselect
+                      placeholder={t("status")}
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: "jack", label: "Jack" },
+                        { value: "lucy", label: "Lucy" },
+                        { value: "Yiminghe", label: "Yiminghe" },
+                      ]}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={6}>
+                    <Cselect
+                      placeholder={t("direction")}
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: "jack", label: "Jack" },
+                        { value: "lucy", label: "Lucy" },
+                        { value: "Yiminghe", label: "Yiminghe" },
+                      ]}
+                    />
+                  </Col>
+                  <Col className="gutter-row col-space" span={6}>
+                    <Cselect
+                      placeholder={t("plugDirection")}
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: "jack", label: "Jack" },
+                        { value: "lucy", label: "Lucy" },
+                        { value: "Yiminghe", label: "Yiminghe" },
+                      ]}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={18}>
+                    <Button
+                      className="query-button"
+                      icon={<AiOutlineLoading3Quarters />}
+                      style={{
+                        left: "816px",
+                        marginTop: "12px",
+                        padding: "18px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                      }}
+                    >
+                      {t("query")}
+                    </Button>
+                  </Col>
+                </Row>
+              </div>
+            </div>
+          </>
+        }
+        content2={
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <InputSearch placeholder={t("search")} />
+              <ActionButtons
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
+              />
+            </div>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={12}
+              columnFlex={1}
             />
-          </div>
-          <Ctable columns={columns} pageSize={14} dataSource={data} />
-        </>
-      }
-    />
+          </>
+        }
+      />
+    </div>
   );
 }
 

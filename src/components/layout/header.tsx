@@ -157,7 +157,14 @@ const HeaderMain = ({
 
   const items: MenuProps["items"] = [
     {
-      label: <div onClick={() => showModal()}>{t("category")}</div>,
+      label: (
+        <a
+          onClick={() => showModal()}
+          style={{ display: "block", width: "100%" }}
+        >
+          {t("category")}
+        </a>
+      ),
       key: "0",
     },
     // {

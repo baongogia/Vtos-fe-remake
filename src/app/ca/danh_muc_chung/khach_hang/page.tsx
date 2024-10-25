@@ -168,9 +168,9 @@ const Customer: React.FC = () => {
       setIsModalVisible(false); // Close modal
       message.success(`${newRowsCount} rows added successfully!`);
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      message.error(t("plsvalid"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, rowData, t]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -187,11 +187,11 @@ const Customer: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      message.success(t("selectrowdel"));
     } else {
-      message.warning("No rows selected to delete.");
+      message.warning(t("norowdel"));
     }
-  }, [rowData]);
+  }, [rowData, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -217,12 +217,12 @@ const Customer: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Add Rows"
+        title={t("rowadd")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <InputNumber
           id="newRowsCount"
           min={1}
