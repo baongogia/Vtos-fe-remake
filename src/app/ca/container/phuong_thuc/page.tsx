@@ -198,7 +198,7 @@ const Method = () => {
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
+    message.success(t("dataSaved"));
   }, [editedRows]);
 
   // Show modal to add new rows
@@ -222,9 +222,9 @@ const Method = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Add new rows to rowData
       setIsModalVisible(false); // Close modal
-      message.success(`${newRowsCount} rows added successfully!`);
+      message.success(t("rowsAdded"));
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      message.error(t("invalidRowCount"));
     }
   }, [newRowsCount, rowData]);
 
@@ -242,9 +242,9 @@ const Method = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      message.success(t("rowsDeleted"));
     } else {
-      message.warning("No rows selected to delete.");
+      message.warning(t("noRowsSelected"));
     }
   }, [rowData]);
 
