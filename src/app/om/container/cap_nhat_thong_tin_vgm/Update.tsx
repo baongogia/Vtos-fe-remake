@@ -106,8 +106,8 @@ const UpdateVGMInfor = () => {
                                                 <CInputLabel label="Mã nội bộ" disabled />
                                             </Form.Item>
                                         </Col>
-                                        <div style={{ display: "flex" }}>
-                                            <Col span={8}>
+                                        <Col span={8} style={{ display: "flex", justifyContent: "space-between", padding: "0px" }}>
+                                            <Col>
                                                 <Form.Item
                                                     className="antd-form__item"
                                                     required={false}
@@ -118,7 +118,7 @@ const UpdateVGMInfor = () => {
                                                     <CInputLabel label="Tàu" disabled />
                                                 </Form.Item>
                                             </Col>
-                                            <Col span={8}>
+                                            <Col>
                                                 <Form.Item
                                                     className="antd-form__item"
                                                     required={false}
@@ -129,7 +129,7 @@ const UpdateVGMInfor = () => {
                                                     <CInputLabel label="Năm" disabled />
                                                 </Form.Item>
                                             </Col>
-                                            <Col span={8}>
+                                            <Col>
                                                 <Form.Item
                                                     className="antd-form__item"
                                                     required={false}
@@ -140,7 +140,7 @@ const UpdateVGMInfor = () => {
                                                     <CInputLabel label="Chuyến" disabled />
                                                 </Form.Item>
                                             </Col>
-                                        </div>
+                                        </Col>
 
 
                                         {/* Second row */}
@@ -238,21 +238,24 @@ const UpdateVGMInfor = () => {
 
 
                                         {/* Four row */}
-                                        <Col span={6}>
+                                        <Col span={8} style={{ display: "flex", alignItems: "center"}}>
+                                        <Col style={{ display: "flex", alignItems: "center", width: "80%", padding: "0px"}}>
                                             <Form.Item
                                                 className="antd-form__item"
                                                 required={false}
                                                 id="weight"
                                                 name="weight"
                                                 rules={[{ required: true, message: t("fillIn") + t("weight") }]}
+                                                style={{width: "100%"}}
                                             >
-                                                <CInputLabel label="Trọng lượng" />
+                                                <CInputLabel label="Trọng lượng" style={{width: "100%"}}/>
                                             </Form.Item>
                                         </Col>
                                         <Col span={2}>
                                             <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", width: "10%" }}>
                                                 <CcheckBox onChange={onChange}>VGM</CcheckBox>
                                             </div>
+                                        </Col>
                                         </Col>
                                         <Col span={8}>
                                             <Form.Item

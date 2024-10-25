@@ -3,45 +3,79 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Modal, InputNumber, message, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import "./index.scss";
+import CRadio from "@/components/basicUI/Cradio";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
-interface Query {
-  workerCode: string;
-  fullName: string;
-  groupType: string;
-  operationalStatus: string;
-  branch: string;
+interface QueryVGMInfor {
+  updateTime: Date;
+  containerNo: string;
+  shipKey: string;
+  line: string;
+  booking: string;
+  country: string;
+  city: string;
+  cmdWeight: number;
+  referenceNum: string;
+  companyName: string;
+  address: string;
+  workerName: string;
+  weightDate: Date;
+  weightMethod: string;
+  remarks: string;
 }
 
-const Query: React.FC = () => {
-  const t = useTranslations("Query");
+const QueryVGMInfor: React.FC = () => {
+  const t = useTranslations("QueryVGMInfor");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Query[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<Query[]>(
+  const [editedRows, setEditedRows] = useState<QueryVGMInfor[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<QueryVGMInfor[]>(
     Array.from({ length: 20 }, (_, index) => ({
-      workerCode: `Code ${index + 1}`,
-      fullName: t("fullName") + ` ${String.fromCharCode(65 + index)}`,
-      groupType: t("groupType") + ` ${String.fromCharCode(65 + index)}`,
-      operationalStatus: t("operationalStatus") + ` ${String.fromCharCode(65 + index)}`,
-      branch: t("branch") + ` ${String.fromCharCode(65 + index)}`,
+      updateTime: new Date(),
+      containerNo: `Container ${index + 1}`,
+      shipKey: `ShipKey ${index + 1}`,
+      line: `Line ${index + 1}`,
+      booking: `Booking ${index + 1}`,
+      country: `Country ${String.fromCharCode(65 + index)}`,
+      city: `City ${String.fromCharCode(65 + index)}`,
+      cmdWeight: 1000 + index * 50,
+      referenceNum: `REF-${1000 + index}`,
+      companyName: `Company ${String.fromCharCode(65 + index)}`,
+      address: `Address ${index + 1}, Street ${String.fromCharCode(65 + index)}`,
+      workerName: `Worker ${String.fromCharCode(65 + index)}`,
+      weightDate: new Date(),
+      weightMethod: `Method ${index % 2 === 0 ? 'A' : 'B'}`,
+      remarks: `Remark ${index + 1}`
     }))
   );
+  
 
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
 
   const columnDefs: ColDef[] = useMemo(() => [
-    { field: "workerCode", headerName: t("workerCode"), editable: true },
-    { field: "fullName", headerName: t("fullName"), editable: true },
-    { field: "groupType", headerName: t("groupType"), editable: true },
-    { field: "operationalStatus", headerName: t("operationalStatus"), editable: true },
-    { field: "branch", headerName: t("branch"), editable: true },
+    { field: "updateTime", headerName: t("updateTime"), editable: true },
+    { field: "containerNo", headerName: t("containerNo"), editable: true },
+    { field: "shipKey", headerName: t("shipKey"), editable: true },
+    { field: "line", headerName: t("line"), editable: true },
+    { field: "booking", headerName: t("booking"), editable: true },
+    { field: "country", headerName: t("country"), editable: true },
+    { field: "city", headerName: t("city"), editable: true },
+    { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
+    { field: "referenceNum", headerName: t("referenceNum"), editable: true },
+    { field: "companyName", headerName: t("companyName"), editable: true },
+    { field: "address", headerName: t("address"), editable: true },
+    { field: "workerName", headerName: t("workerName"), editable: true },
+    { field: "weightDate", headerName: t("weightDate"), editable: true },
+    { field: "weightMethod", headerName: t("weightMethod"), editable: true },
+    { field: "remarks", headerName: t("remarks"), editable: true },
   ], [t]);
   
   useEffect(() => {
@@ -56,25 +90,40 @@ const Query: React.FC = () => {
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.workerCode === event.data.workerCode
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.workerCode === event.data.workerCode ? { ...event.data } : row
+    if (event.colDef.field === "updateTime") {
+      setEditedRows((prev) => {
+        const existingRow = prev.find(
+          (row) => row.containerNo === event.data.containerNo
         );
-      }
-      return [...prev, { ...event.data }];
-    });
+  
+        // Kiểm tra và chuyển đổi giá trị `updateTime` thành đối tượng `Date`
+        const updatedData = {
+          ...event.data,
+          updateTime: event.data.updateTime ? new Date(event.data.updateTime) : null,
+        };
+  
+        if (existingRow) {
+          // Nếu hàng đã tồn tại trong danh sách chỉnh sửa, cập nhật giá trị mới
+          return prev.map((row) =>
+            row.containerNo === event.data.containerNo ? updatedData : row
+          );
+        }
+        // Nếu hàng chưa có trong danh sách chỉnh sửa, thêm vào với chỉ số của hàng
+        return [...prev, updatedData];
+      });
+    }
   }, []);
+  
+  
+  
+  
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(() => {
     gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
-  }, [editedRows]);
+    message.success(t("successSave"));
+  }, [editedRows, t]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -84,24 +133,34 @@ const Query: React.FC = () => {
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Query[] = [];
+      const newRows: QueryVGMInfor[] = [];
       const currentRowCount = rowData.length;
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          workerCode: `CommodityType${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
-          fullName: "",
-          groupType: "",
-          operationalStatus: "",
-          branch: "",
+          updateTime: new Date(), // Đặt giá trị mặc định là thời gian hiện tại
+          containerNo: `Container${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
+          shipKey: "",
+          line: "",
+          booking: "",
+          country: "",
+          city: "",
+          cmdWeight: 0,
+          referenceNum: `REF${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
+          companyName: "",
+          address: "",
+          workerName: "",
+          weightDate: new Date(), // Đặt giá trị mặc định là thời gian hiện tại
+          weightMethod: "",
+          remarks: "",
         });
       }
-      setRowData((prev: any) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} rows added successfully!`);
+      message.success(`${newRowsCount} ` + t("successAdd"));
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      message.error(t("errorAdd"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, rowData, t]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -118,11 +177,11 @@ const Query: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      message.success(t("successDele"));
     } else {
-      message.warning("No rows selected to delete.");
+      message.warning(t("errorDele"));
     }
-  }, [rowData]);
+  }, [rowData, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -150,13 +209,45 @@ const Query: React.FC = () => {
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
+            <div className="filter-container">
+              <div style={{ display: "flex", justifyContent: "space-between", flexDirection: "column" }}>
+                <span>{t("timeTitle")}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", marginTop: "12px" }}>
+                  <CdatePicker placeholder="Từ ngày" style={{ width: '100%', height: "36px", borderRadius: 10, marginRight: "12px" }} />
+                  <CdatePicker placeholder="Đến ngày" style={{ width: '100%', height: "36px", borderRadius: 10 }} />
+                </div>
+              </div>
+              
+
+              <div>
+                <CRadio>{t("timeTitle")}</CRadio>
+                <CRadio>{t("weightDate")}</CRadio>
+              </div>
+              <div style={{ display: "flex"}}>
+                <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    padding: "18px",
+                    marginRight: "12px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    opacity: "0.3 : 1",
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> Truy vấn
+                </Button>
+                <ActionButtons
+                  onAdd={addRow}
+                  onDelete={deleteRow}
+                  onSave={onSave}
+                  isAddDelete={true}
+                  isDeleteDelete={true}
+                />
+              </div>
             </div>
             <AgGridComponent
               rowData={rowData}
@@ -164,7 +255,7 @@ const Query: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
-              columnFlex={1}
+              // columnFlex={1}
             />
           </>
         }
@@ -173,4 +264,4 @@ const Query: React.FC = () => {
   );
 };
 
-export default Query;
+export default QueryVGMInfor;
