@@ -245,7 +245,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
         value={inputValue}
         className="input-container"
         onClick={showModal}
-        prefix={<AiOutlineEnvironment />}
+        prefix={<AiOutlineEnvironment style={{ color: "#EFB008" }} />}
       />
       <Modal
         title={t("selectShip")}
