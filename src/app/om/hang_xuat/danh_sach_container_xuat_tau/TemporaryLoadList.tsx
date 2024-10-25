@@ -1,12 +1,31 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
+import {
+  Modal,
+  InputNumber,
+  message,
+  Form,
+  Button,
+  Row,
+  Col,
+  Radio,
+} from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { useTranslations } from "next-intl";
+import { BiSearchAlt } from "react-icons/bi";
+import InputSearch from "@/components/basicUI/InputSearch";
+import Cselect from "@/components/basicUI/Cselect";
 
 // Định nghĩa interface TemporaryLoadList
 export interface TemporaryLoadList {
@@ -47,9 +66,10 @@ export interface TemporaryLoadList {
   deliveryPort: string; // Cảng giao nhận
 }
 
-const TemporaryLoadListComponent: React.FC = () => {
+const TemporaryLoadList: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<TemporaryLoadList[]>([]); // Track các dòng đã được chỉnh sửa
+
   const [rowData, setRowData] = useState<TemporaryLoadList[]>([
     {
       containerNumber: "Container 1",
@@ -312,118 +332,101 @@ const TemporaryLoadListComponent: React.FC = () => {
       deliveryPort: "Port T",
     },
   ]);
-
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const t = useTranslations("TemporaryLoadList");
 
-  const [columnDefs] = useState<ColDef[]>([
-    {
-      field: "containerNumber",
-      headerName: "Container Number",
-      editable: true,
-    },
-    { field: "operator", headerName: "Operator", editable: true, width: 150 },
-    {
-      field: "bookingNumber",
-      headerName: "Booking Number",
-      editable: true,
-      cellEditor: "agNumericCellEditor",
-      width: 150,
-    }, // Custom editor for numeric input
-    { field: "size", headerName: "Size", editable: true, width: 150 },
-    { field: "isoSize", headerName: "ISO Size", editable: true, width: 150 },
-    { field: "feType", headerName: "F/E", editable: true, width: 150 },
-    {
-      field: "loadingPort",
-      headerName: "Loading Port",
-      editable: true,
-      width: 150,
-    },
-    {
-      field: "dischargePort",
-      headerName: "Discharge Port",
-      editable: true,
-      width: 150,
-    },
-    {
-      field: "destinationPort",
-      headerName: "Destination Port",
-      editable: true,
-      width: 150,
-    },
-    {
-      field: "cargoWeight",
-      headerName: "Cargo Weight",
-      editable: true,
-      cellEditor: "agNumericCellEditor",
-      width: 150,
-    }, // Numeric field
-    {
-      field: "vgm",
-      headerName: "VGM",
-      editable: true,
-      width: 150,
-    }, 
-    {
-      field: "sealNumber",
-      headerName: "Seal Number",
-      editable: true,
-      width: 150,
-    },
-    { field: "solution", headerName: "Solution", editable: true, width: 150 },
-    {
-      field: "deliveryMethod",
-      headerName: "Delivery Method",
-      editable: true,
-      width: 150,
-    },
-    { field: "shipper", headerName: "Shipper", editable: true, width: 150 },
-    {
-      field: "cargoType",
-      headerName: "Cargo Type",
-      editable: true,
-      width: 150,
-    },
-    {
-      field: "cargoClass",
-      headerName: "Cargo Class",
-      editable: true,
-      width: 150,
-    },
-    { field: "unno", headerName: "UNNO", editable: true, width: 150 },
-    {
-      field: "goodsDescription",
-      headerName: "Goods Description",
-      editable: true,
-      width: 150,
-    },
-    {
-      field: "containerClass",
-      headerName: "Container Class",
-      editable: true,
-      width: 150,
-    },
-    {
-      field: "domesticForeign",
-      headerName: "Domestic/Foreign",
-      editable: true,
-      width: 150,
-    },
-    { field: "team", headerName: "Team", editable: true, width: 150 },
-    {
-      field: "transshipmentPort",
-      headerName: "Transshipment Port",
-      editable: true,
-      width: 150,
-    },
-    {
-      field: "deliveryPort",
-      headerName: "Delivery Port",
-      editable: true,
-      width: 150,
-    },
-  ]);
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        headerName: t("containerNumber"),
+        field: "containerNumber",
+        editable: true,
+      },
+      { headerName: t("operator"), field: "operator", editable: true },
+      {
+        headerName: t("bookingNumber"),
+        field: "bookingNumber",
+        editable: true,
+      },
+      { headerName: t("size"), field: "size", editable: true },
+      { headerName: t("isoSize"), field: "isoSize", editable: true },
+      { headerName: t("feType"), field: "feType", editable: true },
+      { headerName: t("loadingPort"), field: "loadingPort", editable: true },
+      {
+        headerName: t("dischargePort"),
+        field: "dischargePort",
+        editable: true,
+      },
+      {
+        headerName: t("destinationPort"),
+        field: "destinationPort",
+        editable: true,
+      },
+      { headerName: t("cargoWeight"), field: "cargoWeight", editable: true },
+      {
+        headerName: t("vgm"),
+        field: "vgm",
+        cellRenderer: "booleanCellRenderer",
+        editable: true,
+      },
+      { headerName: t("temperature"), field: "temperature", editable: true },
+      { headerName: t("vent"), field: "vent", editable: true },
+      { headerName: t("ventUnit"), field: "ventUnit", editable: true },
+      { headerName: t("sealNumber"), field: "sealNumber", editable: true },
+      { headerName: t("sealNumber2"), field: "sealNumber2", editable: true },
+      { headerName: t("solution"), field: "solution", editable: true },
+      {
+        headerName: t("deliveryMethod"),
+        field: "deliveryMethod",
+        editable: true,
+      },
+      { headerName: t("shipper"), field: "shipper", editable: true },
+      { headerName: t("cargoType"), field: "cargoType", editable: true },
+      { headerName: t("cargoClass"), field: "cargoClass", editable: true },
+      { headerName: t("unno"), field: "unno", editable: true },
+      {
+        headerName: t("goodsDescription"),
+        field: "goodsDescription",
+        editable: true,
+      },
+      {
+        headerName: t("containerClass"),
+        field: "containerClass",
+        editable: true,
+      },
+      {
+        headerName: t("domesticForeign"),
+        field: "domesticForeign",
+        editable: true,
+      },
+      { headerName: t("notes"), field: "notes", editable: true },
+      { headerName: t("oogTop"), field: "oogTop", editable: true },
+      { headerName: t("oogLeft"), field: "oogLeft", editable: true },
+      { headerName: t("oogRight"), field: "oogRight", editable: true },
+      { headerName: t("oogBack"), field: "oogBack", editable: true },
+      { headerName: t("oogFront"), field: "oogFront", editable: true },
+      {
+        headerName: t("handlingInstructions"),
+        field: "handlingInstructions",
+        editable: true,
+      },
+      { headerName: t("team"), field: "team", editable: true },
+      {
+        headerName: t("transshipmentPort"),
+        field: "transshipmentPort",
+        editable: true,
+      },
+      { headerName: t("deliveryPort"), field: "deliveryPort", editable: true },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -448,9 +451,10 @@ const TemporaryLoadListComponent: React.FC = () => {
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
     console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
-  }, [editedRows]);
+    message.success(t("datasave"));
+  }, [editedRows, t]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -464,7 +468,7 @@ const TemporaryLoadListComponent: React.FC = () => {
       const currentRowCount = rowData.length;
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          containerNumber: `Container ${currentRowCount + i + 1}`, // Đảm bảo containerNumber là duy nhất
+          containerNumber: `Container ${currentRowCount + i + 1}`,
           operator: "",
           bookingNumber: 0,
           size: "",
@@ -492,75 +496,234 @@ const TemporaryLoadListComponent: React.FC = () => {
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} rows added successfully!`);
+      message.success(`${newRowsCount} ${t("addrow")}`);
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      message.error(t("plsvalid"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, rowData, t]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
+    setIsModalVisible(false);
   }, []);
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
       const remainingRows = rowData.filter(
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      message.success(t("selectrowdel"));
     } else {
-      message.warning("No rows selected to delete.");
+      message.warning(t("norowdel"));
     }
-  }, [rowData]);
+  }, [rowData, t]);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Add Rows"
+        title={t("rowadd")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <InputNumber
           id="newRowsCount"
           min={1}
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          onChange={(value) => setNewRowsCount(value || 1)}
           style={{ marginLeft: "5px" }}
         />
       </Modal>
-
       <LayoutContent
-        layoutType={1}
+        layoutType={3}
         content1={
           <>
-            <ActionButtons
-              onAdd={addRow}
-              onDelete={deleteRow}
-              onSave={onSave}
-            />
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
-              gridRef={gridRef}
-              maxRowsVisible={8}
-            />
+            <div
+              style={{ display: "flex", flexDirection: "column" }}
+              className=""
+            >
+              {/* Select */}
+              <div style={{ marginBottom: "-12px" }} className="">
+                {/* Select */}
+                <Row
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                  }}
+                  gutter={12}
+                >
+                  {[
+                    { span: 5, placeholder: t("status") },
+                    { span: 5, placeholder: t("containernumber") },
+                    { span: 4, placeholder: t("dischargePort") },
+                    { span: 5, placeholder: t("protype") },
+                    { span: 5, placeholder: t("operator") },
+                  ].map((item, index) => (
+                    <Col key={index} className="gutter-row" span={item.span}>
+                      <Cselect
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                          marginTop: "16.5px",
+                        }}
+                        placeholder={item.placeholder}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+                {/* Radio checkbox */}
+                <Row
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginTop: "12px",
+                  }}
+                  gutter={12}
+                >
+                  {[
+                    {
+                      span: 5,
+                      title: t("size"),
+                      options: [
+                        { value: "option1", label: "20" },
+                        { value: "option2", label: "40" },
+                        { value: "option3", label: "45" },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("method"),
+                      options: [
+                        { value: "option1", label: t("exportport") },
+                        { value: "option2", label: t("exportstraight") },
+                      ],
+                    },
+                    {
+                      span: 4,
+                      title: t("domesticForeign"),
+                      options: [
+                        { value: "option1", label: t("domestic") },
+                        { value: "option2", label: t("foreign") },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("full/empty"),
+                      options: [
+                        { value: "option1", label: "F" },
+                        { value: "option2", label: "E" },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("direction"),
+                      options: [
+                        { value: "option1", label: t("import") },
+                        { value: "option2", label: t("export") },
+                      ],
+                    },
+                  ].map((item, index) => (
+                    <Col key={index} className="gutter-row" span={item.span}>
+                      <div
+                        style={{
+                          border: "1px solid #d9d9d9",
+                          padding: "10px",
+                          height: "70%",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <h4>{item.title}</h4>
+                        <Form.Item>
+                          <Radio.Group style={{ display: "flex", gap: "12px" }}>
+                            {item.options.map((option, idx) => (
+                              <Radio key={idx} value={option.value}>
+                                {option.label}
+                              </Radio>
+                            ))}
+                          </Radio.Group>
+                        </Form.Item>
+                      </div>
+                    </Col>
+                  ))}
+                </Row>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  marginBottom: "12px",
+                }}
+                className=""
+              >
+                <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    padding: "18px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  <BiSearchAlt size={20} /> {t("truyvan")}
+                </Button>
+              </div>
+
+              {/* Button */}
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                }}
+              >
+                <InputSearch placeholder={t("search")} />
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    gap: "12px",
+                  }}
+                  className=""
+                >
+                  <ActionButtons
+                    onAdd={addRow}
+                    onDelete={deleteRow}
+                    onSave={onSave}
+                  />
+                </div>
+              </div>
+
+              {/* Table */}
+              <AgGridComponent
+                rowData={rowData}
+                columnDefs={columnDefs}
+                onCellValueChanged={onCellValueChanged}
+                gridRef={gridRef}
+                maxRowsVisible={5}
+                columnFlex={0}
+              />
+            </div>
           </>
         }
+        content2={<div className=""></div>}
       />
     </div>
   );
 };
 
-export default TemporaryLoadListComponent;
+export default TemporaryLoadList;

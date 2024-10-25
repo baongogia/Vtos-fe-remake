@@ -589,7 +589,7 @@ const TransitContainer: React.FC = () => {
               className="btn-query"
               type="default"
               style={{
-                padding: "12px",
+                padding: "17px",
                 border: "1px solid #EFB008",
                 borderRadius: "4px",
                 fontWeight: "bold",

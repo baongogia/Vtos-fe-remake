@@ -557,10 +557,16 @@ const Reconcile: React.FC = () => {
             </div>
 
             <Form.Item style={{ flexGrow: 1 }}>
-              <Cselect placeholder={`${t("operator")}`} />
+              <Cselect
+                style={{ width: "100%", height: "36px" }}
+                placeholder={`${t("operator")}`}
+              />
             </Form.Item>
             <Form.Item style={{ flexGrow: 1 }}>
-              <Cselect placeholder={`${t("full/empty")}`} />
+              <Cselect
+                style={{ width: "100%", height: "36px" }}
+                placeholder={`${t("full/empty")}`}
+              />
             </Form.Item>
             <Button
               className="btn-query"

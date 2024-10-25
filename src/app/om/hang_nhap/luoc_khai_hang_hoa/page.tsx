@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message, Form, Button } from "antd";
+import { Modal, InputNumber, message, Form, Button, Row, Col } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -350,32 +350,43 @@ const ProductManifest: React.FC = () => {
         layoutType={3}
         content1={
           <div className="">
-            <Form layout="inline">
-              <Form.Item style={{ flexGrow: 1 }}>
-                <InputShip />
-              </Form.Item>
-              <Form.Item style={{ flexGrow: 1 }}>
-                <Cselect placeholder={`${t("blNumber")}`} />
-              </Form.Item>
-              <Form.Item style={{ flexGrow: 1 }}>
-                <Cselect placeholder={`${t("portOfLoading")}`} />
-              </Form.Item>
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  padding: "12px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                <BiSearchAlt size={20} /> {t("truyvan")}
-              </Button>
+            <Form>
+              <Row gutter={12}>
+                <Col className="gutter-row" span={7}>
+                  <InputShip />
+                </Col>
+                <Col className="gutter-row" span={7}>
+                  <Cselect
+                    style={{ width: "100%", height: "100%" }}
+                    placeholder={`${t("blNumber")}`}
+                  />
+                </Col>
+                <Col className="gutter-row" span={7}>
+                  <Cselect
+                    style={{ width: "100%", height: "100%" }}
+                    placeholder={`${t("portOfLoading")}`}
+                  />
+                </Col>
+                <Col span={3}>
+                  <Button
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      width: "100%",
+                      padding: "17px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <BiSearchAlt size={20} /> {t("truyvan")}
+                  </Button>
+                </Col>
+              </Row>
             </Form>
           </div>
         }
