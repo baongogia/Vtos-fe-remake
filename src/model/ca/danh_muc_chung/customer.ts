@@ -1,0 +1,37 @@
+export interface Customerr {
+  cusID: string;
+  cusName?: string | null;
+  staffCD?: string | null;
+  vatCD?: string | null;
+  cusType?: string | null;
+  tel?: string | null;
+  fax?: string | null;
+  address?: string | null;
+  email?: string | null;
+  accNo?: string | null;
+  bankName?: string | null;
+  isOpr: boolean | false;
+  isAgency: boolean | false;
+  limit?: null;
+  dayAmount?: number | null;
+  cusStatus?: string | null;
+  nameDD?: string | null;
+  jName?: string | null;
+  personalID?: string | null;
+  addDD?: string | null;
+  telDD?: string | null;
+  faxDD?: string | null;
+  emailDD?: string | null;
+  cCardID?: null;
+  isOwner: boolean;
+  isLogis: boolean;
+  isTrans: boolean;
+  isOther: boolean;
+  cHttChk?: string | null;
+  isActive: boolean;
+  cusID2?: string | null;
+  shortName?: string | null;
+  discountCategory?: string | null;
+  cmStatus?: string | null;
+  gnrlName?: string | null;
+}
