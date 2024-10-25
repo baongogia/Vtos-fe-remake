@@ -210,7 +210,8 @@ const QueryVGMInfor: React.FC = () => {
         content1={
           <>
             <div className="filter-container">
-              <div style={{ display: "flex", justifyContent: "space-between", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignContent: "center"}}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexDirection: "column", marginRight: "12px" }}>
                 <span>{t("timeTitle")}</span>
                 <div style={{ display: "flex", justifyContent: "space-between", marginTop: "12px" }}>
                   <CdatePicker placeholder="Từ ngày" style={{ width: '100%', height: "36px", borderRadius: 10, marginRight: "12px" }} />
@@ -219,11 +220,12 @@ const QueryVGMInfor: React.FC = () => {
               </div>
               
 
-              <div>
+              <div style={{alignContent: "end"}}>
                 <CRadio>{t("timeTitle")}</CRadio>
                 <CRadio>{t("weightDate")}</CRadio>
               </div>
-              <div style={{ display: "flex"}}>
+              </div>
+              <div style={{ display: "flex", alignContent: "center"}}>
                 <Button
                   className="btn-query"
                   type="default"
