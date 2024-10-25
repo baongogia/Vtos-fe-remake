@@ -2,17 +2,20 @@
 "use client";
 import { ClientSideRowModelModule } from "@ag-grid-community/client-side-row-model";
 import {
+  CellClassParams,
+  CellStyle,
   CellValueChangedEvent,
   ColDef,
   ModuleRegistry,
   RowDoubleClickedEvent,
+  ValueGetterParams,
 } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import "@ag-grid-community/styles/ag-grid.css";
 import "@ag-grid-community/styles/ag-theme-quartz.css";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
 import { useTranslations } from "next-intl";
 
@@ -39,12 +42,17 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onCellValueChanged,
   onRowDoubleClicked,
   gridRef,
-  maxRowsVisible = 7,
+  maxRowsVisible = 11,
   columnFlex = 0, // The flex value passed by the user
   rowSelection = "multiple",
 }) => {
   const t = useTranslations("AgGridComponent");
-  const [totalRows] = useState<number>(rowData.length); // Total number of rows in the table
+  const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
+
+  // Update totalRows based on rowData length
+  useEffect(() => {
+    setTotalRows(rowData.length);
+  }, [rowData]);
 
   // Default column properties with user-specified flex value
   const defaultColDef = useMemo<ColDef>(() => {
@@ -55,33 +63,50 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     };
   }, [columnFlex]);
 
-  // Add STT column as the first column
-  const extendedColumnDefs = useMemo<ColDef[]>(() => {
-    return [
-      {
-        // Name of the column
-        valueGetter: (params) =>
-          params.node?.rowIndex != null ? params.node.rowIndex + 1 : "", // Auto-generate row index
-        width: 70, // Fixed width for STT column
-        pinned: "left", // Optional: Pin the STT column to the left
-        cellClass: "stt-column",
-        editable: false, // Disable editing
-        cellStyle: { textAlign: "center" },
-        suppressMenu: true,
-        headerClass: "no-underline-header",
+  const extendedColumnDefs: ColDef[] = useMemo(() => {
+    const sttColumn: ColDef = {
+      headerName: "",
+      valueGetter: (params: ValueGetterParams<any, any>) =>
+        params.node?.rowIndex != null ? params.node.rowIndex + 1 : "",
+      width: 70,
+      pinned: "left",
+      editable: false,
+      suppressMenu: true,
+      cellStyle: (params: CellClassParams<any>): CellStyle => {
+        if (params.data.isSaved) {
+          return {
+            backgroundColor: "#8bd8f4 ", // Custom background color when saved
+            textAlign: "center", // Center the text
+          };
+        } else if (params.data.isError) {
+          return {
+            backgroundColor: "#efb008", // Custom background color when saved
+            textAlign: "center", // Center the text
+          };
+        }
+        return {
+          backgroundColor: "#e6f7ff", // Ensure a default value is returned
+          textAlign: "center", // Default alignment for unsaved rows
+        };
       },
-      ...columnDefs, // Spread the existing columns after STT
-    ];
+      headerClass: "stt-header-class", // Custom header class if needed
+    };
+
+    return [sttColumn, ...columnDefs];
   }, [columnDefs]);
 
-  // Calculate table height dynamically based on row count
+  const rowHeight = 56;
+
+  // Dynamically calculate the table height based on rowData length
   const gridHeight = useMemo(() => {
-    // Default row height is 48px (adjust if different)
-    const rowHeight = 55;
-    // Calculate height based on rowData length, or limit to maxRowsVisible if provided
+    if (rowData.length === 1) {
+      return rowHeight * 2; // Height of only one row
+    }
     const visibleRows = Math.min(rowData.length, maxRowsVisible);
-    return visibleRows * rowHeight;
-  }, [rowData.length, maxRowsVisible]);
+    const calculatedHeight = visibleRows * rowHeight;
+    const minHeight = rowHeight * 3; // Set a minimum height (e.g., 3 rows)
+    return Math.max(calculatedHeight, minHeight); // Ensure the height is at least the minimum height
+  }, [rowData.length, maxRowsVisible, rowHeight]);
 
   return (
     <div>
