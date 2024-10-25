@@ -12,7 +12,7 @@ export interface Customerr {
   bankName?: string | null;
   isOpr: boolean | false;
   isAgency: boolean | false;
-  limit?: null;
+  limit?: number | null;
   dayAmount?: number | null;
   cusStatus?: string | null;
   nameDD?: string | null;
@@ -22,7 +22,7 @@ export interface Customerr {
   telDD?: string | null;
   faxDD?: string | null;
   emailDD?: string | null;
-  cCardID?: null;
+  cCardID?: number | null;
   isOwner: boolean;
   isLogis: boolean;
   isTrans: boolean;
