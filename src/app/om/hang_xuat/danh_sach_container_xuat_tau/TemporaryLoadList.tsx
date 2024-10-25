@@ -26,6 +26,7 @@ import { useTranslations } from "next-intl";
 import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
+import { AiOutlineExport, AiOutlineImport } from "react-icons/ai";
 
 // Định nghĩa interface TemporaryLoadList
 export interface TemporaryLoadList {
@@ -72,264 +73,186 @@ const TemporaryLoadList: React.FC = () => {
 
   const [rowData, setRowData] = useState<TemporaryLoadList[]>([
     {
-      containerNumber: "Container 1",
+      containerNumber: "C001",
       operator: "Operator A",
       bookingNumber: 12345,
-      size: "40",
-      isoSize: "ISO 1",
+      size: "40ft",
+      isoSize: "ISO40",
       feType: "F",
       loadingPort: "Port A",
       dischargePort: "Port B",
       destinationPort: "Port C",
-      cargoWeight: 1000,
+      cargoWeight: 24000.5,
       vgm: true,
-      sealNumber: "Seal 1",
+      temperature: -5,
+      vent: "Open",
+      ventUnit: "Cubic meter",
+      sealNumber: "S001",
+      sealNumber2: "S002",
       solution: "Solution A",
-      deliveryMethod: "Delivery A",
+      deliveryMethod: "Method A",
       shipper: "Shipper A",
       cargoType: "Type A",
       cargoClass: "Class A",
-      unno: "UN123",
+      unno: "UN001",
       goodsDescription: "Goods A",
-      containerClass: "Class 1",
-      domesticForeign: "Nội",
+      containerClass: "Class A",
+      domesticForeign: "Domestic",
+      notes: "Handle with care",
+      oogTop: 1.2,
+      oogLeft: 0.5,
+      oogRight: 0.5,
+      oogBack: 1.0,
+      oogFront: 1.3,
+      handlingInstructions: "Stack on top",
       team: "Team A",
-      transshipmentPort: "Port T",
-      deliveryPort: "Port D",
+      transshipmentPort: "Port D",
+      deliveryPort: "Port E",
     },
     {
-      containerNumber: "Container 2",
+      containerNumber: "C002",
       operator: "Operator B",
       bookingNumber: 12346,
-      size: "20",
-      isoSize: "ISO 2",
+      size: "20ft",
+      isoSize: "ISO20",
       feType: "E",
-      loadingPort: "Port X",
-      dischargePort: "Port Y",
-      destinationPort: "Port Z",
-      cargoWeight: 2000,
+      loadingPort: "Port D",
+      dischargePort: "Port E",
+      destinationPort: "Port F",
+      cargoWeight: 10000.0,
       vgm: false,
-      sealNumber: "Seal 2",
+      temperature: 0,
+      vent: "Closed",
+      ventUnit: "Cubic meter",
+      sealNumber: "S002",
       solution: "Solution B",
-      deliveryMethod: "Delivery B",
+      deliveryMethod: "Method B",
       shipper: "Shipper B",
       cargoType: "Type B",
       cargoClass: "Class B",
-      unno: "UN456",
+      unno: "UN002",
       goodsDescription: "Goods B",
-      containerClass: "Class 2",
-      domesticForeign: "Ngoại",
+      containerClass: "Class B",
+      domesticForeign: "Foreign",
+      notes: "Fragile",
+      oogTop: 1.1,
+      oogLeft: 0.6,
+      oogRight: 0.4,
+      oogBack: 1.1,
+      oogFront: 1.2,
+      handlingInstructions: "Use special tools",
       team: "Team B",
-      transshipmentPort: "Port U",
-      deliveryPort: "Port V",
+      transshipmentPort: "Port Y",
+      deliveryPort: "Port Z",
     },
     {
-      containerNumber: "Container 3",
+      containerNumber: "C003",
       operator: "Operator C",
       bookingNumber: 12347,
-      size: "45",
-      isoSize: "ISO 3",
+      size: "40ft",
+      isoSize: "ISO40",
       feType: "F",
-      loadingPort: "Port C",
-      dischargePort: "Port D",
-      destinationPort: "Port E",
-      cargoWeight: 1500,
+      loadingPort: "Port G",
+      dischargePort: "Port H",
+      destinationPort: "Port I",
+      cargoWeight: 30000.2,
       vgm: true,
-      sealNumber: "Seal 3",
+      temperature: 5,
+      vent: "Open",
+      ventUnit: "Cubic meter",
+      sealNumber: "S003",
+      sealNumber2: "S004",
       solution: "Solution C",
-      deliveryMethod: "Delivery C",
+      deliveryMethod: "Method C",
       shipper: "Shipper C",
       cargoType: "Type C",
       cargoClass: "Class C",
-      unno: "UN789",
+      unno: "UN003",
       goodsDescription: "Goods C",
-      containerClass: "Class 3",
-      domesticForeign: "Nội",
+      containerClass: "Class C",
+      domesticForeign: "Domestic",
+      notes: "Perishable goods",
+      oogTop: 1.0,
+      oogLeft: 0.7,
+      oogRight: 0.3,
+      oogBack: 1.2,
+      oogFront: 1.0,
+      handlingInstructions: "Ventilation required",
       team: "Team C",
-      transshipmentPort: "Port Q",
-      deliveryPort: "Port R",
+      transshipmentPort: "Port M",
+      deliveryPort: "Port N",
     },
     {
-      containerNumber: "Container 4",
+      containerNumber: "C004",
       operator: "Operator D",
       bookingNumber: 12348,
-      size: "30",
-      isoSize: "ISO 4",
+      size: "20ft",
+      isoSize: "ISO20",
       feType: "E",
-      loadingPort: "Port M",
-      dischargePort: "Port N",
-      destinationPort: "Port O",
-      cargoWeight: 2500,
+      loadingPort: "Port J",
+      dischargePort: "Port K",
+      destinationPort: "Port L",
+      cargoWeight: 18000.8,
       vgm: false,
-      sealNumber: "Seal 4",
+      temperature: 12,
+      vent: "Closed",
+      ventUnit: "Cubic meter",
+      sealNumber: "S004",
       solution: "Solution D",
-      deliveryMethod: "Delivery D",
+      deliveryMethod: "Method D",
       shipper: "Shipper D",
       cargoType: "Type D",
       cargoClass: "Class D",
-      unno: "UN101",
+      unno: "UN004",
       goodsDescription: "Goods D",
-      containerClass: "Class 4",
-      domesticForeign: "Ngoại",
+      containerClass: "Class D",
+      domesticForeign: "Foreign",
+      notes: "Hazardous material",
+      oogTop: 1.3,
+      oogLeft: 0.8,
+      oogRight: 0.5,
+      oogBack: 1.0,
+      oogFront: 1.4,
+      handlingInstructions: "Requires special handling",
       team: "Team D",
       transshipmentPort: "Port P",
-      deliveryPort: "Port S",
+      deliveryPort: "Port Q",
     },
     {
-      containerNumber: "Container 5",
+      containerNumber: "C005",
       operator: "Operator E",
       bookingNumber: 12349,
-      size: "50",
-      isoSize: "ISO 5",
+      size: "40ft",
+      isoSize: "ISO40",
       feType: "F",
-      loadingPort: "Port F",
-      dischargePort: "Port G",
-      destinationPort: "Port H",
-      cargoWeight: 1800,
+      loadingPort: "Port M",
+      dischargePort: "Port N",
+      destinationPort: "Port O",
+      cargoWeight: 26000.0,
       vgm: true,
-      sealNumber: "Seal 5",
+      temperature: -20,
+      vent: "Open",
+      ventUnit: "Cubic meter",
+      sealNumber: "S005",
       solution: "Solution E",
-      deliveryMethod: "Delivery E",
+      deliveryMethod: "Method E",
       shipper: "Shipper E",
       cargoType: "Type E",
       cargoClass: "Class E",
-      unno: "UN234",
+      unno: "UN005",
       goodsDescription: "Goods E",
-      containerClass: "Class 5",
-      domesticForeign: "Nội",
+      containerClass: "Class E",
+      domesticForeign: "Domestic",
+      notes: "Handle with care",
+      oogTop: 1.2,
+      oogLeft: 0.6,
+      oogRight: 0.4,
+      oogBack: 1.2,
+      oogFront: 1.1,
+      handlingInstructions: "Do not stack",
       team: "Team E",
-      transshipmentPort: "Port I",
-      deliveryPort: "Port J",
-    },
-    {
-      containerNumber: "Container 6",
-      operator: "Operator F",
-      bookingNumber: 12350,
-      size: "40",
-      isoSize: "ISO 6",
-      feType: "F",
-      loadingPort: "Port H",
-      dischargePort: "Port I",
-      destinationPort: "Port J",
-      cargoWeight: 2200,
-      vgm: false,
-      sealNumber: "Seal 6",
-      solution: "Solution F",
-      deliveryMethod: "Delivery F",
-      shipper: "Shipper F",
-      cargoType: "Type F",
-      cargoClass: "Class F",
-      unno: "UN567",
-      goodsDescription: "Goods F",
-      containerClass: "Class 6",
-      domesticForeign: "Ngoại",
-      team: "Team F",
-      transshipmentPort: "Port K",
-      deliveryPort: "Port L",
-    },
-    {
-      containerNumber: "Container 7",
-      operator: "Operator G",
-      bookingNumber: 12351,
-      size: "40",
-      isoSize: "ISO 7",
-      feType: "E",
-      loadingPort: "Port L",
-      dischargePort: "Port M",
-      destinationPort: "Port N",
-      cargoWeight: 2100,
-      vgm: true,
-      sealNumber: "Seal 7",
-      solution: "Solution G",
-      deliveryMethod: "Delivery G",
-      shipper: "Shipper G",
-      cargoType: "Type G",
-      cargoClass: "Class G",
-      unno: "UN890",
-      goodsDescription: "Goods G",
-      containerClass: "Class 7",
-      domesticForeign: "Nội",
-      team: "Team G",
-      transshipmentPort: "Port O",
-      deliveryPort: "Port P",
-    },
-    {
-      containerNumber: "Container 8",
-      operator: "Operator H",
-      bookingNumber: 12352,
-      size: "20",
-      isoSize: "ISO 8",
-      feType: "E",
-      loadingPort: "Port S",
-      dischargePort: "Port T",
-      destinationPort: "Port U",
-      cargoWeight: 1600,
-      vgm: false,
-      sealNumber: "Seal 8",
-      solution: "Solution H",
-      deliveryMethod: "Delivery H",
-      shipper: "Shipper H",
-      cargoType: "Type H",
-      cargoClass: "Class H",
-      unno: "UN012",
-      goodsDescription: "Goods H",
-      containerClass: "Class 8",
-      domesticForeign: "Ngoại",
-      team: "Team H",
-      transshipmentPort: "Port V",
-      deliveryPort: "Port W",
-    },
-    {
-      containerNumber: "Container 9",
-      operator: "Operator I",
-      bookingNumber: 12353,
-      size: "30",
-      isoSize: "ISO 9",
-      feType: "F",
-      loadingPort: "Port X",
-      dischargePort: "Port Y",
-      destinationPort: "Port Z",
-      cargoWeight: 3000,
-      vgm: true,
-      sealNumber: "Seal 9",
-      solution: "Solution I",
-      deliveryMethod: "Delivery I",
-      shipper: "Shipper I",
-      cargoType: "Type I",
-      cargoClass: "Class I",
-      unno: "UN345",
-      goodsDescription: "Goods I",
-      containerClass: "Class 9",
-      domesticForeign: "Nội",
-      team: "Team I",
-      transshipmentPort: "Port Z",
-      deliveryPort: "Port A",
-    },
-    {
-      containerNumber: "Container 10",
-      operator: "Operator J",
-      bookingNumber: 12354,
-      size: "45",
-      isoSize: "ISO 10",
-      feType: "E",
-      loadingPort: "Port P",
-      dischargePort: "Port Q",
-      destinationPort: "Port R",
-      cargoWeight: 2700,
-      vgm: false,
-      sealNumber: "Seal 10",
-      solution: "Solution J",
-      deliveryMethod: "Delivery J",
-      shipper: "Shipper J",
-      cargoType: "Type J",
-      cargoClass: "Class J",
-      unno: "UN678",
-      goodsDescription: "Goods J",
-      containerClass: "Class 10",
-      domesticForeign: "Ngoại",
-      team: "Team J",
-      transshipmentPort: "Port S",
-      deliveryPort: "Port T",
+      transshipmentPort: "Port T",
+      deliveryPort: "Port U",
     },
   ]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
@@ -545,11 +468,15 @@ const TemporaryLoadList: React.FC = () => {
         />
       </Modal>
       <LayoutContent
-        layoutType={3}
+        layoutType={1}
         content1={
           <>
             <div
-              style={{ display: "flex", flexDirection: "column" }}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                marginTop: "-30px",
+              }}
               className=""
             >
               {/* Select */}
@@ -657,7 +584,7 @@ const TemporaryLoadList: React.FC = () => {
                   ))}
                 </Row>
               </div>
-
+              {/* Query */}
               <div
                 style={{
                   display: "flex",
@@ -685,12 +612,7 @@ const TemporaryLoadList: React.FC = () => {
               </div>
 
               {/* Button */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                }}
-              >
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <InputSearch placeholder={t("search")} />
                 <div
                   style={{
@@ -700,6 +622,44 @@ const TemporaryLoadList: React.FC = () => {
                   }}
                   className=""
                 >
+                  <Button
+                    className="btn-add"
+                    type="primary"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #5DC9EF",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      textTransform: "uppercase",
+                      backgroundColor: "white",
+                      color: "#5DC9EF",
+                    }}
+                  >
+                    <AiOutlineExport color="#EFB008" size={20} />{" "}
+                    {t("exportExcel")}
+                  </Button>
+
+                  <Button
+                    className="btn-add"
+                    type="primary"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #5DC9EF",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      textTransform: "uppercase",
+                      backgroundColor: "white",
+                      color: "#5DC9EF",
+                    }}
+                  >
+                    <AiOutlineImport color="#39BF2D" size={20} />{" "}
+                    {t("importExcel")}
+                  </Button>
+                  <div
+                    style={{ height: "37px" }}
+                    className="vertical-divider"
+                  ></div>
+
                   <ActionButtons
                     onAdd={addRow}
                     onDelete={deleteRow}
@@ -714,13 +674,12 @@ const TemporaryLoadList: React.FC = () => {
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
-                maxRowsVisible={5}
+                maxRowsVisible={10}
                 columnFlex={0}
               />
             </div>
           </>
         }
-        content2={<div className=""></div>}
       />
     </div>
   );
