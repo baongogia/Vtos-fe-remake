@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
-import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CRadio from "@/components/basicUI/Cradio";
 import Cselect from "@/components/basicUI/Cselect";
@@ -11,16 +9,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Checkbox,
-  Col,
-  InputNumber,
-  message,
-  Modal,
-  Radio,
-  Row,
-} from "antd";
+import { Button, Col, InputNumber, message, Modal, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -70,9 +59,13 @@ function ReeferMonitorHistory() {
   const [editedColdReeferRows, setEditedColdReeferRows] = useState<
     coldReefer[]
   >([]);
+  console.log(editedColdReeferRows);
+  
   const [editedPluggedInRows, setEditedPluggedInRows] = useState<pluggedIn[]>(
     []
   );
+  console.log(editedPluggedInRows);
+  
   const [coldReeferRowData, setColdReeferRowData] = useState<coldReefer[]>([
     {
       owner: "Owner A",
@@ -194,7 +187,7 @@ function ReeferMonitorHistory() {
       note: "Temperature stable",
     },
   ]);
-  const [pluggedInRowData, setPluggedInRowData] = useState<pluggedIn[]>([
+  const [pluggedInRowData] = useState<pluggedIn[]>([
     {
       shipName: "Ship X",
       imVoy: "IMX001",
@@ -345,22 +338,6 @@ function ReeferMonitorHistory() {
     []
   );
 
-  const onSaveColdReefer = useCallback(() => {
-    coldReeferGridRef.current?.api.stopEditing();
-    console.log("editedColdReeferRows", editedColdReeferRows);
-    message.success(t("dataSaved"));
-  }, [editedColdReeferRows, t]);
-
-  const onSavePluggedIn = useCallback(() => {
-    pluggedInGridRef.current?.api.stopEditing();
-    console.log("editedPluggedInRows", editedPluggedInRows);
-    message.success(t("dataSaved"));
-  }, [editedPluggedInRows, t]);
-
-  const addRow = useCallback(() => {
-    setIsModalVisible(true);
-  }, []);
-
   const handleColdReeferModalOk = useCallback(() => {
     if (newRowsCount > 0) {
       const newColdReeferRows: coldReefer[] = [];
@@ -391,59 +368,6 @@ function ReeferMonitorHistory() {
       message.error(t("invalidRowCount"));
     }
   }, [newRowsCount, coldReeferRowData, t]);
-
-  const deleteColdReeferRow = useCallback(() => {
-    const selectedNodes = coldReeferGridRef.current?.api.getSelectedNodes();
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = coldReeferRowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setColdReeferRowData(remainingRows);
-      message.success(t("rowsDeleted"));
-    } else {
-      message.warning(t("noRowsSelected"));
-    }
-  }, [coldReeferRowData, t]);
-
-  const handlePluggedInModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newPluggedInRows: pluggedIn[] = [];
-      const currentRowCount = pluggedInRowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newPluggedInRows.push({
-          shipName: "",
-          imVoy: "",
-          outVoy: "",
-          containerNo: `CONT${currentRowCount + i + 1}`,
-          direction: "",
-          isoSize: "",
-          direction2: "",
-          testDate: new Date(),
-          note: "",
-        });
-      }
-      setPluggedInRowData((prev) => [...prev, ...newPluggedInRows]);
-      setIsModalVisible(false);
-      message.success(t("rowsAdded", { count: newRowsCount }));
-    } else {
-      message.error(t("invalidRowCount"));
-    }
-  }, [newRowsCount, pluggedInRowData, t]);
-
-  const deletePluggedInRow = useCallback(() => {
-    const selectedNodes = pluggedInGridRef.current?.api.getSelectedNodes();
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = pluggedInRowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setPluggedInRowData(remainingRows);
-      message.success(t("rowsDeleted"));
-    } else {
-      message.warning(t("noRowsSelected"));
-    }
-  }, [pluggedInRowData, t]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
@@ -480,42 +404,145 @@ function ReeferMonitorHistory() {
                 </Col>
                 <Col className="gutter-row rows-gap" span={24}>
                   <Radio.Group onChange={onChange} value={value}>
-                    <CRadio value={1}>In Yard</CRadio>
-                    <CRadio value={2}>Stacking</CRadio>
-                    <CRadio value={3}>Out Yard</CRadio>
+                    <CRadio value={1}>{t("inYard")}</CRadio>
+                    <CRadio value={2}>{t("stacking")}</CRadio>
+                    <CRadio value={3}>{t("outYard")}</CRadio>
                   </Radio.Group>
                 </Col>
               </Row>
             </div>
-            <div className="history-container__section2"></div>
-            <div className="history-container__section3"></div>
+            <div className="history-container__section2">
+              <Row gutter={12} className="rows">
+                <Col className="gutter-row rows-gap" span={12}>
+                  <Cselect
+                    placeholder={t("operator")}
+                    style={{ width: "100%", height: "36px" }}
+                    options={[
+                      { value: "jack", label: "Jack" },
+                      { value: "lucy", label: "Lucy" },
+                      { value: "Yiminghe", label: "Yiminghe" },
+                    ]}
+                  />
+                </Col>
+                <Col className="gutter-row rows-gap" span={12}>
+                  <Cselect
+                    placeholder={t("selectCode")}
+                    style={{ width: "100%", height: "36px" }}
+                    options={[
+                      { value: "jack", label: "Jack" },
+                      { value: "lucy", label: "Lucy" },
+                      { value: "Yiminghe", label: "Yiminghe" },
+                    ]}
+                  />
+                </Col>
+                <Col className="gutter-row" span={12}>
+                  <Cselect
+                    placeholder={t("selectDeliveryPerson")}
+                    style={{ width: "100%", height: "36px" }}
+                    options={[
+                      { value: "jack", label: "Jack" },
+                      { value: "lucy", label: "Lucy" },
+                      { value: "Yiminghe", label: "Yiminghe" },
+                    ]}
+                  />
+                </Col>
+                <Col className="gutter-row" span={12}>
+                  <Cselect
+                    placeholder={t("selectDirection")}
+                    style={{ width: "100%", height: "36px" }}
+                    options={[
+                      { value: "jack", label: "Jack" },
+                      { value: "lucy", label: "Lucy" },
+                      { value: "Yiminghe", label: "Yiminghe" },
+                    ]}
+                  />
+                </Col>
+              </Row>
+            </div>
+            <div className="history-container__section3">
+              <Row gutter={12}>
+                <Col className="gutter-row" span={12}>
+                  <CdatePicker
+                    placeholder={t("monthYear")}
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Col>
+                <Col className="gutter-row" span={12}>
+                  <CdatePicker
+                    placeholder={t("selectYear")}
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Col>
+                <Col className="gutter-row rows-gap" span={12}>
+                  <CdatePicker
+                    placeholder={t("printDate")}
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Col>
+                <Col
+                  className="gutter-row"
+                  span={12}
+                  style={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    marginTop: "12px",
+                  }}
+                >
+                  <Button
+                    className="query-button"
+                    icon={<AiOutlineLoading3Quarters />}
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                    }}
+                  >
+                    {t("query")}
+                  </Button>
+                </Col>
+              </Row>
+            </div>
           </div>
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteColdReeferRow}
-                onSave={onSaveColdReefer}
-              />
             </div>
             <>
-              <AgGridComponent
-                rowData={coldReeferRowData}
-                columnDefs={coldReeferColumnDefs}
-                onCellValueChanged={onCellValueChangedColdReefer}
-                gridRef={coldReeferGridRef}
-                maxRowsVisible={6}
-              />
-              <AgGridComponent
-                rowData={pluggedInRowData}
-                columnDefs={pluggedInColumnDefs}
-                onCellValueChanged={onCellValueChangedPluggedIn}
-                gridRef={pluggedInGridRef}
-                maxRowsVisible={5}
-              />
+              <div>
+                <h3 style={{ fontSize: "20px", marginBottom: "12px" }}>
+                  {t("coldReefer")}
+                </h3>
+                <AgGridComponent
+                  rowData={coldReeferRowData}
+                  columnDefs={coldReeferColumnDefs}
+                  onCellValueChanged={onCellValueChangedColdReefer}
+                  gridRef={coldReeferGridRef}
+                  maxRowsVisible={4}
+                />
+              </div>
+              <div style={{ marginTop: "12px" }}>
+                <h3 style={{ fontSize: "20px", marginBottom: "12px" }}>
+                  {t("electricPlug")}
+                </h3>
+                <AgGridComponent
+                  rowData={pluggedInRowData}
+                  columnDefs={pluggedInColumnDefs}
+                  onCellValueChanged={onCellValueChangedPluggedIn}
+                  gridRef={pluggedInGridRef}
+                  maxRowsVisible={5}
+                />
+              </div>
             </>
           </>
         }

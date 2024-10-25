@@ -312,13 +312,13 @@ function ReportReeferContOutput() {
                         <CcheckBox>{t("all")}</CcheckBox>
                       </Col>
                       <Col className="gutter-row" span={8}>
-                        <CcheckBox value="20">20'</CcheckBox>
+                        <CcheckBox value="20">20</CcheckBox>
                       </Col>
                       <Col className="gutter-row" span={8}>
-                        <CcheckBox value="40">40'</CcheckBox>
+                        <CcheckBox value="40">40</CcheckBox>
                       </Col>
                       <Col className="gutter-row" span={8}>
-                        <CcheckBox value="45">45'</CcheckBox>
+                        <CcheckBox value="45">45</CcheckBox>
                       </Col>
                     </Row>
                   </Checkbox.Group>
