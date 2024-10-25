@@ -357,7 +357,7 @@ const SiderCate: React.FC<SiderMainProps> = ({
                 }}
               >
                 <Image
-                  src="https://cehsoft.com/wp-content/uploads/2024/09/logo-cehsoft-300x87.png"
+                  src="https://cehsoft.com/wp-content/uploads/2024/10/logo-cehsoft-120x35-1.png"
                   width={110}
                   height={35.24}
                   alt="CEHSOFT Logo"
