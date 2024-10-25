@@ -1,15 +1,17 @@
 import axios from "axios";
-
+import dotenv from "dotenv";
+dotenv.config();
 const api = axios.create({
-  baseURL: process.env.HOST_API,
+  baseURL: "http://localhost:3001/",
 });
 // Add a request interceptor
 api.interceptors.request.use(
   function (config) {
     //chạy trước khi call api
-    const token = localStorage.getItem("token");
+    // const token = localStorage.getItem("token");
     //set token cho api
-    config.headers.Authorization = `Bearer ${token}`;
+    // config.headers.Authorization = `Bearer ${token}`;
+    config.headers["X-Tenant-ID"] = "ITC";
     return config;
   },
   function (error) {

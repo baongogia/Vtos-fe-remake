@@ -25,7 +25,7 @@ ModuleRegistry.registerModules([
 interface AgGridComponentProps {
   rowData: any[];
   columnDefs: ColDef[];
-  onCellValueChanged?: (event: CellValueChangedEvent) => void;//Edit table
+  onCellValueChanged?: (event: CellValueChangedEvent) => void; //Edit table
   onRowDoubleClicked?: (event: RowDoubleClickedEvent) => void;
   gridRef: React.RefObject<AgGridReact>;
   maxRowsVisible?: number; // Prop to limit the number of visible rows
@@ -77,7 +77,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Calculate table height dynamically based on row count
   const gridHeight = useMemo(() => {
     // Default row height is 48px (adjust if different)
-    const rowHeight = 54;
+    const rowHeight = 55;
     // Calculate height based on rowData length, or limit to maxRowsVisible if provided
     const visibleRows = Math.min(rowData.length, maxRowsVisible);
     return visibleRows * rowHeight;
@@ -110,7 +110,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
       {/* Display total row count below the table */}
       <div style={{ marginTop: "10px", textAlign: "right" }}>
-        <strong>{t("totalRow")}: {totalRows}</strong>
+        <strong>
+          {t("totalRow")}: {totalRows}
+        </strong>
       </div>
     </div>
   );

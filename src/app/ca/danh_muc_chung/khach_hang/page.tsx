@@ -1,5 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
+import { Customerr } from "@/model/ca/danh_muc_chung/customer";
+import { addCustomer, getCustomer } from "@/services/ca/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, message, Modal, Tabs } from "antd";
+import { TabsProps } from "antd/lib";
+import { useTranslations } from "next-intl";
+import "./index.scss";
 import React, {
   useCallback,
   useEffect,
@@ -7,112 +20,41 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message, Tabs } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { TabsProps } from "antd/lib";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-
-// Định nghĩa interface Customer
-export interface Customer {
-  noID: number;
-  cusName: string;
-  noTax: string;
-  typeCus: string;
-  phone: number;
-}
 
 const Customer: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Customer[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<Customer[]>([
-    {
-      noID: 2,
-      cusName: "Customer A",
-      noTax: "TX123456",
-      typeCus: "Retail",
-      phone: 123456789,
-    },
-    {
-      noID: 1,
-      cusName: "Customer B",
-      noTax: "TX789012",
-      typeCus: "Wholesale",
-      phone: 987654321,
-    },
-    {
-      noID: 3,
-      cusName: "Customer C",
-      noTax: "TX345678",
-      typeCus: "Retail",
-      phone: 234567890,
-    },
-    {
-      noID: 4,
-      cusName: "Customer D",
-      noTax: "TX456789",
-      typeCus: "Wholesale",
-      phone: 345678901,
-    },
-    {
-      noID: 5,
-      cusName: "Customer E",
-      noTax: "TX567890",
-      typeCus: "Retail",
-      phone: 456789012,
-    },
-    {
-      noID: 6,
-      cusName: "Customer F",
-      noTax: "TX678901",
-      typeCus: "Wholesale",
-      phone: 567890123,
-    },
-    {
-      noID: 7,
-      cusName: "Customer G",
-      noTax: "TX789123",
-      typeCus: "Retail",
-      phone: 678901234,
-    },
-    {
-      noID: 8,
-      cusName: "Customer H",
-      noTax: "TX890234",
-      typeCus: "Wholesale",
-      phone: 789012345,
-    },
-    {
-      noID: 9,
-      cusName: "Customer I",
-      noTax: "TX901345",
-      typeCus: "Retail",
-      phone: 890123456,
-    },
-    {
-      noID: 10,
-      cusName: "Customer J",
-      noTax: "TX012456",
-      typeCus: "Wholesale",
-      phone: 901234567,
-    },
-  ]);
+  const [editedRows, setEditedRows] = useState<Customerr[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<Customerr[]>([]);
   const t = useTranslations("Custommer");
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
-
+  const fetchDataCus = async () => {
+    try {
+      const res = await getCustomer();
+      console.log(res.data.data);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      console.log(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "noID", headerName: t("noID"), editable: true },
+      {
+        field: "cusID",
+        headerName: t("noID"),
+        editable: true,
+        cellClassRules: {
+          "cell-saved": (params) => params.data.isSaved === true, // Thêm lớp 'cell-saved' nếu dòng đã lưu
+        },
+      },
       { field: "cusName", headerName: t("Customer Name"), editable: true },
-      { field: "noTax", headerName: t("Tax Number"), editable: true },
-      { field: "typeCus", headerName: t("Customer Type"), editable: true },
-      { field: "phone", headerName: t("Phone"), editable: true },
+      { field: "fax", headerName: t("Tax Number"), editable: true },
+      { field: "cusType", headerName: t("Customer Type"), editable: true },
+      { field: "tel", headerName: t("Phone"), editable: true },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -126,24 +68,74 @@ const Customer: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const validateRowData = (data: Customerr): boolean => {
+    return (
+      validateField("cusID", data.cusID, 50, true) &&
+      validateField("cusName", data.cusName, 400, true) &&
+      validateField("cusType", data.cusType, 50, true) &&
+      validateField("tel", data.tel, 50, true) &&
+      validateField("fax", data.fax, 50, true)
+    );
+  };
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.noID === event.data.noID);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.noID === event.data.noID ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
+    const isValid = validateRowData(event.data);
+    if (isValid) {
+      setEditedRows((prev) => {
+        const existingRow = prev.find((row) => row.cusID === event.data.cusID);
+        if (existingRow) {
+          return prev.map((row) =>
+            row.cusID === event.data.cusID ? { ...event.data } : row
+          );
+        }
+        return [...prev, { ...event.data }];
+      });
+    } else {
+      gridRef.current?.api.undoCellEditing(); // Revert changes if validation fails
+    }
   }, []);
 
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
+  const onSave = useCallback(async () => {
+    try {
+      if (editedRows.length > 0) {
+        await addCustomer(editedRows[0]);
+        message.success("Data saved successfully!");
+        // Đánh dấu các dòng đã lưu với isSaved = true
+        // Cập nhật trạng thái dòng đã lưu, chỉ áp dụng cho dòng với `cusID` tương ứng
+        const updatedData = rowData.map((row) =>
+          editedRows.some((editedRow) => editedRow.cusID === row.cusID)
+            ? { ...row, isSaved: true } // Giữ trạng thái `isSaved` cho dòng có `cusID` phù hợp
+            : row
+        );
+        setRowData(updatedData); // Cập nhật lại `rowData`
+
+        // Vẽ lại các dòng để áp dụng màu nền mới
+        // gridRef.current?.api.redrawRows();
+        setEditedRows([]);
+        // fetchDataCus();
+      } else {
+        message.info("No changes to save.");
+        setRowData((prevData) =>
+          prevData.map((row) =>
+            editedRows.some((editedRow) => editedRow.cusID === row.cusID)
+              ? { ...row, isError: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+      }
+    } catch (error: any) {
+      // Đánh dấu dòng bị lỗi
+      message.error(error.response.data?.message);
+      setRowData((prevData) =>
+        prevData.map((row) =>
+          editedRows.some((editedRow) => editedRow.cusID === row.cusID)
+            ? { ...row, isError: true }
+            : row
+        )
+      );
+      setEditedRows([]);
+    }
   }, [editedRows]);
 
   // Thêm Modal để nhập số dòng mới
@@ -151,27 +143,34 @@ const Customer: React.FC = () => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
 
-  // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Customer[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: Customerr[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          noID: currentRowCount + i + 1,
+          cusID: "",
           cusName: "",
-          noTax: "",
-          typeCus: "",
-          phone: 0,
+          fax: "",
+          cusType: "",
+          tel: "",
+          isOwner: false,
+          isLogis: false,
+          isTrans: false,
+          isOther: false,
+          isActive: false,
+          isAgency: false,
+          isOpr: false,
         });
       }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
+
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
       message.success(`${newRowsCount} rows added successfully!`);
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      message.error(t("plsvalid"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, rowData, t]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -188,11 +187,11 @@ const Customer: React.FC = () => {
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      message.success(t("selectrowdel"));
     } else {
-      message.warning("No rows selected to delete.");
+      message.warning(t("norowdel"));
     }
-  }, [rowData]);
+  }, [rowData, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -218,12 +217,12 @@ const Customer: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Add Rows"
+        title={t("rowadd")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <InputNumber
           id="newRowsCount"
           min={1}

@@ -17,6 +17,7 @@ const nextConfig = {
     additionalData: `$var: red;`,
   },
   reactStrictMode: true,
+
   // i18n: {
   //   locales: ["en", "vi"], // Khai báo các ngôn ngữ
   //   defaultLocale: "vi",

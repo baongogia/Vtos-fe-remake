@@ -19,6 +19,7 @@
     "@ag-grid-enterprise/menu": "^32.3.0",
     "@ant-design/nextjs-registry": "1.0.0",
     "@fortawesome/fontawesome-svg-core": "^6.6.0",
+    "@next/env": "^15.0.1",
     "@reduxjs/toolkit": "^2.3.0",
     "ag-grid-community": "^32.3.0",
     "ag-grid-react": "^32.3.0",
