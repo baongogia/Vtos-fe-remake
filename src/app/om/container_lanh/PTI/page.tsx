@@ -2,162 +2,208 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
-import ActionButtons from "@/components/action-button";
+import { ColDef } from "@ag-grid-community/core";
+import { Modal, InputNumber, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
+// import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import "./index.scss";
 import CRadio from "@/components/basicUI/Cradio";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
-interface PTI {
-  updateTime: Date;
-  containerNo: string;
+import InputSearch from "@/components/basicUI/InputSearch";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+
+interface ctnList {
+  ctnNum: string;
+  operator: string;
+  size: string;
+  sizeISO: string;
+  fullEmpty: string;
+  ctnStatus: string;
+  enteredYardDate: Date;
+  yardPosition: string;
+  solution: string;
+  cableStatus: string;
+  machineStatus: string;
+  damageConditionNotes: string;
+  select: Date;
+  serviceType: string;
+  serviceOrder: string;
+  ssOrderNo: string;
+  classCtn: string;
+}
+
+interface coldCtnList {
+  ctnNum: string;
+  operator: string;
+  size: string;
+  sizeISO: string;
+  status: string;
+  serviceOrder: string;
+  type: string;
+  orderCreateDate: Date;
+  plugInDate: string;
+  pullOutDate: string;
+  machinePowerStatus: string;
+  cablePowerStatus: string;
+  notes: string;
+  measuredTemperature: Date;
   shipKey: string;
-  line: string;
-  booking: string;
-  country: string;
-  city: string;
-  cmdWeight: number;
-  referenceNum: string;
-  companyName: string;
-  address: string;
-  workerName: string;
-  weightDate: Date;
-  weightMethod: string;
-  remarks: string;
+  classColdCtn: string;
 }
 
 const PTI: React.FC = () => {
   const t = useTranslations("PTI");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<PTI[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<PTI[]>(
+  // const [editedRows, setEditedRows] = useState<PTI[]>([]); // Track các dòng đã được chỉnh sửa
+
+  const [rowData1] = useState<ctnList[]>(
     Array.from({ length: 20 }, (_, index) => ({
-      updateTime: new Date(),
-      containerNo: `Container ${index + 1}`,
-      shipKey: `ShipKey ${index + 1}`,
-      line: `Line ${index + 1}`,
-      booking: `Booking ${index + 1}`,
-      country: `Country ${String.fromCharCode(65 + index)}`,
-      city: `City ${String.fromCharCode(65 + index)}`,
-      cmdWeight: 1000 + index * 50,
-      referenceNum: `REF-${1000 + index}`,
-      companyName: `Company ${String.fromCharCode(65 + index)}`,
-      address: `Address ${index + 1}, Street ${String.fromCharCode(65 + index)}`,
-      workerName: `Worker ${String.fromCharCode(65 + index)}`,
-      weightDate: new Date(),
-      weightMethod: `Method ${index % 2 === 0 ? 'A' : 'B'}`,
-      remarks: `Remark ${index + 1}`
+      ctnNum: `Container ${index + 1}`,
+      operator: `Operator ${String.fromCharCode(65 + index)}`,
+      size: `${20 + index} ft`,
+      sizeISO: `ISO-${1000 + index}`,
+      fullEmpty: index % 2 === 0 ? 'Full' : 'Empty',
+      ctnStatus: index % 2 === 0 ? 'Active' : 'Inactive',
+      enteredYardDate: new Date(),
+      yardPosition: `Position ${index + 1}`,
+      solution: `Solution ${index + 1}`,
+      cableStatus: index % 2 === 0 ? 'Connected' : 'Disconnected',
+      machineStatus: index % 2 === 0 ? 'Operational' : 'Non-Operational',
+      damageConditionNotes: `No damage noted for Container ${index + 1}`,
+      select: new Date(),
+      serviceType: `Service Type ${index + 1}`,
+      serviceOrder: `Service Order ${index + 1}`,
+      ssOrderNo: `SS-${1000 + index}`,
+      classCtn: `Class ${index % 2 === 0 ? 'A' : 'B'}`,
     }))
   );
-  
+
+  const [rowData2] = useState<coldCtnList[]>(
+    Array.from({ length: 20 }, (_, index) => ({
+      ctnNum: `Container ${index + 1}`,
+      operator: `Operator ${String.fromCharCode(65 + index)}`,
+      size: `${20 + index} ft`,
+      sizeISO: `ISO-${1000 + index}`,
+      status: index % 2 === 0 ? 'Active' : 'Inactive',
+      serviceOrder: `Service Order ${index + 1}`,
+      type: `Type ${index % 2 === 0 ? 'X' : 'Y'}`,
+      orderCreateDate: new Date(),
+      plugInDate: new Date().toISOString(),
+      pullOutDate: new Date().toISOString(),
+      machinePowerStatus: index % 2 === 0 ? 'On' : 'Off',
+      cablePowerStatus: index % 2 === 0 ? 'Active' : 'Inactive',
+      notes: `Notes for Container ${index + 1}`,
+      measuredTemperature: new Date(),
+      shipKey: `ShipKey ${index + 1}`,
+      classColdCtn: `Cold Class ${index % 2 === 0 ? 'A' : 'B'}`,
+    }))
+  );
 
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
 
-  const columnDefs: ColDef[] = useMemo(() => [
-    { field: "updateTime", headerName: t("updateTime"), editable: true },
-    { field: "containerNo", headerName: t("containerNo"), editable: true },
-    { field: "shipKey", headerName: t("shipKey"), editable: true },
-    { field: "line", headerName: t("line"), editable: true },
-    { field: "booking", headerName: t("booking"), editable: true },
-    { field: "country", headerName: t("country"), editable: true },
-    { field: "city", headerName: t("city"), editable: true },
-    { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
-    { field: "referenceNum", headerName: t("referenceNum"), editable: true },
-    { field: "companyName", headerName: t("companyName"), editable: true },
-    { field: "address", headerName: t("address"), editable: true },
-    { field: "workerName", headerName: t("workerName"), editable: true },
-    { field: "weightDate", headerName: t("weightDate"), editable: true },
-    { field: "weightMethod", headerName: t("weightMethod"), editable: true },
-    { field: "remarks", headerName: t("remarks"), editable: true },
-  ], [t]);
-  
+  const columnDefs1: ColDef[] = useMemo(() => [
+    { field: "ctnNum", headerName: t("ctnNum"), editable: true },
+    { field: "operator", headerName: t("operator"), editable: true },
+    { field: "size", headerName: t("size"), editable: true },
+    { field: "sizeISO", headerName: t("sizeISO"), editable: true },
+    { field: "fullEmpty", headerName: t("fullEmpty"), editable: true },
+    { field: "ctnStatus", headerName: t("ctnStatus"), editable: true },
+    { field: "enteredYardDate", headerName: t("enteredYardDate"), editable: true },
+    { field: "yardPosition", headerName: t("yardPosition"), editable: true },
+    { field: "solution", headerName: t("solution"), editable: true },
+    { field: "cableStatus", headerName: t("cableStatus"), editable: true },
+    { field: "machineStatus", headerName: t("machineStatus"), editable: true },
+    { field: "damageConditionNotes", headerName: t("damageConditionNotes"), editable: true },
+    { field: "select", headerName: t("select"), editable: true },
+    { field: "serviceType", headerName: t("serviceType"), editable: true },
+    { field: "serviceOrder", headerName: t("serviceOrder"), editable: true },
+    { field: "ssOrderNo", headerName: t("ssOrderNo"), editable: true },
+    { field: "classCtn", headerName: t("classCtn"), editable: true },
+], [t]);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  }, [t]); 
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  const columnDefs2: ColDef[] = useMemo(() => [
+    { field: "ctnNum", headerName: t("ctnNum"), editable: true },
+    { field: "operator", headerName: t("operator"), editable: true },
+    { field: "size", headerName: t("size"), editable: true },
+    { field: "sizeISO", headerName: t("sizeISO"), editable: true },
+    { field: "status", headerName: t("status"), editable: true },
+    { field: "serviceOrder", headerName: t("serviceOrder"), editable: true },
+    { field: "type", headerName: t("type"), editable: true },
+    { field: "orderCreateDate", headerName: t("orderCreateDate"), editable: true },
+    { field: "plugInDate", headerName: t("plugInDate"), editable: true },
+    { field: "pullOutDate", headerName: t("pullOutDate"), editable: true },
+    { field: "machinePowerStatus", headerName: t("machinePowerStatus"), editable: true },
+    { field: "cablePowerStatus", headerName: t("cablePowerStatus"), editable: true },
+    { field: "notes", headerName: t("notes"), editable: true },
+    { field: "measuredTemperature", headerName: t("measuredTemperature"), editable: true },
+    { field: "shipKey", headerName: t("shipKey"), editable: true },
+    { field: "classColdCtn", headerName: t("classColdCtn"), editable: true },
+], [t]);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    if (event.colDef.field === "updateTime") {
-      setEditedRows((prev) => {
-        const existingRow = prev.find(
-          (row) => row.containerNo === event.data.containerNo
-        );
-  
-        // Kiểm tra và chuyển đổi giá trị `updateTime` thành đối tượng `Date`
-        const updatedData = {
-          ...event.data,
-          updateTime: event.data.updateTime ? new Date(event.data.updateTime) : null,
-        };
-  
-        if (existingRow) {
-          // Nếu hàng đã tồn tại trong danh sách chỉnh sửa, cập nhật giá trị mới
-          return prev.map((row) =>
-            row.containerNo === event.data.containerNo ? updatedData : row
-          );
-        }
-        // Nếu hàng chưa có trong danh sách chỉnh sửa, thêm vào với chỉ số của hàng
-        return [...prev, updatedData];
-      });
-    }
-  }, []);
-  
-  
+  // const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+  //   if (event.colDef.field === "updateTime") {
+  //     setEditedRows((prev) => {
+  //       const existingRow = prev.find(
+  //         (row) => row.containerNo === event.data.containerNo
+  //       );
+
+  //       // Kiểm tra và chuyển đổi giá trị `updateTime` thành đối tượng `Date`
+  //       const updatedData = {
+  //         ...event.data,
+  //         updateTime: event.data.updateTime ? new Date(event.data.updateTime) : null,
+  //       };
+
+  //       if (existingRow) {
+  //         // Nếu hàng đã tồn tại trong danh sách chỉnh sửa, cập nhật giá trị mới
+  //         return prev.map((row) =>
+  //           row.containerNo === event.data.containerNo ? updatedData : row
+  //         );
+  //       }
+  //       // Nếu hàng chưa có trong danh sách chỉnh sửa, thêm vào với chỉ số của hàng
+  //       return [...prev, updatedData];
+  //     });
+  //   }
+  // }, []);
+
+
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("successSave"));
-  }, [editedRows, t]);
+  // const onSave = useCallback(() => {
+  //   gridRef.current?.api.stopEditing();
+  //   console.log("All Edited Rows: ", editedRows);
+  //   message.success(t("successSave"));
+  // }, [editedRows, t]);
 
   // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
+  // const addRow = useCallback(() => {
+  //   setIsModalVisible(true); // Hiển thị modal
+  // }, []);
 
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: PTI[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          updateTime: new Date(), // Đặt giá trị mặc định là thời gian hiện tại
-          containerNo: `Container${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
-          shipKey: "",
-          line: "",
-          booking: "",
-          country: "",
-          city: "",
-          cmdWeight: 0,
-          referenceNum: `REF${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
-          companyName: "",
-          address: "",
-          workerName: "",
-          weightDate: new Date(), // Đặt giá trị mặc định là thời gian hiện tại
-          weightMethod: "",
-          remarks: "",
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ` + t("successAdd"));
-    } else {
-      message.error(t("errorAdd"));
-    }
-  }, [newRowsCount, rowData, t]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -165,20 +211,20 @@ const PTI: React.FC = () => {
   }, []);
 
   // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  // const deleteRow = useCallback(() => {
+  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("successDele"));
-    } else {
-      message.warning(t("errorDele"));
-    }
-  }, [rowData, t]);
+  //   if (selectedNodes && selectedNodes.length > 0) {
+  //     const selectedData = selectedNodes.map((node) => node.data);
+  //     const remainingRows = rowData.filter(
+  //       (row) => !selectedData.includes(row)
+  //     );
+  //     setRowData(remainingRows);
+  //     message.success(t("successDele"));
+  //   } else {
+  //     message.warning(t("errorDele"));
+  //   }
+  // }, [rowData, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -189,7 +235,6 @@ const PTI: React.FC = () => {
       <Modal
         title="Add Rows"
         visible={isModalVisible}
-        onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("addQuestion")}:</label>
@@ -207,59 +252,99 @@ const PTI: React.FC = () => {
         content1={
           <>
             <div className="filter-container">
-              <div style={{display: "flex", width: "40%"}}>
-                <div style={{display: "flex", justifyContent: "space-between", flexDirection: "column", marginRight: "12px", width: "100%"}}>
-                  <CInputLabel label={t("ctnOperator")}/>
-                  <CInputLabel label="Block"/>
+              <div className="row1">
+                <div className="part1-filter">
+                  <div style={{marginRight: "12px", width: "100%"}}>
+                    <CInputLabel label={t("ctnOperator")} className="front-field"/>
+                  </div>
+                  <div style={{marginRight: "12px", width: "100%"}}>
+                    <CInputLabel label={t("size")} className="front-field"/>
+                  </div>
                 </div>
-                <div style={{display: "flex", justifyContent: "space-between", flexDirection: "column", marginRight: "12px", width: "100%"}}>
-                  <CInputLabel label={t("size")}/>
-                  <CInputLabel label={t("area")} />
+                <div className="part2-filter">
+                  <Cselect placeholder={t("condition")} className="select-field"/>
+                </div>
+                <div className="part3-filter">
+                  <CRadio>Not Completed</CRadio>
+                  <CRadio>Completed</CRadio>
+                  <CRadio>All Orders</CRadio>
                 </div>
               </div>
-                <div style={{display: "flex", margin: "0px 0px 12px 0px", flexDirection: "column", width: "30%"}}>
-                  <Cselect placeholder={t("condition")} style={{width: "100%", height: "48px", borderRadius: "10px"}}/>
-                  <CInputLabel label={t("ctnNum")}/>
+
+              <div className="row2">
+                <div className="part1-filter">
+                  <div style={{marginRight: "12px", width: "100%"}}>
+                    <CInputLabel label="Block" className="front-field"/>
+                  </div>
+                  <div style={{marginRight: "12px", width: "100%"}}>
+                    <CInputLabel label={t("area")} className="front-field"/>
+                  </div>
                 </div>
-              <div style={{display: "flex", width: "30%"}}>
-                <CRadio className="radio">Not Completed</CRadio>
-                <CRadio className="radio">Completed</CRadio>
-                <CRadio className="radio">All Orders</CRadio>
+                <div className="part2-filter" style={{marginRight: "12px"}}>
+                  <CInputLabel label={t("ctnNum")} className="front-field"/>
+                </div>
+                <div className="part3-filter">
+                  <Button
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "18px",
+                      marginRight: "12px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      opacity: "0.3 : 1",
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> Truy vấn
+                  </Button>
+                </div>
               </div>
-              
             </div>
           </>
         }
         content2={
           <>
-            <div className="search-container">
-                <div className="time-form">
-                    <span>{t("timeTitle")}</span>
-                    <div className="time-form">
-                        <CdatePicker placeholder="Từ ngày" className="from-date"/>
-                        <CdatePicker placeholder="Đến ngày" className="to-date"/>
-                    </div>
-                </div>
-                <div>
-                  <CRadio>{t("timeTitle")}</CRadio>
-                  <CRadio>{t("weightDate")}</CRadio>
-                </div>
-                <ActionButtons
+            <div className="first-table">
+              <h3 className="table-tile">{t("ctnList")}</h3>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+                <InputSearch placeholder={t("search")} />
+                {/* <ActionButtons
                   onAdd={addRow}
                   onDelete={deleteRow}
                   onSave={onSave}
-                  isAddHidden={true}
-                  isDeleteHidden={true}
-                />
-            </div>
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
-              gridRef={gridRef}
-              maxRowsVisible={10}
+                /> */}
+              </div>
+              <AgGridComponent
+                rowData={rowData1}
+                columnDefs={columnDefs1}
+                // onCellValueChanged={onCellValueChanged}
+                gridRef={gridRef}
+                maxRowsVisible={5}
               // columnFlex={1}
-            />
+              />
+            </div>
+            <div>
+              <h3 className="table-tile">{t("coldCtnList")}</h3>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+                <InputSearch placeholder={t("search")}/>
+                {/* <ActionButtons
+                  onAdd={addRow}
+                  onDelete={deleteRow}
+                  onSave={onSave}
+                /> */}
+              </div>
+              <AgGridComponent
+                rowData={rowData2}
+                columnDefs={columnDefs2}
+                // onCellValueChanged={onCellValueChanged}
+                gridRef={gridRef}
+                maxRowsVisible={5}
+              // columnFlex={1}
+              />
+            </div>
           </>
         }
       />

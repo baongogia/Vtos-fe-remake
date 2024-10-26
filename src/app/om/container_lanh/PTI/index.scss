@@ -1,8 +1,77 @@
 .filter-container {
     display: flex;
     width: 100%;
-    // flex-direction: column;
+    flex-direction: column;
 }
+
+.row1 {
+    display: flex;
+    width: 100%;
+    margin-bottom: 12px;
+}
+.row2 {
+    display: flex;
+    width: 100%;
+}
+
+.front-field {
+    margin-right: 12px;
+}
+
+.part1-filter {
+    display: flex;
+    width: 50%;
+
+    .col1 {
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+        margin-right: 12px;
+        width: 100%;
+        
+    }
+
+    .col2 {
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+        margin-right: 12px;
+        width: 100%;
+    }
+}
+
+.ctnOperator-field {
+    margin-bottom: 12px !important;
+}
+
+.part2-filter {
+    display: flex;
+    margin-right: 12px;
+    flex-direction: column; 
+    width: 30%;
+
+    .select-field {
+        width: 100%;
+        height: 48px;
+        border-radius: 10px;
+    }
+}
+
+.part3-filter {
+    width: 20%;
+    height: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .select-field {
+        // width: 100%;
+        height: 48px;
+        border-radius: 10px;
+    }
+}
+
+
 
 .search-container {
     display: flex;
@@ -11,7 +80,15 @@
     padding-bottom: 12px;
 }
 
-.radio {
-    display: flex;
-    align-items: center;
+.first-table {
+    margin-bottom: 24px;
+}
+
+.table-tile {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.condition-field {
+    height: 48px;
 }
