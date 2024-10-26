@@ -10,6 +10,7 @@ import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, InputNumber, message, Modal, Row } from "antd";
+import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -36,6 +37,12 @@ function ReeferList() {
   const t = useTranslations("ReeferList");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<coldReefer[]>([]);
+  const [isChecked, setIsChecked] = useState(false);
+
+  const onChange: CheckboxProps["onChange"] = (e) => {
+    setIsChecked(e.target.checked);
+  };
+
   const [rowData, setRowData] = useState<coldReefer[]>([
     {
       shipNo: "12345",
@@ -408,7 +415,9 @@ function ReeferList() {
           <div>
             <Row gutter={12}>
               <Col className="gutter-row" span={2}>
-                <CcheckBox>{t("saveyard")}</CcheckBox>
+                <CcheckBox checked={isChecked} onChange={onChange}>
+                  {t("saveyard")}
+                </CcheckBox>
               </Col>
               <Col className="gutter-row" span={4}>
                 <InputShip />

@@ -2,14 +2,13 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import CdatePicker from "@/components/basicUI/CdatePicker";
-import CRadio from "@/components/basicUI/Cradio";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, InputNumber, message, Modal, Row } from "antd";
+import { Button, Col, InputNumber, message, Modal, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -301,7 +300,7 @@ function ReportElectricalOutput() {
                 <Row gutter={12} className="container__rows">
                   <Col className="gutter-row" span={1}>
                     <div className="container__radio">
-                      <CRadio></CRadio>
+                      <Radio></Radio>
                     </div>
                   </Col>
                   <Col className="gutter-row" span={11}>
@@ -320,7 +319,7 @@ function ReportElectricalOutput() {
                 <Row gutter={12}>
                   <Col className="gutter-row" span={1}>
                     <div className="container__radio">
-                      <CRadio></CRadio>
+                      <Radio></Radio>
                     </div>
                   </Col>
                   <Col className="gutter-row" span={11}>

@@ -7,3 +7,9 @@
   box-sizing: border-box;
   font-family: "Roboto", sans-serif;
 }
+.ag-watermark {
+  display: none !important;
+}
+.ag-watermark-text {
+  display: none !important;
+}
