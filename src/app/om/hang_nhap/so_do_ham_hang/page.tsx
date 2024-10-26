@@ -14,11 +14,14 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
 import InputShip from "@/components/chooseShip";
-import { AiOutlineExport, AiOutlineImport } from "react-icons/ai";
+import {
+  AiOutlineExport,
+  AiOutlineImport,
+  AiOutlineLoading3Quarters,
+} from "react-icons/ai";
 
 // Định nghĩa interface StowageBayPlan
 export interface StowageBayPlan {
@@ -395,7 +398,7 @@ const StowageBayPlan: React.FC = () => {
                     flexShrink: 0,
                   }}
                 >
-                  <BiSearchAlt size={20} /> {t("truyvan")}
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
               </Col>
             </Row>
@@ -425,6 +428,14 @@ const StowageBayPlan: React.FC = () => {
                     backgroundColor: "white",
                     color: "#5DC9EF",
                   }}
+                  onMouseEnter={(e) => {
+                    const icon = e.currentTarget.querySelector("svg");
+                    if (icon) icon.style.color = "white";
+                  }}
+                  onMouseLeave={(e) => {
+                    const icon = e.currentTarget.querySelector("svg");
+                    if (icon) icon.style.color = "#EFB008";
+                  }}
                 >
                   <AiOutlineExport color="#EFB008" size={20} />{" "}
                   {t("exportExcel")}
@@ -441,6 +452,14 @@ const StowageBayPlan: React.FC = () => {
                     textTransform: "uppercase",
                     backgroundColor: "white",
                     color: "#5DC9EF",
+                  }}
+                  onMouseEnter={(e) => {
+                    const icon = e.currentTarget.querySelector("svg");
+                    if (icon) icon.style.color = "white";
+                  }}
+                  onMouseLeave={(e) => {
+                    const icon = e.currentTarget.querySelector("svg");
+                    if (icon) icon.style.color = "#39BF2D";
                   }}
                 >
                   <AiOutlineImport color="#39BF2D" size={20} />{" "}

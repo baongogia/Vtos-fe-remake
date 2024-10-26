@@ -23,10 +23,13 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
-import { AiOutlineExport, AiOutlineImport } from "react-icons/ai";
+import {
+  AiOutlineExport,
+  AiOutlineImport,
+  AiOutlineLoading3Quarters,
+} from "react-icons/ai";
 
 // Định nghĩa interface PreBooked
 export interface PreBooked {
@@ -294,6 +297,156 @@ const PreBooked: React.FC = () => {
       team: "Team F",
       transshipmentPort: "Port U",
       deliveryPort: "Port V",
+    },
+    {
+      stt: 1,
+      containerNumber: "C001",
+      operator: "Operator A",
+      bookingNumber: 12345,
+      size: "40ft",
+      isoSize: "ISO40",
+      feType: "F",
+      loadingPort: "Port A",
+      dischargePort: "Port B",
+      destinationPort: "Port C",
+      cargoWeight: 24000.5,
+      vgm: true,
+      temperature: -5,
+      vent: "Open",
+      ventUnit: "Cubic meter",
+      sealNumber: "S001",
+      sealNumber2: "S002",
+      solution: "Solution A",
+      deliveryMethod: "Method A",
+      shipper: "Shipper A",
+      cargoType: "Type A",
+      cargoClass: "Class A",
+      unno: "UN001",
+      goodsDescription: "Goods A",
+      containerClass: "Class A",
+      domesticForeign: "Domestic",
+      notes: "Handle with care",
+      oogTop: 1.2,
+      oogLeft: 0.5,
+      oogRight: 0.5,
+      oogBack: 1.0,
+      oogFront: 1.3,
+      handlingInstructions: "Stack on top",
+      team: "Team A",
+      transshipmentPort: "Port D",
+      deliveryPort: "Port E",
+    },
+    {
+      stt: 2,
+      containerNumber: "C002",
+      operator: "Operator B",
+      bookingNumber: 12346,
+      size: "20ft",
+      isoSize: "ISO20",
+      feType: "E",
+      loadingPort: "Port D",
+      dischargePort: "Port E",
+      destinationPort: "Port F",
+      cargoWeight: 10000.0,
+      vgm: false,
+      temperature: 0,
+      vent: "Closed",
+      ventUnit: "Cubic meter",
+      sealNumber: "S002",
+      solution: "Solution B",
+      deliveryMethod: "Method B",
+      shipper: "Shipper B",
+      cargoType: "Type B",
+      cargoClass: "Class B",
+      unno: "UN002",
+      goodsDescription: "Goods B",
+      containerClass: "Class B",
+      domesticForeign: "Foreign",
+      notes: "Fragile",
+      oogTop: 1.1,
+      oogLeft: 0.6,
+      oogRight: 0.4,
+      oogBack: 1.1,
+      oogFront: 1.2,
+      handlingInstructions: "Use special tools",
+      team: "Team B",
+      transshipmentPort: "Port Y",
+      deliveryPort: "Port Z",
+    },
+    {
+      stt: 1,
+      containerNumber: "C001",
+      operator: "Operator A",
+      bookingNumber: 12345,
+      size: "40ft",
+      isoSize: "ISO40",
+      feType: "F",
+      loadingPort: "Port A",
+      dischargePort: "Port B",
+      destinationPort: "Port C",
+      cargoWeight: 24000.5,
+      vgm: true,
+      temperature: -5,
+      vent: "Open",
+      ventUnit: "Cubic meter",
+      sealNumber: "S001",
+      sealNumber2: "S002",
+      solution: "Solution A",
+      deliveryMethod: "Method A",
+      shipper: "Shipper A",
+      cargoType: "Type A",
+      cargoClass: "Class A",
+      unno: "UN001",
+      goodsDescription: "Goods A",
+      containerClass: "Class A",
+      domesticForeign: "Domestic",
+      notes: "Handle with care",
+      oogTop: 1.2,
+      oogLeft: 0.5,
+      oogRight: 0.5,
+      oogBack: 1.0,
+      oogFront: 1.3,
+      handlingInstructions: "Stack on top",
+      team: "Team A",
+      transshipmentPort: "Port D",
+      deliveryPort: "Port E",
+    },
+    {
+      stt: 2,
+      containerNumber: "C002",
+      operator: "Operator B",
+      bookingNumber: 12346,
+      size: "20ft",
+      isoSize: "ISO20",
+      feType: "E",
+      loadingPort: "Port D",
+      dischargePort: "Port E",
+      destinationPort: "Port F",
+      cargoWeight: 10000.0,
+      vgm: false,
+      temperature: 0,
+      vent: "Closed",
+      ventUnit: "Cubic meter",
+      sealNumber: "S002",
+      solution: "Solution B",
+      deliveryMethod: "Method B",
+      shipper: "Shipper B",
+      cargoType: "Type B",
+      cargoClass: "Class B",
+      unno: "UN002",
+      goodsDescription: "Goods B",
+      containerClass: "Class B",
+      domesticForeign: "Foreign",
+      notes: "Fragile",
+      oogTop: 1.1,
+      oogLeft: 0.6,
+      oogRight: 0.4,
+      oogBack: 1.1,
+      oogFront: 1.2,
+      handlingInstructions: "Use special tools",
+      team: "Team B",
+      transshipmentPort: "Port Y",
+      deliveryPort: "Port Z",
     },
   ]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
@@ -666,6 +819,14 @@ const PreBooked: React.FC = () => {
                       backgroundColor: "white",
                       color: "#5DC9EF",
                     }}
+                    onMouseEnter={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "white";
+                    }}
+                    onMouseLeave={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "#EFB008";
+                    }}
                   >
                     <AiOutlineExport color="#EFB008" size={20} />{" "}
                     {t("exportExcel")}
@@ -682,6 +843,14 @@ const PreBooked: React.FC = () => {
                       textTransform: "uppercase",
                       backgroundColor: "white",
                       color: "#5DC9EF",
+                    }}
+                    onMouseEnter={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "white";
+                    }}
+                    onMouseLeave={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "#39BF2D";
                     }}
                   >
                     <AiOutlineImport color="#39BF2D" size={20} />{" "}
@@ -706,7 +875,7 @@ const PreBooked: React.FC = () => {
                       flexShrink: 0,
                     }}
                   >
-                    <BiSearchAlt size={20} /> {t("truyvan")}
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
                   <ActionButtons
                     onAdd={addRow}
@@ -722,7 +891,7 @@ const PreBooked: React.FC = () => {
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
-                maxRowsVisible={5}
+                maxRowsVisible={9}
                 columnFlex={0}
               />
             </div>
