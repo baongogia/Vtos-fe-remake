@@ -53,7 +53,7 @@ const ContainerInforQuery = () => {
                   id="containerNo"
                   // label="Tên tàu"
                   name="containerNo"
-                  rules={[{ required: true, message: "Vui lòng nhập tên tàu" }]}
+                  rules={[{ required: true, message: t("errorEnterShipName") }]}
                 >
                   <CInputLabel label="Số Container" />
                 </Form.Item>
@@ -95,7 +95,7 @@ const ContainerInforQuery = () => {
                           name="internalCode"
                           rules={[{ required: true, message: t("fillIn") + t("internalCode") }]}
                         >
-                          <CInputLabel label="Mã nội bộ" disabled />
+                          <CInputLabel label={t("internalCode")} disabled />
                         </Form.Item>
                       </Col>
                       <Col span={8}>
@@ -106,7 +106,7 @@ const ContainerInforQuery = () => {
                           name="size"
                           rules={[{ required: true, message: t("fillIn") + t("size") }]}
                         >
-                          <CInputLabel label="Kích cỡ" disabled />
+                          <CInputLabel label={t("size")} disabled />
                         </Form.Item>
                       </Col>
                       <Col span={8}>
@@ -117,11 +117,10 @@ const ContainerInforQuery = () => {
                           name="temperature"
                           rules={[{ required: true, message: t("fillIn") + t("temperature") }]}
                         >
-                          <CInputLabel label="Nhiệt độ" disabled />
+                          <CInputLabel label={t("temperature")} disabled />
                         </Form.Item>
                       </Col>
                     </div>
-                    {/* <div style={{ display: "flex" }}> */}
                     <Col span={18}>
                       <Form.Item
                         className="antd-form__item"
@@ -130,13 +129,12 @@ const ContainerInforQuery = () => {
                         name="weight"
                         rules={[{ required: true, message: t("fillIn") + t("weight") }]}
                       >
-                        <CInputLabel label="Trọng lượng" disabled />
+                        <CInputLabel label={t("weight")} disabled />
                       </Form.Item>
                     </Col>
                     <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", width: "10%" }}>
                     <Checkbox onChange={onChange}>VGM</Checkbox>
                     </div>
-                    {/* </div> */}
 
                     <div style={{ display: "flex" }}>
                       <Col span={8}>
@@ -147,7 +145,7 @@ const ContainerInforQuery = () => {
                           name="seal"
                           rules={[{ required: true, message: t("fillIn") + t("seal") }]}
                         >
-                          <CInputLabel label="Niêm chì" disabled />
+                          <CInputLabel label={t("seal")} disabled />
                         </Form.Item>
                       </Col>
                       <Col span={8}>
@@ -158,7 +156,7 @@ const ContainerInforQuery = () => {
                           name="seal1"
                           rules={[{ required: true, message: t("fillIn") + t("seal1") }]}
                         >
-                          <CInputLabel label="Niêm chì 1" disabled />
+                          <CInputLabel label={t("seal1")} disabled />
                         </Form.Item>
                       </Col>
                       <Col span={8}>
@@ -169,7 +167,7 @@ const ContainerInforQuery = () => {
                           name="seal2"
                           rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
                         >
-                          <CInputLabel label="Niêm chì 2" disabled />
+                          <CInputLabel label={t("seal2")} disabled />
                         </Form.Item>
                       </Col>
                     </div>
@@ -182,7 +180,7 @@ const ContainerInforQuery = () => {
                         name="ctnClass"
                         rules={[{ required: true, message: t("fillIn") + t("ctnClass") }]}
                       >
-                        <CInputLabel label="Hướng Container" disabled />
+                        <CInputLabel label={t("ctnClass")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
@@ -193,161 +191,161 @@ const ContainerInforQuery = () => {
                         name="ctnStatus"
                         rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
                       >
-                        <CInputLabel label="Trạng thái Container" disabled />
+                        <CInputLabel label={t("ctnStatus")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="yardPosition"
+                        name="yardPosition"
+                        rules={[{ required: true, message: t("fillIn") + t("yardPosition") }]}
                       >
-                        <CInputLabel label="Ví trí bãi" disabled />
+                        <CInputLabel label={t("yardPosition")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="cargoType"
+                        name="cargoType"
+                        rules={[{ required: true, message: t("fillIn") + t("commodityType") }]}
                       >
-                        <CInputLabel label="Loại hàng" disabled />
+                        <CInputLabel label={t("yardPosition")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="commodity"
+                        name="commodity"
+                        rules={[{ required: true, message: t("fillIn") + t("commodity") }]}
                       >
-                        <CInputLabel label="Hàng hóa" disabled />
+                        <CInputLabel label={t("commodity")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="inboundPlan"
+                        name="inboundPlan"
+                        rules={[{ required: true, message: t("fillIn") + t("inboundPlan") }]}
                       >
-                        <CInputLabel label="Phương án vào" disabled />
+                        <CInputLabel label={t("inboundPlan")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="outboundPlan"
+                        name="outboundPlan"
+                        rules={[{ required: true, message: t("fillIn") + t("outboundPlan") }]}
                       >
-                        <CInputLabel label="Phương án ra" disabled />
+                        <CInputLabel label={t("outboundPlan")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="service"
+                        name="service"
+                        rules={[{ required: true, message: t("fillIn") + t("service") }]}
                       >
-                        <CInputLabel label="Dịch vụ" disabled />
+                        <CInputLabel label={t("service")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="domesticOrForeign"
+                        name="domesticOrForeign"
+                        rules={[{ required: true, message: t("fillIn") + t("domesticOrForeign") }]}
                       >
-                        <CInputLabel label="Hàng Nội/Ngoại" disabled />
+                        <CInputLabel label={t("domesticOrForeign")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="declarationNum"
+                        name="declarationNum"
+                        rules={[{ required: true, message: t("fillIn") + t("declarationNum") }]}
                       >
-                        <CInputLabel label="Số tờ khai" disabled />
+                        <CInputLabel label={t("declarationNum")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="operator"
+                        name="operator"
+                        rules={[{ required: true, message: t("fillIn") + t("operator") }]}
                       >
-                        <CInputLabel label="Hãng khai thác" disabled />
+                        <CInputLabel label={t("operator")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="full/empty"
+                        name="full/empty"
+                        rules={[{ required: true, message: t("fillIn") + t("full/empty") }]}
                       >
-                        <CInputLabel label="Full/Empty" disabled />
+                        <CInputLabel label={t("full/empty")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="unno"
+                        name="unno"
+                        rules={[{ required: true, message: t("fillIn") + t("unno") }]}
                       >
-                        <CInputLabel label="UNNO" disabled />
+                        <CInputLabel label={t("unno")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="class"
+                        name="class"
+                        rules={[{ required: true, message: t("fillIn") + t("class") }]}
                       >
-                        <CInputLabel label="Hướng" disabled />
+                        <CInputLabel label={t("class")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="ventilation"
+                        name="ventilation"
+                        rules={[{ required: true, message: t("fillIn") + t("ventilation") }]}
                       >
-                        <CInputLabel label="Hệ thống thông khí" disabled />
+                        <CInputLabel label={t("ventilation")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="ctnStatus"
-                        name="ctnStatus"
-                        rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                        id="ventilationUnit"
+                        name="ventilationUnit"
+                        rules={[{ required: true, message: t("fillIn") + t("ventilationUnit") }]}
                       >
-                        <CInputLabel label="Bộ phận hệ thống thông khí" disabled />
+                        <CInputLabel label={t("ventilationUnit")} disabled />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -369,33 +367,33 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal"
-                            name="seal"
-                            rules={[{ required: true, message: t("fillIn") + t("seal") }]}
+                            id="ship"
+                            name="ship"
+                            rules={[{ required: true, message: t("fillIn") + t("ship") }]}
                           >
-                            <CInputLabel label="Tàu" disabled />
+                            <CInputLabel label={t("ventilationUnit")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal1"
-                            name="seal1"
-                            rules={[{ required: true, message: t("fillIn") + t("seal1") }]}
+                            id="year"
+                            name="year"
+                            rules={[{ required: true, message: t("fillIn") + t("year") }]}
                           >
-                            <CInputLabel label="Năm" disabled />
+                            <CInputLabel label={t("year")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="voyage"
+                            name="voyage"
+                            rules={[{ required: true, message: t("fillIn") + t("voyage") }]}
                           >
-                            <CInputLabel label="Chuyến" disabled />
+                            <CInputLabel label={t("voyage")} disabled />
                           </Form.Item>
                         </Col>
 
@@ -403,53 +401,53 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="importVoyage"
+                            name="importVoyage"
+                            rules={[{ required: true, message: t("fillIn") + t("importVoyage") }]}
                           >
-                            <CInputLabel label="Chuyến nhập" disabled />
+                            <CInputLabel label={t("importVoyage")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="exportVoyage"
+                            name="exportVoyage"
+                            rules={[{ required: true, message: t("fillIn") + t("exportVoyage") }]}
                           >
-                            <CInputLabel label="Chuyến xuất" disabled />
+                            <CInputLabel label={t("exportVoyage")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="shipName"
+                            name="shipName"
+                            rules={[{ required: true, message: t("fillIn") + t("shipName") }]}
                           >
-                            <CInputLabel label="Tên tàu" disabled />
+                            <CInputLabel label={t("shipName")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="shipPosition"
+                            name="shipPosition"
+                            rules={[{ required: true, message: t("fillIn") + t("shipPosition") }]}
                           >
-                            <CInputLabel label="Vị trí tàu" disabled />
+                            <CInputLabel label={t("shipPosition")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="etb"
+                            name="etb"
+                            rules={[{ required: true, message: t("fillIn") + "ETB" }]}
                           >
                             <CInputLabel label="ETB" disabled />
                           </Form.Item>
@@ -457,9 +455,9 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="etd"
+                            name="etd"
+                            rules={[{ required: true, message: t("fillIn") + "ETD" }]}
                           >
                             <CInputLabel label="ETD" disabled />
                           </Form.Item>
@@ -468,9 +466,9 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="atb"
+                            name="atb"
+                            rules={[{ required: true, message: t("fillIn") + "ATB" }]}
                           >
                             <CInputLabel label="ATB" disabled />
                           </Form.Item>
@@ -479,9 +477,9 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="atd"
+                            name="atd"
+                            rules={[{ required: true, message: t("fillIn") + "ATD" }]}
                           >
                             <CInputLabel label="ATD" disabled />
                           </Form.Item>
@@ -490,121 +488,121 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="enteredYardDate"
+                            name="enteredYardDate"
+                            rules={[{ required: true, message: t("fillIn") + t("enteredYardDate") }]}
                           >
-                            <CInputLabel label="Ngày vào bãi" disabled />
+                            <CInputLabel label={t("enteredYardDate")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="exitedYardDate"
+                            name="exitedYardDate"
+                            rules={[{ required: true, message: t("fillIn") + t("exitedYardDate") }]}
                           >
-                            <CInputLabel label="Ngày ra bãi" disabled />
+                            <CInputLabel label={t("exitedYardDate")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="receivingDevice"
+                            name="receivingDevice"
+                            rules={[{ required: true, message: t("fillIn") + t("receivingDevice") }]}
                           >
-                            <CInputLabel label="Phương tiện nhận" disabled />
+                            <CInputLabel label={t("receivingDevice")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="deliveryDevice"
+                            name="deliveryDevice"
+                            rules={[{ required: true, message: t("fillIn") + t("deliveryDevice") }]}
                           >
-                            <CInputLabel label="Phupwng tiện giao" disabled />
+                            <CInputLabel label={t("deliveryDevice")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="transportVehicle"
+                            name="transportVehicle"
+                            rules={[{ required: true, message: t("fillIn") + t("transportVehicle") }]}
                           >
-                            <CInputLabel label="Số phương tiện vận chuyển" disabled />
+                            <CInputLabel label={t("transportVehicle")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="romoocNum"
+                            name="romoocNum"
+                            rules={[{ required: true, message: t("fillIn") + t("romoocNum") }]}
                           >
-                            <CInputLabel label="Số Romooc" disabled />
+                            <CInputLabel label={t("romoocNum")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={24}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="deliveryMethod"
+                            name="deliveryMethod"
+                            rules={[{ required: true, message: t("fillIn") + t("deliveryMethod") }]}
                           >
-                            <CInputLabel label="Phương thức giao nhận" disabled />
+                            <CInputLabel label={t("deliveryMethod")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="salan"
+                            name="salan"
+                            rules={[{ required: true, message: t("fillIn") + t("salan") }]}
                           >
-                            <CInputLabel label="Sà lan" disabled />
+                            <CInputLabel label={t("salan")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="year"
+                            name="year"
+                            rules={[{ required: true, message: t("fillIn") + t("year") }]}
                           >
-                            <CInputLabel label="Năm" disabled />
+                            <CInputLabel label={t("year")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="voyage"
+                            name="voyage"
+                            rules={[{ required: true, message: t("fillIn") + t("voyage") }]}
                           >
-                            <CInputLabel label="Chuyến" disabled />
+                            <CInputLabel label={t("voyage")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={24}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="note"
+                            name="note"
+                            rules={[{ required: true, message: t("fillIn") + t("note") }]}
                           >
-                            <TextArea rows={4} placeholder="Ghi chú" disabled style={{color: "#999", fontSize: "16px"}}/>
+                            <TextArea rows={4} placeholder={t("note")} disabled style={{color: "#999", fontSize: "16px"}}/>
                           </Form.Item>
                         </Col>
                         {/* <Col span={24}>
@@ -632,132 +630,132 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="updateTime"
+                            name="updateTime"
+                            rules={[{ required: true, message: t("fillIn") + t("updateTime") }]}
                           >
-                            <CInputLabel label="Thời gian cập nhật" disabled />
+                            <CInputLabel label={t("updateTime")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="updateUser"
+                            name="updateUser"
+                            rules={[{ required: true, message: t("fillIn") + t("updateUser") }]}
                           >
-                            <CInputLabel label="Người dùng cập nhật" disabled />
+                            <CInputLabel label={t("updateUser")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="bookingNo"
+                            name="bookingNo"
+                            rules={[{ required: true, message: t("fillIn") + t("bookingNo") }]}
                           >
-                            <CInputLabel label="Số booking" disabled />
+                            <CInputLabel label={t("bookingNo")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="billOfLading"
+                            name="billOfLading"
+                            rules={[{ required: true, message: t("fillIn") + t("billOfLading") }]}
                           >
-                            <CInputLabel label="Số vận đơn" disabled />
+                            <CInputLabel label={t("billOfLading")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="liquidationCustomDutiy"
+                            name="liquidationCustomDutiy"
+                            rules={[{ required: true, message: t("fillIn") + t("liquidationCustomDutiy") }]}
                           >
-                            <CInputLabel label="Thanh lý HQ" disabled />
+                            <CInputLabel label={t("liquidationCustomDutiy")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="loadingPort"
+                            name="loadingPort"
+                            rules={[{ required: true, message: t("fillIn") + t("loadingPort") }]}
                           >
-                            <CInputLabel label="Cảng xếp" disabled />
+                            <CInputLabel label={t("loadingPort")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="dischargePort"
+                            name="dischargePort"
+                            rules={[{ required: true, message: t("fillIn") + t("dischargePort") }]}
                           >
-                            <CInputLabel label="Cảng dỡ" disabled />
+                            <CInputLabel label={t("dischargePort")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="destinationPort"
+                            name="destinationPort"
+                            rules={[{ required: true, message: t("fillIn") + t("destinationPort") }]}
                           >
-                            <CInputLabel label="Cảng đích" disabled />
+                            <CInputLabel label={t("destinationPort")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="receivingOrder"
+                            name="receivingOrder"
+                            rules={[{ required: true, message: t("fillIn") + t("receivingOrder") }]}
                           >
-                            <CInputLabel label="Lệnh nhận" disabled />
+                            <CInputLabel label={t("receivingOrder")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="deliveryOrder"
+                            name="deliveryOrder"
+                            rules={[{ required: true, message: t("fillIn") + t("deliveryOrder") }]}
                           >
-                            <CInputLabel label="Lệnh giao" disabled />
+                            <CInputLabel label={t("deliveryOrder")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="orderDate"
+                            name="orderDate"
+                            rules={[{ required: true, message: t("fillIn") + t("orderDate") }]}
                           >
-                            <CInputLabel label="Ngày lệnh" disabled />
+                            <CInputLabel label={t("orderDate")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="expirationOrder"
+                            name="expirationOrder"
+                            rules={[{ required: true, message: t("fillIn") + t("expirationOrder") }]}
                           >
-                            <CInputLabel label="Lệnh hết hạn" disabled />
+                            <CInputLabel label={t("expirationOrder")} disabled />
                           </Form.Item>
                         </Col>
                         <div style={{ width: "100%", display: "flex", justifyContent: "space-bet" }}>
@@ -821,11 +819,11 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="status"
+                            name="status"
+                            rules={[{ required: true, message: t("fillIn") + t("status") }]}
                           >
-                            <CInputLabel label="Tình trạng" disabled />
+                            <CInputLabel label={t("orderDate")} disabled />
                           </Form.Item>
                         </Col>
                         <div style={{width: "100%", display: "flex", justifyContent: "space-around", alignItems: "center", marginBottom: "21px" }}>
@@ -842,66 +840,66 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="cargoOwner"
+                            name="cargoOwner"
+                            rules={[{ required: true, message: t("fillIn") + t("cargoOwner") }]}
                           >
-                            <CInputLabel label="Chủ hàng" disabled />
+                            <CInputLabel label={t("cargoOwner")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="portTransferType"
+                            name="portTransferType"
+                            rules={[{ required: true, message: t("fillIn") + t("portTransferType") }]}
                           >
-                            <CInputLabel label="Loại chuyển cảng" disabled />
+                            <CInputLabel label={t("portTransferType")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="reasonHoldingCtn"
+                            name="reasonHoldingCtn"
+                            rules={[{ required: true, message: t("fillIn") + t("reasonHoldingCtn") }]}
                           >
-                            <CInputLabel label="Lý do giữ container" disabled />
+                            <CInputLabel label={t("reasonHoldingCtn")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="withdrawalOrderNum"
+                            name="withdrawalOrderNum"
+                            rules={[{ required: true, message: t("fillIn") + t("withdrawalOrderNum") }]}
                           >
-                            <CInputLabel label="Số lệnh đóng rút" disabled />
+                            <CInputLabel label={t("withdrawalOrderNum")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="manufactureYear"
+                            name="manufactureYear"
+                            rules={[{ required: true, message: t("fillIn") + t("manufactureYear") }]}
                           >
-                            <CInputLabel label="Năm sản xuất" disabled />
+                            <CInputLabel label={t("manufactureYear")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            id="transferPort"
+                            name="transferPort"
+                            rules={[{ required: true, message: t("fillIn") + t("transferPort") }]}
                           >
-                            <CInputLabel label="Cảng chuyển" disabled />
+                            <CInputLabel label={t("transferPort")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={24}>
@@ -910,9 +908,9 @@ const ContainerInforQuery = () => {
                             required={false}
                             id="seal2"
                             name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                            rules={[{ required: true, message: t("fillIn") + t("note") }]}
                           >
-                            <TextArea rows={4} placeholder="Ghi chú" disabled style={{color: "#999", fontSize: "16px"}}/>
+                            <TextArea rows={4} placeholder={t("note")} disabled style={{color: "#999", fontSize: "16px"}}/>
                           </Form.Item>
                         </Col>
                     </Row>
