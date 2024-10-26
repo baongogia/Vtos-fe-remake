@@ -24,10 +24,10 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
 import InputShip from "@/components/chooseShip";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 // Định nghĩa interface VesselTransfer
 export interface VesselTransfer {
@@ -696,7 +696,7 @@ const VesselTransfer: React.FC = () => {
               <Tabs
                 defaultActiveKey="1"
                 tabBarGutter={80}
-                style={{ width: "450px" }}
+                style={{ width: "700px" }}
               >
                 <Tabs.TabPane tab={t("cancelexport")} key="1">
                   {/* Content for Tab 1 */}
@@ -815,7 +815,7 @@ const VesselTransfer: React.FC = () => {
                       flexShrink: 0,
                     }}
                   >
-                    <BiSearchAlt size={20} /> {t("truyvan")}
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
                   <ActionButtons
                     onAdd={addRow}

@@ -14,12 +14,12 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
 import Cinput from "@/components/basicUI/Cinput";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import InputShip from "@/components/chooseShip";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 // Định nghĩa interface ContainerListQuery
 export interface ContainerListQuery {
@@ -358,12 +358,155 @@ const ContainerListQuery: React.FC = () => {
       paymentTerms: "Upon delivery",
       unloadingInstructions: "Use refrigerated truck for unloading",
     },
+    {
+      Masid: 1,
+      stt: 1,
+      status: "Available",
+      containerNumber: "C001",
+      operator: "Operator A",
+      size: "40ft",
+      isoSize: "ISO40",
+      feType: "F",
+      cargoWeight: 15000,
+      vgm: 16000,
+      weightGroup: "Heavy",
+      portOfLoading: "Port A",
+      dischargePort: "Port B",
+      destinationPort: "Port C",
+      owner: "Company X",
+      cargoType: "Hazardous",
+      cargoDescription: "Chemical substances",
+      class: "Class 1",
+      unno: "UN1234",
+      temperature: -5,
+      notes: "Handle with care",
+      oogTop: 0.5,
+      oogLeft: 0.2,
+      oogRight: 0.3,
+      oogBack: 0.1,
+      oogFront: 0.4,
+      paymentTerms: "30 days after delivery",
+      unloadingInstructions: "Unload from the left side",
+    },
+    {
+      Masid: 2,
+      stt: 2,
+      status: "In transit",
+      containerNumber: "C002",
+      operator: "Operator B",
+      size: "20ft",
+      isoSize: "ISO20",
+      feType: "E",
+      cargoWeight: 12000,
+      vgm: 12500,
+      weightGroup: "Medium",
+      portOfLoading: "Port D",
+      dischargePort: "Port E",
+      destinationPort: "Port F",
+      owner: "Company Y",
+      cargoType: "Perishable",
+      cargoDescription: "Frozen seafood",
+      class: "Class 2",
+      unno: "UN5678",
+      temperature: -18,
+      notes: "Requires freezing",
+      oogTop: 0,
+      oogLeft: 0,
+      oogRight: 0,
+      oogBack: 0.2,
+      oogFront: 0.3,
+      paymentTerms: "Prepaid",
+      unloadingInstructions: "Unload quickly to prevent thawing",
+    },
+    {
+      Masid: 3,
+      stt: 3,
+      status: "Delivered",
+      containerNumber: "C003",
+      operator: "Operator C",
+      size: "40ft",
+      isoSize: "ISO40",
+      feType: "F",
+      cargoWeight: 20000,
+      vgm: 21000,
+      weightGroup: "Heavy",
+      portOfLoading: "Port G",
+      dischargePort: "Port H",
+      destinationPort: "Port I",
+      owner: "Company Z",
+      cargoType: "General cargo",
+      cargoDescription: "Electronic goods",
+      class: "Class 3",
+      unno: "UN9012",
+      temperature: 10,
+      notes: "Keep in dry conditions",
+      oogTop: 0.6,
+      oogLeft: 0.3,
+      oogRight: 0.2,
+      oogBack: 0.1,
+      oogFront: 0.4,
+      paymentTerms: "Net 60",
+      unloadingInstructions: "Use a forklift for unloading",
+    },
   ]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("ContainerListQuery");
+  const [sizeChecks, setSizeChecks] = useState({
+    all: false,
+    size20: false,
+    size40: false,
+    size45: false,
+  });
 
+  const [characteristicsChecks, setCharacteristicsChecks] = useState({
+    all: false,
+    dry: false,
+    reffer: false,
+    other: false,
+  });
+
+  const handleSizeChange = (key: keyof typeof sizeChecks) => {
+    if (key === "all") {
+      const allSelected = !sizeChecks.all;
+      setSizeChecks({
+        all: allSelected,
+        size20: allSelected,
+        size40: allSelected,
+        size45: allSelected,
+      });
+    } else {
+      const newSizeChecks = { ...sizeChecks, [key]: !sizeChecks[key] };
+      newSizeChecks.all =
+        newSizeChecks.size20 && newSizeChecks.size40 && newSizeChecks.size45;
+      setSizeChecks(newSizeChecks);
+    }
+  };
+
+  const handleCharacteristicsChange = (
+    key: keyof typeof characteristicsChecks
+  ) => {
+    if (key === "all") {
+      const allSelected = !characteristicsChecks.all;
+      setCharacteristicsChecks({
+        all: allSelected,
+        dry: allSelected,
+        reffer: allSelected,
+        other: allSelected,
+      });
+    } else {
+      const newCharacteristicsChecks = {
+        ...characteristicsChecks,
+        [key]: !characteristicsChecks[key],
+      };
+      newCharacteristicsChecks.all =
+        newCharacteristicsChecks.dry &&
+        newCharacteristicsChecks.reffer &&
+        newCharacteristicsChecks.other;
+      setCharacteristicsChecks(newCharacteristicsChecks);
+    }
+  };
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "status", headerName: t("status"), editable: true },
@@ -568,38 +711,74 @@ const ContainerListQuery: React.FC = () => {
                   style={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: "10px",
-                    marginLeft: "4px",
+                    gap: "8px",
+                    marginTop: "6px",
                   }}
                 >
-                  <div style={{ fontWeight: "500", marginTop: "6px" }}>
-                    {t("Characteristics")}
-                  </div>
                   <div
                     style={{
                       display: "flex",
-                      gap: "12px",
+                      flexDirection: "column",
+                      gap: "8px",
+                      marginTop: "6px",
                     }}
                   >
-                    <CcheckBox>{t("All")}</CcheckBox>
-                    <CcheckBox>{t("Dry")}</CcheckBox>
-                    <CcheckBox>{t("Reffer")}</CcheckBox>
-                    <CcheckBox>{t("Other")}</CcheckBox>
+                    <div style={{ fontWeight: 500 }}>
+                      {t("Characteristics")}
+                    </div>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <CcheckBox
+                        checked={characteristicsChecks.all}
+                        onChange={() => handleCharacteristicsChange("all")}
+                      >
+                        {t("All")}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={characteristicsChecks.dry}
+                        onChange={() => handleCharacteristicsChange("dry")}
+                      >
+                        {t("Dry")}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={characteristicsChecks.reffer}
+                        onChange={() => handleCharacteristicsChange("reffer")}
+                      >
+                        {t("Reffer")}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={characteristicsChecks.other}
+                        onChange={() => handleCharacteristicsChange("other")}
+                      >
+                        {t("Other")}
+                      </CcheckBox>
+                    </div>
                   </div>
-
-                  <div style={{ fontWeight: "500", marginTop: "6px" }}>
-                    {t("size")}
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "12px",
-                    }}
-                  >
-                    <CcheckBox>{t("All")}</CcheckBox>
-                    <CcheckBox>{"20'"}</CcheckBox>
-                    <CcheckBox>{"40'"}</CcheckBox>
-                    <CcheckBox>{"45'"}</CcheckBox>
+                  <div style={{ fontWeight: 500 }}>{t("size")}</div>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <CcheckBox
+                      checked={sizeChecks.all}
+                      onChange={() => handleSizeChange("all")}
+                    >
+                      {t("All")}
+                    </CcheckBox>
+                    <CcheckBox
+                      checked={sizeChecks.size20}
+                      onChange={() => handleSizeChange("size20")}
+                    >
+                      {"20'"}
+                    </CcheckBox>
+                    <CcheckBox
+                      checked={sizeChecks.size40}
+                      onChange={() => handleSizeChange("size40")}
+                    >
+                      {"40'"}
+                    </CcheckBox>
+                    <CcheckBox
+                      checked={sizeChecks.size45}
+                      onChange={() => handleSizeChange("size45")}
+                    >
+                      {"45'"}
+                    </CcheckBox>
                   </div>
                 </div>
               </div>
@@ -693,7 +872,7 @@ const ContainerListQuery: React.FC = () => {
                 marginRight: "14px",
               }}
             >
-              <BiSearchAlt size={20} /> {t("truyvan")}
+              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
             </Button>
           </div>
         }
@@ -713,7 +892,7 @@ const ContainerListQuery: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={12}
               columnFlex={0}
             />
           </>

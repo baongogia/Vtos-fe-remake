@@ -23,10 +23,13 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
-import { AiOutlineExport, AiOutlineImport } from "react-icons/ai";
+import {
+  AiOutlineExport,
+  AiOutlineImport,
+  AiOutlineLoading3Quarters,
+} from "react-icons/ai";
 
 // Định nghĩa interface FinalLoadList
 export interface FinalLoadList {
@@ -160,6 +163,134 @@ const FinalLoadList: React.FC = () => {
       domesticOrForeign: "Domestic",
       notes: "Perishable goods",
       customsDeclaration: "CD003",
+      transitPort: "Port W",
+      deliveryPort: "Port X",
+    },
+    {
+      cancel: false,
+      stt: 4,
+      containerNumber: "C004",
+      containerStatus: "Empty",
+      operator: "Operator D",
+      size: "20ft",
+      isoSize: "ISO20",
+      feType: "E",
+      yardPosition: "Yard 4",
+      returnStatus: true,
+      bookingNumber: "B004",
+      orderNumber: "O004",
+      portOfLoading: "Port J",
+      dischargePort: "Port K",
+      destinationPort: "Port L",
+      cargoWeight: 18000,
+      vgm: 19000,
+      direction1: "Export",
+      unno: "UN004",
+      temperature: 12,
+      sealNumber: "S004",
+      secondarySealNumber: "SS004",
+      owner: "Owner D",
+      cargoType: "Type D",
+      direction: "East",
+      domesticOrForeign: "Foreign",
+      notes: "Hazardous material",
+      customsDeclaration: "CD004",
+      transitPort: "Port V",
+      deliveryPort: "Port U",
+    },
+    {
+      cancel: true,
+      stt: 5,
+      containerNumber: "C005",
+      containerStatus: "Full",
+      operator: "Operator E",
+      size: "40ft",
+      isoSize: "ISO40",
+      feType: "F",
+      yardPosition: "Yard 5",
+      returnStatus: true,
+      bookingNumber: "B005",
+      orderNumber: "O005",
+      portOfLoading: "Port M",
+      dischargePort: "Port N",
+      destinationPort: "Port O",
+      cargoWeight: 26000,
+      vgm: 27000,
+      direction1: "Import",
+      unno: "UN005",
+      temperature: -20,
+      sealNumber: "S005",
+      secondarySealNumber: "SS005",
+      owner: "Owner E",
+      cargoType: "Type E",
+      direction: "North",
+      domesticOrForeign: "Domestic",
+      notes: "Handle with care",
+      customsDeclaration: "CD005",
+      transitPort: "Port R",
+      deliveryPort: "Port S",
+    },
+    {
+      cancel: false,
+      stt: 6,
+      containerNumber: "C006",
+      containerStatus: "Empty",
+      operator: "Operator F",
+      size: "20ft",
+      isoSize: "ISO20",
+      feType: "E",
+      yardPosition: "Yard 6",
+      returnStatus: false,
+      bookingNumber: "B006",
+      orderNumber: "O006",
+      portOfLoading: "Port P",
+      dischargePort: "Port Q",
+      destinationPort: "Port R",
+      cargoWeight: 12000,
+      vgm: 13000,
+      direction1: "Export",
+      unno: "UN006",
+      temperature: 15,
+      sealNumber: "S006",
+      secondarySealNumber: "SS006",
+      owner: "Owner F",
+      cargoType: "Type F",
+      direction: "West",
+      domesticOrForeign: "Foreign",
+      notes: "Requires ventilation",
+      customsDeclaration: "CD006",
+      transitPort: "Port T",
+      deliveryPort: "Port U",
+    },
+    {
+      cancel: false,
+      stt: 7,
+      containerNumber: "C007",
+      containerStatus: "Full",
+      operator: "Operator G",
+      size: "40ft",
+      isoSize: "ISO40",
+      feType: "F",
+      yardPosition: "Yard 7",
+      returnStatus: true,
+      bookingNumber: "B007",
+      orderNumber: "O007",
+      portOfLoading: "Port S",
+      dischargePort: "Port T",
+      destinationPort: "Port U",
+      cargoWeight: 28000,
+      vgm: 29000,
+      direction1: "Import",
+      unno: "UN007",
+      temperature: -5,
+      sealNumber: "S007",
+      secondarySealNumber: "SS007",
+      owner: "Owner G",
+      cargoType: "Type G",
+      direction: "East",
+      domesticOrForeign: "Domestic",
+      notes: "Perishable goods",
+      customsDeclaration: "CD007",
       transitPort: "Port W",
       deliveryPort: "Port X",
     },
@@ -636,7 +767,7 @@ const FinalLoadList: React.FC = () => {
                     flexShrink: 0,
                   }}
                 >
-                  <BiSearchAlt size={20} /> {t("truyvan")}
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
               </div>
 
@@ -663,6 +794,14 @@ const FinalLoadList: React.FC = () => {
                       backgroundColor: "white",
                       color: "#5DC9EF",
                     }}
+                    onMouseEnter={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "white";
+                    }}
+                    onMouseLeave={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "#EFB008";
+                    }}
                   >
                     <AiOutlineExport color="#EFB008" size={20} />{" "}
                     {t("exportExcel")}
@@ -679,6 +818,14 @@ const FinalLoadList: React.FC = () => {
                       textTransform: "uppercase",
                       backgroundColor: "white",
                       color: "#5DC9EF",
+                    }}
+                    onMouseEnter={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "white";
+                    }}
+                    onMouseLeave={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "#39BF2D";
                     }}
                   >
                     <AiOutlineImport color="#39BF2D" size={20} />{" "}
@@ -703,7 +850,7 @@ const FinalLoadList: React.FC = () => {
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
-                maxRowsVisible={5}
+                maxRowsVisible={8}
                 columnFlex={0}
               />
             </div>

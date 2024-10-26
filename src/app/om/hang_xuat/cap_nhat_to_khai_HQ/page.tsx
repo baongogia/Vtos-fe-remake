@@ -14,12 +14,12 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
 import Cinput from "@/components/basicUI/Cinput";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import InputShip from "@/components/chooseShip";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 // Định nghĩa interface CustomsDeclarationUpdate
 export interface CustomsDeclarationUpdate {
@@ -457,12 +457,260 @@ const CustomsDeclarationUpdate: React.FC = () => {
       transitPort: "Port AW",
       deliveryPort: "Port AX",
     },
+    {
+      Masid: 11,
+      hqDeclaration: "HQ001",
+      containerNumber: "C001",
+      operator: "Operator A",
+      direction: "North",
+      feType: "F",
+      size: "40ft",
+      isoSize: "ISO40",
+      containerStatus: "Full",
+      block: "B1",
+      bay: "Bay1",
+      row: "R1",
+      tier: "T1",
+      region: "Region A",
+      portOfLoading: "Port A",
+      dischargePort: "Port B",
+      destinationPort: "Port C",
+      entryDate: "2024-10-01",
+      exitDate: "2024-10-10",
+      cargoWeight: 20000,
+      vgm: 22000,
+      bookingNumber: "B001",
+      billOfLading: "BL001",
+      sealNumber: "SN001",
+      secondarySealNumber: "SN002",
+      planCode: "PC001",
+      owner: "Owner A",
+      cargoType: "General Cargo",
+      goodsDescription: "Furniture",
+      class: "Class A",
+      temperature: 15,
+      vent: 5,
+      ventUnit: "CFM",
+      domesticOrForeign: "Domestic",
+      notes: "Handle with care",
+      transitPort: "Port D",
+      deliveryPort: "Port E",
+    },
+    {
+      Masid: 12,
+      hqDeclaration: "HQ002",
+      containerNumber: "C002",
+      operator: "Operator B",
+      direction: "East",
+      feType: "E",
+      size: "20ft",
+      isoSize: "ISO20",
+      containerStatus: "Empty",
+      block: "B2",
+      bay: "Bay2",
+      row: "R2",
+      tier: "T2",
+      region: "Region B",
+      portOfLoading: "Port F",
+      dischargePort: "Port G",
+      destinationPort: "Port H",
+      entryDate: "2024-09-25",
+      exitDate: "2024-10-02",
+      cargoWeight: 10000,
+      vgm: 11000,
+      bookingNumber: "B002",
+      billOfLading: "BL002",
+      sealNumber: "SN003",
+      secondarySealNumber: "SN004",
+      planCode: "PC002",
+      owner: "Owner B",
+      cargoType: "Perishable Goods",
+      goodsDescription: "Vegetables",
+      class: "Class B",
+      temperature: 4,
+      vent: 10,
+      ventUnit: "CFM",
+      domesticOrForeign: "Foreign",
+      notes: "Keep refrigerated",
+      transitPort: "Port I",
+      deliveryPort: "Port J",
+    },
+    {
+      Masid: 13,
+      hqDeclaration: "HQ003",
+      containerNumber: "C003",
+      operator: "Operator C",
+      direction: "South",
+      feType: "F",
+      size: "40ft",
+      isoSize: "ISO40",
+      containerStatus: "Full",
+      block: "B3",
+      bay: "Bay3",
+      row: "R3",
+      tier: "T3",
+      region: "Region C",
+      portOfLoading: "Port K",
+      dischargePort: "Port L",
+      destinationPort: "Port M",
+      entryDate: "2024-10-05",
+      exitDate: "2024-10-15",
+      cargoWeight: 25000,
+      vgm: 26000,
+      bookingNumber: "B003",
+      billOfLading: "BL003",
+      sealNumber: "SN005",
+      secondarySealNumber: "SN006",
+      planCode: "PC003",
+      owner: "Owner C",
+      cargoType: "Electronics",
+      goodsDescription: "Laptops",
+      class: "Class C",
+      temperature: 20,
+      vent: 7,
+      ventUnit: "CFM",
+      domesticOrForeign: "Foreign",
+      notes: "Fragile",
+      transitPort: "Port N",
+      deliveryPort: "Port O",
+    },
+    {
+      Masid: 14,
+      hqDeclaration: "HQ004",
+      containerNumber: "C004",
+      operator: "Operator D",
+      direction: "West",
+      feType: "E",
+      size: "20ft",
+      isoSize: "ISO20",
+      containerStatus: "Empty",
+      block: "B4",
+      bay: "Bay4",
+      row: "R4",
+      tier: "T4",
+      region: "Region D",
+      portOfLoading: "Port P",
+      dischargePort: "Port Q",
+      destinationPort: "Port R",
+      entryDate: "2024-09-20",
+      exitDate: "2024-09-30",
+      cargoWeight: 15000,
+      vgm: 17000,
+      bookingNumber: "B004",
+      billOfLading: "BL004",
+      sealNumber: "SN007",
+      secondarySealNumber: "SN008",
+      planCode: "PC004",
+      owner: "Owner D",
+      cargoType: "Automotive Parts",
+      goodsDescription: "Engine Components",
+      class: "Class D",
+      temperature: 18,
+      vent: 12,
+      ventUnit: "CFM",
+      domesticOrForeign: "Domestic",
+      notes: "Handle carefully",
+      transitPort: "Port S",
+      deliveryPort: "Port T",
+    },
+    {
+      Masid: 15,
+      hqDeclaration: "HQ005",
+      containerNumber: "C005",
+      operator: "Operator E",
+      direction: "North",
+      feType: "F",
+      size: "40ft",
+      isoSize: "ISO40",
+      containerStatus: "Full",
+      block: "B5",
+      bay: "Bay5",
+      row: "R5",
+      tier: "T5",
+      region: "Region E",
+      portOfLoading: "Port U",
+      dischargePort: "Port V",
+      destinationPort: "Port W",
+      entryDate: "2024-10-10",
+      exitDate: "2024-10-20",
+      cargoWeight: 22000,
+      vgm: 24000,
+      bookingNumber: "B005",
+      billOfLading: "BL005",
+      sealNumber: "SN009",
+      secondarySealNumber: "SN010",
+      planCode: "PC005",
+      owner: "Owner E",
+      cargoType: "Furniture",
+      goodsDescription: "Sofas",
+      class: "Class E",
+      temperature: 16,
+      vent: 8,
+      ventUnit: "CFM",
+      domesticOrForeign: "Foreign",
+      notes: "Avoid moisture",
+      transitPort: "Port X",
+      deliveryPort: "Port Y",
+    },
   ]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("CustomsDeclarationUpdate");
+  const [sizeChecks, setSizeChecks] = useState({
+    all: false,
+    size20: false,
+    size40: false,
+    size45: false,
+  });
 
+  const [characteristicsChecks, setCharacteristicsChecks] = useState({
+    all: false,
+    dry: false,
+    reffer: false,
+    other: false,
+  });
+
+  const handleSizeChange = (key: keyof typeof sizeChecks) => {
+    if (key === "all") {
+      const allSelected = !sizeChecks.all;
+      setSizeChecks({
+        all: allSelected,
+        size20: allSelected,
+        size40: allSelected,
+        size45: allSelected,
+      });
+    } else {
+      const newSizeChecks = { ...sizeChecks, [key]: !sizeChecks[key] };
+      newSizeChecks.all =
+        newSizeChecks.size20 && newSizeChecks.size40 && newSizeChecks.size45;
+      setSizeChecks(newSizeChecks);
+    }
+  };
+
+  const handleCharacteristicsChange = (
+    key: keyof typeof characteristicsChecks
+  ) => {
+    if (key === "all") {
+      const allSelected = !characteristicsChecks.all;
+      setCharacteristicsChecks({
+        all: allSelected,
+        dry: allSelected,
+        reffer: allSelected,
+        other: allSelected,
+      });
+    } else {
+      const newCharacteristicsChecks = {
+        ...characteristicsChecks,
+        [key]: !characteristicsChecks[key],
+      };
+      newCharacteristicsChecks.all =
+        newCharacteristicsChecks.dry &&
+        newCharacteristicsChecks.reffer &&
+        newCharacteristicsChecks.other;
+      setCharacteristicsChecks(newCharacteristicsChecks);
+    }
+  };
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -700,46 +948,71 @@ const CustomsDeclarationUpdate: React.FC = () => {
                     marginTop: "6px",
                   }}
                 >
-                  <div
-                    style={{
-                      fontWeight: "500",
-                    }}
-                  >
-                    {t("size")}
+                  <div style={{ fontWeight: 500 }}>{t("size")}</div>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <CcheckBox
+                      checked={sizeChecks.all}
+                      onChange={() => handleSizeChange("all")}
+                    >
+                      {t("All")}
+                    </CcheckBox>
+                    <CcheckBox
+                      checked={sizeChecks.size20}
+                      onChange={() => handleSizeChange("size20")}
+                    >
+                      {"20'"}
+                    </CcheckBox>
+                    <CcheckBox
+                      checked={sizeChecks.size40}
+                      onChange={() => handleSizeChange("size40")}
+                    >
+                      {"40'"}
+                    </CcheckBox>
+                    <CcheckBox
+                      checked={sizeChecks.size45}
+                      onChange={() => handleSizeChange("size45")}
+                    >
+                      {"45'"}
+                    </CcheckBox>
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "12px",
-                    }}
-                  >
-                    <CcheckBox>{t("All")}</CcheckBox>
-                    <CcheckBox>{"20'"}</CcheckBox>
-                    <CcheckBox>{"40'"}</CcheckBox>
-                    <CcheckBox>{"45'"}</CcheckBox>
-                  </div>
-                </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
-                  }}
-                >
-                  <div style={{ fontWeight: "500", marginTop: "6px" }}>
-                    {t("Characteristics")}
-                  </div>
                   <div
                     style={{
                       display: "flex",
-                      gap: "12px",
+                      flexDirection: "column",
+                      gap: "8px",
+                      marginTop: "6px",
                     }}
                   >
-                    <CcheckBox>{t("All")}</CcheckBox>
-                    <CcheckBox>{t("Dry")}</CcheckBox>
-                    <CcheckBox>{t("Reffer")}</CcheckBox>
-                    <CcheckBox>{t("Other")}</CcheckBox>
+                    <div style={{ fontWeight: 500 }}>
+                      {t("Characteristics")}
+                    </div>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <CcheckBox
+                        checked={characteristicsChecks.all}
+                        onChange={() => handleCharacteristicsChange("all")}
+                      >
+                        {t("All")}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={characteristicsChecks.dry}
+                        onChange={() => handleCharacteristicsChange("dry")}
+                      >
+                        {t("Dry")}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={characteristicsChecks.reffer}
+                        onChange={() => handleCharacteristicsChange("reffer")}
+                      >
+                        {t("Reffer")}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={characteristicsChecks.other}
+                        onChange={() => handleCharacteristicsChange("other")}
+                      >
+                        {t("Other")}
+                      </CcheckBox>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -834,7 +1107,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 marginRight: "14px",
               }}
             >
-              <BiSearchAlt size={20} /> {t("truyvan")}
+              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
             </Button>
           </div>
         }
@@ -854,7 +1127,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={12}
               columnFlex={0}
             />
           </>

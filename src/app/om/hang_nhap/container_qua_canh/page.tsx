@@ -14,9 +14,9 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 // Định nghĩa interface TransitContainer
 export interface TransitContainer {
@@ -599,7 +599,7 @@ const TransitContainer: React.FC = () => {
                 flexShrink: 0,
               }}
             >
-              <BiSearchAlt size={20} /> {t("truyvan")}
+              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
             </Button>
           </Form>
         }

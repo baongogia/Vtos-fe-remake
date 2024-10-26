@@ -14,10 +14,10 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { BiSearchAlt } from "react-icons/bi";
 import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
 import InputShip from "@/components/chooseShip";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 // Định nghĩa interface ProductManifest
 export interface ProductManifest {
@@ -352,7 +352,7 @@ const ProductManifest: React.FC = () => {
           <div className="">
             <Form>
               <Row gutter={12}>
-                <Col className="gutter-row" span={7}>
+                <Col className="gutter-row" span={8}>
                   <InputShip />
                 </Col>
                 <Col className="gutter-row" span={7}>
@@ -367,7 +367,7 @@ const ProductManifest: React.FC = () => {
                     placeholder={`${t("portOfLoading")}`}
                   />
                 </Col>
-                <Col span={3}>
+                <Col span={2}>
                   <Button
                     className="btn-query"
                     type="default"
@@ -383,7 +383,7 @@ const ProductManifest: React.FC = () => {
                       flexShrink: 0,
                     }}
                   >
-                    <BiSearchAlt size={20} /> {t("truyvan")}
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
                 </Col>
               </Row>
@@ -406,7 +406,7 @@ const ProductManifest: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={15}
               columnFlex={1}
             />
           </>
