@@ -48,7 +48,7 @@ interface pluggedIn {
 function ReeferMonitorHistory() {
   const t = useTranslations("ReeferMonitorHistory");
   const [isClient, setIsClient] = useState(false);
-  const [value, setValue] = useState(1);
+  const [value, setValue] = useState();
 
   const onChange = (e: RadioChangeEvent) => {
     console.log("radio checked", e.target.value);
@@ -60,12 +60,12 @@ function ReeferMonitorHistory() {
     coldReefer[]
   >([]);
   console.log(editedColdReeferRows);
-  
+
   const [editedPluggedInRows, setEditedPluggedInRows] = useState<pluggedIn[]>(
     []
   );
   console.log(editedPluggedInRows);
-  
+
   const [coldReeferRowData, setColdReeferRowData] = useState<coldReefer[]>([
     {
       owner: "Owner A",

@@ -12,7 +12,16 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, InputNumber, message, Modal, Row } from "antd";
+import {
+  Button,
+  Col,
+  InputNumber,
+  message,
+  Modal,
+  Radio,
+  RadioChangeEvent,
+  Row,
+} from "antd";
 import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -52,8 +61,17 @@ interface plugAndUnPlug {
 
 function PlugUnPlugReeferContainer() {
   const t = useTranslations("PlugUnPlugReeferContainer");
+  const [isChecked, setIsChecked] = useState(false);
+
   const onChange: CheckboxProps["onChange"] = (e) => {
-    console.log(`checked = ${e.target.checked}`);
+    setIsChecked(e.target.checked);
+  };
+
+  const [value, setValue] = useState();
+
+  const onChangeRadio = (e: RadioChangeEvent) => {
+    console.log("radio checked", e.target.value);
+    setValue(e.target.value);
   };
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<plugAndUnPlug[]>([]);
@@ -590,22 +608,25 @@ function PlugUnPlugReeferContainer() {
             <div className="plug-container__section2">
               <h4>{t("plugStatus")}</h4>
               <Row gutter={12}>
-                <Col className="gutter-row" span={6}>
-                  <CRadio>{t("all")}</CRadio>
-                </Col>
-                <Col className="gutter-row" span={6}>
-                  <CRadio>{t("unPlugged")}</CRadio>
-                </Col>
-                <Col className="gutter-row" span={6}>
-                  <CRadio>{t("notUnplugged")}</CRadio>
-                </Col>
-                <Col className="gutter-row" span={6}>
-                  <CRadio>{t("notPluggedIn")}</CRadio>
+                <Col className="gutter-row" span={24}>
+                  <Radio.Group
+                    onChange={onChangeRadio}
+                    value={value}
+                    className="rows-gap"
+                  >
+                    <CRadio value={1}>{t("all")}</CRadio>
+                    <CRadio value={2}>{t("unPlugged")}</CRadio>
+                    <CRadio value={3}>{t("notUnplugged")}</CRadio>
+                    <CRadio value={4}>{t("notPluggedIn")}</CRadio>
+                  </Radio.Group>
                 </Col>
               </Row>
+
               <Row style={{ marginTop: "12px" }}>
                 <Col className="gutter-row" span={10}>
-                  <CcheckBox onChange={onChange}>{t("getList")}</CcheckBox>
+                  <CcheckBox checked={isChecked} onChange={onChange}>
+                    {t("getList")}
+                  </CcheckBox>
                 </Col>
               </Row>
               <Row gutter={12} style={{ marginTop: "12px" }}>
@@ -650,7 +671,7 @@ function PlugUnPlugReeferContainer() {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={12}
+              maxRowsVisible={10}
             />
           </>
         }

@@ -135,6 +135,10 @@
     .divider {
       border-left: 1px solid #cbd4e1;
     }
+    .rows-gap {
+      display: flex !important;
+      justify-content: space-between !important;
+    }
   }
 }
 
