@@ -1,10 +1,14 @@
 import api from "@/config/axios";
+import { dtoCntrSztpMap } from "@/model/ca/container/cntrSztpMap";
 import { dtoDeliveryMethod } from "@/model/ca/container/deliveryMethod";
+import { dtoDmgCode } from "@/model/ca/container/dmgCode";
 import { dtoMethodDelivery } from "@/model/ca/container/method";
 import { dtoWeightCategory } from "@/model/ca/container/weightCategory";
 import { dtoChassis } from "@/model/ca/danh_muc_chung/chassis";
 import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
 import { dtoTerminals } from "@/model/ca/danh_muc_chung/terminals";
+import { dtoCargoType } from "@/model/ca/hang_hoa/cargoType";
+import { dtoCommodity } from "@/model/ca/hang_hoa/commodity";
 const limit = "limit=5000";
 //Khách hàng
 export const getCustomer = () => {
@@ -99,4 +103,76 @@ export const updateDeliveryMethod = (id: string, data: dtoDeliveryMethod) => {
 
 export const deteleDeliveryMethod = (id: string) => {
   return api.delete(`/v1/category/delivery-method/${id}`);
+};
+
+//Mapsize
+export const getCntrSztpMap = () => {
+  return api.get(`/v1/category/cntr-sztp-map?${limit}`);
+};
+
+export const addCntrSztpMap = (data: dtoCntrSztpMap) => {
+  return api.post("/v1/category/cntr-sztp-map", data);
+};
+export const updateCntrSztpMap = (id: string, data: dtoCntrSztpMap) => {
+  return api.put(`/v1/category/cntr-sztp-map/${id}`, data);
+};
+
+export const deteleCntrSztpMap = (id: string) => {
+  return api.delete(`/v1/category/cntr-sztp-map/${id}`);
+};
+
+//Danh mục dùng chung
+export const getDmgCode = () => {
+  return api.get(`/v1/category/dmg-code?${limit}`);
+};
+
+export const addDmgCode = (data: dtoDmgCode) => {
+  return api.post("/v1/category/dmg-code", data);
+};
+export const updateDmgCode = (id: string, data: dtoDmgCode) => {
+  return api.put(`/v1/category/dmg-code/${id}`, data);
+};
+
+export const deleteDmgCode = (id: string) => {
+  return api.delete(`/v1/category/dmg-code/${id}`);
+};
+//Loại hàng
+export const getCargoType = () => {
+  return api.get(`/v1/category/cargo-type?${limit}`);
+};
+
+export const addCargoType = (data: dtoCargoType) => {
+  return api.post("/v1/category/cargo-type", data);
+};
+export const updateCargoType = (id: string, data: dtoCargoType) => {
+  return api.put(`/v1/category/cargo-type/${id}`, data);
+};
+
+export const deleteCargoType = (id: string) => {
+  return api.delete(`/v1/category/cargo-type/${id}`);
+};
+
+//Hàng hóa
+export const getCommodity = () => {
+  return api.get(`/v1/category/commodity?${limit}`);
+};
+
+export const addCommodity = (data: dtoCommodity) => {
+  return api.post("/v1/category/commodity", data);
+};
+export const updateCommodity = (id: string, data: dtoCommodity) => {
+  return api.put(`/v1/category/commodity/${id}`, data);
+};
+
+export const deleteCommodity = (id: string) => {
+  return api.delete(`/v1/category/commodity/${id}`);
+};
+
+//Tổ đội công nhân
+export const getWGroup = () => {
+  return api.get(`/v1/category/w-group?${limit}`);
+};
+
+export const deleteWGroup = (id: string) => {
+  return api.delete(`/v1/category/w-group/${id}`);
 };
