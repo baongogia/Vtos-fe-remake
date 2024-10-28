@@ -1,12 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import CdatePicker from "@/components/basicUI/CdatePicker";
-import Cinput from "@/components/basicUI/Cinput";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
-import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -338,10 +336,7 @@ function OperatorChange() {
                 />
               </Col>
               <Col className="gutter-row" span={5}>
-                <Cinput
-                  placeholder={t("inputContainer")}
-                  style={{ width: "100%", height: "50px" }}
-                />
+                <CInputLabel label={t("inputContainer")} />
               </Col>
               <Col className="gutter-row" span={2}>
                 <Button

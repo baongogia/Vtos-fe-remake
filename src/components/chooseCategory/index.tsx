@@ -1,5 +1,6 @@
-import { Col, Row } from "antd";
+import { Col, Row, Spin } from "antd";
 import "./index.scss";
+import { useState } from "react";
 
 interface Module {
   module_code: string;
@@ -14,60 +15,62 @@ const deleteCookie = (cookieName: string) => {
   document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 };
 
-// Hàm điều hướng và xử lý loading
-const handleClick = async (module: string) => {
-  const category = localStorage.getItem("selectedMenuItem");
-  deleteCookie("submodule");
-  localStorage.removeItem("selectedMenuItem");
-  localStorage.removeItem("siderCollapsed");
-  localStorage.removeItem("selectedData");
-  localStorage.removeItem("categoriesData");
-  Object.keys(localStorage).forEach((key) => {
-    if (key.startsWith("activeIndex_")) {
-      localStorage.removeItem(key);
-    }
-  });
-  localStorage.setItem(`activeIndex_${category}`, "0");
-  const storageEvent = new Event("localStorageUpdate");
-  window.dispatchEvent(storageEvent);
-  switch (module) {
-    case "SHIP":
-      window.location.href = "/ship/thiet_lap_quy_luat";
-      break;
-    case "CA":
-      window.location.href = "/ca/danh_muc_chung/khach_hang";
-      break;
-    case "OM":
-      window.location.href = "/om/hang_nhap/luoc_khai_hang_hoa";
-      break;
-    case "MC":
-      window.location.href = "/monitoring/quan-ly";
-      break;
-    case "YARD":
-      window.location.href = "/yard/quan-ly";
-      break;
-    case "CD":
-      window.location.href = "/cd/thay_doi/thay_doi_cong_viec_cong";
-      break;
-    case "BERTH":
-      window.location.href = "/berth/quan-ly";
-      break;
-    case "HIS":
-      window.location.href = "/his-viewer/quan-ly";
-      break;
-    case "RP":
-      window.location.href = "/report/quan-ly";
-      break;
-    case "EDI":
-      window.location.href = "/edi/quan-ly";
-      break;
-    default:
-      console.log("No matching module");
-      return;
-  }
-};
-
 const ChooseCategory = () => {
+  const [loadingModule, setLoadingModule] = useState<string | null>(null);
+  // Hàm điều hướng và xử lý loading
+  const handleClick = async (module: string) => {
+    setLoadingModule(module);
+    const category = localStorage.getItem("selectedMenuItem");
+    deleteCookie("submodule");
+    localStorage.removeItem("selectedMenuItem");
+    localStorage.removeItem("siderCollapsed");
+    localStorage.removeItem("selectedData");
+    localStorage.removeItem("categoriesData");
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith("activeIndex_")) {
+        localStorage.removeItem(key);
+      }
+    });
+    localStorage.setItem(`activeIndex_${category}`, "0");
+    const storageEvent = new Event("localStorageUpdate");
+    window.dispatchEvent(storageEvent);
+    switch (module) {
+      case "SHIP":
+        window.location.href = "/ship/thiet_lap_quy_luat";
+        break;
+      case "CA":
+        window.location.href = "/ca/danh_muc_chung/khach_hang";
+        break;
+      case "OM":
+        window.location.href = "/om/hang_nhap/luoc_khai_hang_hoa";
+        break;
+      case "MC":
+        window.location.href = "/monitoring/quan-ly";
+        break;
+      case "YARD":
+        window.location.href = "/yard/quan-ly";
+        break;
+      case "CD":
+        window.location.href = "/cd/thay_doi/thay_doi_cong_viec_cong";
+        break;
+      case "BERTH":
+        window.location.href = "/berth/quan-ly";
+        break;
+      case "HIS":
+        window.location.href = "/his-viewer/quan-ly";
+        break;
+      case "RP":
+        window.location.href = "/report/quan-ly";
+        break;
+      case "EDI":
+        window.location.href = "/edi/quan-ly";
+        break;
+      default:
+        console.log("No matching module");
+        setLoadingModule(null);
+        return;
+    }
+  };
   return (
     <div className="category">
       <Row gutter={20}>
@@ -77,7 +80,13 @@ const ChooseCategory = () => {
             span={12}
             onClick={() => handleClick(module.module_code)}
           >
-            <div className="category__name">{module.module_name}</div>
+            <div className="category__name">
+              {loadingModule === module.module_code ? (
+                <Spin />
+              ) : (
+                module.module_name
+              )}
+            </div>
           </Col>
         ))}
       </Row>

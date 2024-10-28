@@ -159,7 +159,7 @@ const Login = () => {
               </div>
               <div className="antd-form__input">
                 <div className="antd-form__input--icon">
-                  <IoIosMail className="antd-form__input--icon-svg" />
+                  <IoIosMail size={20} className="antd-form__input--icon-svg" />
                 </div>
                 <Form.Item noStyle name="userName">
                   <Input
@@ -173,8 +173,6 @@ const Login = () => {
             <Form.Item
               name="password"
               rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
-              // validateStatus={loginError ? "error" : ""}
-              // help={loginError}
               className="antd-form__item"
             >
               <div className="antd-form__label-container">
@@ -183,7 +181,10 @@ const Login = () => {
               </div>
               <div className="antd-form__input">
                 <div className="antd-form__input--icon">
-                  <RiLockPasswordFill className="antd-form__input--icon-svg" />
+                  <RiLockPasswordFill
+                    size={20}
+                    className="antd-form__input--icon-svg"
+                  />
                 </div>
                 <Form.Item noStyle name="password">
                   <Input.Password
