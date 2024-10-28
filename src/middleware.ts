@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 // Define all the submodules (e.g., ship, om, yard, etc.)
-const submodules = ["/ship", "/om", "/ca", "/yard", "/anotherModule"]; // Thêm tất cả phân hệ bạn cần
+const submodules = ["/ship", "/om", "/ca", "/yard", "/cd", "/anotherModule"]; // Thêm tất cả phân hệ bạn cần
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -37,6 +37,7 @@ export const config = {
     "/om/:path*",
     "/ca/:path*",
     "/yard/:path*",
+    "/cd/:path*",
     "/anotherModule/:path*",
   ], // Áp dụng cho mọi phân hệ
   // Match only internationalized pathnames

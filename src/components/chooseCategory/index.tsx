@@ -47,7 +47,7 @@ const handleClick = async (module: string) => {
       window.location.href = "/yard/quan-ly";
       break;
     case "CD":
-      window.location.href = "/change-data/quan-ly";
+      window.location.href = "/cd/thay_doi/thay_doi_cong_viec_cong";
       break;
     case "BERTH":
       window.location.href = "/berth/quan-ly";
