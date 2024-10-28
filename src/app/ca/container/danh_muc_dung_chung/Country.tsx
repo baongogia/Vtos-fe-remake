@@ -3,9 +3,17 @@
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
+import { dtoDmgCode } from "@/model/ca/container/dmgCode";
+import {
+  addDmgCode,
+  deleteDmgCode,
+  getDmgCode,
+  updateDmgCode,
+} from "@/services/ca/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, message, Modal } from "antd"; // Import Modal and InputNumber from Ant Design
+import { InputNumber, Modal } from "antd"; // Import Modal and InputNumber from Ant Design
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -14,50 +22,143 @@ import React, {
   useRef,
   useState,
 } from "react";
-
-// Define the Country interface
-export interface Country {
-  nationNo: string;
-  nationName: string;
-}
+import { toast } from "react-toastify";
 
 const CountryStatus: React.FC = () => {
-  const t = useTranslations("CountryStatus"); // Use translations for CountryStatus
+  const t = useTranslations("CountryStatus"); // Use translations for ContainerStatus
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Country[]>([]); // Track edited rows
-  const [rowData, setRowData] = useState<Country[]>([
-    { nationNo: "001", nationName: "Vietnam" },
-    { nationNo: "002", nationName: "USA" },
-    { nationNo: "003", nationName: "Canada" },
-    { nationNo: "004", nationName: "Germany" },
-    { nationNo: "005", nationName: "France" },
-    { nationNo: "006", nationName: "Japan" },
-    { nationNo: "007", nationName: "South Korea" },
-    { nationNo: "008", nationName: "Australia" },
-    { nationNo: "009", nationName: "Brazil" },
-    { nationNo: "010", nationName: "India" },
-    { nationNo: "011", nationName: "Russia" },
-    { nationNo: "012", nationName: "China" },
-    { nationNo: "013", nationName: "Mexico" },
-    { nationNo: "014", nationName: "Argentina" },
-    { nationNo: "015", nationName: "Italy" },
-    { nationNo: "016", nationName: "Spain" },
-    { nationNo: "017", nationName: "Thailand" },
-    { nationNo: "018", nationName: "Malaysia" },
-    { nationNo: "019", nationName: "Singapore" },
-    { nationNo: "020", nationName: "Philippines" },
-  ]);
-
+  const [editedRows, setEditedRows] = useState<dtoDmgCode[]>([]); // Track edited rows
+  const [rowData, setRowData] = useState<dtoDmgCode[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
   const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
   const gridRef = useRef<AgGridReact>(null);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoDmgCode[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const fetchDataCus = async () => {
+    try {
+      const res = await getDmgCode();
+      const filteredData = res.data.data.filter(
+        (item: dtoDmgCode) => item.gnrlType === "NAT"
+      );
+      setrowDataTemp(res.data.data);
+      setRowData(filteredData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
+  const validateRowData = useCallback(
+    (data: dtoDmgCode): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.gnrlCode) || {
+        isSaved: false,
+        isError: false,
+      };
 
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("nationNo"), data.gnrlCode, 50, true)) {
+        newErrors.push("gnrlCode");
+        isValid = false;
+      }
+      if (!validateField(t("nationName"), data.gnrlNm, 400, true)) {
+        newErrors.push("gnrlNm");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.gnrlCode, {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.gnrlCode === data.gnrlCode
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.gnrlCode !== event.data.gnrlCode
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.gnrlCode);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "nationNo", headerName: t("nationNo"), editable: false }, // Translated column header
-      { field: "nationName", headerName: t("nationName"), editable: true },
+      {
+        field: "gnrlCode",
+        headerName:
+          t("nationNo") + (validationErrors.includes("gnrlCode") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+      }, // Translated column header
+      {
+        field: "gnrlNm",
+        headerName:
+          t("nationName") + (validationErrors.includes("gnrlNm") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("gnrlNm")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
+      },
     ],
-    [t]
+    [t, validationErrors, duplicateCusIDs]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -65,68 +166,186 @@ const CountryStatus: React.FC = () => {
     }
   }, [t]);
   useEffect(() => {
-    setIsClient(true); // Client-side rendering check
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCusIDs]);
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
   }, []);
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.gnrlCode === row.gnrlCode);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoDmgCode[]);
 
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.nationNo === event.data.nationNo
+      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.gnrlCode === row.gnrlCode && existingRow !== row
+        )
       );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.nationNo === event.data.nationNo ? { ...event.data } : row
+
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.gnrlCode }))
         );
+        toast.error(mes("error.duplicateIDs"));
+        return;
       }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) =>
+          !rowDataTemp.some((existing) => existing.gnrlCode === row.gnrlCode)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.gnrlCode === row.gnrlCode
+        );
+        if (isUpdated && !updatedRowIds.has(row.gnrlCode)) {
+          updatedRowIds.add(row.gnrlCode);
+          return true;
+        }
+        return false;
+      });
 
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log(t("allEditedRows"), editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows]);
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => invalidRow.gnrlCode === row.gnrlCode
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              const newRow = {
+                gnrlType: "NAT",
+                gnrlCode: row.gnrlCode,
+                damageChk: false,
+                gnrlNm: row.gnrlNm,
+              };
+              await addDmgCode(newRow);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow = {
+                gnrlType: "NAT",
+                gnrlCode: row.gnrlCode,
+                gnrlNm: row.gnrlNm,
+                damageChk: false,
+              };
+              await updateDmgCode(row.id, updatedRow);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.gnrlCode === row.gnrlCode)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+
+      setEditedRows([]);
+      setDuplicateCusIDs([]);
+      fetchDataCus();
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
+
+  // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
-    setIsModalVisible(true); // Show modal
+    setIsModalVisible(true); // Hiển thị modal
   }, []);
 
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Country[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: dtoDmgCode[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          nationNo: `${currentRowCount + i + 1}`, // Ensure unique nationNo
-          nationName: `Country ${currentRowCount + i + 1}`,
+          gnrlCode: "",
+          gnrlNm: "",
+          gnrlType: "NAT",
+          damageChk: false,
         });
       }
-      setRowData((prev) => [...prev, ...newRows]); // Add new rows
-      setIsModalVisible(false); // Hide modal
-      message.success(t("rowsAdded", { count: newRowsCount }));
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(t("invalidRowCount"));
+      toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, mes]);
 
+  // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Hide modal
+    setIsModalVisible(false); // Đóng modal
   }, []);
 
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
+      try {
+        for (const data of selectedData) {
+          await deleteDmgCode(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.gnrlCode === row.gnrlCode)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(t("noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Prevent server-side rendering
@@ -135,12 +354,12 @@ const CountryStatus: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title={t("addRows")}
+        title={mes("addRowsTitle")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
+        <label htmlFor="newRowsCount">{mes("addRowsPrompt")}:</label>
         <InputNumber
           id="newRowsCount"
           min={1}
@@ -149,7 +368,6 @@ const CountryStatus: React.FC = () => {
           style={{ marginLeft: "5px" }}
         />
       </Modal>
-
       <>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <InputSearch placeholder={t("search")} />

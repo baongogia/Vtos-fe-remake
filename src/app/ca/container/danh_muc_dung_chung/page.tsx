@@ -1,17 +1,20 @@
 "use client";
+import LayoutContent from "@/components/layoutContent";
 import { Tabs } from "antd";
 import { TabsProps } from "antd/lib";
-import ProductionShift from "./productionShift";
-import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
+import CleaningType from "./CleaningType";
+import ContainerSection from "./ContainerSection";
 import ContainerStatus from "./containerStatus";
 import Country from "./Country";
-import CleaningType from "./CleaningType";
+import DamageReviewStatus from "./DamageReviewStatus";
+import DamageStatus from "./DamageStatus";
 import DamageType from "./DamageType";
 import DamageUnit from "./DamageUnit";
-import ContainerSection from "./ContainerSection";
-import ReviewStatus from "./ReviewStatus";
-import DamageStatus from "./DamageStatus";
+import PortOfDelivery from "./PortOfDelivery";
+import PowerFailureStatus from "./PowerFailureStatus";
+import ProductionShift from "./productionShift";
+import SanitaryReviewStatus from "./ReviewStatus";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -62,12 +65,27 @@ function SharedDirectory() {
     {
       key: "8",
       label: t("reviewStatus"), // Translated key for "Tình trạng xem xét"
-      children: <ReviewStatus />,
+      children: <SanitaryReviewStatus />,
     },
     {
       key: "9",
+      label: t("DamageReviewStatus"), // Translated key for "Tình trạng hư hỏng"
+      children: <DamageReviewStatus />,
+    },
+    {
+      key: "10",
       label: t("damageStatus"), // Translated key for "Tình trạng hư hỏng"
       children: <DamageStatus />,
+    },
+    {
+      key: "11",
+      label: t("PowerFailureStatus"), // Translated key for "Tình trạng hư hỏng"
+      children: <PowerFailureStatus />,
+    },
+    {
+      key: "12",
+      label: t("PortOfDelivery"), // Translated key for "Tình trạng hư hỏng"
+      children: <PortOfDelivery />,
     },
   ];
   return (
