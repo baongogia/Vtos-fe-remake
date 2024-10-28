@@ -46,6 +46,7 @@
     "placeholder": "Number of rows want to add",
     "serviceCode": "Service Code",
     "serviceName": "Service Name",
+    "ischkCFS": "CFS Service",
     "cfsService": "CFS Service",
     "shipService": "Ship Service",
     "yardService": "Yard Service",
@@ -1508,5 +1509,70 @@
     "withdrawalOrderNum": "Withdrawal order number",
     "manufactureYear": "Year of manufacture",
     "transferPort": "Transfer port"
+  },
+  "SiderCD": {
+    "gateOperationChange": "Gate Operation Change",
+    "yardOperationChange": "Yard Operation Change",
+    "vesselOperationChange": "Vessel Operation Change",
+    "operatorChange": "Operator Change",
+    "mscStatusManagement": "MSC Status Management",
+    "emptyManagement": "Empty Management",
+    "internalNote": "Internal Note",
+    "containerListChange": "Container List Change",
+    "containerDataChange": "Container Data Change",
+    "emptyContainerReleaseChange": "Empty Container Release Change",
+    "containerHoldAtPort": "Container Hold At Port",
+    "containerAlert": "Container Alert",
+    "containerChangeInOrder": "Container Change In Order",
+    "change": "Change",
+    "container": "Container"
+  },
+  "OperatorChange": {
+    "shipNo": "Ship No.",
+    "year": "Year",
+    "trip": "Trip",
+    "containerNo": "Container No.",
+    "operator": "Operator",
+    "size": "Size",
+    "isoSize": "ISO Size",
+    "fe": "F/E",
+    "yardPosition": "Yard Position",
+    "newOperator": "New Operator",
+    "tripDate": "Trip Date",
+    "dataSaved": "Data has been saved successfully",
+    "rowsAdded": "{count} row(s) have been added",
+    "invalidRowCount": "Invalid row count",
+    "rowsDeleted": "Selected rows deleted successfully!",
+    "noRowsSelected": "No rows selected to delete.",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter number of rows",
+    "direction": "Direction",
+    "inputContainer": "Enter container no",
+    "query": "Query",
+    "search": "Search for ship..."
+  },
+  "HandleNotion": {
+    "duplicateID": "Duplicate ID: {id}",
+    "error": {
+      "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
+      "invalidData": "Some rows have invalid data. Please correct them before saving.",
+      "processingRows": "Error processing rows: {error}",
+      "invalidRowCount": "Please enter a valid number of rows to add.",
+      "deletingRows": "Error deleting rows: {error}"
+    },
+    "success": {
+      "newCustomersAdded": "{count} new customers added successfully!",
+      "customersUpdated": "{count} customers updated successfully!",
+      "rowsAdded": "{count} rows added successfully!",
+      "rowsDeleted": "Selected rows deleted successfully!"
+    },
+    "info": {
+      "noChanges": "No changes to save."
+    },
+    "warning": {
+      "noRowsSelected": "No rows selected to delete."
+    },
+    "addRowsTitle": "Add Rows",
+    "addRowsPrompt": "Number of rows to add:"
   }
 }
