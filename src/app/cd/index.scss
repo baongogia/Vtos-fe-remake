@@ -80,7 +80,24 @@
   }
 }
 
-.ant-btn:hover {
-  background-color: #efb008 !important;
-  color: white !important;
+.ant-select-selection-placeholder {
+  color: #999 !important;
+}
+
+.empty-container {
+  .rows-gap {
+    margin-bottom: 24px;
+  }
+  .check-btn:hover {
+    background-color: #79d9fc !important;
+    color: white !important;
+  }
+  .cancel-btn:hover {
+    background-color: #d83232 !important;
+    color: white !important;
+  }
+  .save-btn:hover {
+    background-color: #1cca93 !important;
+    color: white !important;
+  }
 }
