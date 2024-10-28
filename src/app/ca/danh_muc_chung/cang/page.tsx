@@ -30,6 +30,15 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { UploadProps } from "antd/lib";
 import { FaRegSave } from "react-icons/fa";
+import { dtoTerminals } from "@/model/ca/danh_muc_chung/terminals";
+import {
+  addTerminal,
+  deteleTerminal,
+  getTerminal,
+  updateTerminal,
+} from "@/services/ca/api";
+import { toast } from "react-toastify";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 type FileType = Parameters<GetProp<UploadProps, "beforeUpload">>[0];
 const getBase64 = (img: FileType, callback: (url: string) => void) => {
   const reader = new FileReader();
@@ -49,61 +58,95 @@ const beforeUpload = (file: FileType) => {
   return isJpgOrPng && isLt2M;
 };
 
-// Định nghĩa interface Port
-export interface Port {
-  PortID: number;
-  CountryCode: string;
-  PortCode: string;
-  PortName: string;
-}
-
 const Port: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Port[]>([]);
-  const [rowData, setRowData] = useState<Port[]>([
-    { PortID: 1, CountryCode: "CC829", PortCode: "PC6881", PortName: "Port1" },
-    { PortID: 2, CountryCode: "CC694", PortCode: "PC8214", PortName: "Port2" },
-    { PortID: 3, CountryCode: "CC757", PortCode: "PC9923", PortName: "Port3" },
-    { PortID: 4, CountryCode: "CC527", PortCode: "PC9680", PortName: "Port4" },
-    { PortID: 5, CountryCode: "CC885", PortCode: "PC7988", PortName: "Port5" },
-    { PortID: 6, CountryCode: "CC861", PortCode: "PC6619", PortName: "Port6" },
-    { PortID: 7, CountryCode: "CC939", PortCode: "PC1474", PortName: "Port7" },
-    { PortID: 8, CountryCode: "CC730", PortCode: "PC8425", PortName: "Port8" },
-    { PortID: 9, CountryCode: "CC421", PortCode: "PC2321", PortName: "Port9" },
-    {
-      PortID: 10,
-      CountryCode: "CC734",
-      PortCode: "PC1730",
-      PortName: "Port10",
-    },
-    {
-      PortID: 11,
-      CountryCode: "CC187",
-      PortCode: "PC2491",
-      PortName: "Port11",
-    },
-    {
-      PortID: 12,
-      CountryCode: "CC209",
-      PortCode: "PC3513",
-      PortName: "Port12",
-    },
-    {
-      PortID: 13,
-      CountryCode: "CC875",
-      PortCode: "PC7626",
-      PortName: "Port13",
-    },
-  ]);
+  const [editedRows, setEditedRows] = useState<dtoTerminals[]>([]);
+
   const t = useTranslations("Port");
+  const mes = useTranslations("HandleNotion");
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
-
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>();
+  const [rowData, setRowData] = useState<dtoTerminals[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoTerminals[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const fetchDataCus = async () => {
+    try {
+      const res = await getTerminal();
+      setrowDataTemp(res.data.data);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
+  const validateRowData = useCallback(
+    (data: dtoTerminals): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.nationCD) || {
+        isSaved: false,
+        isError: false,
+      };
 
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("CountryCode"), data.nationCD, 3, true)) {
+        newErrors.push("nationCD");
+        isValid = false;
+      }
+      if (!validateField(t("PortCode"), data.portCD, 6, true)) {
+        newErrors.push("portCD");
+        isValid = false;
+      }
+      if (!validateField(t("PortName"), data.portName, 500, true)) {
+        newErrors.push("portName");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.nationCD, {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.nationCD === data.nationCD
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
   const handleChange: UploadProps["onChange"] = (info) => {
     if (info.file.status === "uploading") {
       setLoading(true);
@@ -127,89 +170,246 @@ const Port: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "PortID", headerName: t("portID"), editable: true },
-      { field: "CountryCode", headerName: t("CountryCode"), editable: true },
-      { field: "PortCode", headerName: t("PortCode"), editable: true },
-      { field: "PortName", headerName: t("PortName"), editable: true },
+      {
+        field: "portCD",
+        headerName:
+          t("PortCode") + (validationErrors.includes("portCD") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+      },
+      {
+        field: "nationCD",
+        headerName:
+          t("CountryCode") +
+          (validationErrors.includes("nationCD") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("nationCD")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
+      },
+
+      {
+        field: "portName",
+        headerName:
+          t("PortName") + (validationErrors.includes("portName") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("portName")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
+      },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCusIDs]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.PortID === event.data.PortID);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.PortID === event.data.PortID ? { ...event.data } : row
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.portCD !== event.data.portCD
         );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+        updatedRows.push(event.data);
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.portCD);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
+
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.portCD === row.portCD);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoTerminals[]);
+
+      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.portCD === row.portCD && existingRow !== row
+        )
+      );
+
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.portCD }))
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) => !rowDataTemp.some((existing) => existing.portCD === row.portCD)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.portCD === row.portCD
+        );
+        if (isUpdated && !updatedRowIds.has(row.portCD)) {
+          updatedRowIds.add(row.portCD);
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some((invalidRow) => invalidRow.portCD === row.portCD)
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              await addTerminal(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow = {
+                nationCD: row.nationCD,
+                portCD: row.portCD,
+                portName: row.portName,
+              };
+              await updateTerminal(row.id, updatedRow);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.nationCD === row.nationCD)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+
+      setEditedRows([]);
+      setDuplicateCusIDs([]);
+      fetchDataCus();
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
 
-  // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Port[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: dtoTerminals[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          PortID: currentRowCount + i + 1,
-          CountryCode: "",
-          PortCode: "",
-          PortName: "",
+          nationCD: "",
+          portCD: "",
+          portName: "",
         });
       }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(t("plsvalid"));
+      toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, rowData, t]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
 
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      try {
+        for (const data of selectedData) {
+          await deteleTerminal(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.nationCD === row.nationCD)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(t("norowdel"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -360,7 +560,7 @@ const Port: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={12}
               columnFlex={1}
             />
           </>

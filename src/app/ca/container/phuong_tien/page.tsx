@@ -4,323 +4,402 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { dtoWeightCategory } from "@/model/ca/container/weightCategory";
+import {
+  addWeightCategory,
+  deteleWeightCategory,
+  getWeightCategory,
+  updateWeightCategory,
+} from "@/services/ca/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, message, Modal } from "antd";
+import { InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-interface Transport {
-  transportId: number;
-  transportNo: string;
-  remoocNo: string;
-  truckWeight: number;
-  remoocWeight: number;
-  truckWeightAllowed: number;
-  remoocWeightAllowed: number;
-  driverNum: number;
-}
+import { toast } from "react-toastify";
 
 const Transportation = () => {
   const t = useTranslations("Transportation");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Transport[]>([]);
-  const [rowData, setRowData] = useState<Transport[]>([
-    {
-      transportId: 1,
-      transportNo: "T001",
-      remoocNo: "R001",
-      truckWeight: 5000,
-      remoocWeight: 2000,
-      truckWeightAllowed: 7000,
-      remoocWeightAllowed: 2500,
-      driverNum: 1,
-    },
-    {
-      transportId: 2,
-      transportNo: "T002",
-      remoocNo: "R002",
-      truckWeight: 5500,
-      remoocWeight: 2200,
-      truckWeightAllowed: 7200,
-      remoocWeightAllowed: 2600,
-      driverNum: 2,
-    },
-    {
-      transportId: 3,
-      transportNo: "T003",
-      remoocNo: "R003",
-      truckWeight: 5300,
-      remoocWeight: 2100,
-      truckWeightAllowed: 7100,
-      remoocWeightAllowed: 2550,
-      driverNum: 3,
-    },
-    {
-      transportId: 4,
-      transportNo: "T004",
-      remoocNo: "R004",
-      truckWeight: 5400,
-      remoocWeight: 2150,
-      truckWeightAllowed: 7300,
-      remoocWeightAllowed: 2650,
-      driverNum: 4,
-    },
-    {
-      transportId: 5,
-      transportNo: "T005",
-      remoocNo: "R005",
-      truckWeight: 5600,
-      remoocWeight: 2250,
-      truckWeightAllowed: 7400,
-      remoocWeightAllowed: 2700,
-      driverNum: 5,
-    },
-    {
-      transportId: 6,
-      transportNo: "T006",
-      remoocNo: "R006",
-      truckWeight: 5700,
-      remoocWeight: 2300,
-      truckWeightAllowed: 7500,
-      remoocWeightAllowed: 2750,
-      driverNum: 6,
-    },
-    {
-      transportId: 7,
-      transportNo: "T007",
-      remoocNo: "R007",
-      truckWeight: 5800,
-      remoocWeight: 2350,
-      truckWeightAllowed: 7600,
-      remoocWeightAllowed: 2800,
-      driverNum: 7,
-    },
-    {
-      transportId: 8,
-      transportNo: "T008",
-      remoocNo: "R008",
-      truckWeight: 5900,
-      remoocWeight: 2400,
-      truckWeightAllowed: 7700,
-      remoocWeightAllowed: 2850,
-      driverNum: 8,
-    },
-    {
-      transportId: 9,
-      transportNo: "T009",
-      remoocNo: "R009",
-      truckWeight: 6000,
-      remoocWeight: 2450,
-      truckWeightAllowed: 7800,
-      remoocWeightAllowed: 2900,
-      driverNum: 9,
-    },
-    {
-      transportId: 10,
-      transportNo: "T010",
-      remoocNo: "R010",
-      truckWeight: 6100,
-      remoocWeight: 2500,
-      truckWeightAllowed: 7900,
-      remoocWeightAllowed: 2950,
-      driverNum: 10,
-    },
-    {
-      transportId: 11,
-      transportNo: "T011",
-      remoocNo: "R011",
-      truckWeight: 6100,
-      remoocWeight: 2500,
-      truckWeightAllowed: 7900,
-      remoocWeightAllowed: 2950,
-      driverNum: 11,
-    },
-    {
-      transportId: 12,
-      transportNo: "T012",
-      remoocNo: "R012",
-      truckWeight: 6200,
-      remoocWeight: 2550,
-      truckWeightAllowed: 8000,
-      remoocWeightAllowed: 3000,
-      driverNum: 12,
-    },
-    {
-      transportId: 13,
-      transportNo: "T013",
-      remoocNo: "R013",
-      truckWeight: 6300,
-      remoocWeight: 2600,
-      truckWeightAllowed: 8100,
-      remoocWeightAllowed: 3050,
-      driverNum: 13,
-    },
-    {
-      transportId: 14,
-      transportNo: "T014",
-      remoocNo: "R014",
-      truckWeight: 6400,
-      remoocWeight: 2650,
-      truckWeightAllowed: 8200,
-      remoocWeightAllowed: 3100,
-      driverNum: 14,
-    },
-    {
-      transportId: 15,
-      transportNo: "T015",
-      remoocNo: "R015",
-      truckWeight: 6500,
-      remoocWeight: 2700,
-      truckWeightAllowed: 8300,
-      remoocWeightAllowed: 3150,
-      driverNum: 15,
-    },
-    {
-      transportId: 16,
-      transportNo: "T016",
-      remoocNo: "R016",
-      truckWeight: 6600,
-      remoocWeight: 2750,
-      truckWeightAllowed: 8400,
-      remoocWeightAllowed: 3200,
-      driverNum: 16,
-    },
-  ]);
+  const [editedRows, setEditedRows] = useState<dtoWeightCategory[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<dtoWeightCategory[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoWeightCategory[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const fetchDataCus = async () => {
+    try {
+      const res = await getWeightCategory();
+      setrowDataTemp(res.data.data);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
+  const validateRowData = useCallback(
+    (data: dtoWeightCategory): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.licensePlate) || {
+        isSaved: false,
+        isError: false,
+      };
 
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("transportNo"), data.licensePlate, 50, true)) {
+        newErrors.push("licensePlate");
+        isValid = false;
+      }
+      if (!validateField(t("remoocNo"), data.rmNo, 400, true)) {
+        newErrors.push("rmNo");
+        isValid = false;
+      }
+
+      if (!validateField(t("driverNum"), data.phoneNumber, 400, true)) {
+        newErrors.push("phoneNumber");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.licensePlate, {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.licensePlate === data.licensePlate
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.licensePlate !== event.data.licensePlate
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.licensePlate);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "transportNo",
-        headerName: t("transportNo"),
-        editable: true,
+        field: "licensePlate",
+        headerName:
+          t("transportNo") +
+          (validationErrors.includes("licensePlate") ? " ⚠️" : ""),
+        editable: (params) => !params.data.id,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
         width: 230,
       },
       {
-        field: "remoocNo",
-        headerName: t("remoocNo"),
-        editable: true,
+        field: "rmNo",
+        headerName:
+          t("remoocNo") + (validationErrors.includes("rmNo") ? " ⚠️" : ""),
+        editable: (params) => !params.data.id,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("rmNo")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
         width: 230,
       },
       {
-        field: "truckWeight",
+        field: "trailerWeight",
         headerName: t("truckWeight"),
         editable: true,
-        width: 230,
+        valueParser: (params) => parseFloat(params.newValue) || 0,
+        type: "numberColumn",
       },
       {
-        field: "remoocWeight",
+        field: "romoocWeight",
         headerName: t("remoocWeight"),
         editable: true,
+        valueParser: (params) => parseFloat(params.newValue) || 0,
+        type: "numberColumn",
         width: 230,
       },
       {
-        field: "truckWeightAllowed",
+        field: "allowedTrailerWeight",
         headerName: t("truckWeightAllowed"),
         editable: true,
+        valueParser: (params) => parseFloat(params.newValue) || 0,
         width: 300,
       },
       {
-        field: "remoocWeightAllowed",
+        field: "allowedRoomocWeight",
         headerName: t("remoocWeightAllowed"),
         editable: true,
+        valueParser: (params) => parseFloat(params.newValue) || 0,
+        type: "numberColumn",
         width: 300,
       },
       {
-        field: "driverNum",
-        headerName: t("driverNum"),
+        field: "phoneNumber",
+        headerName:
+          t("driverNum") +
+          (validationErrors.includes("phoneNumber") ? " ⚠️" : ""),
         editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("phoneNumber")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
         width: 230,
       },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
+    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
   );
-
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCusIDs]);
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.licensePlate === row.licensePlate);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoWeightCategory[]);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.transportId === event.data.transportId
+      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.licensePlate === row.licensePlate && existingRow !== row
+        )
       );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.transportId === event.data.transportId ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows]);
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) =>
+            mes("duplicateID", { id: row.licensePlate })
+          )
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) =>
+          !rowDataTemp.some(
+            (existing) => existing.licensePlate === row.licensePlate
+          )
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.licensePlate === row.licensePlate
+        );
+        if (isUpdated && !updatedRowIds.has(row.licensePlate)) {
+          updatedRowIds.add(row.licensePlate);
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => invalidRow.licensePlate === row.licensePlate
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              console.log(row);
+              await addWeightCategory(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow = {
+                licensePlate: row.licensePlate,
+                trailerWeight: row.trailerWeight,
+                romoocWeight: row.romoocWeight,
+                allowedTrailerWeight: row.allowedTrailerWeight,
+                allowedRoomocWeight: row.allowedRoomocWeight,
+                rmNo: row.rmNo,
+                phoneNumber: row.phoneNumber,
+                trailerDate: new Date(),
+                romoocDate: new Date(),
+              };
+              await updateWeightCategory(row.id, updatedRow);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => editedRow.licensePlate === row.licensePlate
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+
+      setEditedRows([]);
+      setDuplicateCusIDs([]);
+      fetchDataCus();
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
 
-  // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Transport[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: dtoWeightCategory[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          transportId: currentRowCount + i + 1, // Đảm bảo transportId là duy nhất
-          transportNo: "",
-          remoocNo: "",
-          truckWeight: 0,
-          remoocWeight: 0,
-          truckWeightAllowed: 0,
-          remoocWeightAllowed: 0,
-          driverNum: 0,
+          licensePlate: "",
+          trailerWeight: 1,
+          romoocWeight: 1,
+          allowedTrailerWeight: 1,
+          allowedRoomocWeight: 1,
+          rmNo: "",
+          phoneNumber: "",
+          trailerDate: new Date(),
+          romoocDate: new Date(),
         });
       }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(t("rowsAdded"));
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(t("invalidRowCount"));
+      toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
 
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
+      try {
+        for (const data of selectedData) {
+          await deteleWeightCategory(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) =>
+            !selectedData.some((data) => data.licensePlate === row.licensePlate)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(t("noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -361,7 +440,7 @@ const Transportation = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={12}
               columnFlex={1}
             />
           </>

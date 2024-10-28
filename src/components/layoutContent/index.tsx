@@ -33,7 +33,7 @@ function LayoutContent({ layoutType, content1, content2 }: LayoutContentProps) {
       >
         <section
           style={{
-            flex: 6,
+            flex: 6.5,
             padding: "12px",
             width: "65%",
             height: "auto",
@@ -45,7 +45,7 @@ function LayoutContent({ layoutType, content1, content2 }: LayoutContentProps) {
         </section>
         <section
           style={{
-            flex: 4,
+            flex: 3.5,
             width: "35%",
             height: "fit-content",
             padding: "12px",

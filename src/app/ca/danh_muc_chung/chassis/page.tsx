@@ -1,105 +1,91 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd";
-import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
-
-// Định nghĩa interface Chassis
-export interface Chassis {
-  chassisID: number;
-  group: string;
-  description: string;
-  weight: string;
-}
+import LayoutContent from "@/components/layoutContent";
+import { dtoChassis } from "@/model/ca/danh_muc_chung/chassis";
+import { getChassis } from "@/services/ca/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { useTranslations } from "next-intl";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
 
 const Chassis: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Chassis[]>([]);
-  const [rowData, setRowData] = useState<Chassis[]>([
-    {
-      chassisID: 1,
-      group: "Group A",
-      description: "Heavy-duty chassis for large vehicles",
-      weight: "1500kg",
-    },
-    {
-      chassisID: 2,
-      group: "Group B",
-      description: "Lightweight chassis for compact cars",
-      weight: "900kg",
-    },
-    {
-      chassisID: 3,
-      group: "Group A",
-      description: "Reinforced chassis for trucks",
-      weight: "1800kg",
-    },
-    {
-      chassisID: 4,
-      group: "Group C",
-      description: "Standard chassis for mid-size sedans",
-      weight: "1200kg",
-    },
-    {
-      chassisID: 5,
-      group: "Group B",
-      description: "Economy chassis for fuel-efficient vehicles",
-      weight: "950kg",
-    },
-    {
-      chassisID: 6,
-      group: "Group D",
-      description: "Chassis designed for electric vehicles",
-      weight: "1100kg",
-    },
-    {
-      chassisID: 7,
-      group: "Group A",
-      description: "Heavy-duty chassis for construction vehicles",
-      weight: "2000kg",
-    },
-    {
-      chassisID: 8,
-      group: "Group C",
-      description: "Lightweight chassis for performance cars",
-      weight: "1000kg",
-    },
-    {
-      chassisID: 9,
-      group: "Group B",
-      description: "Chassis designed for hybrid vehicles",
-      weight: "1050kg",
-    },
-    {
-      chassisID: 10,
-      group: "Group D",
-      description: "Advanced chassis for autonomous vehicles",
-      weight: "1300kg",
-    },
-  ]);
+  // const [editedRows, setEditedRows] = useState<dtoChassis[]>([]);
   const t = useTranslations("Chassis");
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  // const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  // const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [searchTerm, setSearchTerm] = useState(""); // New search term state
+  const [rowData, setRowData] = useState<dtoChassis[]>([]);
+  // const [rowDataTemp, setrowDataTemp] = useState<dtoChassis[]>([]);
+  // const [rowStatus, setRowStatus] = useState<
+  //   Map<string, { isSaved: boolean; isError: boolean }>
+  // >(new Map());
+  // const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
+  const fetchDataCus = async () => {
+    try {
+      const res = await getChassis();
+      // setrowDataTemp(res.data.data);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
+  // Filter rowData based on searchTerm
+  // Filter rowData based only on id
+  const filteredData = useMemo(
+    () =>
+      rowData.filter((row) =>
+        row.id.toLowerCase().includes(searchTerm.toLowerCase())
+      ),
+    [rowData, searchTerm]
+  );
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "chassisID", headerName: t("chassisID"), editable: true },
-      { field: "group", headerName: t("group"), editable: true },
-      { field: "description", headerName: t("description"), editable: true },
-      { field: "weight", headerName: t("weight"), editable: true },
+      {
+        field: "id",
+        headerName: t("chassisID"),
+        editable: false,
+      },
+      {
+        field: "chzGroup",
+        headerName: t("group"),
+        editable: false,
+        // cellStyle: (params) =>
+        //   params.data.isError && validationErrors.includes("chzGroup")
+        //     ? { border: "1px solid orange" }
+        //     : null, // Trả về null nếu không có lỗi
+      },
+      {
+        field: "groupDESC",
+        headerName: t("description"),
+        editable: false,
+        // cellStyle: (params) =>
+        //   params.data.isError && validationErrors.includes("groupDESC")
+        //     ? { border: "1px solid orange" }
+        //     : null, // Trả về null nếu không có lỗi
+      },
+      {
+        field: "tareWGT",
+        headerName: t("weight"),
+        editable: false,
+        // valueParser: (params) => {
+        //   // Chuyển đổi giá trị nhập vào thành số, hoặc trả về 0 nếu không hợp lệ
+        //   const parsedValue = parseFloat(params.newValue);
+        //   return isNaN(parsedValue) ? 0 : parsedValue;
+        // },
+        // cellStyle: (params) =>
+        //   params.data.isError && validationErrors.includes("tareWGT")
+        //     ? { border: "1px solid orange" }
+        //     : null,
+      },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -108,79 +94,219 @@ const Chassis: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
+  // const validateRowData = useCallback(
+  //   (data: dtoChassis): boolean => {
+  //     // Retrieve or set default status
+  //     const currentStatus = rowStatus.get(data.id) || {
+  //       isSaved: false,
+  //       isError: false,
+  //     };
 
+  //     // Skip validation if the row is already saved
+  //     if (currentStatus.isSaved) {
+  //       return true;
+  //     }
+
+  //     let isValid = true;
+  //     const newErrors: string[] = [];
+
+  //     // Apply validation checks
+  //     if (!validateField(t("group"), data.chzGroup, 400, true)) {
+  //       newErrors.push("chzGroup");
+  //       isValid = false;
+  //     }
+  //     if (!validateField(t("description"), data.groupDESC, 400, true)) {
+  //       newErrors.push("groupDESC");
+  //       isValid = false;
+  //     }
+
+  //     setValidationErrors(newErrors);
+
+  //     // Update rowStatus with the current validation outcome
+  //     setRowStatus((prevStatus) =>
+  //       new Map(prevStatus).set(data.id, {
+  //         isSaved: isValid,
+  //         isError: !isValid,
+  //       })
+  //     );
+
+  //     // Update rowData with validation result
+  //     setRowData((prevRowData) =>
+  //       prevRowData.map((row) =>
+  //         row.id === data.id
+  //           ? { ...row, isError: !isValid, isSaved: isValid }
+  //           : row
+  //       )
+  //     );
+
+  //     return isValid;
+  //   },
+  //   [t, rowStatus]
+  // );
+  // useEffect(() => {
+  //   if (gridRef.current) {
+  //     gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+  //   }
+  // }, [validationErrors]);
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.chassisID === event.data.chassisID
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.chassisID === event.data.chassisID ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+  // // Xử lý sự kiện khi thay đổi dữ liệu ô
+  // const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+  //   setEditedRows((prev) => {
+  //     const existingRow = prev.find((row) => row.id === event.data.id);
+  //     if (existingRow) {
+  //       return prev.map((row) =>
+  //         row.id === event.data.id ? { ...event.data } : row
+  //       );
+  //     }
+  //     return [...prev, { ...event.data }];
+  //   });
+  // }, []);
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
+  // const onSave = useCallback(async () => {
+  //   if (editedRows.length > 0) {
+  //     const updatedRowIds = new Set<string>();
+  //     const newRows = editedRows.filter(
+  //       (row) => !rowDataTemp.some((existing) => existing.id === row.id)
+  //     );
+  //     const updatedRows = editedRows.filter((row) => {
+  //       const isUpdated = rowDataTemp.some(
+  //         (existing) => existing.id === row.id
+  //       );
+  //       if (isUpdated && !updatedRowIds.has(row.id)) {
+  //         updatedRowIds.add(row.id);
+  //         return true;
+  //       }
+  //       return false;
+  //     });
+
+  //     try {
+  //       // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+  //       const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+  //       if (invalidRows.length > 0) {
+  //         toast.error(t("error.invalidData"));
+
+  //         // Đánh dấu lỗi cho các dòng không hợp lệ
+  //         setRowData((prevRowData) =>
+  //           prevRowData.map((row) =>
+  //             invalidRows.some((invalidRow) => invalidRow.id === row.id)
+  //               ? { ...row, isError: true, isSaved: false }
+  //               : row
+  //           )
+  //         );
+  //         return; // Dừng lại nếu có lỗi
+  //       }
+
+  //       // Xử lý thêm các hàng mới
+  //       if (newRows.length > 0) {
+  //         await Promise.all(
+  //           newRows.map(async (row) => {
+  //             await addChassis(row);
+  //           })
+  //         );
+  //         toast.success(
+  //           t("success.newCustomersAdded", { count: newRows.length })
+  //         );
+  //       }
+
+  //       // Xử lý cập nhật các hàng đã có
+  //       if (updatedRows.length > 0) {
+  //         await Promise.all(
+  //           updatedRows.map(async (row: any) => {
+  //             // Define `row` with the required fields for update
+  //             const updatedRow = {
+  //               id: row.id,
+  //               chzGroup: row.chzGroup || "",
+  //               groupDESC: row.groupDESC || "",
+  //               tareWGT: row.tareWGT || "",
+  //             };
+  //             await updateChassis(row.id, updatedRow);
+  //           })
+  //         );
+  //         toast.success(
+  //           t("success.customersUpdated", { count: updatedRows.length })
+  //         );
+  //       }
+
+  //       // Sau khi lưu thành công, đặt lại cờ cho các dòng
+  //       setRowData((prevRowData) =>
+  //         prevRowData.map((row) =>
+  //           editedRows.some((editedRow) => editedRow.id === row.id)
+  //             ? { ...row, isError: false, isSaved: true }
+  //             : row
+  //         )
+  //       );
+  //     } catch (error: any) {
+  //       const errorMessage =
+  //         error.response?.data?.message || error.message || "Unknown error";
+  //       toast.error(t("error.processingRows", { error: errorMessage }));
+  //     }
+
+  //     setEditedRows([]);
+  //     fetchDataCus();
+  //   } else {
+  //     toast.info(t("info.noChanges"));
+  //   }
+  // }, [editedRows, rowDataTemp, validateRowData, t]);
 
   // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
+  // const addRow = useCallback(() => {
+  //   setIsModalVisible(true); // Hiển thị modal
+  // }, []);
 
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: Chassis[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          chassisID: currentRowCount + i + 1,
-          group: "",
-          description: "",
-          weight: "",
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
-    } else {
-      message.error(t("plsvalid"));
-    }
-  }, [newRowsCount, rowData, t]);
+  // const handleModalOk = useCallback(() => {
+  //   if (newRowsCount > 0) {
+  //     const newRows: dtoChassis[] = [];
+  //     for (let i = 0; i < newRowsCount; i++) {
+  //       newRows.push({
+  //         id: "",
+  //         chzGroup: "",
+  //         groupDESC: "",
+  //         tareWGT: 1,
+  //       });
+  //     }
+
+  //     // Use unshift to add new rows to the top
+  //     setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+  //     setIsModalVisible(false); // Close modal
+  //     toast.success(t("success.rowsAdded", { count: newRowsCount }));
+  //   } else {
+  //     toast.error(t("error.invalidRowCount"));
+  //   }
+  // }, [newRowsCount, t]);
 
   // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
+  // const handleModalCancel = useCallback(() => {
+  //   setIsModalVisible(false); // Đóng modal
+  // }, []);
 
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  // const deleteRow = useCallback(async () => {
+  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
-    }
-  }, [rowData, t]);
+  //   if (selectedNodes && selectedNodes.length > 0) {
+  //     const selectedData = selectedNodes.map((node) => node.data);
+  //     try {
+  //       for (const data of selectedData) {
+  //         await deteleChassis(data.id); // Xóa từng khách hàng dựa trên cusID
+  //       }
+  //       const remainingRows = rowData.filter(
+  //         (row) => !selectedData.some((data) => data.cusID === row.id)
+  //       );
+  //       setRowData(remainingRows);
+  //       toast.success(t("success.rowsDeleted"));
+  //       fetchDataCus();
+  //     } catch (error: any) {
+  //       toast.error(
+  //         t("error.deletingRows", { error: error.response?.data?.message })
+  //       );
+  //     }
+  //   } else {
+  //     toast.warning(t("warning.noRowsSelected"));
+  //   }
+  // }, [rowData, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -188,7 +314,7 @@ const Chassis: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
+      {/* <Modal
         title={t("rowadd")}
         visible={isModalVisible}
         onOk={handleModalOk}
@@ -202,26 +328,31 @@ const Chassis: React.FC = () => {
           onChange={(value) => setNewRowsCount(value || 1)}
           style={{ marginLeft: "5px" }}
         />
-      </Modal>
+      </Modal> */}
       <LayoutContent
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "left",
+                marginBottom: "12px",
+              }}
+            >
+              <InputSearch
+                placeholder={t("search")}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
             <AgGridComponent
-              rowData={rowData}
+              rowData={filteredData}
               columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
+              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={13}
               columnFlex={1}
             />
           </>

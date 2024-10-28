@@ -5,7 +5,7 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { Customerr } from "@/model/ca/danh_muc_chung/customer";
+import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
 import {
   addCustomer,
   deteleCustomer,
@@ -30,13 +30,13 @@ import "./index.scss";
 
 const Customer: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Customerr[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<Customerr[]>([]);
+  const [editedRows, setEditedRows] = useState<dtoCustomer[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<dtoCustomer[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
-  const [rowDataTemp, setrowDataTemp] = useState<Customerr[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoCustomer[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const t = useTranslations("Custommer");
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
@@ -55,7 +55,7 @@ const Customer: React.FC = () => {
     fetchDataCus();
   }, []);
   const validateRowData = useCallback(
-    (data: Customerr): boolean => {
+    (data: dtoCustomer): boolean => {
       // Retrieve or set default status
       const currentStatus = rowStatus.get(data.cusID) || {
         isSaved: false,
@@ -229,7 +229,7 @@ const Customer: React.FC = () => {
         const exists = acc.some((r) => r.cusID === row.cusID);
         if (!exists) acc.push(row);
         return acc;
-      }, [] as Customerr[]);
+      }, [] as dtoCustomer[]);
 
       // Check if there are any duplicate cusID entries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
@@ -347,7 +347,7 @@ const Customer: React.FC = () => {
 
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Customerr[] = [];
+      const newRows: dtoCustomer[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           cusID: "",
