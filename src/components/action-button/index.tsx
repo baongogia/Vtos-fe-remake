@@ -7,9 +7,9 @@ import "./index.scss";
 import { useTranslations } from "next-intl";
 
 type ActionButtonsProps = {
-  onAdd: () => void;
-  onSave: () => void;
-  onDelete: () => void;
+  onAdd?: () => void;
+  onSave?: () => void;
+  onDelete?: () => void;
   // onQuery: () => void; // Thêm hàm cho nút Truy vấn
   isAddHidden?: boolean;
   isSaveHidden?: boolean;

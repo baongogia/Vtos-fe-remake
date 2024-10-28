@@ -1,129 +1,355 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
-
-interface Commodity {
-  // id: number;
-  commodityCode: string,
-  commodityName: string,
-  commodityType: string
-}
-
-// Declare validation rules for fields
-// const ruleFields = {
-//   commodityCode: String,
-//   commodityName: String,
-//   commodityType: String
-// };
+import LayoutContent from "@/components/layoutContent";
+import { dtoCommodity } from "@/model/ca/hang_hoa/commodity";
+import {
+  addCommodity,
+  deleteCommodity,
+  getCommodity,
+  updateCommodity,
+} from "@/services/ca/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, Modal } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { useTranslations } from "next-intl";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { toast } from "react-toastify";
 
 const Commodity: React.FC = () => {
   const t = useTranslations("Commodity");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Commodity[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<Commodity[]>(
-    Array.from({ length: 20 }, (_, index) => ({
-      commodityCode: `Code ${index + 1}`,
-      commodityName: t("commodityName") +` ${String.fromCharCode(65 + index)}`,
-      commodityType: t("commodityType") + ` ${String.fromCharCode(65 + index)}`,
-    }))
-  );
-  
-
+  const [editedRows, setEditedRows] = useState<dtoCommodity[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<dtoCommodity[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoCommodity[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const fetchDataCus = async () => {
+    try {
+      const res = await getCommodity();
+      setrowDataTemp(res.data.data);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
+  const validateRowData = useCallback(
+    (data: dtoCommodity): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.cmdCD) || {
+        isSaved: false,
+        isError: false,
+      };
 
-  const columnDefs: ColDef[] = useMemo(() => [
-    { field: "commodityCode", headerName: t("commodityCode"), editable: true, valueFormatter: ({ value }) => new Date(value).toLocaleString(), },
-    { field: "commodityName", headerName: t("commodityName"), editable: true, valueFormatter: ({ value }) => new Date(value).toLocaleString(), },
-    { field: "commodityType", headerName: t("commodityType"), editable: true, valueFormatter: ({ value }) => new Date(value).toLocaleString(), },
-  ], [t]);
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
 
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("commodityCode"), data.cmdCD, 50, true)) {
+        newErrors.push("cmdCD");
+        isValid = false;
+      }
+      if (!validateField(t("commodityName"), data.cmdName, 400, true)) {
+        newErrors.push("cmdName");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.cmdCD, {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.cmdCD === data.cmdCD
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.cmdCD !== event.data.cmdCD
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.cmdCD);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "cmdCD",
+        headerName:
+          t("commodityCode") +
+          (validationErrors.includes("cmdCD") ? " ⚠️" : ""),
+        editable: (params) => !params.data.id,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+        width: 230,
+      },
+      {
+        field: "cmdName",
+        headerName:
+          t("commodityName") +
+          (validationErrors.includes("cmdName") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("cmdName")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
+        width: 230,
+      },
+      {
+        field: "cargoType2",
+        headerName:
+          t("commodityType") +
+          (validationErrors.includes("cargoType2") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("cargoType2")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
+        width: 230,
+      },
+    ],
+    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
+  );
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  }, [t]); 
-  
+  }, [t]);
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCusIDs]);
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.cmdCD === row.cmdCD);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoCommodity[]);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.commodityCode === event.data.commodityCode
+      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.cmdCD === row.cmdCD && existingRow !== row
+        )
       );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.commodityCode === event.data.commodityCode ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
-  }, [editedRows]);
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.cmdCD }))
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) => !rowDataTemp.some((existing) => existing.cmdCD === row.cmdCD)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.cmdCD === row.cmdCD
+        );
+        if (isUpdated && !updatedRowIds.has(row.cmdCD)) {
+          updatedRowIds.add(row.cmdCD);
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some((invalidRow) => invalidRow.cmdCD === row.cmdCD)
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              console.log(row);
+              await addCommodity(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow = {
+                cmdCD: row.cmdCD,
+                cmdName: row.cmdName,
+                cargoType2: row.cargoType2,
+              };
+              await updateCommodity(row.id, updatedRow);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.cmdCD === row.cmdCD)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+
+      setEditedRows([]);
+      setDuplicateCusIDs([]);
+      fetchDataCus();
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
 
-  // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Commodity[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: dtoCommodity[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          commodityCode: `Commodity${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
-          commodityName: "",
-          commodityType: "",
+          cmdCD: "",
+          cmdName: "",
+          cargoType2: "",
         });
       }
-      setRowData((prev: any) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} rows added successfully!`);
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      message.error("Please enter a valid number of rows to add.");
+      toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
 
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      try {
+        for (const data of selectedData) {
+          await deleteCommodity(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.cmdCD === row.cmdCD)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning("No rows selected to delete.");
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -164,7 +390,7 @@ const Commodity: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={12}
               columnFlex={1}
             />
           </>

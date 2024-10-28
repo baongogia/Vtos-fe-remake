@@ -1,128 +1,120 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
-
-interface WorkerTeam {
-  workerCode: string;
-  fullName: string;
-  groupType: string;
-  operationalStatus: string;
-  branch: string;
-}
+import LayoutContent from "@/components/layoutContent";
+import { dtoWGroup } from "@/model/ca/hang_hoa/wGroup";
+import { deleteWGroup, getWGroup } from "@/services/ca/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { useTranslations } from "next-intl";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { toast } from "react-toastify";
 
 const WorkerTeam: React.FC = () => {
   const t = useTranslations("WorkerTeam");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<WorkerTeam[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<WorkerTeam[]>(
-    Array.from({ length: 20 }, (_, index) => ({
-      workerCode: `Code ${index + 1}`,
-      fullName: t("fullName") + ` ${String.fromCharCode(65 + index)}`,
-      groupType: t("groupType") + ` ${String.fromCharCode(65 + index)}`,
-      operationalStatus: t("operationalStatus") + ` ${String.fromCharCode(65 + index)}`,
-      branch: t("branch") + ` ${String.fromCharCode(65 + index)}`,
-    }))
-  );
-
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<dtoWGroup[]>([]);
+  const fetchDataCus = async () => {
+    try {
+      const res = await getWGroup();
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
 
-  const columnDefs: ColDef[] = useMemo(() => [
-    { field: "workerCode", headerName: t("workerCode"), editable: true },
-    { field: "fullName", headerName: t("fullName"), editable: true },
-    { field: "groupType", headerName: t("groupType"), editable: true },
-    { field: "operationalStatus", headerName: t("operationalStatus"), editable: true },
-    { field: "branch", headerName: t("branch"), editable: true },
-  ], [t]);
-  
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, []);
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "wGroupCD",
+        headerName: t("workerCode"),
+        editable: false,
+        width: 230,
+      },
+      {
+        field: "wGroupName",
+        headerName: t("fullName"),
+        editable: false,
+        width: 230,
+      },
+      {
+        field: "departmentCD",
+        headerName: t("groupType"),
+        editable: false,
+        width: 230,
+      },
+      {
+        field: "action",
+        headerName: t("operationalStatus"),
+        editable: false,
+        width: 230,
+      },
+      {
+        field: "workerGroupType",
+        headerName: t("branch"),
+        editable: false,
+        width: 230,
+      },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
+  );
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  }, [t]); 
-
+  }, [t]);
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, []);
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.workerCode === event.data.workerCode
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.workerCode === event.data.workerCode ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
-
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
-  }, [editedRows]);
-
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: WorkerTeam[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          workerCode: `CommodityType${currentRowCount + i + 1}`, // Đảm bảo là duy nhất
-          fullName: "",
-          groupType: "",
-          operationalStatus: "",
-          branch: "",
-        });
-      }
-      setRowData((prev: any) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} rows added successfully!`);
-    } else {
-      message.error("Please enter a valid number of rows to add.");
-    }
-  }, [newRowsCount, rowData]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
+      try {
+        for (const data of selectedData) {
+          await deleteWGroup(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.wGroupCD === row.wGroupCD)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning("No rows selected to delete.");
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -130,38 +122,17 @@ const WorkerTeam: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title="Add Rows"
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("addQuestion")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
-
       <LayoutContent
         layoutType={1}
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
+              <ActionButtons isAddHidden onDelete={deleteRow} isSaveHidden />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={1}
