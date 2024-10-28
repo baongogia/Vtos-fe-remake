@@ -4,165 +4,54 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { dtoDeliveryMethod } from "@/model/ca/container/deliveryMethod";
+import { getDeliveryMethod } from "@/services/ca/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
 
-interface InfoMethod {
-  methodId: number;
-  transportationCode: string;
-  transportationName: string;
-  deliveryDirection: string;
-  methodType: string;
-}
 const Method = () => {
   const t = useTranslations("Method");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<InfoMethod[]>([]);
-  const [rowData, setRowData] = useState<InfoMethod[]>([
-    {
-      methodId: 1,
-      transportationCode: "T001",
-      transportationName: "Transport 1",
-      deliveryDirection: "North",
-      methodType: "Type A",
-    },
-    {
-      methodId: 2,
-      transportationCode: "T002",
-      transportationName: "Transport 2",
-      deliveryDirection: "South",
-      methodType: "Type B",
-    },
-    {
-      methodId: 3,
-      transportationCode: "T003",
-      transportationName: "Transport 3",
-      deliveryDirection: "East",
-      methodType: "Type C",
-    },
-    {
-      methodId: 4,
-      transportationCode: "T004",
-      transportationName: "Transport 4",
-      deliveryDirection: "West",
-      methodType: "Type A",
-    },
-    {
-      methodId: 5,
-      transportationCode: "T005",
-      transportationName: "Transport 5",
-      deliveryDirection: "North",
-      methodType: "Type B",
-    },
-    {
-      methodId: 6,
-      transportationCode: "T006",
-      transportationName: "Transport 6",
-      deliveryDirection: "South",
-      methodType: "Type C",
-    },
-    {
-      methodId: 7,
-      transportationCode: "T007",
-      transportationName: "Transport 7",
-      deliveryDirection: "East",
-      methodType: "Type A",
-    },
-    {
-      methodId: 8,
-      transportationCode: "T008",
-      transportationName: "Transport 8",
-      deliveryDirection: "West",
-      methodType: "Type B",
-    },
-    {
-      methodId: 9,
-      transportationCode: "T009",
-      transportationName: "Transport 9",
-      deliveryDirection: "North",
-      methodType: "Type C",
-    },
-    {
-      methodId: 10,
-      transportationCode: "T010",
-      transportationName: "Transport 10",
-      deliveryDirection: "South",
-      methodType: "Type A",
-    },
-    {
-      methodId: 11,
-      transportationCode: "T011",
-      transportationName: "Transport 11",
-      deliveryDirection: "East",
-      methodType: "Type D",
-    },
-    {
-      methodId: 12,
-      transportationCode: "T012",
-      transportationName: "Transport 12",
-      deliveryDirection: "North",
-      methodType: "Type E",
-    },
-    {
-      methodId: 13,
-      transportationCode: "T013",
-      transportationName: "Transport 13",
-      deliveryDirection: "West",
-      methodType: "Type F",
-    },
-    {
-      methodId: 14,
-      transportationCode: "T014",
-      transportationName: "Transport 14",
-      deliveryDirection: "South",
-      methodType: "Type G",
-    },
-    {
-      methodId: 15,
-      transportationCode: "T015",
-      transportationName: "Transport 15",
-      deliveryDirection: "Northeast",
-      methodType: "Type H",
-    },
-    {
-      methodId: 16,
-      transportationCode: "T016",
-      transportationName: "Transport 16",
-      deliveryDirection: "Southeast",
-      methodType: "Type I",
-    },
-  ]);
+  const [editedRows, setEditedRows] = useState<dtoDeliveryMethod[]>([]);
+
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Number of new rows to add
   const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
   const gridRef = useRef<AgGridReact>(null);
-
+  const [rowData, setRowData] = useState<dtoDeliveryMethod[]>([]);
+  // const [rowDataTemp, setrowDataTemp] = useState<dtoMethodDelivery[]>([]);
+  // const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  // const [rowStatus, setRowStatus] = useState<
+  //   Map<string, { isSaved: boolean; isError: boolean }>
+  // >(new Map());
+  // const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const fetchDataCus = async () => {
+    try {
+      const res = await getDeliveryMethod();
+      // setrowDataTemp(res.data.data);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "transportationCode",
+        field: "dMethodCD",
         headerName: t("transportationCode"),
-        editable: true,
+        editable: false,
         width: 230,
       },
       {
-        field: "transportationName",
+        field: "dMethodName",
         headerName: t("transportationName"),
-        editable: true,
-        width: 230,
-      },
-      {
-        field: "deliveryDirection",
-        headerName: t("deliveryDirection"),
-        editable: true,
-        width: 230,
-      },
-      {
-        field: "methodType",
-        headerName: t("methodType"),
-        editable: true,
+        editable: false,
         width: 230,
       },
     ],
@@ -183,11 +72,11 @@ const Method = () => {
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
       const existingRow = prev.find(
-        (row) => row.methodId === event.data.methodId
+        (row) => row.dMethodCD === event.data.dMethodCD
       );
       if (existingRow) {
         return prev.map((row) =>
-          row.methodId === event.data.methodId ? { ...event.data } : row
+          row.dMethodCD === event.data.dMethodCD ? { ...event.data } : row
         );
       }
       return [...prev, { ...event.data }];
@@ -209,15 +98,11 @@ const Method = () => {
   // Handle modal OK button
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: InfoMethod[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: dtoDeliveryMethod[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          methodId: currentRowCount + i + 1, // Ensure unique methodId
-          transportationCode: "",
-          transportationName: "",
-          deliveryDirection: "",
-          methodType: "",
+          dMethodCD: "",
+          dMethodName: "string",
         });
       }
       setRowData((prev) => [...prev, ...newRows]); // Add new rows to rowData
@@ -226,7 +111,7 @@ const Method = () => {
     } else {
       message.error(t("invalidRowCount"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, rowData, t]);
 
   // Handle modal cancel button
   const handleModalCancel = useCallback(() => {
@@ -246,7 +131,7 @@ const Method = () => {
     } else {
       message.warning(t("noRowsSelected"));
     }
-  }, [rowData]);
+  }, [rowData, t]);
 
   if (!isClient) {
     return null; // Prevent server-side rendering

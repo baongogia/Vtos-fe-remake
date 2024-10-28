@@ -1,4 +1,4 @@
-export interface Customerr {
+export interface dtoCustomer {
   cusID: string;
   cusName?: string | null;
   staffCD?: string | null;

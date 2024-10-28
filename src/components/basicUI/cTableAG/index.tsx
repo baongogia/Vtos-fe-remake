@@ -70,8 +70,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         params.node?.rowIndex != null ? params.node.rowIndex + 1 : "",
       width: 70,
       pinned: "left",
+      lockPosition: true,
       editable: false,
       suppressMenu: true,
+      resizable: false,
       cellStyle: (params: CellClassParams<any>): CellStyle => {
         if (params.data.isSaved) {
           return {

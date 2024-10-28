@@ -4,210 +4,193 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { dtoMethodDelivery } from "@/model/ca/container/method";
+import {
+  addMethodDelivery,
+  deteleMethodDelivery,
+  getMethodDelivery,
+  updateMethodDelivery,
+} from "@/services/ca/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, message, Modal } from "antd";
+import { InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
 
-// Define the interface for your method data
-export interface Method {
-  serviceCode: number;
-  serviceName: string;
-  cfsService: string;
-  shipService: boolean;
-  yardService: boolean;
-  nonContainerService: boolean;
-  sanitationService: boolean;
-  executionTime: Date;
-}
+// Define the interface for your dtoMethodDelivery data
 
 function InfoMethod() {
   const t = useTranslations("InfoMethod");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Method[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<Method[]>([
-    {
-      serviceCode: 1,
-      serviceName: "Service A",
-      cfsService: "CFS 1",
-      shipService: true,
-      yardService: false,
-      nonContainerService: true,
-      sanitationService: false,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 2,
-      serviceName: "Service B",
-      cfsService: "CFS 2",
-      shipService: false,
-      yardService: true,
-      nonContainerService: false,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 3,
-      serviceName: "Service C",
-      cfsService: "CFS 3",
-      shipService: false,
-      yardService: true,
-      nonContainerService: false,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 4,
-      serviceName: "Service D",
-      cfsService: "CFS 4",
-      shipService: false,
-      yardService: true,
-      nonContainerService: false,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 5,
-      serviceName: "Service E",
-      cfsService: "CFS 5",
-      shipService: false,
-      yardService: true,
-      nonContainerService: false,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 6,
-      serviceName: "Service F",
-      cfsService: "CFS 6",
-      shipService: true,
-      yardService: false,
-      nonContainerService: true,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 7,
-      serviceName: "Service G",
-      cfsService: "CFS 7",
-      shipService: false,
-      yardService: true,
-      nonContainerService: false,
-      sanitationService: false,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 8,
-      serviceName: "Service H",
-      cfsService: "CFS 8",
-      shipService: true,
-      yardService: true,
-      nonContainerService: true,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 9,
-      serviceName: "Service I",
-      cfsService: "CFS 9",
-      shipService: false,
-      yardService: false,
-      nonContainerService: true,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 10,
-      serviceName: "Service J",
-      cfsService: "CFS 10",
-      shipService: true,
-      yardService: true,
-      nonContainerService: false,
-      sanitationService: false,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 11,
-      serviceName: "Service K",
-      cfsService: "CFS 11",
-      shipService: false,
-      yardService: true,
-      nonContainerService: true,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 12,
-      serviceName: "Service L",
-      cfsService: "CFS 12",
-      shipService: true,
-      yardService: false,
-      nonContainerService: false,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 13,
-      serviceName: "Service M",
-      cfsService: "CFS 13",
-      shipService: false,
-      yardService: true,
-      nonContainerService: true,
-      sanitationService: false,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 14,
-      serviceName: "Service N",
-      cfsService: "CFS 14",
-      shipService: true,
-      yardService: true,
-      nonContainerService: false,
-      sanitationService: false,
-      executionTime: new Date(),
-    },
-    {
-      serviceCode: 15,
-      serviceName: "Service O",
-      cfsService: "CFS 15",
-      shipService: false,
-      yardService: false,
-      nonContainerService: true,
-      sanitationService: true,
-      executionTime: new Date(),
-    },
-  ]);
-
+  const [editedRows, setEditedRows] = useState<dtoMethodDelivery[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<dtoMethodDelivery[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoMethodDelivery[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const fetchDataCus = async () => {
+    try {
+      const res = await getMethodDelivery();
+      setrowDataTemp(res.data.data);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
+  const validateRowData = useCallback(
+    (data: dtoMethodDelivery): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.cjModeCD) || {
+        isSaved: false,
+        isError: false,
+      };
 
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("serviceCode"), data.cjModeCD, 50, true)) {
+        newErrors.push("cjModeCD");
+        isValid = false;
+      }
+      if (!validateField(t("serviceName"), data.cjModeName, 400, true)) {
+        newErrors.push("cjModeName");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.cjModeCD, {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.cjModeCD === data.cjModeCD
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.cjModeCD !== event.data.cjModeCD
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.cjModeCD);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "serviceCode", headerName: t("serviceCode"), editable: true },
-      { field: "serviceName", headerName: t("serviceName"), editable: true },
-      { field: "cfsService", headerName: t("cfsService"), editable: true },
-      { field: "shipService", headerName: t("shipService"), editable: true },
-      { field: "yardService", headerName: t("yardService"), editable: true },
       {
-        field: "nonContainerService",
+        field: "cjModeCD",
+        headerName:
+          t("serviceCode") +
+          (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
+        // editable: (params) => !params.data.cjModeCD,
+        editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+      },
+      {
+        field: "cjModeName",
+        headerName:
+          t("serviceName") +
+          (validationErrors.includes("cjModeName") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("cjModeName")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
+      },
+      {
+        field: "ischkCFS",
+        headerName: t("ischkCFS"),
+        editable: true,
+        type: "numberColumn",
+        // valueParser: (params) => {
+        //   // Chuyển đổi giá trị nhập vào thành số, hoặc trả về 0 nếu không hợp lệ
+        //   const parsedValue = parseFloat(params.newValue);
+        //   return isNaN(parsedValue) ? 0 : parsedValue;
+        // },
+      },
+      { field: "isCFSSRV", headerName: t("cfsService"), editable: true },
+      { field: "isShipSRV", headerName: t("shipService"), editable: true },
+      { field: "isYardSRV", headerName: t("yardService"), editable: true },
+      {
+        field: "isNonContSkVbit",
         headerName: t("nonContainerService"),
         editable: true,
       },
       {
-        field: "sanitationService",
+        field: "isClean",
         headerName: t("sanitationService"),
         editable: true,
       },
       {
-        field: "executionTime",
+        field: "execTime",
         headerName: t("executionTime"),
         editable: true,
-        type: "date",
+        valueGetter: (params) => (params.data.execTime ? "1" : "0"), // Display 1 for true, 0 for false
+        valueSetter: (params) => {
+          // Allow updating execTime as boolean
+          params.data.execTime = params.newValue === "1";
+          return true;
+        },
       },
     ],
-    [t]
+    [t, duplicateCusIDs, validationErrors]
   );
 
   useEffect(() => {
@@ -216,81 +199,201 @@ function InfoMethod() {
     }
   }, [t]);
   useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCusIDs]);
+  useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.cjModeCD === row.cjModeCD);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoMethodDelivery[]);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.serviceCode === event.data.serviceCode
+      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.cjModeCD === row.cjModeCD && existingRow !== row
+        )
       );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.serviceCode === event.data.serviceCode ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.cjModeCD }))
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) =>
+          !rowDataTemp.some((existing) => existing.cjModeCD === row.cjModeCD)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.cjModeCD === row.cjModeCD
+        );
+        if (isUpdated && !updatedRowIds.has(row.cjModeCD)) {
+          updatedRowIds.add(row.cjModeCD);
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => invalidRow.cjModeCD === row.cjModeCD
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              console.log(row);
+              await addMethodDelivery(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow = {
+                cjModeCD: row.cjModeCD,
+                cjModeName: row.cjModeName,
+                cntrClass: "2",
+                isImport: false,
+                isExport: false,
+                isYard: false,
+                isLoLo: false,
+                ischkCFS: row.ischkCFS,
+                isShipSRV: row.isShipSRV,
+                isYardSRV: row.isYardSRV,
+                isCFSSRV: row.isCFSSRV,
+                isNonContSkVbit: row.isNonContSkVbit,
+                isClean: row.isClean,
+                execTime: row.execTime,
+              };
+              await updateMethodDelivery(row.id, updatedRow);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.cjModeCD === row.cjModeCD)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+
+      setEditedRows([]);
+      setDuplicateCusIDs([]);
+      fetchDataCus();
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
 
-  // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Method[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: dtoMethodDelivery[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          serviceCode: currentRowCount + i + 1, // Đảm bảo serviceCode là duy nhất
-          serviceName: "",
-          cfsService: "",
-          shipService: false,
-          yardService: false,
-          nonContainerService: false,
-          sanitationService: false,
-          executionTime: new Date(),
+          cjModeCD: "",
+          cjModeName: "",
+          cntrClass: "2",
+          isImport: false,
+          isExport: false,
+          isYard: false,
+          isLoLo: false,
+          ischkCFS: 1,
+          isShipSRV: false,
+          isYardSRV: false,
+          isCFSSRV: false,
+          isNonContSkVbit: false,
+          isClean: false,
+          execTime: false,
         });
       }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(t("rowsAdded"));
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(t("invalidRowCount"));
+      toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, rowData, t]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
 
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
+      try {
+        for (const data of selectedData) {
+          await deteleMethodDelivery(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.cjModeCD === row.cjModeCD)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(t("noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -332,7 +435,7 @@ function InfoMethod() {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }

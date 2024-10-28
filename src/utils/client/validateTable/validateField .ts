@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // import { toast } from "react-toastify";
 
+import { toast } from "react-toastify";
+
 export const validateField = (
   field: string,
   value: any,
   maxLength: number,
   required: boolean,
-  type: string = "string"
+  type: "string" | "number" | "boolean" = "string"
 ): boolean => {
   if (required && (!value || value.trim() === "")) {
     // toast.error(`${field} should not be empty`);
@@ -16,9 +18,9 @@ export const validateField = (
   }
 
   if (value && value.length > maxLength) {
-    // toast.error(
-    //   `${field} must be shorter than or equal to ${maxLength} characters`
-    // );
+    toast.error(
+      `${field} must be shorter than or equal to ${maxLength} characters`
+    );
     return false;
   }
 
