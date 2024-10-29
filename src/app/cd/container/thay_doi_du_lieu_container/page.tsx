@@ -1,14 +1,10 @@
 "use client";
 import CcheckBox from "@/components/basicUI/CcheckBox";
-import CdatePicker from "@/components/basicUI/CdatePicker";
-// import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
 import { SaveOutlined } from "@ant-design/icons";
-import { Button, Col, Divider, Form, Row } from "antd";
-import { Pagination } from 'antd';
-// import TextArea from "antd/es/input/TextArea";
-import { CheckboxProps } from "antd/lib";
+import { Button, Col, Form, Row } from "antd";
+// import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -28,9 +24,9 @@ const ContainerDataChange = () => {
         setIsFormValid(!hasErrors && isTouched);
     };
 
-    const onChange: CheckboxProps['onChange'] = (e) => {
-        console.log(`checked = ${e.target.checked}`);
-    };
+    // const onChange: CheckboxProps['onChange'] = (e) => {
+    //     console.log(`checked = ${e.target.checked}`);
+    // };
 
     return (
         <>
