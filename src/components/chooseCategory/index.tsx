@@ -45,7 +45,7 @@ const ChooseCategory = () => {
         window.location.href = "/om/hang_nhap/luoc_khai_hang_hoa";
         break;
       case "MC":
-        window.location.href = "/monitoring/quan-ly";
+        window.location.href = "/mc/bai/cong_viec_tai_bai";
         break;
       case "YARD":
         window.location.href = "/yard/quan-ly";
