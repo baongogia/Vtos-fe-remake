@@ -2263,8 +2263,9 @@
     "toDate": "End Date",
     "orderDate": "Order Date",
     "activity": "Activity",
-    "beforeExit": "Cefore Exit",
-    "afterExit": "After Exit"
+    "beforeExit": "Before Exit",
+    "afterExit": "After Exit",
+    "query":"Query"
   },
   "BargeExport": {
     "allocation": "Allocation",
@@ -2273,11 +2274,12 @@
     "toDate": "End Date",
     "orderDate": "Order Date",
     "activity": "Activity",
-    "beforeExit": "Cefore Exit",
-    "afterExit": "After Exit"
+    "beforeExit": "Before Exit",
+    "afterExit": "After Exit",
+    "query":"Query"
   },
   "Allocation": {
-    "search": "Search container...",
+    "search": "Search...",
     "choose": "Choose",
     "ctnSEQ": "Container SEQ",
     "orderNum": "Order Number",
@@ -2316,7 +2318,7 @@
     "orderNote": "Order Note"
   },
   "JobRotation": {
-    "search": "Search container...",
+    "search": "Search...",
     "ship": "Ship",
     "year": "Year",
     "voyage": "Voyage",
@@ -2354,6 +2356,7 @@
     "ventilation": "Ventilation system",
     "ventilationUnit": "Ventilation system component",
     "ship": "Ship",
+    "year":"Year",
     "voyage": "Voyage",
     "importVoyage": "Import voyage",
     "exportVoyage": "Export voyage",

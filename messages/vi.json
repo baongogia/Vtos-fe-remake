@@ -2280,7 +2280,8 @@
     "orderDate": "Ngày lệnh",
     "activity": "Hoạt động",
     "beforeExit": "Trước khi rời",
-    "afterExit": "Sau khi rời"
+    "afterExit": "Sau khi rời",
+    "query":"Truy Vấn"
   },
   "BargeImport": {
     "allocation": "Phân phối",
@@ -2290,7 +2291,8 @@
     "orderDate": "Ngày lệnh",
     "activity": "Hoạt động",
     "beforeExit": "Trước khi rời",
-    "afterExit": "Sau khi rời"
+    "afterExit": "Sau khi rời",
+    "query":"Truy Vấn"
   },
   "Allocation": {
     "search": "Tìm kiếm container...",
