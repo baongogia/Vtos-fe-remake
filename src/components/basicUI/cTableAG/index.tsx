@@ -30,6 +30,7 @@ interface AgGridComponentProps {
   columnDefs: ColDef[];
   onCellValueChanged?: (event: CellValueChangedEvent) => void; //Edit table
   onRowDoubleClicked?: (event: RowDoubleClickedEvent) => void;
+  onSelectionChanged?: () => void; // Add onSelectionChanged prop
   gridRef: React.RefObject<AgGridReact>;
   maxRowsVisible?: number; // Prop to limit the number of visible rows
   columnFlex?: number; // New prop to allow users to define flex
@@ -41,6 +42,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   columnDefs,
   onCellValueChanged,
   onRowDoubleClicked,
+  onSelectionChanged,
   gridRef,
   maxRowsVisible = 11,
   columnFlex = 0, // The flex value passed by the user
@@ -128,6 +130,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           editType={"fullRow"}
           onRowDoubleClicked={onRowDoubleClicked}
           onCellValueChanged={onCellValueChanged}
+          onSelectionChanged={onSelectionChanged}
           rowSelection={rowSelection}
           domLayout="normal" // Allow table to adjust height automatically
           suppressRowHoverHighlight={false}
