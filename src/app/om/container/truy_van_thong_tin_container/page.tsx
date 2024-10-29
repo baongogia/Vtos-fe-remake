@@ -83,7 +83,7 @@ const ContainerInforQuery = () => {
                     orientation="left"
                     orientationMargin="0"
                   >
-                    Thông tin Container
+                    {t("ctnInformation")}
                   </Divider>
                   <Row gutter={25}>
                     <div style={{ display: "flex" }}>
@@ -121,7 +121,7 @@ const ContainerInforQuery = () => {
                         </Form.Item>
                       </Col>
                     </div>
-                    <Col span={18}>
+                    <Col span={19}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
@@ -132,9 +132,20 @@ const ContainerInforQuery = () => {
                         <CInputLabel label={t("weight")} disabled />
                       </Form.Item>
                     </Col>
-                    <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", width: "10%" }}>
+                    <Col span={3} style={{ display: "flex", justifyContent: "center"}}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="weight"
+                        name="weight"
+                        rules={[{ required: true, message: t("fillIn") + t("weight") }]}
+                      >
+                        <Checkbox onChange={onChange} disabled>VGM</Checkbox>
+                      </Form.Item>
+                    </Col>
+                    {/* <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", width: "10%" }}>
                     <Checkbox onChange={onChange}>VGM</Checkbox>
-                    </div>
+                    </div> */}
 
                     <div style={{ display: "flex" }}>
                       <Col span={8}>
@@ -211,20 +222,20 @@ const ContainerInforQuery = () => {
                         required={false}
                         id="cargoType"
                         name="cargoType"
-                        rules={[{ required: true, message: t("fillIn") + t("commodityType") }]}
+                        rules={[{ required: true, message: t("fillIn") + t("cargoType") }]}
                       >
-                        <CInputLabel label={t("yardPosition")} disabled />
+                        <CInputLabel label={t("cargoType")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="commodity"
-                        name="commodity"
-                        rules={[{ required: true, message: t("fillIn") + t("commodity") }]}
+                        id="cargo"
+                        name="cargo"
+                        rules={[{ required: true, message: t("fillIn") + t("cargo") }]}
                       >
-                        <CInputLabel label={t("commodity")} disabled />
+                        <CInputLabel label={t("cargo")} disabled />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -360,7 +371,7 @@ const ContainerInforQuery = () => {
                       orientation="left"
                       orientationMargin="0"
                     >
-                      Thông tin tàu
+                      {t("shipInformation")}
                     </Divider>
                     <Row gutter={25}>
                         <Col span={8}>
@@ -371,7 +382,7 @@ const ContainerInforQuery = () => {
                             name="ship"
                             rules={[{ required: true, message: t("fillIn") + t("ship") }]}
                           >
-                            <CInputLabel label={t("ventilationUnit")} disabled />
+                            <CInputLabel label={t("ship")} disabled />
                           </Form.Item>
                         </Col>
                         <Col span={8}>
@@ -623,7 +634,7 @@ const ContainerInforQuery = () => {
                       orientation="left"
                       orientationMargin="0"
                     >
-                      Các thông tin liên quan khác
+                      {t("otherRelatedInfor")}
                     </Divider>
                     <Row gutter={25}>
                         <Col span={12}>
@@ -832,9 +843,9 @@ const ContainerInforQuery = () => {
                           disabled
                           defaultValue={['Apple']}
                         /> */}
-                        <Checkbox onChange={onChange}>Đối chiếu</Checkbox>
-                        <Checkbox onChange={onChange}>Hủy</Checkbox>
-                        <Checkbox onChange={onChange}>Giữ tại cảng</Checkbox>
+                        <Checkbox onChange={onChange} disabled>{t("reconcile")}</Checkbox>
+                        <Checkbox onChange={onChange} disabled>{t("cancel")}</Checkbox>
+                        <Checkbox onChange={onChange} disabled>{t("holdAtPort")}</Checkbox>
                         </div>
                         <Col span={8}>
                           <Form.Item
@@ -906,11 +917,11 @@ const ContainerInforQuery = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="seal2"
-                            name="seal2"
-                            rules={[{ required: true, message: t("fillIn") + t("note") }]}
+                            id="internalNote"
+                            name="internalNote"
+                            rules={[{ required: true, message: t("fillIn") + t("internalNote") }]}
                           >
-                            <TextArea rows={4} placeholder={t("note")} disabled style={{color: "#999", fontSize: "16px"}}/>
+                            <TextArea rows={4} placeholder={t("internalNote")} disabled style={{color: "#999", fontSize: "16px"}}/>
                           </Form.Item>
                         </Col>
                     </Row>
