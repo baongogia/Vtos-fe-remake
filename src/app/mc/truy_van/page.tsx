@@ -636,7 +636,7 @@ const Query = () => {
                       orientation="left"
                       orientationMargin="0"
                     >
-                      Các thông tin liên quan khác
+                      {t("otherRelatedInfor")}
                     </Divider>
                     <Row gutter={25}>
                         <Col span={12}>

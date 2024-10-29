@@ -31,7 +31,7 @@ const CRangePicker: React.FC<MyRangePickerProps> = ({
     <div className="range-container">
       <div  className="text">
       <RangePicker
-        className="input-field"
+        className={className}
         value={value}
         onChange={onChange}
         placeholder={placeholder as [string, string]} // vì RangePicker có 2 placeholder

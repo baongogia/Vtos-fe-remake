@@ -58,7 +58,7 @@ function BargeImport() {
             </div>
             <div className="filter-with-title">
               <h3 className="title-filter">{t("orderDate")}</h3>
-              <CRangePicker placeholder={[t("fromDate"), t("toDate")]} />
+              <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field"/>
             </div>
             <div className="filter-with-title">
               <h3 className="title-filter">{t("activity")}</h3>
@@ -94,7 +94,7 @@ function BargeImport() {
                   height: "36px",
                 }}
               >
-                <AiOutlineLoading3Quarters size={20} /> Truy vấn
+                <AiOutlineLoading3Quarters size={20} />{t("query")}
               </Button>
             </div>
 
