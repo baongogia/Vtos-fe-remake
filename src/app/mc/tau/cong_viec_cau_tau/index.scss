@@ -1,0 +1,32 @@
+.shipJob {
+  .content1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+.hearderModal {
+  color: rgb(18, 141, 186) !important;
+  text-align: center;
+  font-size: 30px;
+  font-weight: bold;
+}
+.shipJob__modal {
+  .xekeo {
+    display: flex;
+    justify-content: left;
+    align-items: center;
+    gap: 50px;
+    border: 1px solid #cbd4e1;
+    padding: 20px;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+    .my-custom-checkbox {
+      color: #128dba;
+    }
+  }
+}

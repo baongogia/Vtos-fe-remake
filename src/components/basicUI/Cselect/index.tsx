@@ -3,17 +3,17 @@ import { Select } from "antd";
 import type { SelectProps } from "antd";
 
 type MySelectProps = Pick<
-    SelectProps,
-    | "options"
-    | "value"
-    | "onChange"
-    | "placeholder"
-    | "disabled"
-    | "style"
-    | "showSearch"
-    | "mode"
-    | "className"
-  >
+  SelectProps,
+  | "options"
+  | "value"
+  | "onChange"
+  | "placeholder"
+  | "disabled"
+  | "style"
+  | "showSearch"
+  | "mode"
+  | "className"
+>;
 
 const Cselect: React.FC<MySelectProps> = ({
   options,
@@ -37,6 +37,12 @@ const Cselect: React.FC<MySelectProps> = ({
       style={style} // Tùy chỉnh style
       showSearch={showSearch} // Cho phép tìm kiếm trong Select
       mode={mode} // Chế độ: multiple, tags, hoặc default
+      optionFilterProp="label" // Tìm kiếm theo nhãn của tùy chọn
+      filterSort={(optionA, optionB) =>
+        String(optionA?.label ?? "")
+          .toLowerCase()
+          .localeCompare(String(optionB?.label ?? "").toLowerCase())
+      } // Sắp xếp các tùy chọn theo nhãn
     />
   );
 };

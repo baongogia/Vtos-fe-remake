@@ -3,9 +3,16 @@ import { Modal } from "antd";
 import type { ModalProps } from "antd";
 
 type MyModalProps = Pick<
-    ModalProps,
-    "onCancel" | "onOk" | "title" | "children" | "footer" | "open" | "className"
-  >
+  ModalProps,
+  | "onCancel"
+  | "onOk"
+  | "title"
+  | "children"
+  | "footer"
+  | "open"
+  | "className"
+  | "width"
+>;
 
 const Cmodal: React.FC<MyModalProps> = ({
   onCancel,
@@ -15,6 +22,7 @@ const Cmodal: React.FC<MyModalProps> = ({
   children,
   footer,
   className,
+  width,
 }) => {
   return (
     <Modal
@@ -24,6 +32,7 @@ const Cmodal: React.FC<MyModalProps> = ({
       onOk={onOk} // Hàm callback khi người dùng xác nhận
       title={title} // Tiêu đề của Modal
       footer={footer} // Chân Modal (có thể là nút OK, Cancel)
+      width={width}
     >
       {children}
     </Modal>

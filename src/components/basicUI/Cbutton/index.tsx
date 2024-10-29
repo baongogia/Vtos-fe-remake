@@ -4,9 +4,11 @@ import type { ButtonProps } from "antd";
 
 interface CustomButtonProps extends ButtonProps {
   origin?: {
-    color?: string; // Màu chữ
-    bgcolor?: string; // Màu nền
+    color?: string; // Màu chữ mặc định
+    bgcolor?: string; // Màu nền mặc định
     hoverBgColor?: string; // Màu nền khi hover
+    hoverColor?: string; // Màu chữ khi hover
+    border?: string;
   };
 }
 
@@ -24,24 +26,38 @@ const Cbutton: React.FC<CustomButtonProps> = ({
       className={className}
       size={size}
       type={type}
-      onClick={onClick} // Sự kiện onClick
+      onClick={onClick}
       style={{
-        color: origin?.color || "white", // Màu chữ mặc định
-        backgroundColor: origin?.bgcolor || "#5DC9EF", // Màu nền mặc định
-        ...style, // Kết hợp với style từ props
+        color: origin?.color || "white",
+        backgroundColor: origin?.bgcolor || "#5DC9EF",
+        border: origin?.border || "none",
         borderRadius: "4px",
         height: "36px",
-        border: "none",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor =
-          origin?.hoverBgColor || origin?.bgcolor || "#A6E2F7"; // Đổi màu khi hover
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = origin?.bgcolor || "#5DC9EF"; // Trở về màu gốc khi không hover
+        fontWeight: "bold",
+        ...style,
+        transition: "background-color 0.3s, color 0.3s", // Thêm hiệu ứng chuyển đổi
       }}
     >
-      {children}
+      <span
+        style={{
+          color: "inherit", // Kế thừa màu chữ từ cha
+          display: "inline-block",
+          transition: "color 0.3s", // Thêm hiệu ứng chuyển đổi màu chữ
+        }}
+        onMouseEnter={(e) => {
+          (e.target as HTMLSpanElement).style.color =
+            origin?.hoverColor || "white"; // Màu chữ khi hover
+          (e.target as HTMLSpanElement).parentElement!.style.backgroundColor =
+            origin?.hoverBgColor || "#A6E2F7"; // Màu nền khi hover
+        }}
+        onMouseLeave={(e) => {
+          (e.target as HTMLSpanElement).style.color = origin?.color || "white"; // Màu chữ trở về mặc định
+          (e.target as HTMLSpanElement).parentElement!.style.backgroundColor =
+            origin?.bgcolor || "#5DC9EF"; // Màu nền trở về mặc định
+        }}
+      >
+        {children}
+      </span>
     </Button>
   );
 };
