@@ -11,3 +11,20 @@
 .checkboxField {
     margin-right: 12px;
 }
+
+.changeBtn {
+    border: 1px solid #CBD4E1;
+    border-radius: 4px;
+    height: 25px;
+    width: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-right: 12px;
+}
+
+.antd-form__save {
+    display: flex;
+    justify-content: flex-end;
+}
