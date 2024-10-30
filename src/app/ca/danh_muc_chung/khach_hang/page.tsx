@@ -36,24 +36,30 @@ const Customer: React.FC = () => {
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
+  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [rowDataTemp, setrowDataTemp] = useState<dtoCustomer[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const t = useTranslations("Custommer");
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
-  const fetchDataCus = async () => {
+  // Fetch data with search term
+  const fetchDataCus = async (searchText = "") => {
     try {
-      const res = await getCustomer();
-      setrowDataTemp(res.data.data);
+      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
+      const searchFilter: any = searchText
+        ? [{ key: "cusName", type: "contains", value: searchText }]
+        : [];
+      const res = await getCustomer(searchFilter);
       setRowData(res.data.data);
     } catch (error: any) {
-      toast.error(error.response.data);
+      toast.error(error.response?.data || "Error fetching customer data");
     }
   };
+  // Cập nhật data mỗi khi thay đổi `searchTerm`
   useEffect(() => {
-    fetchDataCus();
-  }, []);
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
   const validateRowData = useCallback(
     (data: dtoCustomer): boolean => {
       // Retrieve or set default status
@@ -115,7 +121,9 @@ const Customer: React.FC = () => {
     },
     [t, rowStatus]
   );
-
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
@@ -448,7 +456,7 @@ const Customer: React.FC = () => {
           <>
             <Tabs defaultActiveKey="1" items={items} tabBarGutter={100} />
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

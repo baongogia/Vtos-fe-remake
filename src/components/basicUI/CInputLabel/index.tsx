@@ -5,27 +5,29 @@ import "./index.scss";
 interface InputWithLabelProps extends InputProps {
   label: string;
   defaultValue?: string;
+  value?: string; // Thêm thuộc tính value
   disabled?: boolean; // Check if disabled to handle that case
 }
 
 const CInputLabel: React.FC<InputWithLabelProps> = ({
   label,
   defaultValue,
+  value,
   onChange,
   disabled,
   ...inputProps
 }) => {
   const [hasFocus, setHasFocus] = useState(false);
   const [inputValue, setInputValue] = useState<string | undefined>(
-    defaultValue
+    value || defaultValue
   );
 
   useEffect(() => {
-    if (defaultValue === undefined) {
-      setInputValue(defaultValue);
+    // Cập nhật inputValue khi value thay đổi
+    if (value !== undefined) {
+      setInputValue(value);
     }
-  }, [defaultValue]);
-
+  }, [value]);
   return (
     <div className="input-with-label">
       <div className="input-wrapper">
