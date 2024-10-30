@@ -1990,6 +1990,25 @@
     "query": "Query",
     "ctnInfor": "Container Information"
   },
+  "ContainerHoldAtPort": {
+    "search": "Search container...",
+    "operator": "Operator",
+    "jobChange": {
+      "all": "All",
+      "hold": "Hold",
+      "release": "Release"
+    },
+    "query": "Query",
+    "shipKey": "Ship Code",
+    "year": "Year",
+    "voyage": "Voyage",
+    "ctnNum": "Container Number",
+    "class": "Direction",
+    "sizeISO": "ISO Size",
+    "hold": "Hold",
+    "holdDate": "Hold Date",
+    "holdReason": "Hold Reason"
+  },
   "ContainerAlert": {
     "search": "Search container...",
     "query": "Query",
@@ -2676,5 +2695,40 @@
     "addRows": "Add Rows",
     "enterRowsCount": "Enter rows count",
     "search": "Search..."
+  },
+  "CMC": {
+    "query": "Query",
+    "search": "Search...",
+    "direction": "Direction",
+    "importCargo": "Import Cargo",
+    "exportCargo": "Export Cargo",
+    "ctnNum": "Container Number",
+    "print": "Print",
+    "crane": "Crane",
+    "workerTeam": "Worker Team",
+    "bay": "V-Bay",
+    "size": "Size",
+    "status": "Status",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "full": "Full",
+    "empty": "Empty",
+    "checkPrint": "Check Print",
+    "operationSequence": "Operation Sequence",
+    "operator": "Operator",
+    "loadingPort": "Loading Port",
+    "destinationPort": "Destination Port",
+    "weight": "Weight",
+    "temperature": "Temperature",
+    "hazardCode": "Hazard Code",
+    "isoSize": "ISO Size",
+    "ctnSEQ": "Container SEQ",
+    "deviceCode": "Device Code",
+    "bayTTNum": "Bay TT Number",
+    "ttDevice": "TT Device",
+    "sealNo": "Seal Number",
+    "workType": "Work Type",
+    "note": "Note"
   }
+
 }

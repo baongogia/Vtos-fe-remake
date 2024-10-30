@@ -1,0 +1,60 @@
+.filter-component {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    // align-content: end;
+}
+
+.filter-with-title {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-right: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #CBD4E1;
+}
+
+.col1-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    // justify-content: space-between;
+    width: 20%;
+}
+
+.col2-filter {
+    display: flex;
+    flex-direction: column;
+    // justify-content: space-between;
+    gap: 12px;
+    width: 30%;
+    margin: 0px 12px 0px 12px;
+}
+
+.input-field {
+    height: 36px;
+    width: 100%;
+}
+
+.child-row {
+    display: flex;
+    width: 100%;
+    gap: 12px;
+    // justify-content: space-between;
+}
+
+.childSelect-field {
+    width: 100%;
+}
+
+.title-filter {
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.checkbox-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
