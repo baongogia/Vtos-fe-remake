@@ -18,12 +18,16 @@
   "InfoShip": {
     "bay": "Số Bay",
     "tier": "Số Tier",
+    "khoang": "Khoang",
     "compartment": "Số khoang",
     "search": "Tìm kiếm bay...",
-    "title": "Thêm mới",
-    "error_bay": "Vui lòng nhập số bay",
-    "error_tier": "Vui lòng nhập số tier",
-    "error_compartment": "Vui lòng nhập số khoang"
+    "dataSaved": "Dữ liệu đã được lưu thành công.",
+    "rowsAdded": "Hàng đã được thêm thành công.",
+    "invalidRowCount": "Số lượng hàng không hợp lệ.",
+    "rowsDeleted": "Các hàng đã chọn đã bị xóa.",
+    "noRowsSelected": "Không có hàng nào được chọn.",
+    "addRows": "Thêm hàng",
+    "enterRowsCount": "Nhập số lượng hàng"
   },
   "SiderCategory": {
     "title_group_1": "Danh mục chung",
@@ -2281,7 +2285,7 @@
     "activity": "Hoạt động",
     "beforeExit": "Trước khi rời",
     "afterExit": "Sau khi rời",
-    "query":"Truy Vấn"
+    "query": "Truy Vấn"
   },
   "BargeImport": {
     "allocation": "Phân phối",
@@ -2292,7 +2296,7 @@
     "activity": "Hoạt động",
     "beforeExit": "Trước khi rời",
     "afterExit": "Sau khi rời",
-    "query":"Truy Vấn"
+    "query": "Truy Vấn"
   },
   "Allocation": {
     "search": "Tìm kiếm container...",
@@ -2656,5 +2660,39 @@
     "status": "Trạng Thái",
     "tractorTruckTitle": "Xe đầu kéo",
     "jettyTitle": "Cầu bờ"
+  },
+  "UpdateListContainerExport": {
+    "containerNo": "Số container",
+    "bay": "Bay",
+    "row": "Row",
+    "tier": "Tier",
+    "unloadPort": "Cảng dỡ",
+    "isoSize": "Kích thước ISO",
+    "productType": "Loại hàng",
+    "containerSeq": "Thứ tự container",
+    "yardPosition": "Vị trí bãi",
+    "dataSaved": "Dữ liệu đã được lưu thành công.",
+    "rowsAdded": "Hàng đã được thêm thành công.",
+    "invalidRowCount": "Số lượng hàng không hợp lệ.",
+    "rowsDeleted": "Các hàng đã chọn đã bị xóa.",
+    "noRowsSelected": "Không có hàng nào được chọn.",
+    "addRows": "Thêm hàng",
+    "enterRowsCount": "Nhập số lượng hàng",
+    "chooseBay": "Chọn Bay",
+    "chooseRow": "Chọn Row",
+    "chooseTier": "Chọn Tier",
+    "chooseSize": "Chọn kích thước",
+    "search": "Tìm kiếm"
+  },
+  "weightMax": {
+    "maxWeight": "Trọng lượng tối đa",
+    "dataSaved": "Dữ liệu đã được lưu thành công.",
+    "rowsAdded": "Hàng đã được thêm thành công.",
+    "invalidRowCount": "Số lượng hàng không hợp lệ.",
+    "rowsDeleted": "Các hàng đã chọn đã bị xóa.",
+    "noRowsSelected": "Không có hàng nào được chọn.",
+    "addRows": "Thêm hàng",
+    "enterRowsCount": "Nhập số lượng hàng",
+    "search": "Tìm kiếm..."
   }
 }

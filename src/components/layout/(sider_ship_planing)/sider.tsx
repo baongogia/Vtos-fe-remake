@@ -16,6 +16,12 @@ import "@/components/layout/index.scss";
 import Link from "next/link";
 import { FiInfo } from "react-icons/fi";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
+import {
+  AiOutlineCalculator,
+  AiOutlineCodepen,
+  AiOutlineHome,
+  AiOutlineSchedule,
+} from "react-icons/ai";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -321,6 +327,50 @@ const jsonData = {
         { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
       ],
       status: "PERMIT",
+      menu: "ship/pre_planning/so_do_pre_plan",
+      scope: ["view", "update", "create", "delete"],
+    },
+    {
+      scopes: [
+        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
+        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
+        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
+        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
+      ],
+      status: "PERMIT",
+      menu: "ship/pre_planning/danh_sach_pre_plan",
+      scope: ["view", "update", "create", "delete"],
+    },
+    {
+      scopes: [
+        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
+        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
+        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
+        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
+      ],
+      status: "PERMIT",
+      menu: "ship/pre_planning/group_container_xuat_tau",
+      scope: ["view", "update", "create", "delete"],
+    },
+    {
+      scopes: [
+        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
+        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
+        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
+        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
+      ],
+      status: "PERMIT",
+      menu: "ship/pre_planning/ke_hoach_pre_plan",
+      scope: ["view", "update", "create", "delete"],
+    },
+    {
+      scopes: [
+        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
+        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
+        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
+        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
+      ],
+      status: "PERMIT",
       menu: "OM/dinh_dang/thietketau",
       scope: ["view", "update", "create", "delete"],
     },
@@ -362,7 +412,10 @@ const SiderMain: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const menuMapping: MenuMapping = {
-    thiet_lap_quy_luat: { icon: <GiShipWheel />, title: "Thiết Lập Quy Luật" },
+    thiet_lap_quy_luat: {
+      icon: <AiOutlineHome />,
+      title: "Thiết Lập Quy Luật",
+    },
     thong_tin_so_do: { icon: <GiBus />, title: "Thông tin sơ đồ" },
     thiet_ke_tau: { icon: <GiShipWheel />, title: "Thiết kế tàu" },
     trong_luong_toi_da: { icon: <GiBus />, title: "Trọng lượng tối đa" },
@@ -390,6 +443,23 @@ const SiderMain: React.FC<SiderMainProps> = ({
       icon: <GiBus />,
       title: "CMC",
     },
+
+    danh_sach_pre_plan: {
+      icon: <GiBus />,
+      title: "Danh sách Pre-Plan",
+    },
+    group_container_xuat_tau: {
+      icon: <GiBus />,
+      title: "Group container xuất tàu",
+    },
+    ke_hoach_pre_plan: {
+      icon: <GiBus />,
+      title: "Kế hoạch Pre-Plan",
+    },
+    so_do_pre_plan: {
+      icon: <GiBus />,
+      title: "Sơ đồ Pre-Plan",
+    },
   };
 
   // Đối tượng gộp chứa cả tiêu đề tiếng Việt và icon
@@ -401,8 +471,8 @@ const SiderMain: React.FC<SiderMainProps> = ({
     },
     dinh_dang: {
       title: "Định Dạng",
-      icon: <UserOutlined />,
-      order: 3, // Vị trí thứ 2
+      icon: <AiOutlineCodepen />,
+      order: 3, // Vị trí thứ 3
     },
     thong_tin_tau: {
       title: "Thông Tin Tàu",
@@ -411,12 +481,12 @@ const SiderMain: React.FC<SiderMainProps> = ({
     },
     ke_hoach: {
       title: "Kế Hoạch",
-      icon: <TeamOutlined />,
+      icon: <AiOutlineSchedule />,
       order: 4, // Vị trí thứ 4
     },
     pre_planning: {
       title: "Pre Planning",
-      icon: <PieChartOutlined />,
+      icon: <AiOutlineCalculator />,
       order: 5, // Vị trí thứ 5
     },
   };
