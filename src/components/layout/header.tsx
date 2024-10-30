@@ -223,28 +223,31 @@ const HeaderMain = ({
       {shipInfo ? (
         <div
           style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            margin: collapsed ? "0px 16px 0px 250px" : "0px 16px",
+            position: "fixed",
+            top: "25px",
+            left: "880px",
+            // display: "flex",
+            // justifyContent: "center",
+            // alignItems: "center",
+            // margin: collapsed ? "0px 16px 0px 250px" : "0px 16px",
           }}
         >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              padding: "6px 10px",
-              backgroundColor: "#13A4D9",
+              // padding: "6px 10px",
+              // backgroundColor: "#13A4D9",
               opacity: "0.8",
-              border: "1px solid #5DC9EF",
+              // border: "1px solid #5DC9EF",
               color: "white",
-              borderBottomLeftRadius: "10px",
-              borderBottomRightRadius: "10px",
+              // borderBottomLeftRadius: "10px",
+              // borderBottomRightRadius: "10px",
               fontSize: "16px",
             }}
           >
             {shipInfo.shipName
-              ? `Vessel Define - ${shipInfo.shipId}/${shipInfo.shipName}`
+              ? `${shipInfo.shipName} - ${shipInfo.shipId}/${shipInfo.year}/${shipInfo.trip}`
               : `Ship planing - ${shipInfo.shipId}/${shipInfo.trip}/${shipInfo.year}`}
           </div>
         </div>

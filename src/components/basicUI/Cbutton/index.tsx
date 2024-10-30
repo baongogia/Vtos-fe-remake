@@ -1,6 +1,6 @@
+import type { ButtonProps } from "antd";
 import { Button } from "antd";
 import React from "react";
-import type { ButtonProps } from "antd";
 
 interface CustomButtonProps extends ButtonProps {
   origin?: {
@@ -19,6 +19,7 @@ const Cbutton: React.FC<CustomButtonProps> = ({
   size,
   children,
   type,
+  icon,
   className,
 }) => {
   return (
@@ -27,6 +28,7 @@ const Cbutton: React.FC<CustomButtonProps> = ({
       size={size}
       type={type}
       onClick={onClick}
+      icon={icon}
       style={{
         color: origin?.color || "white",
         backgroundColor: origin?.bgcolor || "#5DC9EF",

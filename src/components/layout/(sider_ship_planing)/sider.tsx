@@ -1,27 +1,38 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useEffect, useState } from "react";
-import { Button, Layout, Menu } from "antd";
-import { GiBus, GiShipWheel, GiTruck, GiCarWheel } from "react-icons/gi";
-import {
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  PieChartOutlined,
-  DesktopOutlined,
-  UserOutlined,
-  TeamOutlined,
-} from "@ant-design/icons";
-import Image from "next/image";
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
-import Link from "next/link";
-import { FiInfo } from "react-icons/fi";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import {
+  DesktopOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+} from "@ant-design/icons";
+import { Button, Layout, Menu } from "antd";
+import Image from "next/image";
+import Link from "next/link";
+import React, { useEffect, useState } from "react";
+import {
+  AiOutlineApartment,
+  AiOutlineBook,
   AiOutlineCalculator,
+  AiOutlineCalendar,
   AiOutlineCodepen,
+  AiOutlineContacts,
+  AiOutlineDropbox,
+  AiOutlineEdit,
+  AiOutlineFire,
+  AiOutlineFolderOpen,
+  AiOutlineGroup,
   AiOutlineHome,
+  AiOutlineInbox,
+  AiOutlineNodeIndex,
+  AiOutlinePrinter,
+  AiOutlineProfile,
   AiOutlineSchedule,
+  AiOutlineSliders,
+  AiOutlineTruck,
 } from "react-icons/ai";
+import { FiInfo } from "react-icons/fi";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -416,48 +427,51 @@ const SiderMain: React.FC<SiderMainProps> = ({
       icon: <AiOutlineHome />,
       title: "Thiết Lập Quy Luật",
     },
-    thong_tin_so_do: { icon: <GiBus />, title: "Thông tin sơ đồ" },
-    thiet_ke_tau: { icon: <GiShipWheel />, title: "Thiết kế tàu" },
-    trong_luong_toi_da: { icon: <GiBus />, title: "Trọng lượng tối đa" },
-    in_so_do_tau: { icon: <GiBus />, title: "In sơ đồ tàu" },
-    ke_hoach_tau: { icon: <GiTruck />, title: "Kế hoạch tàu" },
+    thong_tin_so_do: { icon: <AiOutlineNodeIndex />, title: "Thông tin sơ đồ" },
+    thiet_ke_tau: { icon: <AiOutlineEdit />, title: "Thiết kế tàu" },
+    trong_luong_toi_da: {
+      icon: <AiOutlineTruck />,
+      title: "Trọng lượng tối đa",
+    },
+    in_so_do_tau: { icon: <AiOutlinePrinter />, title: "In sơ đồ tàu" },
+    ke_hoach_tau: { icon: <AiOutlineCalendar />, title: "Kế hoạch tàu" },
     ke_hoach_do_container: {
-      icon: <GiCarWheel />,
+      icon: <AiOutlineDropbox />,
       title: "Kế hoạch dỡ container",
     },
     ke_hoach_xep_container: {
-      icon: <GiBus />,
+      icon: <AiOutlineInbox />,
       title: "Kế hoạch xếp container",
     },
     thong_ke_ke_hoach_xep_do: {
-      icon: <GiBus />,
+      icon: <AiOutlineSliders />,
       title: "Thống kê kế hoạch xếp dỡ",
     },
-    gan_cau: { icon: <GiBus />, title: "Gán cẩu" },
-    in_ke_hoach: { icon: <GiBus />, title: "In kế hoạch" },
+    gan_cau: { icon: <AiOutlineFire />, title: "Gán cẩu" },
+    in_ke_hoach: { icon: <AiOutlinePrinter />, title: "In kế hoạch" },
     cap_nhat_danh_sach_container_xuat_tau: {
-      icon: <GiBus />,
+      icon: <AiOutlineFolderOpen />,
       title: "Cập nhật danh sách container xuất tàu",
     },
     CMC: {
-      icon: <GiBus />,
+      icon: <AiOutlineContacts />,
       title: "CMC",
     },
 
     danh_sach_pre_plan: {
-      icon: <GiBus />,
+      icon: <AiOutlineBook />,
       title: "Danh sách Pre-Plan",
     },
     group_container_xuat_tau: {
-      icon: <GiBus />,
+      icon: <AiOutlineGroup />,
       title: "Group container xuất tàu",
     },
     ke_hoach_pre_plan: {
-      icon: <GiBus />,
+      icon: <AiOutlineProfile />,
       title: "Kế hoạch Pre-Plan",
     },
     so_do_pre_plan: {
-      icon: <GiBus />,
+      icon: <AiOutlineApartment />,
       title: "Sơ đồ Pre-Plan",
     },
   };
