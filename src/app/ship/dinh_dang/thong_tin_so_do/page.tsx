@@ -1,208 +1,145 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import LayoutContent from "@/components/layoutContent";
-import { ShipInfo } from "@/model/ship/ship-definition/shipInfo";
-import { Button, Checkbox, Form, Input, Modal } from "antd";
-import { ReactNode, useState } from "react";
-import { ColumnsType } from "antd/lib/table";
-import MyTable from "@/components/basicUI/Ctable";
-import EditableCell from "@/components/editableCell";
-import generateFieldConfig from "@/utils/client/validationEditCell";
-import { IoIosAddCircle } from "react-icons/io";
-import { toast } from "react-toastify";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
-//khai báo kiểu dữ liệu validate editCell
-const shipFields = {
-  bay: Number,
-  tier: Number, // Định nghĩa kiểu Dropdown
-  khoang: Number,
-};
-// Sinh ra fieldConfig tự động dựa trên shipFields
-const fieldConfig = generateFieldConfig(shipFields);
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+interface ShipInfo {
+  id: number;
+  bay: number;
+  tier: number;
+  khoang: number;
+}
+
 function InfoShip() {
   const t = useTranslations("InfoShip");
-  const [form] = Form.useForm();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingRows, setEditingRows] = useState<number[]>([]); // Chỉ lưu id của các row đang được chỉnh sửa
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  const [data, setData] = useState<ShipInfo[]>([
-    { id: 1, bay: 1, tier: 2, khoang: 3 },
-    { id: 2, bay: 2, tier: 3, khoang: 4 },
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<ShipInfo[]>([]);
+  const [rowData, setRowData] = useState<ShipInfo[]>([
+    { id: 1, bay: 1, tier: 2, khoang: 1 },
+    { id: 2, bay: 2, tier: 2, khoang: 1 },
+    { id: 3, bay: 3, tier: 3, khoang: 2 },
+    { id: 4, bay: 4, tier: 4, khoang: 3 },
+    { id: 5, bay: 5, tier: 3, khoang: 3 },
+    { id: 6, bay: 6, tier: 0, khoang: 5 },
+    { id: 7, bay: 7, tier: 1, khoang: 9 },
+    { id: 8, bay: 8, tier: 4, khoang: 9 },
+    { id: 9, bay: 9, tier: 3, khoang: 9 },
+    { id: 10, bay: 10, tier: 10, khoang: 10 },
+    { id: 11, bay: 11, tier: 5, khoang: 10 },
+    { id: 12, bay: 11, tier: 4, khoang: 10 },
+    { id: 13, bay: 12, tier: 3, khoang: 11 },
   ]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const gridRef = useRef<AgGridReact>(null);
 
-  const [rowForms, setRowForms] = useState<{ [key: number]: ShipInfo }>({});
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "bay", headerName: t("bay"), editable: true },
+      { field: "tier", headerName: t("tier"), editable: true },
+      { field: "khoang", headerName: t("khoang"), editable: true },
+    ],
+    [t]
+  );
 
-  const isEditing = (record: ShipInfo) => editingRows.includes(record.id);
-
-  const onRowDoubleClick = (record: ShipInfo) => {
-    if (!isEditing(record)) {
-      setEditingRows([...editingRows, record.id]);
-      setRowForms((prev) => ({
-        ...prev,
-        [record.id]: { ...record },
-      }));
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader();
     }
-  };
+  }, [t]);
 
-  const saveAll = () => {
-    try {
-      // Mảng để lưu các hàng đã được chỉnh sửa
-      const updatedRows: ShipInfo[] = [];
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
-      const updatedData = data.map((row) => {
-        if (rowForms[row.id]) {
-          const hasChanges = Object.keys(rowForms[row.id]).some(
-            (key) =>
-              rowForms[row.id][key as keyof ShipInfo] !==
-              row[key as keyof ShipInfo]
-          );
-
-          if (hasChanges) {
-            updatedRows.push(rowForms[row.id]); // Thêm các hàng đã chỉnh sửa vào mảng
-            return { ...rowForms[row.id] }; // Cập nhật hàng đã chỉnh sửa
-          }
-        }
-        return row;
-      });
-
-      // Cập nhật dữ liệu trong state
-      setData(updatedData);
-
-      // Log ra mảng các hàng đã chỉnh sửa
-      if (updatedRows.length > 0) {
-        console.log("Updated rows:", updatedRows);
-      } else {
-        console.log("No rows updated.");
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.id === event.data.id);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.id === event.data.id ? { ...event.data } : row
+        );
       }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
 
-      // Xóa trạng thái chỉnh sửa và form
-      setEditingRows([]);
-      setRowForms({});
-    } catch (errInfo) {
-      console.log("Save failed:", errInfo);
-    }
-  };
+  const onSave = useCallback(() => {
+    gridRef.current?.api.stopEditing();
+    console.log("allEditedRows", editedRows);
+    message.success(t("dataSaved"));
+  }, [editedRows, t]);
 
-  const handleDelete = () => {
-    const newData = data.filter((item) => !selectedRows.includes(item.id));
-    setData(newData);
-    setSelectedRows([]);
-  };
+  const addRow = useCallback(() => {
+    setIsModalVisible(true);
+  }, []);
 
-  const handleAdd = (values: ShipInfo) => {
-    const newData = {
-      id: data.length + 1,
-      bay: values.bay,
-      tier: values.tier,
-      khoang: values.khoang,
-    };
-    toast.success("Thêm thành công");
-    setData([...data, newData]);
-    setModalVisible(false);
-    form.resetFields();
-  };
-
-  const handleSelect = (id: number) => {
-    const updatedSelectedRows = selectedRows.includes(id)
-      ? selectedRows.filter((selectedId) => selectedId !== id)
-      : [...selectedRows, id];
-    setSelectedRows(updatedSelectedRows);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(data.map((row) => row.id)); // Chọn tất cả
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: ShipInfo[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          id: rowData.length + i + 1,
+          bay: 0,
+          tier: 0,
+          khoang: 0,
+        });
+      }
+      setRowData((prev) => [...prev, ...newRows]);
+      setIsModalVisible(false);
+      message.success(t("rowsAdded", { count: newRowsCount }));
     } else {
-      setSelectedRows([]); // Bỏ chọn tất cả
+      message.error(t("invalidRowCount"));
     }
-  };
+  }, [newRowsCount, rowData, t]);
 
-  const column: ColumnsType<ShipInfo> = [
-    {
-      title: "",
-      dataIndex: "key",
-      key: "index",
-      width: "50px",
-      render: (_: any, __: any, index: number) => index + 1,
-    },
-    {
-      title: (
-        <Checkbox
-          checked={selectedRows.length === data.length}
-          indeterminate={
-            selectedRows.length > 0 && selectedRows.length < data.length
-          }
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-      ),
-      width: "50px",
-      dataIndex: "select",
-      key: "select",
-      render: (_: any, record: ShipInfo) => (
-        <Checkbox
-          checked={selectedRows.includes(record.id)}
-          onChange={() => handleSelect(record.id)}
-        />
-      ),
-    },
-    {
-      title: t("bay"),
-      dataIndex: "bay",
-      key: "bay",
-      editable: true,
-      sorter: (a: ShipInfo, b: ShipInfo) => a.bay - b.bay,
-    },
-    {
-      title: t("tier"),
-      dataIndex: "tier",
-      key: "tier",
-      editable: true,
-      sorter: (a: ShipInfo, b: ShipInfo) => a.tier - b.tier,
-      dropdownOptions: ["Option 1", "Option 2", "Option 3"],
-    },
-    {
-      title: t("compartment"),
-      dataIndex: "khoang",
-      key: "khoang",
-      editable: true,
-      sorter: (a: ShipInfo, b: ShipInfo) => a.khoang - b.khoang,
-    },
-  ].map((col) => {
-    // Add a type guard to handle `dropdownOptions`
-    const { dropdownOptions, ...restCol } = col as any; // casting to handle dropdownOptions
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false);
+  }, []);
 
-    return {
-      ...restCol,
-      onCell: (record: ShipInfo) => ({
-        record,
-        editable: col.editable,
-        dataIndex: col.dataIndex as keyof ShipInfo,
-        title: col.title as ReactNode,
-        editing: isEditing(record),
-        onUpdateRow: (updatedRow: ShipInfo) => {
-          setRowForms((prev) => {
-            const previousRow = prev[record.id] || record;
-            const mergedRow = {
-              ...previousRow,
-              [col.dataIndex as keyof ShipInfo]:
-                updatedRow[col.dataIndex as keyof ShipInfo] ??
-                previousRow[col.dataIndex as keyof ShipInfo],
-            };
-            return {
-              ...prev,
-              [record.id]: mergedRow,
-            };
-          });
-        },
-        fieldConfig,
-        dropdownOptions: dropdownOptions || undefined, // Only add dropdownOptions if available
-      }),
-    };
-  });
+  const deleteRow = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.includes(row)
+      );
+      setRowData(remainingRows);
+      message.success(t("rowsDeleted"));
+    } else {
+      message.warning(t("noRowsSelected"));
+    }
+  }, [rowData, t]);
+
+  if (!isClient) {
+    return null;
+  }
+
   return (
-    <>
+    <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("addRows")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={1}
         content1={
@@ -210,70 +147,23 @@ function InfoShip() {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} />
               <ActionButtons
-                onAdd={() => setModalVisible(true)}
-                onSave={saveAll}
-                onDelete={handleDelete}
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={onSave}
               />
             </div>
-            <Form form={form} component={false}>
-              <MyTable
-                components={{
-                  body: {
-                    cell: EditableCell,
-                  },
-                }}
-                columns={column}
-                pageSize={14}
-                dataSource={data}
-                onRowDoubleClick={onRowDoubleClick}
-                rowKey="id"
-              />
-            </Form>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={12}
+              columnFlex={1}
+            />
           </>
         }
       />
-      <Modal
-        title={t("title")}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
-      >
-        <Form form={form} onFinish={handleAdd} layout="vertical">
-          <Form.Item
-            name="bay"
-            label={t("bay")}
-            className="antd-form__item"
-            required={false}
-            rules={[{ required: true, message: t("error_bay") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="tier"
-            label={t("tier")}
-            rules={[{ required: true, message: t("error_tier") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item
-            className="antd-form__item"
-            required={false}
-            name="khoang"
-            label={t("compartment")}
-            rules={[{ required: true, message: t("error_compartment") }]}
-          >
-            <Input type="number" />
-          </Form.Item>
-          <Form.Item style={{ textAlign: "right" }}>
-            <Button type="primary" htmlType="submit">
-              <IoIosAddCircle size={20} /> Add New
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
-    </>
+    </div>
   );
 }
 
