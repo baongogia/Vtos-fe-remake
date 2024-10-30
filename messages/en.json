@@ -18,12 +18,16 @@
   "InfoShip": {
     "bay": "Bay No.",
     "tier": "Tier No.",
+    "khoang": "Hold No.",
     "compartment": "Compartment No.",
     "search": "Search for bay...",
-    "title": "Add new row",
-    "error_bay": "Please fill in Bay No.",
-    "error_tier": "Please fill in Tier No.",
-    "error_compartment": "Please fill in Compartment No."
+    "dataSaved": "Data saved successfully.",
+    "rowsAdded": "Rows added successfully.",
+    "invalidRowCount": "Invalid row count.",
+    "rowsDeleted": "Selected rows deleted.",
+    "noRowsSelected": "No rows selected.",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter rows count"
   },
   "SiderCategory": {
     "title_group_1": "General category",
@@ -2265,7 +2269,7 @@
     "activity": "Activity",
     "beforeExit": "Before Exit",
     "afterExit": "After Exit",
-    "query":"Query"
+    "query": "Query"
   },
   "BargeExport": {
     "allocation": "Allocation",
@@ -2276,7 +2280,7 @@
     "activity": "Activity",
     "beforeExit": "Before Exit",
     "afterExit": "After Exit",
-    "query":"Query"
+    "query": "Query"
   },
   "Allocation": {
     "search": "Search...",
@@ -2356,7 +2360,7 @@
     "ventilation": "Ventilation system",
     "ventilationUnit": "Ventilation system component",
     "ship": "Ship",
-    "year":"Year",
+    "year": "Year",
     "voyage": "Voyage",
     "importVoyage": "Import voyage",
     "exportVoyage": "Export voyage",
@@ -2638,5 +2642,39 @@
     "tractorTruckTitle": "Tractor Truck",
     "jettyID": "Jetty ID",
     "jettyName": "Jetty Name"
+  },
+  "UpdateListContainerExport": {
+    "containerNo": "Container No.",
+    "bay": "Bay",
+    "row": "Row",
+    "tier": "Tier",
+    "unloadPort": "Unload Port",
+    "isoSize": "ISO Size",
+    "productType": "Product Type",
+    "containerSeq": "Container Sequence",
+    "yardPosition": "Yard Position",
+    "dataSaved": "Data saved successfully.",
+    "rowsAdded": "Rows added successfully.",
+    "invalidRowCount": "Invalid row count.",
+    "rowsDeleted": "Selected rows deleted.",
+    "noRowsSelected": "No rows selected.",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter rows count",
+    "chooseBay": "Choose Bay",
+    "chooseRow": "Choose Row",
+    "chooseTier": "Choose Tier",
+    "chooseSize": "Choose Size",
+    "search": "Search"
+  },
+  "weightMax": {
+    "maxWeight": "Max Weight",
+    "dataSaved": "Data saved successfully.",
+    "rowsAdded": "Rows added successfully.",
+    "invalidRowCount": "Invalid row count.",
+    "rowsDeleted": "Selected rows deleted.",
+    "noRowsSelected": "No rows selected.",
+    "addRows": "Add Rows",
+    "enterRowsCount": "Enter rows count",
+    "search": "Search..."
   }
 }
