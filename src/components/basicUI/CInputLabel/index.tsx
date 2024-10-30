@@ -6,6 +6,7 @@ interface InputWithLabelProps extends InputProps {
   label: string;
   defaultValue?: string;
   disabled?: boolean; // Check if disabled to handle that case
+  type?: "text" | "number";
 }
 
 const CInputLabel: React.FC<InputWithLabelProps> = ({
@@ -13,6 +14,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
   defaultValue,
   onChange,
   disabled,
+  type = "text",
   ...inputProps
 }) => {
   const [hasFocus, setHasFocus] = useState(false);
@@ -26,6 +28,20 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
     }
   }, [defaultValue]);
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value;
+    if (type === "number") {
+      value = value.replace(/[^0-9]/g, "");
+    }
+    setInputValue(value);
+    if (onChange) {
+      onChange({
+        ...e,
+        target: { ...e.target, value },
+      });
+    }
+  };
+
   return (
     <div className="input-with-label">
       <div className="input-wrapper">
@@ -33,12 +49,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
           {...inputProps}
           value={inputValue}
           disabled={disabled}
-          onChange={(e) => {
-            setInputValue(e.target.value);
-            if (onChange) {
-              onChange(e);
-            }
-          }}
+          onChange={handleInputChange}
           onFocus={() => setHasFocus(true)}
           onBlur={() => setHasFocus(false)}
           className="input-field"
