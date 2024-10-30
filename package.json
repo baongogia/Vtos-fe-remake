@@ -18,6 +18,7 @@
     "@ag-grid-community/styles": "^32.3.0",
     "@ag-grid-enterprise/menu": "^32.3.0",
     "@ant-design/nextjs-registry": "1.0.0",
+    "@chax-at/prisma-filter-common": "^4.0.0",
     "@fortawesome/fontawesome-svg-core": "^6.6.0",
     "@next/env": "^15.0.1",
     "@reduxjs/toolkit": "^2.3.0",

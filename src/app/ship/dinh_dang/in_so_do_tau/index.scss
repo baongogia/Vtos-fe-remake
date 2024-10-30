@@ -1,0 +1,8 @@
+.modal-container {
+  position: relative;
+  &__search {
+    position: absolute;
+    top: 60px;
+    right: 24px;
+  }
+}

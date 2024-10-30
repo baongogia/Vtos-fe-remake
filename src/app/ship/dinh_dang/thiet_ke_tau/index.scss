@@ -1,8 +1,175 @@
-.modal-container {
-  position: relative;
-  &__search {
-    position: absolute;
-    top: 60px;
-    right: 24px;
+.scroll-container {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap; // Cho phép các phần tử xuống dòng khi hết chiều ngang
+  overflow: auto; // Tạo thanh cuộn cả ngang và dọc
+  max-height: 1000px; // Chiều cao tối đa, có thể thay đổi theo nhu cầu
+  max-width: 1700px; // Chiều rộng tối đa, có thể thay đổi theo nhu cầu
+
+  .position_right,
+  .position_right_ham {
+    display: flex;
+  }
+
+  .position_top_or_bottom {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item1 {
+    width: 45px;
+    height: 28px;
+    border: 1px solid black;
+    margin: 2px;
+  }
+
+  .tier {
+    display: flex;
+  }
+
+  .nap_ham {
+    width: 6px;
+    height: 6px;
+    border: 1px solid gray;
+    margin: 2px;
+  }
+
+  /* Inputs bên phải của boong */
+  .inputs-right {
+    display: flex;
+    flex-direction: column;
+    margin-left: 10px;
+  }
+
+  .tier-input {
+    width: 60px;
+    margin: 2px 2px 2px 20px;
+    padding: 4px;
+    height: 28px;
+    box-sizing: border-box;
+  }
+
+  .row-input,
+  .row-input-ham {
+    width: 45px;
+    height: 28px;
+    border: 1px solid gray;
+    margin: 2px;
+    text-align: center;
+
+    &.row-input {
+      margin-bottom: 20px;
+    }
+
+    &.row-input-ham {
+      margin-top: 20px;
+    }
+  }
+}
+
+.boong .item1.selected,
+.ham .item1.selected,
+.nap_ham.selected {
+  background-color: #5dc9ef; // Change to the desired color
+}
+.row-bay {
+  width: 90px !important;
+  text-align: center;
+  margin: 5px;
+  height: 48px;
+  border-radius: 4px;
+
+  &.selected {
+    background-color: #add8e6; // Màu nền khi chọn
+    border-color: #000; // Tùy chỉnh viền nếu cần
+  }
+  &:hover {
+    background-color: #add8e6; // Màu nền khi chọn
+    border-color: #000; // Tùy chỉnh viền nếu cần
+  }
+}
+
+.info-bay {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0 10px 20px;
+}
+
+.option-coppy {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+
+  .custom-checkbox-group {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .option-coppy-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    div {
+      cursor: pointer;
+      width: 30px;
+      border: 1px solid rgb(227, 223, 223);
+      text-align: center;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #5dc9ef; // Màu nền khi hover
+      }
+
+      &.active {
+        background-color: #5dc9ef; // Màu nền khi được chọn
+      }
+
+      img {
+        transition: transform 0.2s;
+
+        &:hover {
+          transform: scale(1.1); // Phóng to nhẹ khi hover vào ảnh
+        }
+      }
+    }
+  }
+}
+
+.option-coppy-feature {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  div {
+    cursor: pointer;
+    width: 150px;
+    height: 40px;
+    border: 1px solid rgb(227, 223, 223);
+    text-align: center;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: #5dc9ef; // Màu nền khi hover
+    }
+
+    &.active {
+      background-color: #5dc9ef; // Màu nền khi được chọn
+    }
+
+    img {
+      transition: transform 0.2s;
+
+      &:hover {
+        transform: scale(1.1); // Phóng to nhẹ khi hover vào ảnh
+      }
+    }
   }
 }
