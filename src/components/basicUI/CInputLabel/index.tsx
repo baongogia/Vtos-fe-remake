@@ -5,6 +5,7 @@ import "./index.scss";
 interface InputWithLabelProps extends InputProps {
   label: string;
   defaultValue?: string;
+  value?: string; // Thêm thuộc tính value
   disabled?: boolean; // Check if disabled to handle that case
   type?: "text" | "number";
 }
@@ -12,6 +13,7 @@ interface InputWithLabelProps extends InputProps {
 const CInputLabel: React.FC<InputWithLabelProps> = ({
   label,
   defaultValue,
+  value,
   onChange,
   disabled,
   type = "text",
@@ -19,12 +21,13 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
 }) => {
   const [hasFocus, setHasFocus] = useState(false);
   const [inputValue, setInputValue] = useState<string | undefined>(
-    defaultValue
+    value || defaultValue
   );
 
   useEffect(() => {
-    if (defaultValue === undefined) {
-      setInputValue(defaultValue);
+    // Cập nhật inputValue khi value thay đổi
+    if (value !== undefined) {
+      setInputValue(value);
     }
   }, [defaultValue]);
 

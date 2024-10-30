@@ -18,7 +18,6 @@ const Chassis: React.FC = () => {
   // const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   // const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm, setSearchTerm] = useState(""); // New search term state
   const [rowData, setRowData] = useState<dtoChassis[]>([]);
   // const [rowDataTemp, setrowDataTemp] = useState<dtoChassis[]>([]);
   // const [rowStatus, setRowStatus] = useState<
@@ -40,13 +39,7 @@ const Chassis: React.FC = () => {
   }, []);
   // Filter rowData based on searchTerm
   // Filter rowData based only on id
-  const filteredData = useMemo(
-    () =>
-      rowData.filter((row) =>
-        row.id.toLowerCase().includes(searchTerm.toLowerCase())
-      ),
-    [rowData, searchTerm]
-  );
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -340,15 +333,11 @@ const Chassis: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch
-                placeholder={t("search")}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+              <InputSearch placeholder={t("search")} />
             </div>
 
             <AgGridComponent
-              rowData={filteredData}
+              rowData={rowData}
               columnDefs={columnDefs}
               // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
