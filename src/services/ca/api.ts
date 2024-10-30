@@ -9,10 +9,12 @@ import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
 import { dtoTerminals } from "@/model/ca/danh_muc_chung/terminals";
 import { dtoCargoType } from "@/model/ca/hang_hoa/cargoType";
 import { dtoCommodity } from "@/model/ca/hang_hoa/commodity";
+import { filterQueryString } from "@/utils/client/filterQueryString ";
 const limit = "limit=5000";
 //Khách hàng
-export const getCustomer = () => {
-  return api.get(`/v1/category/customer?${limit}`);
+export const getCustomer = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/customer?${queryString}`);
 };
 
 export const addCustomer = (data: dtoCustomer) => {

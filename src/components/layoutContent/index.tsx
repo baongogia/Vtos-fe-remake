@@ -126,6 +126,41 @@ function LayoutContent({ layoutType, content1, content2 }: LayoutContentProps) {
         </div>
       </div>
     );
+  } else if (layoutType === 5) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          borderRadius: "10px",
+          gap: "12px",
+        }}
+      >
+        <div
+          style={{
+            flex: 1.8,
+            backgroundColor: "#fff",
+            height: "auto",
+            padding: "12px",
+            borderRadius: "10px",
+          }}
+        >
+          {content1}
+        </div>
+        <div
+          style={{
+            flex: 8.2,
+            backgroundColor: "#fff",
+            height: "auto",
+            padding: "12px",
+            borderRadius: "10px",
+            overflow: "auto",
+          }}
+        >
+          <div className="feature">{/* Thêm xóa lưu ở đây */}</div>
+          {content2}
+        </div>
+      </div>
+    );
   }
 
   return null;
