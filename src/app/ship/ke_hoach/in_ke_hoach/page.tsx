@@ -7,13 +7,15 @@ import { RiFileExcel2Line, RiFilePdfLine } from "react-icons/ri";
 import React, { useState } from "react";
 import { IoIosCloseCircle, IoMdSave } from "react-icons/io";
 import { useTranslations } from "next-intl";
+import { Ship } from "@/model/ship/ship-definition/ship";
+import ChooseShip from "@/components/modalChooseShip";
 
 // Khai báo kiểu cho các key của checkboxStates
 type CheckboxKey =
+  | "all"
   | "color"
   | "containerListROB"
   | "exportVesselContainerList"
-  | "all"
   | "pol"
   | "pod"
   | "finalPod"
@@ -31,10 +33,10 @@ function PrintPlan() {
   const [checkboxStates, setCheckboxStates] = useState<
     Record<CheckboxKey, boolean>
   >({
+    all: false,
     color: false,
     containerListROB: false,
     exportVesselContainerList: false,
-    all: false,
     pol: false,
     pod: false,
     finalPod: false,
@@ -48,11 +50,72 @@ function PrintPlan() {
 
   // Hàm xử lý sự thay đổi của checkbox
   const handleCheckboxChange = (name: CheckboxKey) => {
-    setCheckboxStates((prevState) => ({
-      ...prevState,
-      [name]: !prevState[name],
-    }));
+    if (name === "all") {
+      // Toggle only the specified checkboxes when "all" is toggled
+      const newState = !checkboxStates.all;
+      setCheckboxStates((prevState) => {
+        const updatedState: Record<CheckboxKey, boolean> = { ...prevState };
+
+        // Update only the relevant keys
+        (
+          [
+            "all",
+            "pol",
+            "pod",
+            "finalPod",
+            "specialCargo",
+            "specialContainer",
+            "grossWeight",
+            "gwWithROB",
+            "grossWeightPODSummary",
+            "gwROBPodSummary",
+          ] as CheckboxKey[]
+        ).forEach((key) => {
+          updatedState[key] = newState;
+        });
+
+        return updatedState;
+      });
+    } else {
+      // Toggle individual checkbox and update "all" based on other checkboxes
+      setCheckboxStates((prevState) => {
+        const updatedState = {
+          ...prevState,
+          [name]: !prevState[name],
+        };
+
+        // If any checkbox is unchecked, set "all" to false; if all are checked, set "all" to true
+        updatedState.all = (
+          [
+            "pol",
+            "pod",
+            "finalPod",
+            "specialCargo",
+            "specialContainer",
+            "grossWeight",
+            "gwWithROB",
+            "grossWeightPODSummary",
+            "gwROBPodSummary",
+          ] as CheckboxKey[]
+        ).every((key) => updatedState[key]);
+
+        return updatedState;
+      });
+    }
   };
+
+  // Choose ship
+  const handleSelectShip = (selectedShip: Ship) => {
+    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
+    window.location.reload();
+  };
+
+  const storedShipData = localStorage.getItem("selectedData");
+  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
+
+  if (!selectedData) {
+    return <ChooseShip onSelectShip={handleSelectShip} />;
+  }
 
   return (
     <LayoutContent
