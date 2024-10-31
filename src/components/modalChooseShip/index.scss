@@ -70,13 +70,14 @@
     gap: 12px;
     width: 100%;
     margin-top: 24px;
+    position: relative;
   }
 }
 
 .warning {
-  width: 100%;
   height: 36px;
-  background-color: rgba(220, 128, 1, 0.16);
+  transform: rotateY(180deg);
+  background-color: rgba(220, 129, 1, 0.2);
   border: 1px solid rgba(241, 142, 6, 0.81);
   box-shadow: 0px 0px 2px #ffb103;
   font-weight: 600;
@@ -86,4 +87,317 @@
   padding-left: 12px;
   align-items: center;
   transition: 0.5s;
+}
+// Button animation
+.btn-back {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: translateY(-12px);
+  text-transform: uppercase;
+  border: 1px solid #0f6cb2;
+  transition: color 0.6s ease;
+  color: #cccccc;
+  cursor: pointer;
+
+  &-title {
+    font-size: 45px;
+    font-weight: 300;
+  }
+
+  &:before,
+  &:after {
+    position: absolute;
+    top: 50%;
+    content: "";
+    width: 40px;
+    height: 40px;
+    background-color: rgba(7, 166, 198, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  &:before {
+    left: -20px;
+    transform: translate(-50%, -50%);
+  }
+
+  &:after {
+    right: -20px;
+    transform: translate(50%, -50%);
+  }
+
+  &:hover {
+    color: #056173;
+
+    &:before {
+      animation: criss-cross-left 0.8s both;
+      animation-direction: alternate;
+    }
+
+    &:after {
+      animation: criss-cross-right 0.8s both;
+      animation-direction: alternate;
+    }
+  }
+}
+@keyframes criss-cross-left {
+  0% {
+    left: -20px;
+  }
+  50% {
+    left: 50%;
+    width: 20px;
+    height: 20px;
+  }
+  100% {
+    left: 50%;
+    width: 150%;
+    height: 150%;
+  }
+}
+@keyframes criss-cross-right {
+  0% {
+    right: -20px;
+  }
+  50% {
+    right: 50%;
+    width: 20px;
+    height: 20px;
+  }
+  100% {
+    right: 50%;
+    width: 150%;
+    height: 150%;
+  }
+}
+// Boat animation
+@mixin animate($value) {
+  -webkit-animation: unquote($value);
+  -moz-animation: unquote($value);
+  -o-animation: unquote($value);
+  animation: unquote($value);
+}
+@mixin keyframes($name) {
+  @-webkit-keyframes #{$name} {
+    @content;
+  }
+  @-moz-keyframes #{$name} {
+    @content;
+  }
+  @-o-keyframes #{$name} {
+    @content;
+  }
+  @keyframes #{$name} {
+    @content;
+  }
+}
+.boat-container {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 320px;
+  overflow: hidden;
+}
+#scene {
+  position: relative;
+  bottom: 0;
+  left: 0;
+  transform: translateZ(0);
+  display: inline-block;
+  font-size: 0;
+  width: 100%;
+  height: 320px;
+  overflow: hidden;
+  margin-bottom: 100px;
+}
+#boat {
+  animation: boat-animation 3s ease-in-out infinite alternate;
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  bottom: 72px;
+
+  width: 202px;
+  height: 25px;
+
+  border-style: solid;
+  border-color: #0057a0 transparent transparent;
+  border-width: 25px 21px 0 21px;
+
+  margin: auto;
+
+  &:before,
+  &:after {
+    content: " ";
+    position: absolute;
+    z-index: 10;
+  }
+
+  &:before {
+    top: -34px;
+    left: -21px;
+
+    width: 202px;
+    height: 11px;
+
+    border-style: solid;
+    border-color: #0057a0 transparent transparent;
+    border-width: 10px 8px 0 0;
+  }
+
+  &:after {
+    background: #0057a0;
+
+    top: -48px;
+    right: -29px;
+
+    width: 84px;
+    height: 15px;
+  }
+
+  .window {
+    border-radius: 50%;
+
+    position: absolute;
+    background: #ffffff;
+    border: solid 1px #123f67;
+
+    top: -30px;
+    right: -6px;
+
+    width: 8px;
+    height: 8px;
+
+    z-index: 20;
+  }
+
+  .tower {
+    position: absolute;
+    background: #c7cfd2;
+    border-top: solid 2px #aeb9bb;
+
+    top: -66px;
+    left: -12px;
+
+    width: 30px;
+    height: 31px;
+
+    &:before,
+    &:after {
+      border-radius: 5px;
+      content: " ";
+      position: absolute;
+      background: #84939b;
+    }
+
+    &:before {
+      top: -15px;
+      left: -6px;
+
+      width: 42px;
+      height: 13px;
+    }
+
+    &:after {
+      top: -29px;
+      left: 4px;
+
+      width: 6px;
+      height: 20px;
+    }
+  }
+
+  .cargo {
+    border-radius: 3px;
+    box-shadow: -13px 0 0 0 #cb2332, -26px 0 0 0 #f02231, -39px 0 0 0 #f02231,
+      -52px 0 0 0 #cb2332, -65px 0 0 0 #f02231, -26px -13px 0 0 #f02231,
+      -39px -13px 0 0 #cb2332, -52px -13px 0 0 #f02231, -65px -13px 0 0 #f02231,
+      -52px -26px 0 0 #f02231, -65px -26px 0 0 #cb2332;
+
+    position: absolute;
+    background: #f02231;
+
+    top: -45px;
+    left: 95px;
+
+    width: 12px;
+    height: 12px;
+
+    z-index: 0;
+  }
+}
+#water {
+  animation: water-animation 3s linear infinite;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 89px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 50;
+  > span {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    height: 200px;
+    width: 60px;
+    z-index: 0;
+    &:before {
+      border-top-left-radius: 110px 90px;
+      border-top-right-radius: 110px 90px;
+      content: " ";
+      position: absolute;
+      background: #2495c0;
+      top: 0;
+      left: -20px;
+      height: 200px;
+      width: 100px;
+      margin-top: 40px;
+      z-index: 1;
+    }
+
+    &:after {
+      content: " ";
+      position: absolute;
+
+      top: 0;
+      left: -320px;
+
+      width: 0;
+      height: 0;
+
+      border-style: solid;
+      border-color: transparent transparent #24a6d6;
+      border-width: 0 350px 100px 350px;
+
+      z-index: 0;
+    }
+  }
+}
+@keyframes water-animation {
+  0% {
+    left: 0;
+  }
+  100% {
+    left: -60px;
+  }
+}
+@keyframes boat-animation {
+  0% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
 }

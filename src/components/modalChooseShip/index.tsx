@@ -17,11 +17,13 @@ import { IoWarning } from "react-icons/io5";
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: Ship) => void;
   hasSelected?: boolean;
+  onClose?: () => void;
 }
 
 const ChooseShip: React.FC<InputShipProps> = ({
   onSelectShip,
   hasSelected,
+  onClose,
 }) => {
   const t = useTranslations("InputShip");
   const gridRef = useRef<AgGridReact>(null);
@@ -48,13 +50,17 @@ const ChooseShip: React.FC<InputShipProps> = ({
       setIsFlipped(true);
     }
   };
+
   const handleCancel = () => {
     if (hasSelected) {
       setIsModalOpen(false);
+      if (onClose) {
+        onClose();
+      }
     } else {
-      setIsFlipped(true);
+      setIsFlipped(true); // Flip only when no selection is made
       if (!hasFlipped) {
-        setHasFlipped(true);
+        setHasFlipped(true); // Track initial flip state to avoid redundant flips
       }
     }
   };
@@ -252,10 +258,19 @@ const ChooseShip: React.FC<InputShipProps> = ({
 
   return (
     <Modal
-      title={isFlipped ? "" : t("selectShip")}
+      title={
+        isFlipped ? (
+          <div className="warning">
+            <IoWarning size={20} />
+            <div className="">You need choose a ship to continue</div>
+          </div>
+        ) : (
+          t("selectShip")
+        )
+      }
       open={isModalOpen}
       width={1000}
-      closable={isFlipped ? false : true}
+      closable={!isFlipped}
       onOk={handleOk}
       onCancel={handleCancel}
       className={`modal-container ${isFlipped ? "flipped" : ""}  ${
@@ -293,13 +308,39 @@ const ChooseShip: React.FC<InputShipProps> = ({
           </div>
         ) : (
           <div className="modal-back">
-            <div className="warning">
-              <IoWarning size={22} />
-              <div className="">
-                Warning! You need choose a ship to continue
+            <div onClick={handleFlipBack} className="btn-back">
+              <div className="boat-container">
+                <div id="scene">
+                  <div id="boat">
+                    <span className="window"></span>
+                    <span className="tower"></span>
+                    <span className="cargo"></span>
+                  </div>
+                  <div id="water">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
               </div>
+              <div className="btn-back-title">Choose ship</div>
             </div>
-            <Cbutton onClick={handleFlipBack}>{"Choose Ship"}</Cbutton>
           </div>
         )}
       </div>
