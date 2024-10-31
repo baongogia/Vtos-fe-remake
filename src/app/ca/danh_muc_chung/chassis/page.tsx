@@ -8,7 +8,13 @@ import { getChassis } from "@/services/ca/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "react-toastify";
 
 const Chassis: React.FC = () => {
@@ -24,10 +30,24 @@ const Chassis: React.FC = () => {
   //   Map<string, { isSaved: boolean; isError: boolean }>
   // >(new Map());
   // const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const fetchDataCus = async () => {
+  const fetchDataCus = async (searchText = "") => {
     try {
-      const res = await getChassis();
+      const isDescription = searchText.includes("CONT");
+      const searchFilter: any = searchText
+        ? [
+            {
+              key: isDescription ? "groupDESC" : "chzGroup",
+              type: "ilike",
+              value: searchText,
+            },
+          ]
+        : [];
+      console.log(searchFilter);
+      const res = await getChassis(searchFilter);
+      console.log(res);
+
       // setrowDataTemp(res.data.data);
       setRowData(res.data.data);
     } catch (error: any) {
@@ -35,7 +55,10 @@ const Chassis: React.FC = () => {
     }
   };
   useEffect(() => {
-    fetchDataCus();
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
   }, []);
   // Filter rowData based on searchTerm
   // Filter rowData based only on id
@@ -333,7 +356,7 @@ const Chassis: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
             </div>
 
             <AgGridComponent

@@ -2843,5 +2843,36 @@
     "sealNo": "Seal Number",
     "workType": "Work Type",
     "note": "Note"
+  },
+  "Allocation2": {
+    "shiftNo": "Shift No",
+    "allocated": "Allocated"
+  },
+  "Unallocation": {
+    "shiftNo": "Shift No",
+    "unAllocated": "Un allocated"
+  },
+  "ContainerLoadingPlan": {
+    "weight": "Weight",
+    "openVesselList": "Open Vessel List",
+    "containerNumber": "Container Number",
+    "position": "Position",
+    "operator": "Operator",
+    "isoSize": "ISO Size",
+    "fe": "Full/Empty",
+    "handlingInstructions": "Handling Instructions",
+    "cargoType": "Cargo Type",
+    "weightGroup": "Weight Group",
+    "cargoClass": "Cargo Class",
+    "temperature": "Temperature",
+    "classCode": "Class Code",
+    "unno": "UN Number",
+    "yardPosition": "Yard Position",
+    "block": "Block",
+    "bay": "Bay",
+    "row": "Row",
+    "tier": "Tier",
+    "area": "Area",
+    "notes": "Notes"
   }
 }

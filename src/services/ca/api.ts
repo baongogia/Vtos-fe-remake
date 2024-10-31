@@ -29,8 +29,9 @@ export const deteleCustomer = (id: string) => {
 };
 
 //Chassis
-export const getChassis = () => {
-  return api.get(`/v1/category/chs-wgt?${limit}`);
+export const getChassis = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/chs-wgt?${queryString}`);
 };
 
 export const addChassis = (data: dtoChassis) => {

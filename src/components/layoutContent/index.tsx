@@ -4,9 +4,17 @@ type LayoutContentProps = {
   layoutType: number;
   content1: React.ReactNode; // Content for the left section
   content2?: React.ReactNode; // Content for the right section
+  content3?: React.ReactNode; // Content for the bottom section
+  content4?: React.ReactNode; // Content for the bottest section
 };
 
-function LayoutContent({ layoutType, content1, content2 }: LayoutContentProps) {
+function LayoutContent({
+  layoutType,
+  content1,
+  content2,
+  content3,
+  content4,
+}: LayoutContentProps) {
   if (layoutType === 1) {
     return (
       <section
@@ -160,6 +168,75 @@ function LayoutContent({ layoutType, content1, content2 }: LayoutContentProps) {
           {content2}
         </div>
       </div>
+    );
+  } else if (layoutType === 6) {
+    return (
+      <section
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "24px",
+          backgroundColor: "transparent",
+          borderRadius: "10px",
+        }}
+      >
+        {/* Flex container for content1 and content2 */}
+        <section
+          style={{
+            display: "flex",
+            gap: "24px",
+          }}
+        >
+          <section
+            style={{
+              flex: 6.5,
+              padding: "12px",
+              width: "65%",
+              height: "auto",
+              backgroundColor: "#fff",
+              borderRadius: "10px",
+            }}
+          >
+            {content1} {/* Left content */}
+          </section>
+          <section
+            style={{
+              flex: 3.5,
+              width: "35%",
+              height: "fit-content",
+              padding: "12px",
+              backgroundColor: "#fff",
+              borderRadius: "10px",
+            }}
+          >
+            {content2} {/* Right content */}
+          </section>
+        </section>
+
+        {/* Bottom section for content3 */}
+        <section
+          style={{
+            width: "auto",
+            height: "auto",
+            backgroundColor: "#fff",
+            padding: "12px",
+            borderRadius: "10px",
+          }}
+        >
+          {content3} {/* Bottom content */}
+        </section>
+        <section
+          style={{
+            width: "auto",
+            height: "auto",
+            backgroundColor: "#fff",
+            padding: "12px",
+            borderRadius: "10px",
+          }}
+        >
+          {content4} {/* Bottom content */}
+        </section>
+      </section>
     );
   }
 
