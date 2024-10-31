@@ -6,14 +6,32 @@ import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Radio, Row } from "antd";
+import { Button, Col, message, Modal, Popconfirm, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { FaPencilAlt } from "react-icons/fa";
+import { FcUnlock } from "react-icons/fc";
 import { PiRectangleDashedDuotone } from "react-icons/pi";
-import { TbLockOff } from "react-icons/tb";
+import { TiDelete } from "react-icons/ti";
 import "./index.scss";
 function ShipDesign() {
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
+  // Hàm để mở Modal
+  const showModal = () => {
+    setIsModalVisible(true);
+  };
+
+  // Hàm để đóng Modal
+  const handleOk = () => {
+    setIsModalVisible(false);
+  };
+
+  const handleCancel = () => {
+    setIsModalVisible(false);
+  };
+
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const data = { row: 24, tier: 17 };
   const dataNap = { rowNap: 118, tierNap: 2 };
@@ -55,12 +73,15 @@ function ShipDesign() {
     { label: "Hầm", value: "2" },
     { label: "Nắp Hầm", value: "3" },
   ];
-
-  const [selectedBay, setSelectedBay] = useState<string>(dataBay[0].bay);
+  const [blockedDivs, setBlockedDivs] = useState<Set<string>>(new Set());
+  const [selectedBay, setSelectedBay] = useState<string>(dataBay[0].bay || "");
   const [hamTier, setHamTier] = useState<number | null>(dataBay[0].hamTier);
   const [soKhoang, setSoKhoang] = useState<number | null>(dataBay[0].soKhoang);
   const [isDragging, setIsDragging] = useState(false); // Trạng thái kéo chuột
   const [selectedDivs, setSelectedDivs] = useState<Set<string>>(new Set()); // Để lưu các vị trí đã chọn
+  const [addedBays, setAddedBays] = useState<any[]>([]); // Danh sách các mục đã thêm
+  const [editedBays, setEditedBays] = useState<any[]>([]); // Danh sách các mục đã chỉnh sửa
+  const [deletedBays, setDeletedBays] = useState<any[]>([]); // Danh sách các mục đã xóa
   //Tùy chọn Copy
   const [isCopyActive, setIsCopyActive] = useState(false);
   const [isPasteActive, setIsPasteActive] = useState(false);
@@ -87,14 +108,13 @@ function ShipDesign() {
   };
   // Function to handle the addition of new bay inputs
   const handleAddBay = () => {
-    setDataBay((prevDataBay) => [
-      ...prevDataBay,
-      {
-        bay: `${(prevDataBay.length + 1).toString().padStart(2, "0")}`,
-        hamTier: 2,
-        soKhoang: 2,
-      },
-    ]);
+    const newBay = {
+      bay: `${(dataBay.length + 1).toString().padStart(2, "0")}`,
+      hamTier: 0,
+      soKhoang: 0,
+    };
+    setDataBay((prevDataBay) => [...prevDataBay, newBay]);
+    setAddedBays((prev) => [...prev, newBay]); // Lưu vào danh sách các mục đã thêm
   };
 
   const handleCopyClick = () => {
@@ -146,8 +166,19 @@ function ShipDesign() {
         `bay-${selectedBay}`,
         JSON.stringify(Array.from(selectedDivs))
       );
+      localStorage.setItem(
+        `bay-blocked-${selectedBay}`,
+        JSON.stringify(Array.from(blockedDivs))
+      );
       console.log(`Saved data for bay ${selectedBay}`);
     }
+    console.log("Added Bays:", addedBays);
+    console.log("Edited Bays:", editedBays);
+    console.log("Deleted Bays:", deletedBays);
+    // Reset các danh sách sau khi lưu
+    setAddedBays([]);
+    setEditedBays([]);
+    setDeletedBays([]);
   };
 
   const handleBayClick = (bayItem: any) => {
@@ -165,6 +196,15 @@ function ShipDesign() {
       setSelectedDivs(new Set(JSON.parse(savedPositions)));
     } else {
       setSelectedDivs(new Set()); // Reset if no data saved
+    }
+    // Load blocked divs from localStorage
+    const savedBlockedPositions = localStorage.getItem(
+      `bay-blocked-${bayItem.bay}`
+    );
+    if (savedBlockedPositions) {
+      setBlockedDivs(new Set(JSON.parse(savedBlockedPositions)));
+    } else {
+      setBlockedDivs(new Set()); // Reset if no data saved
     }
   };
 
@@ -189,10 +229,28 @@ function ShipDesign() {
   };
 
   const handleMouseDown = (key: string) => {
-    if (isChoose) {
-      // Chỉ tô màu khi isChoose là true
+    if (isBlock) {
       setIsDragging(true);
-      handleDivToggle(key); // Bắt đầu tô màu từ ô đầu tiên
+      setBlockedDivs((prevBlockedDivs) => {
+        const newBlockedDivs = new Set(prevBlockedDivs);
+
+        if (newBlockedDivs.has(key)) {
+          newBlockedDivs.delete(key); // Bỏ block nếu đã bị block
+        } else {
+          newBlockedDivs.add(key); // Khóa ô nếu chưa bị block
+
+          // Xóa ô khỏi `selectedDivs` nếu ô đó đã được chọn
+          setSelectedDivs((prevSelectedDivs) => {
+            const newSelectedDivs = new Set(prevSelectedDivs);
+            newSelectedDivs.delete(key);
+            return newSelectedDivs;
+          });
+        }
+        return newBlockedDivs;
+      });
+    } else if (isChoose && !blockedDivs.has(key)) {
+      setIsDragging(true);
+      handleDivToggle(key); // Quét để chọn nếu là chế độ chọn
     }
   };
 
@@ -200,13 +258,32 @@ function ShipDesign() {
     setIsDragging(false); // Ngừng tô màu khi thả chuột
   };
 
+  // Khi quét qua các ô bằng cách kéo chuột
   const handleMouseEnter = (key: string) => {
-    if (isDragging && isChoose) {
-      // Chỉ tô màu khi đang kéo và isChoose là true
-      handleDivToggle(key);
+    if (isDragging) {
+      if (isBlock) {
+        setBlockedDivs((prevBlockedDivs) => {
+          const newBlockedDivs = new Set(prevBlockedDivs);
+
+          if (newBlockedDivs.has(key)) {
+            newBlockedDivs.delete(key); // Bỏ block nếu đã bị block
+          } else {
+            newBlockedDivs.add(key); // Khóa ô nếu chưa bị block
+
+            // Xóa ô khỏi `selectedDivs` nếu nó đã được chọn
+            setSelectedDivs((prevSelectedDivs) => {
+              const newSelectedDivs = new Set(prevSelectedDivs);
+              newSelectedDivs.delete(key);
+              return newSelectedDivs;
+            });
+          }
+          return newBlockedDivs;
+        });
+      } else if (isChoose && !blockedDivs.has(key)) {
+        handleDivToggle(key); // Thêm vào `selectedDivs` nếu không bị block
+      }
     }
   };
-
   useEffect(() => {
     document.addEventListener("mouseup", handleMouseUp);
     return () => {
@@ -237,7 +314,78 @@ function ShipDesign() {
       );
     }
   };
+  useEffect(() => {
+    if (selectedBay) {
+      const bayData = dataBay.find((bay) => bay.bay === selectedBay);
+      if (bayData) {
+        setHamTier(bayData.hamTier);
+        setSoKhoang(bayData.soKhoang);
+      }
+    }
+  }, [selectedBay, dataBay]);
+  const [isEditing, setIsEditing] = useState<string | null>(null); // Bay đang chỉnh sửa
+  const [editableValue, setEditableValue] = useState<string>(""); // Giá trị đang chỉnh sửa
+  const editInputRef = useRef<HTMLInputElement>(null);
 
+  const handleEditClick = (bay: string, value: string) => {
+    setIsEditing(bay); // Đặt bay đang chỉnh sửa
+    setEditableValue(value); // Lưu giá trị hiện tại để chỉnh sửa
+    setTimeout(() => {
+      editInputRef.current?.focus(); // Focus vào input khi chỉnh sửa
+    }, 0);
+  };
+
+  const handleSaveEdit = () => {
+    if (isEditing) {
+      // Kiểm tra nếu giá trị mới không trùng với các giá trị bay khác
+      const isDuplicate = dataBay.some(
+        (bayItem) => bayItem.bay === editableValue && bayItem.bay !== isEditing
+      );
+      if (isDuplicate) {
+        message.warning("Bay đã tồn tại. Vui lòng nhập bay khác.");
+        return;
+      }
+
+      // Cập nhật bay nếu không trùng
+      setDataBay((prevDataBay) =>
+        prevDataBay.map((bayItem) =>
+          bayItem.bay === isEditing
+            ? { ...bayItem, bay: editableValue }
+            : bayItem
+        )
+      );
+      // Lưu phiên bản chỉnh sửa vào danh sách editedBays
+      const editedBay = dataBay.find((bayItem) => bayItem.bay === isEditing);
+      if (editedBay) {
+        setEditedBays((prev) => [
+          ...prev,
+          { ...editedBay, bay: editableValue },
+        ]);
+      }
+      setSelectedBay(editableValue); // Duy trì bay đã chọn sau khi lưu
+    }
+    setIsEditing(null); // Tắt chế độ chỉnh sửa sau khi lưu
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSaveEdit(); // Gọi hàm tắt chế độ chỉnh sửa khi nhấn Enter
+    }
+  };
+  const handleDeleteBay = (bayToDelete: string) => {
+    const deletedBay = dataBay.find((bayItem) => bayItem.bay === bayToDelete);
+    setDataBay((prevDataBay) =>
+      prevDataBay.filter((bayItem) => bayItem.bay !== bayToDelete)
+    );
+
+    if (deletedBay) {
+      setDeletedBays((prev) => [...prev, deletedBay]); // Lưu vào danh sách các mục đã xóa
+    }
+
+    if (selectedBay === bayToDelete) {
+      setSelectedBay(dataBay.length > 1 ? dataBay[0].bay : "");
+    }
+  };
   return (
     <>
       <LayoutContent
@@ -251,7 +399,7 @@ function ShipDesign() {
                 <PiRectangleDashedDuotone size={40} />
               </div>
               <div onClick={handleBlock} className={isBlock ? "active" : ""}>
-                <TbLockOff size={35} />
+                <FcUnlock size={35} />
               </div>
             </div>
             <div>
@@ -265,23 +413,46 @@ function ShipDesign() {
                       className={`row-bay ${
                         selectedBay === bayItem.bay ? "selected" : ""
                       }`}
-                      value={bayItem.bay}
-                      readOnly
+                      value={
+                        isEditing === bayItem.bay ? editableValue : bayItem.bay
+                      }
+                      readOnly={isEditing !== bayItem.bay} // Chỉ mở khóa khi là bay đang chỉnh sửa
+                      ref={isEditing === bayItem.bay ? editInputRef : null} // Ref dùng cho input đang chỉnh sửa
+                      onChange={(e) => setEditableValue(e.target.value)}
                       onClick={() => handleBayClick(bayItem)}
+                      onKeyDown={handleKeyDown} // Kiểm tra phím Enter
                     />
+                    {selectedBay === bayItem.bay && (
+                      <>
+                        <FaPencilAlt
+                          className="edit-icon"
+                          onClick={() =>
+                            handleEditClick(bayItem.bay, bayItem.bay)
+                          }
+                        />
+                        <Popconfirm
+                          title="Bạn có chắc chắn muốn xóa không?"
+                          onConfirm={() => handleDeleteBay(bayItem.bay)}
+                          okText="Có"
+                          cancelText="Không"
+                        >
+                          <TiDelete className="delete-icon" />
+                        </Popconfirm>
+                      </>
+                    )}
                   </Col>
                 ))}
                 {/* {tempBays.map((bayItem, index) => (
-                  <Col key={`temp-${index}`} span={8}>
-                    <input
-                      type="text"
-                      placeholder={`Bay ${bayItem.bay}`}
-                      className="row-bay temporary"
-                      value={bayItem.bay}
-                      readOnly
-                    />
-                  </Col>
-                ))} */}
+                    <Col key={`temp-${index}`} span={8}>
+                      <input
+                        type="text"
+                        placeholder={`Bay ${bayItem.bay}`}
+                        className="row-bay temporary"
+                        value={bayItem.bay}
+                        readOnly
+                      />
+                    </Col>
+                  ))} */}
                 <Col span={8}>
                   <Cbutton
                     origin={{
@@ -307,6 +478,7 @@ function ShipDesign() {
               <div className="info-bay">
                 <CInputLabel
                   label="Số hầm tier"
+                  key={`hamTier-${hamTier}`}
                   value={hamTier !== null ? hamTier.toString() : ""}
                   style={{ width: "105px" }}
                   onChange={(e) => handleInputChange(e, "hamTier")}
@@ -314,6 +486,7 @@ function ShipDesign() {
                 />
                 <CInputLabel
                   label="Số khoang"
+                  key={`soKhoang-${soKhoang}`}
                   value={soKhoang !== null ? soKhoang.toString() : ""}
                   style={{ width: "105px" }}
                   onChange={(e) => handleInputChange(e, "soKhoang")}
@@ -387,6 +560,188 @@ function ShipDesign() {
                 Lưu
               </Cbutton>
             </div>
+            <Button type="primary" onClick={showModal}>
+              Hiển thị các ô đã chọn
+            </Button>
+            <Modal
+              title={`Các ô đã chọn của Bay ${selectedBay}`}
+              visible={isModalVisible}
+              onOk={handleOk}
+              onCancel={handleCancel}
+              centered
+            >
+              <div className="modal-content-container">
+                {/* Filtered Rows in Grid Boong */}
+                <div className="modal-grid-horizontal">
+                  {Array.from({ length: data.row }).map((_, rowIndex) => {
+                    // Kiểm tra nếu hàng (`tier`) hiện tại có ô nào được chọn hoặc bị khóa
+                    const tierHasSelectedOrBlockedCells = Array.from({
+                      length: data.tier,
+                    }).some((_, tierIndex) => {
+                      const key = `boong-${tierIndex}-${rowIndex}`;
+                      return selectedDivs.has(key) || blockedDivs.has(key);
+                    });
+
+                    if (!tierHasSelectedOrBlockedCells) return null;
+
+                    return (
+                      <div className="modal-row" key={`boong-tier-${rowIndex}`}>
+                        {Array.from({ length: data.tier }).map(
+                          (_, tierIndex) => {
+                            const key = `boong-${tierIndex}-${rowIndex}`;
+
+                            // Kiểm tra nếu cột (`row`) hiện tại có ô nào được chọn hoặc bị khóa
+                            const rowHasSelectedOrBlockedCells = Array.from({
+                              length: data.row,
+                            }).some((_, rowIndex) => {
+                              const key = `boong-${tierIndex}-${rowIndex}`;
+                              return (
+                                selectedDivs.has(key) || blockedDivs.has(key)
+                              );
+                            });
+
+                            if (!rowHasSelectedOrBlockedCells) return null; // Bỏ qua cột nếu không có ô nào được chọn hoặc bị khóa
+
+                            return (
+                              <div
+                                key={key}
+                                className={`modal-cell ${
+                                  selectedDivs.has(key)
+                                    ? "selected"
+                                    : blockedDivs.has(key)
+                                    ? "blocked"
+                                    : "unselected"
+                                }`}
+                              ></div>
+                            );
+                          }
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Filtered Rows in Grid Nắp Hầm, matching Boong */}
+                <div className="modal-grid-horizontal">
+                  {Array.from({ length: dataNap.rowNap }).map((_, rowIndex) => {
+                    const rowHasSelectedOrBlockedCells = Array.from({
+                      length: dataNap.tierNap,
+                    }).some((_, tierIndex) => {
+                      const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                      return selectedDivs.has(key) || blockedDivs.has(key);
+                    });
+
+                    return rowHasSelectedOrBlockedCells ? (
+                      <div
+                        className="modal-column"
+                        key={`nap_ham-row-${rowIndex}`}
+                      >
+                        {Array.from({ length: dataNap.tierNap }).map(
+                          (_, tierIndex) => {
+                            const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                            return (
+                              <div
+                                key={key}
+                                className={`modal-cell_nap ${
+                                  selectedDivs.has(key)
+                                    ? "selected"
+                                    : "unselected"
+                                }`}
+                              ></div>
+                            );
+                          }
+                        )}
+                      </div>
+                    ) : null;
+                  })}
+                </div>
+
+                {/* Filtered Rows in Grid Hầm, matching Boong */}
+                <div className="modal-grid-horizontal">
+                  {Array.from({ length: data.row }).map((_, rowIndex) => {
+                    const rowHasSelectedOrBlockedCells = Array.from({
+                      length: data.tier,
+                    }).some((_, tierIndex) => {
+                      const key = `boong-${tierIndex}-${rowIndex}`;
+                      return selectedDivs.has(key) || blockedDivs.has(key);
+                    });
+
+                    return rowHasSelectedOrBlockedCells ? (
+                      <div className="modal-column" key={`ham-row-${rowIndex}`}>
+                        {Array.from({ length: dataHam.tierHam }).map(
+                          (_, tierIndex) => {
+                            const key = `ham-${tierIndex}-${rowIndex}`;
+                            return (
+                              <div
+                                key={key}
+                                className={`modal-cell ${
+                                  selectedDivs.has(key)
+                                    ? "selected"
+                                    : blockedDivs.has(key)
+                                    ? "blocked"
+                                    : "unselected"
+                                }`}
+                              ></div>
+                            );
+                          }
+                        )}
+                      </div>
+                    ) : null;
+                  })}
+                </div>
+              </div>
+
+              <style jsx>{`
+                .modal-content-container {
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  gap: 2px;
+                }
+
+                .modal-grid-horizontal {
+                  display: flex;
+
+                  gap: 2px;
+                }
+
+                .modal-column {
+                  display: flex;
+                  flex-direction: column;
+                  gap: 2px;
+                }
+
+                .modal-cell {
+                  width: 48px; /* Adjust size as needed */
+                  height: 28px;
+                  border: 1px solid black;
+                }
+
+                .modal-cell_nap {
+                  width: 8px; /* Adjust size as needed */
+                  height: 6px;
+                  border: 1px solid #d9d9d9;
+                }
+
+                .modal-cell.selected,
+                .modal-cell_nap.selected {
+                  background-color: #fff; /* Color for selected cells */
+                  margin-top: 2px;
+                }
+                /* Blocked cell style */
+                .modal-cell.blocked,
+                .modal-cell_nap.blocked {
+                  background-color: #fff; /* Distinct color (e.g., tomato red) for blocked cells */
+                  border: none;
+                  margin-top: 2px;
+                }
+                .modal-cell.unselected,
+                .modal-cell_nap.unselected {
+                  background-color: #fff; /* Light color for unselected cells */
+                  border: none;
+                }
+              `}</style>
+            </Modal>
           </>
         }
         content2={
@@ -397,7 +752,8 @@ function ShipDesign() {
                   <input
                     key={rowIndex}
                     type="text"
-                    placeholder={`${rowIndex + 1}`}
+                    // placeholder={`${rowIndex + 1}`}
+                    placeholder="Row"
                     className="row-input"
                   />
                 ))}
@@ -417,7 +773,11 @@ function ShipDesign() {
                             onMouseDown={() => handleMouseDown(key)}
                             onMouseEnter={() => handleMouseEnter(key)}
                             className={`item1 ${
-                              selectedDivs.has(key) ? "selected" : ""
+                              blockedDivs.has(key)
+                                ? "blocked"
+                                : selectedDivs.has(key)
+                                ? "selected"
+                                : ""
                             }`}
                           ></div>
                         );
@@ -431,7 +791,8 @@ function ShipDesign() {
                     <input
                       key={tierIndex}
                       type="text"
-                      placeholder={`${tierIndex + 1}`}
+                      // placeholder={`${tierIndex + 1}`}
+                      placeholder="Tier"
                       className="tier-input"
                     />
                   ))}
@@ -480,7 +841,11 @@ function ShipDesign() {
                                 onMouseDown={() => handleMouseDown(key)}
                                 onMouseEnter={() => handleMouseEnter(key)}
                                 className={`item1 ${
-                                  selectedDivs.has(key) ? "selected" : ""
+                                  blockedDivs.has(key)
+                                    ? "blocked"
+                                    : selectedDivs.has(key)
+                                    ? "selected"
+                                    : ""
                                 }`}
                               ></div>
                             );
@@ -496,7 +861,7 @@ function ShipDesign() {
                       <input
                         key={tierIndex}
                         type="text"
-                        placeholder={`${tierIndex + 1}`}
+                        // placeholder={`${tierIndex + 1}`}
                         className="tier-input"
                       />
                     )
@@ -508,7 +873,8 @@ function ShipDesign() {
                   <input
                     key={rowIndex}
                     type="text"
-                    placeholder={`${rowIndex + 1}`}
+                    // placeholder={`${rowIndex + 1}`}
+                    placeholder="Row"
                     className="row-input-ham"
                   />
                 ))}

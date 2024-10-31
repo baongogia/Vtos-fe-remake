@@ -26,6 +26,13 @@
   .tier {
     display: flex;
   }
+  .modal-cell.blocked,
+  .modal-cell_nap.blocked,
+  .item1.blocked,
+  .nap_ham.blocked {
+    border: none;
+    pointer-events: auto; /* Đảm bảo sự kiện click hoạt động bình thường */
+  }
 
   .nap_ham {
     width: 6px;
@@ -78,7 +85,7 @@
   margin: 5px;
   height: 48px;
   border-radius: 4px;
-
+  position: relative;
   &.selected {
     background-color: #add8e6; // Màu nền khi chọn
     border-color: #000; // Tùy chỉnh viền nếu cần
@@ -87,6 +94,21 @@
     background-color: #add8e6; // Màu nền khi chọn
     border-color: #000; // Tùy chỉnh viền nếu cần
   }
+}
+
+.edit-icon {
+  position: absolute;
+  top: 8px;
+  cursor: pointer;
+  left: 14px;
+  color: #fb8c00;
+}
+.delete-icon {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  cursor: pointer;
+  color: red;
 }
 
 .info-bay {
