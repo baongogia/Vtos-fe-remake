@@ -12,13 +12,61 @@ import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
+import { IoWarning } from "react-icons/io5";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: Ship) => void;
+  hasSelected?: boolean;
 }
 
-const ChooseShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
+const ChooseShip: React.FC<InputShipProps> = ({
+  onSelectShip,
+  hasSelected,
+}) => {
   const t = useTranslations("InputShip");
+  const gridRef = useRef<AgGridReact>(null);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(true);
+  const [hasFlipped, setHasFlipped] = useState(false);
+  const [activeTabKey, setActiveTabKey] = useState("1");
+
+  const handleDoubleClick = (event: RowDoubleClickedEvent) => {
+    const selectedData = event.data;
+    if (onSelectShip) {
+      onSelectShip(selectedData);
+    }
+    setIsModalOpen(false);
+  };
+
+  const handleOk = () => {
+    const selectedNode = gridRef.current?.api.getSelectedNodes()?.[0];
+    if (selectedNode && onSelectShip) {
+      onSelectShip(selectedNode.data);
+      localStorage.setItem("selectedData", JSON.stringify(selectedNode.data));
+      setIsModalOpen(false);
+    } else {
+      setIsFlipped(true);
+    }
+  };
+  const handleCancel = () => {
+    if (hasSelected) {
+      setIsModalOpen(false);
+    } else {
+      setIsFlipped(true);
+      if (!hasFlipped) {
+        setHasFlipped(true);
+      }
+    }
+  };
+
+  const handleFlipBack = () => {
+    setIsFlipped(false);
+  };
+
+  const handleTabChange = (key: string) => {
+    setActiveTabKey(key);
+  };
+
   const [rowData] = useState<Ship[]>([
     {
       shipId: "S001",
@@ -121,13 +169,6 @@ const ChooseShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
       serviceIn: "2020-06-01",
     },
   ]);
-  const handleDoubleClick = (event: RowDoubleClickedEvent) => {
-    const selectedData = event.data;
-    if (onSelectShip) {
-      onSelectShip(selectedData);
-    }
-    setIsModalOpen(false);
-  };
   // Dịch các cột qua i18n
   const [columnDefs] = useState<ColDef[]>([
     {
@@ -185,8 +226,6 @@ const ChooseShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
       editable: false,
     },
   ]);
-
-  const gridRef = useRef<AgGridReact>(null);
   const items: TabsProps["items"] = [
     {
       key: "1",
@@ -210,51 +249,60 @@ const ChooseShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
       children: "Content of Tab Pane 2",
     },
   ];
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const handleOk = () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes[0].data;
-      if (onSelectShip) {
-        onSelectShip(selectedData);
-      }
-      localStorage.setItem("selectedData", JSON.stringify(selectedData));
-    }
-    setIsModalOpen(false);
-  };
-
-  const handleCancel = () => {
-    setIsModalOpen(false);
-  };
 
   return (
     <Modal
-      title={t("selectShip")}
-      open={true}
+      title={isFlipped ? "" : t("selectShip")}
+      open={isModalOpen}
       width={1000}
+      closable={isFlipped ? false : true}
       onOk={handleOk}
       onCancel={handleCancel}
-      className="modal-container"
-      footer={[
-        <Cbutton key="submit" onClick={handleOk}>
-          {t("choose")}
-        </Cbutton>,
-        <Cbutton
-          onClick={handleCancel}
-          origin={{ color: "white", bgcolor: "#D83232" }}
-          key="back"
-        >
-          {t("cancel")}
-        </Cbutton>,
-      ]}
+      className={`modal-container ${isFlipped ? "flipped" : ""}  ${
+        !hasFlipped ? "first-flip" : ""
+      }`}
+      footer={
+        isFlipped
+          ? null
+          : [
+              <Cbutton key="submit" onClick={handleOk}>
+                {t("choose")}
+              </Cbutton>,
+              <Cbutton
+                onClick={handleCancel}
+                origin={{ color: "white", bgcolor: "#D83232" }}
+                key="back"
+              >
+                {t("cancel")}
+              </Cbutton>,
+            ]
+      }
     >
-      <>
-        <Tabs defaultActiveKey="1" items={items} />
-        <div className="modal-container__search">
-          <InputSearch placeholder={t("search")} />
-        </div>
-      </>
+      <div className="modal-content">
+        {!isFlipped ? (
+          <div className="modal-front">
+            <Tabs
+              activeKey={activeTabKey}
+              onChange={handleTabChange}
+              items={items}
+              style={{ width: "100%", height: "100%" }}
+            />
+            <div className="modal-container__search">
+              <InputSearch placeholder={t("search")} />
+            </div>
+          </div>
+        ) : (
+          <div className="modal-back">
+            <div className="warning">
+              <IoWarning size={22} />
+              <div className="">
+                Warning! You need choose a ship to continue
+              </div>
+            </div>
+            <Cbutton onClick={handleFlipBack}>{"Choose Ship"}</Cbutton>
+          </div>
+        )}
+      </div>
     </Modal>
   );
 };

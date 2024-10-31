@@ -7,6 +7,7 @@ import ChooseCategory from "../chooseCategory";
 import { useCallback, useEffect, useState } from "react";
 import LocaleSwitcher from "../changeLanguage";
 import { useTranslations } from "next-intl";
+import ChooseShip from "../modalChooseShip";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
 interface Module {
@@ -45,17 +46,11 @@ const HeaderMain = ({
   const [submoduleName, setSubmoduleName] = useState<string>("");
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
-  // // Wrapping localStorage.setItem to automatically trigger the custom event
-  // const originalSetItem = localStorage.setItem;
-  // localStorage.setItem = function (key: string, value: string) {
-  //   const oldValue = localStorage.getItem(key);
-  //   if (oldValue !== value) {
-  //     // Chỉ phát sự kiện khi giá trị thay đổi
-  //     originalSetItem.apply(this, arguments as any);
-  //     const event = new Event("localStorageUpdate");
-  //     window.dispatchEvent(event);
-  //   }
-  // };
+  const [isShipModalOpen, setIsShipModalOpen] = useState(false);
+  console.log(isShipModalOpen);
+  const handleOpenShipModal = () => {
+    setIsShipModalOpen(!isShipModalOpen);
+  };
 
   const loadShipInfo = useCallback(() => {
     const storageData = localStorage.getItem("selectedData");
@@ -167,22 +162,18 @@ const HeaderMain = ({
       ),
       key: "0",
     },
-    // {
-    //   label: <a href="https://www.aliyun.com">2nd menu item</a>,
-    //   key: "1",
-    // },
   ];
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const showModal = () => {
-    setIsModalOpen(true);
+    setIsModalOpen(!isModalOpen);
   };
 
   const handleClose = () => {
     setIsModalOpen(false);
   };
-
+  console.log(isModalOpen);
   return (
     <>
       <Header
@@ -223,28 +214,33 @@ const HeaderMain = ({
       {shipInfo ? (
         <div
           style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            margin: collapsed ? "0px 16px 0px 250px" : "0px 16px",
+            position: "fixed",
+            top: "25px",
+            left: "880px",
+            // display: "flex",
+            // justifyContent: "center",
+            // alignItems: "center",
+            // margin: collapsed ? "0px 16px 0px 250px" : "0px 16px",
           }}
+          onClick={handleOpenShipModal}
         >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              padding: "6px 10px",
-              backgroundColor: "#13A4D9",
+              // padding: "6px 10px",
+              // backgroundColor: "#13A4D9",
               opacity: "0.8",
-              border: "1px solid #5DC9EF",
+              // border: "1px solid #5DC9EF",
               color: "white",
-              borderBottomLeftRadius: "10px",
-              borderBottomRightRadius: "10px",
+              // borderBottomLeftRadius: "10px",
+              // borderBottomRightRadius: "10px",
               fontSize: "16px",
+              cursor: "pointer",
             }}
           >
             {shipInfo.shipName
-              ? `Vessel Define - ${shipInfo.shipId}/${shipInfo.shipName}`
+              ? `${shipInfo.shipName} - ${shipInfo.shipId}/${shipInfo.year}/${shipInfo.trip}`
               : `Ship planing - ${shipInfo.shipId}/${shipInfo.trip}/${shipInfo.year}`}
           </div>
         </div>
@@ -257,6 +253,9 @@ const HeaderMain = ({
       >
         <ChooseCategory />
       </Modal>
+      {isShipModalOpen && (
+        <ChooseShip hasSelected={shipInfo?.shipName ? true : false} />
+      )}
     </>
   );
 };

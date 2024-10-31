@@ -10,9 +10,80 @@
 
 .modal-container {
   position: relative;
+  perspective: 1500px;
   &__search {
     position: absolute;
     top: 60px;
     right: 24px;
+    z-index: 2;
   }
+
+  &.flipped .ant-modal-content {
+    animation: flipWithFade 0.6s forwards;
+  }
+
+  &:not(.flipped):not(.first-flip) .ant-modal-content {
+    animation: fadeInOut 0.6s forwards;
+  }
+
+  @keyframes flipWithFade {
+    0% {
+      transform: rotateY(0);
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+    100% {
+      transform: rotateY(180deg);
+      opacity: 1;
+    }
+  }
+  @keyframes fadeInOut {
+    0% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.5;
+    }
+    80% {
+      opacity: 0.7;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .rotated {
+    transform: rotateY(180deg);
+  }
+  .ant-modal-content {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1s ease-in-out;
+  }
+  .modal-back {
+    transform: rotateY(180deg);
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    margin-top: 24px;
+  }
+}
+
+.warning {
+  width: 100%;
+  height: 36px;
+  background-color: rgba(220, 128, 1, 0.16);
+  border: 1px solid rgba(241, 142, 6, 0.81);
+  box-shadow: 0px 0px 2px #ffb103;
+  font-weight: 600;
+  display: flex;
+  font-size: 18px;
+  gap: 4px;
+  padding-left: 12px;
+  align-items: center;
+  transition: 0.5s;
 }
