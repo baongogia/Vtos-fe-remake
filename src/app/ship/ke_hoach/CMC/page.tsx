@@ -21,6 +21,7 @@ import "./index.scss"
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import ChooseShip from "@/components/modalChooseShip";
+import { Ship } from "@/model/ship/ship-definition/ship";
 
 // Định nghĩa interface CMC
 export interface CMC {
@@ -48,8 +49,10 @@ export interface CMC {
 }
 
 const CMC: React.FC = () => {
+  const t = useTranslations("CMC");
   const [isClient, setIsClient] = useState(false);
-  const [isSelected, setIsSelected] = useState(false); // Thêm state để kiểm tra đã chọn
+  const gridRef = useRef<AgGridReact>(null);
+  // const [isSelected, setIsSelected] = useState(false); // Thêm state để kiểm tra đã chọn
   const [rowData] = useState<CMC[]>(
     Array.from({ length: 20 }, (_, index) => ({
       vBay: index + 1,
@@ -75,9 +78,6 @@ const CMC: React.FC = () => {
       note: `Note ${index + 1}`
     }))
   );
-
-  const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("CMC");
 
   const [activeSelects, setActiveSelects] = useState({
     import: false,
@@ -150,8 +150,20 @@ const CMC: React.FC = () => {
   }, []);
 
 
-  if (!isClient || !isSelected) {
-    return <ChooseShip onSelectShip={() => setIsSelected(true)} />; // Tránh render trên server
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
+
+  const handleSelectShip = (selectedShip: Ship) => {
+    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
+    window.location.reload();
+  };
+
+  const storedShipData = localStorage.getItem("selectedData");
+  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
+
+  if (!selectedData) {
+    return <ChooseShip onSelectShip={handleSelectShip} />;
   }
 
   return (
