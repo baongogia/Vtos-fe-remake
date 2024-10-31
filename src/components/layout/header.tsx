@@ -47,9 +47,8 @@ const HeaderMain = ({
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
   const [isShipModalOpen, setIsShipModalOpen] = useState(false);
-  console.log(isShipModalOpen);
   const handleOpenShipModal = () => {
-    setIsShipModalOpen(!isShipModalOpen);
+    setIsShipModalOpen(true);
   };
 
   const loadShipInfo = useCallback(() => {
@@ -254,7 +253,14 @@ const HeaderMain = ({
         <ChooseCategory />
       </Modal>
       {isShipModalOpen && (
-        <ChooseShip hasSelected={shipInfo?.shipName ? true : false} />
+        <ChooseShip
+          hasSelected={!!shipInfo?.shipName}
+          onClose={() => setIsShipModalOpen(false)}
+          onSelectShip={(ship) => {
+            setShipInfo(ship);
+            setIsShipModalOpen(false);
+          }}
+        />
       )}
     </>
   );
