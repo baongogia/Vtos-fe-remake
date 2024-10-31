@@ -21,6 +21,8 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import FullContainer from "./FullContainer";
+import { Ship } from "@/model/ship/ship-definition/ship";
+import ChooseShip from "@/components/modalChooseShip";
 
 export default function HandlingPlanStatistic() {
   const t = useTranslations("HandlingPlanStatistic");
@@ -167,6 +169,17 @@ export default function HandlingPlanStatistic() {
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+  const handleSelectShip = (selectedShip: Ship) => {
+    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
+    window.location.reload();
+  };
+
+  const storedShipData = localStorage.getItem("selectedData");
+  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
+
+  if (!selectedData) {
+    return <ChooseShip onSelectShip={handleSelectShip} />;
+  }
   return (
     <LayoutContent
       layoutType={3}
