@@ -6,3 +6,21 @@
     border-radius: 8px;
     border: 1px solid #CBD4E1;
 }
+
+.terminalName-btn {
+    width: 90px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    border: 1.4px solid black;
+
+    &:hover {
+        cursor: pointer;
+    }
+}
+
+.ant-card-body {
+    padding: 0 !important;
+}
