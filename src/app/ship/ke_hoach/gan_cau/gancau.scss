@@ -1,0 +1,78 @@
+.schedule-container {
+  padding: 16px;
+  border: 1.4px solid #ccc;
+  border-radius: 8px;
+  height: 415px;
+  width: 101.4%;
+  margin-left: -12px;
+  margin-top: -12px;
+  margin-bottom: -12px;
+  padding: 0;
+  overflow: auto;
+}
+
+.schedule-row {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+}
+
+.datetime-column {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background-color: #e8f7fd;
+  font-weight: bold;
+  border-right: 1.4px solid #b9e7f8;
+  &-date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-weight: bold;
+    flex-direction: column;
+  }
+}
+
+.time-column {
+  border-right: 1.4px solid #b9e7f8;
+  padding-right: 8px;
+  background-color: #e8f7fd;
+}
+
+.time-slot {
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  width: 106%;
+  border-bottom: 1.4px solid #b9e7f8;
+}
+
+.container-column {
+  flex: 1;
+  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 60px;
+  gap: 4px;
+}
+
+.container-row {
+  display: flex;
+  border-bottom: 1.4px solid #b9e7f8;
+  height: 55px;
+}
+
+.container-cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: white;
+  margin: 4px;
+  border-radius: 4px;
+  text-align: center;
+}
