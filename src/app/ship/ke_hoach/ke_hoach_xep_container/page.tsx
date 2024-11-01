@@ -40,7 +40,7 @@ export default function ContainerLoadingPlan() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeButton, setActiveButton] = useState<string | null>(null);
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData, setRowData] = useState<vesselList[]>([
+  const [rowData] = useState<vesselList[]>([
     {
       Vesselid: 101,
       containerNumber: "CNSH001",
