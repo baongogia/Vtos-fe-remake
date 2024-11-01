@@ -10,561 +10,170 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
+import { deteleRefeerOnOff, getRefeerOnOff } from "@/services/om/api";
+import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import {
   Button,
   Col,
-  InputNumber,
-  message,
-  Modal,
   Radio,
   RadioChangeEvent,
-  Row,
+  Row
 } from "antd";
 import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-interface plugAndUnPlug {
-  shipNo: string;
-  year: number;
-  trip: number;
-  direction: string;
-  containerNo: string;
-  operator: string;
-  size: string;
-  isoSize: string;
-  status: string;
-  yardPosition: string;
-  shipPosition: string;
-  setUpTem: string;
-  param: string;
-  unit: string;
-  yardDate: Date;
-  plug: boolean;
-  plugDirection: string;
-  plugTem: string;
-  plugDate: Date;
-  yardOutDate: Date;
-  plugOut: boolean;
-  plugOutDirection: string;
-  plugOutTem: string;
-  plugOutDate: Date;
-  usageDate: Date;
-  note: string;
-  customer: string;
-  paymentMethod: string;
-  payment: boolean;
-  fareNote: string;
-}
+import { toast } from "react-toastify";
 
 function PlugUnPlugReeferContainer() {
   const t = useTranslations("PlugUnPlugReeferContainer");
-  const [isChecked, setIsChecked] = useState(false);
-
+  const mes = useTranslations("HandleNotion");
   const onChange: CheckboxProps["onChange"] = (e) => {
     setIsChecked(e.target.checked);
   };
-
   const [value, setValue] = useState();
-
   const onChangeRadio = (e: RadioChangeEvent) => {
-    console.log("radio checked", e.target.value);
     setValue(e.target.value);
   };
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isChecked, setIsChecked] = useState(false);
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<plugAndUnPlug[]>([]);
-  const [rowData, setRowData] = useState<plugAndUnPlug[]>([
-    {
-      shipNo: "12345",
-      year: 2024,
-      trip: 1,
-      direction: "North",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "20",
-      status: "Active",
-      yardPosition: "YP-1",
-      shipPosition: "SP-1",
-      setUpTem: "4°C",
-      param: "P1",
-      unit: "UnitA",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD1",
-      plugTem: "4°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD1",
-      plugOutTem: "6°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note",
-      customer: "CustomerA",
-      paymentMethod: "Credit Card",
-      payment: true,
-      fareNote: "Fare note 1",
-    },
-    {
-      shipNo: "67890",
-      year: 2024,
-      trip: 2,
-      direction: "South",
-      containerNo: "DEF456",
-      operator: "OperatorB",
-      size: "40",
-      isoSize: "40",
-      status: "Inactive",
-      yardPosition: "YP-2",
-      shipPosition: "SP-2",
-      setUpTem: "5°C",
-      param: "P2",
-      unit: "UnitB",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD2",
-      plugTem: "5°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD2",
-      plugOutTem: "7°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 2",
-      customer: "CustomerB",
-      paymentMethod: "Cash",
-      payment: true,
-      fareNote: "Fare note 2",
-    },
-    {
-      shipNo: "70151",
-      year: 2023,
-      trip: 10,
-      direction: "West",
-      containerNo: "ABC506",
-      operator: "OperatorA",
-      size: "48",
-      isoSize: "48",
-      status: "Inactive",
-      yardPosition: "YP-4",
-      shipPosition: "SP-1",
-      setUpTem: "6°C",
-      param: "P2",
-      unit: "UnitA",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD4",
-      plugTem: "6°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD3",
-      plugOutTem: "4°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 3",
-      customer: "CustomerB",
-      paymentMethod: "Credit Card",
-      payment: false,
-      fareNote: "Fare note 5",
-    },
-    {
-      shipNo: "87953",
-      year: 2024,
-      trip: 6,
-      direction: "East",
-      containerNo: "ABC209",
-      operator: "OperatorB",
-      size: "40",
-      isoSize: "50",
-      status: "Pending",
-      yardPosition: "YP-5",
-      shipPosition: "SP-1",
-      setUpTem: "4°C",
-      param: "P3",
-      unit: "UnitB",
-      yardDate: new Date(),
-      plug: false,
-      plugDirection: "PD3",
-      plugTem: "8°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: true,
-      plugOutDirection: "POD4",
-      plugOutTem: "4°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 5",
-      customer: "CustomerA",
-      paymentMethod: "Cash",
-      payment: true,
-      fareNote: "Fare note 5",
-    },
-    {
-      shipNo: "26488",
-      year: 2020,
-      trip: 2,
-      direction: "South",
-      containerNo: "ABC265",
-      operator: "OperatorC",
-      size: "40",
-      isoSize: "50",
-      status: "Active",
-      yardPosition: "YP-4",
-      shipPosition: "SP-4",
-      setUpTem: "10°C",
-      param: "P4",
-      unit: "UnitC",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD1",
-      plugTem: "6°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD4",
-      plugOutTem: "10°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 4",
-      customer: "CustomerC",
-      paymentMethod: "Credit Card",
-      payment: true,
-      fareNote: "Fare note 2",
-    },
-    {
-      shipNo: "26488",
-      year: 2020,
-      trip: 2,
-      direction: "South",
-      containerNo: "ABC265",
-      operator: "OperatorC",
-      size: "40",
-      isoSize: "50",
-      status: "Active",
-      yardPosition: "YP-4",
-      shipPosition: "SP-4",
-      setUpTem: "10°C",
-      param: "P4",
-      unit: "UnitC",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD1",
-      plugTem: "6°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD4",
-      plugOutTem: "10°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 4",
-      customer: "CustomerC",
-      paymentMethod: "Credit Card",
-      payment: true,
-      fareNote: "Fare note 2",
-    },
-    {
-      shipNo: "26488",
-      year: 2020,
-      trip: 2,
-      direction: "South",
-      containerNo: "ABC265",
-      operator: "OperatorC",
-      size: "40",
-      isoSize: "50",
-      status: "Active",
-      yardPosition: "YP-4",
-      shipPosition: "SP-4",
-      setUpTem: "10°C",
-      param: "P4",
-      unit: "UnitC",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD1",
-      plugTem: "6°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD4",
-      plugOutTem: "10°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 4",
-      customer: "CustomerC",
-      paymentMethod: "Credit Card",
-      payment: true,
-      fareNote: "Fare note 2",
-    },
-    {
-      shipNo: "26488",
-      year: 2020,
-      trip: 2,
-      direction: "South",
-      containerNo: "ABC265",
-      operator: "OperatorC",
-      size: "40",
-      isoSize: "50",
-      status: "Active",
-      yardPosition: "YP-4",
-      shipPosition: "SP-4",
-      setUpTem: "10°C",
-      param: "P4",
-      unit: "UnitC",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD1",
-      plugTem: "6°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD4",
-      plugOutTem: "10°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 4",
-      customer: "CustomerC",
-      paymentMethod: "Credit Card",
-      payment: true,
-      fareNote: "Fare note 2",
-    },
-    {
-      shipNo: "26488",
-      year: 2020,
-      trip: 2,
-      direction: "South",
-      containerNo: "ABC265",
-      operator: "OperatorC",
-      size: "40",
-      isoSize: "50",
-      status: "Active",
-      yardPosition: "YP-4",
-      shipPosition: "SP-4",
-      setUpTem: "10°C",
-      param: "P4",
-      unit: "UnitC",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD1",
-      plugTem: "6°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD4",
-      plugOutTem: "10°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 4",
-      customer: "CustomerC",
-      paymentMethod: "Credit Card",
-      payment: true,
-      fareNote: "Fare note 2",
-    },
-    {
-      shipNo: "26488",
-      year: 2020,
-      trip: 2,
-      direction: "South",
-      containerNo: "ABC265",
-      operator: "OperatorC",
-      size: "40",
-      isoSize: "50",
-      status: "Active",
-      yardPosition: "YP-4",
-      shipPosition: "SP-4",
-      setUpTem: "10°C",
-      param: "P4",
-      unit: "UnitC",
-      yardDate: new Date(),
-      plug: true,
-      plugDirection: "PD1",
-      plugTem: "6°C",
-      plugDate: new Date(),
-      yardOutDate: new Date(),
-      plugOut: false,
-      plugOutDirection: "POD4",
-      plugOutTem: "10°C",
-      plugOutDate: new Date(),
-      usageDate: new Date(),
-      note: "Test note 4",
-      customer: "CustomerC",
-      paymentMethod: "Credit Card",
-      payment: true,
-      fareNote: "Fare note 2",
-    },
-  ]);
-
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
-  const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
   const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<dtoRfOnOffCommand[]>([]);
+  const fetchDataCus = async (searchText = "") => {
+    try {
+      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
+      const searchFilter: any = searchText
+        ? [{ key: "shipCode", type: "ilike", value: searchText }]
+        : [];
+      const res = await getRefeerOnOff(searchFilter);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching customer data");
+    }
+  };
+  // Cập nhật data mỗi khi thay đổi `searchTerm`
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [t]);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "shipNo", headerName: t("shipNo"), editable: true },
-      { field: "year", headerName: t("year"), editable: true },
-      { field: "trip", headerName: t("trip"), editable: true },
-      { field: "direction", headerName: t("direction"), editable: true },
-      { field: "containerNo", headerName: t("containerNo"), editable: true },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("status"), editable: true },
-      { field: "yardPosition", headerName: t("yardPosition"), editable: true },
-      { field: "shipPosition", headerName: t("shipPosition"), editable: true },
-      { field: "setUpTem", headerName: t("setUpTem"), editable: true },
-      { field: "param", headerName: t("param"), editable: true },
-      { field: "unit", headerName: t("unit"), editable: true },
-      { field: "yardDate", headerName: t("yardDate"), editable: true },
-      { field: "plug", headerName: t("plug"), editable: true },
+      { field: "shipCode", headerName: t("shipNo"), editable: false },
+      { field: "shipYear", headerName: t("year"), editable: false },
+      { field: "shipVoy", headerName: t("trip"), editable: false },
+      { field: "cntrClass", headerName: t("direction"), editable: false },
       {
-        field: "plugDirection",
+        field: "cntrNo",
+        headerName: t("containerNo"),
+        editable: false,
+      },
+      { field: "oprCode", headerName: t("operator"), editable: false },
+      { field: "localSZPT", headerName: t("size"), editable: false },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "status", headerName: t("status"), editable: false },
+      {
+        field: "yardLocation",
+        headerName: t("yardPosition"),
+        editable: false,
+      },
+      {
+        field: "shipLocation",
+        headerName: t("shipPosition"),
+        editable: false,
+      },
+      { field: "temperature", headerName: t("setUpTem"), editable: false },
+      { field: "vent", headerName: t("param"), editable: false },
+      { field: "ventUnit", headerName: t("unit"), editable: false },
+      { field: "dateIn", headerName: t("yardDate"), editable: false },
+      { field: "cCam", headerName: t("plug"), editable: false },
+      {
+        field: "chuongCam",
         headerName: t("plugDirection"),
-        editable: true,
+        editable: false,
       },
-      { field: "plugTem", headerName: t("plugTem"), editable: true },
-      { field: "plugDate", headerName: t("plugDate"), editable: true },
-      { field: "yardOutDate", headerName: t("yardOutDate"), editable: true },
-      { field: "plugOut", headerName: t("plugOut"), editable: true },
+      { field: "inTemp", headerName: t("plugTem"), editable: false },
+      { field: "datePlugIn", headerName: t("plugDate"), editable: false },
       {
-        field: "plugOutDirection",
+        field: "dateOut",
+        headerName: t("yardOutDate"),
+        editable: false,
+      },
+      { field: "cRut", headerName: t("plugOut"), editable: false },
+      {
+        field: "chuongRut",
         headerName: t("plugOutDirection"),
-        editable: true,
+        editable: false,
       },
-      { field: "plugOutTem", headerName: t("plugOutTem"), editable: true },
-      { field: "plugOutDate", headerName: t("plugOutDate"), editable: true },
-      { field: "usageDate", headerName: t("usageDate"), editable: true },
-      { field: "note", headerName: t("note"), editable: true },
-      { field: "customer", headerName: t("customer"), editable: true },
+      { field: "outTemp", headerName: t("plugOutTem"), editable: false },
+      { field: "datePlugOut", headerName: t("plugOutDate"), editable: false },
+      { field: "fDate", headerName: t("usageDate"), editable: false },
+      { field: "note", headerName: t("note"), editable: false },
+      { field: "CusID", headerName: t("customer"), editable: false },
       {
-        field: "paymentMethod",
+        field: "paymentType",
         headerName: t("paymentMethod"),
-        editable: true,
+        editable: false,
       },
-      { field: "payment", headerName: t("payment"), editable: true },
-      { field: "fareNote", headerName: t("fareNote"), editable: true },
+      { field: "paymentChk", headerName: t("payment"), editable: false },
+      { field: "draftInvNo", headerName: t("fareNote"), editable: false },
     ],
     [t]
   );
 
   useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.refreshHeader();
-    }
-  }, [t]);
-
-  useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.shipNo === event.data.shipNo);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.shipNo === event.data.shipNo ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
-
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
-
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Show modal
-  }, []);
-
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: plugAndUnPlug[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          shipNo: `S00${currentRowCount + i + 1}`, // Example: Unique shipNo
-          year: 2024,
-          trip: currentRowCount + i + 1,
-          direction: "",
-          containerNo: "",
-          operator: "",
-          size: "",
-          isoSize: "",
-          status: "",
-          yardPosition: "",
-          shipPosition: "",
-          setUpTem: "",
-          param: "",
-          unit: "",
-          yardDate: new Date(),
-          plug: false,
-          plugDirection: "",
-          plugTem: "",
-          plugDate: new Date(),
-          yardOutDate: new Date(),
-          plugOut: false,
-          plugOutDirection: "",
-          plugOutTem: "",
-          plugOutDate: new Date(),
-          usageDate: new Date(),
-          note: "",
-          customer: "",
-          paymentMethod: "",
-          payment: false,
-          fareNote: "",
-        });
-      }
-      setRowData((prevRowData) => [...prevRowData, ...newRows]);
-      setIsModalVisible(false);
-      setNewRowsCount(1);
-    }
-  }, [newRowsCount, rowData.length]);
-
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
-
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
+      try {
+        for (const data of selectedData) {
+          await deteleRefeerOnOff(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.code === row.code)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(t("noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   if (!isClient) {
-    return null;
+    return null; // Tránh render trên server
   }
 
   return (
     <div>
-      <Modal
-        title={t("addRows")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
@@ -659,19 +268,14 @@ function PlugUnPlugReeferContainer() {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <ActionButtons isAddDelete onDelete={deleteRow} isSaveHidden />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={12}
             />
           </>
         }

@@ -1,0 +1,46 @@
+import api from "@/config/axios";
+import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
+import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
+import { filterQueryString } from "@/utils/client/filterQueryString ";
+const limit = "limit=5000";
+console.log(limit);
+
+//cắm rút container lạnh
+export const getRefeerOnOff = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/rf-on-off?${queryString}`);
+};
+
+export const addRefeerOnOff = (data: dtoRfOnOffCommand) => {
+  return api.post("/v1/om/rf-on-off", data);
+};
+export const updateRefeerOnOff = (id: string, data: dtoRfOnOffCommand) => {
+  return api.put(`/v1/om/vermass-info/${id}`, data);
+};
+
+export const deteleRefeerOnOff = (id: string) => {
+  return api.delete(`/v1/om/vermass-info/${id}`);
+};
+
+//Cập nhật thông tin VGM
+export const getVermassInfo = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/vermass-info?${queryString}`);
+};
+
+//container quá cảnh
+export const getCntrThru = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/cntr-thru?${queryString}`);
+};
+
+export const addCntrThru = (data: dtoCntrThru) => {
+  return api.post("/v1/om/cntr-thru", data);
+};
+export const updateCntrThru = (id: string, data: dtoCntrThru) => {
+  return api.put(`/v1/om/cntr-thru/${id}`, data);
+};
+
+export const deleteCntrThru = (id: string) => {
+  return api.delete(`/v1/om/cntr-thru/${id}`);
+};

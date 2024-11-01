@@ -1132,7 +1132,8 @@
     "workerName": "Worker Name",
     "weightDate": "Weight Date",
     "weightMethod": "Weight Method",
-    "remarks": "Remarks"
+    "remarks": "Remarks",
+    "search": "Search for ship..."
   },
   "PTI": {
     "ctnOperator": "Container operator",

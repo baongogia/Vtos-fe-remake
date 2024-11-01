@@ -484,7 +484,6 @@ const StowageBayPlan: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
-              columnFlex={1}
             />
           </>
         }

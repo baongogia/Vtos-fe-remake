@@ -407,7 +407,6 @@ const ProductManifest: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={15}
-              columnFlex={1}
             />
           </>
         }
