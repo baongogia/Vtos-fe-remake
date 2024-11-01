@@ -30,8 +30,10 @@
   .modal-cell_nap.blocked,
   .item1.blocked,
   .nap_ham.blocked {
-    border: none;
+    border: 1px solid red;
     pointer-events: auto; /* Đảm bảo sự kiện click hoạt động bình thường */
+    text-align: center;
+    padding-top: 5px;
   }
 
   .nap_ham {

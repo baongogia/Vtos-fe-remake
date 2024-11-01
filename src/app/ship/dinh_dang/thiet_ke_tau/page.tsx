@@ -15,6 +15,20 @@ import { FcUnlock } from "react-icons/fc";
 import { PiRectangleDashedDuotone } from "react-icons/pi";
 import { TiDelete } from "react-icons/ti";
 import "./index.scss";
+import { ImBlocked } from "react-icons/im";
+interface BayData {
+  bay: string;
+  hamTier: number;
+  soKhoang: number;
+}
+
+interface SavedData {
+  cBay: string;
+  cloai: string;
+  cRow: string;
+  cTier: string;
+  posxios: string;
+}
 function ShipDesign() {
   const [isModalVisible, setIsModalVisible] = useState(false);
 
@@ -32,7 +46,7 @@ function ShipDesign() {
     setIsModalVisible(false);
   };
 
-  const [selectedValues, setSelectedValues] = useState<string[]>([]);
+  const [selectedValues, setSelectedValues] = useState<BayData[]>([]);
   const data = { row: 24, tier: 17 };
   const dataNap = { rowNap: 118, tierNap: 2 };
   const [dataBay, setDataBay] = useState([
@@ -97,7 +111,7 @@ function ShipDesign() {
   }, [hamTier]);
 
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
-  const handleChange = (checkedValues: string[]) => {
+  const handleChange = (checkedValues: BayData[]) => {
     setSelectedValues(checkedValues); // Cập nhật giá trị đã chọn
   };
   const [value, setValue] = useState();
@@ -159,19 +173,60 @@ function ShipDesign() {
   //     return newSelectedDivs;
   //   });
   // };
+
   const handleSave = () => {
-    if (selectedBay) {
-      // Convert Set to array for JSON.stringify
-      localStorage.setItem(
-        `bay-${selectedBay}`,
-        JSON.stringify(Array.from(selectedDivs))
-      );
-      localStorage.setItem(
-        `bay-blocked-${selectedBay}`,
-        JSON.stringify(Array.from(blockedDivs))
-      );
-      console.log(`Saved data for bay ${selectedBay}`);
-    }
+    // Retrieve all bay data from localStorage
+    const allBayData: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
+    );
+
+    // Prepare new `savedData` for the current selected bay
+    const savedData: SavedData[] = [];
+
+    // Add selected positions to `savedData`
+    selectedDivs.forEach((key) => {
+      const [cloai, tierIndex, rowIndex] = key.split("-");
+      const cRow =
+        cloai === "ham"
+          ? bayHamRowInputs[selectedBay]?.[parseInt(rowIndex, 10)] || ""
+          : bayRowInputs[selectedBay]?.[parseInt(rowIndex, 10)] || "";
+
+      const cTier =
+        cloai === "ham"
+          ? bayHamTierInputs[selectedBay]?.[parseInt(tierIndex, 10)] || ""
+          : bayTierInputs[selectedBay]?.[parseInt(tierIndex, 10)] || "";
+
+      savedData.push({
+        cBay: selectedBay,
+        cloai: cloai,
+        cRow: cRow,
+        cTier: cTier,
+        posxios: key,
+      });
+    });
+
+    // Add blocked positions to `savedData`
+    blockedDivs.forEach((key) => {
+      savedData.push({
+        cBay: selectedBay,
+        cloai: "block",
+        cRow: "",
+        cTier: "",
+        posxios: key,
+      });
+    });
+
+    // Filter out data that belongs to `selectedBay` in `allBayData`
+    const updatedAllBayData = allBayData.filter(
+      (data) => data.cBay !== selectedBay
+    );
+
+    // Add the updated `savedData` for `selectedBay` back to `allBayData`
+    updatedAllBayData.push(...savedData);
+
+    // Store all data under a single "ship-design" key
+    localStorage.setItem("ship-design", JSON.stringify(updatedAllBayData));
+    console.log("Saved all bay data:", updatedAllBayData);
     console.log("Added Bays:", addedBays);
     console.log("Edited Bays:", editedBays);
     console.log("Deleted Bays:", deletedBays);
@@ -181,7 +236,7 @@ function ShipDesign() {
     setDeletedBays([]);
   };
 
-  const handleBayClick = (bayItem: any) => {
+  const handleBayClick = (bayItem: BayData) => {
     setSelectedBay(bayItem.bay);
     setHamTier(bayItem.hamTier);
     setSoKhoang(bayItem.soKhoang);
@@ -190,24 +245,28 @@ function ShipDesign() {
       tierHam: bayItem.hamTier,
     }));
 
-    // Load selected divs from localStorage
-    const savedPositions = localStorage.getItem(`bay-${bayItem.bay}`);
-    if (savedPositions) {
-      setSelectedDivs(new Set(JSON.parse(savedPositions)));
-    } else {
-      setSelectedDivs(new Set()); // Reset if no data saved
-    }
-    // Load blocked divs from localStorage
-    const savedBlockedPositions = localStorage.getItem(
-      `bay-blocked-${bayItem.bay}`
+    const allBayData: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
     );
-    if (savedBlockedPositions) {
-      setBlockedDivs(new Set(JSON.parse(savedBlockedPositions)));
-    } else {
-      setBlockedDivs(new Set()); // Reset if no data saved
-    }
-  };
+    const selectedBayData = allBayData.filter(
+      (data) => data.cBay === bayItem.bay
+    );
 
+    setSelectedDivs(
+      new Set(
+        selectedBayData
+          .filter((data) => data.cloai !== "block")
+          .map((data) => data.posxios)
+      )
+    );
+    setBlockedDivs(
+      new Set(
+        selectedBayData
+          .filter((data) => data.cloai === "block")
+          .map((data) => data.posxios)
+      )
+    );
+  };
   useEffect(() => {
     if (selectedBay) {
       const savedPositions = localStorage.getItem(`bay-${selectedBay}`);
@@ -386,6 +445,90 @@ function ShipDesign() {
       setSelectedBay(dataBay.length > 1 ? dataBay[0].bay : "");
     }
   };
+
+  //// Xử lí danh sách lưu định nghĩa lưu theo Bay
+  const [bayRowInputs, setBayRowInputs] = useState<{
+    [key: string]: { [key: number]: string };
+  }>({});
+  const [bayTierInputs, setBayTierInputs] = useState<{
+    [key: string]: { [key: number]: string };
+  }>({});
+  const [bayHamRowInputs, setBayHamRowInputs] = useState<{
+    [key: string]: { [key: number]: string };
+  }>({});
+  const [bayHamTierInputs, setBayHamTierInputs] = useState<{
+    [key: string]: { [key: number]: string };
+  }>({});
+
+  // const [rowInputValues, setRowInputValues] = useState<{
+  //   [key: number]: string;
+  // }>({});
+  // const [tierInputValues, setTierInputValues] = useState<{
+  //   [key: number]: string;
+  // }>({});
+
+  const handleInputChangeT = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    index: number,
+    type: "row" | "tier" | "row-ham" | "tier-ham"
+  ) => {
+    const value = e.target.value;
+
+    if (selectedBay) {
+      switch (type) {
+        case "row":
+          setBayRowInputs((prev) => ({
+            ...prev,
+            [selectedBay]: { ...prev[selectedBay], [index]: value },
+          }));
+          break;
+        case "tier":
+          setBayTierInputs((prev) => ({
+            ...prev,
+            [selectedBay]: { ...prev[selectedBay], [index]: value },
+          }));
+          break;
+        case "row-ham":
+          setBayHamRowInputs((prev) => ({
+            ...prev,
+            [selectedBay]: { ...prev[selectedBay], [index]: value },
+          }));
+          break;
+        case "tier-ham":
+          setBayHamTierInputs((prev) => ({
+            ...prev,
+            [selectedBay]: { ...prev[selectedBay], [index]: value },
+          }));
+          break;
+        default:
+          break;
+      }
+    }
+  };
+
+  const isRowSelected = (rowIndex: number) =>
+    Array.from({ length: data.tier }).some(
+      (_, tierIndex) => selectedDivs.has(`boong-${tierIndex}-${rowIndex}`)
+      // blockedDivs.has(`boong-${tierIndex}-${rowIndex}`)
+    );
+
+  const isTierSelected = (tierIndex: number) =>
+    Array.from({ length: data.row }).some(
+      (_, rowIndex) => selectedDivs.has(`boong-${tierIndex}-${rowIndex}`)
+      // blockedDivs.has(`boong-${tierIndex}-${rowIndex}`)
+    );
+  const isHamRowSelected = (rowIndex: number) =>
+    Array.from({ length: dataHam.tierHam }).some(
+      (_, tierIndex) => selectedDivs.has(`ham-${tierIndex}-${rowIndex}`)
+      // blockedDivs.has(`ham-${tierIndex}-${rowIndex}`)
+    );
+
+  const isHamTierSelected = (tierIndex: number) =>
+    Array.from({ length: dataHam.rowHam }).some(
+      (_, rowIndex) => selectedDivs.has(`ham-${tierIndex}-${rowIndex}`)
+      // blockedDivs.has(`ham-${tierIndex}-${rowIndex}`)
+    );
+
   return (
     <>
       <LayoutContent
@@ -572,6 +715,16 @@ function ShipDesign() {
             >
               <div className="modal-content-container">
                 {/* Filtered Rows in Grid Boong */}
+                <div className="horizontal-row">
+                  {bayRowInputs[selectedBay] &&
+                    Object.entries(bayRowInputs[selectedBay]).map(
+                      ([rowIndex, value]) => (
+                        <div key={rowIndex} className="row-item">
+                          {value}
+                        </div>
+                      )
+                    )}
+                </div>
                 <div className="modal-grid-horizontal">
                   {Array.from({ length: data.row }).map((_, rowIndex) => {
                     // Kiểm tra nếu hàng (`tier`) hiện tại có ô nào được chọn hoặc bị khóa
@@ -612,7 +765,9 @@ function ShipDesign() {
                                     ? "blocked"
                                     : "unselected"
                                 }`}
-                              ></div>
+                              >
+                                {" "}
+                              </div>
                             );
                           }
                         )}
@@ -698,7 +853,15 @@ function ShipDesign() {
                   align-items: center;
                   gap: 2px;
                 }
-
+                .horizontal-row {
+                  display: flex;
+                  gap: 10px; /* Adjust the gap between items if needed */
+                  flex-wrap: wrap; /* Allows wrapping if there are too many items */
+                }
+                .row-item {
+                  padding: 8px;
+                  width: 40px;
+                }
                 .modal-grid-horizontal {
                   display: flex;
 
@@ -752,9 +915,11 @@ function ShipDesign() {
                   <input
                     key={rowIndex}
                     type="text"
-                    // placeholder={`${rowIndex + 1}`}
-                    placeholder="Row"
+                    placeholder=""
                     className="row-input"
+                    value={bayRowInputs[selectedBay]?.[rowIndex] || ""}
+                    onChange={(e) => handleInputChangeT(e, rowIndex, "row")}
+                    disabled={!isRowSelected(rowIndex)} // Disable if no cells in this row are selected
                   />
                 ))}
               </div>
@@ -779,7 +944,13 @@ function ShipDesign() {
                                 ? "selected"
                                 : ""
                             }`}
-                          ></div>
+                          >
+                            {blockedDivs.has(key) ? (
+                              <ImBlocked style={{ color: "red" }} />
+                            ) : (
+                              ""
+                            )}
+                          </div>
                         );
                       })}
                     </div>
@@ -791,9 +962,11 @@ function ShipDesign() {
                     <input
                       key={tierIndex}
                       type="text"
-                      // placeholder={`${tierIndex + 1}`}
-                      placeholder="Tier"
+                      placeholder=""
                       className="tier-input"
+                      value={bayTierInputs[selectedBay]?.[tierIndex] || ""}
+                      onChange={(e) => handleInputChangeT(e, tierIndex, "tier")}
+                      disabled={!isTierSelected(tierIndex)} // Disable if no cells in this tier are selected
                     />
                   ))}
                 </div>
@@ -847,7 +1020,14 @@ function ShipDesign() {
                                     ? "selected"
                                     : ""
                                 }`}
-                              ></div>
+                              >
+                                {" "}
+                                {blockedDivs.has(key) ? (
+                                  <ImBlocked style={{ color: "red" }} />
+                                ) : (
+                                  ""
+                                )}
+                              </div>
                             );
                           }
                         )}
@@ -861,21 +1041,28 @@ function ShipDesign() {
                       <input
                         key={tierIndex}
                         type="text"
-                        // placeholder={`${tierIndex + 1}`}
+                        placeholder=""
                         className="tier-input"
+                        value={bayHamTierInputs[selectedBay]?.[tierIndex] || ""}
+                        onChange={(e) =>
+                          handleInputChangeT(e, tierIndex, "tier-ham")
+                        }
+                        disabled={!isHamTierSelected(tierIndex)} // Disable if no cells in this "ham" tier are selected
                       />
                     )
                   )}
                 </div>
               </div>
               <div>
-                {Array.from({ length: data.row }).map((_, rowIndex) => (
+                {Array.from({ length: dataHam.rowHam }).map((_, rowIndex) => (
                   <input
                     key={rowIndex}
                     type="text"
-                    // placeholder={`${rowIndex + 1}`}
-                    placeholder="Row"
+                    placeholder=""
                     className="row-input-ham"
+                    value={bayHamRowInputs[selectedBay]?.[rowIndex] || ""}
+                    onChange={(e) => handleInputChangeT(e, rowIndex, "row-ham")}
+                    disabled={!isHamRowSelected(rowIndex)} // Disable if no cells in this "ham" row are selected
                   />
                 ))}
               </div>
