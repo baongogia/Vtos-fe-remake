@@ -175,7 +175,7 @@ function LayoutContent({
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "24px",
+          gap: "12px",
           backgroundColor: "transparent",
           borderRadius: "10px",
         }}
@@ -184,7 +184,7 @@ function LayoutContent({
         <section
           style={{
             display: "flex",
-            gap: "24px",
+            gap: "12px",
           }}
         >
           <section

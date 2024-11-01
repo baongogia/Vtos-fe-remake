@@ -1,6 +1,6 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import { Col, Modal, Row } from "antd";
+import { Col, Row } from "antd";
 import { PiBookOpenTextLight } from "react-icons/pi";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +11,8 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import Draggable from "react-draggable";
+import { IoMdClose } from "react-icons/io";
 
 interface vesselList {
   Vesselid: number;
@@ -37,10 +39,26 @@ interface vesselList {
 
 export default function ContainerLoadingPlan() {
   const t = useTranslations("ContainerLoadingPlan");
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeButton, setActiveButton] = useState<string | null>(null);
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData, setRowData] = useState<vesselList[]>([
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const toggleModal = () => {
+    if (isModalOpen) {
+      // Trigger slide-out animation
+      setIsAnimating(true);
+      // Wait for animation to complete before closing modal
+      setTimeout(() => {
+        setIsAnimating(false);
+        setIsModalOpen(false);
+      }, 500); // Match this duration with slideOut animation duration (0.5s)
+    } else {
+      // Open modal immediately
+      setIsModalOpen(true);
+    }
+  };
+  const [rowData] = useState<vesselList[]>([
     {
       Vesselid: 101,
       containerNumber: "CNSH001",
@@ -344,20 +362,10 @@ export default function ContainerLoadingPlan() {
 
   useEffect(() => {
     if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRef.current.api?.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-  const showModal = () => {
-    setIsModalOpen(true);
-  };
 
-  const handleOk = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleCancel = () => {
-    setIsModalOpen(false);
-  };
   // Block
   const block = (title: string, bgcolor: string, color?: string) => {
     return (
@@ -434,7 +442,7 @@ export default function ContainerLoadingPlan() {
           <PiBookOpenTextLight size={25} />
         </Col>
         <Col className="gutter-row" span={2}>
-          <Cbutton onClick={showModal}>{t("openVesselList")}</Cbutton>
+          <Cbutton onClick={toggleModal}>{t("openVesselList")}</Cbutton>
         </Col>
       </Row>
       {/* Information */}
@@ -463,70 +471,84 @@ export default function ContainerLoadingPlan() {
         <BayContainer />
       </div>
       {/* Modal */}
-      <Modal
-        title={""}
-        visible={isModalOpen}
-        onOk={handleOk}
-        onCancel={handleCancel}
-        footer={null}
-        width={800}
-      >
-        <Row style={{ marginTop: "30px" }} gutter={12}>
-          <Col span={12}>
-            <Cselect
-              style={{ width: "100%", height: "36px" }}
-              placeholder="VNHAP"
-            />
-          </Col>
-          <Col span={6}>
-            <Cselect
-              style={{ width: "100%", height: "36px" }}
-              placeholder="Area"
-            />
-          </Col>
-          <Col span={6}>
-            <Cselect
-              style={{ width: "100%", height: "36px" }}
-              placeholder="Position"
-            />
-          </Col>
-        </Row>
+      {isModalOpen && (
+        <div
+          className={`modal-background modal-content ${
+            isAnimating ? "hidden" : ""
+          }`}
+        >
+          <Draggable handle=".draggable-handle">
+            <div
+              ref={modalRef}
+              className={`draggable-modal draggable-handle`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                onClick={toggleModal}
+                style={{ float: "right", cursor: "pointer" }}
+                className=""
+              >
+                <IoMdClose size={20} />
+              </div>
+              <Row style={{ marginTop: "30px" }} gutter={12}>
+                <Col span={12}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="VNHAP"
+                  />
+                </Col>
+                <Col span={6}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="Area"
+                  />
+                </Col>
+                <Col span={6}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="Position"
+                  />
+                </Col>
+              </Row>
 
-        <Row style={{ marginTop: "12px" }} gutter={12}>
-          <Col span={12}>
-            <Row gutter={12}>
-              {select("All")}
-              {select("20'")}
-              {select("20H")}
-              {select("40'")}
-              {select("40H")}
-              {select("45'")}
-            </Row>
-          </Col>
-          <Col span={6}>
-            <Cselect
-              style={{ width: "100%", height: "36px" }}
-              placeholder="Block"
-            />
-          </Col>
-          <Col span={6}>
-            <Cselect
-              style={{ width: "100%", height: "36px" }}
-              placeholder="Bay"
-            />
-          </Col>
-        </Row>
+              <Row style={{ marginTop: "12px" }} gutter={12}>
+                <Col span={12}>
+                  <Row gutter={12}>
+                    {select("All")}
+                    {select("20'")}
+                    {select("20H")}
+                    {select("40'")}
+                    {select("40H")}
+                    {select("45'")}
+                  </Row>
+                </Col>
+                <Col span={6}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="Block"
+                  />
+                </Col>
+                <Col span={6}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="Bay"
+                  />
+                </Col>
+              </Row>
 
-        <div style={{ marginTop: "12px" }} className="">
-          <AgGridComponent
-            rowData={rowData}
-            columnDefs={columnDefs}
-            gridRef={gridRef}
-            maxRowsVisible={5.4}
-            columnFlex={0}
-          />
+              <div style={{ marginTop: "12px" }}>
+                <AgGridComponent
+                  rowData={rowData}
+                  columnDefs={columnDefs}
+                  gridRef={gridRef}
+                  maxRowsVisible={5.4}
+                  columnFlex={0}
+                />
+              </div>
+            </div>
+          </Draggable>
         </div>
-      </Modal>
+      )}
     </>
   );
 }

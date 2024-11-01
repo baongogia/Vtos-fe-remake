@@ -1,14 +1,27 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import { Card, Col, Image, Row, Tabs, TabsProps, Typography } from "antd";
+import { Col, Row, Tabs, TabsProps } from "antd";
 import Allocation2 from "./Allocation";
 import Unallocation from "./Unallocation";
+import "./gancau.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
 
 interface NumberBoxProps {
   number1: string;
   number2: string;
   number3: string;
+}
+interface ContainerBlock {
+  text: string;
+  color: string;
+  column: number;
+  rowSpan?: number;
+  colSpan?: number;
+  isNamHam?: boolean;
+}
+interface TimeSlot {
+  time: string;
+  containers: ContainerBlock[];
 }
 const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
   <div
@@ -26,26 +39,6 @@ const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
     <div>{number3}</div>
   </div>
 );
-
-const { Text } = Typography;
-
-const scheduleData = [
-  {
-    time: "01:00",
-    events: [{ type: "IM(H)", crane: "QC1", teus: 40, color: "#D83232" }],
-  },
-  { time: "02:00", events: [] },
-  {
-    time: "03:00",
-    events: [{ type: "IM(D)", crane: "QC1", teus: 36, color: "#D83232" }],
-  },
-  { time: "04:00", events: [{ type: "Nắp hầm", color: "#12825F" }] },
-  {
-    time: "05:00",
-    events: [{ type: "IM(H)", crane: "QC2", teus: 58, color: "#128DBA" }],
-  },
-  // Add more time slots and events as needed
-];
 
 function CraneAllocation() {
   const onChange = (key: string) => {
@@ -65,22 +58,92 @@ function CraneAllocation() {
     },
   ];
 
+  const data: TimeSlot[] = [
+    {
+      time: "19/11/2023 03:00",
+      containers: [
+        { text: "IM(H): QC2 58 TEUs", color: "#128DBA", column: 3, rowSpan: 2 },
+      ],
+    },
+    {
+      time: "19/11/2023 03:00",
+      containers: [
+        {
+          text: "IM(H): QC2 58 TEUs",
+          color: "green",
+          column: 2,
+          rowSpan: 2,
+          isNamHam: true,
+        },
+      ],
+    },
+    {
+      time: "19/11/2023 03:00",
+      containers: [
+        {
+          text: "IM(H): QC2 58 TEUs",
+          color: "#128DBA",
+          column: 4,
+          rowSpan: 2,
+          isNamHam: true,
+        },
+      ],
+    },
+    {
+      time: "19/11/2023 05:00",
+      containers: [
+        { text: "IM(D): QC1 36 TEUs", color: "#D83232", column: 1, rowSpan: 2 },
+      ],
+    },
+    {
+      time: "19/11/2023 06:00",
+      containers: [
+        {
+          text: "IM(D): QC2 78 TEUs",
+          color: "#5DC9EF",
+          column: 3,
+          rowSpan: 2,
+          isNamHam: true,
+        },
+      ],
+    },
+    {
+      time: "19/11/2023 06:00",
+      containers: [
+        { text: "IM(D): QC2 78 TEUs", color: "#5DC9EF", column: 2, rowSpan: 3 },
+      ],
+    },
+    {
+      time: "19/11/2023 06:00",
+      containers: [
+        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 4, rowSpan: 1 },
+      ],
+    },
+    {
+      time: "19/11/2023 06:00",
+      containers: [
+        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 1, rowSpan: 1 },
+      ],
+    },
+  ];
+
   return (
     <LayoutContent
       layoutType={6}
       content1={
         <>
-          <Image
-            style={{ position: "absolute", top: "263px", left: "80px" }}
-            width={900}
-            src="/assets/image/ship-frame.png"
-            alt="Ship Frame"
-          />
           <div
             style={{
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
+              width: "102.2%",
+              marginLeft: "-12px",
+              marginTop: "-12px",
+              height: "105%",
+              border: "1px solid #ccc",
+              borderRadius: "8px",
+              padding: 0,
             }}
           >
             <div
@@ -94,8 +157,8 @@ function CraneAllocation() {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  marginTop: "22px",
-                  marginBottom: "22px",
+                  fontWeight: "700",
+                  marginBottom: "12px",
                 }}
               >
                 <NumberBox number1="01" number2="02" number3="03" />
@@ -112,9 +175,9 @@ function CraneAllocation() {
                     <Col key={`col-${rowIndex}-${colIndex}`}>
                       <div
                         style={{
-                          width: "97px",
+                          width: "100px",
                           height: "30px",
-                          border: "1px solid black",
+                          border: "1.4px solid black",
                         }}
                         key={`div-${rowIndex}-${colIndex}`}
                       >
@@ -132,14 +195,12 @@ function CraneAllocation() {
                     <Col key={`col-5-${rowIndex}-${colIndex}`}>
                       <div
                         style={{
-                          width: "97px",
+                          width: "100px",
                           height: "30px",
-                          border: "1px solid black",
+                          border: "1.4px solid black",
                         }}
                         key={`div-${rowIndex}-${colIndex}`}
-                      >
-                        {/* {`div-${5 + rowIndex}-${colIndex}`} */}
-                      </div>
+                      ></div>
                     </Col>
                   ))}
                 </Row>
@@ -152,13 +213,11 @@ function CraneAllocation() {
                   <Col key={`col-7-${index + 2}`}>
                     <div
                       style={{
-                        width: "97px",
+                        width: "100px",
                         height: "30px",
-                        border: "1px solid black",
+                        border: "1.4px solid black",
                       }}
-                    >
-                      {/* {`div-6-${index + 2}`} */}
-                    </div>
+                    ></div>
                   </Col>
                 ))}
               </Row>
@@ -172,59 +231,162 @@ function CraneAllocation() {
         </div>
       }
       content3={
-        <div style={{ padding: "20px", background: "#f0f2f5" }}>
-          <Row gutter={[16, 16]}>
-            <Col span={4}>
-              <Text strong>Time</Text>
+        <div className="schedule-container">
+          <Row className="schedule-row">
+            <Col span={3} className="datetime-column">
+              <span className="datetime-column-date">
+                <div style={{ color: "#D83232" }} className="">
+                  Sunday
+                </div>
+                <div className="">1/11/2024</div>
+              </span>
             </Col>
-            <Col span={20}>
-              <Text strong>Events</Text>
+            {/* Time Column */}
+            <Col span={2} className="time-column">
+              {data.map((item, index) => (
+                <div key={index} className="time-slot">
+                  {item.time}
+                </div>
+              ))}
+            </Col>
+
+            {/* Containers Grid */}
+            <Col span={19} className="container-column">
+              {data.map((item, index) => (
+                <div key={index} className="container-row">
+                  {/* Render a 6-column grid for each time slot */}
+                  {Array.from({ length: 6 }, (_, colIndex) => {
+                    const container = item.containers.find(
+                      (c) => c.column === colIndex + 1
+                    );
+                    const baseRowHeight = 55; // Base height for a single row
+
+                    return (
+                      <div
+                        key={colIndex}
+                        className="container-cell"
+                        style={{
+                          gridColumn: container
+                            ? `span ${container.colSpan || 1}`
+                            : undefined,
+                          gridRow: container
+                            ? `span ${container.rowSpan || 1}`
+                            : undefined,
+                        }}
+                      >
+                        {container && (
+                          <div
+                            style={{
+                              position: "relative", // Make the container relative
+                              height: container.isNamHam
+                                ? `${
+                                    baseRowHeight * (container.rowSpan || 1) +
+                                    20
+                                  }px` // Adjust height if "Nằm hầm" exists
+                                : `${
+                                    baseRowHeight * (container.rowSpan || 1)
+                                  }px`,
+                              display: "flex",
+                              flexDirection: "column",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            {/* Main Container Block */}
+                            <div
+                              style={{
+                                backgroundColor: container.color,
+                                height: `${
+                                  baseRowHeight * (container.rowSpan || 1)
+                                }px`,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "white",
+                                fontWeight: "bold",
+                                borderRadius: "4px",
+                                textAlign: "center",
+                                width: "140%",
+                                zIndex: 1, // Ensure it stays on top of "Nằm hầm"
+                              }}
+                            >
+                              {container.text}
+                            </div>
+
+                            {/* Nằm hầm Block */}
+                            {container.isNamHam && (
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  bottom: -15,
+                                  backgroundColor: "#12825F",
+                                  height: "22px",
+                                  width: "140%",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  color: "white",
+                                  fontWeight: "bold",
+                                  borderRadius: "4px",
+                                  textAlign: "center",
+                                }}
+                              >
+                                Nắp hầm
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </Col>
           </Row>
-          {scheduleData.map((slot, index) => (
-            <Row key={index} gutter={[16, 16]} align="middle">
-              <Col span={4}>
-                <Text>{slot.time}</Text>
-              </Col>
-              <Col span={20}>
-                <Row gutter={[8, 8]}>
-                  {slot.events.map((event, eventIndex) => (
-                    <Col key={eventIndex} span={6}>
-                      <Card
-                        style={{
-                          backgroundColor: event.color,
-                          color: "white",
-                          textAlign: "center",
-                        }}
-                        size="small"
-                      >
-                        <Text>{event.type}: TEUs</Text>
-                      </Card>
-                    </Col>
-                  ))}
-                </Row>
-              </Col>
-            </Row>
-          ))}
         </div>
       }
       content4={
-        <div style={{ display: "flex" }}>
-          <div>
-            <Cbutton>THIẾT LẬP TRÌNH TỰ</Cbutton>
-          </div>
+        <div
+          style={{
+            width: "101.3%",
+            height: "104%",
+            padding: "12px",
+            marginLeft: "-12px",
+            marginTop: "-12px",
+            marginBottom: "-12px",
+            border: "1px solid #ccc",
+            borderRadius: "8px",
+          }}
+          className=""
+        >
           <div
             style={{
-              border: "1px solid #CBD4E1",
-              marginRight: "12px",
-              marginLeft: "12px",
+              display: "flex",
             }}
-          ></div>
-          <div style={{ display: "flex", marginTop: "10px", fontSize: "14px" }}>
-            <p style={{ marginRight: "10px", color: "#1CCA93" }}>QC6</p>
-            <p style={{ marginRight: "10px", color: "#5DC9EF" }}>QC5</p>
-            <p style={{ marginRight: "10px", color: "#128DBA" }}>QC4</p>
-            <p style={{ marginRight: "10px", color: "#D83232" }}>QC3</p>
+          >
+            <div>
+              <Cbutton>THIẾT LẬP TRÌNH TỰ</Cbutton>
+            </div>
+            <div
+              style={{
+                border: "1px solid #CBD4E1",
+                marginRight: "12px",
+                marginLeft: "12px",
+              }}
+            ></div>
+            <div
+              style={{
+                display: "flex",
+                marginTop: "10px",
+                fontSize: "14px",
+                fontWeight: "700",
+              }}
+            >
+              <p style={{ marginRight: "10px", color: "#1CCA93" }}>QC6</p>
+              <p style={{ marginRight: "10px", color: "#5DC9EF" }}>QC5</p>
+              <p style={{ marginRight: "10px", color: "#128DBA" }}>QC4</p>
+              <p style={{ marginRight: "10px", color: "#D83232" }}>QC3</p>
+            </div>
           </div>
         </div>
       }

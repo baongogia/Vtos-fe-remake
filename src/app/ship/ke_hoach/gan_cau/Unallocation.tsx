@@ -1,5 +1,5 @@
 "use client";
-import Cbutton from "@/components/basicUI/Cbutton";
+// import Cbutton from "@/clomponents/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
@@ -70,10 +70,14 @@ function Unallocation() {
     return null;
   }
   return (
-    <div style={{ position: "relative" }}>
-      <Cbutton style={{ position: "absolute", top: "-62px", right: "0px" }}>
+    <div
+      style={{
+        position: "relative",
+      }}
+    >
+      {/* <Cbutton style={{ position: "absolute", top: "-62px", right: "0px" }}>
         {t("unAllocated")}
-      </Cbutton>
+      </Cbutton> */}
       <Checkbox.Group
         style={{
           width: "100%",
@@ -91,7 +95,7 @@ function Unallocation() {
         rowData={rowData}
         columnDefs={columnDefs}
         gridRef={gridRef}
-        maxRowsVisible={7}
+        maxRowsVisible={6.3}
         columnFlex={1}
       />
     </div>
