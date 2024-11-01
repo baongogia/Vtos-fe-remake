@@ -1131,7 +1131,8 @@
     "workerName": "Tên nhân viên",
     "weightDate": "Ngày cân",
     "weightMethod": "Phương thức cân",
-    "remarks": "Ghi chú"
+    "remarks": "Ghi chú",
+    "search": "Tìm kiếm..."
   },
   "PTI": {
     "ctnOperator": "Người điều hành container",
