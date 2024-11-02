@@ -37,18 +37,39 @@ function MapSize() {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const fetchDataCus = async () => {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Search function
+  const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getCntrSztpMap();
-      setrowDataTemp(res.data.data);
-      setRowData(res.data.data);
+      const allData = res.data.data; // Retrieve all data
+
+      // If a search term is provided, filter data based on multiple fields
+      const filteredData = searchText
+        ? allData.filter(
+            (item: dtoCntrSztpMap) =>
+              item.oprCD.toLowerCase().includes(searchText.toLowerCase()) ||
+              item.cntrType?.toLowerCase().includes(searchText.toLowerCase()) ||
+              item.heighCD?.toLowerCase().includes(searchText.toLowerCase()) ||
+              item.szCD?.toString().includes(searchText) ||
+              item.localSZPT?.toString().includes(searchText) ||
+              item.isoSZPT?.toString().includes(searchText)
+          )
+        : allData;
+
+      setrowDataTemp(allData);
+      setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
-  useEffect(() => {
-    fetchDataCus();
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
   }, []);
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
   const validateRowData = useCallback(
     (data: dtoCntrSztpMap): boolean => {
       // Retrieve or set default status
@@ -433,7 +454,7 @@ function MapSize() {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

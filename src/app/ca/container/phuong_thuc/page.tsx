@@ -8,7 +8,7 @@ import { getDeliveryMethod } from "@/services/ca/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 const Method = () => {
@@ -16,18 +16,33 @@ const Method = () => {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoDeliveryMethod[]>([]);
-  const fetchDataCus = async () => {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Search function
+  const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getDeliveryMethod();
-      // setrowDataTemp(res.data.data);
-      setRowData(res.data.data);
+      const allData = res.data.data; // Retrieve all data
+
+      // If a search term is provided, filter data based on multiple fields
+      const filteredData = searchText
+        ? allData.filter((item: dtoDeliveryMethod) =>
+            item.dMethodCD.toLowerCase().includes(searchText.toLowerCase())
+          )
+        : allData;
+
+      setRowData(allData);
+      setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
-  useEffect(() => {
-    fetchDataCus();
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
   }, []);
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -73,7 +88,7 @@ const Method = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
             </div>
             <AgGridComponent
               rowData={rowData}

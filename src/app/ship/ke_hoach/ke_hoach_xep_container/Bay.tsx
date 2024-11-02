@@ -187,7 +187,7 @@ const BayLayout: React.FC<BayLayoutProps> = ({
         style={{
           marginTop: "12px",
           display: "flex",
-          width: "92%",
+          width: "95%",
           justifyContent: "center",
           textAlign: "center",
         }}
@@ -213,7 +213,7 @@ const BayLayout: React.FC<BayLayoutProps> = ({
         gutter={[8, 8]}
         style={{
           display: "flex",
-          width: "92%",
+          width: "95%",
           justifyContent: "center",
           textAlign: "center",
           fontWeight: "700",
