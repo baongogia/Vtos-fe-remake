@@ -78,8 +78,10 @@ export const deteleTerminal = (id: string) => {
 };
 
 //Phương tiện
-export const getWeightCategory = () => {
-  return api.get(`/v1/category/weight-category?${limit}`);
+
+export const getWeightCategory = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/weight-category?${queryString}`);
 };
 
 export const addWeightCategory = (data: dtoWeightCategory) => {
@@ -93,8 +95,9 @@ export const deteleWeightCategory = (id: string) => {
   return api.delete(`/v1/category/weight-category/${id}`);
 };
 //Phương thức
-export const getDeliveryMethod = () => {
-  return api.get(`/v1/category/delivery-method?${limit}`);
+export const getDeliveryMethod = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/delivery-method?${queryString}`);
 };
 
 export const addDeliveryMethod = (data: dtoDeliveryMethod) => {

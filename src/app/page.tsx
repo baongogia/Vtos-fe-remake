@@ -4,10 +4,10 @@ import "./index.scss";
 import { Button, Divider, Form, Input } from "antd";
 import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
-import { IoIosMail } from "react-icons/io";
 import { RiLockPasswordFill } from "react-icons/ri";
 import { AiOutlineLeftCircle } from "react-icons/ai";
 import ChooseCategory from "@/components/chooseCategory";
+import { IoPersonSharp } from "react-icons/io5";
 
 interface LoginFormValues {
   email: string;
@@ -19,6 +19,84 @@ const Login = () => {
   const [openCategory, setOpenCategory] = useState<boolean>(false);
   const [backgroundActive, setBackgroundActive] = useState<boolean>(false);
   const [loginError] = useState<string>("");
+  const containerBlock = () => {
+    return (
+      <div className="wrapper">
+        <div className="face front">
+          <div className="groove groove-1"></div>
+          <div className="groove groove-2"></div>
+          <div className="groove groove-3"></div>
+          <div className="groove groove-4"></div>
+          <div className="groove groove-5"></div>
+          <div className="groove groove-6"></div>
+          <div className="groove groove-7"></div>
+          <div className="groove groove-8"></div>
+          <div className="groove groove-9"></div>
+          <div className="groove groove-10"></div>
+        </div>
+        <div className="face back">
+          <div className="groove groove-1"></div>
+          <div className="groove groove-2"></div>
+          <div className="groove groove-3"></div>
+          <div className="groove groove-4"></div>
+          <div className="groove groove-5"></div>
+          <div className="groove groove-6"></div>
+          <div className="groove groove-7"></div>
+          <div className="groove groove-8"></div>
+          <div className="groove groove-9"></div>
+          <div className="groove groove-10"></div>
+        </div>
+        <div className="face left">
+          <div className="groove groove-1"></div>
+          <div className="groove groove-2"></div>
+          <div className="groove groove-3"></div>
+          <div className="groove groove-4"></div>
+          <div className="groove groove-5"></div>
+          <div className="groove groove-6"></div>
+          <div className="groove groove-7"></div>
+          <div className="groove groove-8"></div>
+          <div className="groove groove-9"></div>
+          <div className="groove groove-10"></div>
+        </div>
+        <div className="face right">
+          <div className="groove groove-1"></div>
+          <div className="groove groove-2"></div>
+          <div className="groove groove-3"></div>
+          <div className="groove groove-4"></div>
+          <div className="groove groove-5"></div>
+          <div className="groove groove-6"></div>
+          <div className="groove groove-7"></div>
+          <div className="groove groove-8"></div>
+          <div className="groove groove-9"></div>
+          <div className="groove groove-10"></div>
+        </div>
+        <div className="face top">
+          <div className="groove groove-1"></div>
+          <div className="groove groove-2"></div>
+          <div className="groove groove-3"></div>
+          <div className="groove groove-4"></div>
+          <div className="groove groove-5"></div>
+          <div className="groove groove-6"></div>
+          <div className="groove groove-7"></div>
+          <div className="groove groove-8"></div>
+          <div className="groove groove-9"></div>
+          <div className="groove groove-10"></div>
+        </div>
+        <div className="face bottom">
+          <div className="groove groove-1"></div>
+          <div className="groove groove-2"></div>
+          <div className="groove groove-3"></div>
+          <div className="groove groove-4"></div>
+          <div className="groove groove-5"></div>
+          <div className="groove groove-6"></div>
+          <div className="groove groove-7"></div>
+          <div className="groove groove-8"></div>
+          <div className="groove groove-9"></div>
+          <div className="groove groove-10"></div>
+        </div>
+      </div>
+    );
+  };
   // Chặn cuộn khi component mount và bỏ chặn khi unmount
   useEffect(() => {
     const blockScroll = () => {
@@ -101,16 +179,16 @@ const Login = () => {
         </div>
       </div>
       <div id="background-wrap">
-        <div className="bubble x1"></div>
-        <div className="bubble x2"></div>
-        <div className="bubble x3"></div>
-        <div className="bubble x4"></div>
-        <div className="bubble x5"></div>
-        <div className="bubble x6"></div>
-        <div className="bubble x7"></div>
-        <div className="bubble x8"></div>
-        <div className="bubble x9"></div>
-        <div className="bubble x10"></div>
+        <div className="bubble x1">{containerBlock()}</div>
+        <div className="bubble x2">{containerBlock()}</div>
+        <div className="bubble x3">{containerBlock()}</div>
+        <div className="bubble x4">{containerBlock()}</div>
+        <div className="bubble x5">{containerBlock()}</div>
+        <div className="bubble x6">{containerBlock()}</div>
+        <div className="bubble x7">{containerBlock()}</div>
+        <div className="bubble x8">{containerBlock()}</div>
+        <div className="bubble x9">{containerBlock()}</div>
+        <div className="bubble x10">{containerBlock()}</div>
       </div>
       {/* Login form */}
       <div className={`page-container__form-container`}>
@@ -171,7 +249,10 @@ const Login = () => {
               </div>
               <div className="antd-form__input">
                 <div className="antd-form__input--icon">
-                  <IoIosMail size={20} className="antd-form__input--icon-svg" />
+                  <IoPersonSharp
+                    size={20}
+                    className="antd-form__input--icon-svg"
+                  />
                 </div>
                 <Form.Item noStyle name="userName">
                   <Input

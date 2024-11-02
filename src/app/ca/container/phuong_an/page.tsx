@@ -36,18 +36,39 @@ function InfoMethod() {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const fetchDataCus = async () => {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Search function
+  const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getMethodDelivery();
-      setrowDataTemp(res.data.data);
-      setRowData(res.data.data);
+      const allData = res.data.data; // Retrieve all data
+
+      // If a search term is provided, filter data based on multiple fields
+      const filteredData = searchText
+        ? allData.filter(
+            (item: dtoMethodDelivery) =>
+              item.cjModeCD.toLowerCase().includes(searchText.toLowerCase()) ||
+              item.cjModeName
+                ?.toLowerCase()
+                .includes(searchText.toLowerCase()) ||
+              item.execTime?.toString().includes(searchText) ||
+              item.id?.toString().includes(searchText)
+          )
+        : allData;
+
+      setrowDataTemp(allData);
+      setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
-  useEffect(() => {
-    fetchDataCus();
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
   }, []);
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
   const validateRowData = useCallback(
     (data: dtoMethodDelivery): boolean => {
       // Retrieve or set default status
@@ -422,7 +443,7 @@ function InfoMethod() {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
