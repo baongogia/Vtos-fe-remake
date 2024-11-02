@@ -43,16 +43,22 @@ const ProductionShift: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const fetchDataCus = async () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getDmgCode();
       const filteredData = res.data.data.filter(
         (item: dtoDmgCode) => item.gnrlType === "SHI"
       );
-
-      setrowDataTemp(filteredData);
+      const searchData = filteredData.filter((item: dtoDmgCode) => {
+        return (
+          item.gnrlCode?.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.gnrlNm?.toLowerCase().includes(searchText.toLowerCase())
+        );
+      });
+      setrowDataTemp(searchData);
       setRowData(
-        filteredData.map((item: dtoDmgCode) => {
+        searchData.map((item: dtoDmgCode) => {
           const [fromTime, toTime] = item.gnrlNm?.split(" - ") || ["", ""];
           return {
             ...item,
@@ -65,6 +71,12 @@ const ProductionShift: React.FC = () => {
       toast.error(error.response.data);
     }
   };
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
 
   useEffect(() => {
     fetchDataCus();
@@ -404,7 +416,7 @@ const ProductionShift: React.FC = () => {
       </Modal>
 
       <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <InputSearch placeholder={t("search")} />
+        <InputSearch placeholder={t("search")} onSearch={onSearch} />
         <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
       </div>
       <AgGridComponent

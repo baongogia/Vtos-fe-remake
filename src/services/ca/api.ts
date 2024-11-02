@@ -62,8 +62,9 @@ export const deteleMethodDelivery = (id: string) => {
 };
 
 //Cảng
-export const getTerminal = () => {
-  return api.get(`/v1/category/terminal?${limit}`);
+export const getTerminal = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/terminal?${queryString}`);
 };
 
 export const addTerminal = (data: dtoTerminals) => {
@@ -128,8 +129,9 @@ export const deteleCntrSztpMap = (id: string) => {
 };
 
 //Danh mục dùng chung
-export const getDmgCode = () => {
-  return api.get(`/v1/category/dmg-code?${limit}`);
+export const getDmgCode = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/dmg-code?${queryString}`);
 };
 
 export const addDmgCode = (data: dtoDmgCode) => {
