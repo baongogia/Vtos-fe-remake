@@ -29,6 +29,7 @@ const Commodity: React.FC = () => {
   const t = useTranslations("Commodity");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
+  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [editedRows, setEditedRows] = useState<dtoCommodity[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
@@ -40,18 +41,28 @@ const Commodity: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const fetchDataCus = async () => {
+  const fetchDataCus = async (searchText = "") => {
     try {
-      const res = await getCommodity();
+      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
+      const searchFilter: any = searchText
+        ? [{ key: "cmdCD", type: "ilike", value: searchText }]
+        : [];
+      const res = await getCommodity(searchFilter);
       setrowDataTemp(res.data.data);
       setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
+
   useEffect(() => {
-    fetchDataCus();
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
   }, []);
+
   const validateRowData = useCallback(
     (data: dtoCommodity): boolean => {
       // Retrieve or set default status
@@ -378,7 +389,7 @@ const Commodity: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch}/>
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

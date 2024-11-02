@@ -1,0 +1,15 @@
+.containerHoldAtPort-container {
+    width: 100%;
+    height: 100%;
+
+    .checkbox-group {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+        height: 100%;
+        justify-content: space-around;
+        align-items: center;
+        border: 1px solid #CBD4E1;
+        border-radius: 8px;
+    }
+}

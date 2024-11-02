@@ -9,6 +9,7 @@ import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
 import { dtoTerminals } from "@/model/ca/danh_muc_chung/terminals";
 import { dtoCargoType } from "@/model/ca/hang_hoa/cargoType";
 import { dtoCommodity } from "@/model/ca/hang_hoa/commodity";
+import { dtoWGroup } from "@/model/ca/hang_hoa/wGroup";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 const limit = "limit=5000";
 //Khách hàng
@@ -140,8 +141,9 @@ export const deleteDmgCode = (id: string) => {
   return api.delete(`/v1/category/dmg-code/${id}`);
 };
 //Loại hàng
-export const getCargoType = () => {
-  return api.get(`/v1/category/cargo-type?${limit}`);
+export const getCargoType = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/cargo-type?${queryString}`);
 };
 
 export const addCargoType = (data: dtoCargoType) => {
@@ -156,8 +158,9 @@ export const deleteCargoType = (id: string) => {
 };
 
 //Hàng hóa
-export const getCommodity = () => {
-  return api.get(`/v1/category/commodity?${limit}`);
+export const getCommodity = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/commodity?${queryString}`);
 };
 
 export const addCommodity = (data: dtoCommodity) => {
@@ -172,8 +175,17 @@ export const deleteCommodity = (id: string) => {
 };
 
 //Tổ đội công nhân
-export const getWGroup = () => {
-  return api.get(`/v1/category/w-group?${limit}`);
+export const getWGroup = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/w-group?${queryString}`);
+};
+
+export const addWGroup = (data: dtoWGroup) => {
+  return api.post("/v1/category/w-group", data);
+};
+
+export const updateWGroup = (id: string, data: dtoWGroup) => {
+  return api.put(`/v1/category/w-group/${id}`, data);
 };
 
 export const deleteWGroup = (id: string) => {

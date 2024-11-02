@@ -14,13 +14,13 @@ import Cselect from "@/components/basicUI/Cselect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import InputShip from "@/components/chooseShip";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-// import "./index.scss";
+import "./index.scss";
 
 interface ContainerHoldAtPort {
   shipKey: string;
   year: number;
   voyage: string;
-  containerNo: string;
+  ctnNum: string;
   operator: string;
   class: string;
   sizeISO: string;
@@ -39,7 +39,7 @@ const ContainerHoldAtPort: React.FC = () => {
       shipKey: `ShipKey${index + 1}`,
       year: 2024,
       voyage: `Voyage${index + 1}`,
-      containerNo: `Ctn${index + 1}`,
+      ctnNum: `Ctn${index + 1}`,
       operator: `Operator${index + 1}`,
       class: `Class${index + 1}`,
       sizeISO: "22G1",
@@ -80,7 +80,7 @@ const ContainerHoldAtPort: React.FC = () => {
       { field: "shipKey", headerName: t("shipKey"), editable: true },
       { field: "year", headerName: t("year"), editable: true },
       { field: "voyage", headerName: t("voyage"), editable: true },
-      { field: "containerNo", headerName: t("containerNo"), editable: true },
+      { field: "ctnNum", headerName: t("ctnNum"), editable: true },
       { field: "operator", headerName: t("operator"), editable: true },
       { field: "class", headerName: t("class"), editable: true },
       { field: "sizeISO", headerName: t("sizeISO"), editable: true },
@@ -105,11 +105,11 @@ const ContainerHoldAtPort: React.FC = () => {
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
       const existingRow = prev.find(
-        (row) => row.containerNo === event.data.containerNo
+        (row) => row.ctnNum === event.data.ctnNum
       );
       if (existingRow) {
         return prev.map((row) =>
-          row.containerNo === event.data.containerNo ? { ...event.data } : row
+          row.ctnNum === event.data.ctnNum ? { ...event.data } : row
         );
       }
       return [...prev, { ...event.data }];
@@ -138,7 +138,7 @@ const ContainerHoldAtPort: React.FC = () => {
           shipKey: `ShipKey${currentRowCount + i + 1}`,
           year: new Date().getFullYear(),
           voyage: `Voyage${currentRowCount + i + 1}`,
-          containerNo: `Ctn${currentRowCount + i + 1}`,
+          ctnNum: `Ctn${currentRowCount + i + 1}`,
           operator: "",
           class: "",
           sizeISO: "",
@@ -180,7 +180,7 @@ const ContainerHoldAtPort: React.FC = () => {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div className="containerHoldAtPort-container">
       <Modal
         title={t("rowadd")}
         visible={isModalVisible}
@@ -223,7 +223,7 @@ const ContainerHoldAtPort: React.FC = () => {
                 />
               </Col>
               <Col className="gutter-row" span={5}>
-                <div style={{ display: "flex", gap: "12px", width: "100%" }}>
+                <div className="checkbox-group">
                   <CcheckBox
                     checked={jobCheck.all}
                     onChange={() => handleJobChange("all")}

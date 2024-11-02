@@ -29,7 +29,7 @@ const ContainerDataChange = () => {
     // };
 
     return (
-        <>
+        <div className="containerDataChange-container">
             <LayoutContent
                 layoutType={1}
                 content1={
@@ -819,7 +819,7 @@ const ContainerDataChange = () => {
                     </Form>
                 }
             />
-        </>
+        </div>
     );
 }
 
