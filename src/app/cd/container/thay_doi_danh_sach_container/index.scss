@@ -1,5 +1,11 @@
-.filterField {
+
+.containerListChange-container {
     width: 100%;
-    margin-bottom: 12px !important;
-    height: 36px !important;
+    height: 100%;
+
+    .filterField {
+        width: 100%;
+        margin-bottom: 12px !important;
+        height: 36px !important;
+    }
 }

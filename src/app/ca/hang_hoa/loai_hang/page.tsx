@@ -29,6 +29,7 @@ const CommodityType: React.FC = () => {
   const t = useTranslations("CommodityType");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
+  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [editedRows, setEditedRows] = useState<dtoCargoType[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
@@ -40,18 +41,28 @@ const CommodityType: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const fetchDataCus = async () => {
+  const fetchDataCus = async (searchText = "") => {
     try {
-      const res = await getCargoType();
+      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
+      const searchFilter: any = searchText
+        ? [{ key: "code", type: "ilike", value: searchText }]
+        : [];
+      const res = await getCargoType(searchFilter);
       setrowDataTemp(res.data.data);
       setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
+
   useEffect(() => {
-    fetchDataCus();
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
   }, []);
+
   const validateRowData = useCallback(
     (data: dtoCargoType): boolean => {
       // Retrieve or set default status
@@ -172,14 +183,17 @@ const CommodityType: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
+  
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
   }, [duplicateCusIDs]);
+  
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       // Remove duplicates by cusID within editedRows (keep the latest entry)
@@ -368,7 +382,7 @@ const CommodityType: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch}/>
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

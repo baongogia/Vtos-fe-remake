@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
 
@@ -157,28 +156,21 @@ const Allocation: React.FC = () => {
 
     return (
         <div style={{ width: "100%", height: "100%" }}>
-            <LayoutContent
-                layoutType={1}
-                content1={
-                    <>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
-                            <InputSearch placeholder={t("search")} />
-                            {/* <ActionButtons
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+                <InputSearch placeholder={t("search")} />
+                {/* <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
               /> */}
-                        </div>
-                        <AgGridComponent
-                            rowData={rowData}
-                            columnDefs={columnDefs}
-                            // onCellValueChanged={onCellValueChanged}
-                            gridRef={gridRef}
-                            maxRowsVisible={10}
-                        // columnFlex={1}
-                        />
-                    </>
-                }
+            </div>
+            <AgGridComponent
+                rowData={rowData}
+                columnDefs={columnDefs}
+                // onCellValueChanged={onCellValueChanged}
+                gridRef={gridRef}
+                maxRowsVisible={10}
+            // columnFlex={1}
             />
         </div>
     );

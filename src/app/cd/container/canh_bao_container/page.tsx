@@ -154,7 +154,7 @@ const ContainerAlert: React.FC = () => {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div className="containerAlert-container">
       <Modal
         title={t("rowadd")}
         visible={isModalVisible}

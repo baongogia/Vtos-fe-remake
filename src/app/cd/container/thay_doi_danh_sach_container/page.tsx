@@ -350,7 +350,7 @@ const ContainerListChange: React.FC = () => {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div className="containerListChange-container">
       <Modal
         title={t("rowadd")}
         visible={isModalVisible}

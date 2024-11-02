@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
 
@@ -94,8 +93,8 @@ const Allocation: React.FC = () => {
       orderNote: `Note ${index + 1}`,
     }))
   );
-  
-  
+
+
   const gridRef = useRef<AgGridReact>(null);
 
   const columnDefs: ColDef[] = useMemo(() => [
@@ -120,8 +119,8 @@ const Allocation: React.FC = () => {
     { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
     { field: "bookingNumber", headerName: t("bookingNumber"), editable: true },
     { field: "loadingPort", headerName: t("loadingPort"), editable: true },
-    { field: "pol", headerName: t("pol"), editable: true },
-    { field: "pod", headerName: t("pod"), editable: true },
+    { field: "pol", headerName: "POL", editable: true },
+    { field: "pod", headerName: "POD", editable: true },
     { field: "cargoType", headerName: t("cargoType"), editable: true },
     { field: "cargoOwner", headerName: t("cargoOwner"), editable: true },
     { field: "temperature", headerName: t("temperature"), editable: true },
@@ -137,14 +136,14 @@ const Allocation: React.FC = () => {
     { field: "oogBack", headerName: t("oogBack"), editable: true },
     { field: "oogFront", headerName: t("oogFront"), editable: true },
     { field: "orderNote", headerName: t("orderNote"), editable: true },
-  ], [t]);  
-  
-  
+  ], [t]);
+
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
-  }, [t]); 
+  }, [t]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -157,30 +156,23 @@ const Allocation: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-
-      <LayoutContent
-        layoutType={1}
-        content1={
-          <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px"}}>
-              <InputSearch placeholder={t("search")} />
-              {/* <ActionButtons
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+        <InputSearch placeholder={t("search")} />
+        {/* <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
               /> */}
-            </div>
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
-              gridRef={gridRef}
-              maxRowsVisible={10}
-              // columnFlex={1}
-            />
-          </>
-        }
+      </div>
+      <AgGridComponent
+        rowData={rowData}
+        columnDefs={columnDefs}
+        // onCellValueChanged={onCellValueChanged}
+        gridRef={gridRef}
+        maxRowsVisible={10}
+      // columnFlex={1}
       />
+
     </div>
   );
 };
