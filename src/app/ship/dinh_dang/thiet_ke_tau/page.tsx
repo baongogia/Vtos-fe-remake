@@ -12,10 +12,11 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { FaPencilAlt } from "react-icons/fa";
 import { FcUnlock } from "react-icons/fc";
+import { TbLockFilled } from "react-icons/tb";
 import { PiRectangleDashedDuotone } from "react-icons/pi";
 import { TiDelete } from "react-icons/ti";
 import "./index.scss";
-import { ImBlocked } from "react-icons/im";
+import { AiOutlineExport } from "react-icons/ai";
 interface BayData {
   bay: string;
   hamTier: number;
@@ -28,6 +29,9 @@ interface SavedData {
   cRow: string;
   cTier: string;
   posxios: string;
+  DG?: boolean; // Optional property for danger
+  HI?: boolean; // Optional property for high
+  RF?: boolean; // Optional property for snow
 }
 function ShipDesign() {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -142,7 +146,12 @@ function ShipDesign() {
   const handleChoose = () => {
     setIsChoose((prev) => {
       const newState = !prev;
-      if (newState) setIsBlock(false); // Tắt isBlock nếu isChoose bật
+      if (newState) {
+        setIsBlock(false);
+        setIsHigh(false);
+        setIsSnow(false);
+        setIsDanger(false);
+      }
       return newState;
     });
   };
@@ -150,11 +159,60 @@ function ShipDesign() {
   const handleBlock = () => {
     setIsBlock((prev) => {
       const newState = !prev;
-      if (newState) setIsChoose(false); // Tắt isChoose nếu isBlock bật
+      if (newState) {
+        setIsChoose(false);
+        setIsHigh(false);
+        setIsSnow(false);
+        setIsDanger(false);
+      }
+      return newState;
+    });
+  };
+  const [dangeredDivs, setDangeredDivs] = useState<Set<string>>(new Set());
+  const [highedDivs, setHighedDivs] = useState<Set<string>>(new Set());
+  const [snowedDivs, setSnowedDivs] = useState<Set<string>>(new Set());
+  const [isDanger, setIsDanger] = useState(false);
+  const [isHigh, setIsHigh] = useState(false);
+  const [isSnow, setIsSnow] = useState(false);
+
+  const handleDanger = () => {
+    setIsDanger((prev) => {
+      const newState = !prev;
+      if (newState) {
+        setIsChoose(false);
+        setIsHigh(false);
+        setIsBlock(false);
+        setIsSnow(false);
+      }
       return newState;
     });
   };
 
+  const handleHigh = () => {
+    setIsHigh((prev) => {
+      const newState = !prev;
+      if (newState) {
+        setIsChoose(false);
+        setIsDanger(false);
+        setIsBlock(false);
+        setIsSnow(false);
+      }
+      return newState;
+    });
+  };
+
+  const handleSnow = () => {
+    setIsSnow((prev) => {
+      const newState = !prev;
+      if (newState) {
+        setIsChoose(false);
+        setIsDanger(false);
+        setIsBlock(false);
+        setIsHigh(false);
+      }
+      return newState;
+    });
+  };
   // const handleDivClick = (
   //   tierIndex: number,
   //   rowIndex: number,
@@ -175,7 +233,6 @@ function ShipDesign() {
   // };
 
   const handleSave = () => {
-    // Retrieve all bay data from localStorage
     const allBayData: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design") || "[]"
     );
@@ -183,37 +240,59 @@ function ShipDesign() {
     // Prepare new `savedData` for the current selected bay
     const savedData: SavedData[] = [];
 
-    // Add selected positions to `savedData`
-    selectedDivs.forEach((key) => {
-      const [cloai, tierIndex, rowIndex] = key.split("-");
+    // Helper function to create a saved data entry
+    const createSavedDataEntry = (
+      key: string,
+      cloai: string,
+      DG: boolean,
+      HI: boolean,
+      RF: boolean
+    ): SavedData => {
+      const [section, tierIndex, rowIndex] = key.split("-");
       const cRow =
-        cloai === "ham"
+        section === "ham"
           ? bayHamRowInputs[selectedBay]?.[parseInt(rowIndex, 10)] || ""
           : bayRowInputs[selectedBay]?.[parseInt(rowIndex, 10)] || "";
-
       const cTier =
-        cloai === "ham"
+        section === "ham"
           ? bayHamTierInputs[selectedBay]?.[parseInt(tierIndex, 10)] || ""
           : bayTierInputs[selectedBay]?.[parseInt(tierIndex, 10)] || "";
 
-      savedData.push({
+      return {
         cBay: selectedBay,
-        cloai: cloai,
+        cloai: cloai, // Store section type or 'block'
         cRow: cRow,
         cTier: cTier,
         posxios: key,
-      });
+        DG: DG,
+        HI: HI,
+        RF: RF,
+      };
+    };
+
+    // Add entries for selected positions
+    selectedDivs.forEach((key) => {
+      savedData.push(createSavedDataEntry(key, "boong", false, false, false));
     });
 
-    // Add blocked positions to `savedData`
+    // Add entries for dangered positions
+    dangeredDivs.forEach((key) => {
+      savedData.push(createSavedDataEntry(key, "boong", true, false, false));
+    });
+
+    // Add entries for high priority positions
+    highedDivs.forEach((key) => {
+      savedData.push(createSavedDataEntry(key, "boong", false, true, false));
+    });
+
+    // Add entries for snow positions
+    snowedDivs.forEach((key) => {
+      savedData.push(createSavedDataEntry(key, "boong", false, false, true));
+    });
+
+    // Add entries for blocked positions
     blockedDivs.forEach((key) => {
-      savedData.push({
-        cBay: selectedBay,
-        cloai: "block",
-        cRow: "",
-        cTier: "",
-        posxios: key,
-      });
+      savedData.push(createSavedDataEntry(key, "block", false, false, false));
     });
 
     // Filter out data that belongs to `selectedBay` in `allBayData`
@@ -230,7 +309,8 @@ function ShipDesign() {
     console.log("Added Bays:", addedBays);
     console.log("Edited Bays:", editedBays);
     console.log("Deleted Bays:", deletedBays);
-    // Reset các danh sách sau khi lưu
+
+    // Reset lists after saving
     setAddedBays([]);
     setEditedBays([]);
     setDeletedBays([]);
@@ -255,7 +335,12 @@ function ShipDesign() {
     setSelectedDivs(
       new Set(
         selectedBayData
-          .filter((data) => data.cloai !== "block")
+          .filter(
+            (data) =>
+              data.cloai === "boong" ||
+              data.cloai === "ham" ||
+              data.cloai === "nap_ham"
+          )
           .map((data) => data.posxios)
       )
     );
@@ -266,50 +351,181 @@ function ShipDesign() {
           .map((data) => data.posxios)
       )
     );
+    setDangeredDivs(
+      new Set(
+        selectedBayData.filter((data) => data.DG).map((data) => data.posxios)
+      )
+    );
+    setHighedDivs(
+      new Set(
+        selectedBayData.filter((data) => data.HI).map((data) => data.posxios)
+      )
+    );
+    setSnowedDivs(
+      new Set(
+        selectedBayData.filter((data) => data.RF).map((data) => data.posxios)
+      )
+    );
   };
-  useEffect(() => {
-    if (selectedBay) {
-      const savedPositions = localStorage.getItem(`bay-${selectedBay}`);
-      if (savedPositions) {
-        setSelectedDivs(new Set(JSON.parse(savedPositions)));
-      }
-    }
-  }, [selectedBay]);
+
   const handleDivToggle = (key: string) => {
-    setSelectedDivs((prevSelectedDivs) => {
-      const newSelectedDivs = new Set(prevSelectedDivs);
-      if (newSelectedDivs.has(key)) {
-        newSelectedDivs.delete(key);
+    // Toggle only the active state based on the mode
+    if (isChoose) {
+      toggleDivState(key, selectedDivs, setSelectedDivs);
+    } else if (isBlock) {
+      toggleDivState(key, blockedDivs, setBlockedDivs);
+    } else if (isDanger) {
+      toggleDivState(key, dangeredDivs, setDangeredDivs);
+    } else if (isHigh) {
+      toggleDivState(key, highedDivs, setHighedDivs);
+    } else if (isSnow) {
+      toggleDivState(key, snowedDivs, setSnowedDivs);
+    }
+  };
+
+  const toggleDivState = (
+    key: string,
+    divSet: Set<string>,
+    setDivSet: React.Dispatch<React.SetStateAction<Set<string>>>
+  ) => {
+    setDivSet((prevDivSet) => {
+      const newDivSet = new Set(prevDivSet);
+      if (newDivSet.has(key)) {
+        newDivSet.delete(key); // Remove if it already exists
       } else {
-        newSelectedDivs.add(key);
+        newDivSet.add(key); // Add if it doesn’t exist
       }
-      return newSelectedDivs;
+      return newDivSet;
     });
   };
 
   const handleMouseDown = (key: string) => {
+    setIsDragging(true);
+
     if (isBlock) {
-      setIsDragging(true);
+      // If in blocking mode, toggle block status and clear other states
       setBlockedDivs((prevBlockedDivs) => {
         const newBlockedDivs = new Set(prevBlockedDivs);
 
         if (newBlockedDivs.has(key)) {
-          newBlockedDivs.delete(key); // Bỏ block nếu đã bị block
+          newBlockedDivs.delete(key); // Remove block if already blocked
         } else {
-          newBlockedDivs.add(key); // Khóa ô nếu chưa bị block
+          newBlockedDivs.add(key); // Block if not already blocked
 
-          // Xóa ô khỏi `selectedDivs` nếu ô đó đã được chọn
+          // Remove key from other states if it becomes blocked
           setSelectedDivs((prevSelectedDivs) => {
             const newSelectedDivs = new Set(prevSelectedDivs);
             newSelectedDivs.delete(key);
             return newSelectedDivs;
           });
+          setDangeredDivs((prevDangeredDivs) => {
+            const newDangeredDivs = new Set(prevDangeredDivs);
+            newDangeredDivs.delete(key);
+            return newDangeredDivs;
+          });
+          setHighedDivs((prevHighedDivs) => {
+            const newHighedDivs = new Set(prevHighedDivs);
+            newHighedDivs.delete(key);
+            return newHighedDivs;
+          });
+          setSnowedDivs((prevSnowedDivs) => {
+            const newSnowedDivs = new Set(prevSnowedDivs);
+            newSnowedDivs.delete(key);
+            return newSnowedDivs;
+          });
         }
         return newBlockedDivs;
       });
     } else if (isChoose && !blockedDivs.has(key)) {
-      setIsDragging(true);
-      handleDivToggle(key); // Quét để chọn nếu là chế độ chọn
+      // Toggle selection if not blocked and clear other states
+      handleDivToggle(key);
+      setDangeredDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+      setHighedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+      setSnowedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+    } else if (isDanger && !blockedDivs.has(key)) {
+      // Toggle danger if not blocked and clear other states
+      setDangeredDivs((prevDangeredDivs) => {
+        const newDangeredDivs = new Set(prevDangeredDivs);
+        newDangeredDivs.has(key)
+          ? newDangeredDivs.delete(key)
+          : newDangeredDivs.add(key);
+        return newDangeredDivs;
+      });
+      setSelectedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+      setHighedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+      setSnowedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+    } else if (isHigh && !blockedDivs.has(key)) {
+      // Toggle high if not blocked and clear other states
+      setHighedDivs((prevHighedDivs) => {
+        const newHighedDivs = new Set(prevHighedDivs);
+        newHighedDivs.has(key)
+          ? newHighedDivs.delete(key)
+          : newHighedDivs.add(key);
+        return newHighedDivs;
+      });
+      setSelectedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+      setDangeredDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+      setSnowedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+    } else if (isSnow && !blockedDivs.has(key)) {
+      // Toggle snow if not blocked and clear other states
+      setSnowedDivs((prevSnowedDivs) => {
+        const newSnowedDivs = new Set(prevSnowedDivs);
+        newSnowedDivs.has(key)
+          ? newSnowedDivs.delete(key)
+          : newSnowedDivs.add(key);
+        return newSnowedDivs;
+      });
+      setSelectedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+      setDangeredDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+      setHighedDivs((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
     }
   };
 
@@ -320,27 +536,7 @@ function ShipDesign() {
   // Khi quét qua các ô bằng cách kéo chuột
   const handleMouseEnter = (key: string) => {
     if (isDragging) {
-      if (isBlock) {
-        setBlockedDivs((prevBlockedDivs) => {
-          const newBlockedDivs = new Set(prevBlockedDivs);
-
-          if (newBlockedDivs.has(key)) {
-            newBlockedDivs.delete(key); // Bỏ block nếu đã bị block
-          } else {
-            newBlockedDivs.add(key); // Khóa ô nếu chưa bị block
-
-            // Xóa ô khỏi `selectedDivs` nếu nó đã được chọn
-            setSelectedDivs((prevSelectedDivs) => {
-              const newSelectedDivs = new Set(prevSelectedDivs);
-              newSelectedDivs.delete(key);
-              return newSelectedDivs;
-            });
-          }
-          return newBlockedDivs;
-        });
-      } else if (isChoose && !blockedDivs.has(key)) {
-        handleDivToggle(key); // Thêm vào `selectedDivs` nếu không bị block
-      }
+      handleMouseDown(key); // Call handleMouseDown logic when dragging
     }
   };
   useEffect(() => {
@@ -507,27 +703,48 @@ function ShipDesign() {
   };
 
   const isRowSelected = (rowIndex: number) =>
-    Array.from({ length: data.tier }).some(
-      (_, tierIndex) => selectedDivs.has(`boong-${tierIndex}-${rowIndex}`)
-      // blockedDivs.has(`boong-${tierIndex}-${rowIndex}`)
-    );
+    Array.from({ length: data.tier }).some((_, tierIndex) => {
+      const key = `boong-${tierIndex}-${rowIndex}`;
+      return (
+        selectedDivs.has(key) ||
+        dangeredDivs.has(key) ||
+        highedDivs.has(key) ||
+        snowedDivs.has(key)
+      );
+    });
 
   const isTierSelected = (tierIndex: number) =>
-    Array.from({ length: data.row }).some(
-      (_, rowIndex) => selectedDivs.has(`boong-${tierIndex}-${rowIndex}`)
-      // blockedDivs.has(`boong-${tierIndex}-${rowIndex}`)
-    );
+    Array.from({ length: data.row }).some((_, rowIndex) => {
+      const key = `boong-${tierIndex}-${rowIndex}`;
+      return (
+        selectedDivs.has(key) ||
+        dangeredDivs.has(key) ||
+        highedDivs.has(key) ||
+        snowedDivs.has(key)
+      );
+    });
+
   const isHamRowSelected = (rowIndex: number) =>
-    Array.from({ length: dataHam.tierHam }).some(
-      (_, tierIndex) => selectedDivs.has(`ham-${tierIndex}-${rowIndex}`)
-      // blockedDivs.has(`ham-${tierIndex}-${rowIndex}`)
-    );
+    Array.from({ length: dataHam.tierHam }).some((_, tierIndex) => {
+      const key = `ham-${tierIndex}-${rowIndex}`;
+      return (
+        selectedDivs.has(key) ||
+        dangeredDivs.has(key) ||
+        highedDivs.has(key) ||
+        snowedDivs.has(key)
+      );
+    });
 
   const isHamTierSelected = (tierIndex: number) =>
-    Array.from({ length: dataHam.rowHam }).some(
-      (_, rowIndex) => selectedDivs.has(`ham-${tierIndex}-${rowIndex}`)
-      // blockedDivs.has(`ham-${tierIndex}-${rowIndex}`)
-    );
+    Array.from({ length: dataHam.rowHam }).some((_, rowIndex) => {
+      const key = `ham-${tierIndex}-${rowIndex}`;
+      return (
+        selectedDivs.has(key) ||
+        dangeredDivs.has(key) ||
+        highedDivs.has(key) ||
+        snowedDivs.has(key)
+      );
+    });
 
   return (
     <>
@@ -535,8 +752,6 @@ function ShipDesign() {
         layoutType={5}
         content1={
           <>
-            <h3>Thiết kế</h3>
-            <hr />
             <div className="option-coppy-feature">
               <div onClick={handleChoose} className={isChoose ? "active" : ""}>
                 <PiRectangleDashedDuotone size={40} />
@@ -544,7 +759,26 @@ function ShipDesign() {
               <div onClick={handleBlock} className={isBlock ? "active" : ""}>
                 <FcUnlock size={35} />
               </div>
+              <div
+                onClick={handleDanger}
+                className={`tick ${isDanger ? "active" : ""}`}
+              >
+                DG
+              </div>
+              <div
+                onClick={handleHigh}
+                className={`tick ${isHigh ? "active" : ""}`}
+              >
+                HI
+              </div>
+              <div
+                onClick={handleSnow}
+                className={`tick ${isSnow ? "active" : ""}`}
+              >
+                RF
+              </div>
             </div>
+            <hr />
             <div>
               <h4 style={{ marginTop: "10px", color: "#5DC9EF" }}>Số bay</h4>
               <Row style={{ textAlign: "center" }}>
@@ -637,8 +871,8 @@ function ShipDesign() {
                 />
               </div>
             </div>
-
-            <div className="#2">
+            <hr />
+            <div className="#2" style={{ marginBottom: "12px" }}>
               <h4 style={{ marginTop: "10px", color: "#5DC9EF" }}>
                 Tùy chọn copy
               </h4>
@@ -678,6 +912,7 @@ function ShipDesign() {
                 </div>
               </div>
             </div>
+            <hr />
             <div className="#3">
               <h4
                 style={{
@@ -698,12 +933,39 @@ function ShipDesign() {
               </Row>
             </div>
 
-            <div style={{ textAlign: "right", marginTop: "20px" }}>
+            <div
+              style={{
+                textAlign: "right",
+                marginTop: "20px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Button
+                className="btn-add"
+                type="primary"
+                style={{
+                  padding: "18px",
+                  border: "1px solid #5DC9EF",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  textTransform: "uppercase",
+                  backgroundColor: "white",
+                  color: "#5DC9EF",
+                }}
+              >
+                <AiOutlineExport color="#EFB008" size={20} /> Nhập từ Excel
+              </Button>
               <Cbutton origin={{ bgcolor: "green" }} onClick={handleSave}>
                 Lưu
               </Cbutton>
             </div>
-            <Button type="primary" onClick={showModal}>
+            <Button
+              style={{ marginTop: "20px" }}
+              type="primary"
+              onClick={showModal}
+            >
               Hiển thị các ô đã chọn
             </Button>
             <Modal
@@ -732,7 +994,13 @@ function ShipDesign() {
                       length: data.tier,
                     }).some((_, tierIndex) => {
                       const key = `boong-${tierIndex}-${rowIndex}`;
-                      return selectedDivs.has(key) || blockedDivs.has(key);
+                      return (
+                        selectedDivs.has(key) ||
+                        blockedDivs.has(key) ||
+                        dangeredDivs.has(key) ||
+                        highedDivs.has(key) ||
+                        snowedDivs.has(key)
+                      );
                     });
 
                     if (!tierHasSelectedOrBlockedCells) return null;
@@ -742,31 +1010,56 @@ function ShipDesign() {
                         {Array.from({ length: data.tier }).map(
                           (_, tierIndex) => {
                             const key = `boong-${tierIndex}-${rowIndex}`;
+                            const isSelected = selectedDivs.has(key);
+                            const isBlocked = blockedDivs.has(key);
+                            const isDanger = dangeredDivs.has(key);
+                            const isHigh = highedDivs.has(key);
+                            const isSnow = snowedDivs.has(key);
 
-                            // Kiểm tra nếu cột (`row`) hiện tại có ô nào được chọn hoặc bị khóa
-                            const rowHasSelectedOrBlockedCells = Array.from({
-                              length: data.row,
-                            }).some((_, rowIndex) => {
-                              const key = `boong-${tierIndex}-${rowIndex}`;
-                              return (
-                                selectedDivs.has(key) || blockedDivs.has(key)
-                              );
-                            });
+                            // Determine the display text based on the state
+                            let displayText = "";
+                            if (isBlocked) displayText = "";
+                            else if (isDanger) displayText = "";
+                            else if (isHigh) displayText = "";
+                            else if (isSnow) displayText = "";
+                            else if (isSelected) displayText = "";
 
-                            if (!rowHasSelectedOrBlockedCells) return null; // Bỏ qua cột nếu không có ô nào được chọn hoặc bị khóa
+                            // Kiểm tra nếu cột (`row`) hiện tại có ô nào được chọn, bị khóa, hoặc ở trạng thái khác
+                            const rowHasSelectedOrBlockedOrOtherCells =
+                              Array.from({
+                                length: data.row,
+                              }).some((_, rowIndex) => {
+                                const key = `boong-${tierIndex}-${rowIndex}`;
+                                return (
+                                  selectedDivs.has(key) ||
+                                  blockedDivs.has(key) ||
+                                  dangeredDivs.has(key) ||
+                                  highedDivs.has(key) ||
+                                  snowedDivs.has(key)
+                                );
+                              });
+
+                            if (!rowHasSelectedOrBlockedOrOtherCells)
+                              return null; // Bỏ qua cột nếu không có ô nào ở trạng thái cần thiết
 
                             return (
                               <div
                                 key={key}
                                 className={`modal-cell ${
-                                  selectedDivs.has(key)
-                                    ? "selected"
-                                    : blockedDivs.has(key)
+                                  isBlocked
                                     ? "blocked"
+                                    : isDanger
+                                    ? "danger"
+                                    : isHigh
+                                    ? "high"
+                                    : isSnow
+                                    ? "snow"
+                                    : isSelected
+                                    ? "selected"
                                     : "unselected"
                                 }`}
                               >
-                                {" "}
+                                {displayText}
                               </div>
                             );
                           }
@@ -818,7 +1111,13 @@ function ShipDesign() {
                       length: data.tier,
                     }).some((_, tierIndex) => {
                       const key = `boong-${tierIndex}-${rowIndex}`;
-                      return selectedDivs.has(key) || blockedDivs.has(key);
+                      return (
+                        selectedDivs.has(key) ||
+                        blockedDivs.has(key) ||
+                        dangeredDivs.has(key) ||
+                        highedDivs.has(key) ||
+                        snowedDivs.has(key)
+                      );
                     });
 
                     return rowHasSelectedOrBlockedCells ? (
@@ -826,17 +1125,39 @@ function ShipDesign() {
                         {Array.from({ length: dataHam.tierHam }).map(
                           (_, tierIndex) => {
                             const key = `ham-${tierIndex}-${rowIndex}`;
+                            const isSelected = selectedDivs.has(key);
+                            const isBlocked = blockedDivs.has(key);
+                            const isDanger = dangeredDivs.has(key);
+                            const isHigh = highedDivs.has(key);
+                            const isSnow = snowedDivs.has(key);
+
+                            // Determine the display text based on the state
+                            let displayText = "";
+                            if (isBlocked) displayText = "";
+                            else if (isDanger) displayText = "";
+                            else if (isHigh) displayText = "";
+                            else if (isSnow) displayText = "";
+                            else if (isSelected) displayText = "";
+
                             return (
                               <div
                                 key={key}
                                 className={`modal-cell ${
-                                  selectedDivs.has(key)
-                                    ? "selected"
-                                    : blockedDivs.has(key)
+                                  isBlocked
                                     ? "blocked"
+                                    : isDanger
+                                    ? "danger"
+                                    : isHigh
+                                    ? "high"
+                                    : isSnow
+                                    ? "snow"
+                                    : isSelected
+                                    ? "selected"
                                     : "unselected"
                                 }`}
-                              ></div>
+                              >
+                                {displayText}
+                              </div>
                             );
                           }
                         )}
@@ -885,6 +1206,28 @@ function ShipDesign() {
                   height: 6px;
                   border: 1px solid #d9d9d9;
                 }
+                .modal-cell.danger,
+                .modal-cell_nap.danger {
+                  border: 2px solid #c00202;
+                  color: #c00202;
+                  margin-top: 2px;
+                }
+
+                .modal-cell.high,
+                .modal-cell_nap.high {
+                  background-color: #fff;
+                  border: 2px solid #ff5f09;
+                  color: #ff5f09;
+                  margin-top: 2px;
+                }
+
+                .modal-cell.snow,
+                .modal-cell_nap.snow {
+                  background-color: #fff;
+                  border: 2px solid #0000ff;
+                  color: #0000ff;
+                  margin-top: 2px;
+                }
 
                 .modal-cell.selected,
                 .modal-cell_nap.selected {
@@ -932,9 +1275,6 @@ function ShipDesign() {
                         return (
                           <div
                             key={rowIndex}
-                            // onClick={() =>
-                            //   handleDivClick(tierIndex, rowIndex, "boong")
-                            // }
                             onMouseDown={() => handleMouseDown(key)}
                             onMouseEnter={() => handleMouseEnter(key)}
                             className={`item1 ${
@@ -942,11 +1282,41 @@ function ShipDesign() {
                                 ? "blocked"
                                 : selectedDivs.has(key)
                                 ? "selected"
+                                : dangeredDivs.has(key)
+                                ? "danger"
+                                : highedDivs.has(key)
+                                ? "high"
+                                : snowedDivs.has(key)
+                                ? "snow"
                                 : ""
                             }`}
                           >
                             {blockedDivs.has(key) ? (
-                              <ImBlocked style={{ color: "red" }} />
+                              <TbLockFilled
+                                size={18}
+                                style={{ color: "#8E979F" }}
+                              />
+                            ) : dangeredDivs.has(key) ? (
+                              <span
+                                style={{
+                                  color: " #C00202",
+                                  fontWeight: "bold",
+                                }}
+                              >
+                                DG
+                              </span> // Display "DG" for dangered cells
+                            ) : highedDivs.has(key) ? (
+                              <span
+                                style={{ color: "#FF5F09", fontWeight: "bold" }}
+                              >
+                                HI
+                              </span> // Display "HI" for high priority cells
+                            ) : snowedDivs.has(key) ? (
+                              <span
+                                style={{ color: "#0000FF", fontWeight: "bold" }}
+                              >
+                                RF
+                              </span> // Display "RF" for snowed cells
                             ) : (
                               ""
                             )}
@@ -987,7 +1357,11 @@ function ShipDesign() {
                         onMouseDown={() => handleMouseDown(key)}
                         onMouseEnter={() => handleMouseEnter(key)}
                         className={`nap_ham ${
-                          selectedDivs.has(key) ? "selected" : ""
+                          blockedDivs.has(key)
+                            ? "blocked"
+                            : selectedDivs.has(key)
+                            ? "selected"
+                            : ""
                         }`}
                       ></div>
                     );
@@ -1018,12 +1392,47 @@ function ShipDesign() {
                                     ? "blocked"
                                     : selectedDivs.has(key)
                                     ? "selected"
+                                    : dangeredDivs.has(key)
+                                    ? "danger"
+                                    : highedDivs.has(key)
+                                    ? "high"
+                                    : snowedDivs.has(key)
+                                    ? "snow"
                                     : ""
                                 }`}
                               >
-                                {" "}
                                 {blockedDivs.has(key) ? (
-                                  <ImBlocked style={{ color: "red" }} />
+                                  <TbLockFilled
+                                    size={18}
+                                    style={{ color: "#8E979F" }}
+                                  />
+                                ) : dangeredDivs.has(key) ? (
+                                  <span
+                                    style={{
+                                      color: " #C00202",
+                                      fontWeight: "bold",
+                                    }}
+                                  >
+                                    DG
+                                  </span> // Display "DG" for dangered cells
+                                ) : highedDivs.has(key) ? (
+                                  <span
+                                    style={{
+                                      color: "#FF5F09",
+                                      fontWeight: "bold",
+                                    }}
+                                  >
+                                    HI
+                                  </span> // Display "HI" for high priority cells
+                                ) : snowedDivs.has(key) ? (
+                                  <span
+                                    style={{
+                                      color: "#0000FF",
+                                      fontWeight: "bold",
+                                    }}
+                                  >
+                                    RF
+                                  </span> // Display "RF" for snowed cells
                                 ) : (
                                   ""
                                 )}
