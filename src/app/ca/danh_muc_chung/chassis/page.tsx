@@ -34,22 +34,17 @@ const Chassis: React.FC = () => {
 
   const fetchDataCus = async (searchText = "") => {
     try {
-      const isDescription = searchText.includes("CONT");
-      const searchFilter: any = searchText
-        ? [
-            {
-              key: isDescription ? "groupDESC" : "chzGroup",
-              type: "ilike",
-              value: searchText,
-            },
-          ]
-        : [];
-      console.log(searchFilter);
-      const res = await getChassis(searchFilter);
-      console.log(res);
-
+      const res = await getChassis();
+      const allData = res.data.data;
+      const filteredData = allData.filter((item: dtoChassis) => {
+        return (
+          item.chzGroup?.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.groupDESC?.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.tareWGT?.toString().includes(searchText.toLowerCase())
+        );
+      });
       // setrowDataTemp(res.data.data);
-      setRowData(res.data.data);
+      setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }

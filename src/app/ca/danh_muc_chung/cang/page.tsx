@@ -77,15 +77,30 @@ const Port: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const fetchDataCus = async () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getTerminal();
-      setrowDataTemp(res.data.data);
-      setRowData(res.data.data);
+      const allData = res.data.data;
+      const filteredData = allData.filter((item: dtoTerminals) => {
+        return (
+          item.nationCD?.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.portCD?.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.portName?.toLowerCase().includes(searchText.toLowerCase())
+        );
+      });
+      setrowDataTemp(filteredData);
+      setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
   useEffect(() => {
     fetchDataCus();
   }, []);
@@ -547,7 +562,7 @@ const Port: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
