@@ -1,6 +1,7 @@
 import api from "@/config/axios";
 import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
+import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 const limit = "limit=5000";
 console.log(limit);
@@ -43,4 +44,21 @@ export const updateCntrThru = (id: string, data: dtoCntrThru) => {
 
 export const deleteCntrThru = (id: string) => {
   return api.delete(`/v1/om/cntr-thru/${id}`);
+};
+
+//ds container xuất tàu - Tab 1
+export const getListContainerExport = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/all-mnf-ld?${queryString}`);
+};
+
+export const addListContainerExport = (data: dtoMnfLd) => {
+  return api.post("/v1/om/mnf-ld", data);
+};
+export const updateListContainerExport = (id: string, data: dtoMnfLd) => {
+  return api.put(`/v1/om/mnf-ld/${id}`, data);
+};
+
+export const deleteListContainerExport = (id: string) => {
+  return api.delete(`/v1/om/mnf-ld/${id}`);
 };
