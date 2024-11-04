@@ -159,6 +159,7 @@ function LayoutContent({
             flex: 8.2,
             backgroundColor: "#fff",
             height: "auto",
+            maxHeight:"950px",
             padding: "12px",
             borderRadius: "10px",
             overflow: "auto",
