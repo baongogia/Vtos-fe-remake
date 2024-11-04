@@ -403,7 +403,7 @@ const CommodityType: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={12}
+              maxRowsVisible={16}
               columnFlex={1}
             />
           </>

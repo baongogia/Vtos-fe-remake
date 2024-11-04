@@ -31,7 +31,7 @@ const Customer = () => {
     },
     {
       key: "3",
-      label: t("Shipper"),
+      label: t("Owner"),
       children: (
         <>
           <Shipper />

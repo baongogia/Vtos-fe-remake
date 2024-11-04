@@ -15,7 +15,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, Modal, Tabs } from "antd";
+import { Checkbox, InputNumber, Modal, Tabs } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -49,8 +49,10 @@ const Operator: React.FC = () => {
 
       // If a search term is provided, filter data based on multiple fields
       const filteredData = searchText
-        ? allData.filter(
-            (item: dtoCustomer) =>
+      ? allData.filter(
+          (item: dtoCustomer) =>
+            item.isOpr === true && // Only include items where isOwner is true
+            (
               item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
               item.cusName?.toLowerCase().includes(searchText.toLowerCase()) ||
               item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -60,8 +62,9 @@ const Operator: React.FC = () => {
               item.address?.toString().includes(searchText) ||
               item.email?.toString().includes(searchText) ||
               item.isActive?.toString().includes(searchText)
-          )
-        : allData;
+            )
+        )
+      : allData.filter((item: dtoCustomer) => item.isOpr === true); // If no search text, only show items where isOwner is true
 
       setrowDataTemp(allData);
       setRowData(filteredData);
@@ -108,8 +111,24 @@ const Operator: React.FC = () => {
         newErrors.push("tel");
         isValid = false;
       }
-      if (!validateField(t("Tax Number"), data.fax, 50, true)) {
+      if (!validateField(t("VATCode"), data.vatCD, 50, true)) {
+        newErrors.push("vatCD");
+        isValid = false;
+      }
+      if (!validateField(t("Fax"), data.fax, 50, true)) {
         newErrors.push("fax");
+        isValid = false;
+      }
+      if (!validateField(t("Address"), data.address, 50, true)) {
+        newErrors.push("address");
+        isValid = false;
+      }
+      if (!validateField(t("Email"), data.email, 50, true)) {
+        newErrors.push("email");
+        isValid = false;
+      }
+      if (!validateField(t("Active"), data.isActive, 50, true && false)) {
+        newErrors.push("isActive");
         isValid = false;
       }
 
@@ -195,12 +214,12 @@ const Operator: React.FC = () => {
             : null, // Trả về null nếu không có lỗi
       },
       {
-        field: "fax",
+        field: "vatCD",
         headerName:
-          t("Tax Number") + (validationErrors.includes("fax") ? " ⚠️" : ""),
+          t("VATCode") + (validationErrors.includes("vatCD") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("fax")
+          params.data.isError && validationErrors.includes("vatCD")
             ? { border: "1px solid orange" }
             : null,
       },
@@ -222,6 +241,53 @@ const Operator: React.FC = () => {
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("tel")
+            ? { border: "1px solid orange" }
+            : null,
+      },
+      {
+        field: "fax",
+        headerName:
+          t("Fax") + (validationErrors.includes("fax") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("fax")
+            ? { border: "1px solid orange" }
+            : null,
+      },
+      {
+        field: "address",
+        headerName:
+          t("Address") + (validationErrors.includes("address") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("address")
+            ? { border: "1px solid orange" }
+            : null,
+      },
+      {
+        field: "email",
+        headerName:
+          t("Email") + (validationErrors.includes("email") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("email")
+            ? { border: "1px solid orange" }
+            : null,
+      },
+      {
+        field: "isActive",
+        headerName: t("Active") + (validationErrors.includes("isActive") ? " ⚠️" : ""),
+        editable: true,
+        cellRendererFramework: (params: any) => (
+          <Checkbox
+            checked={params.value}
+            onChange={(e) => {
+              params.node.setDataValue("isActive", e.target.checked); // Update cell value
+            }}
+          />
+        ),
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("isActive")
             ? { border: "1px solid orange" }
             : null,
       },
@@ -320,16 +386,19 @@ const Operator: React.FC = () => {
               const updatedRow = {
                 cusID: row.cusID,
                 cusName: row.cusName || "",
-                fax: row.fax || "",
+                vat: row.vat || "",
                 cusType: row.cusType || "",
                 tel: row.tel || "",
+                fax: row.fax || "",
+                address: row.address || "",
+                email: row.email || "",
                 isOwner: row.isOwner || false,
                 isLogis: row.isLogis || false,
                 isTrans: row.isTrans || false,
                 isOther: row.isOther || false,
-                isActive: row.isActive || true,
+                isActive: row.isActive || true && false,
                 isAgency: row.isAgency || false,
-                isOpr: row.isOpr || false,
+                isOpr: row.isOpr || true,
               };
               await updateCustomer(row.id, updatedRow);
             })
@@ -373,16 +442,19 @@ const Operator: React.FC = () => {
         newRows.push({
           cusID: "",
           cusName: "",
-          fax: "",
+          vatCD: "",
           cusType: "",
           tel: "",
+          fax: "",
+          address: "",
+          email: "",
           isOwner: false,
           isLogis: false,
           isTrans: false,
           isOther: false,
           isActive: true,
           isAgency: false,
-          isOpr: false,
+          isOpr: true,
         });
       }
 
@@ -464,7 +536,7 @@ const Operator: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={11}
+              maxRowsVisible={16}
               columnFlex={1}
             />
           </>
