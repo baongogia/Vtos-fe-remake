@@ -37,12 +37,16 @@ export const filterQueryString = (
       type: itemFilter.type,
       value: itemFilter.value,
     };
-    const orderItem: ISingleOrder = {
-      field: itemFilter.key,
-      dir: itemFilter.dir ?? "asc",
-    };
     filter.push(filterItem);
-    order.push(orderItem);
+
+    // Chỉ thêm order nếu có dir
+    if (itemFilter.dir) {
+      const orderItem: ISingleOrder = {
+        field: itemFilter.key,
+        dir: itemFilter.dir,
+      };
+      order.push(orderItem);
+    }
   });
 
   return FilterBuilder.buildFilterQueryString({
@@ -56,3 +60,4 @@ export const filterQueryString = (
     order: [...order, ...orderFilter],
   });
 };
+

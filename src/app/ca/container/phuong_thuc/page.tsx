@@ -1,24 +1,42 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoDeliveryMethod } from "@/model/ca/container/deliveryMethod";
-import { getDeliveryMethod } from "@/services/ca/api";
-import { ColDef } from "@ag-grid-community/core";
+import {
+  addDeliveryMethod,
+  deteleDeliveryMethod,
+  getDeliveryMethod,
+  updateDeliveryMethod,
+} from "@/services/ca/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 const Method = () => {
   const t = useTranslations("Method");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<dtoDeliveryMethod[]>([]); // Track các dòng đã được chỉnh sửa
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoDeliveryMethod[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoDeliveryMethod[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Search function
+  // Search function + getDeliveryMethod
   const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getDeliveryMethod();
@@ -31,7 +49,7 @@ const Method = () => {
           )
         : allData;
 
-      setRowData(allData);
+      setrowDataTemp(allData);
       setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
@@ -43,19 +61,116 @@ const Method = () => {
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
+
+  //validate
+  const validateRowData = useCallback(
+    (data: dtoDeliveryMethod): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.dMethodCD) || {
+        isSaved: false,
+        isError: false,
+      };
+
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("serviceCode"), data.dMethodCD, 50, true)) {
+        newErrors.push("dMethodCD");
+        isValid = false;
+      }
+      if (!validateField(t("serviceName"), data.dMethodName, 400, true)) {
+        newErrors.push("dMethodName");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.dMethodCD, {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.dMethodCD === data.dMethodCD
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+
+  //track value changes
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.dMethodCD !== event.data.dMethodCD
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.dMethodCD);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
         field: "dMethodCD",
-        headerName: t("transportationCode"),
-        editable: false,
-        width: 230,
+        headerName:
+          t("transportationCode") +
+          (validationErrors.includes("dMethodCD") ? " ⚠️" : ""),
+        // editable: (params) => !params.data.cjModeCD,
+        editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
       },
       {
         field: "dMethodName",
-        headerName: t("transportationName"),
-        editable: false,
-        width: 230,
+        headerName:
+          t("transportationName") +
+          (validationErrors.includes("dMethodName") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("dMethodName")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
       },
     ],
     [t]
@@ -66,10 +181,183 @@ const Method = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+    }
+  }, [duplicateCusIDs]);
 
   useEffect(() => {
     setIsClient(true); // Client-side rendering
   }, []);
+
+  //handle Save
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.dMethodCD === row.dMethodCD);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoDeliveryMethod[]);
+
+      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.dMethodCD === row.dMethodCD && existingRow !== row
+        )
+      );
+
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.dMethodCD }))
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) =>
+          !rowDataTemp.some((existing) => existing.dMethodCD === row.dMethodCD)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.dMethodCD === row.dMethodCD
+        );
+        if (isUpdated && !updatedRowIds.has(row.dMethodCD)) {
+          updatedRowIds.add(row.dMethodCD);
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => invalidRow.dMethodCD === row.dMethodCD
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              console.log(row);
+              await addDeliveryMethod(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow = {
+                dMethodCD: row.dMethodCD,
+                dMethodName: row.dMethodName,
+              };
+              await updateDeliveryMethod(row.id, updatedRow);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => editedRow.dMethodCD === row.dMethodCD
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+
+      setEditedRows([]);
+      setDuplicateCusIDs([]);
+      fetchDataCus();
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
+
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
+
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: dtoDeliveryMethod[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          dMethodCD: "",
+          dMethodName: "",
+        });
+      }
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+    } else {
+      toast.error(mes("error.invalidRowCount"));
+    }
+  }, [newRowsCount, mes]);
+
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
+
+  //handle delete
+  const deleteRow = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      try {
+        for (const data of selectedData) {
+          await deteleDeliveryMethod(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) =>
+            !selectedData.some((data) => data.dMethodCD === row.dMethodCD)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Prevent server-side rendering
@@ -77,6 +365,22 @@ const Method = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
+      <Modal
+        title={t("title")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
+        <InputNumber
+          id="newRowsCount"
+          min={1}
+          value={newRowsCount}
+          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <LayoutContent
         layoutType={1}
         content1={
@@ -84,16 +388,21 @@ const Method = () => {
             <div
               style={{
                 display: "flex",
-                justifyContent: "left",
-                marginBottom: "12px",
+                justifyContent: "space-between",
               }}
             >
               <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <ActionButtons
+                onAdd={addRow}
+                onSave={onSave}
+                onDelete={deleteRow}
+              />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
+              onCellValueChanged={onCellValueChanged}
               maxRowsVisible={12}
               columnFlex={1}
             />

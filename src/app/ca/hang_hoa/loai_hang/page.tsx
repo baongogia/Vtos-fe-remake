@@ -41,12 +41,21 @@ const CommodityType: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const fetchDataCus = async (searchText = "") => {
+  const fetchDataCus = async (searchText = "", searchText2 = "") => {
     try {
       // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-      const searchFilter: any = searchText
-        ? [{ key: "code", type: "ilike", value: searchText }]
-        : [];
+      const searchFilter: any = [];
+      if (searchText) {
+        searchFilter.push({ key: "code", type: "ilike", value: searchText });
+      }
+      if (searchText2) {
+        searchFilter.push({
+          key: "description",
+          type: "ilike",
+          value: searchText2,
+        });
+      }
+
       const res = await getCargoType(searchFilter);
       setrowDataTemp(res.data.data);
       setRowData(res.data.data);
@@ -183,13 +192,13 @@ const CommodityType: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-  
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
   }, [duplicateCusIDs]);
-  
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -382,7 +391,7 @@ const CommodityType: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch}/>
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
