@@ -99,31 +99,33 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     return [sttColumn, ...columnDefs];
   }, [columnDefs]);
 
-  const rowHeight = 56;
+  // const rowHeight = 56;
 
   // Dynamically calculate the table height based on rowData length
-  const gridHeight = useMemo(() => {
-    if (rowData.length === 1) {
-      return rowHeight * 2; // Height of only one row
-    }
-    const visibleRows = Math.min(rowData.length, maxRowsVisible);
-    const calculatedHeight = visibleRows * rowHeight;
-    const minHeight = rowHeight * 3; // Set a minimum height (e.g., 3 rows)
-    return Math.max(calculatedHeight, minHeight); // Ensure the height is at least the minimum height
-  }, [rowData.length, maxRowsVisible, rowHeight]);
+  // const gridHeight = useMemo(() => {
+  //   if (rowData.length === 1) {
+  //     return rowHeight * 2; // Height of only one row
+  //   }
+  //   const visibleRows = Math.min(rowData.length, maxRowsVisible);
+  //   const calculatedHeight = visibleRows * rowHeight;
+  //   const minHeight = rowHeight * 3; // Set a minimum height (e.g., 3 rows)
+  //   return Math.max(calculatedHeight, minHeight); // Ensure the height is at least the minimum height
+  // }, [rowData.length, maxRowsVisible, rowHeight]);
 
   return (
     <div>
       <div
         style={{
-          height: `${gridHeight}px`, // Adjust the height dynamically based on the maxRowsVisible
+          // height: `${gridHeight}px`, // Adjust the height dynamically based on the maxRowsVisible
           width: "100%",
+          overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "auto", // Enable horizontal scroll
+          maxHeight: `${maxRowsVisible * 56}px`,
         }}
         className={"ag-theme-quartz"}
       >
         <AgGridReact
-          ref={gridRef}
+          ref={gridRef} 
           rowData={rowData}
           columnDefs={extendedColumnDefs} // Use extended column definitions
           defaultColDef={defaultColDef}
@@ -132,9 +134,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           onCellValueChanged={onCellValueChanged}
           onSelectionChanged={onSelectionChanged}
           rowSelection={rowSelection}
-          domLayout="normal" // Allow table to adjust height automatically
+          domLayout="autoHeight" // Allow table to adjust height automatically
           suppressRowHoverHighlight={false}
-          rowHeight={50}
+          rowHeight={56}
         />
       </div>
 
