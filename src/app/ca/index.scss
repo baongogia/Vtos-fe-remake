@@ -79,3 +79,8 @@
     }
   }
 }
+.header-with-asterisk .ag-header-cell-label::after {
+  content: " *";
+  color: red;
+  margin-left: 4px;
+}

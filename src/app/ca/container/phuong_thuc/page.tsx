@@ -80,11 +80,11 @@ const Method = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("serviceCode"), data.dMethodCD, 50, true)) {
+      if (!validateField(t("serviceCode"), data.dMethodCD, true)) {
         newErrors.push("dMethodCD");
         isValid = false;
       }
-      if (!validateField(t("serviceName"), data.dMethodName, 400, true)) {
+      if (!validateField(t("serviceName"), data.dMethodName, true)) {
         newErrors.push("dMethodName");
         isValid = false;
       }
@@ -149,6 +149,7 @@ const Method = () => {
     () => [
       {
         field: "dMethodCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("transportationCode") +
           (validationErrors.includes("dMethodCD") ? " ⚠️" : ""),
@@ -163,6 +164,7 @@ const Method = () => {
       },
       {
         field: "dMethodName",
+        headerClass: "header-with-asterisk",
         headerName:
           t("transportationName") +
           (validationErrors.includes("dMethodName") ? " ⚠️" : ""),

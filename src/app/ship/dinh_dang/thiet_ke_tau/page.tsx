@@ -48,28 +48,24 @@ function ShipDesign() {
     { bay: "05", hamTier: 5, soKhoang: 2 },
     { bay: "06", hamTier: 5, soKhoang: 2 },
     { bay: "07", hamTier: 5, soKhoang: 2 },
-    // { bay: "09", hamTier: 4, soKhoang: 4 },
-    // { bay: "10", hamTier: 5, soKhoang: 4 },
-    // { bay: "11", hamTier: 4, soKhoang: 4 },
-    // { bay: "12", hamTier: 4, soKhoang: 4 },
-    // { bay: "13", hamTier: 2, soKhoang: 4 },
-    // { bay: "14", hamTier: 3, soKhoang: 3 },
-    // { bay: "15", hamTier: 4, soKhoang: 4 },
-    // { bay: "16", hamTier: 5, soKhoang: 4 },
-    // { bay: "17", hamTier: 4, soKhoang: 4 },
-    // { bay: "18", hamTier: 4, soKhoang: 4 },
-    // { bay: "19", hamTier: 2, soKhoang: 4 },
-    // { bay: "20", hamTier: 3, soKhoang: 3 },
-    // { bay: "21", hamTier: 4, soKhoang: 4 },
-    // { bay: "22", hamTier: 5, soKhoang: 4 },
-    // { bay: "23", hamTier: 4, soKhoang: 4 },
-    // { bay: "24", hamTier: 4, soKhoang: 4 },
-    // { bay: "25", hamTier: 2, soKhoang: 4 },
-    // { bay: "26", hamTier: 3, soKhoang: 3 },
-    // { bay: "27", hamTier: 4, soKhoang: 4 },
-    // { bay: "28", hamTier: 5, soKhoang: 4 },
-    // { bay: "29", hamTier: 4, soKhoang: 4 },
-    // { bay: "30", hamTier: 4, soKhoang: 4 },
+    { bay: "09", hamTier: 5, soKhoang: 3 },
+    { bay: "10", hamTier: 5, soKhoang: 3 },
+    { bay: "11", hamTier: 5, soKhoang: 3 },
+    { bay: "13", hamTier: 5, soKhoang: 4 },
+    { bay: "14", hamTier: 5, soKhoang: 4 },
+    { bay: "15", hamTier: 5, soKhoang: 4 },
+    { bay: "17", hamTier: 5, soKhoang: 5 },
+    { bay: "18", hamTier: 5, soKhoang: 5 },
+    { bay: "19", hamTier: 5, soKhoang: 5 },
+    { bay: "21", hamTier: 5, soKhoang: 6 },
+    { bay: "22", hamTier: 5, soKhoang: 6 },
+    { bay: "23", hamTier: 5, soKhoang: 6 },
+    { bay: "25", hamTier: 5, soKhoang: 7 },
+    { bay: "26", hamTier: 5, soKhoang: 7 },
+    { bay: "27", hamTier: 5, soKhoang: 7 },
+    { bay: "29", hamTier: 5, soKhoang: 8 },
+    { bay: "30", hamTier: 5, soKhoang: 8 },
+    { bay: "31", hamTier: 5, soKhoang: 8 },
   ]);
   // const [tempBays, setTempBays] = useState<{ bay: string }[]>([]);
   const options = [
@@ -330,80 +326,80 @@ function ShipDesign() {
     [bay: string]: { [pos: number]: string };
   }>({});
 
- // Function to update bay configurations from localStorage data
-const updateBayConfigurations = () => {
-  // Temporary storage for processing data before setting state
-  const tempCBayRow: { [bay: string]: { [pos: number]: string } } = {};
-  const tempCBayTier: { [bay: string]: { [pos: number]: string } } = {};
-  const tempCBayHamRow: { [bay: string]: { [pos: number]: string } } = {};
-  const tempCBayHamTier: { [bay: string]: { [pos: number]: string } } = {};
+  // Function to update bay configurations from localStorage data
+  const updateBayConfigurations = () => {
+    // Temporary storage for processing data before setting state
+    const tempCBayRow: { [bay: string]: { [pos: number]: string } } = {};
+    const tempCBayTier: { [bay: string]: { [pos: number]: string } } = {};
+    const tempCBayHamRow: { [bay: string]: { [pos: number]: string } } = {};
+    const tempCBayHamTier: { [bay: string]: { [pos: number]: string } } = {};
 
-  // Load saved data from localStorage, assuming cBay is an array of SavedData objects
-  const cBay: SavedData[] = JSON.parse(
-    localStorage.getItem("ship-design") || "[]"
-  );
+    // Load saved data from localStorage, assuming cBay is an array of SavedData objects
+    const cBay: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
+    );
 
-  // Iterate through cBay to categorize data into respective bay configurations based on cloai
-  cBay.forEach((data) => {
-    const { cBay: bay, cRow, cTier, posxios } = data;
+    // Iterate through cBay to categorize data into respective bay configurations based on cloai
+    cBay.forEach((data) => {
+      const { cBay: bay, cRow, cTier, posxios } = data;
 
-    if (!bay || !posxios) return; // Ensure bay and posxios exist
-    const type = posxios.split("-")[0];
-    const posValue = parseInt(posxios.split("-").pop() || "0", 10);
-    const posKey = parseInt(posxios.split("-")[1], 10);
+      if (!bay || !posxios) return; // Ensure bay and posxios exist
+      const type = posxios.split("-")[0];
+      const posValue = parseInt(posxios.split("-").pop() || "0", 10);
+      const posKey = parseInt(posxios.split("-")[1], 10);
 
-    if (type === "boong") {
-      if (cRow) {
-        if (!tempCBayRow[bay]) tempCBayRow[bay] = {};
-        tempCBayRow[bay][posValue] = cRow;
-      }
-      if (cTier) {
-        if (!tempCBayTier[bay]) tempCBayTier[bay] = {};
-        if (!Object.values(tempCBayTier[bay]).includes(cTier)) {
-          tempCBayTier[bay][posKey] = cTier;
+      if (type === "boong") {
+        if (cRow) {
+          if (!tempCBayRow[bay]) tempCBayRow[bay] = {};
+          tempCBayRow[bay][posValue] = cRow;
+        }
+        if (cTier) {
+          if (!tempCBayTier[bay]) tempCBayTier[bay] = {};
+          if (!Object.values(tempCBayTier[bay]).includes(cTier)) {
+            tempCBayTier[bay][posKey] = cTier;
+          }
+        }
+      } else if (type === "ham") {
+        if (cRow) {
+          if (!tempCBayHamRow[bay]) tempCBayHamRow[bay] = {};
+          tempCBayHamRow[bay][posValue] = cRow;
+        }
+        if (cTier) {
+          if (!tempCBayHamTier[bay]) tempCBayHamTier[bay] = {};
+          if (!Object.values(tempCBayHamTier[bay]).includes(cTier)) {
+            tempCBayHamTier[bay][posKey] = cTier;
+          }
         }
       }
-    } else if (type === "ham") {
-      if (cRow) {
-        if (!tempCBayHamRow[bay]) tempCBayHamRow[bay] = {};
-        tempCBayHamRow[bay][posValue] = cRow;
-      }
-      if (cTier) {
-        if (!tempCBayHamTier[bay]) tempCBayHamTier[bay] = {};
-        if (!Object.values(tempCBayHamTier[bay]).includes(cTier)) {
-          tempCBayHamTier[bay][posKey] = cTier;
-        }
-      }
-    }
-  });
-
-  // Sort only the entries in tempCBayRow and tempCBayHamRow based on the posValue
-  const sortEntries = (obj: { [key: string]: { [key: number]: string } }) => {
-    Object.keys(obj).forEach((bay) => {
-      obj[bay] = Object.keys(obj[bay])
-        .sort((a, b) => parseInt(a) - parseInt(b))
-        .reduce<{ [key: number]: string }>((sortedObj, key) => {
-          sortedObj[parseInt(key, 10)] = obj[bay][parseInt(key, 10)];
-          return sortedObj;
-        }, {});
     });
+
+    // Sort only the entries in tempCBayRow and tempCBayHamRow based on the posValue
+    const sortEntries = (obj: { [key: string]: { [key: number]: string } }) => {
+      Object.keys(obj).forEach((bay) => {
+        obj[bay] = Object.keys(obj[bay])
+          .sort((a, b) => parseInt(a) - parseInt(b))
+          .reduce<{ [key: number]: string }>((sortedObj, key) => {
+            sortedObj[parseInt(key, 10)] = obj[bay][parseInt(key, 10)];
+            return sortedObj;
+          }, {});
+      });
+    };
+
+    // Apply sorting to tempCBayRow and tempCBayHamRow
+    sortEntries(tempCBayRow);
+    sortEntries(tempCBayHamRow);
+
+    // Set the state with sorted data
+    setCBayRow(tempCBayRow);
+    setCBayTier(tempCBayTier);
+    setCBayHamRow(tempCBayHamRow);
+    setCBayHamTier(tempCBayHamTier);
   };
 
-  // Apply sorting to tempCBayRow and tempCBayHamRow
-  sortEntries(tempCBayRow);
-  sortEntries(tempCBayHamRow);
-
-  // Set the state with sorted data
-  setCBayRow(tempCBayRow);
-  setCBayTier(tempCBayTier);
-  setCBayHamRow(tempCBayHamRow);
-  setCBayHamTier(tempCBayHamTier);
-};
-
-// Call `updateBayConfigurations` in useEffect to load data on component mount
-useEffect(() => {
-  updateBayConfigurations();
-}, []);
+  // Call `updateBayConfigurations` in useEffect to load data on component mount
+  useEffect(() => {
+    updateBayConfigurations();
+  }, []);
 
   const handleSave = () => {
     saveBayData();
@@ -1006,8 +1002,16 @@ useEffect(() => {
               </div>
             </div>
             <hr />
-            <div>
-              <h4 style={{ marginTop: "10px", color: "#5DC9EF" }}>Số bay</h4>
+            <div className="numner_bay">
+              <h4
+                style={{
+                  marginTop: "10px",
+                  marginLeft: "8px",
+                  color: "#5DC9EF",
+                }}
+              >
+                Số bay
+              </h4>
               <Row style={{ textAlign: "center" }}>
                 {dataBay.map((bayItem, index) => (
                   <Col key={index} span={8}>
@@ -1079,25 +1083,26 @@ useEffect(() => {
                   </Cbutton>
                 </Col>
               </Row>
-              <div className="info-bay">
-                <CInputLabel
-                  label="Số hầm tier"
-                  key={`hamTier-${hamTier}`}
-                  value={hamTier !== null ? hamTier.toString() : ""}
-                  style={{ width: "105px" }}
-                  onChange={(e) => handleInputChange(e, "hamTier")}
-                  onKeyDown={(e) => handleInputKeyDown(e, "hamTier")}
-                />
-                <CInputLabel
-                  label="Số khoang"
-                  key={`soKhoang-${soKhoang}`}
-                  value={soKhoang !== null ? soKhoang.toString() : ""}
-                  style={{ width: "105px" }}
-                  onChange={(e) => handleInputChange(e, "soKhoang")}
-                  onKeyDown={(e) => handleInputKeyDown(e, "soKhoang")}
-                />
-              </div>
             </div>
+            <div className="info-bay">
+              <CInputLabel
+                label="Số hầm tier"
+                key={`hamTier-${hamTier}`}
+                value={hamTier !== null ? hamTier.toString() : ""}
+                style={{ width: "105px" }}
+                onChange={(e) => handleInputChange(e, "hamTier")}
+                onKeyDown={(e) => handleInputKeyDown(e, "hamTier")}
+              />
+              <CInputLabel
+                label="Số khoang"
+                key={`soKhoang-${soKhoang}`}
+                value={soKhoang !== null ? soKhoang.toString() : ""}
+                style={{ width: "105px" }}
+                onChange={(e) => handleInputChange(e, "soKhoang")}
+                onKeyDown={(e) => handleInputKeyDown(e, "soKhoang")}
+              />
+            </div>
+
             <hr />
             <div className="#2" style={{ marginBottom: "12px" }}>
               <h4 style={{ marginTop: "10px", color: "#5DC9EF" }}>

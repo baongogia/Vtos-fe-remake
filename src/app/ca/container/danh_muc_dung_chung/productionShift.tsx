@@ -98,7 +98,7 @@ const ProductionShift: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noId"), data.gnrlCode, 50, true)) {
+      if (!validateField(t("noId"), data.gnrlCode,  true)) {
         newErrors.push("gnrlCode");
         isValid = false;
       }
@@ -160,6 +160,7 @@ const ProductionShift: React.FC = () => {
     () => [
       {
         field: "gnrlCode",
+        headerClass: "header-with-asterisk",
         headerName:
           t("noId") + (validationErrors.includes("gnrlCode") ? " ⚠️" : ""),
         editable: true,
@@ -172,6 +173,7 @@ const ProductionShift: React.FC = () => {
       },
       {
         field: "fromTime",
+        headerClass: "header-with-asterisk",
         headerName: t("fromTime"),
         editable: true,
         cellEditor: "agDateCellEditor",

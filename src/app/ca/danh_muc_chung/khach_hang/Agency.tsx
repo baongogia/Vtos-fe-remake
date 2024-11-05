@@ -49,22 +49,22 @@ const Operator: React.FC = () => {
 
       // If a search term is provided, filter data based on multiple fields
       const filteredData = searchText
-      ? allData.filter(
-          (item: dtoCustomer) =>
-            item.isAgency === true && // Only include items where isOwner is true
-            (
-              item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.cusName?.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.cusType?.toString().includes(searchText) ||
-              item.tel?.toString().includes(searchText) ||
-              item.fax?.toString().includes(searchText) ||
-              item.address?.toString().includes(searchText) ||
-              item.email?.toString().includes(searchText) ||
-              item.isActive?.toString().includes(searchText)
-            )
-        )
-      : allData.filter((item: dtoCustomer) => item.isAgency === true); // If no search text, only show items where isOwner is true
+        ? allData.filter(
+            (item: dtoCustomer) =>
+              item.isAgency === true && // Only include items where isOwner is true
+              (item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
+                item.cusName
+                  ?.toLowerCase()
+                  .includes(searchText.toLowerCase()) ||
+                item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
+                item.cusType?.toString().includes(searchText) ||
+                item.tel?.toString().includes(searchText) ||
+                item.fax?.toString().includes(searchText) ||
+                item.address?.toString().includes(searchText) ||
+                item.email?.toString().includes(searchText) ||
+                item.isActive?.toString().includes(searchText))
+          )
+        : allData.filter((item: dtoCustomer) => item.isAgency === true); // If no search text, only show items where isOwner is true
 
       setrowDataTemp(allData);
       setRowData(filteredData);
@@ -95,39 +95,39 @@ const Operator: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noID"), data.cusID, 50, true)) {
+      if (!validateField(t("noID"), data.cusID, true)) {
         newErrors.push("cusID");
         isValid = false;
       }
-      if (!validateField(t("Customer Name"), data.cusName, 400, true)) {
+      if (!validateField(t("Customer Name"), data.cusName, true)) {
         newErrors.push("cusName");
         isValid = false;
       }
-      if (!validateField(t("Customer Type"), data.cusType, 50, true)) {
+      if (!validateField(t("Customer Type"), data.cusType, true)) {
         newErrors.push("cusType");
         isValid = false;
       }
-      if (!validateField(t("Phone"), data.tel, 50, true)) {
+      if (!validateField(t("Phone"), data.tel, true)) {
         newErrors.push("tel");
         isValid = false;
       }
-      if (!validateField(t("VATCode"), data.vatCD, 50, true)) {
+      if (!validateField(t("VATCode"), data.vatCD, true)) {
         newErrors.push("vatCD");
         isValid = false;
       }
-      if (!validateField(t("Fax"), data.fax, 50, true)) {
+      if (!validateField(t("Fax"), data.fax, true)) {
         newErrors.push("fax");
         isValid = false;
       }
-      if (!validateField(t("Address"), data.address, 50, true)) {
+      if (!validateField(t("Address"), data.address, true)) {
         newErrors.push("address");
         isValid = false;
       }
-      if (!validateField(t("Email"), data.email, 50, true)) {
+      if (!validateField(t("Email"), data.email, true)) {
         newErrors.push("email");
         isValid = false;
       }
-      if (!validateField(t("Active"), data.isActive, 50, true && false)) {
+      if (!validateField(t("Active"), data.isActive, true && false)) {
         newErrors.push("isActive");
         isValid = false;
       }
@@ -246,8 +246,7 @@ const Operator: React.FC = () => {
       },
       {
         field: "fax",
-        headerName:
-          t("Fax") + (validationErrors.includes("fax") ? " ⚠️" : ""),
+        headerName: t("Fax") + (validationErrors.includes("fax") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("fax")
@@ -276,7 +275,8 @@ const Operator: React.FC = () => {
       },
       {
         field: "isActive",
-        headerName: t("Active") + (validationErrors.includes("isActive") ? " ⚠️" : ""),
+        headerName:
+          t("Active") + (validationErrors.includes("isActive") ? " ⚠️" : ""),
         editable: true,
         cellRendererFramework: (params: any) => (
           <Checkbox
@@ -396,7 +396,7 @@ const Operator: React.FC = () => {
                 isLogis: row.isLogis || false,
                 isTrans: row.isTrans || false,
                 isOther: row.isOther || false,
-                isActive: row.isActive || true && false,
+                isActive: row.isActive || (true && false),
                 isAgency: row.isAgency || true,
                 isOpr: row.isOpr || false,
               };

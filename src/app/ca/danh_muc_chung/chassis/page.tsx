@@ -71,12 +71,14 @@ const Chassis: React.FC = () => {
       {
         field: "id",
         headerName: t("chassisID"),
+        headerClass: "header-with-asterisk",
         editable: true,
       },
       {
         field: "chzGroup",
         headerName: t("group"),
         editable: true,
+        headerClass: "header-with-asterisk",
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("chzGroup")
             ? { border: "1px solid orange" }
@@ -85,6 +87,7 @@ const Chassis: React.FC = () => {
       {
         field: "groupDESC",
         headerName: t("description"),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("groupDESC")
@@ -94,6 +97,7 @@ const Chassis: React.FC = () => {
       {
         field: "tareWGT",
         headerName: t("weight"),
+        headerClass: "header-with-asterisk",
         editable: true,
         valueParser: (params) => {
           // Chuyển đổi giá trị nhập vào thành số, hoặc trả về 0 nếu không hợp lệ
@@ -131,11 +135,11 @@ const Chassis: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("group"), data.chzGroup, 400, true)) {
+      if (!validateField(t("group"), data.chzGroup, true)) {
         newErrors.push("chzGroup");
         isValid = false;
       }
-      if (!validateField(t("description"), data.groupDESC, 400, true)) {
+      if (!validateField(t("description"), data.groupDESC, true)) {
         newErrors.push("groupDESC");
         isValid = false;
       }

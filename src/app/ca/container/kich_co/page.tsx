@@ -87,27 +87,27 @@ function MapSize() {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("operator"), data.oprCD, 50, true)) {
+      if (!validateField(t("operator"), data.oprCD,  true)) {
         newErrors.push("oprCD");
         isValid = false;
       }
-      if (!validateField(t("size"), data.localSZPT, 400, true)) {
+      if (!validateField(t("size"), data.localSZPT,  true)) {
         newErrors.push("localSZPT");
         isValid = false;
       }
-      if (!validateField(t("isoSize"), data.isoSZPT, 400, true)) {
+      if (!validateField(t("isoSize"), data.isoSZPT,  true)) {
         newErrors.push("isoSZPT");
         isValid = false;
       }
-      if (!validateField(t("SZ_CD"), data.szCD, 400, true)) {
+      if (!validateField(t("SZ_CD"), data.szCD,  true)) {
         newErrors.push("szCD");
         isValid = false;
       }
-      if (!validateField(t("heigh_CD"), data.heighCD, 400, true)) {
+      if (!validateField(t("heigh_CD"), data.heighCD,  true)) {
         newErrors.push("heighCD");
         isValid = false;
       }
-      if (!validateField(t("cntrType_CD"), data.cntrType, 400, true)) {
+      if (!validateField(t("cntrType_CD"), data.cntrType,  true)) {
         newErrors.push("cntrType");
         isValid = false;
       }
@@ -169,6 +169,7 @@ function MapSize() {
     () => [
       {
         field: "oprCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
         editable: true,
@@ -180,6 +181,7 @@ function MapSize() {
       },
       {
         field: "localSZPT",
+        headerClass: "header-with-asterisk",
         headerName:
           t("size") + (validationErrors.includes("localSZPT") ? " ⚠️" : ""),
         editable: true,
@@ -193,6 +195,7 @@ function MapSize() {
       },
       {
         field: "isoSZPT",
+        headerClass: "header-with-asterisk",
         headerName:
           t("isoSize") + (validationErrors.includes("isoSZPT") ? " ⚠️" : ""),
         editable: true,
@@ -204,6 +207,7 @@ function MapSize() {
       },
       {
         field: "szCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("SZ_CD") + (validationErrors.includes("szCD") ? " ⚠️" : ""),
         editable: true,
@@ -215,6 +219,7 @@ function MapSize() {
       },
       {
         field: "heighCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("heigh_CD") + (validationErrors.includes("heighCD") ? " ⚠️" : ""),
         editable: true,
@@ -226,6 +231,7 @@ function MapSize() {
       },
       {
         field: "cntrType",
+        headerClass: "header-with-asterisk",
         headerName:
           t("cntrType_CD") +
           (validationErrors.includes("cntrType") ? " ⚠️" : ""),

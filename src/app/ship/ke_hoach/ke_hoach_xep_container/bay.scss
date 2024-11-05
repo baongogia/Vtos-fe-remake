@@ -54,9 +54,29 @@
     opacity: 0;
   }
 }
-.section__bay {
+.span_cnrt {
+  padding: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
   border: 1px solid black;
-  width: fit-content;
+  background-color: rgb(244, 242, 242);
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: #5dc9ef; // Màu nền khi hover
+    color: white; // Màu chữ khi hover
+  }
+
+  &.active {
+    background-color: #5dc9ef; // Màu nền khi active
+    color: #fff; // Màu chữ khi active
+  }
+}
+
+.section__bay {
+  border-radius: 4px;
+  border: 1px solid black;
   padding: 12px;
   margin: 12px 5px 12px 12px;
   .title-bay__main {

@@ -92,16 +92,16 @@ const Transportation = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("transportNo"), data.licensePlate, 50, true)) {
+      if (!validateField(t("transportNo"), data.licensePlate, true)) {
         newErrors.push("licensePlate");
         isValid = false;
       }
-      if (!validateField(t("remoocNo"), data.rmNo, 400, true)) {
+      if (!validateField(t("remoocNo"), data.rmNo, true)) {
         newErrors.push("rmNo");
         isValid = false;
       }
 
-      if (!validateField(t("driverNum"), data.phoneNumber, 400, true)) {
+      if (!validateField(t("driverNum"), data.phoneNumber, true)) {
         newErrors.push("phoneNumber");
         isValid = false;
       }
@@ -163,6 +163,7 @@ const Transportation = () => {
     () => [
       {
         field: "licensePlate",
+        headerClass: "header-with-asterisk",
         headerName:
           t("transportNo") +
           (validationErrors.includes("licensePlate") ? " ⚠️" : ""),
@@ -177,6 +178,7 @@ const Transportation = () => {
       },
       {
         field: "rmNo",
+        headerClass: "header-with-asterisk",
         headerName:
           t("remoocNo") + (validationErrors.includes("rmNo") ? " ⚠️" : ""),
         editable: (params) => !params.data.id,

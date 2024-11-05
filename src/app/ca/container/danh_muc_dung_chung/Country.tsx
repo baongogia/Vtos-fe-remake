@@ -84,11 +84,11 @@ const CountryStatus: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("nationNo"), data.gnrlCode, 50, true)) {
+      if (!validateField(t("nationNo"), data.gnrlCode,  true)) {
         newErrors.push("gnrlCode");
         isValid = false;
       }
-      if (!validateField(t("nationName"), data.gnrlNm, 400, true)) {
+      if (!validateField(t("nationName"), data.gnrlNm,  true)) {
         newErrors.push("gnrlNm");
         isValid = false;
       }
@@ -150,6 +150,7 @@ const CountryStatus: React.FC = () => {
     () => [
       {
         field: "gnrlCode",
+        headerClass: "header-with-asterisk",
         headerName:
           t("nationNo") + (validationErrors.includes("gnrlCode") ? " ⚠️" : ""),
         editable: true,
@@ -162,6 +163,7 @@ const CountryStatus: React.FC = () => {
       }, // Translated column header
       {
         field: "gnrlNm",
+        headerClass: "header-with-asterisk",
         headerName:
           t("nationName") + (validationErrors.includes("gnrlNm") ? " ⚠️" : ""),
         editable: true,
