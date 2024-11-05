@@ -15,15 +15,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Col,
-  Form,
-  InputNumber,
-  Modal,
-  Radio,
-  Row
-} from "antd";
+import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -99,8 +91,28 @@ const TemporaryLoadList: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("containerNumber"), data.cntrNo, 50, true)) {
+      if (!validateField(t("containerNumber"), data.cntrNo, true)) {
         newErrors.push("cntrNo");
+        isValid = false;
+      }
+      if (!validateField(t("deliveryMethod"), data.dMethodCD, true)) {
+        newErrors.push("dMethodCD");
+        isValid = false;
+      }
+      if (!validateField(t("solution"), data.cjModeCD, true)) {
+        newErrors.push("cjModeCD");
+        isValid = false;
+      }
+      if (!validateField(t("domesticForeign"), data.isLocal, true)) {
+        newErrors.push("isLocal");
+        isValid = false;
+      }
+      if (!validateField(t("deliveryPort"), data.terminalCD, true)) {
+        newErrors.push("terminalCD");
+        isValid = false;
+      }
+      if (!validateField(t("transshipmentPort"), data.transistCD, true)) {
+        newErrors.push("transistCD");
         isValid = false;
       }
 
@@ -376,7 +388,20 @@ const TemporaryLoadList: React.FC = () => {
         },
         field: "sealNo2",
       },
-      { headerName: t("solution"), field: "cjModeCD" },
+      {
+        headerName:
+          t("solution") + (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
+        // editable: (params) => !params.data.cjModeCD,
+        editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+        field: "cjModeCD",
+        headerClass: "header-with-asterisk",
+      },
       {
         headerName:
           t("deliveryMethod") +
@@ -390,6 +415,7 @@ const TemporaryLoadList: React.FC = () => {
             : null;
         },
         field: "dMethodCD",
+        headerClass: "header-with-asterisk",
       },
       {
         headerName:
@@ -417,6 +443,7 @@ const TemporaryLoadList: React.FC = () => {
             : null;
         },
         field: "cargoTypeCD",
+        headerClass: "header-with-asterisk",
       },
       { headerName: t("cargoClass"), field: "class" },
       {
@@ -438,14 +465,33 @@ const TemporaryLoadList: React.FC = () => {
         editable: true,
       },
       {
-        headerName: t("containerClass"),
-        field: "cntrClass",
+        headerName:
+          t("containerClass") +
+          (validationErrors.includes("cntrClass") ? " ⚠️" : ""),
+        // editable: (params) => !params.data.cjModeCD,
         editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+        field: "cntrClass",
+        headerClass: "header-with-asterisk",
       },
       {
-        headerName: t("domesticForeign"),
-        field: "isLocal",
+        headerName:
+          t("domesticForeign") +
+          (validationErrors.includes("cntrClass") ? " ⚠️" : ""),
         editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+        field: "isLocal",
+        headerClass: "header-with-asterisk",
       },
       { headerName: t("notes"), field: "note", editable: true },
       { headerName: t("oogTop"), field: "oogTop", editable: true },
@@ -460,10 +506,33 @@ const TemporaryLoadList: React.FC = () => {
       },
       { headerName: t("team"), field: "staffCD", editable: true },
       {
-        headerName: t("transshipmentPort"),
+        headerName:
+          t("transshipmentPort") +
+          (validationErrors.includes("transistCD") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
         field: "transistCD",
+        headerClass: "header-with-asterisk",
       },
-      { headerName: t("deliveryPort"), field: "terminalCD" },
+      {
+        headerName:
+          t("deliveryPort") +
+          (validationErrors.includes("terminalCD") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+        field: "terminalCD",
+        headerClass: "header-with-asterisk",
+      },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );

@@ -46,7 +46,7 @@ export const deleteCntrThru = (id: string) => {
   return api.delete(`/v1/om/cntr-thru/${id}`);
 };
 
-//ds container xuất tàu - Tab 1/2
+//ds container xuất tàu - Tab 1 - 2
 export const getListContainerExport = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-mnf-ld?${queryString}`);
@@ -67,4 +67,9 @@ export const deleteListContainerExport = (id: string) => {
 export const getVesselSchedule = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/vessel-schedule?${queryString}`);
+};
+
+export const getProductManifest = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/all-mnf-ld?${queryString}`);
 };

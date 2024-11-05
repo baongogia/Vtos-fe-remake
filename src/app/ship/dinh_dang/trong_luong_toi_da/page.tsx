@@ -4,6 +4,8 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import ChooseShip from "@/components/modalChooseShip";
+import { Ship } from "@/model/ship/ship-definition/ship";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputNumber, message, Modal } from "antd";
@@ -127,6 +129,18 @@ function WeightMax() {
 
   if (!isClient) {
     return null;
+  }
+
+  const handleSelectShip = (selectedShip: Ship) => {
+    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
+    window.location.reload();
+  };
+
+  const storedShipData = localStorage.getItem("selectedData");
+  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
+
+  if (!selectedData) {
+    return <ChooseShip onSelectShip={handleSelectShip} />;
   }
 
   return (
