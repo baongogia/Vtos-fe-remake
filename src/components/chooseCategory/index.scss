@@ -2,16 +2,18 @@
   &__name {
     padding: 20px;
     margin: 12px 0px;
-    border: 2px solid #e2e8f0;
+    border: 2.5px solid #99a4b4;
+    font-weight: 600;
     border-radius: 8px;
     text-wrap: nowrap;
     text-align: center;
     background-color: #fff;
+    transform: all 0.5s;
   }
 
   &__name:hover {
     cursor: pointer;
-    transform: tra;
+    transform: all 0.5s;
     border-color: #128dba;
     color: #128dba;
     background-color: #e8f7fd;

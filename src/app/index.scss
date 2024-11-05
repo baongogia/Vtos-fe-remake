@@ -105,13 +105,9 @@
       flex-grow: 1;
       font-weight: bold;
       line-height: 1.5rem;
-      background: repeating-linear-gradient(
-        45deg,
-        #4cb1dc,
-        #4cb1dc 10px,
-        #266e8d 10px,
-        #266e8d 20px
-      );
+      background-image: url("https://www.porttechnology.org/wp-content/uploads/2023/08/iStock-1477430841-2.jpg");
+      background-position: center;
+      background-size: cover;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -344,7 +340,7 @@
     }
   }
 }
-// Container 3D block animation
+/* KEYFRAMES */
 @-webkit-keyframes animateBubble {
   0% {
     margin-top: 1000px;
@@ -399,12 +395,6 @@
   }
 }
 
-@keyframes around {
-  from {
-    transform: rotateX(360deg) rotateY(360deg);
-  }
-}
-
 /* ANIMATIONS */
 
 .x1 {
@@ -423,6 +413,22 @@
   transform: scale(0.6);
 }
 
+.x2 {
+  -webkit-animation: animateBubble 20s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 20s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+  animation: animateBubble 20s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+
+  left: 5%;
+  top: 80%;
+
+  -webkit-transform: scale(0.4);
+  -moz-transform: scale(0.4);
+  transform: scale(0.4);
+}
+
 .x3 {
   -webkit-animation: animateBubble 28s linear infinite,
     sideWays 2s ease-in-out infinite alternate;
@@ -437,6 +443,22 @@
   -webkit-transform: scale(0.7);
   -moz-transform: scale(0.7);
   transform: scale(0.7);
+}
+
+.x4 {
+  -webkit-animation: animateBubble 22s linear infinite,
+    sideWays 3s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 22s linear infinite,
+    sideWays 3s ease-in-out infinite alternate;
+  animation: animateBubble 22s linear infinite,
+    sideWays 3s ease-in-out infinite alternate;
+
+  left: 20%;
+  top: 0;
+
+  -webkit-transform: scale(0.3);
+  -moz-transform: scale(0.3);
+  transform: scale(0.3);
 }
 
 .x5 {
@@ -471,6 +493,22 @@
   transform: scale(0.8);
 }
 
+.x7 {
+  -webkit-animation: animateBubble 20s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 20s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  animation: animateBubble 20s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+
+  left: 65%;
+  top: 70%;
+
+  -webkit-transform: scale(0.4);
+  -moz-transform: scale(0.4);
+  transform: scale(0.4);
+}
+
 .x8 {
   -webkit-animation: animateBubble 22s linear infinite,
     sideWays 3s ease-in-out infinite alternate;
@@ -487,86 +525,78 @@
   transform: scale(0.3);
 }
 
+.x9 {
+  -webkit-animation: animateBubble 29s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 29s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+  animation: animateBubble 29s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+
+  left: 90%;
+  top: 50%;
+
+  -webkit-transform: scale(0.6);
+  -moz-transform: scale(0.6);
+  transform: scale(0.6);
+}
+
+.x10 {
+  -webkit-animation: animateBubble 26s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 26s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  animation: animateBubble 26s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+
+  left: 80%;
+  top: 80%;
+
+  -webkit-transform: scale(0.3);
+  -moz-transform: scale(0.3);
+  transform: scale(0.3);
+}
+
 /* OBJECTS */
 
 .bubble {
   -webkit-border-radius: 50%;
   -moz-border-radius: 50%;
   border-radius: 50%;
-  position: absolute;
+
+  -webkit-box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
+    inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
+  -moz-box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
+    inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
+  box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2),
+    inset 0px 10px 30px 5px rgba(255, 255, 255, 1);
+
   height: 200px;
+  position: absolute;
   width: 200px;
 }
 
-.wrapper {
-  width: 300px;
-  height: 300px;
-  position: relative;
-  margin: 0 auto;
-  margin-top: 150px;
-  transform-style: preserve-3d;
-  transform-origin: center center -200px;
-  animation: around 10s linear infinite;
-}
-
-.face {
-  width: 170%;
-  height: 100%;
-
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.2) 10%,
-    rgba(255, 255, 255, 0.1) 10%,
-    rgba(255, 255, 255, 0.1) 20%,
-    rgba(255, 255, 255, 0.2) 20%,
-    rgba(255, 255, 255, 0.2) 30%,
-    rgba(255, 255, 255, 0.1) 30%,
-    rgba(255, 255, 255, 0.1) 40%,
-    rgba(255, 255, 255, 0.2) 40%,
-    rgba(255, 255, 255, 0.2) 50%,
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(255, 255, 255, 0.1) 60%,
-    rgba(255, 255, 255, 0.2) 60%,
-    rgba(255, 255, 255, 0.2) 70%,
-    rgba(255, 255, 255, 0.1) 70%,
-    rgba(255, 255, 255, 0.1) 80%,
-    rgba(255, 255, 255, 0.2) 80%,
-    rgba(255, 255, 255, 0.2) 90%,
-    rgba(255, 255, 255, 0.1) 90%,
-    rgba(255, 255, 255, 0.1) 100%
+.bubble:after {
+  background: -webkit-radial-gradient(
+    center,
+    ellipse cover,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0) 70%
   );
+
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#80ffffff', endColorstr='#00ffffff',GradientType=1 );
+
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  border-radius: 50%;
+
   -webkit-box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
   -moz-box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
   box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
 
-  border: 3px solid rgba(255, 255, 255, 0.7);
-
+  content: "";
+  height: 180px;
+  left: 10px;
   position: absolute;
-  transform-origin: center;
-  font-size: 104px;
-  text-align: center;
-  line-height: 3;
-}
-
-.back {
-  transform: translateZ(-300px);
-}
-
-.left {
-  width: 100%;
-  transform: rotateY(-90deg) translateX(-150px) translateZ(150px);
-}
-
-.right {
-  width: 100%;
-  transform: rotateY(90deg) translateX(150px) translateZ(360px);
-}
-
-.top {
-  transform: rotateX(-90deg) translateY(150px) translateZ(150px);
-}
-
-.bottom {
-  transform: rotateX(90deg) translateY(-150px) translateZ(150px);
+  width: 180px;
 }

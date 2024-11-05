@@ -314,6 +314,18 @@
     "add": "Thêm mới",
     "Customer Name": "Tên khách hàng",
     "duplicateID": "ID trùng lặp: {id}",
+
+    "rownumber": "Số dòng bạn muốn thêm",
+    "rowadd": "Thêm dòng",
+    "addrow": "Dòng đã thêm thành công!",
+    "addModalTitle": "Thêm dòng mới",
+    "searchcont": "Tìm kiếm container",
+    "datasave": "Dữ liệu đã được lưu thành công!",
+    "exportlist": "Danh sách xuất",
+    "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
+    "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
+    "norowdel": "Không có dòng nào được chọn để xóa.",
+
     "error": {
       "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
       "invalidData": "Một số hàng có dữ liệu không hợp lệ. Vui lòng sửa trước khi lưu.",
