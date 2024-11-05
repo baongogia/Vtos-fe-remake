@@ -86,11 +86,11 @@ function InfoMethod() {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("serviceCode"), data.cjModeCD, 50, true)) {
+      if (!validateField(t("serviceCode"), data.cjModeCD,  true)) {
         newErrors.push("cjModeCD");
         isValid = false;
       }
-      if (!validateField(t("serviceName"), data.cjModeName, 400, true)) {
+      if (!validateField(t("serviceName"), data.cjModeName,  true)) {
         newErrors.push("cjModeName");
         isValid = false;
       }
@@ -152,6 +152,7 @@ function InfoMethod() {
     () => [
       {
         field: "cjModeCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("serviceCode") +
           (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
@@ -166,6 +167,7 @@ function InfoMethod() {
       },
       {
         field: "cjModeName",
+        headerClass: "header-with-asterisk",
         headerName:
           t("serviceName") +
           (validationErrors.includes("cjModeName") ? " ⚠️" : ""),

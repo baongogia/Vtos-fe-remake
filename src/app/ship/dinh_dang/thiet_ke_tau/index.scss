@@ -102,6 +102,19 @@
     }
   }
 }
+.numner_bay {
+  max-height: 530px;
+  overflow-y: auto;
+  height: auto;
+  overflow-x: hidden;
+  // Customize the scrollbar for WebKit browsers (e.g., Chrome, Safari)
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // For Firefox
+  scrollbar-width: none; // Hides scrollbar in Firefox
+}
 
 .boong .item1.selected,
 .ham .item1.selected,

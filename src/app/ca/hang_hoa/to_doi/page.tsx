@@ -5,7 +5,12 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoWGroup } from "@/model/ca/hang_hoa/wGroup";
-import { addWGroup, deleteWGroup, getWGroup, updateWGroup } from "@/services/ca/api";
+import {
+  addWGroup,
+  deleteWGroup,
+  getWGroup,
+  updateWGroup,
+} from "@/services/ca/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -32,7 +37,9 @@ const WorkerTeam: React.FC = () => {
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [editedRows, setEditedRows] = useState<dtoWGroup[]>([]); // Track các dòng đã được chỉnh sửa
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [duplicateWGroupCodes, setDuplicateWGroupCodes] = useState<string[]>([]);
+  const [duplicateWGroupCodes, setDuplicateWGroupCodes] = useState<string[]>(
+    []
+  );
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -82,11 +89,11 @@ const WorkerTeam: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("wGroupCD"), data.wGroupCD, 50, true)) {
+      if (!validateField(t("wGroupCD"), data.wGroupCD, true)) {
         newErrors.push("wGroupCD");
         isValid = false;
       }
-      if (!validateField(t("wGroupName"), data.wGroupName, 400, true)) {
+      if (!validateField(t("wGroupName"), data.wGroupName, true)) {
         newErrors.push("wGroupName");
         isValid = false;
       }
@@ -117,7 +124,9 @@ const WorkerTeam: React.FC = () => {
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.wGroupCD !== event.data.wGroupCD);
+        const updatedRows = prev.filter(
+          (row) => row.wGroupCD !== event.data.wGroupCD
+        );
         updatedRows.push(event.data);
 
         // Detect duplicates by cusID across all rows
@@ -141,6 +150,7 @@ const WorkerTeam: React.FC = () => {
     () => [
       {
         field: "wGroupCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("workerCode") +
           (validationErrors.includes("wGroupCD") ? " ⚠️" : ""),
@@ -155,6 +165,7 @@ const WorkerTeam: React.FC = () => {
       },
       {
         field: "wGroupName",
+        headerClass: "header-with-asterisk",
         headerName:
           t("fullName") +
           (validationErrors.includes("wGroupName") ? " ⚠️" : ""),
@@ -167,42 +178,27 @@ const WorkerTeam: React.FC = () => {
       },
       {
         field: "departmentCD",
-        headerName:
-          t("groupType") +
-          (validationErrors.includes("departmentCD") ? " ⚠️" : ""),
+        headerName: t("groupType"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("departmentCD")
-            ? { border: "1px solid orange" }
-            : null,
+
         width: 230,
       },
       {
         field: "action",
-        headerName:
-          t("operationalStatus") +
-          (validationErrors.includes("action") ? " ⚠️" : ""),
+        headerName: t("operationalStatus"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("action")
-            ? { border: "1px solid orange" }
-            : null,
+
         width: 230,
       },
       {
         field: "workerGroupType",
-        headerName:
-          t("branch") +
-          (validationErrors.includes("workerGroupType") ? " ⚠️" : ""),
+        headerName: t("branch"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("workerGroupType")
-            ? { border: "1px solid orange" }
-            : null,
+
         width: 230,
       },
     ],
-    [t]
+    [t, duplicateWGroupCodes, validationErrors]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -230,7 +226,8 @@ const WorkerTeam: React.FC = () => {
       // Check if there are any duplicate cusID entries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
-          (existingRow) => existingRow.wGroupCD === row.wGroupCD && existingRow !== row
+          (existingRow) =>
+            existingRow.wGroupCD === row.wGroupCD && existingRow !== row
         )
       );
 
@@ -243,7 +240,8 @@ const WorkerTeam: React.FC = () => {
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.wGroupCD === row.wGroupCD)
+        (row) =>
+          !rowDataTemp.some((existing) => existing.wGroupCD === row.wGroupCD)
       );
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
@@ -266,7 +264,9 @@ const WorkerTeam: React.FC = () => {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.wGroupCD === row.wGroupCD)
+              invalidRows.some(
+                (invalidRow) => invalidRow.wGroupCD === row.wGroupCD
+              )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
