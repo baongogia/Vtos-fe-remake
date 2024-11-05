@@ -32,8 +32,13 @@ interface SavedData {
   HI?: boolean; // Optional property for high
   RF?: boolean; // Optional property for snow
 }
+interface Option {
+  label: string;
+  value: string;
+}
+
 function ShipDesign() {
-  const [selectedValues, setSelectedValues] = useState<BayData[]>([]);
+  const [selectedValues, setSelectedValues] = useState<Option[]>([]);
   const data = { row: 24, tier: 17 };
   const dataNap = { rowNap: 118, tierNap: 2 };
   const [dataBay, setDataBay] = useState([
@@ -68,9 +73,9 @@ function ShipDesign() {
   ]);
   // const [tempBays, setTempBays] = useState<{ bay: string }[]>([]);
   const options = [
-    { label: "Boong", value: "1" },
-    { label: "Hầm", value: "2" },
-    { label: "Nắp Hầm", value: "3" },
+    { label: "Boong", value: "boong" },
+    { label: "Hầm", value: "ham" },
+    { label: "Nắp Hầm", value: "nap_ham" },
   ];
   const [blockedDivs, setBlockedDivs] = useState<Set<string>>(new Set());
   const [selectedBay, setSelectedBay] = useState<string>(dataBay[0].bay || "");
@@ -96,9 +101,10 @@ function ShipDesign() {
   }, [hamTier]);
 
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
-  const handleChange = (checkedValues: BayData[]) => {
-    setSelectedValues(checkedValues); // Cập nhật giá trị đã chọn
+  const handleChange = (checkedValues: Option[]) => {
+    setSelectedValues(checkedValues); // Update selected values based on options
   };
+
   const [value, setValue] = useState();
   //hàm sử dụng cho radio Xem lại
   const onChangeRadio = (e: RadioChangeEvent) => {
@@ -115,13 +121,128 @@ function ShipDesign() {
     setDataBay((prevDataBay) => [...prevDataBay, newBay]);
     setAddedBays((prev) => [...prev, newBay]); // Lưu vào danh sách các mục đã thêm
   };
+  // Helper function to load data from localStorage and update states
+  const loadBayData = () => {
+    const allBayData: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
+    );
+
+    const selectedBayData = allBayData.filter(
+      (data) => data.cBay === selectedBay
+    );
+
+    setSelectedDivs(
+      new Set(
+        selectedBayData
+          .filter(
+            (data) =>
+              data.cloai === "boong" ||
+              data.cloai === "ham" ||
+              data.cloai === "nap_ham"
+          )
+          .map((data) => data.posxios)
+      )
+    );
+
+    setBlockedDivs(
+      new Set(
+        selectedBayData
+          .filter((data) => data.cloai === "block")
+          .map((data) => data.posxios)
+      )
+    );
+
+    setDangeredDivs(
+      new Set(
+        selectedBayData.filter((data) => data.DG).map((data) => data.posxios)
+      )
+    );
+
+    setHighedDivs(
+      new Set(
+        selectedBayData.filter((data) => data.HI).map((data) => data.posxios)
+      )
+    );
+
+    setSnowedDivs(
+      new Set(
+        selectedBayData.filter((data) => data.RF).map((data) => data.posxios)
+      )
+    );
+  };
+
+  // Call loadBayData on component mount and whenever `selectedBay` changes
+  useEffect(() => {
+    loadBayData();
+  }, [selectedBay]);
+
+  const [copiedData, setCopiedData] = useState<SavedData[]>([]); // State to store copied data
 
   const handleCopyClick = () => {
-    setIsCopyActive((prev) => !prev); // Toggle trạng thái copy
+    setIsCopyActive((prev) => !prev);
+    setIsPasteActive(false);
+
+    // Retrieve and parse data from localStorage
+    const localStorageData: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
+    );
+    console.log("Data in localStorage:", localStorageData);
+
+    console.log("Selected Values:", selectedValues);
+
+    // Filter only based on posxios prefix without checking for cBay
+    const dataToCopy: SavedData[] = localStorageData.filter(
+      (data: SavedData) => {
+        const posxiosPrefix: any = data.posxios.split("-")[0];
+        const matchesPrefix = selectedValues.includes(posxiosPrefix);
+
+        // Log for debugging
+        console.log(
+          `Checking posxiosPrefix: ${posxiosPrefix}, matchesPrefix: ${matchesPrefix}`
+        );
+
+        return matchesPrefix;
+      }
+    );
+
+    console.log("Data to copy after filtering:", dataToCopy);
+
+    setCopiedData(dataToCopy); // Store copied data in state
+
+    if (dataToCopy.length > 0) {
+      message.success("Data copied successfully.");
+    } else {
+      message.warning("No matching data found to copy.");
+    }
   };
 
   const handlePasteClick = () => {
-    setIsPasteActive((prev) => !prev); // Toggle trạng thái paste
+    setIsPasteActive((prev) => !prev); // Toggle paste state
+    setIsCopyActive(false);
+    if (copiedData.length === 0) {
+      message.warning("No data to paste. Please copy data first.");
+      return;
+    }
+
+    const newData = copiedData.map((data) => ({
+      ...data,
+      cBay: selectedBay, // Update to the currently selected bay
+    }));
+
+    const existingData = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
+    );
+    const updatedData = existingData.filter(
+      (data: SavedData) => data.cBay !== selectedBay
+    );
+
+    updatedData.push(...newData);
+    localStorage.setItem("ship-design", JSON.stringify(updatedData));
+
+    console.log("Data pasted into bay:", selectedBay, newData);
+    message.success("Data pasted successfully.");
+    loadBayData();
+    updateBayConfigurations();
   };
 
   const handleChoose = () => {
@@ -209,91 +330,151 @@ function ShipDesign() {
     [bay: string]: { [pos: number]: string };
   }>({});
 
-  useEffect(() => {
-    // Temporary storage for processing data before setting state
-    const tempCBayRow: { [bay: string]: { [pos: number]: string } } = {};
-    const tempCBayTier: { [bay: string]: { [pos: number]: string } } = {}; // New structure
-    const tempCBayHamRow: { [bay: string]: { [pos: number]: string } } = {};
-    const tempCBayHamTier: { [bay: string]: { [pos: number]: string } } = {}; // New structure
+ // Function to update bay configurations from localStorage data
+const updateBayConfigurations = () => {
+  // Temporary storage for processing data before setting state
+  const tempCBayRow: { [bay: string]: { [pos: number]: string } } = {};
+  const tempCBayTier: { [bay: string]: { [pos: number]: string } } = {};
+  const tempCBayHamRow: { [bay: string]: { [pos: number]: string } } = {};
+  const tempCBayHamTier: { [bay: string]: { [pos: number]: string } } = {};
 
-    // Load saved data from localStorage, assuming cBay is an array of SavedData objects
-    const cBay: SavedData[] = JSON.parse(
-      localStorage.getItem("ship-design") || "[]"
-    );
+  // Load saved data from localStorage, assuming cBay is an array of SavedData objects
+  const cBay: SavedData[] = JSON.parse(
+    localStorage.getItem("ship-design") || "[]"
+  );
 
-    // Iterate through cBay to categorize data into respective bay configurations based on cloai
-    cBay.forEach((data) => {
-      const { cBay: bay, cRow, cTier, posxios } = data;
+  // Iterate through cBay to categorize data into respective bay configurations based on cloai
+  cBay.forEach((data) => {
+    const { cBay: bay, cRow, cTier, posxios } = data;
 
-      if (!bay || !posxios) return; // Ensure bay and posxios exist
-      const type = posxios.split("-")[0];
-      // Extract the last part of posxios for sorting purposes
-      const posValue = parseInt(posxios.split("-").pop() || "0", 10);
-      const posKey = parseInt(posxios.split("-")[1], 10);
-      if (type === "boong") {
-        // Add to tempCBayRow if cloai is "boong" and cRow is not empty
-        if (cRow) {
-          if (!tempCBayRow[bay]) tempCBayRow[bay] = {};
-          tempCBayRow[bay][posValue] = cRow;
-        }
-        // Add to tempCBayTier if cloai is "boong" and cTier is not empty
-        if (cTier) {
-          if (!tempCBayTier[bay]) tempCBayTier[bay] = {};
-          // Only add the first occurrence of each cTier
-          if (!Object.values(tempCBayTier[bay]).includes(cTier)) {
-            tempCBayTier[bay][posKey] = cTier;
-          }
-        }
-      } else if (type === "ham") {
-        // Add to tempCBayHamRow if cloai is "ham" and cRow is not empty
-        if (cRow) {
-          if (!tempCBayHamRow[bay]) tempCBayHamRow[bay] = {};
-          tempCBayHamRow[bay][posValue] = cRow;
-        }
-        // Add to tempCBayHamTier if cloai is "ham" and cTier is not empty
-        if (cTier) {
-          if (!tempCBayHamTier[bay]) tempCBayHamTier[bay] = {};
-          // Only add the first occurrence of each cTier
-          if (!Object.values(tempCBayHamTier[bay]).includes(cTier)) {
-            tempCBayHamTier[bay][posKey] = cTier;
-          }
+    if (!bay || !posxios) return; // Ensure bay and posxios exist
+    const type = posxios.split("-")[0];
+    const posValue = parseInt(posxios.split("-").pop() || "0", 10);
+    const posKey = parseInt(posxios.split("-")[1], 10);
+
+    if (type === "boong") {
+      if (cRow) {
+        if (!tempCBayRow[bay]) tempCBayRow[bay] = {};
+        tempCBayRow[bay][posValue] = cRow;
+      }
+      if (cTier) {
+        if (!tempCBayTier[bay]) tempCBayTier[bay] = {};
+        if (!Object.values(tempCBayTier[bay]).includes(cTier)) {
+          tempCBayTier[bay][posKey] = cTier;
         }
       }
+    } else if (type === "ham") {
+      if (cRow) {
+        if (!tempCBayHamRow[bay]) tempCBayHamRow[bay] = {};
+        tempCBayHamRow[bay][posValue] = cRow;
+      }
+      if (cTier) {
+        if (!tempCBayHamTier[bay]) tempCBayHamTier[bay] = {};
+        if (!Object.values(tempCBayHamTier[bay]).includes(cTier)) {
+          tempCBayHamTier[bay][posKey] = cTier;
+        }
+      }
+    }
+  });
+
+  // Sort only the entries in tempCBayRow and tempCBayHamRow based on the posValue
+  const sortEntries = (obj: { [key: string]: { [key: number]: string } }) => {
+    Object.keys(obj).forEach((bay) => {
+      obj[bay] = Object.keys(obj[bay])
+        .sort((a, b) => parseInt(a) - parseInt(b))
+        .reduce<{ [key: number]: string }>((sortedObj, key) => {
+          sortedObj[parseInt(key, 10)] = obj[bay][parseInt(key, 10)];
+          return sortedObj;
+        }, {});
     });
+  };
 
-    // Sort only the entries in tempCBayRow and tempCBayHamRow based on the posValue
-    const sortEntries = (obj: { [key: string]: { [key: number]: string } }) => {
-      Object.keys(obj).forEach((bay) => {
-        obj[bay] = Object.keys(obj[bay])
-          .sort((a, b) => parseInt(a) - parseInt(b))
-          .reduce<{ [key: number]: string }>((sortedObj, key) => {
-            sortedObj[parseInt(key, 10)] = obj[bay][parseInt(key, 10)];
-            return sortedObj;
-          }, {});
-      });
-    };
+  // Apply sorting to tempCBayRow and tempCBayHamRow
+  sortEntries(tempCBayRow);
+  sortEntries(tempCBayHamRow);
 
-    // Apply sorting to tempCBayRow and tempCBayHamRow
-    sortEntries(tempCBayRow);
-    sortEntries(tempCBayHamRow);
+  // Set the state with sorted data
+  setCBayRow(tempCBayRow);
+  setCBayTier(tempCBayTier);
+  setCBayHamRow(tempCBayHamRow);
+  setCBayHamTier(tempCBayHamTier);
+};
 
-    // Set the state with sorted data
-    setCBayRow(tempCBayRow);
-    setCBayTier(tempCBayTier); // Store with position-based keys
-    setCBayHamRow(tempCBayHamRow);
-    setCBayHamTier(tempCBayHamTier); // Store with position-based keys
-
-    console.log("cBayRow:", tempCBayRow);
-    console.log("cBayTier:", tempCBayTier);
-    console.log("cBayHamRow:", tempCBayHamRow);
-    console.log("cBayHamTier:", tempCBayHamTier);
-  }, []);
+// Call `updateBayConfigurations` in useEffect to load data on component mount
+useEffect(() => {
+  updateBayConfigurations();
+}, []);
 
   const handleSave = () => {
+    saveBayData();
+    const allBayData: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
+    );
+    localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
+    console.log("Added Bays:", addedBays);
+    console.log("Edited Bays:", editedBays);
+    console.log("Deleted Bays:", deletedBays);
+
+    // Reset lists after saving
+    setAddedBays([]);
+    setEditedBays([]);
+    setDeletedBays([]);
+  };
+  useEffect(() => {
+    const allBayDataMain: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design-main") || "[]"
+    );
+    localStorage.setItem("ship-design", JSON.stringify(allBayDataMain));
+
     const allBayData: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design") || "[]"
     );
 
+    if (allBayData.length > 0) {
+      const firstBay = allBayData[0].cBay;
+      setSelectedBay(firstBay); // Set the first bay as the selected bay on load
+      const selectedBayData = allBayData.filter(
+        (data) => data.cBay === firstBay
+      );
+
+      setSelectedDivs(
+        new Set(
+          selectedBayData
+            .filter(
+              (data) =>
+                data.cloai === "boong" ||
+                data.cloai === "ham" ||
+                data.cloai === "nap_ham"
+            )
+            .map((data) => data.posxios)
+        )
+      );
+      setBlockedDivs(
+        new Set(
+          selectedBayData
+            .filter((data) => data.cloai === "block")
+            .map((data) => data.posxios)
+        )
+      );
+      setDangeredDivs(
+        new Set(
+          selectedBayData.filter((data) => data.DG).map((data) => data.posxios)
+        )
+      );
+      setHighedDivs(
+        new Set(
+          selectedBayData.filter((data) => data.HI).map((data) => data.posxios)
+        )
+      );
+      setSnowedDivs(
+        new Set(
+          selectedBayData.filter((data) => data.RF).map((data) => data.posxios)
+        )
+      );
+    }
+  }, []);
+  // Function to save data for the selected bay
+  const saveBayData = () => {
     // Prepare new `savedData` for the current selected bay
     const savedData: SavedData[] = [];
 
@@ -356,6 +537,11 @@ function ShipDesign() {
       savedData.push(createSavedDataEntry(key, "block", false, false, false));
     });
 
+    // Retrieve current data and update it
+    const allBayData: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
+    );
+
     // Filter out data that belongs to `selectedBay` in `allBayData`
     const updatedAllBayData = allBayData.filter(
       (data) => data.cBay !== selectedBay
@@ -366,16 +552,11 @@ function ShipDesign() {
 
     // Store all data under a single "ship-design" key
     localStorage.setItem("ship-design", JSON.stringify(updatedAllBayData));
-    console.log("Saved all bay data:", updatedAllBayData);
-    console.log("Added Bays:", addedBays);
-    console.log("Edited Bays:", editedBays);
-    console.log("Deleted Bays:", deletedBays);
 
-    // Reset lists after saving
-    setAddedBays([]);
-    setEditedBays([]);
-    setDeletedBays([]);
+    console.log("Saved all bay data:", updatedAllBayData);
   };
+
+  // Call `saveBayData` whenever you need to save the data for the selected bay
 
   const handleBayClick = (bayItem: BayData) => {
     setSelectedBay(bayItem.bay);
@@ -427,6 +608,8 @@ function ShipDesign() {
         selectedBayData.filter((data) => data.RF).map((data) => data.posxios)
       )
     );
+
+    saveBayData();
   };
 
   const handleDivToggle = (key: string) => {
