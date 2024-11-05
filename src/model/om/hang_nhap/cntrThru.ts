@@ -1,6 +1,6 @@
 export interface dtoCntrThru {
   id?: string;
-  code: number;
+  code: string;
   shipKey: string;
   cntrClass: string;
   cntrNo: string;

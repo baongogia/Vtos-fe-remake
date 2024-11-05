@@ -172,6 +172,11 @@ const HeaderMain = ({
   const handleClose = () => {
     setIsModalOpen(false);
   };
+
+  const handleLogOut = () => {
+    localStorage.clear();
+    window.location.href = "/";
+  };
   console.log(isModalOpen);
   return (
     <>
@@ -206,7 +211,13 @@ const HeaderMain = ({
               <IoSettingsOutline size={20} className="icon-setting" />
             </Dropdown>
             <IoMdNotificationsOutline size={20} />
-            <IoMdLogOut size={20} />
+            <IoMdLogOut
+              size={20}
+              onClick={handleLogOut}
+              style={{
+                cursor: "pointer",
+              }}
+            />
           </div>
         </div>
       </Header>
