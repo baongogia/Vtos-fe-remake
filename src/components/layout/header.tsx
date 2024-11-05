@@ -142,9 +142,9 @@ const HeaderMain = ({
     category && { title: category },
     subCategoryName && {
       title: (
-        <p style={{ color: "#DDDDDD", fontSize: "16px", fontWeight: "500" }}>
+        <span style={{ color: "#DDDDDD", fontSize: "16px", fontWeight: "500" }}>
           {subCategoryName}
-        </p>
+        </span>
       ),
     },
   ].filter(Boolean); // Lọc những giá trị null/undefined

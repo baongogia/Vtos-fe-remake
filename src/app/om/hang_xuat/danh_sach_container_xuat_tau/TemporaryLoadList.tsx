@@ -1,37 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import {
-  Modal,
-  InputNumber,
-  message,
-  Form,
-  Button,
-  Row,
-  Col,
-  Radio,
-} from "antd";
 import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
 import Cselect from "@/components/basicUI/Cselect";
-import {
-  AiOutlineExport,
-  AiOutlineImport,
-  AiOutlineLoading3Quarters,
-} from "react-icons/ai";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
-import { toast } from "react-toastify";
 import {
   addListContainerExport,
   deleteListContainerExport,
@@ -39,6 +13,31 @@ import {
   updateListContainerExport,
 } from "@/services/om/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import {
+  Button,
+  Col,
+  Form,
+  InputNumber,
+  Modal,
+  Radio,
+  Row
+} from "antd";
+import { useTranslations } from "next-intl";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  AiOutlineExport,
+  AiOutlineImport,
+  AiOutlineLoading3Quarters,
+} from "react-icons/ai";
+import { toast } from "react-toastify";
 
 const TemporaryLoadList: React.FC = () => {
   const t = useTranslations("TemporaryLoadList");
