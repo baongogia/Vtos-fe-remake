@@ -19,18 +19,7 @@ const Login = () => {
   const [openCategory, setOpenCategory] = useState<boolean>(false);
   const [backgroundActive, setBackgroundActive] = useState<boolean>(false);
   const [loginError] = useState<string>("");
-  const containerBlock = () => {
-    return (
-      <div className="wrapper">
-        <div className="face front"></div>
-        <div className="face back"></div>
-        <div className="face left"></div>
-        <div className="face right"></div>
-        <div className="face top"></div>
-        <div className="face bottom"></div>
-      </div>
-    );
-  };
+
   // Chặn cuộn khi component mount và bỏ chặn khi unmount
   useEffect(() => {
     const blockScroll = () => {
@@ -112,13 +101,18 @@ const Login = () => {
           </svg>
         </div>
       </div>
-      {/* 3D container animation */}
+      {/* Bubble animation */}
       <div id="background-wrap">
-        <div className="bubble x1">{containerBlock()}</div>
-        <div className="bubble x3">{containerBlock()}</div>
-        <div className="bubble x5">{containerBlock()}</div>
-        <div className="bubble x6">{containerBlock()}</div>
-        <div className="bubble x8">{containerBlock()}</div>
+        <div className="bubble x1"></div>
+        <div className="bubble x2"></div>
+        <div className="bubble x3"></div>
+        <div className="bubble x4"></div>
+        <div className="bubble x5"></div>
+        <div className="bubble x6"></div>
+        <div className="bubble x7"></div>
+        <div className="bubble x8"></div>
+        <div className="bubble x9"></div>
+        <div className="bubble x10"></div>
       </div>
       {/* Login form */}
       <div className={`page-container__form-container`}>

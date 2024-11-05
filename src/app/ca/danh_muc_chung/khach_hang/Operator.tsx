@@ -49,22 +49,22 @@ const Operator: React.FC = () => {
 
       // If a search term is provided, filter data based on multiple fields
       const filteredData = searchText
-      ? allData.filter(
-          (item: dtoCustomer) =>
-            item.isOpr === true && // Only include items where isOwner is true
-            (
-              item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.cusName?.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.cusType?.toString().includes(searchText) ||
-              item.tel?.toString().includes(searchText) ||
-              item.fax?.toString().includes(searchText) ||
-              item.address?.toString().includes(searchText) ||
-              item.email?.toString().includes(searchText) ||
-              item.isActive?.toString().includes(searchText)
-            )
-        )
-      : allData.filter((item: dtoCustomer) => item.isOpr === true); // If no search text, only show items where isOwner is true
+        ? allData.filter(
+            (item: dtoCustomer) =>
+              item.isOpr === true && // Only include items where isOwner is true
+              (item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
+                item.cusName
+                  ?.toLowerCase()
+                  .includes(searchText.toLowerCase()) ||
+                item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
+                item.cusType?.toString().includes(searchText) ||
+                item.tel?.toString().includes(searchText) ||
+                item.fax?.toString().includes(searchText) ||
+                item.address?.toString().includes(searchText) ||
+                item.email?.toString().includes(searchText) ||
+                item.isActive?.toString().includes(searchText))
+          )
+        : allData.filter((item: dtoCustomer) => item.isOpr === true); // If no search text, only show items where isOwner is true
 
       setrowDataTemp(allData);
       setRowData(filteredData);
@@ -246,8 +246,7 @@ const Operator: React.FC = () => {
       },
       {
         field: "fax",
-        headerName:
-          t("Fax") + (validationErrors.includes("fax") ? " ⚠️" : ""),
+        headerName: t("Fax") + (validationErrors.includes("fax") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("fax")
@@ -276,7 +275,8 @@ const Operator: React.FC = () => {
       },
       {
         field: "isActive",
-        headerName: t("Active") + (validationErrors.includes("isActive") ? " ⚠️" : ""),
+        headerName:
+          t("Active") + (validationErrors.includes("isActive") ? " ⚠️" : ""),
         editable: true,
         cellRendererFramework: (params: any) => (
           <Checkbox
@@ -396,7 +396,7 @@ const Operator: React.FC = () => {
                 isLogis: row.isLogis || false,
                 isTrans: row.isTrans || false,
                 isOther: row.isOther || false,
-                isActive: row.isActive || true && false,
+                isActive: row.isActive || (true && false),
                 isAgency: row.isAgency || false,
                 isOpr: row.isOpr || true,
               };
@@ -504,12 +504,12 @@ const Operator: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Add Rows"
+        title={t("addModalTitle")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <InputNumber
           id="newRowsCount"
           min={1}
