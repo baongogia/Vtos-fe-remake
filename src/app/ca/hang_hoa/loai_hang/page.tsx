@@ -89,19 +89,8 @@ const CommodityType: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("commodityTypeCode"), data.code, 50, true)) {
+      if (!validateField(t("commodityTypeCode"), data.code, true)) {
         newErrors.push("code");
-        isValid = false;
-      }
-      if (
-        !validateField(
-          t("commodityTypeDescription"),
-          data.description,
-          400,
-          true
-        )
-      ) {
-        newErrors.push("description");
         isValid = false;
       }
 
@@ -160,6 +149,8 @@ const CommodityType: React.FC = () => {
     () => [
       {
         field: "code",
+
+        headerClass: "header-with-asterisk",
         headerName:
           t("commodityTypeCode") +
           (validationErrors.includes("code") ? " ⚠️" : ""),
@@ -174,14 +165,9 @@ const CommodityType: React.FC = () => {
       },
       {
         field: "description",
-        headerName:
-          t("commodityTypeDescription") +
-          (validationErrors.includes("description") ? " ⚠️" : ""),
+        headerName: t("commodityTypeDescription"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("description")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+
         width: 230,
       },
     ],

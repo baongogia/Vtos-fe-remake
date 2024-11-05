@@ -121,15 +121,15 @@ const Port: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("CountryCode"), data.nationCD, 3, true)) {
+      if (!validateField(t("CountryCode"), data.nationCD, true)) {
         newErrors.push("nationCD");
         isValid = false;
       }
-      if (!validateField(t("PortCode"), data.portCD, 6, true)) {
+      if (!validateField(t("PortCode"), data.portCD, true)) {
         newErrors.push("portCD");
         isValid = false;
       }
-      if (!validateField(t("PortName"), data.portName, 500, true)) {
+      if (!validateField(t("PortName"), data.portName, true)) {
         newErrors.push("portName");
         isValid = false;
       }
@@ -187,6 +187,7 @@ const Port: React.FC = () => {
     () => [
       {
         field: "portCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("PortCode") + (validationErrors.includes("portCD") ? " ⚠️" : ""),
         editable: true,
@@ -199,6 +200,7 @@ const Port: React.FC = () => {
       },
       {
         field: "nationCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("CountryCode") +
           (validationErrors.includes("nationCD") ? " ⚠️" : ""),
@@ -211,6 +213,7 @@ const Port: React.FC = () => {
 
       {
         field: "portName",
+        headerClass: "header-with-asterisk",
         headerName:
           t("PortName") + (validationErrors.includes("portName") ? " ⚠️" : ""),
         editable: true,

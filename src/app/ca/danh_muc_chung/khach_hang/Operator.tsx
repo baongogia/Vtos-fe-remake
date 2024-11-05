@@ -95,40 +95,12 @@ const Operator: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noID"), data.cusID, 50, true)) {
+      if (!validateField(t("noID"), data.cusID, true)) {
         newErrors.push("cusID");
         isValid = false;
       }
-      if (!validateField(t("Customer Name"), data.cusName, 400, true)) {
+      if (!validateField(t("Customer Name"), data.cusName, true)) {
         newErrors.push("cusName");
-        isValid = false;
-      }
-      if (!validateField(t("Customer Type"), data.cusType, 50, true)) {
-        newErrors.push("cusType");
-        isValid = false;
-      }
-      if (!validateField(t("Phone"), data.tel, 50, true)) {
-        newErrors.push("tel");
-        isValid = false;
-      }
-      if (!validateField(t("VATCode"), data.vatCD, 50, true)) {
-        newErrors.push("vatCD");
-        isValid = false;
-      }
-      if (!validateField(t("Fax"), data.fax, 50, true)) {
-        newErrors.push("fax");
-        isValid = false;
-      }
-      if (!validateField(t("Address"), data.address, 50, true)) {
-        newErrors.push("address");
-        isValid = false;
-      }
-      if (!validateField(t("Email"), data.email, 50, true)) {
-        newErrors.push("email");
-        isValid = false;
-      }
-      if (!validateField(t("Active"), data.isActive, 50, true && false)) {
-        newErrors.push("isActive");
         isValid = false;
       }
 
@@ -192,8 +164,10 @@ const Operator: React.FC = () => {
     () => [
       {
         field: "cusID",
+
         headerName:
           t("noID") + (validationErrors.includes("cusID") ? " ⚠️" : ""),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
@@ -208,6 +182,7 @@ const Operator: React.FC = () => {
           t("Customer Name") +
           (validationErrors.includes("cusName") ? " ⚠️" : ""),
         editable: true,
+        headerClass: "header-with-asterisk",
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cusName")
             ? { border: "1px solid orange" }
@@ -215,68 +190,37 @@ const Operator: React.FC = () => {
       },
       {
         field: "vatCD",
-        headerName:
-          t("VATCode") + (validationErrors.includes("vatCD") ? " ⚠️" : ""),
+        headerName: t("VATCode"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("vatCD")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "cusType",
-        headerName:
-          t("Customer Type") +
-          (validationErrors.includes("cusType") ? " ⚠️" : ""),
+        headerName: t("Customer Type"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("cusType")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "tel",
-        headerName:
-          t("Phone") + (validationErrors.includes("tel") ? " ⚠️" : ""),
+        headerName: t("Phone"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("tel")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "fax",
-        headerName: t("Fax") + (validationErrors.includes("fax") ? " ⚠️" : ""),
+        headerName: t("Fax"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("fax")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "address",
-        headerName:
-          t("Address") + (validationErrors.includes("address") ? " ⚠️" : ""),
+        headerName: t("Address"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("address")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "email",
-        headerName:
-          t("Email") + (validationErrors.includes("email") ? " ⚠️" : ""),
+        headerName: t("Email"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("email")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "isActive",
-        headerName:
-          t("Active") + (validationErrors.includes("isActive") ? " ⚠️" : ""),
+        headerName: t("Active"),
         editable: true,
         cellRendererFramework: (params: any) => (
           <Checkbox
@@ -286,10 +230,6 @@ const Operator: React.FC = () => {
             }}
           />
         ),
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("isActive")
-            ? { border: "1px solid orange" }
-            : null,
       },
     ],
     [t, validationErrors, duplicateCusIDs]

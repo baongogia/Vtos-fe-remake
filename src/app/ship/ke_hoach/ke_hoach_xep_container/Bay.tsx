@@ -22,9 +22,27 @@ const BayContainer: React.FC = () => {
     { bay: "05", hamTier: 5, soKhoang: 2 },
     { bay: "06", hamTier: 5, soKhoang: 2 },
     { bay: "07", hamTier: 5, soKhoang: 2 },
+    { bay: "09", hamTier: 5, soKhoang: 3 },
+    { bay: "10", hamTier: 5, soKhoang: 3 },
+    { bay: "11", hamTier: 5, soKhoang: 3 },
+    { bay: "13", hamTier: 5, soKhoang: 4 },
+    { bay: "14", hamTier: 5, soKhoang: 4 },
+    { bay: "15", hamTier: 5, soKhoang: 4 },
+    { bay: "17", hamTier: 5, soKhoang: 5 },
+    { bay: "18", hamTier: 5, soKhoang: 5 },
+    { bay: "19", hamTier: 5, soKhoang: 5 },
+    { bay: "21", hamTier: 5, soKhoang: 6 },
+    { bay: "22", hamTier: 5, soKhoang: 6 },
+    { bay: "23", hamTier: 5, soKhoang: 6 },
+    { bay: "25", hamTier: 5, soKhoang: 7 },
+    { bay: "26", hamTier: 5, soKhoang: 7 },
+    { bay: "27", hamTier: 5, soKhoang: 7 },
+    { bay: "29", hamTier: 5, soKhoang: 8 },
+    { bay: "30", hamTier: 5, soKhoang: 8 },
+    { bay: "31", hamTier: 5, soKhoang: 8 },
   ]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
-
+  const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
   // Define state for each bay configuration object
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
@@ -39,6 +57,26 @@ const BayContainer: React.FC = () => {
     [bay: string]: { [pos: number]: string };
   }>({});
 
+  // Sử dụng object để lưu trạng thái isTwoCnt và isFourCnt cho từng bay
+  const [cntStatus, setCntStatus] = useState<{
+    [bay: string]: { isTwoCnt: boolean; isFourCnt: boolean };
+  }>({});
+
+  // Hàm xử lý sự kiện click cho "20"
+  const handleClickTowCnt = (bay: string) => {
+    setCntStatus((prevState) => ({
+      ...prevState,
+      [bay]: { isTwoCnt: !prevState[bay]?.isTwoCnt, isFourCnt: false },
+    }));
+  };
+
+  // Hàm xử lý sự kiện click cho "40"
+  const handleClickFourCnt = (bay: string) => {
+    setCntStatus((prevState) => ({
+      ...prevState,
+      [bay]: { isTwoCnt: false, isFourCnt: !prevState[bay]?.isFourCnt },
+    }));
+  };
   useEffect(() => {
     // Temporary storage for processing data before setting state
     const tempCBayRow: { [bay: string]: { [pos: number]: string } } = {};
@@ -48,7 +86,7 @@ const BayContainer: React.FC = () => {
 
     // Load saved data from localStorage, assuming cBay is an array of SavedData objects
     const cBay: SavedData[] = JSON.parse(
-      localStorage.getItem("ship-design") || "[]"
+      localStorage.getItem("ship-design-main") || "[]"
     );
 
     // Iterate through cBay to categorize data into respective bay configurations based on cloai
@@ -137,10 +175,28 @@ const BayContainer: React.FC = () => {
 
   useEffect(() => {
     const allBayData: SavedData[] = JSON.parse(
-      localStorage.getItem("ship-design") || "[]"
+      localStorage.getItem("ship-design-main") || "[]"
     );
     const uniqueBays = Array.from(new Set(allBayData.map((item) => item.cBay)));
-    setSelectedBay(uniqueBays);
+    // Create an order map based on dataBay
+    const bayOrderMap = dataBay.reduce((acc, { bay }, index) => {
+      acc[bay] = index;
+      return acc;
+    }, {} as { [key: string]: number });
+
+    // Sort and filter to keep only odd-numbered bays
+    const sortedOddBays = uniqueBays
+      .filter((bay) => parseInt(bay) % 2 !== 0) // Filter odd-numbered bays
+      .sort(
+        (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
+      );
+    const sortedEvenBays = uniqueBays
+      .filter((bay) => parseInt(bay) % 2 === 0) // Filter even-numbered bays
+      .sort(
+        (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
+      );
+    setSelectedBayEVEN(sortedEvenBays);
+    setSelectedBay(sortedOddBays);
 
     const tempSelectedDivsMap: { [bay: string]: Set<string> } = {};
     const tempBlockedDivsMap: { [bay: string]: Set<string> } = {};
@@ -180,80 +236,77 @@ const BayContainer: React.FC = () => {
     setDangeredDivsMap(tempDangeredDivsMap);
     setHighedDivsMap(tempHighedDivsMap);
     setSnowedDivsMap(tempSnowedDivsMap);
-  }, []);
+  }, [dataBay]);
+  // Group bays into pairs
+  const bayPairs = [];
+
+  for (let i = 0; i < selectedBay.length; i += 2) {
+    bayPairs.push(selectedBay.slice(i, i + 2));
+  }
+
+  const baysWithSpans = new Set(
+    bayPairs.map((pair) => pair[0]) // Take the first item of each pair
+  );
+  const baysEven = new Set(
+    bayPairs.map((pair) => pair[1]) // Take the first item of each pair
+  );
 
   return (
-    <>
-      {selectedBay.map((selectedBay) => (
-        <>
-          <div className="section__bay">
-            <div className="title-bay__main">Bay {selectedBay}</div>
-            <div className="modal-content-container">
-              {/* Filtered Rows in Grid Boong */}
-              <div className="boogn-mainn">
-                <div className="boong-title">D</div>
-                <div className="row-boong-main">
-                  <div className="row-boong">
-                    {cBayRow[selectedBay] &&
-                      Object.entries(cBayRow[selectedBay]).map(
-                        ([rowIndex, value]) => (
-                          <div key={rowIndex} className="row-item">
-                            {value}
-                          </div>
+    <div style={{ overflowX: "auto", whiteSpace: "nowrap", width: "100%" }}>
+      <div style={{ display: "inline-flex" }}>
+        {bayPairs.map((selectedBay, colIndex) => (
+          <div
+            key={colIndex}
+            style={{
+              display: "inline-block",
+              padding: "8px",
+              marginRight: "16px",
+              boxSizing: "border-box",
+              textAlign: "center",
+            }}
+          >
+            {selectedBay.map((selectedBay) => (
+              <>
+                <div className="section__bay">
+                  <div className="title-bay__main">
+                    Bay {selectedBay}{" "}
+                    {baysEven.has(selectedBay) && (
+                      <span>
+                        (
+                        {[...selectedBayEVEN]
+                          .reverse()
+                          .find(
+                            (evenBay) =>
+                              parseInt(evenBay) <= parseInt(selectedBay)
+                          )}
                         )
-                      )}
+                      </span>
+                    )}
                   </div>
-                  <div className="tier-boong-main">
-                    <div className="modal-grid-horizontal">
-                      {Array.from({ length: data.row }).map((_, rowIndex) => {
-                        // Kiểm tra nếu hàng (`tier`) hiện tại có ô nào được chọn hoặc bị khóa
-                        const tierHasSelectedOrBlockedCells = Array.from({
-                          length: data.tier,
-                        }).some((_, tierIndex) => {
-                          const key = `boong-${tierIndex}-${rowIndex}`;
-                          return (
-                            selectedDivsMap[selectedBay]?.has(key) ||
-                            blockedDivsMap[selectedBay]?.has(key) ||
-                            dangeredDivsMap[selectedBay]?.has(key) ||
-                            highedDivsMap[selectedBay]?.has(key) ||
-                            snowedDivsMap[selectedBay]?.has(key)
-                          );
-                        });
-
-                        if (!tierHasSelectedOrBlockedCells) return null;
-
-                        return (
-                          <div
-                            className="modal-row"
-                            key={`boong-tier-${rowIndex}`}
-                          >
-                            {Array.from({ length: data.tier }).map(
-                              (_, tierIndex) => {
-                                const key = `boong-${tierIndex}-${rowIndex}`;
-                                const isSelected =
-                                  selectedDivsMap[selectedBay]?.has(key);
-                                const isBlocked =
-                                  blockedDivsMap[selectedBay]?.has(key);
-                                const isDanger =
-                                  dangeredDivsMap[selectedBay]?.has(key);
-                                const isHigh =
-                                  highedDivsMap[selectedBay]?.has(key);
-                                const isSnow =
-                                  snowedDivsMap[selectedBay]?.has(key);
-
-                                // Determine the display text based on the state
-                                let displayText = "";
-                                if (isBlocked) displayText = "";
-                                else if (isDanger) displayText = "";
-                                else if (isHigh) displayText = "";
-                                else if (isSnow) displayText = "";
-                                else if (isSelected) displayText = "";
-
-                                // Kiểm tra nếu cột (`row`) hiện tại có ô nào được chọn, bị khóa, hoặc ở trạng thái khác
-                                const rowHasSelectedOrBlockedOrOtherCells =
+                  <div className="modal-content-container">
+                    {/* Filtered Rows in Grid Boong */}
+                    <div className="boogn-mainn">
+                      <div className="boong-title">D</div>
+                      <div className="row-boong-main">
+                        <div className="row-boong">
+                          {cBayRow[selectedBay] &&
+                            Object.entries(cBayRow[selectedBay]).map(
+                              ([rowIndex, value]) => (
+                                <div key={rowIndex} className="row-item">
+                                  {value}
+                                </div>
+                              )
+                            )}
+                        </div>
+                        <div className="tier-boong-main">
+                          <div className="modal-grid-horizontal">
+                            {Array.from({ length: data.row }).map(
+                              (_, rowIndex) => {
+                                // Kiểm tra nếu hàng (`tier`) hiện tại có ô nào được chọn hoặc bị khóa
+                                const tierHasSelectedOrBlockedCells =
                                   Array.from({
-                                    length: data.row,
-                                  }).some((_, rowIndex) => {
+                                    length: data.tier,
+                                  }).some((_, tierIndex) => {
                                     const key = `boong-${tierIndex}-${rowIndex}`;
                                     return (
                                       selectedDivsMap[selectedBay]?.has(key) ||
@@ -264,190 +317,286 @@ const BayContainer: React.FC = () => {
                                     );
                                   });
 
-                                if (!rowHasSelectedOrBlockedOrOtherCells)
-                                  return null; // Bỏ qua cột nếu không có ô nào ở trạng thái cần thiết
+                                if (!tierHasSelectedOrBlockedCells) return null;
 
                                 return (
                                   <div
-                                    key={key}
-                                    className={`modal-cell ${
-                                      isBlocked
-                                        ? "blocked"
-                                        : isDanger
-                                        ? "danger"
-                                        : isHigh
-                                        ? "high"
-                                        : isSnow
-                                        ? "snow"
-                                        : isSelected
-                                        ? "selected"
-                                        : "unselected"
-                                    }`}
+                                    className="modal-row"
+                                    key={`boong-tier-${rowIndex}`}
                                   >
-                                    {displayText}
+                                    {Array.from({ length: data.tier }).map(
+                                      (_, tierIndex) => {
+                                        const key = `boong-${tierIndex}-${rowIndex}`;
+                                        const isSelected =
+                                          selectedDivsMap[selectedBay]?.has(
+                                            key
+                                          );
+                                        const isBlocked =
+                                          blockedDivsMap[selectedBay]?.has(key);
+                                        const isDanger =
+                                          dangeredDivsMap[selectedBay]?.has(
+                                            key
+                                          );
+                                        const isHigh =
+                                          highedDivsMap[selectedBay]?.has(key);
+                                        const isSnow =
+                                          snowedDivsMap[selectedBay]?.has(key);
+
+                                        // Determine the display text based on the state
+                                        let displayText = "";
+                                        if (isBlocked) displayText = "";
+                                        else if (isDanger) displayText = "";
+                                        else if (isHigh) displayText = "";
+                                        else if (isSnow) displayText = "";
+                                        else if (isSelected) displayText = "";
+
+                                        // Kiểm tra nếu cột (`row`) hiện tại có ô nào được chọn, bị khóa, hoặc ở trạng thái khác
+                                        const rowHasSelectedOrBlockedOrOtherCells =
+                                          Array.from({
+                                            length: data.row,
+                                          }).some((_, rowIndex) => {
+                                            const key = `boong-${tierIndex}-${rowIndex}`;
+                                            return (
+                                              selectedDivsMap[selectedBay]?.has(
+                                                key
+                                              ) ||
+                                              blockedDivsMap[selectedBay]?.has(
+                                                key
+                                              ) ||
+                                              dangeredDivsMap[selectedBay]?.has(
+                                                key
+                                              ) ||
+                                              highedDivsMap[selectedBay]?.has(
+                                                key
+                                              ) ||
+                                              snowedDivsMap[selectedBay]?.has(
+                                                key
+                                              )
+                                            );
+                                          });
+
+                                        if (
+                                          !rowHasSelectedOrBlockedOrOtherCells
+                                        )
+                                          return null; // Bỏ qua cột nếu không có ô nào ở trạng thái cần thiết
+
+                                        return (
+                                          <div
+                                            key={key}
+                                            className={`modal-cell ${
+                                              isBlocked
+                                                ? "blocked"
+                                                : isDanger
+                                                ? "danger"
+                                                : isHigh
+                                                ? "high"
+                                                : isSnow
+                                                ? "snow"
+                                                : isSelected
+                                                ? "selected"
+                                                : "unselected"
+                                            }`}
+                                          >
+                                            {displayText}
+                                          </div>
+                                        );
+                                      }
+                                    )}
                                   </div>
                                 );
                               }
                             )}
                           </div>
-                        );
-                      })}
+                          <div className="tier-boong">
+                            {cBayTier[selectedBay] &&
+                              Object.entries(cBayTier[selectedBay]).map(
+                                ([rowIndex, value]) => (
+                                  <div key={rowIndex} className="tier-item">
+                                    {value}
+                                  </div>
+                                )
+                              )}
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="tier-boong">
-                      {cBayTier[selectedBay] &&
-                        Object.entries(cBayTier[selectedBay]).map(
-                          ([rowIndex, value]) => (
-                            <div key={rowIndex} className="tier-item">
-                              {value}
-                            </div>
-                          )
-                        )}
-                    </div>
-                  </div>
-                </div>
-              </div>
 
-              {/* Filtered Rows in Grid Nắp Hầm, matching Boong */}
-              <div className="modal-grid-horizontal nap__ham">
-                {Array.from({ length: dataNap.rowNap }).map((_, rowIndex) => {
-                  const rowHasSelectedOrBlockedCells = Array.from({
-                    length: dataNap.tierNap,
-                  }).some((_, tierIndex) => {
-                    const key = `nap_ham-${tierIndex}-${rowIndex}`;
-                    return (
-                      selectedDivsMap[selectedBay]?.has(key) ||
-                      blockedDivsMap[selectedBay]?.has(key)
-                    );
-                  });
+                    {/* Filtered Rows in Grid Nắp Hầm, matching Boong */}
+                    <div className="modal-grid-horizontal nap__ham">
+                      {Array.from({ length: dataNap.rowNap }).map(
+                        (_, rowIndex) => {
+                          const rowHasSelectedOrBlockedCells = Array.from({
+                            length: dataNap.tierNap,
+                          }).some((_, tierIndex) => {
+                            const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                            return (
+                              selectedDivsMap[selectedBay]?.has(key) ||
+                              blockedDivsMap[selectedBay]?.has(key)
+                            );
+                          });
 
-                  return rowHasSelectedOrBlockedCells ? (
-                    <div
-                      className="modal-column"
-                      key={`nap_ham-row-${rowIndex}`}
-                    >
-                      {Array.from({ length: dataNap.tierNap }).map(
-                        (_, tierIndex) => {
-                          const key = `nap_ham-${tierIndex}-${rowIndex}`;
-                          return (
+                          return rowHasSelectedOrBlockedCells ? (
                             <div
-                              key={key}
-                              className={`modal-cell_nap ${
-                                selectedDivsMap[selectedBay]?.has(key)
-                                  ? "selected"
-                                  : "unselected"
-                              }`}
-                            ></div>
-                          );
+                              className="modal-column"
+                              key={`nap_ham-row-${rowIndex}`}
+                            >
+                              {Array.from({ length: dataNap.tierNap }).map(
+                                (_, tierIndex) => {
+                                  const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                                  return (
+                                    <div
+                                      key={key}
+                                      className={`modal-cell_nap ${
+                                        selectedDivsMap[selectedBay]?.has(key)
+                                          ? "selected"
+                                          : "unselected"
+                                      }`}
+                                    ></div>
+                                  );
+                                }
+                              )}
+                            </div>
+                          ) : null;
                         }
                       )}
                     </div>
-                  ) : null;
-                })}
-              </div>
 
-              {/* Filtered Rows in Grid Hầm, matching Boong */}
+                    {/* Filtered Rows in Grid Hầm, matching Boong */}
 
-              {/* Filtered Rows in Grid Boong */}
+                    {/* Filtered Rows in Grid Boong */}
 
-              <div className="tier-ham-main">
-                <div className="ham_title">H</div>
-                <div className="row-ham-main">
-                  <div className="modal-grid-horizontal">
-                    {Array.from({ length: data.row }).map((_, rowIndex) => {
-                      const rowHasSelectedOrBlockedCells = Array.from({
-                        length: data.tier,
-                      }).some((_, tierIndex) => {
-                        const key = `boong-${tierIndex}-${rowIndex}`;
-                        return (
-                          selectedDivsMap[selectedBay]?.has(key) ||
-                          blockedDivsMap[selectedBay]?.has(key) ||
-                          dangeredDivsMap[selectedBay]?.has(key) ||
-                          highedDivsMap[selectedBay]?.has(key) ||
-                          snowedDivsMap[selectedBay]?.has(key)
-                        );
-                      });
+                    <div className="tier-ham-main">
+                      <div className="ham_title">H</div>
+                      <div className="row-ham-main">
+                        <div className="modal-grid-horizontal">
+                          {Array.from({ length: data.row }).map(
+                            (_, rowIndex) => {
+                              const rowHasSelectedOrBlockedCells = Array.from({
+                                length: data.tier,
+                              }).some((_, tierIndex) => {
+                                const key = `boong-${tierIndex}-${rowIndex}`;
+                                return (
+                                  selectedDivsMap[selectedBay]?.has(key) ||
+                                  blockedDivsMap[selectedBay]?.has(key) ||
+                                  dangeredDivsMap[selectedBay]?.has(key) ||
+                                  highedDivsMap[selectedBay]?.has(key) ||
+                                  snowedDivsMap[selectedBay]?.has(key)
+                                );
+                              });
 
-                      return rowHasSelectedOrBlockedCells ? (
-                        <div
-                          className="modal-column"
-                          key={`ham-row-${rowIndex}`}
-                        >
-                          {Array.from({
-                            length:
-                              dataBay.find((b) => b.bay === selectedBay)
-                                ?.hamTier || 0,
-                          }).map((_, tierIndex) => {
-                            const key = `ham-${tierIndex}-${rowIndex}`;
-                            const isSelected =
-                              selectedDivsMap[selectedBay]?.has(key);
-                            const isBlocked =
-                              blockedDivsMap[selectedBay]?.has(key);
-                            const isDanger =
-                              dangeredDivsMap[selectedBay]?.has(key);
-                            const isHigh = highedDivsMap[selectedBay]?.has(key);
-                            const isSnow = snowedDivsMap[selectedBay]?.has(key);
+                              return rowHasSelectedOrBlockedCells ? (
+                                <div
+                                  className="modal-column"
+                                  key={`ham-row-${rowIndex}`}
+                                >
+                                  {Array.from({
+                                    length:
+                                      dataBay.find((b) => b.bay === selectedBay)
+                                        ?.hamTier || 0,
+                                  }).map((_, tierIndex) => {
+                                    const key = `ham-${tierIndex}-${rowIndex}`;
+                                    const isSelected =
+                                      selectedDivsMap[selectedBay]?.has(key);
+                                    const isBlocked =
+                                      blockedDivsMap[selectedBay]?.has(key);
+                                    const isDanger =
+                                      dangeredDivsMap[selectedBay]?.has(key);
+                                    const isHigh =
+                                      highedDivsMap[selectedBay]?.has(key);
+                                    const isSnow =
+                                      snowedDivsMap[selectedBay]?.has(key);
 
-                            // Determine the display text based on the state
-                            let displayText = "";
-                            if (isBlocked) displayText = "";
-                            else if (isDanger) displayText = "";
-                            else if (isHigh) displayText = "";
-                            else if (isSnow) displayText = "";
-                            else if (isSelected) displayText = "";
+                                    // Determine the display text based on the state
+                                    let displayText = "";
+                                    if (isBlocked) displayText = "";
+                                    else if (isDanger) displayText = "";
+                                    else if (isHigh) displayText = "";
+                                    else if (isSnow) displayText = "";
+                                    else if (isSelected) displayText = "";
 
-                            return (
-                              <div
-                                key={key}
-                                className={`modal-cell ${
-                                  isBlocked
-                                    ? "blocked"
-                                    : isDanger
-                                    ? "danger"
-                                    : isHigh
-                                    ? "high"
-                                    : isSnow
-                                    ? "snow"
-                                    : isSelected
-                                    ? "selected"
-                                    : "unselected"
-                                }`}
-                              >
-                                {displayText}
+                                    return (
+                                      <div
+                                        key={key}
+                                        className={`modal-cell ${
+                                          isBlocked
+                                            ? "blocked"
+                                            : isDanger
+                                            ? "danger"
+                                            : isHigh
+                                            ? "high"
+                                            : isSnow
+                                            ? "snow"
+                                            : isSelected
+                                            ? "selected"
+                                            : "unselected"
+                                        }`}
+                                      >
+                                        {displayText}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : null;
+                            }
+                          )}
+                        </div>
+                        <div className="row-ham">
+                          {cBayHamRow[selectedBay] &&
+                            Object.entries(cBayHamRow[selectedBay]).map(
+                              ([rowIndex, value]) => (
+                                <div key={rowIndex} className="row-item">
+                                  {value}
+                                </div>
+                              )
+                            )}
+                        </div>
+                      </div>
+
+                      <div className="tier-ham">
+                        {cBayHamTier[selectedBay] &&
+                          Object.entries(cBayHamTier[selectedBay]).map(
+                            ([rowIndex, value]) => (
+                              <div key={rowIndex} className="tier-item">
+                                {value}
                               </div>
-                            );
-                          })}
-                        </div>
-                      ) : null;
-                    })}
-                  </div>
-                  <div className="row-ham">
-                    {cBayHamRow[selectedBay] &&
-                      Object.entries(cBayHamRow[selectedBay]).map(
-                        ([rowIndex, value]) => (
-                          <div key={rowIndex} className="row-item">
-                            {value}
-                          </div>
-                        )
-                      )}
+                            )
+                          )}
+                      </div>
+                    </div>
                   </div>
                 </div>
-
-                <div className="tier-ham">
-                  {cBayHamTier[selectedBay] &&
-                    Object.entries(cBayHamTier[selectedBay]).map(
-                      ([rowIndex, value]) => (
-                        <div key={rowIndex} className="tier-item">
-                          {value}
-                        </div>
-                      )
-                    )}
-                </div>
-              </div>
-            </div>
+                {baysWithSpans.has(selectedBay) && (
+                  <>
+                    <div style={{ textAlign: "left", paddingLeft: "12px" }}>
+                      <span
+                        onClick={() => handleClickTowCnt(selectedBay)}
+                        className={
+                          cntStatus[selectedBay]?.isTwoCnt
+                            ? "span_cnrt active"
+                            : "span_cnrt"
+                        }
+                      >
+                        20
+                      </span>
+                      <span
+                        onClick={() => handleClickFourCnt(selectedBay)}
+                        className={
+                          cntStatus[selectedBay]?.isFourCnt
+                            ? "span_cnrt active"
+                            : "span_cnrt"
+                        }
+                      >
+                        40
+                      </span>
+                    </div>
+                  </>
+                )}
+              </>
+            ))}
           </div>
-        </>
-      ))}
-    </>
+        ))}
+      </div>
+    </div>
   );
 };
 

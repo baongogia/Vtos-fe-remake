@@ -80,11 +80,11 @@ const Commodity: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("commodityCode"), data.cmdCD, 50, true)) {
+      if (!validateField(t("commodityCode"), data.cmdCD, true)) {
         newErrors.push("cmdCD");
         isValid = false;
       }
-      if (!validateField(t("commodityName"), data.cmdName, 400, true)) {
+      if (!validateField(t("commodityName"), data.cmdName, true)) {
         newErrors.push("cmdName");
         isValid = false;
       }
@@ -146,6 +146,7 @@ const Commodity: React.FC = () => {
     () => [
       {
         field: "cmdCD",
+        headerClass: "header-with-asterisk",
         headerName:
           t("commodityCode") +
           (validationErrors.includes("cmdCD") ? " ⚠️" : ""),
@@ -160,6 +161,7 @@ const Commodity: React.FC = () => {
       },
       {
         field: "cmdName",
+        headerClass: "header-with-asterisk",
         headerName:
           t("commodityName") +
           (validationErrors.includes("cmdName") ? " ⚠️" : ""),
@@ -172,14 +174,9 @@ const Commodity: React.FC = () => {
       },
       {
         field: "cargoType2",
-        headerName:
-          t("commodityType") +
-          (validationErrors.includes("cargoType2") ? " ⚠️" : ""),
+        headerName: t("commodityType"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("cargoType2")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+
         width: 230,
       },
     ],
@@ -389,7 +386,7 @@ const Commodity: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch}/>
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

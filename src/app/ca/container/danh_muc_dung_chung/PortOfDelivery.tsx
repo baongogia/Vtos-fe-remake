@@ -84,11 +84,11 @@ const PortOfDelivery: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noId"), data.gnrlCode, 50, true)) {
+      if (!validateField(t("noId"), data.gnrlCode,  true)) {
         newErrors.push("gnrlCode");
         isValid = false;
       }
-      if (!validateField(t("description"), data.gnrlNm, 400, true)) {
+      if (!validateField(t("description"), data.gnrlNm,  true)) {
         newErrors.push("gnrlNm");
         isValid = false;
       }
@@ -150,6 +150,7 @@ const PortOfDelivery: React.FC = () => {
     () => [
       {
         field: "gnrlCode",
+        headerClass: "header-with-asterisk",
         headerName:
           t("code") + (validationErrors.includes("gnrlCode") ? " ⚠️" : ""),
         editable: true,
@@ -162,6 +163,7 @@ const PortOfDelivery: React.FC = () => {
       }, // Translated column header
       {
         field: "gnrlNm",
+        headerClass: "header-with-asterisk",
         headerName:
           t("description") + (validationErrors.includes("gnrlNm") ? " ⚠️" : ""),
         editable: true,
