@@ -57,6 +57,48 @@ const BayContainer: React.FC = () => {
     [bay: string]: { [pos: number]: string };
   }>({});
 
+  const findMaxLengths = () => {
+    let maxCBayTierLength = 0;
+    let maxCBayHamTierLength = 0;
+
+    // Find the maximum length in cBayTier
+    Object.keys(cBayTier).forEach((bay) => {
+      const tierLength = Object.keys(cBayTier[bay]).length;
+      if (tierLength > maxCBayTierLength) {
+        maxCBayTierLength = tierLength;
+      }
+    });
+
+    // Find the maximum length in cBayHamTier
+    Object.keys(cBayHamTier).forEach((bay) => {
+      const hamTierLength = Object.keys(cBayHamTier[bay]).length;
+      if (hamTierLength > maxCBayHamTierLength) {
+        maxCBayHamTierLength = hamTierLength;
+      }
+    });
+
+    return { maxCBayTierLength, maxCBayHamTierLength };
+  };
+  const getRowHeightDifference = (currentBay: string) => {
+    // Find the maximum row height
+    const maxHeight = findMaxLengths().maxCBayTierLength;
+
+    // Get the height of the current bay (row count)
+    const currentBayHeight = cBayTier[currentBay]
+      ? Object.keys(cBayTier[currentBay]).length
+      : 0;
+
+    // Calculate the difference
+    return maxHeight - currentBayHeight;
+  };
+
+  useEffect(() => {
+    // Calculate the maximum lengths for cBayTier and cBayHamTier
+    const { maxCBayTierLength, maxCBayHamTierLength } = findMaxLengths();
+    console.log("The longest length in cBayTier is:", maxCBayTierLength);
+    console.log("The longest length in cBayHamTier is:", maxCBayHamTierLength);
+  }, [cBayTier, cBayHamTier]);
+
   // Sử dụng object để lưu trạng thái isTwoCnt và isFourCnt cho từng bay
   const [cntStatus, setCntStatus] = useState<{
     [bay: string]: { isTwoCnt: boolean; isFourCnt: boolean };
@@ -77,6 +119,7 @@ const BayContainer: React.FC = () => {
       [bay]: { isTwoCnt: false, isFourCnt: !prevState[bay]?.isFourCnt },
     }));
   };
+
   useEffect(() => {
     // Temporary storage for processing data before setting state
     const tempCBayRow: { [bay: string]: { [pos: number]: string } } = {};
@@ -150,11 +193,6 @@ const BayContainer: React.FC = () => {
     setCBayTier(tempCBayTier); // Store with position-based keys
     setCBayHamRow(tempCBayHamRow);
     setCBayHamTier(tempCBayHamTier); // Store with position-based keys
-
-    console.log("cBayRow:", tempCBayRow);
-    console.log("cBayTier:", tempCBayTier);
-    console.log("cBayHamRow:", tempCBayHamRow);
-    console.log("cBayHamTier:", tempCBayHamTier);
   }, []);
 
   const [selectedDivsMap, setSelectedDivsMap] = useState<{
@@ -238,7 +276,7 @@ const BayContainer: React.FC = () => {
     setSnowedDivsMap(tempSnowedDivsMap);
   }, [dataBay]);
   // Group bays into pairs
-  const bayPairs = [];
+  const bayPairs: string[][] = [];
 
   for (let i = 0; i < selectedBay.length; i += 2) {
     bayPairs.push(selectedBay.slice(i, i + 2));
@@ -250,6 +288,64 @@ const BayContainer: React.FC = () => {
   const baysEven = new Set(
     bayPairs.map((pair) => pair[1]) // Take the first item of each pair
   );
+
+  const allBayData: SavedData[] = JSON.parse(
+    localStorage.getItem("ship-design-main") || "[]"
+  );
+
+  const handleCellClick = (
+    bay: string,
+    tier: number,
+    row: number,
+    cellType: string
+  ) => {
+    // Tạo posxios từ cellType, tier, và row
+    const posxios = `${cellType}-${tier}-${row}`;
+    console.log(`Đang tìm dữ liệu tại Bay ${bay}, Vị trí: ${posxios}`);
+
+    // Tìm dữ liệu cell trong allBayData cho bay đã chọn và posxios
+    const cellData = allBayData.find(
+      (data) => data.cBay === bay && data.posxios === posxios
+    );
+
+    // Nếu tìm thấy dữ liệu của ô trong bay đã chọn, lấy thông tin cRow và cTier
+    if (cellData) {
+      const { cRow, cTier } = cellData;
+      console.log(cellData);
+
+      // Tìm cặp bay của bay hiện tại
+      const bayPair = bayPairs.find((pair) => pair.includes(bay));
+
+      // Nếu tìm thấy cặp bay, sử dụng cRow và cTier để tìm bay còn lại
+      if (bayPair) {
+        bayPair.forEach((otherBay) => {
+          // Bỏ qua bay đã chọn
+          if (otherBay !== bay) {
+            // Tìm dữ liệu cell trong allBayData cho bay còn lại với cùng cRow và cTier
+            const otherCellData = allBayData.find(
+              (data) =>
+                data.cBay === otherBay &&
+                data.cRow === cRow &&
+                data.cTier === cTier
+            );
+
+            // Log dữ liệu của bay còn lại nếu tìm thấy
+            if (otherCellData) {
+              console.log(otherCellData);
+            } else {
+              console.log(
+                `Không tìm thấy dữ liệu cho Bay ${otherBay} với Row ${cRow} và Tier ${cTier}`
+              );
+            }
+          }
+        });
+      } else {
+        console.log(`Không tìm thấy cặp bay cho Bay ${bay}`);
+      }
+    } else {
+      console.log(`Không có dữ liệu cho Bay ${bay} tại Vị trí ${posxios}`);
+    }
+  };
 
   return (
     <div style={{ overflowX: "auto", whiteSpace: "nowrap", width: "100%" }}>
@@ -288,7 +384,14 @@ const BayContainer: React.FC = () => {
                     <div className="boogn-mainn">
                       <div className="boong-title">D</div>
                       <div className="row-boong-main">
-                        <div className="row-boong">
+                        <div
+                          className="row-boong"
+                          style={{
+                            marginBottom: `${
+                              28 * 1.5 * getRowHeightDifference(selectedBay)
+                            }px`,
+                          }}
+                        >
                           {cBayRow[selectedBay] &&
                             Object.entries(cBayRow[selectedBay]).map(
                               ([rowIndex, value]) => (
@@ -383,6 +486,14 @@ const BayContainer: React.FC = () => {
                                         return (
                                           <div
                                             key={key}
+                                            onClick={() =>
+                                              handleCellClick(
+                                                selectedBay,
+                                                tierIndex,
+                                                rowIndex,
+                                                "boong"
+                                              )
+                                            }
                                             className={`modal-cell ${
                                               isBlocked
                                                 ? "blocked"
