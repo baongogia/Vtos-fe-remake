@@ -108,7 +108,7 @@ const ProductManifest: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("containerNumber"), data.cntrNo, 50, true)) {
+      if (!validateField(t("containerNumber"), data.cntrNo, true)) {
         newErrors.push("cntrNo");
         isValid = false;
       }
