@@ -293,8 +293,10 @@ function InfoMethod() {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addMethodDelivery(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(([_, value]) => value !== "")
+              ) as dtoMethodDelivery;
+              await addMethodDelivery(filteredRow);
             })
           );
           toast.success(
