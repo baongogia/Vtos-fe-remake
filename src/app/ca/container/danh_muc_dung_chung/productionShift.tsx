@@ -98,7 +98,7 @@ const ProductionShift: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noId"), data.gnrlCode,  true)) {
+      if (!validateField(t("noId"), data.gnrlCode, true)) {
         newErrors.push("gnrlCode");
         isValid = false;
       }

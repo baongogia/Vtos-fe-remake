@@ -84,10 +84,10 @@ const Commodity: React.FC = () => {
         newErrors.push("cmdCD");
         isValid = false;
       }
-      if (!validateField(t("commodityName"), data.cmdName, true)) {
-        newErrors.push("cmdName");
-        isValid = false;
-      }
+      // if (!validateField(t("commodityName"), data.cmdName, true)) {
+      //   newErrors.push("cmdName");
+      //   isValid = false;
+      // }
 
       setValidationErrors(newErrors);
 
@@ -195,6 +195,7 @@ const Commodity: React.FC = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  // Save
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       // Remove duplicates by cusID within editedRows (keep the latest entry)
@@ -256,8 +257,14 @@ const Commodity: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addCommodity(row);
+              // Filter out empty or undefined values from the row
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== undefined && value !== ""
+                )
+              ) as dtoCommodity;
+
+              await addCommodity(filteredRow);
             })
           );
           toast.success(

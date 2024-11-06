@@ -179,6 +179,7 @@ const WorkerTeam: React.FC = () => {
       {
         field: "departmentCD",
         headerName: t("groupType"),
+        headerClass: "header-with-asterisk",
         editable: true,
 
         width: 230,
@@ -187,14 +188,13 @@ const WorkerTeam: React.FC = () => {
         field: "action",
         headerName: t("operationalStatus"),
         editable: true,
-
+        headerClass: "header-with-asterisk",
         width: 230,
       },
       {
         field: "workerGroupType",
         headerName: t("branch"),
         editable: true,
-
         width: 230,
       },
     ],
@@ -278,8 +278,10 @@ const WorkerTeam: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addWGroup(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(([, value]) => value !== "")
+              ) as dtoWGroup;
+              await addWGroup(filteredRow);
             })
           );
           toast.success(
