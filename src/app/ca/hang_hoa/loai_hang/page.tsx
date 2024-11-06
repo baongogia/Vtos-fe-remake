@@ -88,7 +88,7 @@ const CommodityType: React.FC = () => {
       let isValid = true;
       const newErrors: string[] = [];
 
-      // Apply validation checks
+      // Apply validation checks only for the `code` field
       if (!validateField(t("commodityTypeCode"), data.code, true)) {
         newErrors.push("code");
         isValid = false;
@@ -117,6 +117,7 @@ const CommodityType: React.FC = () => {
     },
     [t, rowStatus]
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
@@ -149,12 +150,11 @@ const CommodityType: React.FC = () => {
     () => [
       {
         field: "code",
-
         headerClass: "header-with-asterisk",
         headerName:
           t("commodityTypeCode") +
           (validationErrors.includes("code") ? " ⚠️" : ""),
-        editable: (params) => !params.data.id,
+        editable: true,
         cellStyle: (params) => {
           // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
@@ -167,7 +167,7 @@ const CommodityType: React.FC = () => {
         field: "description",
         headerName: t("commodityTypeDescription"),
         editable: true,
-
+        headerClass: "header-with-asterisk",
         width: 230,
       },
     ],
@@ -191,14 +191,14 @@ const CommodityType: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      // Remove duplicates by code within editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.code === row.code);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoCargoType[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      // Check if there are any duplicate code entries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) => existingRow.code === row.code && existingRow !== row
@@ -212,11 +212,12 @@ const CommodityType: React.FC = () => {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
+
       const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
+      const newRows = uniqueEditedRows.filter(
         (row) => !rowDataTemp.some((existing) => existing.code === row.code)
       );
-      const updatedRows = editedRows.filter((row) => {
+      const updatedRows = uniqueEditedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
           (existing) => existing.code === row.code
         );
@@ -228,13 +229,12 @@ const CommodityType: React.FC = () => {
       });
 
       try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
-
+        // Validate each row before saving
+        const invalidRows = uniqueEditedRows.filter(
+          (row) => !validateRowData(row)
+        );
         if (invalidRows.length > 0) {
           toast.error(mes("error.invalidData"));
-
-          // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some((invalidRow) => invalidRow.code === row.code)
@@ -242,15 +242,19 @@ const CommodityType: React.FC = () => {
                 : row
             )
           );
-          return; // Dừng lại nếu có lỗi
+          return; // Stop if there are invalid rows
         }
 
-        // Xử lý thêm các hàng mới
+        // Handle adding new rows
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addCargoType(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== undefined && value !== ""
+                )
+              ) as dtoCargoType;
+              await addCargoType(filteredRow);
             })
           );
           toast.success(
@@ -258,16 +262,17 @@ const CommodityType: React.FC = () => {
           );
         }
 
-        // Xử lý cập nhật các hàng đã có
+        // Handle updating existing rows
         if (updatedRows.length > 0) {
           await Promise.all(
             updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow = {
-                code: row.code,
-                description: row.description,
-              };
-              await updateCargoType(row.id, updatedRow);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== undefined && value !== ""
+                )
+              ) as Partial<dtoCargoType>;
+              console.log(filteredRow);
+              await updateCargoType(row.id, filteredRow as dtoCargoType);
             })
           );
           toast.success(
@@ -275,10 +280,10 @@ const CommodityType: React.FC = () => {
           );
         }
 
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        // Update rowData to mark saved rows as successful
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.code === row.code)
+            uniqueEditedRows.some((editedRow) => editedRow.code === row.code)
               ? { ...row, isError: false, isSaved: true }
               : row
           )

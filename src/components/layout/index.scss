@@ -31,9 +31,10 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
   z-index: 10;
   top: 0;
   left: 71px;
+  width: auto;
   height: 100vh;
   background-color: #fff;
-  animation-duration: 0.5s;
+  animation-duration: 0.7s;
   animation-fill-mode: forwards;
 
   &.slide-in {
