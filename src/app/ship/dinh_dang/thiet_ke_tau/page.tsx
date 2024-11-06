@@ -38,7 +38,7 @@ interface Option {
 }
 
 function ShipDesign() {
-  const [selectedValues, setSelectedValues] = useState<Option[]>([]);
+  const [selectedValues, setSelectedValues] = useState<any>([]);
   const data = { row: 24, tier: 17 };
   const dataNap = { rowNap: 118, tierNap: 2 };
   const [dataBay, setDataBay] = useState([
@@ -68,7 +68,7 @@ function ShipDesign() {
     { bay: "31", hamTier: 5, soKhoang: 8 },
   ]);
   // const [tempBays, setTempBays] = useState<{ bay: string }[]>([]);
-  const options = [
+  const options: Option[] = [
     { label: "Boong", value: "boong" },
     { label: "Hầm", value: "ham" },
     { label: "Nắp Hầm", value: "nap_ham" },
@@ -177,39 +177,36 @@ function ShipDesign() {
   const handleCopyClick = () => {
     setIsCopyActive((prev) => !prev);
     setIsPasteActive(false);
+    setCopiedData([]); // Clear previous copied data
 
-    // Retrieve and parse data from localStorage
+    // Retrieve data from localStorage
     const localStorageData: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design") || "[]"
     );
-    console.log("Data in localStorage:", localStorageData);
 
-    console.log("Selected Values:", selectedValues);
-
-    // Filter only based on posxios prefix without checking for cBay
+    // Filter to include only data from the selected bay and matching posxios prefixes
     const dataToCopy: SavedData[] = localStorageData.filter(
       (data: SavedData) => {
-        const posxiosPrefix: any = data.posxios.split("-")[0];
-        const matchesPrefix = selectedValues.includes(posxiosPrefix);
+        const posxiosPrefix = data.posxios.split("-")[0]; // Get prefix from posxios
 
-        // Log for debugging
-        console.log(
-          `Checking posxiosPrefix: ${posxiosPrefix}, matchesPrefix: ${matchesPrefix}`
+        return (
+          data.cBay === selectedBay && selectedValues.includes(posxiosPrefix)
         );
-
-        return matchesPrefix;
       }
     );
 
-    console.log("Data to copy after filtering:", dataToCopy);
-
-    setCopiedData(dataToCopy); // Store copied data in state
+    // Set the copied data state and provide feedback
+    setCopiedData(dataToCopy);
 
     if (dataToCopy.length > 0) {
-      message.success("Data copied successfully.");
+      message.success("Data copied successfully for selected bay and options.");
     } else {
-      message.warning("No matching data found to copy.");
+      message.warning(
+        "No matching data found for the selected bay and options."
+      );
     }
+
+    console.log("Copied data:", dataToCopy);
   };
 
   const handlePasteClick = () => {
