@@ -310,7 +310,10 @@ const Operator: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              await addCustomer(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(([_, value]) => value !== "")
+              ) as dtoCustomer;
+              await addCustomer(filteredRow);
             })
           );
           toast.success(
@@ -323,15 +326,15 @@ const Operator: React.FC = () => {
           await Promise.all(
             updatedRows.map(async (row: any) => {
               // Define `row` with the required fields for update
-              const updatedRow = {
+              const updatedRow: dtoCustomer = {
                 cusID: row.cusID,
-                cusName: row.cusName || "",
-                vat: row.vat || "",
-                cusType: row.cusType || "",
-                tel: row.tel || "",
-                fax: row.fax || "",
-                address: row.address || "",
-                email: row.email || "",
+                cusName: row.cusName || null,
+                vatCD: row.vat || null,
+                cusType: row.cusType || null,
+                tel: row.tel || null,
+                fax: row.fax || null,
+                address: row.address || null,
+                email: row.email || null,
                 isOwner: row.isOwner || false,
                 isLogis: row.isLogis || false,
                 isTrans: row.isTrans || false,
@@ -340,6 +343,13 @@ const Operator: React.FC = () => {
                 isAgency: row.isAgency || false,
                 isOpr: row.isOpr || true,
               };
+
+              // Remove properties with `null` values
+              Object.keys(updatedRow).forEach((key) => {
+                if (updatedRow[key as keyof dtoCustomer] === null) {
+                  delete updatedRow[key as keyof dtoCustomer];
+                }
+              });
               await updateCustomer(row.id, updatedRow);
             })
           );

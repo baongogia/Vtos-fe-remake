@@ -101,11 +101,6 @@ const Transportation = () => {
         isValid = false;
       }
 
-      if (!validateField(t("driverNum"), data.phoneNumber, true)) {
-        newErrors.push("phoneNumber");
-        isValid = false;
-      }
-
       setValidationErrors(newErrors);
 
       // Update rowStatus with the current validation outcome
@@ -220,15 +215,8 @@ const Transportation = () => {
       },
       {
         field: "phoneNumber",
-        headerName:
-          t("driverNum") +
-          (validationErrors.includes("phoneNumber") ? " ⚠️" : ""),
+        headerName: t("driverNum"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("phoneNumber")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
-        width: 230,
       },
     ],
     [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
@@ -314,8 +302,10 @@ const Transportation = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addWeightCategory(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(([_, value]) => value !== "")
+              ) as dtoWeightCategory;
+              await addWeightCategory(filteredRow);
             })
           );
           toast.success(

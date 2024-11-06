@@ -1,5 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Divider, InputNumber, message, Modal, Row } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,19 +19,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message, Button, Row, Col, Divider } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import CdatePicker from "@/components/basicUI/CdatePicker";
-import CcheckBox from "@/components/basicUI/CcheckBox";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import Cselect from "@/components/basicUI/Cselect";
 
 // Định nghĩa interface GateOperationChange
 export interface GateOperationChange {
@@ -586,17 +586,8 @@ const GateOperationChange: React.FC = () => {
                   }}
                 />
               </Col>
-              <Col className="gutter-row" span={6}>
-                <CdatePicker
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder={`${t("fromday")}`}
-                />
-              </Col>
-              <Col className="gutter-row" span={6}>
-                <CdatePicker
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder={t("today")}
-                />
+              <Col className="gutter-row" span={12}>
+                <CRangePicker style={{ width: "100%", height: "36px" }} />
               </Col>
               <Col className="gutter-row" span={0.5}>
                 <Divider

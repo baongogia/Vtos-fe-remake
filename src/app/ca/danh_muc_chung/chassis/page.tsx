@@ -29,6 +29,7 @@ const Chassis: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoChassis[]>([]);
   const t = useTranslations("Chassis");
+  const mes = useTranslations("HandleNotion");
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
@@ -211,7 +212,7 @@ const Chassis: React.FC = () => {
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
         if (invalidRows.length > 0) {
-          toast.error(t("error.invalidData"));
+          toast.error(mes("error.invalidData"));
 
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
@@ -232,7 +233,7 @@ const Chassis: React.FC = () => {
             })
           );
           toast.success(
-            t("success.newCustomersAdded", { count: newRows.length })
+            mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
 
@@ -250,7 +251,7 @@ const Chassis: React.FC = () => {
             })
           );
           toast.success(
-            t("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: updatedRows.length })
           );
         }
 
@@ -265,7 +266,7 @@ const Chassis: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(t("error.processingRows", { error: errorMessage }));
+        toast.error(mes("error.processingRows", { error: errorMessage }));
       }
 
       setEditedRows([]);
@@ -273,7 +274,7 @@ const Chassis: React.FC = () => {
     } else {
       toast.info(t("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, t]);
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
@@ -294,9 +295,9 @@ const Chassis: React.FC = () => {
       // Use unshift to add new rows to the top
       setRowData((prev) => [...newRows, ...prev]);
       setIsModalVisible(false);
-      toast.success(t("success.rowsAdded", { count: newRowsCount }));
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(t("error.invalidRowCount"));
+      toast.error(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, t]);
 
@@ -317,15 +318,15 @@ const Chassis: React.FC = () => {
           (row) => !selectedData.some((data) => data.cusID === row.id)
         );
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
         fetchDataCus();
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, t]);
 

@@ -49,22 +49,22 @@ const Operator: React.FC = () => {
 
       // If a search term is provided, filter data based on multiple fields
       const filteredData = searchText
-      ? allData.filter(
-          (item: dtoCustomer) =>
-            item.isOwner === true && // Only include items where isOwner is true
-            (
-              item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.cusName?.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.cusType?.toString().includes(searchText) ||
-              item.tel?.toString().includes(searchText) ||
-              item.fax?.toString().includes(searchText) ||
-              item.address?.toString().includes(searchText) ||
-              item.email?.toString().includes(searchText) ||
-              item.isActive?.toString().includes(searchText)
-            )
-        )
-      : allData.filter((item: dtoCustomer) => item.isOwner === true); // If no search text, only show items where isOwner is true
+        ? allData.filter(
+            (item: dtoCustomer) =>
+              item.isOwner === true && // Only include items where isOwner is true
+              (item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
+                item.cusName
+                  ?.toLowerCase()
+                  .includes(searchText.toLowerCase()) ||
+                item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
+                item.cusType?.toString().includes(searchText) ||
+                item.tel?.toString().includes(searchText) ||
+                item.fax?.toString().includes(searchText) ||
+                item.address?.toString().includes(searchText) ||
+                item.email?.toString().includes(searchText) ||
+                item.isActive?.toString().includes(searchText))
+          )
+        : allData.filter((item: dtoCustomer) => item.isOwner === true); // If no search text, only show items where isOwner is true
 
       setrowDataTemp(allData);
       setRowData(filteredData);
@@ -101,34 +101,6 @@ const Operator: React.FC = () => {
       }
       if (!validateField(t("Customer Name"), data.cusName, true)) {
         newErrors.push("cusName");
-        isValid = false;
-      }
-      if (!validateField(t("Customer Type"), data.cusType, true)) {
-        newErrors.push("cusType");
-        isValid = false;
-      }
-      if (!validateField(t("Phone"), data.tel, true)) {
-        newErrors.push("tel");
-        isValid = false;
-      }
-      if (!validateField(t("VATCode"), data.vatCD, true)) {
-        newErrors.push("vatCD");
-        isValid = false;
-      }
-      if (!validateField(t("Fax"), data.fax, true)) {
-        newErrors.push("fax");
-        isValid = false;
-      }
-      if (!validateField(t("Address"), data.address, true)) {
-        newErrors.push("address");
-        isValid = false;
-      }
-      if (!validateField(t("Email"), data.email, true)) {
-        newErrors.push("email");
-        isValid = false;
-      }
-      if (!validateField(t("Active"), data.isActive, true && false)) {
-        newErrors.push("isActive");
         isValid = false;
       }
 
@@ -215,81 +187,38 @@ const Operator: React.FC = () => {
       },
       {
         field: "vatCD",
-        headerName:
-          t("VATCode") + (validationErrors.includes("vatCD") ? " ⚠️" : ""),
+        headerName: t("VATCode"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("vatCD")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "cusType",
-        headerName:
-          t("Customer Type") +
-          (validationErrors.includes("cusType") ? " ⚠️" : ""),
+        headerName: t("Customer Type"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("cusType")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "tel",
-        headerName:
-          t("Phone") + (validationErrors.includes("tel") ? " ⚠️" : ""),
+        headerName: t("Phone"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("tel")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "fax",
-        headerName:
-          t("Fax") + (validationErrors.includes("fax") ? " ⚠️" : ""),
+        headerName: t("Fax"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("fax")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "address",
-        headerName:
-          t("Address") + (validationErrors.includes("address") ? " ⚠️" : ""),
+        headerName: t("Address"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("address")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "email",
-        headerName:
-          t("Email") + (validationErrors.includes("email") ? " ⚠️" : ""),
+        headerName: t("Email"),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("email")
-            ? { border: "1px solid orange" }
-            : null,
       },
       {
         field: "isActive",
-        headerName: t("Active") + (validationErrors.includes("isActive") ? " ⚠️" : ""),
+        headerName: t("Active"),
         editable: true,
-        cellRendererFramework: (params: any) => (
-          <Checkbox
-            checked={params.value}
-            onChange={(e) => {
-              params.node.setDataValue("isActive", e.target.checked); // Update cell value
-            }}
-          />
-        ),
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("isActive")
-            ? { border: "1px solid orange" }
-            : null,
       },
     ],
     [t, validationErrors, duplicateCusIDs]
@@ -370,7 +299,10 @@ const Operator: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              await addCustomer(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(([_, value]) => value !== "")
+              ) as dtoCustomer;
+              await addCustomer(filteredRow);
             })
           );
           toast.success(
@@ -396,7 +328,7 @@ const Operator: React.FC = () => {
                 isLogis: row.isLogis || false,
                 isTrans: row.isTrans || false,
                 isOther: row.isOther || false,
-                isActive: row.isActive || true && false,
+                isActive: row.isActive || (true && false),
                 isAgency: row.isAgency || false,
                 isOpr: row.isOpr || false,
               };
