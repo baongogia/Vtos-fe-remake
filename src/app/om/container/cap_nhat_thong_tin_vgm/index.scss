@@ -1,8 +1,10 @@
+
 .filter-container {
     display: flex;
-    justify-content: space-between;
+    // justify-content: space-between;
     align-items: center;
     padding-bottom: 12px;
+    gap: 12px;
 }
 
 .time-form {
@@ -34,4 +36,29 @@
 .antd-form__save {
     display: flex;
     justify-content: flex-end;
+}
+
+.queryVGMInfor-container {
+    .filter-container {
+        display: flex;
+        // justify-content: space-between;
+        align-items: center;
+        padding-bottom: 12px;
+        gap: 12px;
+    }
+
+    .radioGroup {
+        // padding-top: 5px;
+        display: flex;
+        justify-content: space-around;
+        border: 1px solid #cbd4e1;
+        height: 36px;
+        align-items: center;
+        border-radius: 8px;
+    }
+
+    .input-field {
+        height: 36px;
+        width: 100% !important;
+    }
 }

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Modal, InputNumber, Button, Radio } from "antd"; // Import Modal và InputNumber từ Ant Design
 // import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -14,6 +14,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import InputSearch from "@/components/basicUI/InputSearch";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { RadioChangeEvent } from "antd/lib";
 
 interface ctnList {
   ctnNum: string;
@@ -32,7 +33,7 @@ interface ctnList {
   serviceType: string;
   serviceOrder: string;
   ssOrderNo: string;
-  classCtn: string;
+  direction: string;
 }
 
 interface coldCtnList {
@@ -50,15 +51,21 @@ interface coldCtnList {
   cablePowerStatus: string;
   notes: string;
   measuredTemperature: Date;
+  print: boolean;
   shipKey: string;
-  classColdCtn: string;
+  direction: string;
 }
 
 const PTI: React.FC = () => {
   const t = useTranslations("PTI");
   const [isClient, setIsClient] = useState(false);
-  // const [editedRows, setEditedRows] = useState<PTI[]>([]); // Track các dòng đã được chỉnh sửa
+  const [value, setValue] = useState();
 
+  const onChange = (e: RadioChangeEvent) => {
+    console.log("radio checked", e.target.value);
+    setValue(e.target.value);
+  };
+  
   const [rowData1] = useState<ctnList[]>(
     Array.from({ length: 20 }, (_, index) => ({
       ctnNum: `Container ${index + 1}`,
@@ -77,7 +84,7 @@ const PTI: React.FC = () => {
       serviceType: `Service Type ${index + 1}`,
       serviceOrder: `Service Order ${index + 1}`,
       ssOrderNo: `SS-${1000 + index}`,
-      classCtn: `Class ${index % 2 === 0 ? 'A' : 'B'}`,
+      direction: `Direction ${index % 2 === 0 ? 'A' : 'B'}`,
     }))
   );
 
@@ -97,8 +104,9 @@ const PTI: React.FC = () => {
       cablePowerStatus: index % 2 === 0 ? 'Active' : 'Inactive',
       notes: `Notes for Container ${index + 1}`,
       measuredTemperature: new Date(),
+      print: false,
       shipKey: `ShipKey ${index + 1}`,
-      classColdCtn: `Cold Class ${index % 2 === 0 ? 'A' : 'B'}`,
+      direction: `Direction ${index % 2 === 0 ? 'A' : 'B'}`,
     }))
   );
 
@@ -123,7 +131,7 @@ const PTI: React.FC = () => {
     { field: "serviceType", headerName: t("serviceType"), editable: true },
     { field: "serviceOrder", headerName: t("serviceOrder"), editable: true },
     { field: "ssOrderNo", headerName: t("ssOrderNo"), editable: true },
-    { field: "classCtn", headerName: t("classCtn"), editable: true },
+    { field: "direction", headerName: t("direction"), editable: true },
 ], [t]);
 
   useEffect(() => {
@@ -151,8 +159,10 @@ const PTI: React.FC = () => {
     { field: "cablePowerStatus", headerName: t("cablePowerStatus"), editable: true },
     { field: "notes", headerName: t("notes"), editable: true },
     { field: "measuredTemperature", headerName: t("measuredTemperature"), editable: true },
+    { field: "measuredTemperature", headerName: t("measuredTemperature"), editable: true },
+    { field: "print", headerName: t("print"), editable: true },
     { field: "shipKey", headerName: t("shipKey"), editable: true },
-    { field: "classColdCtn", headerName: t("classColdCtn"), editable: true },
+    { field: "direction", headerName: t("direction"), editable: true },
 ], [t]);
 
   useEffect(() => {
@@ -165,73 +175,18 @@ const PTI: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  // const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-  //   if (event.colDef.field === "updateTime") {
-  //     setEditedRows((prev) => {
-  //       const existingRow = prev.find(
-  //         (row) => row.containerNo === event.data.containerNo
-  //       );
-
-  //       // Kiểm tra và chuyển đổi giá trị `updateTime` thành đối tượng `Date`
-  //       const updatedData = {
-  //         ...event.data,
-  //         updateTime: event.data.updateTime ? new Date(event.data.updateTime) : null,
-  //       };
-
-  //       if (existingRow) {
-  //         // Nếu hàng đã tồn tại trong danh sách chỉnh sửa, cập nhật giá trị mới
-  //         return prev.map((row) =>
-  //           row.containerNo === event.data.containerNo ? updatedData : row
-  //         );
-  //       }
-  //       // Nếu hàng chưa có trong danh sách chỉnh sửa, thêm vào với chỉ số của hàng
-  //       return [...prev, updatedData];
-  //     });
-  //   }
-  // }, []);
-
-
-  // Lưu các dòng đã chỉnh sửa
-  // const onSave = useCallback(() => {
-  //   gridRef.current?.api.stopEditing();
-  //   console.log("All Edited Rows: ", editedRows);
-  //   message.success(t("successSave"));
-  // }, [editedRows, t]);
-
-  // Thêm Modal để nhập số dòng mới
-  // const addRow = useCallback(() => {
-  //   setIsModalVisible(true); // Hiển thị modal
-  // }, []);
-
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
 
-  // Xóa các dòng được chọn
-  // const deleteRow = useCallback(() => {
-  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-  //   if (selectedNodes && selectedNodes.length > 0) {
-  //     const selectedData = selectedNodes.map((node) => node.data);
-  //     const remainingRows = rowData.filter(
-  //       (row) => !selectedData.includes(row)
-  //     );
-  //     setRowData(remainingRows);
-  //     message.success(t("successDele"));
-  //   } else {
-  //     message.warning(t("errorDele"));
-  //   }
-  // }, [rowData, t]);
-
   if (!isClient) {
     return null; // Tránh render trên server
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div className="pti-container">
       <Modal
         title="Add Rows"
         visible={isModalVisible}
@@ -252,39 +207,31 @@ const PTI: React.FC = () => {
         content1={
           <>
             <div className="filter-container">
-              <div className="row1">
-                <div className="part1-filter">
-                  <div style={{marginRight: "12px", width: "100%"}}>
-                    <CInputLabel label={t("ctnOperator")} className="front-field"/>
-                  </div>
-                  <div style={{marginRight: "12px", width: "100%"}}>
-                    <CInputLabel label={t("size")} className="front-field"/>
-                  </div>
-                </div>
-                <div className="part2-filter">
-                  <Cselect placeholder={t("condition")} className="select-field"/>
-                </div>
-                <div className="part3-filter">
-                  <CRadio>Not Completed</CRadio>
-                  <CRadio>Completed</CRadio>
-                  <CRadio>All Orders</CRadio>
-                </div>
+              <div className="col1">
+                <CInputLabel label={t("ctnOperator")} className="front-field"/>
+                <CInputLabel label="Block" className="front-field"/>
               </div>
 
-              <div className="row2">
-                <div className="part1-filter">
-                  <div style={{marginRight: "12px", width: "100%"}}>
-                    <CInputLabel label="Block" className="front-field"/>
-                  </div>
-                  <div style={{marginRight: "12px", width: "100%"}}>
-                    <CInputLabel label={t("area")} className="front-field"/>
-                  </div>
-                </div>
-                <div className="part2-filter" style={{marginRight: "12px"}}>
-                  <CInputLabel label={t("ctnNum")} className="front-field"/>
-                </div>
-                <div className="part3-filter">
-                  <Button
+              <div className="col1">
+                <CInputLabel label={t("size")} className="front-field"/>
+                <CInputLabel label={t("area")} className="front-field"/>
+              </div>
+
+              <div className="col1">
+                <Cselect placeholder={t("condition")} className="select-field"/>
+                <CInputLabel label={t("ctnNum")} className="front-field"/>
+              </div>
+
+              <div className="colRadio">
+              <Radio.Group onChange={onChange} value={value} className="radioGroup">
+                    <CRadio value={"notCompleted"}>{t("notCompleted")}</CRadio>
+                    <CRadio value={"completed"}>{t("completed")}</CRadio>
+                    <CRadio value={"allOrders"}>{t("allOrders")}</CRadio>
+                  </Radio.Group>
+              </div>
+
+              {/* <div className="col1"> */}
+              <Button
                     className="btn-query"
                     type="default"
                     style={{
@@ -300,8 +247,7 @@ const PTI: React.FC = () => {
                   >
                     <AiOutlineLoading3Quarters size={20} /> Truy vấn
                   </Button>
-                </div>
-              </div>
+              {/* </div> */}
             </div>
           </>
         }

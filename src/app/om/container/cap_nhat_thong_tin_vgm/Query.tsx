@@ -9,9 +9,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import {
   Button,
-  Col,
-  DatePicker,
-  Row
+  Radio,
 } from "antd"; // Import Modal và InputNumber từ Ant Design
 import { useTranslations } from "next-intl";
 import React, {
@@ -24,13 +22,15 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import { RadioChangeEvent } from "antd/lib";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 
 const QueryVGMInfor: React.FC = () => {
-  const t = useTranslations("QueryVGMInfor");
-  const { RangePicker } = DatePicker;
-  const [isClient, setIsClient] = useState(false);
+  const t = useTranslations("QueryVGMInfor");  const [isClient, setIsClient] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
+  const [value, setValue] = useState();
   const [rowData, setRowData] = useState<dtoVermassInfoCommand[]>([]);
   const fetchDataCus = async (searchText = "") => {
     try {
@@ -66,6 +66,11 @@ const QueryVGMInfor: React.FC = () => {
     }
   }, []);
 
+  const onChange = (e: RadioChangeEvent) => {
+    console.log("radio checked", e.target.value);
+    setValue(e.target.value);
+  };
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "updatedAt", headerName: t("updateTime"), editable: false },
@@ -96,58 +101,42 @@ const QueryVGMInfor: React.FC = () => {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
-      <Row
-        gutter={12}
-        style={{
-          display: "flex",
-          justifyContent: "end",
-          marginBottom: "12px",
-          marginLeft: "200px",
-        }}
-      >
-        <Col className="gutter-row" span={6}>
-          <RangePicker style={{ width: "100%", height: "36px" }} />
-        </Col>
-        <Col
-          className="gutter-row"
-          style={{
-            paddingTop: "5px",
-            display: "flex",
-            justifyContent: "center",
-          }}
-        >
-          <CRadio>{t("timeTitle")}</CRadio>
-          <CRadio>{t("weightDate")}</CRadio>
-        </Col>
-        <Col className="gutter-row" span={2}>
-          <Button
-            className="btn-query"
-            type="default"
-            style={{
-              padding: "18px",
-              marginRight: "12px",
-              border: "1px solid #EFB008",
-              borderRadius: "4px",
-              fontWeight: "bold",
-              backgroundColor: "white",
-              color: "#EFB008",
-              opacity: "0.3 : 1",
-            }}
-          >
-            <AiOutlineLoading3Quarters size={20} /> Truy vấn
-          </Button>
-        </Col>
-      </Row>
+    <div className="queryVGMInfor-container" style={{ width: "100%", height: "100%" }}>
+      <div className="filter-container">
+        <div style={{width: "31%"}}>
+          <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+        </div>
+        <div style={{width: "31%"}} >
+          <Radio.Group onChange={onChange} value={value} className="radioGroup">
+            <CRadio value={"updateTime"}>{t("updateTime")}</CRadio>
+            <CRadio value={"weightDate"}>{t("weightDate")}</CRadio>
+          </Radio.Group>
+        </div>
+        <div style={{width: "31%"}}>
+          <CInputLabel label={t("ctnNum")} />
+        </div>
+        <div style={{width: "7%", display: "flex", justifyContent: "end"}}>
+            <Button
+              className="btn-query"
+              type="default"
+              style={{
+                // padding: "18px",
+                height: "36px",
+                // marginRight: "12px",
+                border: "1px solid #EFB008",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                backgroundColor: "white",
+                color: "#EFB008",
+                opacity: "0.3 : 1",
+              }}
+            >
+              <AiOutlineLoading3Quarters size={20} />{t("query")}
+            </Button>
+        </div>
+      </div>
 
       <div style={{ marginBottom: "12px" }}>
-        {/* <ActionButtons
-            onAdd={addRow}
-            onDelete={deleteRow}
-            onSave={onSave}
-            isAddDelete={true}
-            isDeleteDelete={true}
-          /> */}
         <InputSearch placeholder={t("search")} onSearch={onSearch} />
       </div>
       <AgGridComponent
