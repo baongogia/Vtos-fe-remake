@@ -1,94 +1,63 @@
-.filter-container {
-    display: flex;
+.pti-container {
     width: 100%;
-    flex-direction: column;
-}
+    height: 100%;
 
-.row1 {
-    display: flex;
-    width: 100%;
-    margin-bottom: 12px;
-}
-.row2 {
-    display: flex;
-    width: 100%;
-}
-
-.front-field {
-    margin-right: 12px;
-}
-
-.part1-filter {
-    display: flex;
-    width: 50%;
-
+    .filter-container {
+        display: flex;
+        width: 100%;
+        gap: 12px;
+    }
+    
     .col1 {
         display: flex;
-        justify-content: space-between;
         flex-direction: column;
-        margin-right: 12px;
-        width: 100%;
-        
+        width: 28%;
+        gap: 12px;
     }
 
-    .col2 {
+    .colRadio {
+        display: flex;
+        flex-direction: column;
+        width: 16%;
+        gap: 12px;
+    }
+
+    .radioGroup {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .front-field {
+        margin-right: 12px;
+    }
+
+    .select-field {
+        height: 36px;
+    }
+    
+    .ctnOperator-field {
+        margin-bottom: 12px !important;
+    }
+    
+    .search-container {
         display: flex;
         justify-content: space-between;
-        flex-direction: column;
-        margin-right: 12px;
-        width: 100%;
+        align-items: center;
+        padding-bottom: 12px;
     }
-}
-
-.ctnOperator-field {
-    margin-bottom: 12px !important;
-}
-
-.part2-filter {
-    display: flex;
-    margin-right: 12px;
-    flex-direction: column; 
-    width: 30%;
-
-    .select-field {
-        width: 100%;
+    
+    .first-table {
+        margin-bottom: 24px;
+    }
+    
+    .table-tile {
+        font-size: 20px;
+        margin-bottom: 12px;
+    }
+    
+    .condition-field {
         height: 48px;
-        border-radius: 10px;
     }
 }
 
-.part3-filter {
-    width: 20%;
-    height: auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    .select-field {
-        // width: 100%;
-        height: 48px;
-        border-radius: 10px;
-    }
-}
-
-
-
-.search-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 12px;
-}
-
-.first-table {
-    margin-bottom: 24px;
-}
-
-.table-tile {
-    font-size: 20px;
-    margin-bottom: 12px;
-}
-
-.condition-field {
-    height: 48px;
-}
