@@ -87,27 +87,27 @@ function MapSize() {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("operator"), data.oprCD,  true)) {
+      if (!validateField(t("operator"), data.oprCD, true)) {
         newErrors.push("oprCD");
         isValid = false;
       }
-      if (!validateField(t("size"), data.localSZPT,  true)) {
+      if (!validateField(t("size"), data.localSZPT, true)) {
         newErrors.push("localSZPT");
         isValid = false;
       }
-      if (!validateField(t("isoSize"), data.isoSZPT,  true)) {
+      if (!validateField(t("isoSize"), data.isoSZPT, true)) {
         newErrors.push("isoSZPT");
         isValid = false;
       }
-      if (!validateField(t("SZ_CD"), data.szCD,  true)) {
+      if (!validateField(t("SZ_CD"), data.szCD, true)) {
         newErrors.push("szCD");
         isValid = false;
       }
-      if (!validateField(t("heigh_CD"), data.heighCD,  true)) {
+      if (!validateField(t("heigh_CD"), data.heighCD, true)) {
         newErrors.push("heighCD");
         isValid = false;
       }
-      if (!validateField(t("cntrType_CD"), data.cntrType,  true)) {
+      if (!validateField(t("cntrType_CD"), data.cntrType, true)) {
         newErrors.push("cntrType");
         isValid = false;
       }
@@ -362,15 +362,14 @@ function MapSize() {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }

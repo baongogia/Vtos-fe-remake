@@ -86,11 +86,11 @@ function InfoMethod() {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("serviceCode"), data.cjModeCD,  true)) {
+      if (!validateField(t("serviceCode"), data.cjModeCD, true)) {
         newErrors.push("cjModeCD");
         isValid = false;
       }
-      if (!validateField(t("serviceName"), data.cjModeName,  true)) {
+      if (!validateField(t("serviceName"), data.cjModeName, true)) {
         newErrors.push("cjModeName");
         isValid = false;
       }
@@ -294,7 +294,7 @@ function InfoMethod() {
           await Promise.all(
             newRows.map(async (row) => {
               const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([_, value]) => value !== "")
+                Object.entries(row).filter(([value]) => value !== "")
               ) as dtoMethodDelivery;
               await addMethodDelivery(filteredRow);
             })
@@ -309,7 +309,7 @@ function InfoMethod() {
           await Promise.all(
             updatedRows.map(async (row: any) => {
               // Define `row` with the required fields for update
-              const updatedRow = {
+              const updatedRow: dtoMethodDelivery = {
                 cjModeCD: row.cjModeCD,
                 cjModeName: row.cjModeName,
                 cntrClass: "2",
@@ -317,14 +317,19 @@ function InfoMethod() {
                 isExport: false,
                 isYard: false,
                 isLoLo: false,
-                ischkCFS: row.ischkCFS,
-                isShipSRV: row.isShipSRV,
-                isYardSRV: row.isYardSRV,
-                isCFSSRV: row.isCFSSRV,
-                isNonContSkVbit: row.isNonContSkVbit,
-                isClean: row.isClean,
-                execTime: row.execTime,
+                ischkCFS: row.ischkCFS || null,
+                isShipSRV: row.isShipSRV || null,
+                isYardSRV: row.isYardSRV || null,
+                isCFSSRV: row.isCFSSRV || null,
+                isNonContSkVbit: row.isNonContSkVbit || null,
+                isClean: row.isClean || null,
+                execTime: row.execTime || null,
               };
+              Object.keys(updatedRow).forEach((key) => {
+                if (updatedRow[key as keyof dtoMethodDelivery] === null) {
+                  delete updatedRow[key as keyof dtoMethodDelivery];
+                }
+              });
               await updateMethodDelivery(row.id, updatedRow);
             })
           );
@@ -341,15 +346,15 @@ function InfoMethod() {
               : row
           )
         );
+
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }

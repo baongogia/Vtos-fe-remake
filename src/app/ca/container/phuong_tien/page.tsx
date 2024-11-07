@@ -303,7 +303,7 @@ const Transportation = () => {
           await Promise.all(
             newRows.map(async (row) => {
               const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([_, value]) => value !== "")
+                Object.entries(row).filter(([value]) => value !== "")
               ) as dtoWeightCategory;
               await addWeightCategory(filteredRow);
             })
@@ -318,17 +318,22 @@ const Transportation = () => {
           await Promise.all(
             updatedRows.map(async (row: any) => {
               // Define `row` with the required fields for update
-              const updatedRow = {
-                licensePlate: row.licensePlate,
-                trailerWeight: row.trailerWeight,
-                romoocWeight: row.romoocWeight,
-                allowedTrailerWeight: row.allowedTrailerWeight,
-                allowedRoomocWeight: row.allowedRoomocWeight,
-                rmNo: row.rmNo,
-                phoneNumber: row.phoneNumber,
-                trailerDate: new Date(),
-                romoocDate: new Date(),
+              const updatedRow: dtoWeightCategory = {
+                licensePlate: row.licensePlate || null,
+                trailerWeight: row.trailerWeight || null,
+                romoocWeight: row.romoocWeight || null,
+                allowedTrailerWeight: row.allowedTrailerWeight || null,
+                allowedRoomocWeight: row.allowedRoomocWeight || null,
+                rmNo: row.rmNo || null,
+                phoneNumber: row.phoneNumber || null,
+                trailerDate: new Date() || null,
+                romoocDate: new Date() || null,
               };
+              Object.keys(updatedRow).forEach((key) => {
+                if (updatedRow[key as keyof dtoWeightCategory] === null) {
+                  delete updatedRow[key as keyof dtoWeightCategory];
+                }
+              });
               await updateWeightCategory(row.id, updatedRow);
             })
           );
@@ -347,15 +352,14 @@ const Transportation = () => {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }
