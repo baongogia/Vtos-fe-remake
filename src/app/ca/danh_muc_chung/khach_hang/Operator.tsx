@@ -53,16 +53,7 @@ const Operator: React.FC = () => {
             (item: dtoCustomer) =>
               item.isOpr === true && // Only include items where isOwner is true
               (item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
-                item.cusName
-                  ?.toLowerCase()
-                  .includes(searchText.toLowerCase()) ||
-                item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
-                item.cusType?.toString().includes(searchText) ||
-                item.tel?.toString().includes(searchText) ||
-                item.fax?.toString().includes(searchText) ||
-                item.address?.toString().includes(searchText) ||
-                item.email?.toString().includes(searchText) ||
-                item.isActive?.toString().includes(searchText))
+                item.cusName?.toLowerCase().includes(searchText.toLowerCase()))
           )
         : allData.filter((item: dtoCustomer) => item.isOpr === true); // If no search text, only show items where isOwner is true
 
@@ -106,13 +97,15 @@ const Operator: React.FC = () => {
 
       setValidationErrors(newErrors);
 
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cusID, {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
+      // Update rowStatus outside of the validation to avoid triggering a state update while rendering
+      setTimeout(() => {
+        setRowStatus((prevStatus) =>
+          new Map(prevStatus).set(data.cusID, {
+            isSaved: isValid,
+            isError: !isValid,
+          })
+        );
+      }, 0);
 
       // Update rowData with validation result
       setRowData((prevRowData) =>
@@ -250,133 +243,137 @@ const Operator: React.FC = () => {
   }, []);
 
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.cusID === row.cusID);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoCustomer[]);
+    if (gridRef.current) {
+      gridRef.current.api.stopEditing();
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.cusID === row.cusID && existingRow !== row
-        )
-      );
+      if (editedRows.length > 0) {
+        // Remove duplicates by cusID within editedRows (keep the latest entry)
+        const uniqueEditedRows = editedRows.reduce((acc, row) => {
+          const exists = acc.some((r) => r.cusID === row.cusID);
+          if (!exists) acc.push(row);
+          return acc;
+        }, [] as dtoCustomer[]);
 
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => t("duplicateID", { id: row.cusID }))
+        // Check if there are any duplicate cusID entries compared to rowDataTemp
+        const duplicateRows = uniqueEditedRows.filter((row) =>
+          rowDataTemp.some(
+            (existingRow) =>
+              existingRow.cusID === row.cusID && existingRow !== row
+          )
         );
-        toast.error(t("error.duplicateIDs"));
-        return;
-      }
-      const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.cusID === row.cusID)
-      );
-      const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.cusID === row.cusID
-        );
-        if (isUpdated && !updatedRowIds.has(row.cusID)) {
-          updatedRowIds.add(row.cusID);
-          return true;
+
+        if (duplicateRows.length > 0) {
+          setValidationErrors(
+            duplicateRows.map((row) => t("duplicateID", { id: row.cusID }))
+          );
+          toast.error(t("error.duplicateIDs"));
+          return;
         }
-        return false;
-      });
+        const updatedRowIds = new Set<string>();
+        const newRows = editedRows.filter(
+          (row) => !rowDataTemp.some((existing) => existing.cusID === row.cusID)
+        );
+        const updatedRows = editedRows.filter((row) => {
+          const isUpdated = rowDataTemp.some(
+            (existing) => existing.cusID === row.cusID
+          );
+          if (isUpdated && !updatedRowIds.has(row.cusID)) {
+            updatedRowIds.add(row.cusID);
+            return true;
+          }
+          return false;
+        });
 
-      try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        try {
+          // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+          const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
-        if (invalidRows.length > 0) {
-          toast.error(t("error.invalidData"));
+          if (invalidRows.length > 0) {
+            toast.error(t("error.invalidData"));
 
-          // Đánh dấu lỗi cho các dòng không hợp lệ
+            // Đánh dấu lỗi cho các dòng không hợp lệ
+            setRowData((prevRowData) =>
+              prevRowData.map((row) =>
+                invalidRows.some((invalidRow) => invalidRow.cusID === row.cusID)
+                  ? { ...row, isError: true, isSaved: false }
+                  : row
+              )
+            );
+            return; // Dừng lại nếu có lỗi
+          }
+
+          // Xử lý thêm các hàng mới
+          if (newRows.length > 0) {
+            await Promise.all(
+              newRows.map(async (row) => {
+                const filteredRow = Object.fromEntries(
+                  Object.entries(row).filter(([_, value]) => value !== "")
+                ) as dtoCustomer;
+                await addCustomer(filteredRow);
+              })
+            );
+            toast.success(
+              t("success.newCustomersAdded", { count: newRows.length })
+            );
+          }
+
+          // Xử lý cập nhật các hàng đã có
+          if (updatedRows.length > 0) {
+            await Promise.all(
+              updatedRows.map(async (row: any) => {
+                // Define `row` with the required fields for update
+                const updatedRow: dtoCustomer = {
+                  cusID: row.cusID,
+                  cusName: row.cusName || null,
+                  vatCD: row.vatCD || null,
+                  cusType: row.cusType || null,
+                  tel: row.tel || null,
+                  fax: row.fax || null,
+                  address: row.address || null,
+                  email: row.email || null,
+                  isOwner: row.isOwner || false,
+                  isLogis: row.isLogis || false,
+                  isTrans: row.isTrans || false,
+                  isOther: row.isOther || false,
+                  isActive: row.isActive || (true && false),
+                  isAgency: row.isAgency || false,
+                  isOpr: row.isOpr || true,
+                };
+
+                // Remove properties with `null` values
+                Object.keys(updatedRow).forEach((key) => {
+                  if (updatedRow[key as keyof dtoCustomer] === null) {
+                    delete updatedRow[key as keyof dtoCustomer];
+                  }
+                });
+                await updateCustomer(row.id, updatedRow);
+              })
+            );
+            toast.success(
+              t("success.customersUpdated", { count: updatedRows.length })
+            );
+          }
+
+          // Sau khi lưu thành công, đặt lại cờ cho các dòng
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cusID === row.cusID)
-                ? { ...row, isError: true, isSaved: false }
+              editedRows.some((editedRow) => editedRow.cusID === row.cusID)
+                ? { ...row, isError: false, isSaved: true }
                 : row
             )
           );
-          return; // Dừng lại nếu có lỗi
+        } catch (error: any) {
+          const errorMessage =
+            error.response?.data?.message || error.message || "Unknown error";
+          toast.error(t("error.processingRows", { error: errorMessage }));
         }
 
-        // Xử lý thêm các hàng mới
-        if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([_, value]) => value !== "")
-              ) as dtoCustomer;
-              await addCustomer(filteredRow);
-            })
-          );
-          toast.success(
-            t("success.newCustomersAdded", { count: newRows.length })
-          );
-        }
-
-        // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
-          await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow: dtoCustomer = {
-                cusID: row.cusID,
-                cusName: row.cusName || null,
-                vatCD: row.vat || null,
-                cusType: row.cusType || null,
-                tel: row.tel || null,
-                fax: row.fax || null,
-                address: row.address || null,
-                email: row.email || null,
-                isOwner: row.isOwner || false,
-                isLogis: row.isLogis || false,
-                isTrans: row.isTrans || false,
-                isOther: row.isOther || false,
-                isActive: row.isActive || (true && false),
-                isAgency: row.isAgency || false,
-                isOpr: row.isOpr || true,
-              };
-
-              // Remove properties with `null` values
-              Object.keys(updatedRow).forEach((key) => {
-                if (updatedRow[key as keyof dtoCustomer] === null) {
-                  delete updatedRow[key as keyof dtoCustomer];
-                }
-              });
-              await updateCustomer(row.id, updatedRow);
-            })
-          );
-          toast.success(
-            t("success.customersUpdated", { count: updatedRows.length })
-          );
-        }
-
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.cusID === row.cusID)
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
-      } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
-        toast.error(t("error.processingRows", { error: errorMessage }));
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
+      } else {
+        toast.info(t("info.noChanges"));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
-    } else {
-      toast.info(t("info.noChanges"));
     }
   }, [editedRows, rowDataTemp, validateRowData, t]);
 

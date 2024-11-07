@@ -125,7 +125,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         className={"ag-theme-quartz"}
       >
         <AgGridReact
-          ref={gridRef} 
+          ref={gridRef}
           rowData={rowData}
           columnDefs={extendedColumnDefs} // Use extended column definitions
           defaultColDef={defaultColDef}
@@ -137,6 +137,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           domLayout="autoHeight" // Allow table to adjust height automatically
           suppressRowHoverHighlight={false}
           rowHeight={56}
+          stopEditingWhenCellsLoseFocus={true}
         />
       </div>
 
