@@ -6,6 +6,8 @@ import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
 import LayoutContent from "@/components/layoutContent";
+import ChooseShip from "@/components/modalChooseShip";
+import { Ship } from "@/model/ship/ship-definition/ship";
 import { Col, message, Popconfirm, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import Image from "next/image";
@@ -965,7 +967,17 @@ function ShipDesign() {
         blockedDivs.has(key)
       );
     });
+  const handleSelectShip = (selectedShip: Ship) => {
+    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
+    window.location.reload();
+  };
 
+  const storedShipData = localStorage.getItem("selectedData");
+  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
+
+  if (!selectedData) {
+    return <ChooseShip onSelectShip={handleSelectShip} />;
+  }
   return (
     <>
       <LayoutContent

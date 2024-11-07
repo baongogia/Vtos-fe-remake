@@ -305,7 +305,7 @@ const ContainerStatus: React.FC = () => {
         fetchDataCus();
       } catch (error: any) {
         const errorMessage =
-          error.response?.data?.subErrors || error.message || "Unknown error";
+          error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
     } else {

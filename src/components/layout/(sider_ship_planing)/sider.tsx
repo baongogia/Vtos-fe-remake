@@ -25,12 +25,11 @@ import {
   AiOutlineGroup,
   AiOutlineHome,
   AiOutlineInbox,
-  AiOutlineNodeIndex,
   AiOutlinePrinter,
   AiOutlineProfile,
   AiOutlineSchedule,
   AiOutlineSliders,
-  AiOutlineTruck,
+  AiOutlineTruck
 } from "react-icons/ai";
 import { FiInfo } from "react-icons/fi";
 const { Sider } = Layout;
@@ -186,17 +185,17 @@ const jsonData = {
       menu: "ship/thiet_lap_quy_luat",
       scope: ["view", "update", "create", "delete"],
     },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/dinh_dang/thong_tin_so_do",
-      scope: ["view", "update", "create", "delete"],
-    },
+    // {
+    //   scopes: [
+    //     { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
+    //     { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
+    //     { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
+    //     { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
+    //   ],
+    //   status: "PERMIT",
+    //   menu: "ship/dinh_dang/thong_tin_so_do",
+    //   scope: ["view", "update", "create", "delete"],
+    // },
 
     {
       scopes: [
@@ -427,7 +426,7 @@ const SiderMain: React.FC<SiderMainProps> = ({
       icon: <AiOutlineHome />,
       title: "Thiết Lập Quy Luật",
     },
-    thong_tin_so_do: { icon: <AiOutlineNodeIndex />, title: "Thông tin sơ đồ" },
+    // thong_tin_so_do: { icon: <AiOutlineNodeIndex />, title: "Thông tin sơ đồ" },
     thiet_ke_tau: { icon: <AiOutlineEdit />, title: "Thiết kế tàu" },
     trong_luong_toi_da: {
       icon: <AiOutlineTruck />,

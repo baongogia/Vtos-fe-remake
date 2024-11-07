@@ -15,7 +15,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Checkbox, InputNumber, Modal, Tabs } from "antd";
+import { Checkbox, InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -186,11 +186,11 @@ const Operator: React.FC = () => {
         headerName: t("VATCode"),
         editable: true,
       },
-      {
-        field: "cusType",
-        headerName: t("Customer Type"),
-        editable: true,
-      },
+      // {
+      //   field: "cusType",
+      //   headerName: t("Customer Type"),
+      //   editable: true,
+      // },
       {
         field: "tel",
         headerName: t("Phone"),
@@ -223,6 +223,15 @@ const Operator: React.FC = () => {
             }}
           />
         ),
+      },
+      {
+        field: "bankName",
+        headerName: t("paymentMethod"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: ["Thanh toán ngay", "Thanh toán sau"],
+        },
       },
     ],
     [t, validationErrors, duplicateCusIDs]
@@ -326,7 +335,6 @@ const Operator: React.FC = () => {
                   cusID: row.cusID,
                   cusName: row.cusName || null,
                   vatCD: row.vatCD || null,
-                  cusType: row.cusType || null,
                   tel: row.tel || null,
                   fax: row.fax || null,
                   address: row.address || null,
@@ -338,6 +346,7 @@ const Operator: React.FC = () => {
                   isActive: row.isActive || (true && false),
                   isAgency: row.isAgency || false,
                   isOpr: row.isOpr || true,
+                  bankName: row.bankName || null,
                 };
 
                 // Remove properties with `null` values
@@ -390,7 +399,6 @@ const Operator: React.FC = () => {
           cusID: "",
           cusName: "",
           vatCD: "",
-          cusType: "",
           tel: "",
           fax: "",
           address: "",
@@ -402,6 +410,7 @@ const Operator: React.FC = () => {
           isActive: true,
           isAgency: false,
           isOpr: true,
+          bankName: "Thanh toán ngay",
         });
       }
 
@@ -484,7 +493,7 @@ const Operator: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={16}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }

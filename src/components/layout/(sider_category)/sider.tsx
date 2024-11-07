@@ -14,6 +14,7 @@ import {
   AiOutlineCompass,
   AiOutlineGlobal,
   AiOutlineHome,
+  AiOutlineInfoCircle,
   AiOutlineProduct,
   AiOutlineProfile,
   AiOutlineShoppingCart,
@@ -90,6 +91,17 @@ const jsonData = {
       ],
       status: "PERMIT",
       menu: "ca/danh_muc_chung/cang",
+      scope: ["view", "update", "create", "delete"],
+    },
+    {
+      scopes: [
+        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
+        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
+        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
+        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
+      ],
+      status: "PERMIT",
+      menu: "ca/danh_muc_chung/thong_tin_cang",
       scope: ["view", "update", "create", "delete"],
     },
     //Container
@@ -200,6 +212,10 @@ const SiderCate: React.FC<SiderMainProps> = ({
     khach_hang: { icon: <AiOutlineTeam />, title: t("customer") },
     chassis: { icon: <IoCarOutline />, title: t("chassis") },
     cang: { icon: <AiOutlineGlobal />, title: t("terminal") },
+    thong_tin_cang: {
+      icon: <AiOutlineInfoCircle />,
+      title: t("terminalInformation"),
+    },
 
     phuong_tien: { icon: <IoCarOutline />, title: t("transport") },
     phuong_thuc: { icon: <AiOutlineBuild />, title: t("method") },

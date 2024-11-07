@@ -167,6 +167,7 @@ const Operator: React.FC = () => {
         headerName:
           t("noID") + (validationErrors.includes("cusID") ? " ⚠️" : ""),
         editable: true,
+        headerClass: "header-with-asterisk",
         cellStyle: (params) => {
           // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
@@ -180,6 +181,7 @@ const Operator: React.FC = () => {
           t("Customer Name") +
           (validationErrors.includes("cusName") ? " ⚠️" : ""),
         editable: true,
+        headerClass: "header-with-asterisk",
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cusName")
             ? { border: "1px solid orange" }
@@ -190,11 +192,11 @@ const Operator: React.FC = () => {
         headerName: t("VATCode"),
         editable: true,
       },
-      {
-        field: "cusType",
-        headerName: t("Customer Type"),
-        editable: true,
-      },
+      // {
+      //   field: "cusType",
+      //   headerName: t("Customer Type"),
+      //   editable: true,
+      // },
       {
         field: "tel",
         headerName: t("Phone"),
@@ -219,6 +221,15 @@ const Operator: React.FC = () => {
         field: "isActive",
         headerName: t("Active"),
         editable: true,
+      },
+      {
+        field: "bankName",
+        headerName: t("paymentMethod"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: ["Thanh toán ngay", "Thanh toán sau"],
+        },
       },
     ],
     [t, validationErrors, duplicateCusIDs]
@@ -319,7 +330,6 @@ const Operator: React.FC = () => {
                 cusID: row.cusID,
                 cusName: row.cusName || "",
                 vat: row.vat || "",
-                cusType: row.cusType || "",
                 tel: row.tel || "",
                 fax: row.fax || "",
                 address: row.address || "",
@@ -331,6 +341,7 @@ const Operator: React.FC = () => {
                 isActive: row.isActive || (true && false),
                 isAgency: row.isAgency || true,
                 isOpr: row.isOpr || false,
+                bankName: row.bankName || null,
               };
               await updateCustomer(row.id, updatedRow);
             })
@@ -375,7 +386,6 @@ const Operator: React.FC = () => {
           cusID: "",
           cusName: "",
           vatCD: "",
-          cusType: "",
           tel: "",
           fax: "",
           address: "",
@@ -387,6 +397,7 @@ const Operator: React.FC = () => {
           isActive: true,
           isAgency: true,
           isOpr: false,
+          bankName: "Thanh toán ngay",
         });
       }
 
@@ -469,7 +480,7 @@ const Operator: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={16}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }
