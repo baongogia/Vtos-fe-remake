@@ -1,6 +1,6 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import { Col, Row } from "antd";
+import { Col, Popover, Row, Tooltip } from "antd";
 import { PiBookOpenTextLight } from "react-icons/pi";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +13,12 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import Draggable from "react-draggable";
 import { IoMdClose } from "react-icons/io";
+import {
+  FaLock,
+  FaMousePointer,
+  FaQuestionCircle,
+  FaRegSnowflake,
+} from "react-icons/fa";
 
 interface vesselList {
   Vesselid: number;
@@ -44,6 +50,462 @@ export default function ContainerLoadingPlan() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
+  const [selectedAction, setSelectedAction] = useState<string | null>(null);
+  const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+  // Book modal
+  const bookModal = (
+    <div style={{ width: 300, padding: "10px" }}>
+      <Row gutter={[12, 12]}>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <div style={{ position: "relative" }} className="">
+              <div className="">
+                <FaMousePointer size={30} />
+              </div>
+              <div
+                style={{ position: "absolute", top: -10, right: -5 }}
+                className=""
+              >
+                <FaQuestionCircle size={20} color="#5DC9EF" />
+              </div>
+            </div>
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": V"}
+            </span>
+          </div>
+        </Col>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <FaLock size={30} />
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": K"}
+            </span>
+          </div>
+        </Col>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <svg
+              width="31"
+              height="31"
+              viewBox="0 0 31 31"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+            >
+              <rect width="31" height="31" fill="url(#pattern0_3927_8987)" />
+              <defs>
+                <pattern
+                  id="pattern0_3927_8987"
+                  patternContentUnits="objectBoundingBox"
+                  width="1"
+                  height="1"
+                >
+                  <use
+                    xlinkHref="#image0_3927_8987"
+                    transform="translate(-0.108696) scale(0.0434783)"
+                  />
+                </pattern>
+                <image
+                  id="image0_3927_8987"
+                  width="28"
+                  height="23"
+                  xlinkHref="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAXCAYAAAAYyi9XAAAAAXNSR0IArs4c6QAAAIpJREFUSEtj/Pzp438GMoCdPR9Y16GDn0jSzUiqhTCLSLIFSfHgtxDmWLoFKXJQ8nR3wrlfSsuJCmWSgxRkKswikCXIbGJsJMlCXIaDxKnqQ0K+oImF+HxAEwuJiR9i1BAVh4R8QEge2SGjFoJDAzmD44onqmcLuqfSUQtH4xCWukczPjzjUytbAACuRsZxk+G6BQAAAABJRU5ErkJggg=="
+                />
+              </defs>
+            </svg>
+
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": S"}
+            </span>
+          </div>
+        </Col>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                border: "2.5px solid black",
+                fontWeight: "bold",
+              }}
+              className=""
+            >
+              DG
+            </div>
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": D"}
+            </span>
+          </div>
+        </Col>
+
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                border: "2.5px solid black",
+                fontWeight: "bold",
+              }}
+              className=""
+            >
+              45
+            </div>
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": F"}
+            </span>
+          </div>
+        </Col>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <svg
+              width="33"
+              height="27"
+              viewBox="0 0 33 27"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+            >
+              <rect width="32.4" height="27" fill="url(#pattern0_2571_86087)" />
+              <defs>
+                <pattern
+                  id="pattern0_2571_86087"
+                  patternContentUnits="objectBoundingBox"
+                  width="1"
+                  height="1"
+                >
+                  <use
+                    xlinkHref="#image0_2571_86087"
+                    transform="scale(0.0416667 0.05)"
+                  />
+                </pattern>
+                <image
+                  id="image0_2571_86087"
+                  width="24"
+                  height="20"
+                  xlinkHref="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAYAAACXtf2DAAAAAXNSR0IArs4c6QAAAJpJREFUSEu9lVESgCAIROH+h6ahCQfJQETzO/fByhISEUHyIALM3sIMgIXlbAVo4WSzEHZQEediQoBUbEFbLdK2CGgZgEVP7FC+LDoKYPGFWHSDZTW6Do4CqtbYfIgTrYPjgDsUv7yB7nV22NWd+JEzgEG8XUDaJgPgZRsGLQVRgJH457KTiQpD9wDkNzH63t2ms6PrFVIGRF1ebzebyQfg8qsAAAAASUVORK5CYII="
+                />
+              </defs>
+            </svg>
+
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": A"}
+            </span>
+          </div>
+        </Col>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <FaRegSnowflake size={30} />
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": R"}
+            </span>
+          </div>
+        </Col>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <svg
+              width="25"
+              height="25"
+              viewBox="0 0 25 25"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+            >
+              <rect width="25" height="25" fill="url(#pattern0_2571_86091)" />
+              <defs>
+                <pattern
+                  id="pattern0_2571_86091"
+                  patternContentUnits="objectBoundingBox"
+                  width="1"
+                  height="1"
+                >
+                  <use xlinkHref="#image0_2571_86091" transform="scale(0.05)" />
+                </pattern>
+                <image
+                  id="image0_2571_86091"
+                  width="20"
+                  height="20"
+                  xlinkHref="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAMAAAC6V+0/AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAH+UExURfH3/+bx/93s/tXo/tDm/t/v/////+/2/93t/87l/rve/+Hx/+by/+nd8vWMvPaCtvaDt+TA4tXq/7bb/7nd/+jh9fKfyfOWw/OXxOLJ59Xp/7bc/7Ta/+Hw//7//+fo+e2/3u652u662+DZ8dLn/sHg/7/f/8Ph/+v1/+rX7vhzrfpnpfpopvpppuW12tTq/9Tn/ufy/ubu/ena8OrV7erX7d/l+dbp//lwqvpkovpko/tlo+az2bzV7aC6z9jf5efq+uzI5O3C4O3D4ODc9NXp/tjq/8Pb8kiAoDVniUJjhNvh6Onf8/SMvfWNvuPF5M/j+b/U7MHV7ZW10DFsjqG4zDpaepuquebo6uPm6fP09uPF5dfs/5GsyCxSeSVNdBlEbClIaBcwSSM5UC5CWC1BV4WQnezH4+3B3+Dc89jr/32auA85YhI7ZRM8ZRQ9ZhEyUw8nPw4mPgojO2Nygvlvqvtjovtko+az2JWvzCpSeBVCahVCaxM4WhErRhArRiU8U4yXo+bv/ujk9ujh9Oji9d7o+9Tm/ZG0zxtcgBhafhlbfhZMchQ7YhQ7YxI6YpKktfv7+52/2RxggxlcfxdPdRQ8ZBQ8ZRM8Zp+xwhdQdRZMcxIzVRIzU56wwRZNcxZIbxIxUBEwThEwT5y+2BI8ZaTE3SFjhRY/aKq5yHwxGegAAAABYktHRAZhZrh9AAAAB3RJTUUH6AUbAjQk/Zav6QAAARtJREFUGNNjYGAEAyZmFlY2GGBghwhyMHNycSMEeXj5+PkFBIU4hUW4EYKiYuLiEpJSnNIyIrJyMO3yCoqKSspSKqpqauoaMJWaWto6unr6zEBgYAhTaWRsYmJqBhJjNkeotLC0srYBqTS3tbOHqnRwdHJydnFlNndz9/D08oao9BH39fXzFwoIDAoOCQ0Lj4iMgglGx8TGxcUnJCYlp6SmgbSnZzg5ZWZl5+Tm5RcUFhYVl4AsKi2zLK+Iqayqrq6praurb2gEqmxqbmlpbWNu7+js6u7p7eufMBEUIDxAwMGcNWnylClTp02fMRMeSkzMbpMmz5o9dc7cvHmogvMXTF24CJvgYlTBJRDBpUBBeHS4LVsOFlyxkg0AUlVV2qS963gAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjQtMDUtMjdUMDI6NTI6MjUrMDA6MDBCkfEUAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI0LTA1LTI3VDAyOjUyOjI1KzAwOjAwM8xJqAAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNC0wNS0yN1QwMjo1MjozNiswMDowMJmbcnQAAAAASUVORK5CYII="
+                />
+              </defs>
+            </svg>
+
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": X"}
+            </span>
+          </div>
+        </Col>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                border: "2.5px solid black",
+                fontWeight: "bold",
+              }}
+              className=""
+            >
+              HI
+            </div>
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": H"}
+            </span>
+          </div>
+        </Col>
+      </Row>
+    </div>
+  );
+  // Popover
+  const togglePopover = () => {
+    setIsBookModalOpen(!isBookModalOpen);
+  };
+
+  const selectActionElement = (value: string | null) => {
+    if (!value) return null;
+
+    switch (value) {
+      case "Profile":
+        return (
+          <Tooltip placement="bottomLeft" title="Profile">
+            <svg
+              width="33"
+              height="27"
+              viewBox="0 0 33 27"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+            >
+              <rect width="32.4" height="27" fill="url(#pattern0_2571_86087)" />
+              <defs>
+                <pattern
+                  id="pattern0_2571_86087"
+                  patternContentUnits="objectBoundingBox"
+                  width="1"
+                  height="1"
+                >
+                  <use
+                    xlinkHref="#image0_2571_86087"
+                    transform="scale(0.0416667 0.05)"
+                  />
+                </pattern>
+                <image
+                  id="image0_2571_86087"
+                  width="24"
+                  height="20"
+                  xlinkHref="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAYAAACXtf2DAAAAAXNSR0IArs4c6QAAAJpJREFUSEu9lVESgCAIROH+h6ahCQfJQETzO/fByhISEUHyIALM3sIMgIXlbAVo4WSzEHZQEediQoBUbEFbLdK2CGgZgEVP7FC+LDoKYPGFWHSDZTW6Do4CqtbYfIgTrYPjgDsUv7yB7nV22NWd+JEzgEG8XUDaJgPgZRsGLQVRgJH457KTiQpD9wDkNzH63t2ms6PrFVIGRF1ebzebyQfg8qsAAAAASUVORK5CYII="
+                />
+              </defs>
+            </svg>
+          </Tooltip>
+        );
+      case "Sequence":
+        return (
+          <Tooltip placement="bottomLeft" title="Sequence">
+            <svg
+              width="31"
+              height="31"
+              viewBox="0 0 31 31"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+            >
+              <rect width="31" height="31" fill="url(#pattern0_3927_8987)" />
+              <defs>
+                <pattern
+                  id="pattern0_3927_8987"
+                  patternContentUnits="objectBoundingBox"
+                  width="1"
+                  height="1"
+                >
+                  <use
+                    xlinkHref="#image0_3927_8987"
+                    transform="translate(-0.108696) scale(0.0434783)"
+                  />
+                </pattern>
+                <image
+                  id="image0_3927_8987"
+                  width="28"
+                  height="23"
+                  xlinkHref="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAXCAYAAAAYyi9XAAAAAXNSR0IArs4c6QAAAIpJREFUSEtj/Pzp438GMoCdPR9Y16GDn0jSzUiqhTCLSLIFSfHgtxDmWLoFKXJQ8nR3wrlfSsuJCmWSgxRkKswikCXIbGJsJMlCXIaDxKnqQ0K+oImF+HxAEwuJiR9i1BAVh4R8QEge2SGjFoJDAzmD44onqmcLuqfSUQtH4xCWukczPjzjUytbAACuRsZxk+G6BQAAAABJRU5ErkJggg=="
+                />
+              </defs>
+            </svg>
+          </Tooltip>
+        );
+      case "Detail":
+        return (
+          <Tooltip placement="bottomLeft" title="Detail">
+            <div style={{ position: "relative" }} className="">
+              <div className="">
+                <FaMousePointer size={30} />
+              </div>
+              <div
+                style={{ position: "absolute", top: -10, right: -5 }}
+                className=""
+              >
+                <FaQuestionCircle size={20} color="#5DC9EF" />
+              </div>
+            </div>
+          </Tooltip>
+        );
+      case "RemoveS":
+        return (
+          <Tooltip placement="bottomLeft" title="RemoveS">
+            <svg
+              width="25"
+              height="25"
+              viewBox="0 0 25 25"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlnsXlink="http://www.w3.org/1999/xlink"
+            >
+              <rect width="25" height="25" fill="url(#pattern0_2571_86091)" />
+              <defs>
+                <pattern
+                  id="pattern0_2571_86091"
+                  patternContentUnits="objectBoundingBox"
+                  width="1"
+                  height="1"
+                >
+                  <use xlinkHref="#image0_2571_86091" transform="scale(0.05)" />
+                </pattern>
+                <image
+                  id="image0_2571_86091"
+                  width="20"
+                  height="20"
+                  xlinkHref="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAMAAAC6V+0/AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAH+UExURfH3/+bx/93s/tXo/tDm/t/v/////+/2/93t/87l/rve/+Hx/+by/+nd8vWMvPaCtvaDt+TA4tXq/7bb/7nd/+jh9fKfyfOWw/OXxOLJ59Xp/7bc/7Ta/+Hw//7//+fo+e2/3u652u662+DZ8dLn/sHg/7/f/8Ph/+v1/+rX7vhzrfpnpfpopvpppuW12tTq/9Tn/ufy/ubu/ena8OrV7erX7d/l+dbp//lwqvpkovpko/tlo+az2bzV7aC6z9jf5efq+uzI5O3C4O3D4ODc9NXp/tjq/8Pb8kiAoDVniUJjhNvh6Onf8/SMvfWNvuPF5M/j+b/U7MHV7ZW10DFsjqG4zDpaepuquebo6uPm6fP09uPF5dfs/5GsyCxSeSVNdBlEbClIaBcwSSM5UC5CWC1BV4WQnezH4+3B3+Dc89jr/32auA85YhI7ZRM8ZRQ9ZhEyUw8nPw4mPgojO2Nygvlvqvtjovtko+az2JWvzCpSeBVCahVCaxM4WhErRhArRiU8U4yXo+bv/ujk9ujh9Oji9d7o+9Tm/ZG0zxtcgBhafhlbfhZMchQ7YhQ7YxI6YpKktfv7+52/2RxggxlcfxdPdRQ8ZBQ8ZRM8Zp+xwhdQdRZMcxIzVRIzU56wwRZNcxZIbxIxUBEwThEwT5y+2BI8ZaTE3SFjhRY/aKq5yHwxGegAAAABYktHRAZhZrh9AAAAB3RJTUUH6AUbAjQk/Zav6QAAARtJREFUGNNjYGAEAyZmFlY2GGBghwhyMHNycSMEeXj5+PkFBIU4hUW4EYKiYuLiEpJSnNIyIrJyMO3yCoqKSspSKqpqauoaMJWaWto6unr6zEBgYAhTaWRsYmJqBhJjNkeotLC0srYBqTS3tbOHqnRwdHJydnFlNndz9/D08oao9BH39fXzFwoIDAoOCQ0Lj4iMgglGx8TGxcUnJCYlp6SmgbSnZzg5ZWZl5+Tm5RcUFhYVl4AsKi2zLK+Iqayqrq6praurb2gEqmxqbmlpbWNu7+js6u7p7eufMBEUIDxAwMGcNWnylClTp02fMRMeSkzMbpMmz5o9dc7cvHmogvMXTF24CJvgYlTBJRDBpUBBeHS4LVsOFlyxkg0AUlVV2qS963gAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjQtMDUtMjdUMDI6NTI6MjUrMDA6MDBCkfEUAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI0LTA1LTI3VDAyOjUyOjI1KzAwOjAwM8xJqAAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNC0wNS0yN1QwMjo1MjozNiswMDowMJmbcnQAAAAASUVORK5CYII="
+                />
+              </defs>
+            </svg>
+          </Tooltip>
+        );
+      case "Assign":
+        return (
+          <Tooltip placement="bottomLeft" title="Assign">
+            <FaLock size={30} />
+          </Tooltip>
+        );
+      case "DG":
+        return (
+          <Tooltip placement="bottomLeft" title="Dangerous">
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                border: "2.5px solid black",
+                fontWeight: "bold",
+              }}
+              className=""
+            >
+              DG
+            </div>
+          </Tooltip>
+        );
+      case "HI":
+        return (
+          <Tooltip placement="bottomLeft" title="High">
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                border: "2.5px solid black",
+                fontWeight: "bold",
+              }}
+              className=""
+            >
+              HI
+            </div>
+          </Tooltip>
+        );
+      case "45":
+        return (
+          <Tooltip placement="bottomLeft" title="Container 45">
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                border: "2.5px solid black",
+                fontWeight: "bold",
+              }}
+              className=""
+            >
+              45
+            </div>
+          </Tooltip>
+        );
+      case "RF":
+        return (
+          <Tooltip placement="bottomLeft" title="REEFER">
+            <FaRegSnowflake size={30} />
+          </Tooltip>
+        );
+      default:
+        return <span>No matching action</span>;
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyPress = (event: KeyboardEvent) => {
+      switch (event.key.toUpperCase()) {
+        case "A":
+          setSelectedAction((prev) => (prev === "Profile" ? null : "Profile"));
+          break;
+        case "S":
+          setSelectedAction((prev) =>
+            prev === "Sequence" ? null : "Sequence"
+          );
+          break;
+        case "V":
+          setSelectedAction((prev) => (prev === "Detail" ? null : "Detail"));
+          break;
+        case "X":
+          setSelectedAction((prev) => (prev === "RemoveS" ? null : "RemoveS"));
+          break;
+        case "K":
+          setSelectedAction((prev) => (prev === "Assign" ? null : "Assign"));
+          break;
+        case "D":
+          setSelectedAction((prev) => (prev === "DG" ? null : "DG"));
+          break;
+        case "H":
+          setSelectedAction((prev) => (prev === "HI" ? null : "HI"));
+          break;
+        case "F":
+          setSelectedAction((prev) => (prev === "45" ? null : "45"));
+          break;
+        case "R":
+          setSelectedAction((prev) => (prev === "RF" ? null : "RF"));
+          break;
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyPress);
+    return () => {
+      window.removeEventListener("keydown", handleKeyPress);
+    };
+  }, []);
+
   const toggleModal = () => {
     if (isModalOpen) {
       // Trigger slide-out animation
@@ -438,8 +900,41 @@ export default function ContainerLoadingPlan() {
         <Col className="gutter-row" style={{ fontSize: "20px" }} span={9}>
           <p>HKHKG: 33/34 | VNDAD: 21/0</p>
         </Col>
-        <Col className="gutter-row" span={1}>
-          <PiBookOpenTextLight size={25} />
+        <Col
+          span={3}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <h3>Current Action: </h3>
+          <div
+            style={{
+              // backgroundColor: selectedAction ? "#5dc9ef" : "#ccc",
+              // padding: 12,
+              marginLeft: 8,
+              width: 60,
+              textAlign: "center",
+              // color: "black",
+              // border: "1.5px solid black",
+              // borderRadius: 8,
+            }}
+            className=""
+          >
+            {selectActionElement(selectedAction)}
+          </div>
+        </Col>
+        <Col className="gutter-row" style={{ cursor: "pointer" }} span={1}>
+          <Popover
+            placement="bottomRight"
+            content={bookModal}
+            trigger="hover"
+            visible={isBookModalOpen}
+            onVisibleChange={togglePopover}
+          >
+            <PiBookOpenTextLight size={30} style={{ cursor: "pointer" }} />
+          </Popover>
         </Col>
         <Col className="gutter-row" span={2}>
           <Cbutton onClick={toggleModal}>{t("openVesselList")}</Cbutton>

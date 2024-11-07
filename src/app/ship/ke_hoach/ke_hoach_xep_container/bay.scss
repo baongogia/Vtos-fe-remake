@@ -175,6 +175,9 @@
     height: 28px * 1.5;
     border: 1px solid black;
   }
+  .modal-cell.clicked {
+    background-color: #4caf50; /* Change to your desired color for clicked cells */
+  }
 
   .modal-cell_nap {
     width: 8px * 1.5; /* Adjust size as needed */
