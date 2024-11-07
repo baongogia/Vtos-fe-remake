@@ -17,6 +17,7 @@ type ActionButtonsProps = {
   // isQueryHidden?: boolean; // Ẩn hoặc hiện nút Truy vấn
   isAddDelete?: boolean;
   isDeleteDelete?: boolean;
+  rowSelected?: number;
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = ({
@@ -30,6 +31,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   // isQueryHidden = false, // Mặc định là không ẩn
   isAddDelete = false,
   isDeleteDelete = false,
+  rowSelected,
 }) => {
   const t = useTranslations("ActionButtons");
   return (
@@ -42,25 +44,6 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
       }}
     >
       <>
-        {/* Button Query */}
-        {/* <Button
-          className="btn-query"
-          type="default"
-          onClick={onQuery}
-          disabled={isQueryHidden}
-          style={{
-            padding: "18px",
-            border: "1px solid #EFB008",
-            borderRadius: "4px",
-            fontWeight: "bold",
-            backgroundColor: "white",
-            color: "#EFB008",
-            opacity: isQueryHidden ? 0.3 : 1,
-          }}
-        >
-          <BiSearchAlt size={20} /> Truy vấn
-        </Button> */}
-
         {/* Button Add */}
         <Button
           className="btn-add"
@@ -83,10 +66,11 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
 
         {/* Button Delete */}
         <Popconfirm
-          title="Are you sure to delete this item?"
+          title={`${t("confirmDelete")} ${rowSelected} ${t("item")}`}
           onConfirm={onDelete}
           okText="Yes"
           cancelText="No"
+          placement="bottom"
         >
           <Button
             className="btn-delete"

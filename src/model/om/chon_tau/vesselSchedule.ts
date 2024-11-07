@@ -1,4 +1,5 @@
 export interface dtoVesselSchedule {
+  createdBy: string;
   shipKey: string;
   shipCD: string;
   shipYear: number;

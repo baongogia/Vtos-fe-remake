@@ -11,7 +11,7 @@ import {
   getChassis,
   updateChassis,
 } from "@/services/ca/api";
-import { validateField } from "@/utils/client/validateTable/validateField ";
+// import { validateField } from "@/utils/client/validateTable/validateField ";
 import { ColDef, CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputNumber, Modal } from "antd";
@@ -40,7 +40,8 @@ const Chassis: React.FC = () => {
   >(new Map());
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  // Fetch data
   const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getChassis();
@@ -52,16 +53,23 @@ const Chassis: React.FC = () => {
           item.tareWGT?.toString().includes(searchText.toLowerCase())
         );
       });
-      // setrowDataTemp(res.data.data);
+      // setRowData(res.data.data);
       setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
-
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+  // Search data
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
+
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -69,12 +77,6 @@ const Chassis: React.FC = () => {
   // Filter rowData based on searchTerm
   const columnDefs: ColDef[] = useMemo(
     () => [
-      {
-        field: "id",
-        headerName: t("chassisID"),
-        headerClass: "header-with-asterisk",
-        editable: true,
-      },
       {
         field: "chzGroup",
         headerName: t("group"),
@@ -119,10 +121,12 @@ const Chassis: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
+
+  // Validate row data
   const validateRowData = useCallback(
     (data: dtoChassis): boolean => {
       // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.id) || {
+      const currentStatus = rowStatus.get(data.chzGroup) || {
         isSaved: false,
         isError: false,
       };
@@ -136,12 +140,21 @@ const Chassis: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("group"), data.chzGroup, true)) {
+      if (!data.chzGroup || data.chzGroup.trim() === "") {
         newErrors.push("chzGroup");
         isValid = false;
       }
-      if (!validateField(t("description"), data.groupDESC, true)) {
+      if (!data.groupDESC || data.groupDESC.trim() === "") {
         newErrors.push("groupDESC");
+        isValid = false;
+      }
+      if (
+        data.tareWGT === undefined ||
+        data.tareWGT === null ||
+        data.tareWGT === 0
+      ) {
+        // Chỉ kiểm tra nếu weight (tareWGT) không có giá trị
+        newErrors.push("tareWGT");
         isValid = false;
       }
 
@@ -149,7 +162,7 @@ const Chassis: React.FC = () => {
 
       // Update rowStatus with the current validation outcome
       setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.id, {
+        new Map(prevStatus).set(data.chzGroup, {
           isSaved: isValid,
           isError: !isValid,
         })
@@ -158,7 +171,7 @@ const Chassis: React.FC = () => {
       // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.id === data.id
+          row.chzGroup === data.chzGroup
             ? { ...row, isError: !isValid, isSaved: isValid }
             : row
         )
@@ -166,130 +179,173 @@ const Chassis: React.FC = () => {
 
       return isValid;
     },
-    [t, rowStatus]
+    [rowStatus]
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+
   useEffect(() => {
-    setIsClient(true); // Xác định client-side rendering
+    setIsClient(true);
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.id === event.data.id);
+      const existingRow = prev.find(
+        (row) => row.chzGroup === event.data.chzGroup
+      );
       if (existingRow) {
         return prev.map((row) =>
-          row.id === event.data.id ? { ...event.data } : row
+          row.chzGroup === event.data.chzGroup ? { ...event.data } : row
         );
       }
       return [...prev, { ...event.data }];
     });
   }, []);
 
+  // Save data
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
-      const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.id === row.id)
-      );
-      const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.id === row.id
+    if (gridRef.current) {
+      gridRef.current.api.stopEditing();
+
+      if (editedRows.length > 0) {
+        // Remove duplicates by chzGroup within editedRows (keep the latest entry)
+        const uniqueEditedRows = editedRows.reduce((acc, row) => {
+          const exists = acc.some((r) => r.chzGroup === row.chzGroup);
+          if (!exists) acc.push(row);
+          return acc;
+        }, [] as dtoChassis[]);
+
+        // Check if there are any duplicate chzGroup entries compared to rowDataTemp
+        const duplicateRows = uniqueEditedRows.filter((row) =>
+          rowDataTemp.some(
+            (existingRow) =>
+              existingRow.groupDESC === row.groupDESC && existingRow !== row
+          )
         );
-        if (isUpdated && !updatedRowIds.has(row.id)) {
-          updatedRowIds.add(row.id);
-          return true;
+
+        if (duplicateRows.length > 0) {
+          setValidationErrors(
+            duplicateRows.map((row) => t("duplicateID", { id: row.chzGroup }))
+          );
+          toast.error(t("error.duplicateIDs"));
+          return;
         }
-        return false;
-      });
 
-      try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        const updatedRowIds = new Set<string>();
+        const newRows = editedRows.filter(
+          (row) =>
+            !rowDataTemp.some((existing) => existing.chzGroup === row.chzGroup)
+        );
+        const updatedRows = editedRows.filter((row) => {
+          const isUpdated = rowDataTemp.some(
+            (existing) => existing.chzGroup === row.chzGroup
+          );
+          if (isUpdated && !updatedRowIds.has(row.chzGroup)) {
+            updatedRowIds.add(row.chzGroup);
+            return true;
+          }
+          return false;
+        });
 
-        if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
+        try {
+          // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+          const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
-          // Đánh dấu lỗi cho các dòng không hợp lệ
+          if (invalidRows.length > 0) {
+            toast.error(t("error.invalidData"));
+
+            // Đánh dấu lỗi cho các dòng không hợp lệ
+            setRowData((prevRowData) =>
+              prevRowData.map((row) =>
+                invalidRows.some(
+                  (invalidRow) => invalidRow.chzGroup === row.chzGroup
+                )
+                  ? { ...row, isError: true, isSaved: false }
+                  : row
+              )
+            );
+            return; // Dừng lại nếu có lỗi
+          }
+
+          // Xử lý thêm các hàng mới
+          if (newRows.length > 0) {
+            await Promise.all(
+              newRows.map(async (row) => {
+                const filteredRow = Object.fromEntries(
+                  Object.entries(row).filter(([, value]) => value !== "")
+                ) as dtoChassis;
+                await addChassis(filteredRow);
+              })
+            );
+            toast.success(
+              t("success.newCustomersAdded", { count: newRows.length })
+            );
+          }
+
+          // Xử lý cập nhật các hàng đã có
+          if (updatedRows.length > 0) {
+            await Promise.all(
+              updatedRows.map(async (row: any) => {
+                // Define `row` with the required fields for update
+                const updatedRow: dtoChassis = {
+                  chzGroup: row.chzGroup,
+                  groupDESC: row.groupDESC || null,
+                  tareWGT: row.tareWGT || null,
+                };
+
+                // Remove properties with `null` values
+                Object.keys(updatedRow).forEach((key) => {
+                  if (updatedRow[key as keyof dtoChassis] === null) {
+                    delete updatedRow[key as keyof dtoChassis];
+                  }
+                });
+                await updateChassis(row.id, updatedRow);
+              })
+            );
+            toast.success(
+              t("success.customersUpdated", { count: updatedRows.length })
+            );
+          }
+
+          // Sau khi lưu thành công, đặt lại cờ cho các dòng
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.id === row.id)
-                ? { ...row, isError: true, isSaved: false }
+              editedRows.some(
+                (editedRow) => editedRow.chzGroup === row.chzGroup
+              )
+                ? { ...row, isError: false, isSaved: true }
                 : row
             )
           );
-          return; // Dừng lại nếu có lỗi
+        } catch (error: any) {
+          const errorMessage =
+            error.response?.data?.message || error.message || "Unknown error";
+          toast.error(t("error.processingRows", { error: errorMessage }));
         }
 
-        // Xử lý thêm các hàng mới
-        if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              await addChassis(row);
-            })
-          );
-          toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
-          );
-        }
-
-        // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
-          await Promise.all(
-            updatedRows.map(async (row: any) => {
-              const updatedRow = {
-                id: row.id,
-                chzGroup: row.chzGroup || null,
-                groupDESC: row.groupDESC || null,
-                tareWGT: row.tareWGT || null,
-              };
-              Object.keys(updatedRow).forEach((key) => {
-                if (updatedRow[key as keyof dtoChassis] === null) {
-                  delete updatedRow[key as keyof dtoChassis];
-                }
-              });
-              await updateChassis(row.id, updatedRow);
-            })
-          );
-          toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
-          );
-        }
-
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.id === row.id)
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
         setEditedRows([]);
         fetchDataCus();
-      } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+      } else {
+        toast.info(t("info.noChanges"));
       }
-    } else {
-      toast.info(t("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, toast]);
+  }, [editedRows, rowDataTemp, validateRowData, t]);
 
+  // Add new rows
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
-
+  // Handle modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
       const newRows: dtoChassis[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          id: "",
           chzGroup: "",
           groupDESC: "",
           tareWGT: 1,
@@ -303,36 +359,50 @@ const Chassis: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, t]);
+  }, [newRowsCount, mes]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
-
+  // Delete selected rows
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      try {
-        for (const data of selectedData) {
+    // Kiểm tra nếu không có dòng nào được chọn
+    if (!selectedNodes || selectedNodes.length === 0) {
+      toast.warning("Không có dòng nào được chọn để xóa.");
+      return;
+    }
+
+    const selectedData = selectedNodes.map((node) => node.data);
+
+    try {
+      // Tiến hành xóa các dòng đã chọn
+      for (const data of selectedData) {
+        if (data.id) {
+          // Nếu hàng có id, gọi API để xóa
           await deteleChassis(data.id);
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.cusID === row.id)
-        );
-        setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
-      } catch (error: any) {
-        toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
-        );
+        // Nếu hàng không có id, chỉ xóa khỏi state rowData
       }
-    } else {
-      toast.warning(mes("warning.noRowsSelected"));
+
+      // Cập nhật rowData để loại bỏ các dòng đã chọn
+      const remainingRows = rowData.filter(
+        (row) => !selectedData.some((data) => data.chzGroup === row.chzGroup)
+      );
+      setRowData(remainingRows);
+
+      // Hiển thị thông báo thành công
+      toast.success(
+        mes("success.rowsDeleted", { count: selectedNodes.length })
+      );
+      fetchDataCus(); // Tải lại dữ liệu
+    } catch (error: any) {
+      toast.error(
+        mes("error.deletingRows", { error: error.response?.data?.message })
+      );
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -370,6 +440,7 @@ const Chassis: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
 
@@ -377,6 +448,7 @@ const Chassis: React.FC = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={14.35}
               columnFlex={1}
