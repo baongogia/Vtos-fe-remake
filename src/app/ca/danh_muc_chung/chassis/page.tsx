@@ -243,10 +243,15 @@ const Chassis: React.FC = () => {
             updatedRows.map(async (row: any) => {
               const updatedRow = {
                 id: row.id,
-                chzGroup: row.chzGroup || "",
-                groupDESC: row.groupDESC || "",
-                tareWGT: row.tareWGT || "",
+                chzGroup: row.chzGroup || null,
+                groupDESC: row.groupDESC || null,
+                tareWGT: row.tareWGT || null,
               };
+              Object.keys(updatedRow).forEach((key) => {
+                if (updatedRow[key as keyof dtoChassis] === null) {
+                  delete updatedRow[key as keyof dtoChassis];
+                }
+              });
               await updateChassis(row.id, updatedRow);
             })
           );
@@ -263,18 +268,17 @@ const Chassis: React.FC = () => {
               : row
           )
         );
+        setEditedRows([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      fetchDataCus();
     } else {
       toast.info(t("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, toast]);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal

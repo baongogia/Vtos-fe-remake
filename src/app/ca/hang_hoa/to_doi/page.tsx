@@ -317,15 +317,14 @@ const WorkerTeam: React.FC = () => {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateWGroupCodes([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateWGroupCodes([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }

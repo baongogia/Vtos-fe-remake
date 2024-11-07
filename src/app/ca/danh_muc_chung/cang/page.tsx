@@ -340,12 +340,15 @@ const Port: React.FC = () => {
           await Promise.all(
             updatedRows.map(async (row: any) => {
               // Define `row` with the required fields for update
-              const updatedRow = {
-                nationCD: row.nationCD,
-                portCD: row.portCD,
-                portName: row.portName,
+              const updatedRow: dtoTerminals = {
+                nationCD: row.nationCD || null,
+                portCD: row.portCD || null,
+                portName: row.portName || null,
               };
-              await updateTerminal(row.id, updatedRow);
+              const finalUpdatedRow = Object.fromEntries(
+                Object.entries(updatedRow).filter(([value]) => value !== null)
+              ) as dtoTerminals;
+              await updateTerminal(row.id, finalUpdatedRow);
             })
           );
           toast.success(
@@ -361,15 +364,14 @@ const Port: React.FC = () => {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }

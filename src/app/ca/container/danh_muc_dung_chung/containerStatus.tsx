@@ -84,11 +84,11 @@ const ContainerStatus: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noId"), data.gnrlCode,  true)) {
+      if (!validateField(t("noId"), data.gnrlCode, true)) {
         newErrors.push("gnrlCode");
         isValid = false;
       }
-      if (!validateField(t("description"), data.gnrlNm,  true)) {
+      if (!validateField(t("description"), data.gnrlNm, true)) {
         newErrors.push("gnrlNm");
         isValid = false;
       }
@@ -300,15 +300,14 @@ const ContainerStatus: React.FC = () => {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
+          error.response?.data?.subErrors || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }

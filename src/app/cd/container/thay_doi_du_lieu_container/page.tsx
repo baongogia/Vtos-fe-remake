@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -5,35 +6,35 @@ import LayoutContent from "@/components/layoutContent";
 import { SaveOutlined } from "@ant-design/icons";
 import { Button, Col, Form, Row } from "antd";
 // import { CheckboxProps } from "antd/lib";
+import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import "./index.scss";
-import TextArea from "antd/es/input/TextArea";
 import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
+import "./index.scss";
 
 const ContainerDataChange = () => {
   const t = useTranslations("ContainerDataChange");
   const [form] = Form.useForm();
   const [isFormValid, setIsFormValid] = useState(false);
-  const [checkState, setCheckState] = useState({
-    reconcile: false,
-    loadCargo: false,
-    unloadCargo: false,
-    return: false,
-    cancel: false,
-  });
+  // const [checkState, setCheckState] = useState({
+  //   reconcile: false,
+  //   loadCargo: false,
+  //   unloadCargo: false,
+  //   return: false,
+  //   cancel: false,
+  // });
 
-  const handleCheck = (field: string, checked: boolean) => {
-    const newCheckState = { ...checkState, [field]: checked };
-    newCheckState.reconcile &&
-      newCheckState.loadCargo &&
-      newCheckState.unloadCargo &&
-      newCheckState.return &&
-      newCheckState.cancel;
-    setCheckState(newCheckState);
-  };
+  // const handleCheck = (field: string, checked: boolean) => {
+  //   const newCheckState = { ...checkState, [field]: checked };
+  //   newCheckState.reconcile &&
+  //     newCheckState.loadCargo &&
+  //     newCheckState.unloadCargo &&
+  //     newCheckState.return &&
+  //     newCheckState.cancel;
+  //   setCheckState(newCheckState);
+  // };
 
   const handleFormChange = () => {
     const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
@@ -131,31 +132,13 @@ const ContainerDataChange = () => {
                       justifyContent: "space-between",
                     }}
                   >
-                    <CcheckBox
-                      className="checkboxField"
-                      checked={checkState.reconcile}
-                      onChange={(e) =>
-                        handleCheck("reconcile", e.target.checked)
-                      }
-                    >
+                    <CcheckBox className="checkboxField">
                       {t("contrast")}
                     </CcheckBox>
-                    <CcheckBox
-                      className="checkboxField"
-                      checked={checkState.loadCargo}
-                      onChange={(e) =>
-                        handleCheck("loadCargo", e.target.checked)
-                      }
-                    >
+                    <CcheckBox className="checkboxField">
                       {t("stuff")}
                     </CcheckBox>
-                    <CcheckBox
-                      className="checkboxField"
-                      checked={checkState.unloadCargo}
-                      onChange={(e) =>
-                        handleCheck("unloadCargo", e.target.checked)
-                      }
-                    >
+                    <CcheckBox className="checkboxField">
                       {t("unStuff")}
                     </CcheckBox>
                   </div>
@@ -168,22 +151,8 @@ const ContainerDataChange = () => {
                       justifyContent: "space-between",
                     }}
                   >
-                    <CcheckBox
-                      className="checkboxField"
-                      checked={checkState.return}
-                      onChange={(e) =>
-                        handleCheck("return", e.target.checked)
-                      }
-                    >
-                      {t("back")}
-                    </CcheckBox>
-                    <CcheckBox
-                      className="checkboxField"
-                      checked={checkState.cancel}
-                      onChange={(e) =>
-                        handleCheck("cancel", e.target.checked)
-                      }
-                    >
+                    <CcheckBox className="checkboxField">{t("back")}</CcheckBox>
+                    <CcheckBox className="checkboxField">
                       {t("cancel")}
                     </CcheckBox>
                     <div></div>
