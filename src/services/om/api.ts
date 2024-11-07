@@ -1,5 +1,6 @@
 import api from "@/config/axios";
 import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
+import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
@@ -32,7 +33,7 @@ export const getVermassInfo = (searchFilter = []) => {
 //container quá cảnh
 export const getCntrThru = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/cntr-thru?${queryString}`);
+  return api.get(`/v1/om/all-cntr-thru?${queryString}`);
 };
 
 export const addCntrThru = (data: dtoCntrThru) => {
@@ -72,4 +73,23 @@ export const getVesselSchedule = (searchFilter = []) => {
 export const getProductManifest = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-mnf-ld?${queryString}`);
+};
+
+// Sơ đồ hầm hàng
+export const getCntrDetails = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/all-cntr-detail?${queryString}`);
+};
+
+export const updateCntrDetailsExport = (id: string, data: dtoCntrDetails) => {
+  return api.put(`/v1/om/cntr-detail/${id}`, data);
+};
+
+export const addListCntrDetailsExport = (data: dtoCntrDetails) => {
+  return api.post("/v1/om/cntr-detail", data);
+};
+
+export const getModalVessel = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/all-vessel-schedule?${queryString}`);
 };

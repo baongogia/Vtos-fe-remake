@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
-import { getVesselSchedule } from "@/services/om/api";
+import { getModalVessel } from "@/services/om/api";
 import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import type { InputProps } from "antd";
@@ -28,7 +28,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
   // Search function
   const fetchDataCus = async (searchText = "") => {
     try {
-      const res = await getVesselSchedule();
+      const res = await getModalVessel();
       const allData = res.data.data; // Retrieve all data
 
       // If a search term is provided, filter data based on multiple fields
