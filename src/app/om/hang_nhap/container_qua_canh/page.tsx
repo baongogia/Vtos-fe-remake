@@ -43,20 +43,17 @@ const TransitContainer: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const gridRef = useRef<AgGridReact>(null);
-  const [currentCode, setCurrentCode] = useState<string>("");
 
   // Fetch data with search term
   const fetchDataCus = async (searchText = "") => {
     try {
       // Tạo bộ lọc tìm kiếm dựa trên từ khóa
       const searchFilter: any = searchText
-        ? [{ key: "shipKey", type: "ilike", value: searchText }]
+        ? [{ key: "cntrNo", type: "ilike", value: searchText }]
         : [];
       const res = await getCntrThru(searchFilter);
       setRowData(res.data.data);
       setrowDataTemp(res.data.data);
-      const lastItem = res.data.data[res.data.data.length - 1];
-      setCurrentCode(lastItem?.code || 0);
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
@@ -153,6 +150,7 @@ const TransitContainer: React.FC = () => {
       {
         field: "cntrNo" + (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
+        headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
@@ -186,7 +184,7 @@ const TransitContainer: React.FC = () => {
       { field: "cjModeCD", headerName: t("planCode"), editable: true },
       { field: "dMethodCD", headerName: t("ptgn"), editable: true },
       { field: "cWeight", headerName: t("cargoWeight"), editable: true },
-      { field: "cargoType", headerName: t("cargoType"), editable: true },
+      { field: "cargoTypeCD", headerName: t("cargoType"), editable: true },
       { field: "oogTop", headerName: t("oogTop"), editable: true },
       { field: "oogLeft", headerName: t("oogLeft"), editable: true },
       { field: "oogRight", headerName: t("oogRight"), editable: true },
@@ -287,7 +285,10 @@ const TransitContainer: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              await addCntrThru(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(([, value]) => value !== "")
+              ) as dtoCntrThru;
+              await addCntrThru(filteredRow);
             })
           );
           toast.success(
@@ -351,15 +352,14 @@ const TransitContainer: React.FC = () => {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }
@@ -374,9 +374,10 @@ const TransitContainer: React.FC = () => {
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
       const newRows: dtoCntrThru[] = [];
+      const currentRowCount = rowData.length;
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          code: currentCode + 1,
+          code: currentRowCount + 1,
           shipKey: "defaultShip",
           cntrClass: "",
           cntrNo: "",
