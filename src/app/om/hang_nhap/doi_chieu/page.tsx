@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message, Form, Button, Radio } from "antd";
+import { Modal, InputNumber, Form, Button, Radio } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -22,370 +22,154 @@ import {
   AiOutlineImport,
   AiOutlineLoading3Quarters,
 } from "react-icons/ai";
+import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import { toast } from "react-toastify";
+import {
+  addListContainerExport,
+  deleteListContainerExport,
+  getCntrDetails,
+  updateListContainerExport,
+} from "@/services/om/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 
 // Định nghĩa interface Reconcile
-export interface Reconcile {
-  Masid: number;
-  quantity: number;
-  blNumber: string;
-  containerNumber: string;
-  operator: string;
-  size: string;
-  isoSize: string;
-  feType: string;
-  cargoWeight: number;
-  vgm: number;
-  category: string;
-  sealNumber: string;
-  secondarySealNumber: string;
-  portOfLoading: string;
-  dischargePort: string;
-  destinationPort: string;
-  direction: string;
-  gnMethod: string;
-  plan: string;
-  cargoType: string;
-  domesticOrForeign: string;
-  class: string;
-  union: string;
-  temperature: number;
-  transitPort: string;
-}
-
 const Reconcile: React.FC = () => {
-  const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Reconcile[]>([]); // Track các dòng đã được chỉnh sửa
-
-  const [rowData, setRowData] = useState<Reconcile[]>([
-    {
-      Masid: 1,
-      quantity: 100,
-      blNumber: "BL001",
-      containerNumber: "C001",
-      operator: "Operator A",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      cargoWeight: 20000,
-      vgm: 21000,
-      category: "General",
-      sealNumber: "SN001",
-      secondarySealNumber: "SSN001",
-      portOfLoading: "Port A",
-      dischargePort: "Port B",
-      destinationPort: "Port C",
-      direction: "North",
-      gnMethod: "Air",
-      plan: "Plan A",
-      cargoType: "Hazardous",
-      domesticOrForeign: "Domestic",
-      class: "Class 1",
-      union: "Union A",
-      temperature: -5,
-      transitPort: "Port D",
-    },
-    {
-      Masid: 2,
-      quantity: 200,
-      blNumber: "BL002",
-      containerNumber: "C002",
-      operator: "Operator B",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      cargoWeight: 15000,
-      vgm: 15200,
-      category: "Frozen",
-      sealNumber: "SN002",
-      secondarySealNumber: "SSN002",
-      portOfLoading: "Port E",
-      dischargePort: "Port F",
-      destinationPort: "Port G",
-      direction: "South",
-      gnMethod: "Sea",
-      plan: "Plan B",
-      cargoType: "Perishable",
-      domesticOrForeign: "Foreign",
-      class: "Class 2",
-      union: "Union B",
-      temperature: -10,
-      transitPort: "Port H",
-    },
-    {
-      Masid: 3,
-      quantity: 50,
-      blNumber: "BL003",
-      containerNumber: "C003",
-      operator: "Operator C",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      cargoWeight: 10000,
-      vgm: 10500,
-      category: "General",
-      sealNumber: "SN003",
-      secondarySealNumber: "SSN003",
-      portOfLoading: "Port I",
-      dischargePort: "Port J",
-      destinationPort: "Port K",
-      direction: "East",
-      gnMethod: "Land",
-      plan: "Plan C",
-      cargoType: "General Cargo",
-      domesticOrForeign: "Domestic",
-      class: "Class 3",
-      union: "Union C",
-      temperature: 0,
-      transitPort: "Port L",
-    },
-    {
-      Masid: 4,
-      quantity: 75,
-      blNumber: "BL004",
-      containerNumber: "C004",
-      operator: "Operator D",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "E",
-      cargoWeight: 18000,
-      vgm: 18500,
-      category: "Frozen",
-      sealNumber: "SN004",
-      secondarySealNumber: "SSN004",
-      portOfLoading: "Port M",
-      dischargePort: "Port N",
-      destinationPort: "Port O",
-      direction: "West",
-      gnMethod: "Air",
-      plan: "Plan D",
-      cargoType: "Hazardous",
-      domesticOrForeign: "Foreign",
-      class: "Class 4",
-      union: "Union D",
-      temperature: -20,
-      transitPort: "Port P",
-    },
-    {
-      Masid: 5,
-      quantity: 120,
-      blNumber: "BL005",
-      containerNumber: "C005",
-      operator: "Operator E",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "F",
-      cargoWeight: 22000,
-      vgm: 22500,
-      category: "General",
-      sealNumber: "SN005",
-      secondarySealNumber: "SSN005",
-      portOfLoading: "Port Q",
-      dischargePort: "Port R",
-      destinationPort: "Port S",
-      direction: "North",
-      gnMethod: "Sea",
-      plan: "Plan E",
-      cargoType: "Perishable",
-      domesticOrForeign: "Domestic",
-      class: "Class 5",
-      union: "Union E",
-      temperature: -15,
-      transitPort: "Port T",
-    },
-    {
-      Masid: 6,
-      quantity: 80,
-      blNumber: "BL006",
-      containerNumber: "C006",
-      operator: "Operator F",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "E",
-      cargoWeight: 14000,
-      vgm: 14200,
-      category: "Frozen",
-      sealNumber: "SN006",
-      secondarySealNumber: "SSN006",
-      portOfLoading: "Port U",
-      dischargePort: "Port V",
-      destinationPort: "Port W",
-      direction: "South",
-      gnMethod: "Land",
-      plan: "Plan F",
-      cargoType: "Hazardous",
-      domesticOrForeign: "Foreign",
-      class: "Class 6",
-      union: "Union F",
-      temperature: -8,
-      transitPort: "Port X",
-    },
-    {
-      Masid: 7,
-      quantity: 110,
-      blNumber: "BL007",
-      containerNumber: "C007",
-      operator: "Operator G",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "F",
-      cargoWeight: 17000,
-      vgm: 17500,
-      category: "General",
-      sealNumber: "SN007",
-      secondarySealNumber: "SSN007",
-      portOfLoading: "Port Y",
-      dischargePort: "Port Z",
-      destinationPort: "Port AA",
-      direction: "East",
-      gnMethod: "Air",
-      plan: "Plan G",
-      cargoType: "Perishable",
-      domesticOrForeign: "Domestic",
-      class: "Class 7",
-      union: "Union G",
-      temperature: 5,
-      transitPort: "Port AB",
-    },
-    {
-      Masid: 8,
-      quantity: 90,
-      blNumber: "BL008",
-      containerNumber: "C008",
-      operator: "Operator H",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "E",
-      cargoWeight: 16000,
-      vgm: 16500,
-      category: "Frozen",
-      sealNumber: "SN008",
-      secondarySealNumber: "SSN008",
-      portOfLoading: "Port AC",
-      dischargePort: "Port AD",
-      destinationPort: "Port AE",
-      direction: "West",
-      gnMethod: "Sea",
-      plan: "Plan H",
-      cargoType: "Hazardous",
-      domesticOrForeign: "Foreign",
-      class: "Class 8",
-      union: "Union H",
-      temperature: -12,
-      transitPort: "Port AF",
-    },
-    {
-      Masid: 9,
-      quantity: 60,
-      blNumber: "BL009",
-      containerNumber: "C009",
-      operator: "Operator I",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "F",
-      cargoWeight: 13000,
-      vgm: 13500,
-      category: "General",
-      sealNumber: "SN009",
-      secondarySealNumber: "SSN009",
-      portOfLoading: "Port AG",
-      dischargePort: "Port AH",
-      destinationPort: "Port AI",
-      direction: "North",
-      gnMethod: "Land",
-      plan: "Plan I",
-      cargoType: "Perishable",
-      domesticOrForeign: "Domestic",
-      class: "Class 9",
-      union: "Union I",
-      temperature: 2,
-      transitPort: "Port AJ",
-    },
-    {
-      Masid: 10,
-      quantity: 130,
-      blNumber: "BL010",
-      containerNumber: "C010",
-      operator: "Operator J",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "E",
-      cargoWeight: 24000,
-      vgm: 24500,
-      category: "Frozen",
-      sealNumber: "SN010",
-      secondarySealNumber: "SSN010",
-      portOfLoading: "Port AK",
-      dischargePort: "Port AL",
-      destinationPort: "Port AM",
-      direction: "South",
-      gnMethod: "Air",
-      plan: "Plan J",
-      cargoType: "Hazardous",
-      domesticOrForeign: "Foreign",
-      class: "Class 10",
-      union: "Union J",
-      temperature: -7,
-      transitPort: "Port AN",
-    },
-  ]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const gridRef = useRef<AgGridReact>(null);
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("Reconcile");
 
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]); // Track các dòng đã được chỉnh sửa
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const gridRef = useRef<AgGridReact>(null);
+  // Fetch data
+  const fetchDataCus = async (searchText = "") => {
+    try {
+      const res = await getCntrDetails();
+      const allData = res.data.data;
+      console.log("dsdsad", allData);
+
+      // Filter data based on search term if provided
+      const filteredData = searchText
+        ? allData.filter(
+            (item: dtoMnfLd) =>
+              item.vgm && item.blNo?.toString().includes(searchText)
+          )
+        : allData.filter((item: dtoMnfLd) => !!item.vgm);
+
+      // Calculate occurrences of each blNo and set quantity accordingly
+      const blNoCounts: Record<string, number> = {};
+      filteredData.forEach((item: dtoMnfLd) => {
+        if (item.blNo) {
+          blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
+        }
+      });
+
+      // Map data to include quantity based on blNo counts
+      const dataWithQuantity = filteredData.map((item: dtoMnfLd) => ({
+        ...item,
+        quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
+      }));
+
+      setrowDataTemp(dataWithQuantity);
+      setRowData(dataWithQuantity);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+
+  useEffect(() => {
+    fetchDataCus();
+  }, []); // Mảng dependency rỗng để đảm bảo hàm chạy một lần khi component được mount
+
+  // Col
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "quantity", headerName: t("quantity"), editable: true },
-      { field: "blNumber", headerName: t("blNumber"), editable: true },
       {
-        field: "containerNumber",
-        headerName: t("containerNumber"),
+        field: "quantity",
+        headerName: t("quantity"),
+        editable: true,
+        cellStyle: (params) => {
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
+            : null;
+        },
+      },
+      { field: "cntrNo", headerName: t("cntrNo"), editable: true },
+      {
+        field: "oprCD",
+        headerName: t("oprCD"),
         editable: true,
       },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "feType", headerName: t("feType"), editable: true },
-      { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
-      { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "category", headerName: t("category"), editable: true },
-      { field: "sealNumber", headerName: t("sealNumber"), editable: true },
+      { field: "localSZPT", headerName: t("localSZPT"), editable: true },
+      { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
+      { field: "status", headerName: t("status"), editable: true },
+      { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
+      { field: "portCD", headerName: t("portCD"), editable: true },
+      { field: "pod", headerName: t("pod"), editable: true },
+      { field: "fPod", headerName: t("fPod"), editable: true },
       {
-        field: "secondarySealNumber",
-        headerName: t("secondarySealNumber"),
-        editable: true,
-      },
-      {
-        field: "portOfLoading",
-        headerName: t("portOfLoading"),
-        editable: true,
-      },
-      {
-        field: "dischargePort",
-        headerName: t("dischargePort"),
+        field: "classMode.className",
+        headerName: t("cntrClass"),
         editable: true,
       },
       {
-        field: "destinationPort",
-        headerName: t("destinationPort"),
+        field: "dMethodCD",
+        headerName: t("dMethodCD"),
         editable: true,
       },
-      { field: "direction", headerName: t("direction"), editable: true },
-      { field: "gnMethod", headerName: t("gnMethod"), editable: true },
-      { field: "plan", headerName: t("plan"), editable: true },
-      { field: "cargoType", headerName: t("cargoType"), editable: true },
       {
-        field: "domesticOrForeign",
-        headerName: t("domesticOrForeign"),
+        field: "cjModeCD",
+        headerName: t("cjModeCD"),
         editable: true,
       },
+      {
+        field: "cargoTypeCD",
+        headerName: t("cargoTypeCD"),
+        editable: true,
+      },
+      { field: "isLocal", headerName: t("isLocal"), editable: true },
       { field: "class", headerName: t("class"), editable: true },
-      { field: "union", headerName: t("union"), editable: true },
+      { field: "unno", headerName: t("unno"), editable: true },
       { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "transitPort", headerName: t("transitPort"), editable: true },
+      {
+        field: "transistCD",
+        headerName: t("transistCD"),
+        editable: true,
+      },
+      { field: "cntrNo", headerName: t("cntrNo"), editable: true },
+      { field: "oprCD", headerName: t("oprCD"), editable: true },
+      { field: "localSZPT", headerName: t("localSZPT"), editable: true },
+      { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
+      { field: "status", headerName: t("status"), editable: true },
+      { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
+      { field: "portCD", headerName: t("portCD"), editable: true },
+      { field: "pod", headerName: t("pod"), editable: true },
+      { field: "fPod", headerName: t("fPod"), editable: true },
+      {
+        field: "classMode.className",
+        headerName: t("cntrClass"),
+        editable: true,
+      },
+      { field: "cjModeCD", headerName: t("cjModeCD"), editable: true },
+      { field: "cargoTypeCD", headerName: t("cargoTypeCD"), editable: true },
+      { field: "isLocal", headerName: t("isLocal"), editable: true },
+      { field: "class", headerName: t("class"), editable: true },
+      { field: "unno", headerName: t("unno"), editable: true },
+      { field: "temperature", headerName: t("temperature"), editable: true },
+      { field: "transistCD", headerName: t("transistCD"), editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -396,25 +180,231 @@ const Reconcile: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.Masid === event.data.Masid);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.Masid === event.data.Masid ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
+  // Search
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
   }, []);
 
+  // Validate row data
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+
+  const validateRowData = useCallback(
+    (data: dtoMnfLd): boolean => {
+      const currentStatus = rowStatus.get(data.cntrNo || "") || {
+        isSaved: false,
+        isError: false,
+      };
+
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("containerNumber"), data.cntrNo, true)) {
+        newErrors.push("cntrNo");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.cntrNo ?? "", {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.cntrNo === data.cntrNo
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+
+  // Track value changes
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.cntrNo !== event.data.cntrNo
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.cntrNo);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(
+          Array.from(
+            new Set(
+              duplicates.filter(
+                (id): id is string => id !== null && id !== undefined
+              )
+            )
+          )
+        );
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
+
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.cntrNo === row.cntrNo);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoMnfLd[]);
+
+      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.cntrNo === row.cntrNo && existingRow !== row
+        )
+      );
+
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.cntrNo === row.cntrNo
+        );
+        if (isUpdated && !updatedRowIds.has(row.cntrNo ?? "")) {
+          updatedRowIds.add(row.cntrNo ?? "");
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              console.log(row);
+              await addListContainerExport(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow: dtoMnfLd = {
+                ...row,
+                code: row.code,
+                shipKey: row.shipKey,
+                quantity: row.quantity,
+                cntrNo: row.cntrNo,
+                oprCD: row.oprCD,
+                localSZPT: row.localSZPT,
+                isoSZTP: row.isoSZTP,
+                status: row.status,
+                cmdWeight: row.cmdWeight,
+                portCD: row.portCD,
+                pod: row.pod,
+                fPod: row.fPod,
+                cntrClass: row.cntrClass,
+                dMethodCD: row.dMethodCD,
+                cjModeCD: row.cjModeCD,
+                cargoTypeCD: row.cargoTypeCD,
+                isLocal: row.isLocal,
+                class: row.class,
+                unno: row.unno,
+                temperature: row.temperature,
+                transistCD: row.transistCD,
+              };
+              await updateListContainerExport(row.id, updatedRow as dtoMnfLd);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.cntrNo === row.cntrNo)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+
+      setEditedRows([]);
+      setDuplicateCusIDs([]);
+      fetchDataCus();
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -424,44 +414,46 @@ const Reconcile: React.FC = () => {
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: Reconcile[] = [];
-      const currentRowCount = rowData.length;
+      const existingCodes = new Set(rowData.map((row) => row.code));
+      const newRows: dtoMnfLd[] = [];
+      let currentCode = 9;
       for (let i = 0; i < newRowsCount; i++) {
+        while (existingCodes.has(currentCode)) {
+          currentCode++;
+        }
         newRows.push({
-          Masid: currentRowCount + i + 1,
+          code: currentCode,
+          shipKey: "",
           quantity: 0,
-          blNumber: "",
-          containerNumber: "",
-          operator: "",
-          size: "",
-          isoSize: "",
-          feType: "",
-          cargoWeight: 0,
-          vgm: 0,
-          category: "",
-          sealNumber: "",
-          secondarySealNumber: "",
-          portOfLoading: "",
-          dischargePort: "",
-          destinationPort: "",
-          direction: "",
-          gnMethod: "",
-          plan: "",
-          cargoType: "",
-          domesticOrForeign: "",
+          cntrNo: "",
+          oprCD: "",
+          localSZPT: "",
+          isoSZTP: "",
+          status: "",
+          cmdWeight: 0,
+          pod: "",
+          fpod: "",
+          cntrClass: "",
+          dMethodCD: "",
+          cjModeCD: "",
+          cargoTypeCD: "",
+          isLocal: "false",
           class: "",
-          union: "",
-          temperature: 0,
-          transitPort: "",
+          unno: "",
+          temperature: "0",
+          transistCD: "",
+          hInsCD: "",
+          terminalCD: "",
         });
       }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(t("plsvalid"));
+      toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, rowData, t]);
+  }, [newRowsCount, mes, rowData]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -469,20 +461,30 @@ const Reconcile: React.FC = () => {
   }, []);
 
   // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      try {
+        for (const data of selectedData) {
+          await deleteListContainerExport(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(t("norowdel"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -609,7 +611,7 @@ const Reconcile: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
               <div
                 style={{
                   display: "flex",

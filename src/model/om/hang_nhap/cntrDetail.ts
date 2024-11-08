@@ -1,5 +1,6 @@
 export interface dtoCntrDetails {
   code: number;
+  quantity?: number | null;
   cntrNo?: string | null;
   status?: string | null;
   blNo?: string | null;
@@ -132,7 +133,7 @@ export interface dtoCntrDetails {
   tkhnDate?: Date | null;
   tkhxDate?: Date | null;
   terHoldDate?: Date | null;
-  shipKey: string;
+  shipKey?: string;
   cargoTypeCD?: string | null;
   dMethodCD?: string | null;
   dMethodOutCD?: string | null;

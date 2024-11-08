@@ -52,6 +52,7 @@ const ProductManifest: React.FC = () => {
     try {
       const res = await getListContainerExport();
       const allData = res.data.data;
+      console.log("lkhh", allData);
 
       // Filter data based on search term if provided
       const filteredData = searchText
@@ -204,30 +205,30 @@ const ProductManifest: React.FC = () => {
         headerName: t("portOfLoading"),
         editable: true,
       },
-      { field: "POD", headerName: t("POD"), editable: true },
-      { field: "FPOD", headerName: t("FPOD"), editable: true },
+      { field: "pod", headerName: t("pod"), editable: true },
+      { field: "fpod", headerName: t("fpod"), editable: true },
       { field: "cjModeCD", headerName: t("cjModeCD"), editable: true },
-      { field: "DMethod_CD", headerName: t("DMethod_CD"), editable: true },
-      { field: "CusID", headerName: t("cjModeCD"), editable: true },
-      { field: "CARGO_TYPE", headerName: t("CARGO_TYPE"), editable: true },
-      { field: "CmdID", headerName: t("CmdID"), editable: true },
-      { field: "CLASS", headerName: t("CLASS"), editable: true },
-      { field: "UNNO", headerName: t("UNNO"), editable: true },
-      { field: "Temperature", headerName: t("Temperature"), editable: true },
-      { field: "Vent", headerName: t("Vent"), editable: true },
-      { field: "Vent_Unit", headerName: t("Vent_Unit"), editable: true },
-      { field: "CntrClass", headerName: t("CntrClass"), editable: true },
-      { field: "IsLocal", headerName: t("IsLocal"), editable: true },
-      { field: "Note", headerName: t("Note"), editable: true },
-      { field: "OOG_TOP", headerName: t("OOG_TOP"), editable: true },
-      { field: "OOG_LEFT", headerName: t("OOG_LEFT"), editable: true },
-      { field: "OOG_RIGHT", headerName: t("OOG_RIGHT"), editable: true },
-      { field: "OOG_BACK", headerName: t("OOG_BACK"), editable: true },
-      { field: "OOG_FRONT", headerName: t("OOG_FRONT"), editable: true },
-      { field: "Term", headerName: t("Term"), editable: true },
-      { field: "STT_MNF", headerName: t("STT_MNF"), editable: true },
-      { field: "Transist", headerName: t("Transist"), editable: true },
-      { field: "Terminal_CD", headerName: t("Terminal_CD"), editable: true },
+      { field: "dMethodCD", headerName: t("dMethodCD"), editable: true },
+      { field: "cusCD", headerName: t("CusID"), editable: true },
+      { field: "cargoTypeCD", headerName: t("cargoTypeCD"), editable: true },
+      { field: "cmdCD", headerName: t("cmdCD"), editable: true },
+      { field: "class", headerName: t("class"), editable: true },
+      { field: "unno", headerName: t("unno"), editable: true },
+      { field: "temperature", headerName: t("temperature"), editable: true },
+      { field: "vent", headerName: t("vent"), editable: true },
+      { field: "ventUnit", headerName: t("ventUnit"), editable: true },
+      { field: "cntrClass", headerName: t("cntrClass"), editable: true },
+      { field: "isLocal", headerName: t("isLocal"), editable: true },
+      { field: "note", headerName: t("note"), editable: true },
+      { field: "oogTop", headerName: t("oogTop"), editable: true },
+      { field: "oogLeft", headerName: t("oogLeft"), editable: true },
+      { field: "oogRight", headerName: t("oogRight"), editable: true },
+      { field: "oogBack", headerName: t("oogBack"), editable: true },
+      { field: "oogFront", headerName: t("oogFront"), editable: true },
+      { field: "term", headerName: t("term"), editable: true },
+      { field: "sttMnf", headerName: t("sttMnf"), editable: true },
+      { field: "transistCD", headerName: t("transistCD"), editable: true },
+      { field: "terminalCD", headerName: t("terminalCD"), editable: true },
     ],
     [t, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -238,151 +239,162 @@ const ProductManifest: React.FC = () => {
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.cntrNo === row.cntrNo);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoMnfLd[]);
+    if (gridRef.current) {
+      gridRef.current.api.stopEditing();
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.cntrNo === row.cntrNo && existingRow !== row
-        )
-      );
+      if (editedRows.length > 0) {
+        // Remove duplicates by blNo within editedRows (keep the latest entry)
+        const uniqueEditedRows = editedRows.reduce((acc, row) => {
+          const exists = acc.some((r) => r.blNo === row.blNo);
+          if (!exists) acc.push(row);
+          return acc;
+        }, [] as dtoMnfLd[]);
 
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
+        // Check if there are any duplicate blNo entries compared to rowDataTemp
+        const duplicateRows = uniqueEditedRows.filter((row) =>
+          rowDataTemp.some(
+            (existingRow) =>
+              existingRow.blNo === row.blNo && existingRow !== row
+          )
         );
-        toast.error(mes("error.duplicateIDs"));
-        return;
-      }
-      const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
-      );
-      const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.cntrNo === row.cntrNo
-        );
-        if (isUpdated && !updatedRowIds.has(row.cntrNo)) {
-          updatedRowIds.add(row.cntrNo);
-          return true;
+
+        if (duplicateRows.length > 0) {
+          setValidationErrors(
+            duplicateRows.map((row) => t("duplicateID", { id: row.blNo }))
+          );
+          toast.error(t("error.duplicateIDs"));
+          return;
         }
-        return false;
-      });
 
-      try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        const updatedRowIds = new Set<string>();
+        const newRows = editedRows.filter(
+          (row) => !rowDataTemp.some((existing) => existing.blNo === row.blNo)
+        );
+        const updatedRows = editedRows.filter((row) => {
+          const isUpdated = rowDataTemp.some(
+            (existing) => existing.blNo === row.blNo
+          );
+          if (isUpdated && row.blNo && !updatedRowIds.has(row.blNo)) {
+            updatedRowIds.add(row.blNo);
+            return true;
+          }
+          return false;
+        });
 
-        if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
+        try {
+          // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+          const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
-          // Đánh dấu lỗi cho các dòng không hợp lệ
+          if (invalidRows.length > 0) {
+            toast.error(t("error.invalidData"));
+
+            // Đánh dấu lỗi cho các dòng không hợp lệ
+            setRowData((prevRowData) =>
+              prevRowData.map((row) =>
+                invalidRows.some((invalidRow) => invalidRow.blNo === row.blNo)
+                  ? { ...row, isError: true, isSaved: false }
+                  : row
+              )
+            );
+            return; // Dừng lại nếu có lỗi
+          }
+
+          // Xử lý thêm các hàng mới
+          if (newRows.length > 0) {
+            await Promise.all(
+              newRows.map(async (row) => {
+                const filteredRow = Object.fromEntries(
+                  Object.entries(row).filter(([, value]) => value !== "")
+                ) as dtoMnfLd;
+                await addListContainerExport(filteredRow);
+              })
+            );
+            toast.success(
+              t("success.newCustomersAdded", { count: newRows.length })
+            );
+          }
+          // Xử lý cập nhật các hàng đã có
+          if (updatedRows.length > 0) {
+            await Promise.all(
+              updatedRows.map(async (row: any) => {
+                // Define `row` with the required fields for update
+                const updatedRow: dtoMnfLd = {
+                  code: row.code,
+                  shipKey: row.shipKey,
+                  quantity: row.quantity,
+                  blNo: row.blNo,
+                  cntrNo: row.cntrNo,
+                  oprCD: row.oprCD,
+                  localSZPT: row.localSZPT,
+                  isoSZTP: row.isoSZTP,
+                  status: row.status,
+                  cWeight: row.cWeight,
+                  vgm: row.vgm,
+                  cmdWeight: row.cmdWeight,
+                  sealNo: row.sealNo,
+                  sealNo2: row.sealNo2,
+                  cCangXD: row.cCangXD,
+                  pod: row.pod,
+                  fpod: row.fpod,
+                  cjModeCD: row.cjModeCD,
+                  dMethodCD: row.dMethodCD,
+                  cusCD: row.cusCD,
+                  cargoTypeCD: row.cargoTypeCD,
+                  cmdCD: row.cmdCD,
+                  class: row.class,
+                  unno: row.unno,
+                  temperature: row.temperature,
+                  vent: row.vent,
+                  ventUnit: row.ventUnit,
+                  cntrClass: row.cntrClass,
+                  isLocal: row.isLocal,
+                  note: row.note,
+                  oogTop: row.oogTop,
+                  oogLeft: row.oogLeft,
+                  oogRight: row.oogRight,
+                  oogBack: row.oogBack,
+                  oogFront: row.oogFront,
+                  term: row.term,
+                  sttMnf: row.sttMnf,
+                  transistCD: row.transistCD,
+                  terminalCD: row.terminalCD,
+                  hInsCD: row.hInsCD,
+                };
+
+                // Remove properties with `null` values
+                Object.keys(updatedRow).forEach((key) => {
+                  if (updatedRow[key as keyof dtoMnfLd] === null) {
+                    delete updatedRow[key as keyof dtoMnfLd];
+                  }
+                });
+                await updateListContainerExport(row.id, updatedRow);
+              })
+            );
+            toast.success(
+              t("success.customersUpdated", { count: updatedRows.length })
+            );
+          }
+
+          // Sau khi lưu thành công, đặt lại cờ cho các dòng
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
-                ? { ...row, isError: true, isSaved: false }
+              editedRows.some((editedRow) => editedRow.blNo === row.blNo)
+                ? { ...row, isError: false, isSaved: true }
                 : row
             )
           );
-          return; // Dừng lại nếu có lỗi
+          setEditedRows([]);
+          fetchDataCus();
+        } catch (error: any) {
+          const errorMessage =
+            error.response?.data?.message || error.message || "Unknown error";
+          toast.error(t("error.processingRows", { error: errorMessage }));
         }
-
-        // Xử lý thêm các hàng mới
-        if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              console.log(row);
-              await addListContainerExport(row);
-            })
-          );
-          toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
-          );
-        }
-
-        // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
-          await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow: dtoMnfLd = {
-                ...row,
-                code: row.code,
-                shipKey: row.shipKey,
-                quantity: row.quantity,
-                blNo: row.blNo,
-                cntrNo: row.cntrNo,
-                oprCD: row.oprCD,
-                localSZPT: row.localSZPT,
-                isoSZTP: row.isoSZTP,
-                status: row.status,
-                cWeight: row.cWeight,
-                vgm: row.vgm,
-                cmdWeight: row.cmdWeight,
-                sealNo: row.sealNo,
-                sealNo2: row.sealNo2,
-                cCangXD: row.cCangXD,
-                POD: row.POD,
-                FPOD: row.FPOD,
-                cjModeCD: row.cjModeCD,
-                DMethod_CD: row.DMethod_CD,
-                CusID: row.CusID,
-                CARGO_TYPE: row.CARGO_TYPE,
-                CmdID: row.CmdID,
-                CLASS: row.CLASS,
-                UNNO: row.UNNO,
-                Temperature: row.Temperature,
-                Vent: row.Vent,
-                Vent_Unit: row.Vent_Unit,
-                CntrClass: row.CntrClass,
-                IsLocal: row.IsLocal,
-                Note: row.Note,
-                OOG_TOP: row.OOG_TOP,
-                OOG_LEFT: row.OOG_LEFT,
-                OOG_RIGHT: row.OOG_RIGHT,
-                OOG_BACK: row.OOG_BACK,
-                OOG_FRONT: row.OOG_FRONT,
-                Term: row.Term,
-                STT_MNF: row.STT_MNF,
-                Transist: row.Transist,
-                Terminal_CD: row.Terminal_CD,
-              };
-              await updateListContainerExport(row.id, updatedRow);
-            })
-          );
-          toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
-          );
-        }
-
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.cntrNo === row.cntrNo)
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
-      } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+      } else {
+        toast.info(t("info.noChanges"));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
-    } else {
-      toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, t]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -401,7 +413,8 @@ const ProductManifest: React.FC = () => {
         }
         newRows.push({
           code: currentCode,
-          shipKey: "",
+          shipKey: "dm",
+          quantity: 0,
           blNo: "",
           cntrNo: "",
           oprCD: "",
@@ -409,7 +422,7 @@ const ProductManifest: React.FC = () => {
           isoSZTP: "",
           status: "",
           cWeight: 0,
-          vgm: null,
+          vgm: false,
           cmdWeight: 0,
           sealNo: "",
           sealNo2: "",
