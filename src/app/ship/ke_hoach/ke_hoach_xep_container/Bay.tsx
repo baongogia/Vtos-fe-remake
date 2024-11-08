@@ -92,34 +92,49 @@ const BayContainer: React.FC = () => {
     return maxHeight - currentBayHeight;
   };
 
-  useEffect(() => {
-    // Calculate the maximum lengths for cBayTier and cBayHamTier
-    const { maxCBayTierLength, maxCBayHamTierLength } = findMaxLengths();
-    console.log("The longest length in cBayTier is:", maxCBayTierLength);
-    console.log("The longest length in cBayHamTier is:", maxCBayHamTierLength);
-  }, [cBayTier, cBayHamTier]);
-
-  // Sử dụng object để lưu trạng thái isTwoCnt và isFourCnt cho từng bay
-  const [cntStatus, setCntStatus] = useState<{
-    [bay: string]: { isTwoCnt: boolean; isFourCnt: boolean };
-  }>({});
+  const [cntStatus, setCntStatus] = useState(
+    dataBay.reduce((acc, item) => {
+      acc[item.bay] = { isTwoCnt: true, isFourCnt: false };
+      return acc;
+    }, {} as { [key: string]: { isTwoCnt: boolean; isFourCnt: boolean } })
+  );
 
   // Hàm xử lý sự kiện click cho "20"
   const handleClickTowCnt = (bay: string) => {
-    setCntStatus((prevState) => ({
-      ...prevState,
-      [bay]: { isTwoCnt: !prevState[bay]?.isTwoCnt, isFourCnt: false },
-    }));
+    // Tìm cặp bay
+    const bayPair = bayPairs.find((pair) => pair.includes(bay));
+
+    if (bayPair) {
+      // Đặt isFourCnt thành true cho cả hai bay trong cặp
+      setCntStatus((prevState) => {
+        const updatedState = { ...prevState };
+        bayPair.forEach((b) => {
+          updatedState[b] = { isTwoCnt: true, isFourCnt: false };
+        });
+        return updatedState;
+      });
+    }
   };
 
-  // Hàm xử lý sự kiện click cho "40"
   const handleClickFourCnt = (bay: string) => {
-    setCntStatus((prevState) => ({
-      ...prevState,
-      [bay]: { isTwoCnt: false, isFourCnt: !prevState[bay]?.isFourCnt },
-    }));
-  };
+    // Tìm cặp bay
+    const bayPair = bayPairs.find((pair) => pair.includes(bay));
 
+    if (bayPair) {
+      // Đặt isFourCnt thành true cho cả hai bay trong cặp
+      setCntStatus((prevState) => {
+        const updatedState = { ...prevState };
+        bayPair.forEach((b) => {
+          updatedState[b] = { isTwoCnt: false, isFourCnt: true };
+        });
+        return updatedState;
+      });
+    }
+  };
+  // Kiểm tra lại cntStatus khi có thay đổi
+  useEffect(() => {
+    console.log("Current cntStatus:", cntStatus);
+  }, [cntStatus]);
   useEffect(() => {
     // Temporary storage for processing data before setting state
     const tempCBayRow: { [bay: string]: { [pos: number]: string } } = {};
@@ -286,12 +301,62 @@ const BayContainer: React.FC = () => {
     bayPairs.map((pair) => pair[0]) // Take the first item of each pair
   );
   const baysEven = new Set(
-    bayPairs.map((pair) => pair[1]) // Take the first item of each pair
+    bayPairs.map((pair) => pair[1]) // Take the second item of each pair
   );
 
   const allBayData: SavedData[] = JSON.parse(
     localStorage.getItem("ship-design-main") || "[]"
   );
+
+  const [GC_WORK] = useState([
+    { cVbay: "02", cVRow: "03", cVTier: "88", ProfStatus: "PROFILE40" },
+    { cVbay: "03", cVRow: "06", cVTier: "88", ProfStatus: "PROFILE20" },
+    { cVbay: "01", cVRow: "06", cVTier: "88", ProfStatus: "PROFILE20" },
+  ]);
+
+  const [matchingItems, setMatchingItems] = useState<SavedData[]>([]);
+  const [container20, setContainer20] = useState<SavedData[]>([]);
+  const [container40, setContainer40] = useState<SavedData[]>([]);
+
+  useEffect(() => {
+    // Find matching items based on GC_WORK
+    const foundItems = GC_WORK.map(({ cVbay, cVRow, cVTier }) => {
+      return allBayData.find(
+        (item) =>
+          item.cBay === cVbay && item.cRow === cVRow && item.cTier === cVTier
+      );
+    }).filter((item): item is SavedData => item !== undefined); // Filter out undefined values
+
+    // Set the matchingItems state
+    setMatchingItems(foundItems);
+  }, []); // Empty dependency array to run only once on mount
+
+  useEffect(() => {
+    // Separate items into container20 and container40 based on selectedBay matching condition
+    const container20Items = matchingItems.filter(
+      (item) => selectedBay.includes(item.cBay) // Use .has() method with Set
+    );
+    const container40Items = matchingItems.filter(
+      (item) => !selectedBay.includes(item.cBay) // Use .has() method with Set
+    );
+
+    // Set the states for container20 and container40
+    setContainer20(container20Items);
+    setContainer40(container40Items);
+  }, [matchingItems]); // Run whenever matchingItems updates
+
+  // Log containers once they are populated
+  useEffect(() => {
+    if (container20.length > 0) {
+      console.log("Container 20 items:", container20);
+    }
+    if (container40.length > 0) {
+      console.log("Container 40 items:", container40);
+    }
+  }, [container20, container40]);
+
+  const [container40Data, setContainer40Data] = useState<SavedData[]>([]);
+  const [container20Data, setContainer20Data] = useState<SavedData[]>([]); // New state for container20Data
 
   const handleCellClick = (
     bay: string,
@@ -299,53 +364,81 @@ const BayContainer: React.FC = () => {
     row: number,
     cellType: string
   ) => {
-    // Tạo posxios từ cellType, tier, và row
     const posxios = `${cellType}-${tier}-${row}`;
-    console.log(`Đang tìm dữ liệu tại Bay ${bay}, Vị trí: ${posxios}`);
+    console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${posxios}`);
 
-    // Tìm dữ liệu cell trong allBayData cho bay đã chọn và posxios
     const cellData = allBayData.find(
       (data) => data.cBay === bay && data.posxios === posxios
     );
+    console.log("Dữ liệu ô đã chọn:", cellData);
 
-    // Nếu tìm thấy dữ liệu của ô trong bay đã chọn, lấy thông tin cRow và cTier
     if (cellData) {
       const { cRow, cTier } = cellData;
-      console.log(cellData);
 
-      // Tìm cặp bay của bay hiện tại
-      const bayPair = bayPairs.find((pair) => pair.includes(bay));
+      // Hàm kiểm tra trùng lặp trong container20Data và container40Data
+      const isDuplicateInContainers = (
+        posxios: string,
+        cRow: string,
+        cTier: string,
+        isTwoCnt: boolean
+      ) => {
+        // Nếu là isTwoCnt, bỏ qua trùng lặp giữa các bay khác với cùng cRow và cTier
+        if (isTwoCnt) {
+          return container20Data.some(
+            (item) =>
+              item.cBay === bay && item.cRow === cRow && item.cTier === cTier
+          );
+        } else {
+          // Kiểm tra trùng lặp chính xác trong cả container20Data và container40Data
+          return (
+            container20Data.some((item) => item.posxios === posxios) ||
+            container40Data.some((item) => item.posxios === posxios)
+          );
+        }
+      };
 
-      // Nếu tìm thấy cặp bay, sử dụng cRow và cTier để tìm bay còn lại
-      if (bayPair) {
-        bayPair.forEach((otherBay) => {
-          // Bỏ qua bay đã chọn
-          if (otherBay !== bay) {
-            // Tìm dữ liệu cell trong allBayData cho bay còn lại với cùng cRow và cTier
-            const otherCellData = allBayData.find(
-              (data) =>
-                data.cBay === otherBay &&
-                data.cRow === cRow &&
-                data.cTier === cTier
+      // Nếu isFourCnt và vị trí trùng lặp, không lưu
+      if (
+        isDuplicateInContainers(posxios, cRow, cTier, cntStatus[bay]?.isTwoCnt)
+      ) {
+        console.log(`Vị trí ${posxios} đã tồn tại. Không lưu.`);
+        return;
+      }
+
+      if (cntStatus[bay]?.isFourCnt) {
+        const bayPair = bayPairs.find((pair) => pair.includes(bay));
+
+        if (bayPair) {
+          const secondBay = bayPair[1];
+          const targetCellData = allBayData.find(
+            (data) =>
+              data.cBay === secondBay &&
+              data.cRow === cRow &&
+              data.cTier === cTier
+          );
+
+          if (targetCellData) {
+            setContainer40Data((prevData) => [...prevData, targetCellData]);
+            console.log(`Lưu dữ liệu vào container40Data cho Bay ${secondBay}`);
+          } else {
+            console.log(
+              `Không tìm thấy dữ liệu cho Bay ${secondBay} với Row ${cRow} và Tier ${cTier}`
             );
-
-            // Log dữ liệu của bay còn lại nếu tìm thấy
-            if (otherCellData) {
-              console.log(otherCellData);
-            } else {
-              console.log(
-                `Không tìm thấy dữ liệu cho Bay ${otherBay} với Row ${cRow} và Tier ${cTier}`
-              );
-            }
           }
-        });
-      } else {
-        console.log(`Không tìm thấy cặp bay cho Bay ${bay}`);
+        } else {
+          console.log(`Không tìm thấy cặp bay cho Bay ${bay}`);
+        }
+      } else if (cntStatus[bay]?.isTwoCnt) {
+        setContainer20Data((prevData) => [...prevData, cellData]);
+        console.log(`Lưu dữ liệu vào container20Data cho Bay ${bay}`);
       }
     } else {
       console.log(`Không có dữ liệu cho Bay ${bay} tại Vị trí ${posxios}`);
     }
   };
+
+  console.log("20", container20Data);
+  console.log("40", container40Data);
 
   return (
     <div style={{ overflowX: "auto", whiteSpace: "nowrap", width: "100%" }}>
@@ -486,6 +579,19 @@ const BayContainer: React.FC = () => {
                                         return (
                                           <div
                                             key={key}
+                                            style={{
+                                              backgroundColor: container20.some(
+                                                (item) =>
+                                                  item.cBay === selectedBay &&
+                                                  item.posxios === key
+                                              )
+                                                ? "red"
+                                                // : container40.some((item) => {
+                                                //     console.log(item.cBay);
+                                                //   })
+                                                // ? "blue"
+                                                : "initial", // Màu mặc định nếu không có khớp
+                                            }}
                                             onClick={() =>
                                               handleCellClick(
                                                 selectedBay,
