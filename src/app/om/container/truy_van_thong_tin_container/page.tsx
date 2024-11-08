@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 // import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -7,15 +8,68 @@ import { Button, Checkbox, Col, Divider, Form, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 import "./index.scss";
+import { getOneCntrDetails } from "@/services/om/api";
+import { toast } from "react-toastify";
+import InputSearch from "@/components/basicUI/InputSearch";
 
 const ContainerInforQuery = () => {
   const t = useTranslations("ContainerInforQuery");
   const [form] = Form.useForm();
   const [isFormValid, setIsFormValid] = useState(false);
+  const [container, setContainer] = useState<any[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const fetchDataCus = async (containerNo: string) => {
+    try {
+      // Tạo bộ lọc tìm kiếm dựa trên số container
+      const searchFilter: any = containerNo
+        ? [{ key: "containerNo", type: "ilike", value: containerNo }]
+        : [];
+        
+      const res = await getOneCntrDetails(searchFilter);
+      const { data } = res.data;
+      const formattedContainer = data
+      .map((ctn: any) => ({
+        localSZPT: ctn.localSZPT,
+        isoSZTP: ctn.isoSZTP,
+        temperature: ctn.temperature,
+        cWeight: ctn.cWeight,
+        vgm: ctn.vgm,
+        sealNo: ctn.sealNo,
+        sealNo1: ctn.sealNo1,
+        sealNo2: ctn.sealNo2,
+        class: ctn.class,
+        cmStatus: ctn.cmStatus,
+        cBay: ctn.cBay,
+        cRow: ctn.cRow,
+        cTier: ctn.cTier,
+        cargoTypeCD: ctn.cargoTypeCD,
+        cmdCD: ctn.cmdCD,
+        cjModeCD: ctn.cjModeCD,
+        cjModeOutCD: ctn.cjModeOutCD,
+        isLocal: ctn.isLocal,
+      }));
+
+      setContainer(formattedContainer);
+      form.setFieldsValue(formattedContainer);
+  
+    } catch (error: any) {
+      // console.error("Failed to fetch infor:", error);
+      toast.error(error.response?.data || "Error fetching container data");
+    }
+  };
+  
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
 
   const handleFormChange = () => {
     const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
@@ -45,17 +99,19 @@ const ContainerInforQuery = () => {
             className="antd-form"
             onValuesChange={handleFormChange}
           >
+                          
             <section className="antd-form__keyShip">
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <Form.Item
                   className="antd-form__item"
                   required={false}
-                  id="containerNo"
+                  id="cntrNo"
                   // label="Tên tàu"
-                  name="containerNo"
+                  name="cntrNo"
                   rules={[{ required: true, message: t("errorEnterShipName") }]}
                 >
-                  <CInputLabel label="Số Container" />
+                  {/* <CInputLabel label="Số Container" value="cntrNo"/> */}
+                  <InputSearch placeholder={t("search")} onSearch={onSearch} />
                 </Form.Item>
                 <Button
                   className="btn-query"
@@ -69,12 +125,25 @@ const ContainerInforQuery = () => {
                     color: "#EFB008",
                     opacity: "0.3 : 1",
                   }}
+                  onClick={() => {
+                    const containerNo = form.getFieldValue("cntrNo");
+                    if (containerNo) {
+                      fetchDataCus(containerNo);
+                    } else {
+                      toast.error("Vui lòng nhập số container");
+                    }
+                  }}
                 >
                   <AiOutlineLoading3Quarters size={20} /> Truy vấn
                 </Button>
               </div>
             </section>
             <section>
+            {container && (
+                      // .slice(0, 4)
+                      // .map((ctn: any) => (
+
+                        <>
               <Row gutter={24}>
                 {/* section left 1 */}
                 <Col className="px-3" span={8}>
@@ -91,8 +160,8 @@ const ContainerInforQuery = () => {
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="internalCode"
-                          name="internalCode"
+                          id="localSZPT"
+                          name="localSZPT"
                           rules={[{ required: true, message: t("fillIn") + t("internalCode") }]}
                         >
                           <CInputLabel label={t("internalCode")} disabled />
@@ -928,6 +997,8 @@ const ContainerInforQuery = () => {
                   </div>
                 </Col>
               </Row>
+              </>
+          )}
             </section>
 
             <div className="antd-form__save">
@@ -944,6 +1015,7 @@ const ContainerInforQuery = () => {
                 Lưu
               </Button>
             </div>
+            
           </Form>
         }
       />
