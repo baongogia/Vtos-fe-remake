@@ -24,6 +24,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
   const t = useTranslations("InputShip");
   const [inputValue, setInputValue] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
   // Search function
   const fetchDataCus = async (searchText = "") => {
@@ -37,25 +38,55 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
             item?.shipKey.toLowerCase().includes(searchText.toLowerCase())
           )
         : allData;
+      console.log("fill", filteredData);
       setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
+
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
+
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
 
+  useEffect(() => {
+    return () => {
+      localStorage.removeItem("shipKey");
+    };
+  }, []);
+
   const handleDoubleClick = (event: RowDoubleClickedEvent) => {
     const selectedData = event.data;
-    const formattedValue = `${selectedData.shipId} - ${selectedData.shipName}/${selectedData.year}/${selectedData.trip}`;
+    const shipKeyData = event.data.shipKey;
+    localStorage.setItem("shipKey", shipKeyData);
+    const formattedValue = `${selectedData.shipCD} - ${selectedData.vessel.shipName}/${selectedData.shipYear}/${selectedData.shipVoy}`;
     setInputValue(formattedValue);
     if (onSelectShip) {
       onSelectShip(selectedData);
     }
+    setIsModalOpen(false);
+  };
+
+  const handleOk = () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes[0].data;
+      const shipKeyData = selectedNodes[0].data.shipKey;
+      localStorage.setItem("shipKey", shipKeyData);
+      const formattedValue = `${selectedData.shipCD} - ${selectedData.vessel.shipName}/${selectedData.shipYear}/${selectedData.shipVoy}`;
+      setInputValue(formattedValue);
+      if (onSelectShip) {
+        onSelectShip(selectedData);
+      }
+    }
+    setIsModalOpen(false);
+  };
+
+  const handleCancel = () => {
     setIsModalOpen(false);
   };
   // Dịch các cột qua i18n
@@ -69,7 +100,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
     },
     {
       headerName: t("shipName"),
-      field: "shipName",
+      field: "vessel.shipName",
       sortable: true,
       editable: false,
     },
@@ -140,27 +171,9 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
       children: "Content of Tab Pane 2",
     },
   ];
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const showModal = () => {
     setIsModalOpen(true);
-  };
-
-  const handleOk = () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes[0].data;
-      const formattedValue = `${selectedData.shipKey}`;
-      setInputValue(formattedValue);
-      if (onSelectShip) {
-        onSelectShip(selectedData);
-      }
-    }
-    setIsModalOpen(false);
-  };
-
-  const handleCancel = () => {
-    setIsModalOpen(false);
   };
 
   return (

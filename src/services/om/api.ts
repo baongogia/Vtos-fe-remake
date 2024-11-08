@@ -1,11 +1,18 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
 import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 const limit = "limit=5000";
 console.log(limit);
+type SearchFilter = {
+  key: string;
+  type: FilterOperationType;
+  value: any;
+};
 
 //cắm rút container lạnh
 export const getRefeerOnOff = (searchFilter = []) => {
@@ -75,8 +82,8 @@ export const getProductManifest = (searchFilter = []) => {
   return api.get(`/v1/om/all-mnf-ld?${queryString}`);
 };
 
-// Sơ đồ hầm hàng
-export const getCntrDetails = (searchFilter = []) => {
+// Sơ đồ hầm hàng + ds container xuất tàu - Tab3
+export const getCntrDetails = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-cntr-detail?${queryString}`);
 };
@@ -89,7 +96,15 @@ export const addListCntrDetailsExport = (data: dtoCntrDetails) => {
   return api.post("/v1/om/cntr-detail", data);
 };
 
+export const deleteListCntrDetailsExport = (id: string) => {
+  return api.delete(`/v1/om/cntr-detail/${id}`);
+};
+
 export const getModalVessel = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-vessel-schedule?${queryString}`);
+};
+
+export const getOneCntrDetails = (id: string) => {
+  return api.get(`/v1/om/all-cntr-detail/${id}`);
 };
