@@ -1,5 +1,6 @@
 export interface dtoMnfLd {
   code: number;
+  quantity: number;
   shipKey: string;
   cntrClass: string;
   cntrNo: string;
