@@ -1,20 +1,42 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import "./bay.scss";
+import { getBackgroundColor } from "./getBackgroundColor";
 interface SavedData {
+  PODischarge?: string;
   cBay: string;
   cloai: string;
   cRow: string;
   cTier: string;
   posxios: string;
-  DG?: boolean; // Optional property for danger
-  HI?: boolean; // Optional property for high
-  RF?: boolean; // Optional property for snow
+  DG?: boolean;
+  HI?: boolean;
+  RF?: boolean;
 }
+
+interface SavedDataGC extends SavedData {
+  PODischarge: string; // Enforced as string type
+}
+
 const data = { row: 24, tier: 17 };
 const dataNap = { rowNap: 118, tierNap: 2 };
+interface BlockData {
+  id: string;
+  bgColor: string;
+  color?: string;
+}
 
-const BayContainer: React.FC = () => {
+interface BayContainerProps {
+  selectedAction: string | null;
+  blockData: BlockData[];
+}
+
+const BayContainer: React.FC<BayContainerProps> = ({
+  selectedAction,
+  blockData,
+}) => {
+  console.log(blockData);
+
   const [dataBay] = useState([
     { bay: "01", hamTier: 5, soKhoang: 1 },
     { bay: "02", hamTier: 5, soKhoang: 1 },
@@ -43,7 +65,7 @@ const BayContainer: React.FC = () => {
   ]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
-  // Define state for each bay configuration object
+  // Tòa độ của tất cat bay
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
   }>({});
@@ -57,6 +79,7 @@ const BayContainer: React.FC = () => {
     [bay: string]: { [pos: number]: string };
   }>({});
 
+  //tìm tier boong cao nhất
   const findMaxLengths = () => {
     let maxCBayTierLength = 0;
     let maxCBayHamTierLength = 0;
@@ -92,6 +115,7 @@ const BayContainer: React.FC = () => {
     return maxHeight - currentBayHeight;
   };
 
+  //trạng thái contaier 20 or 40
   const [cntStatus, setCntStatus] = useState(
     dataBay.reduce((acc, item) => {
       acc[item.bay] = { isTwoCnt: true, isFourCnt: false };
@@ -304,14 +328,35 @@ const BayContainer: React.FC = () => {
     bayPairs.map((pair) => pair[1]) // Take the second item of each pair
   );
 
-  const allBayData: SavedData[] = JSON.parse(
+  const allBayDataGC: Omit<SavedDataGC, "PODischarge">[] = JSON.parse(
     localStorage.getItem("ship-design-main") || "[]"
-  );
+  ).map((item: SavedDataGC) => ({
+    ...item,
+    PODischarge: item.PODischarge ?? "", // Default PODischarge to an empty string
+  }));
 
   const [GC_WORK] = useState([
-    { cVbay: "02", cVRow: "03", cVTier: "88", ProfStatus: "PROFILE40" },
-    { cVbay: "03", cVRow: "06", cVTier: "88", ProfStatus: "PROFILE20" },
-    { cVbay: "01", cVRow: "06", cVTier: "88", ProfStatus: "PROFILE20" },
+    {
+      cVbay: "02",
+      cVRow: "03",
+      cVTier: "88",
+      PODischarge: "VNDAD",
+      ProfStatus: "PROFILE40",
+    },
+    {
+      cVbay: "03",
+      cVRow: "06",
+      cVTier: "88",
+      PODischarge: "VNCMY",
+      ProfStatus: "PROFILE20",
+    },
+    {
+      cVbay: "01",
+      cVRow: "06",
+      cVTier: "88",
+      PODischarge: "INKAT",
+      ProfStatus: "PROFILE20",
+    },
   ]);
 
   const [matchingItems, setMatchingItems] = useState<SavedData[]>([]);
@@ -319,25 +364,30 @@ const BayContainer: React.FC = () => {
   const [container40, setContainer40] = useState<SavedData[]>([]);
 
   useEffect(() => {
-    // Find matching items based on GC_WORK
-    const foundItems = GC_WORK.map(({ cVbay, cVRow, cVTier }) => {
-      return allBayData.find(
+    // Tìm các mục phù hợp từ allBayData và thêm PODischarge từ GC_WORK
+    const foundItems = GC_WORK.map(({ cVbay, cVRow, cVTier, PODischarge }) => {
+      const matchedData = allBayDataGC.find(
         (item) =>
           item.cBay === cVbay && item.cRow === cVRow && item.cTier === cVTier
       );
-    }).filter((item): item is SavedData => item !== undefined); // Filter out undefined values
 
-    // Set the matchingItems state
+      // Use assertion to ensure PODischarge is always a string
+      return matchedData
+        ? ({ ...matchedData, PODischarge: PODischarge ?? "" } as SavedDataGC) // Ensuring PODischarge is of type string
+        : null;
+    }).filter((item): item is SavedDataGC => item !== null); // Type guard to filter null values
+
+    // Cập nhật state matchingItems
     setMatchingItems(foundItems);
-  }, []); // Empty dependency array to run only once on mount
+  }, []); // Chỉ chạy khi component mount
 
   useEffect(() => {
-    // Separate items into container20 and container40 based on selectedBay matching condition
-    const container20Items = matchingItems.filter(
-      (item) => selectedBay.includes(item.cBay) // Use .has() method with Set
+    // Chia mục thành container20 và container40 dựa trên selectedBay
+    const container20Items = matchingItems.filter((item) =>
+      selectedBay.includes(item.cBay)
     );
     const container40Items = matchingItems.filter(
-      (item) => !selectedBay.includes(item.cBay) // Use .has() method with Set
+      (item) => !selectedBay.includes(item.cBay)
     );
 
     // Set the states for container20 and container40
@@ -345,15 +395,66 @@ const BayContainer: React.FC = () => {
     setContainer40(container40Items);
   }, [matchingItems]); // Run whenever matchingItems updates
 
-  // Log containers once they are populated
+  const [container40IncrementedData, setContainer40IncrementedData] = useState<
+    SavedDataGC[]
+  >([]);
+  const [container40DecrementedData, setContainer40DecrementedData] = useState<
+    SavedDataGC[]
+  >([]);
+
   useEffect(() => {
-    if (container20.length > 0) {
-      console.log("Container 20 items:", container20);
+    // Incremented data logic with PODischarge from container40
+    const incrementedData: SavedDataGC[] = container40
+      .map((item) => {
+        const incrementedBay = (parseInt(item.cBay) + 1).toString();
+        const matchedItem = allBayDataGC.find(
+          (data) =>
+            parseInt(data.cBay) === parseInt(incrementedBay) &&
+            data.cRow === item.cRow &&
+            data.cTier === item.cTier
+        );
+
+        // If a match is found, add PODischarge from container40's item
+        return matchedItem
+          ? { ...matchedItem, PODischarge: item.PODischarge }
+          : null;
+      })
+      .filter((item): item is SavedDataGC => item !== null); // Filter out null values
+
+    if (
+      JSON.stringify(incrementedData) !==
+      JSON.stringify(container40IncrementedData)
+    ) {
+      setContainer40IncrementedData(incrementedData);
     }
-    if (container40.length > 0) {
-      console.log("Container 40 items:", container40);
+  }, [container40, allBayDataGC, container40IncrementedData]);
+
+  useEffect(() => {
+    // Decremented data logic with PODischarge from container40
+    const decrementedData: SavedDataGC[] = container40
+      .map((item) => {
+        const decrementedBay = (parseInt(item.cBay) - 1).toString();
+        const matchedItem = allBayDataGC.find(
+          (data) =>
+            parseInt(data.cBay) === parseInt(decrementedBay) &&
+            data.cRow === item.cRow &&
+            data.cTier === item.cTier
+        );
+
+        // If a match is found, add PODischarge from container40's item
+        return matchedItem
+          ? { ...matchedItem, PODischarge: item.PODischarge }
+          : null;
+      })
+      .filter((item): item is SavedDataGC => item !== null); // Filter out null values
+
+    if (
+      JSON.stringify(decrementedData) !==
+      JSON.stringify(container40DecrementedData)
+    ) {
+      setContainer40DecrementedData(decrementedData);
     }
-  }, [container20, container40]);
+  }, [container40, allBayDataGC, container40DecrementedData]);
 
   const [container40Data, setContainer40Data] = useState<SavedData[]>([]);
   const [container20Data, setContainer20Data] = useState<SavedData[]>([]); // New state for container20Data
@@ -367,7 +468,7 @@ const BayContainer: React.FC = () => {
     const posxios = `${cellType}-${tier}-${row}`;
     console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${posxios}`);
 
-    const cellData = allBayData.find(
+    const cellData = allBayDataGC.find(
       (data) => data.cBay === bay && data.posxios === posxios
     );
     console.log("Dữ liệu ô đã chọn:", cellData);
@@ -410,7 +511,7 @@ const BayContainer: React.FC = () => {
 
         if (bayPair) {
           const secondBay = bayPair[1];
-          const targetCellData = allBayData.find(
+          const targetCellData = allBayDataGC.find(
             (data) =>
               data.cBay === secondBay &&
               data.cRow === cRow &&
@@ -437,8 +538,8 @@ const BayContainer: React.FC = () => {
     }
   };
 
-  console.log("20", container20Data);
-  console.log("40", container40Data);
+  // console.log("20", container20Data);
+  // console.log("40", container40Data);
 
   return (
     <div style={{ overflowX: "auto", whiteSpace: "nowrap", width: "100%" }}>
@@ -539,7 +640,7 @@ const BayContainer: React.FC = () => {
                                           snowedDivsMap[selectedBay]?.has(key);
 
                                         // Determine the display text based on the state
-                                        let displayText = "";
+                                        let displayText = null;
                                         if (isBlocked) displayText = "";
                                         else if (isDanger) displayText = "";
                                         else if (isHigh) displayText = "";
@@ -580,26 +681,28 @@ const BayContainer: React.FC = () => {
                                           <div
                                             key={key}
                                             style={{
-                                              backgroundColor: container20.some(
-                                                (item) =>
-                                                  item.cBay === selectedBay &&
-                                                  item.posxios === key
-                                              )
-                                                ? "red"
-                                                // : container40.some((item) => {
-                                                //     console.log(item.cBay);
-                                                //   })
-                                                // ? "blue"
-                                                : "initial", // Màu mặc định nếu không có khớp
+                                              backgroundColor:
+                                                getBackgroundColor(
+                                                  selectedBay,
+                                                  key,
+                                                  container20,
+                                                  container40IncrementedData,
+                                                  container40DecrementedData,
+                                                  blockData
+                                                ),
                                             }}
-                                            onClick={() =>
-                                              handleCellClick(
-                                                selectedBay,
-                                                tierIndex,
-                                                rowIndex,
-                                                "boong"
-                                              )
-                                            }
+                                            onClick={() => {
+                                              if (
+                                                selectedAction === "Profile"
+                                              ) {
+                                                handleCellClick(
+                                                  selectedBay,
+                                                  tierIndex,
+                                                  rowIndex,
+                                                  "boong"
+                                                );
+                                              }
+                                            }}
                                             className={`modal-cell ${
                                               isBlocked
                                                 ? "blocked"
@@ -615,6 +718,20 @@ const BayContainer: React.FC = () => {
                                             }`}
                                           >
                                             {displayText}
+                                            {container40DecrementedData.some(
+                                              (item) =>
+                                                item.cBay === selectedBay &&
+                                                item.posxios === key
+                                            ) && (
+                                              <div
+                                                style={{
+                                                  fontSize: "35px",
+                                                  fontWeight: "bold",
+                                                }}
+                                              >
+                                                X
+                                              </div>
+                                            )}
                                           </div>
                                         );
                                       }
