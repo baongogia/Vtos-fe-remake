@@ -217,7 +217,7 @@ const TemporaryLoadList: React.FC = () => {
       },
       {
         headerName:
-          t("size") + (validationErrors.includes("bookNo") ? " ⚠️" : ""),
+          t("size") + (validationErrors.includes("localSZPT") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
@@ -230,7 +230,7 @@ const TemporaryLoadList: React.FC = () => {
       },
       {
         headerName:
-          t("isoSize") + (validationErrors.includes("bookNo") ? " ⚠️" : ""),
+          t("isoSize") + (validationErrors.includes("isoSZTP") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
@@ -243,7 +243,7 @@ const TemporaryLoadList: React.FC = () => {
       },
       {
         headerName:
-          t("feType") + (validationErrors.includes("bookNo") ? " ⚠️" : ""),
+          t("feType") + (validationErrors.includes("status") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
@@ -707,42 +707,45 @@ const TemporaryLoadList: React.FC = () => {
         }
         newRows.push({
           code: currentCode,
-          shipKey: "HAVI20231015233908",
+          shipKey: "dm",
+          quantity: 0,
+          blNo: "",
           cntrNo: "",
           oprCD: "",
-          bookNo: "",
           localSZPT: "",
           isoSZTP: "",
           status: "",
+          cWeight: 0,
+          vgm: false,
+          cmdWeight: 0,
+          sealNo: "",
+          sealNo2: "",
           cCangXD: "",
           pod: "",
           fpod: "",
-          cmdWeight: 1,
-          vgm: true,
-          temperature: "",
-          vent: 1,
-          ventUnit: "",
-          sealNo: "",
-          sealNo2: "",
           cjModeCD: "",
           dMethodCD: "",
           cusCD: "",
           cargoTypeCD: "",
+          cmdCD: "",
           class: "",
           unno: "",
-          dgCD: "",
-          cntrClass: "1",
-          hInsCD: "",
+          temperature: "",
+          vent: 0,
+          ventUnit: "",
+          cntrClass: "",
           isLocal: "",
           note: "",
-          oogTop: 1,
-          oogLeft: 1,
-          oogRight: 1,
-          oogBack: 1,
-          oogFront: 1,
-          staffCD: "",
+          oogTop: 0,
+          oogLeft: 0,
+          oogRight: 0,
+          oogBack: 0,
+          oogFront: 0,
+          term: "",
+          sttMnf: "",
           transistCD: "",
           terminalCD: "",
+          hInsCD: "",
         });
       }
       // Use unshift to add new rows to the top

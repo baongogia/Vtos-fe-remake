@@ -1,5 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
+import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import {
+  addListContainerExport,
+  deleteListContainerExport,
+  getListContainerExport,
+  updateListContainerExport,
+} from "@/services/om/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,523 +24,211 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import {
-  Modal,
-  InputNumber,
-  message,
-  Form,
-  Button,
-  Row,
-  Col,
-  Radio,
-} from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import Cselect from "@/components/basicUI/Cselect";
 import {
   AiOutlineExport,
   AiOutlineImport,
   AiOutlineLoading3Quarters,
 } from "react-icons/ai";
-
-// Định nghĩa interface PreBooked
-export interface PreBooked {
-  stt: number;
-  containerNumber: string; // Số container
-  operator: string; // Hãng khai thác
-  bookingNumber: number; // Số đặt hàng
-  size: string; // Kích cỡ
-  isoSize: string; // Kích cỡ iso
-  feType: string; // F/E
-  loadingPort: string; // Cảng xếp
-  dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích
-  cargoWeight: number; // TL hàng (float)
-  vgm: boolean; // VGM (boolean)
-  temperature?: number; // Nhiệt độ
-  vent?: string; // Vent
-  ventUnit?: string; // Vent_unit
-  sealNumber: string; // Số niêm chì
-  sealNumber2?: string; // Số niêm chì 2 (optional)
-  solution: string; // Phương án
-  deliveryMethod: string; // Phương thức giao nhận
-  shipper: string; // Chủ hàng
-  cargoType: string; // Loại hàng
-  cargoClass: string; // Class
-  unno: string; // UNNO
-  goodsDescription: string; // Hàng Hóa
-  containerClass: string; // CntrClass
-  domesticForeign: string; // Hàng Nội/Ngoại
-  notes?: string; // Ghi chú (optional)
-  oogTop?: number; // OOG_TOP (float)
-  oogLeft?: number; // OOG_Left (float)
-  oogRight?: number; // OOG_Right (float)
-  oogBack?: number; // OOG_Back (float)
-  oogFront?: number; // OOG_FRONT (float)
-  handlingInstructions?: string; // Chỉ dẫn xếp dỡ (optional)
-  team: string; // Team
-  transshipmentPort: string; // Cảng chuyến
-  deliveryPort: string; // Cảng giao nhận
-}
+import { toast } from "react-toastify";
 
 const PreBooked: React.FC = () => {
+  const t = useTranslations("PreBooked");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<PreBooked[]>([]); // Track các dòng đã được chỉnh sửa
-
-  const [rowData, setRowData] = useState<PreBooked[]>([
-    {
-      stt: 1,
-      containerNumber: "C001",
-      operator: "Operator A",
-      bookingNumber: 12345,
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      loadingPort: "Port A",
-      dischargePort: "Port B",
-      destinationPort: "Port C",
-      cargoWeight: 24000.5,
-      vgm: true,
-      temperature: -5,
-      vent: "Open",
-      ventUnit: "Cubic meter",
-      sealNumber: "S001",
-      sealNumber2: "S002",
-      solution: "Solution A",
-      deliveryMethod: "Method A",
-      shipper: "Shipper A",
-      cargoType: "Type A",
-      cargoClass: "Class A",
-      unno: "UN001",
-      goodsDescription: "Goods A",
-      containerClass: "Class A",
-      domesticForeign: "Domestic",
-      notes: "Handle with care",
-      oogTop: 1.2,
-      oogLeft: 0.5,
-      oogRight: 0.5,
-      oogBack: 1.0,
-      oogFront: 1.3,
-      handlingInstructions: "Stack on top",
-      team: "Team A",
-      transshipmentPort: "Port D",
-      deliveryPort: "Port E",
-    },
-    {
-      stt: 2,
-      containerNumber: "C002",
-      operator: "Operator B",
-      bookingNumber: 12346,
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      loadingPort: "Port D",
-      dischargePort: "Port E",
-      destinationPort: "Port F",
-      cargoWeight: 10000.0,
-      vgm: false,
-      temperature: 0,
-      vent: "Closed",
-      ventUnit: "Cubic meter",
-      sealNumber: "S002",
-      solution: "Solution B",
-      deliveryMethod: "Method B",
-      shipper: "Shipper B",
-      cargoType: "Type B",
-      cargoClass: "Class B",
-      unno: "UN002",
-      goodsDescription: "Goods B",
-      containerClass: "Class B",
-      domesticForeign: "Foreign",
-      notes: "Fragile",
-      oogTop: 1.1,
-      oogLeft: 0.6,
-      oogRight: 0.4,
-      oogBack: 1.1,
-      oogFront: 1.2,
-      handlingInstructions: "Use special tools",
-      team: "Team B",
-      transshipmentPort: "Port Y",
-      deliveryPort: "Port Z",
-    },
-    {
-      stt: 3,
-      containerNumber: "C003",
-      operator: "Operator C",
-      bookingNumber: 12347,
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      loadingPort: "Port G",
-      dischargePort: "Port H",
-      destinationPort: "Port I",
-      cargoWeight: 30000.2,
-      vgm: true,
-      temperature: 5,
-      vent: "Open",
-      ventUnit: "Cubic meter",
-      sealNumber: "S003",
-      sealNumber2: "S004",
-      solution: "Solution C",
-      deliveryMethod: "Method C",
-      shipper: "Shipper C",
-      cargoType: "Type C",
-      cargoClass: "Class C",
-      unno: "UN003",
-      goodsDescription: "Goods C",
-      containerClass: "Class C",
-      domesticForeign: "Domestic",
-      notes: "Perishable goods",
-      oogTop: 1.0,
-      oogLeft: 0.7,
-      oogRight: 0.3,
-      oogBack: 1.2,
-      oogFront: 1.0,
-      handlingInstructions: "Ventilation required",
-      team: "Team C",
-      transshipmentPort: "Port M",
-      deliveryPort: "Port N",
-    },
-    {
-      stt: 4,
-      containerNumber: "C004",
-      operator: "Operator D",
-      bookingNumber: 12348,
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      loadingPort: "Port J",
-      dischargePort: "Port K",
-      destinationPort: "Port L",
-      cargoWeight: 18000.8,
-      vgm: false,
-      temperature: 12,
-      vent: "Closed",
-      ventUnit: "Cubic meter",
-      sealNumber: "S004",
-      solution: "Solution D",
-      deliveryMethod: "Method D",
-      shipper: "Shipper D",
-      cargoType: "Type D",
-      cargoClass: "Class D",
-      unno: "UN004",
-      goodsDescription: "Goods D",
-      containerClass: "Class D",
-      domesticForeign: "Foreign",
-      notes: "Hazardous material",
-      oogTop: 1.3,
-      oogLeft: 0.8,
-      oogRight: 0.5,
-      oogBack: 1.0,
-      oogFront: 1.4,
-      handlingInstructions: "Requires special handling",
-      team: "Team D",
-      transshipmentPort: "Port P",
-      deliveryPort: "Port Q",
-    },
-    {
-      stt: 5,
-      containerNumber: "C005",
-      operator: "Operator E",
-      bookingNumber: 12349,
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      loadingPort: "Port M",
-      dischargePort: "Port N",
-      destinationPort: "Port O",
-      cargoWeight: 26000.0,
-      vgm: true,
-      temperature: -20,
-      vent: "Open",
-      ventUnit: "Cubic meter",
-      sealNumber: "S005",
-      solution: "Solution E",
-      deliveryMethod: "Method E",
-      shipper: "Shipper E",
-      cargoType: "Type E",
-      cargoClass: "Class E",
-      unno: "UN005",
-      goodsDescription: "Goods E",
-      containerClass: "Class E",
-      domesticForeign: "Domestic",
-      notes: "Handle with care",
-      oogTop: 1.2,
-      oogLeft: 0.6,
-      oogRight: 0.4,
-      oogBack: 1.2,
-      oogFront: 1.1,
-      handlingInstructions: "Do not stack",
-      team: "Team E",
-      transshipmentPort: "Port T",
-      deliveryPort: "Port U",
-    },
-    {
-      stt: 6,
-      containerNumber: "C006",
-      operator: "Operator F",
-      bookingNumber: 12350,
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      loadingPort: "Port P",
-      dischargePort: "Port Q",
-      destinationPort: "Port R",
-      cargoWeight: 20000.0,
-      vgm: true,
-      temperature: 18,
-      vent: "Open",
-      ventUnit: "Cubic meter",
-      sealNumber: "S006",
-      solution: "Solution F",
-      deliveryMethod: "Method F",
-      shipper: "Shipper F",
-      cargoType: "Type F",
-      cargoClass: "Class F",
-      unno: "UN006",
-      goodsDescription: "Goods F",
-      containerClass: "Class F",
-      domesticForeign: "Foreign",
-      oogTop: 1.3,
-      oogLeft: 0.7,
-      oogRight: 0.5,
-      oogBack: 1.1,
-      oogFront: 1.2,
-      team: "Team F",
-      transshipmentPort: "Port U",
-      deliveryPort: "Port V",
-    },
-    {
-      stt: 1,
-      containerNumber: "C001",
-      operator: "Operator A",
-      bookingNumber: 12345,
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      loadingPort: "Port A",
-      dischargePort: "Port B",
-      destinationPort: "Port C",
-      cargoWeight: 24000.5,
-      vgm: true,
-      temperature: -5,
-      vent: "Open",
-      ventUnit: "Cubic meter",
-      sealNumber: "S001",
-      sealNumber2: "S002",
-      solution: "Solution A",
-      deliveryMethod: "Method A",
-      shipper: "Shipper A",
-      cargoType: "Type A",
-      cargoClass: "Class A",
-      unno: "UN001",
-      goodsDescription: "Goods A",
-      containerClass: "Class A",
-      domesticForeign: "Domestic",
-      notes: "Handle with care",
-      oogTop: 1.2,
-      oogLeft: 0.5,
-      oogRight: 0.5,
-      oogBack: 1.0,
-      oogFront: 1.3,
-      handlingInstructions: "Stack on top",
-      team: "Team A",
-      transshipmentPort: "Port D",
-      deliveryPort: "Port E",
-    },
-    {
-      stt: 2,
-      containerNumber: "C002",
-      operator: "Operator B",
-      bookingNumber: 12346,
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      loadingPort: "Port D",
-      dischargePort: "Port E",
-      destinationPort: "Port F",
-      cargoWeight: 10000.0,
-      vgm: false,
-      temperature: 0,
-      vent: "Closed",
-      ventUnit: "Cubic meter",
-      sealNumber: "S002",
-      solution: "Solution B",
-      deliveryMethod: "Method B",
-      shipper: "Shipper B",
-      cargoType: "Type B",
-      cargoClass: "Class B",
-      unno: "UN002",
-      goodsDescription: "Goods B",
-      containerClass: "Class B",
-      domesticForeign: "Foreign",
-      notes: "Fragile",
-      oogTop: 1.1,
-      oogLeft: 0.6,
-      oogRight: 0.4,
-      oogBack: 1.1,
-      oogFront: 1.2,
-      handlingInstructions: "Use special tools",
-      team: "Team B",
-      transshipmentPort: "Port Y",
-      deliveryPort: "Port Z",
-    },
-    {
-      stt: 1,
-      containerNumber: "C001",
-      operator: "Operator A",
-      bookingNumber: 12345,
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      loadingPort: "Port A",
-      dischargePort: "Port B",
-      destinationPort: "Port C",
-      cargoWeight: 24000.5,
-      vgm: true,
-      temperature: -5,
-      vent: "Open",
-      ventUnit: "Cubic meter",
-      sealNumber: "S001",
-      sealNumber2: "S002",
-      solution: "Solution A",
-      deliveryMethod: "Method A",
-      shipper: "Shipper A",
-      cargoType: "Type A",
-      cargoClass: "Class A",
-      unno: "UN001",
-      goodsDescription: "Goods A",
-      containerClass: "Class A",
-      domesticForeign: "Domestic",
-      notes: "Handle with care",
-      oogTop: 1.2,
-      oogLeft: 0.5,
-      oogRight: 0.5,
-      oogBack: 1.0,
-      oogFront: 1.3,
-      handlingInstructions: "Stack on top",
-      team: "Team A",
-      transshipmentPort: "Port D",
-      deliveryPort: "Port E",
-    },
-    {
-      stt: 2,
-      containerNumber: "C002",
-      operator: "Operator B",
-      bookingNumber: 12346,
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      loadingPort: "Port D",
-      dischargePort: "Port E",
-      destinationPort: "Port F",
-      cargoWeight: 10000.0,
-      vgm: false,
-      temperature: 0,
-      vent: "Closed",
-      ventUnit: "Cubic meter",
-      sealNumber: "S002",
-      solution: "Solution B",
-      deliveryMethod: "Method B",
-      shipper: "Shipper B",
-      cargoType: "Type B",
-      cargoClass: "Class B",
-      unno: "UN002",
-      goodsDescription: "Goods B",
-      containerClass: "Class B",
-      domesticForeign: "Foreign",
-      notes: "Fragile",
-      oogTop: 1.1,
-      oogLeft: 0.6,
-      oogRight: 0.4,
-      oogBack: 1.1,
-      oogFront: 1.2,
-      handlingInstructions: "Use special tools",
-      team: "Team B",
-      transshipmentPort: "Port Y",
-      deliveryPort: "Port Z",
-    },
-  ]);
+  const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("PreBooked");
+
+  // Search function
+  const fetchDataCus = async (searchText = "") => {
+    try {
+      const res = await getListContainerExport();
+      const allData = res.data.data; // Retrieve all data
+
+      // If a search term is provided, filter data based on multiple fields
+      const filteredData = searchText
+        ? allData.filter((item: dtoMnfLd) =>
+            item?.cntrClass.toLowerCase().includes(searchText.toLowerCase())
+          )
+        : allData;
+
+      setrowDataTemp(allData);
+      setRowData(filteredData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
+  useEffect(() => {
+    fetchDataCus(searchTerm);
+  }, [searchTerm]);
+
+  const validateRowData = useCallback(
+    (data: dtoMnfLd): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.cntrNo) || {
+        isSaved: false,
+        isError: false,
+      };
+
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("containerNumber"), data.cntrNo, true)) {
+        newErrors.push("cntrNo");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.cntrNo, {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.cntrNo === data.cntrNo
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.cntrNo !== event.data.cntrNo
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.cntrNo);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
         headerName: "STT",
-        field: "stt",
+        field: "code",
         editable: true,
       },
       {
-        headerName: t("containerNumber"),
-        field: "containerNumber",
+        headerName:
+          t("containerNumber") +
+          (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
+        // editable: (params) => !params.data.cjModeCD,
         editable: true,
+        cellStyle: (params) => {
+          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
+        field: "cntrNo",
       },
-      { headerName: t("operator"), field: "operator", editable: true },
+      { headerName: t("operator"), field: "oprCD", editable: true },
       {
         headerName: t("bookingNumber"),
-        field: "bookingNumber",
+        field: "bookNo",
         editable: true,
       },
-      { headerName: t("size"), field: "size", editable: true },
-      { headerName: t("isoSize"), field: "isoSize", editable: true },
-      { headerName: t("feType"), field: "feType", editable: true },
-      { headerName: t("loadingPort"), field: "loadingPort", editable: true },
+      { headerName: t("size"), field: "localSZPT", editable: true },
+      { headerName: t("isoSize"), field: "isoSZTP", editable: true },
+      { headerName: t("feType"), field: "status", editable: true },
+      { headerName: t("loadingPort"), field: "cCangXD", editable: true },
       {
         headerName: t("dischargePort"),
-        field: "dischargePort",
+        field: "pod",
         editable: true,
       },
       {
         headerName: t("destinationPort"),
-        field: "destinationPort",
+        field: "fpod",
         editable: true,
       },
-      { headerName: t("cargoWeight"), field: "cargoWeight", editable: true },
+      { headerName: t("cargoWeight"), field: "cWeight", editable: true },
       {
         headerName: t("vgm"),
         field: "vgm",
-        cellRenderer: "booleanCellRenderer",
         editable: true,
       },
       { headerName: t("temperature"), field: "temperature", editable: true },
       { headerName: t("vent"), field: "vent", editable: true },
       { headerName: t("ventUnit"), field: "ventUnit", editable: true },
-      { headerName: t("sealNumber"), field: "sealNumber", editable: true },
-      { headerName: t("sealNumber2"), field: "sealNumber2", editable: true },
-      { headerName: t("solution"), field: "solution", editable: true },
+      { headerName: t("sealNumber"), field: "sealNo", editable: true },
+      { headerName: t("sealNumber2"), field: "sealNo2", editable: true },
+      { headerName: t("solution"), field: "cjModeCD", editable: true },
       {
         headerName: t("deliveryMethod"),
-        field: "deliveryMethod",
+        field: "dMethodCD",
         editable: true,
       },
-      { headerName: t("shipper"), field: "shipper", editable: true },
-      { headerName: t("cargoType"), field: "cargoType", editable: true },
-      { headerName: t("cargoClass"), field: "cargoClass", editable: true },
+      { headerName: t("shipper"), field: "cusCD", editable: true },
+      { headerName: t("cargoType"), field: "cargoTypeCD", editable: true },
+      { headerName: t("cargoClass"), field: "class", editable: true },
       { headerName: t("unno"), field: "unno", editable: true },
       {
         headerName: t("goodsDescription"),
-        field: "goodsDescription",
+        field: "dgCD",
         editable: true,
       },
       {
         headerName: t("containerClass"),
-        field: "containerClass",
+        field: "cntrClass",
         editable: true,
       },
       {
         headerName: t("domesticForeign"),
-        field: "domesticForeign",
+        field: "isLocal",
         editable: true,
       },
-      { headerName: t("notes"), field: "notes", editable: true },
+      { headerName: t("notes"), field: "note", editable: true },
       { headerName: t("oogTop"), field: "oogTop", editable: true },
       { headerName: t("oogLeft"), field: "oogLeft", editable: true },
       { headerName: t("oogRight"), field: "oogRight", editable: true },
@@ -531,16 +236,16 @@ const PreBooked: React.FC = () => {
       { headerName: t("oogFront"), field: "oogFront", editable: true },
       {
         headerName: t("handlingInstructions"),
-        field: "handlingInstructions",
+        field: "hInsCD",
         editable: true,
       },
       { headerName: t("team"), field: "team", editable: true },
       {
         headerName: t("transshipmentPort"),
-        field: "transshipmentPort",
+        field: "transistCD",
         editable: true,
       },
-      { headerName: t("deliveryPort"), field: "deliveryPort", editable: true },
+      { headerName: t("deliveryPort"), field: "terminalCD", editable: true },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -554,76 +259,216 @@ const PreBooked: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.containerNumber === event.data.containerNumber
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.containerNumber === event.data.containerNumber
-            ? { ...event.data }
-            : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
-
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.cntrNo === row.cntrNo);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoMnfLd[]);
+
+      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.cntrNo === row.cntrNo && existingRow !== row
+        )
+      );
+
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.cntrNo === row.cntrNo
+        );
+        if (isUpdated && !updatedRowIds.has(row.cntrNo)) {
+          updatedRowIds.add(row.cntrNo);
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              console.log(row);
+              await addListContainerExport(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow: dtoMnfLd = {
+                ...row,
+                code: row.code,
+                shipKey: row.shipKey,
+                cntrNo: row.cntrNo,
+                oprCD: row.oprCD,
+                bookNo: row.bookNo,
+                localSZPT: row.localSZPT,
+                isoSZTP: row.isoSZTP,
+                status: row.status,
+                cCangXD: row.cCangXD,
+                pod: row.pod,
+                fpod: row.fpod,
+                cmdWeight: row.cmdWeight,
+                vgm: row.vgm,
+                temperature: row.temperature,
+                vent: row.vent,
+                ventUnit: row.ventUnit,
+                sealNo: row.sealNo,
+                sealNo2: row.sealNo2,
+                cjModeCD: row.cjModeCD,
+                dMethodCD: row.dMethodCD,
+                cusCD: row.cusCD,
+                cargoTypeCD: row.cargoTypeCD,
+                class: row.class,
+                unno: row.unno,
+                cntrClass: 1,
+                hInsCD: row.hInsCD,
+                isLocal: row.isLocal,
+                note: row.note,
+                oogTop: row.oogTop,
+                oogLeft: row.oogLeft,
+                oogRight: row.oogRight,
+                oogBack: row.oogBack,
+                oogFront: row.oogFront,
+                staffCD: row.staffCD,
+                transistCD: row.transistCD,
+                terminalCD: row.terminalCD,
+              };
+              await updateListContainerExport(row.id, updatedRow);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.cntrNo === row.cntrNo)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+
+      setEditedRows([]);
+      setDuplicateCusIDs([]);
+      fetchDataCus();
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
 
-  // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: PreBooked[] = [];
-      const currentRowCount = rowData.length;
+      const existingCodes = new Set(rowData.map((row) => row.code));
+      const newRows: dtoMnfLd[] = [];
+      let currentCode = 9;
       for (let i = 0; i < newRowsCount; i++) {
+        while (existingCodes.has(currentCode)) {
+          currentCode++;
+        }
         newRows.push({
-          stt: currentRowCount + i + 1,
-          containerNumber: `Container ${currentRowCount + i + 1}`,
-          operator: "",
-          bookingNumber: 0,
-          size: "",
-          isoSize: "",
-          feType: "",
-          loadingPort: "",
-          dischargePort: "",
-          destinationPort: "",
-          cargoWeight: 0,
+          code: currentCode,
+          shipKey: "dm",
+          quantity: 0,
+          blNo: "",
+          cntrNo: "",
+          oprCD: "",
+          localSZPT: "",
+          isoSZTP: "",
+          status: "",
+          cWeight: 0,
           vgm: false,
-          sealNumber: "",
-          solution: "",
-          deliveryMethod: "",
-          shipper: "",
-          cargoType: "",
-          cargoClass: "",
+          cmdWeight: 0,
+          sealNo: "",
+          sealNo2: "",
+          cCangXD: "",
+          pod: "",
+          fpod: "",
+          cjModeCD: "",
+          dMethodCD: "",
+          cusCD: "",
+          cargoTypeCD: "",
+          cmdCD: "",
+          class: "",
           unno: "",
-          goodsDescription: "",
-          containerClass: "",
-          domesticForeign: "",
-          team: "",
-          transshipmentPort: "",
-          deliveryPort: "",
+          temperature: "",
+          vent: 0,
+          ventUnit: "",
+          cntrClass: "",
+          isLocal: "",
+          note: "",
+          oogTop: 0,
+          oogLeft: 0,
+          oogRight: 0,
+          oogBack: 0,
+          oogFront: 0,
+          term: "",
+          sttMnf: "",
+          transistCD: "",
+          terminalCD: "",
+          hInsCD: "",
         });
       }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(t("plsvalid"));
+      toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, rowData, t]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -631,21 +476,30 @@ const PreBooked: React.FC = () => {
   }, []);
 
   // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
+      try {
+        for (const data of selectedData) {
+          await deleteListContainerExport(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchDataCus();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(t("norowdel"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
-
+  }, [rowData, mes]);
   if (!isClient) {
     return null;
   }
@@ -798,7 +652,7 @@ const PreBooked: React.FC = () => {
 
               {/* Button */}
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch placeholder={t("search")} />
+                <InputSearch placeholder={t("search")} onSearch={onSearch} />
                 <div
                   style={{
                     display: "flex",
