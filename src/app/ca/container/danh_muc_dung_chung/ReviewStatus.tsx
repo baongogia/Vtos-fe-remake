@@ -38,6 +38,7 @@ const SanitaryReviewStatus: React.FC = () => {
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const fetchDataCus = async () => {
     try {
@@ -53,6 +54,12 @@ const SanitaryReviewStatus: React.FC = () => {
   };
   useEffect(() => {
     fetchDataCus();
+  }, []);
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
   const validateRowData = useCallback(
     (data: dtoDmgCode): boolean => {
@@ -71,11 +78,11 @@ const SanitaryReviewStatus: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noId"), data.gnrlCode,  true)) {
+      if (!validateField(t("noId"), data.gnrlCode, true)) {
         newErrors.push("gnrlCode");
         isValid = false;
       }
-      if (!validateField(t("description"), data.gnrlNm,  true)) {
+      if (!validateField(t("description"), data.gnrlNm, true)) {
         newErrors.push("gnrlNm");
         isValid = false;
       }
@@ -373,12 +380,18 @@ const SanitaryReviewStatus: React.FC = () => {
       <>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <InputSearch placeholder={t("search")} />
-          <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
+          <ActionButtons
+            onAdd={addRow}
+            onDelete={deleteRow}
+            onSave={onSave}
+            rowSelected={rowSelected}
+          />
         </div>
         <AgGridComponent
           rowData={rowData}
           columnDefs={columnDefs}
           onCellValueChanged={onCellValueChanged}
+          onSelectionChanged={onSelectionChanged}
           gridRef={gridRef}
           maxRowsVisible={11}
           columnFlex={1}

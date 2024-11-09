@@ -50,6 +50,7 @@ const StowageBayPlan: React.FC = () => {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
+  const [rowSelected, setRowSelected] = useState<number>(0);
 
   // Fetch data
   const fetchDataCus = async (searchText = "") => {
@@ -90,7 +91,12 @@ const StowageBayPlan: React.FC = () => {
   useEffect(() => {
     fetchDataCus();
   }, []); // Mảng dependency rỗng để đảm bảo hàm chạy một lần khi component được mount
-
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   // Search
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -633,6 +639,7 @@ const StowageBayPlan: React.FC = () => {
                   onAdd={addRow}
                   onDelete={deleteRow}
                   onSave={onSave}
+                  rowSelected={rowSelected}
                 />
               </div>
             </div>
@@ -641,6 +648,7 @@ const StowageBayPlan: React.FC = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
             />

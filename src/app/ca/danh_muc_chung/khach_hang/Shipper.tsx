@@ -41,6 +41,7 @@ const Operator: React.FC = () => {
   const t = useTranslations("Custommer");
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
   const fetchDataCus = async (searchText = "") => {
     try {
@@ -74,6 +75,11 @@ const Operator: React.FC = () => {
   };
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
+  }, []);
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
   useEffect(() => {
     fetchDataCus(searchTerm);
@@ -471,6 +477,7 @@ const Operator: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
 
@@ -478,6 +485,7 @@ const Operator: React.FC = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={16}
               columnFlex={0}

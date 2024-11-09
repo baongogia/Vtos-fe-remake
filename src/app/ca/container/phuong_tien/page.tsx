@@ -30,6 +30,7 @@ const Transportation = () => {
   const [rowData, setRowData] = useState<dtoWeightCategory[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoWeightCategory[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -65,6 +66,11 @@ const Transportation = () => {
       toast.error(error.response.data);
     }
   };
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -458,12 +464,14 @@ const Transportation = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={1}

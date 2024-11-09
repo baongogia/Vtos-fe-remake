@@ -37,13 +37,19 @@ const WorkerTeam: React.FC = () => {
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [editedRows, setEditedRows] = useState<dtoWGroup[]>([]); // Track các dòng đã được chỉnh sửa
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [duplicateWGroupCodes, setDuplicateWGroupCodes] = useState<string[]>(
     []
   );
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
-
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   const fetchDataCus = async (searchText = "") => {
     try {
       // Tạo bộ lọc tìm kiếm dựa trên từ khóa
@@ -418,12 +424,14 @@ const WorkerTeam: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={1}
