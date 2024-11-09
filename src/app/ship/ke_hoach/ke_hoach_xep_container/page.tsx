@@ -20,6 +20,11 @@ import {
   FaRegSnowflake,
 } from "react-icons/fa";
 
+interface BlockData {
+  id: string;
+  bgColor: string;
+  color?: string;
+}
 interface vesselList {
   Vesselid: number;
   containerNumber: string;
@@ -52,6 +57,17 @@ export default function ContainerLoadingPlan() {
   const modalRef = useRef<HTMLDivElement>(null);
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+  const blockData: BlockData[] = [
+    { id: "VNDAD", bgColor: "#FF80FF" },
+    { id: "VNHAP", bgColor: "#00FF00" },
+    { id: "VNSGN", bgColor: "#FF8080" },
+    { id: "VNVUT", bgColor: "#FFFF00" },
+    { id: "VNCMY", bgColor: "#7EFDFF" },
+    { id: "INKAT", bgColor: "#00FF80" },
+    { id: "MYPKL", bgColor: "#8080FF" },
+    { id: "KRINC", bgColor: "#408080" },
+    { id: "HKHKG", bgColor: "#FF8000" },
+  ];
   // Book modal
   const bookModal = (
     <div style={{ width: 300, padding: "10px" }}>
@@ -943,15 +959,9 @@ export default function ContainerLoadingPlan() {
       {/* Information */}
       <Row style={{ marginTop: 12 }}>
         <Col>{block("Inbound:", "#808080", "white")}</Col>
-        <Col>{block("VNDAD", "#FF80FF")}</Col>
-        <Col>{block("VNHAP", "#00FF00")}</Col>
-        <Col>{block("VNSGN", "#FF8080")}</Col>
-        <Col>{block("VNVUT", "#FFFF00")}</Col>
-        <Col>{block("VNCMY", "#7EFDFF")}</Col>
-        <Col>{block("INKAT", "#00FF80")}</Col>
-        <Col>{block("MYPKL", "#8080FF")}</Col>
-        <Col>{block("KRINC", "#408080")}</Col>
-        <Col>{block("HKHKG", "#FF8000")}</Col>
+        {blockData.map(({ id, bgColor }) => (
+          <Col key={id}>{block(id, bgColor)}</Col>
+        ))}
       </Row>
       {/* Bay */}
       <div
@@ -963,7 +973,7 @@ export default function ContainerLoadingPlan() {
         }}
         className=""
       >
-        <BayContainer />
+        <BayContainer selectedAction={selectedAction} blockData={blockData} />
       </div>
       {/* Modal */}
       {isModalOpen && (
