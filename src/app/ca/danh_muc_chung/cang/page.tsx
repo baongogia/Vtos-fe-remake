@@ -2,10 +2,7 @@
 "use client";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  InputNumber,
-  Modal
-} from "antd";
+import { InputNumber, Modal } from "antd";
 import React, {
   useCallback,
   useEffect,
@@ -45,6 +42,7 @@ const Port: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [searchTerm, setSearchTerm] = useState("");
   const fetchDataCus = async (searchText = "") => {
     try {
@@ -63,6 +61,11 @@ const Port: React.FC = () => {
       toast.error(error.response.data);
     }
   };
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
@@ -411,6 +414,7 @@ const Port: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
 
@@ -419,6 +423,7 @@ const Port: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
+              onSelectionChanged={onSelectionChanged}
               maxRowsVisible={12}
               columnFlex={1}
             />

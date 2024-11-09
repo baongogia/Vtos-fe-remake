@@ -38,6 +38,7 @@ function MapSize() {
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [rowSelected, setRowSelected] = useState<number>(0);
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
@@ -64,6 +65,11 @@ function MapSize() {
       toast.error(error.response.data);
     }
   };
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -464,12 +470,14 @@ function MapSize() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={1}

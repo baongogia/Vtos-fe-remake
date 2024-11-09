@@ -37,6 +37,7 @@ const Commodity: React.FC = () => {
   const [rowData, setRowData] = useState<dtoCommodity[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCommodity[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -54,7 +55,12 @@ const Commodity: React.FC = () => {
       toast.error(error.response.data);
     }
   };
-
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
@@ -398,12 +404,14 @@ const Commodity: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={1}

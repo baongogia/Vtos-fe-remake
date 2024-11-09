@@ -37,7 +37,7 @@ function InfoMethod() {
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-
+  const [rowSelected, setRowSelected] = useState<number>(0);
   // Search function
   const fetchDataCus = async (searchText = "") => {
     try {
@@ -63,6 +63,11 @@ function InfoMethod() {
       toast.error(error.response.data);
     }
   };
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -457,6 +462,7 @@ function InfoMethod() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
@@ -464,6 +470,7 @@ function InfoMethod() {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
+              onSelectionChanged={onSelectionChanged}
               maxRowsVisible={10}
               columnFlex={0}
             />

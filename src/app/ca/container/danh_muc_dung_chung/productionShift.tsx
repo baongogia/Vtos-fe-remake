@@ -44,6 +44,7 @@ const ProductionShift: React.FC = () => {
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getDmgCode();
@@ -71,6 +72,12 @@ const ProductionShift: React.FC = () => {
       toast.error(error.response.data);
     }
   };
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
@@ -419,13 +426,19 @@ const ProductionShift: React.FC = () => {
 
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <InputSearch placeholder={t("search")} onSearch={onSearch} />
-        <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
+        <ActionButtons
+          onAdd={addRow}
+          onDelete={deleteRow}
+          onSave={onSave}
+          rowSelected={rowSelected}
+        />
       </div>
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
         onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
+        onSelectionChanged={onSelectionChanged}
         maxRowsVisible={11}
         columnFlex={1}
       />

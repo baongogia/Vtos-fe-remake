@@ -32,6 +32,7 @@ const ProductManifest: React.FC = () => {
   // Translations
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("ProductManifest");
+  const gridRef = useRef<AgGridReact>(null);
   // State
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
@@ -40,58 +41,111 @@ const ProductManifest: React.FC = () => {
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [blNumbers, setBlNumbers] = useState<string[]>([]);
+  const [portOfLoading, setPortOfLoading] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const [shipKey, setShipKey] = useState<string>("");
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
-  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const gridRef = useRef<AgGridReact>(null);
 
   // Fetch data
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getListContainerExport();
-      const allData = res.data.data;
-      console.log("lkhh", allData);
+  const fetchDataCus = useCallback(
+    async (searchText = "") => {
+      try {
+        const res = await getListContainerExport();
+        const allData = res.data.data;
 
-      // Filter data based on search term if provided
-      const filteredData = searchText
-        ? allData.filter(
-            (item: dtoMnfLd) =>
-              item.vgm === true && item.blNo?.toString().includes(searchText)
-          )
-        : allData.filter((item: dtoMnfLd) => item.vgm === true);
+        // Filter data based on search term if provided
+        const filteredData = searchText
+          ? allData.filter(
+              (item: dtoMnfLd) =>
+                item.vgm === true &&
+                item.shipKey === shipKey &&
+                item.blNo?.toString().includes(searchText) // Apply searchText if provided
+            )
+          : allData.filter(
+              (item: dtoMnfLd) => item.vgm === true && item.shipKey === shipKey // Only check vgm and shipKey if no searchText
+            );
 
-      // Calculate occurrences of each blNo and set quantity accordingly
-      const blNoCounts: Record<string, number> = {};
-      filteredData.forEach((item: dtoMnfLd) => {
-        if (item.blNo) {
-          blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
-        }
-      });
+        // Calculate occurrences of each blNo and set quantity accordingly
+        const blNoCounts: Record<string, number> = {};
+        filteredData.forEach((item: dtoMnfLd) => {
+          if (item.blNo) {
+            blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
+          }
+        });
 
-      // Map data to include quantity based on blNo counts
-      const dataWithQuantity = filteredData.map((item: dtoMnfLd) => ({
-        ...item,
-        quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
-      }));
+        // Set blNumbers based on the filtered data
+        const blNumbersFromData = allData
+          .filter((item: any) => item.vgm === true && item.blNo)
+          .map((item: any) => item.blNo);
+        setBlNumbers(blNumbersFromData);
+        // Set portofloading based on the filtered data
+        const portsFromData = allData
+          .filter((item: any) => item.vgm === true && item.cCangXD)
+          .map((item: any) => item.cCangXD);
+        setPortOfLoading(portsFromData);
+        // Map data to include quantity based on blNo counts
+        const dataWithQuantity = filteredData.map((item: dtoMnfLd) => ({
+          ...item,
+          quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
+        }));
 
-      setrowDataTemp(dataWithQuantity);
-      setRowData(dataWithQuantity);
-    } catch (error: any) {
-      toast.error(error.response.data);
+        setrowDataTemp(dataWithQuantity);
+        setRowData(dataWithQuantity);
+      } catch (error: any) {
+        toast.error(error.response.data);
+      }
+    },
+    [shipKey]
+  );
+
+  // Get shipkey from local storage
+  useEffect(() => {
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
+    }
+  }, []);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const updatedShipKey = localStorage.getItem("shipKey");
+      if (updatedShipKey !== shipKey) {
+        setShipKey(updatedShipKey || "");
+      }
+    }, 1000);
+
+    // Clear interval on component unmount
+    return () => clearInterval(intervalId);
+  }, [shipKey]);
 
   // Search
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
 
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
   // Validate row data
   useEffect(() => {
     fetchDataCus(searchTerm);
-  }, [searchTerm]);
+  }, [searchTerm, fetchDataCus]);
 
   const validateRowData = useCallback(
     (data: dtoMnfLd): boolean => {
@@ -257,7 +311,6 @@ const ProductManifest: React.FC = () => {
               existingRow.blNo === row.blNo && existingRow !== row
           )
         );
-
         if (duplicateRows.length > 0) {
           setValidationErrors(
             duplicateRows.map((row) => t("duplicateID", { id: row.blNo }))
@@ -320,7 +373,7 @@ const ProductManifest: React.FC = () => {
                 // Define `row` with the required fields for update
                 const updatedRow: dtoMnfLd = {
                   code: row.code,
-                  shipKey: row.shipKey,
+                  shipKey: shipKey,
                   quantity: row.quantity,
                   blNo: row.blNo,
                   cntrNo: row.cntrNo,
@@ -394,7 +447,7 @@ const ProductManifest: React.FC = () => {
         toast.info(t("info.noChanges"));
       }
     }
-  }, [editedRows, rowDataTemp, validateRowData, t]);
+  }, [editedRows, rowDataTemp, validateRowData, t, shipKey, fetchDataCus]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -413,7 +466,7 @@ const ProductManifest: React.FC = () => {
         }
         newRows.push({
           code: currentCode,
-          shipKey: "dm",
+          shipKey: shipKey,
           quantity: 0,
           blNo: "",
           cntrNo: "",
@@ -461,7 +514,7 @@ const ProductManifest: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, rowData]);
+  }, [newRowsCount, mes, rowData, shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -492,10 +545,10 @@ const ProductManifest: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -528,12 +581,17 @@ const ProductManifest: React.FC = () => {
                   <Cselect
                     style={{ width: "100%", height: "100%" }}
                     placeholder={`${t("blNumber")}`}
+                    options={blNumbers.map((bl) => ({ value: bl, label: bl }))}
                   />
                 </Col>
                 <Col className="gutter-row" span={7}>
                   <Cselect
                     style={{ width: "100%", height: "100%" }}
                     placeholder={`${t("portOfLoading")}`}
+                    options={portOfLoading.map((port) => ({
+                      value: port,
+                      label: port,
+                    }))}
                   />
                 </Col>
                 <Col span={2}>
@@ -567,6 +625,7 @@ const ProductManifest: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
 
@@ -574,6 +633,7 @@ const ProductManifest: React.FC = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={15}
             />

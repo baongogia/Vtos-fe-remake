@@ -35,6 +35,7 @@ const Method = () => {
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [rowSelected, setRowSelected] = useState<number>(0);
 
   // Search function + getDeliveryMethod
   const fetchDataCus = async (searchText = "") => {
@@ -55,6 +56,11 @@ const Method = () => {
       toast.error(error.response.data);
     }
   };
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -175,7 +181,7 @@ const Method = () => {
             : null, // Trả về null nếu không có lỗi
       },
     ],
-    [t]
+    [t, duplicateCusIDs, validationErrors]
   );
 
   useEffect(() => {
@@ -397,6 +403,7 @@ const Method = () => {
                 onAdd={addRow}
                 onSave={onSave}
                 onDelete={deleteRow}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
@@ -404,6 +411,7 @@ const Method = () => {
               columnDefs={columnDefs}
               gridRef={gridRef}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               maxRowsVisible={12}
               columnFlex={1}
             />

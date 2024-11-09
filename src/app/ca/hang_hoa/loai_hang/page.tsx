@@ -35,6 +35,7 @@ const CommodityType: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoCargoType[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCargoType[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
@@ -63,7 +64,12 @@ const CommodityType: React.FC = () => {
       toast.error(error.response.data);
     }
   };
-
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
@@ -387,12 +393,14 @@ const CommodityType: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={16}
               columnFlex={1}

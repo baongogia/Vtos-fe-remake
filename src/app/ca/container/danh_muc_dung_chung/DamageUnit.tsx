@@ -35,6 +35,7 @@ const DamageUnit: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [rowDataTemp, setrowDataTemp] = useState<dtoDmgCode[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -58,6 +59,13 @@ const DamageUnit: React.FC = () => {
       toast.error(error.response.data);
     }
   };
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
@@ -84,11 +92,11 @@ const DamageUnit: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noId"), data.gnrlCode,  true)) {
+      if (!validateField(t("noId"), data.gnrlCode, true)) {
         newErrors.push("gnrlCode");
         isValid = false;
       }
-      if (!validateField(t("description"), data.gnrlNm,  true)) {
+      if (!validateField(t("description"), data.gnrlNm, true)) {
         newErrors.push("gnrlNm");
         isValid = false;
       }
@@ -386,12 +394,18 @@ const DamageUnit: React.FC = () => {
       <>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <InputSearch placeholder={t("search")} onSearch={onSearch} />
-          <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
+          <ActionButtons
+            onAdd={addRow}
+            onDelete={deleteRow}
+            onSave={onSave}
+            rowSelected={rowSelected}
+          />
         </div>
         <AgGridComponent
           rowData={rowData}
           columnDefs={columnDefs}
           onCellValueChanged={onCellValueChanged}
+          onSelectionChanged={onSelectionChanged}
           gridRef={gridRef}
           maxRowsVisible={11}
           columnFlex={1}
