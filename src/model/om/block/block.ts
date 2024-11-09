@@ -1,0 +1,47 @@
+export interface dtoBlock {
+    id?: string;
+    block: string;
+    use1?: string | null;
+    bs1?: string | null;
+    be1?: string | null;
+    use2?: string | null;
+    bs2?: string | null;
+    be2?: string | null;
+    fac?: string | null;
+    mxbay: string;
+    mxrow: string;
+    mxtier: string;
+    passtier?: string | null;
+    stBno?: string | null;
+    edBno?: string | null;
+    stRno?: string | null;
+    edRno?: string | null;
+    ytpos?: string | null;
+    ytenter?: string | null;
+    bayDir?: string | null;
+    rowDir?: string | null;
+    yix?: number | null;
+    yiy?: number | null;
+    x: number;
+    y: number;
+    l?: number | null;
+    w?: number | null;
+    deg: number;
+    pszChk?: string | null;
+    sszChk?: string | null;
+    tgs?: number | null;
+    capacity?: number | null;
+    wdChk?: string | null;
+    cdir?: string | null;
+    rfplugNo?: number | null;
+    sqm?: number | null;
+    equNo?: string | null;
+    equipDirection: string;
+    bayDirection: number;
+    rowDirection: number;
+    staffCd: string;
+    createdBy: string;
+    updatedBy?: string | null;
+    inUseCount?: number;
+  }
+  
