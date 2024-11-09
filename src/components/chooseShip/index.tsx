@@ -63,6 +63,8 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
     const selectedData = event.data;
     const shipKeyData = event.data.shipKey;
     localStorage.setItem("shipKey", shipKeyData);
+    // const storageEvent = new Event("localStorageUpdate");
+    // window.dispatchEvent(storageEvent);
     const formattedValue = `${selectedData.shipCD} - ${selectedData.vessel.shipName}/${selectedData.shipYear}/${selectedData.shipVoy}`;
     setInputValue(formattedValue);
     if (onSelectShip) {
@@ -77,6 +79,8 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
       const selectedData = selectedNodes[0].data;
       const shipKeyData = selectedNodes[0].data.shipKey;
       localStorage.setItem("shipKey", shipKeyData);
+      // const storageEvent = new Event("localStorageUpdate");
+      // window.dispatchEvent(storageEvent);
       const formattedValue = `${selectedData.shipCD} - ${selectedData.vessel.shipName}/${selectedData.shipYear}/${selectedData.shipVoy}`;
       setInputValue(formattedValue);
       if (onSelectShip) {

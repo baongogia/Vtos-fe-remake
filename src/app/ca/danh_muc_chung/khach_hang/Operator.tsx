@@ -157,7 +157,6 @@ const Operator: React.FC = () => {
     () => [
       {
         field: "cusID",
-
         headerName:
           t("noID") + (validationErrors.includes("cusID") ? " ⚠️" : ""),
         headerClass: "header-with-asterisk",
@@ -493,7 +492,6 @@ const Operator: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={16}
-              columnFlex={0}
             />
           </>
         }

@@ -6,6 +6,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import { getCargoType } from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
   deleteListCntrDetailsExport,
@@ -52,15 +53,33 @@ const FinalLoadList: React.FC = () => {
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [cargoTypeOptions, setCargoTypeOptions] = useState<string[]>([]);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const storedShipKey = localStorage.getItem("shipKey");
+  const [currentShipKey, setCurrentShipKey] = useState(storedShipKey);
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
 
+  useEffect(() => {
+    const fetchCargoTypeCodes = async () => {
+      try {
+        const response = await getCargoType();
+        const rowData = response.data.data;
+        if (rowData && Array.isArray(rowData)) {
+          const codes = rowData.map((item) => item.code);
+          setCargoTypeOptions(codes);
+        }
+      } catch (error) {
+        console.error("Error fetching cargo type codes:", error);
+      }
+    };
+    fetchCargoTypeCodes();
+  }, []);
+
   // Search function
   const fetchDataCus = async (searchText = "") => {
+    console.log(searchText);
     try {
       const res = await getCntrDetails();
       const allData = res.data.data; // Retrieve all data
-      const storedShipKey = localStorage.getItem("shipKey");
 
       setStatusOptions(
         Array.from(
@@ -83,13 +102,6 @@ const FinalLoadList: React.FC = () => {
           ) as Set<string>
         )
       );
-      setCargoTypeOptions(
-        Array.from(
-          new Set(
-            allData.map((item: dtoCntrDetails) => item.cargoTypeCD)
-          ) as Set<string>
-        )
-      );
       setOprOptions(
         Array.from(
           new Set(
@@ -97,36 +109,45 @@ const FinalLoadList: React.FC = () => {
           ) as Set<string>
         )
       );
-      // If a search term is provided, filter data based on multiple fields
-      const filteredData = searchText
-        ? allData.filter(
-            (item: dtoCntrDetails) =>
-              (item?.cntrNo ?? "")
-                .toLowerCase()
-                .includes(searchText.toLowerCase()) &&
-              item?.shipKey === storedShipKey // Kiểm tra trường shipKey
-          )
-        : allData.filter(
-            (item: dtoCntrDetails) => item?.shipKey === storedShipKey
-          );
 
-      setrowDataTemp(allData);
-      setRowData(filteredData);
+      // const filteredData = searchText
+      //   ? allData.filter(
+      //       (item: dtoCntrDetails) =>
+      //         item?.cntrNo &&
+      //         item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
+      //     )
+      //   : allData;
+
+      setrowDataTemp([]);
+      setRowData([]);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
 
   useEffect(() => {
-    const interval = setInterval(fetchDataCus, 1000);
-    return () => clearInterval(interval);
-  }, []);
+    const handleStorageChange = () => {
+      const updatedShipKey = localStorage.getItem("shipKey");
+      if (updatedShipKey !== currentShipKey) {
+        setCurrentShipKey(updatedShipKey);
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, [currentShipKey]);
+
+  useEffect(() => {
+    if (currentShipKey) {
+      fetchDataCus();
+    }
+  }, [currentShipKey]);
 
   const handleQuery = async () => {
     try {
       const values = await form.validateFields();
-
-      // Lọc ra chỉ các trường có giá trị không null/undefined
+      const currentShipKey = localStorage.getItem("shipKey");
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
@@ -141,9 +162,22 @@ const FinalLoadList: React.FC = () => {
         }));
 
       const res = await getCntrDetails(searchFilter);
-      setRowData(res.data.data);
+      const fetchedData = res.data.data;
+      if (
+        fetchedData.some(
+          (item: dtoCntrDetails) => item.shipKey === currentShipKey
+        )
+      ) {
+        const filteredData = fetchedData.filter(
+          (item: dtoCntrDetails) => item.shipKey === currentShipKey
+        );
+        setrowDataTemp(filteredData);
+        setRowData(filteredData);
+      } else {
+        console.log("No data matches the current shipKey in localStorage.");
+        setRowData([]);
+      }
     } catch (error) {
-      toast.error("ERROR");
       console.log(error);
     }
   };
@@ -610,6 +644,7 @@ const FinalLoadList: React.FC = () => {
     if (newRowsCount > 0) {
       const currentRowCount = rowData.length;
       const newRows: dtoCntrDetails[] = [];
+      const storedShipKey = localStorage.getItem("shipKey") || "";
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           code: currentRowCount + i + 1,
@@ -715,7 +750,7 @@ const FinalLoadList: React.FC = () => {
           cableStatus: null,
           currentTemperature: null,
           vgm: null,
-          shipKey: "",
+          shipKey: storedShipKey,
           shipmentMode: null,
           cntrSeq: null,
           billCHK: null,
@@ -907,6 +942,7 @@ const FinalLoadList: React.FC = () => {
                         title: t("size"),
                         name: "localSZPT",
                         options: [
+                          { value: "all", label: "*" },
                           { value: "option1", label: "20" },
                           { value: "option2", label: "40" },
                           { value: "option3", label: "45" },
@@ -917,6 +953,7 @@ const FinalLoadList: React.FC = () => {
                         title: t("method"),
                         name: "dMethodCD",
                         options: [
+                          { value: "all", label: "*" },
                           { value: "option1", label: t("exportport") },
                           { value: "option2", label: t("exportstraight") },
                         ],
@@ -935,6 +972,7 @@ const FinalLoadList: React.FC = () => {
                         title: t("full/empty"),
                         name: "status",
                         options: [
+                          { value: "all", label: "*" },
                           { value: "F", label: "F" },
                           { value: "E", label: "E" },
                         ],
@@ -944,6 +982,7 @@ const FinalLoadList: React.FC = () => {
                         title: t("direction"),
                         name: "classMode.className",
                         options: [
+                          { value: "all", label: "*" },
                           { value: "NHẬP", label: t("import") },
                           { value: "XUẤT", label: t("export") },
                         ],
