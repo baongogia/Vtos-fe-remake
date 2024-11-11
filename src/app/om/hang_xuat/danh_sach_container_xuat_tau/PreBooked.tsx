@@ -6,6 +6,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import { getCargoType } from "@/services/ca/api";
 import {
   addListContainerExport,
   deleteListContainerExport,
@@ -15,6 +16,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
@@ -31,7 +33,13 @@ import {
 } from "react-icons/ai";
 import { toast } from "react-toastify";
 
-const PreBooked: React.FC = () => {
+interface PreBookedProps {
+  shipKey: string;
+  activeTabKey: string;
+}
+
+const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
+  console.log(activeTabKey);
   const t = useTranslations("PreBooked");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -45,28 +53,86 @@ const PreBooked: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [cargoTypeOptions, setCargoTypeOptions] = useState<string[]>([]);
+  const [bookingOptions] = useState<string[]>([]);
+  const [operatorOptions] = useState<string[]>([]);
+  const [contTypeOptions] = useState<string[]>([]);
+  const [targetOptions] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
+
+  useEffect(() => {
+    const fetchCargoTypeCodes = async () => {
+      try {
+        const response = await getCargoType();
+        const rowData = response.data.data;
+        if (rowData && Array.isArray(rowData)) {
+          const codes = rowData.map((item) => item.code);
+          setCargoTypeOptions(codes);
+        }
+      } catch (error) {
+        console.error("Error fetching cargo type codes:", error);
+      }
+    };
+    fetchCargoTypeCodes();
+  }, []);
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getListContainerExport();
       const allData = res.data.data; // Retrieve all data
-
-      // If a search term is provided, filter data based on multiple fields
+      const filteredByShipKey = shipKey
+        ? allData.filter((item: dtoMnfLd) => item.shipKey === shipKey)
+        : [];
       const filteredData = searchText
-        ? allData.filter((item: dtoMnfLd) =>
-            item?.cntrClass.toLowerCase().includes(searchText.toLowerCase())
+        ? filteredByShipKey.filter(
+            (item: dtoMnfLd) =>
+              item?.cntrNo &&
+              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
           )
-        : allData;
-
+        : filteredByShipKey;
       setrowDataTemp(allData);
       setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
+
+  const handleQuery = async () => {
+    try {
+      const values = await form.validateFields();
+      const searchFilter = Object.keys(values)
+        .filter(
+          (key) =>
+            values[key] !== undefined &&
+            values[key] !== null &&
+            values[key] !== ""
+        )
+        .map((key) => ({
+          key,
+          type: FilterOperationType.IContains,
+          value: values[key],
+        }));
+
+      const res = await getListContainerExport(searchFilter);
+      const fetchedData = res.data.data;
+      if (fetchedData.some((item: dtoMnfLd) => item.shipKey === shipKey)) {
+        const filteredData = fetchedData.filter(
+          (item: dtoMnfLd) => item.shipKey === shipKey
+        );
+        setrowDataTemp(filteredData);
+        setRowData(filteredData);
+      } else {
+        console.log("No data matches the current shipKey.");
+        setRowData([]);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -534,211 +600,260 @@ const PreBooked: React.FC = () => {
               className=""
             >
               {/* Select */}
-              <div
-                style={{ marginBottom: "-12px", display: "flex", gap: "22px" }}
-                className=""
-              >
-                {/* Select */}
-                <Row
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    width: "50%",
-                  }}
-                  gutter={12}
-                >
-                  {[
-                    { span: 12, placeholder: t("bookingNumber") },
-                    { span: 12, placeholder: t("kt") },
-                    { span: 8, placeholder: t("contype") },
-                    { span: 8, placeholder: t("protype") },
-                    { span: 8, placeholder: t("target") },
-                  ].map((item, index) => (
-                    <Col key={index} className="gutter-row" span={item.span}>
-                      <Cselect
-                        style={{
-                          width: "100%",
-                          height: "36px",
-                          marginTop: "16.5px",
-                        }}
-                        placeholder={item.placeholder}
-                      />
-                    </Col>
-                  ))}
-                </Row>
-                {/* Radio checkbox */}
-                <Row
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginTop: "12px",
-                    width: "50%",
-                  }}
-                  gutter={12}
-                >
-                  {[
-                    {
-                      span: 5,
-                      title: t("size"),
-                      options: [
-                        { value: "option1", label: "20" },
-                        { value: "option2", label: "40" },
-                        { value: "option3", label: "45" },
-                      ],
-                    },
-                    {
-                      span: 5,
-                      title: t("method"),
-                      options: [
-                        { value: "option1", label: t("exportport") },
-                        { value: "option2", label: t("exportstraight") },
-                      ],
-                    },
-                    {
-                      span: 4,
-                      title: t("domesticForeign"),
-                      options: [
-                        { value: "option1", label: t("domestic") },
-                        { value: "option2", label: t("foreign") },
-                      ],
-                    },
-                    {
-                      span: 5,
-                      title: t("full/empty"),
-                      options: [
-                        { value: "option1", label: "F" },
-                        { value: "option2", label: "E" },
-                      ],
-                    },
-                    {
-                      span: 5,
-                      title: t("direction"),
-                      options: [
-                        { value: "option1", label: t("import") },
-                        { value: "option2", label: t("export") },
-                      ],
-                    },
-                  ].map((item, index) => (
-                    <Col key={index} className="gutter-row" span={item.span}>
-                      <div
-                        style={{
-                          border: "1px solid #d9d9d9",
-                          padding: "10px",
-                          height: "85%",
-                          borderRadius: "4px",
-                        }}
-                      >
-                        <h4>{item.title}</h4>
-                        <Form.Item>
-                          <Radio.Group
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: "12px",
-                            }}
-                          >
-                            {item.options.map((option, idx) => (
-                              <Radio key={idx} value={option.value}>
-                                {option.label}
-                              </Radio>
-                            ))}
-                          </Radio.Group>
-                        </Form.Item>
-                      </div>
-                    </Col>
-                  ))}
-                </Row>
-              </div>
-
-              {/* Button */}
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <Form form={form}>
                 <div
                   style={{
+                    marginBottom: "-12px",
                     display: "flex",
-                    justifyContent: "flex-end",
-                    gap: "12px",
+                    gap: "22px",
                   }}
                   className=""
                 >
-                  <Button
-                    className="btn-add"
-                    type="primary"
+                  {/* Select */}
+                  <Row
                     style={{
-                      padding: "18px",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                      backgroundColor: "white",
-                      color: "#5DC9EF",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      width: "50%",
                     }}
-                    onMouseEnter={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "white";
-                    }}
-                    onMouseLeave={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "#EFB008";
-                    }}
+                    gutter={12}
                   >
-                    <AiOutlineExport color="#EFB008" size={20} />{" "}
-                    {t("exportExcel")}
-                  </Button>
-
-                  <Button
-                    className="btn-add"
-                    type="primary"
+                    {[
+                      {
+                        span: 12,
+                        placeholder: t("bookingNumber"),
+                        name: "bookNo",
+                        options: bookingOptions,
+                      },
+                      {
+                        span: 12,
+                        placeholder: t("kt"),
+                        options: operatorOptions,
+                        name: "oprCD",
+                      },
+                      {
+                        span: 8,
+                        placeholder: t("contype"),
+                        options: contTypeOptions,
+                        name: "cntrClass",
+                      },
+                      {
+                        span: 8,
+                        placeholder: t("protype"),
+                        name: "cargoTypeCD",
+                        options: cargoTypeOptions,
+                      },
+                      {
+                        span: 8,
+                        placeholder: t("target"),
+                        options: targetOptions,
+                        name: "fpod",
+                      },
+                    ].map((item, index) => (
+                      <Col key={index} className="gutter-row" span={item.span}>
+                        <Form.Item name={item.name}>
+                          <Cselect
+                            style={{
+                              width: "100%",
+                              height: "36px",
+                              marginTop: "16.5px",
+                            }}
+                            options={item.options.map((option) => ({
+                              label: option,
+                              value: option,
+                            }))}
+                            placeholder={item.placeholder}
+                          />
+                        </Form.Item>
+                      </Col>
+                    ))}
+                  </Row>
+                  {/* Radio checkbox */}
+                  <Row
                     style={{
-                      padding: "18px",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                      backgroundColor: "white",
-                      color: "#5DC9EF",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginTop: "12px",
+                      width: "50%",
                     }}
-                    onMouseEnter={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "white";
-                    }}
-                    onMouseLeave={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "#39BF2D";
-                    }}
+                    gutter={12}
                   >
-                    <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                    {t("importExcel")}
-                  </Button>
-                  <div
-                    style={{ height: "37px" }}
-                    className="vertical-divider"
-                  ></div>
-
-                  <Button
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
-                  <ActionButtons
-                    onAdd={addRow}
-                    onDelete={deleteRow}
-                    onSave={onSave}
-                  />
+                    {[
+                      {
+                        span: 5,
+                        title: t("size"),
+                        name: "localSZPT",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "option1", label: "20" },
+                          { value: "option2", label: "40" },
+                          { value: "option3", label: "45" },
+                        ],
+                      },
+                      {
+                        span: 5,
+                        title: t("method"),
+                        name: "dMethodCD",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "option1", label: t("exportport") },
+                          { value: "option2", label: t("exportstraight") },
+                        ],
+                      },
+                      {
+                        span: 4,
+                        title: t("domesticForeign"),
+                        name: "isLocal",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "option1", label: t("domestic") },
+                          { value: "option2", label: t("foreign") },
+                        ],
+                      },
+                      {
+                        span: 5,
+                        title: t("full/empty"),
+                        name: "status",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "option1", label: "F" },
+                          { value: "option2", label: "E" },
+                        ],
+                      },
+                      {
+                        span: 5,
+                        title: t("direction"),
+                        name: "classMode.className",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "option1", label: t("import") },
+                          { value: "option2", label: t("export") },
+                        ],
+                      },
+                    ].map((item, index) => (
+                      <Col key={index} className="gutter-row" span={item.span}>
+                        <div
+                          style={{
+                            border: "1px solid #d9d9d9",
+                            padding: "10px",
+                            height: "85%",
+                            borderRadius: "4px",
+                          }}
+                        >
+                          <h4>{item.title}</h4>
+                          <Form.Item name={item.name}>
+                            <Radio.Group
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "12px",
+                              }}
+                            >
+                              {item.options.map((option, idx) => (
+                                <Radio key={idx} value={option.value}>
+                                  {option.label}
+                                </Radio>
+                              ))}
+                            </Radio.Group>
+                          </Form.Item>
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
                 </div>
-              </div>
 
+                {/* Button */}
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <InputSearch placeholder={t("search")} onSearch={onSearch} />
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      gap: "12px",
+                    }}
+                    className=""
+                  >
+                    <Button
+                      className="btn-add"
+                      type="primary"
+                      style={{
+                        padding: "18px",
+                        border: "1px solid #5DC9EF",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        textTransform: "uppercase",
+                        backgroundColor: "white",
+                        color: "#5DC9EF",
+                      }}
+                      onMouseEnter={(e) => {
+                        const icon = e.currentTarget.querySelector("svg");
+                        if (icon) icon.style.color = "white";
+                      }}
+                      onMouseLeave={(e) => {
+                        const icon = e.currentTarget.querySelector("svg");
+                        if (icon) icon.style.color = "#EFB008";
+                      }}
+                    >
+                      <AiOutlineExport color="#EFB008" size={20} />{" "}
+                      {t("exportExcel")}
+                    </Button>
+
+                    <Button
+                      className="btn-add"
+                      type="primary"
+                      style={{
+                        padding: "18px",
+                        border: "1px solid #5DC9EF",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        textTransform: "uppercase",
+                        backgroundColor: "white",
+                        color: "#5DC9EF",
+                      }}
+                      onMouseEnter={(e) => {
+                        const icon = e.currentTarget.querySelector("svg");
+                        if (icon) icon.style.color = "white";
+                      }}
+                      onMouseLeave={(e) => {
+                        const icon = e.currentTarget.querySelector("svg");
+                        if (icon) icon.style.color = "#39BF2D";
+                      }}
+                    >
+                      <AiOutlineImport color="#39BF2D" size={20} />{" "}
+                      {t("importExcel")}
+                    </Button>
+                    <div
+                      style={{ height: "37px" }}
+                      className="vertical-divider"
+                    ></div>
+
+                    <Button
+                      className="btn-query"
+                      type="default"
+                      style={{
+                        padding: "18px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                      onClick={handleQuery}
+                    >
+                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                    </Button>
+                    <ActionButtons
+                      onAdd={addRow}
+                      onDelete={deleteRow}
+                      onSave={onSave}
+                    />
+                  </div>
+                </div>
+              </Form>
               {/* Table */}
               <AgGridComponent
                 rowData={rowData}

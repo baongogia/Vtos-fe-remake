@@ -33,7 +33,16 @@ import {
 } from "react-icons/ai";
 import { toast } from "react-toastify";
 
-const FinalLoadList: React.FC = () => {
+interface FinalLoadListProps {
+  shipKey: string;
+  activeTabKey: string;
+}
+
+const FinalLoadList: React.FC<FinalLoadListProps> = ({
+  shipKey,
+  activeTabKey,
+}) => {
+  console.log(activeTabKey);
   const t = useTranslations("FinalLoadList");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -48,13 +57,11 @@ const FinalLoadList: React.FC = () => {
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusOptions, setStatusOptions] = useState<string[]>([]);
-  const [cntrNoOptions, setCntrNoOptions] = useState<string[]>([]);
-  const [podOptions, setPodOptions] = useState<string[]>([]);
+  const [statusOptions] = useState<string[]>([]);
+  const [cntrNoOptions] = useState<string[]>([]);
+  const [podOptions] = useState<string[]>([]);
   const [cargoTypeOptions, setCargoTypeOptions] = useState<string[]>([]);
-  const [oprOptions, setOprOptions] = useState<string[]>([]);
-  const storedShipKey = localStorage.getItem("shipKey");
-  const [currentShipKey, setCurrentShipKey] = useState(storedShipKey);
+  const [oprOptions] = useState<string[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
 
@@ -76,78 +83,29 @@ const FinalLoadList: React.FC = () => {
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
-    console.log(searchText);
     try {
       const res = await getCntrDetails();
       const allData = res.data.data; // Retrieve all data
-
-      setStatusOptions(
-        Array.from(
-          new Set(
-            allData.map((item: dtoCntrDetails) => item.status)
-          ) as Set<string>
-        )
-      );
-      setCntrNoOptions(
-        Array.from(
-          new Set(
-            allData.map((item: dtoCntrDetails) => item.cntrNo)
-          ) as Set<string>
-        )
-      );
-      setPodOptions(
-        Array.from(
-          new Set(
-            allData.map((item: dtoCntrDetails) => item.pod)
-          ) as Set<string>
-        )
-      );
-      setOprOptions(
-        Array.from(
-          new Set(
-            allData.map((item: dtoCntrDetails) => item.oprCD)
-          ) as Set<string>
-        )
-      );
-
-      // const filteredData = searchText
-      //   ? allData.filter(
-      //       (item: dtoCntrDetails) =>
-      //         item?.cntrNo &&
-      //         item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
-      //     )
-      //   : allData;
-
-      setrowDataTemp([]);
-      setRowData([]);
+      const filteredByShipKey = shipKey
+        ? allData.filter((item: dtoCntrDetails) => item.shipKey === shipKey)
+        : [];
+      const filteredData = searchText
+        ? filteredByShipKey.filter(
+            (item: dtoCntrDetails) =>
+              item?.cntrNo &&
+              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
+          )
+        : filteredByShipKey;
+      setrowDataTemp(allData);
+      setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
 
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const updatedShipKey = localStorage.getItem("shipKey");
-      if (updatedShipKey !== currentShipKey) {
-        setCurrentShipKey(updatedShipKey);
-      }
-    };
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, [currentShipKey]);
-
-  useEffect(() => {
-    if (currentShipKey) {
-      fetchDataCus();
-    }
-  }, [currentShipKey]);
-
   const handleQuery = async () => {
     try {
       const values = await form.validateFields();
-      const currentShipKey = localStorage.getItem("shipKey");
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
@@ -164,12 +122,10 @@ const FinalLoadList: React.FC = () => {
       const res = await getCntrDetails(searchFilter);
       const fetchedData = res.data.data;
       if (
-        fetchedData.some(
-          (item: dtoCntrDetails) => item.shipKey === currentShipKey
-        )
+        fetchedData.some((item: dtoCntrDetails) => item.shipKey === shipKey)
       ) {
         const filteredData = fetchedData.filter(
-          (item: dtoCntrDetails) => item.shipKey === currentShipKey
+          (item: dtoCntrDetails) => item.shipKey === shipKey
         );
         setrowDataTemp(filteredData);
         setRowData(filteredData);
@@ -181,12 +137,33 @@ const FinalLoadList: React.FC = () => {
       console.log(error);
     }
   };
+
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
+
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
   useEffect(() => {
     fetchDataCus(searchTerm);
   }, [searchTerm]);
+
+  //Tách ra từng phần của cPosition
+  function parseYardPosition(yardPosition: string): {
+    cBlock: string | null;
+    cBay: string | null;
+    cRow: string | null;
+    cTier: string | null;
+  } {
+    const parts = yardPosition.split("-");
+    return {
+      cBlock: parts[0] || null,
+      cBay: parts[1] || null,
+      cRow: parts[2] || null,
+      cTier: parts[3] || null,
+    };
+  }
 
   const validateRowData = useCallback(
     (data: dtoCntrDetails): boolean => {
@@ -646,6 +623,22 @@ const FinalLoadList: React.FC = () => {
       const newRows: dtoCntrDetails[] = [];
       const storedShipKey = localStorage.getItem("shipKey") || "";
       for (let i = 0; i < newRowsCount; i++) {
+        let yardPosition = "";
+        let parsedFields: {
+          cBlock: string | null;
+          cBay: string | null;
+          cRow: string | null;
+          cTier: string | null;
+        } = {
+          cBlock: null,
+          cBay: null,
+          cRow: null,
+          cTier: null,
+        };
+
+        if (yardPosition) {
+          parsedFields = parseYardPosition(yardPosition);
+        }
         newRows.push({
           code: currentRowCount + i + 1,
           cntrNo: null,
@@ -658,10 +651,10 @@ const FinalLoadList: React.FC = () => {
           oprCD1: null,
           oprCD: null,
           cmdCD: null,
-          cBlock: null,
-          cBay: null,
-          cRow: null,
-          cTier: null,
+          cBlock: parsedFields.cBlock,
+          cBay: parsedFields.cBay,
+          cRow: parsedFields.cRow,
+          cTier: parsedFields.cTier,
           bayIdx: null,
           rowIdx: null,
           cArea: null,
@@ -782,10 +775,10 @@ const FinalLoadList: React.FC = () => {
           tkhxDate: null,
           terHoldDate: null,
           cargoTypeCD: null,
-          dMethodCD: "BAI-SALAN",
-          dMethodOutCD: "BAI-SALAN",
-          cjModeCD: "CTAU",
-          cjModeOutCD: null,
+          // dMethodCD: "BAI-SALAN",
+          // dMethodOutCD: "BAI-SALAN",
+          // cjModeCD: "22R1",
+          // cjModeOutCD: null,
           cusCD: null,
           cntrClassCD: "",
           transistCD: null,
@@ -891,13 +884,13 @@ const FinalLoadList: React.FC = () => {
                         name: "cntrNo",
                       },
                       {
-                        span: 4,
+                        span: 5,
                         placeholder: t("dischargePort"),
                         options: podOptions,
                         name: "pod",
                       },
                       {
-                        span: 5,
+                        span: 4,
                         placeholder: t("protype"),
                         options: cargoTypeOptions,
                         name: "cargoTypeCD",
@@ -922,6 +915,7 @@ const FinalLoadList: React.FC = () => {
                               label: option,
                               value: option,
                             }))}
+                            showSearch={true}
                           />
                         </Form.Item>
                       </Col>
@@ -942,10 +936,10 @@ const FinalLoadList: React.FC = () => {
                         title: t("size"),
                         name: "localSZPT",
                         options: [
-                          { value: "all", label: "*" },
-                          { value: "option1", label: "20" },
-                          { value: "option2", label: "40" },
-                          { value: "option3", label: "45" },
+                          { defaultValue: "all", label: "*" },
+                          { value: "20DC", label: "20" },
+                          { value: "40DC", label: "40" },
+                          { value: "45DC", label: "45" },
                         ],
                       },
                       {
@@ -953,26 +947,27 @@ const FinalLoadList: React.FC = () => {
                         title: t("method"),
                         name: "dMethodCD",
                         options: [
-                          { value: "all", label: "*" },
+                          { defaultValue: "all", label: "*" },
                           { value: "option1", label: t("exportport") },
                           { value: "option2", label: t("exportstraight") },
                         ],
                       },
                       {
-                        span: 4,
+                        span: 5,
                         title: t("domesticForeign"),
                         name: "isLocal",
                         options: [
-                          { value: "F", label: t("domestic") },
-                          { value: "L", label: t("foreign") },
+                          { defaultValue: "all", label: "*" },
+                          { value: "L", label: t("domestic") },
+                          { value: "F", label: t("foreign") },
                         ],
                       },
                       {
-                        span: 5,
+                        span: 4,
                         title: t("full/empty"),
                         name: "status",
                         options: [
-                          { value: "all", label: "*" },
+                          { defaultValue: "all", label: "*" },
                           { value: "F", label: "F" },
                           { value: "E", label: "E" },
                         ],
@@ -982,7 +977,7 @@ const FinalLoadList: React.FC = () => {
                         title: t("direction"),
                         name: "classMode.className",
                         options: [
-                          { value: "all", label: "*" },
+                          { defaultValue: "all", label: "*" },
                           { value: "NHẬP", label: t("import") },
                           { value: "XUẤT", label: t("export") },
                         ],
