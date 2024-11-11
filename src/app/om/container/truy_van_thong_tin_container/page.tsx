@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 import "./index.scss";
-import { getOneCntrDetails } from "@/services/om/api";
+import { getCntrDetails } from "@/services/om/api";
 import { toast } from "react-toastify";
 import InputSearch from "@/components/basicUI/InputSearch";
 
@@ -23,39 +23,82 @@ const ContainerInforQuery = () => {
   const [container, setContainer] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const fetchDataCus = async (containerNo: string) => {
+  const fetchDataCus = async (cntrNo: string) => {
+    // try {
+    //   const searchFilter: any = cntrNo
+    //     ? [{ key: "cntrNo", type: "ilike", value: cntrNo }]
+    //     : [];
+    //   const res = await getOneCntrDetails(searchFilter);
+    //   const { data } = res.data;
+    //   const formattedContainer = data
+    //   .map((ctn: any) => ({
+    //     localSZPT: ctn.localSZPT,
+    //     isoSZTP: ctn.isoSZTP,
+    //     temperature: ctn.temperature,
+    //     cWeight: ctn.cWeight,
+    //     vgm: ctn.vgm,
+    //     sealNo: ctn.sealNo,
+    //     sealNo1: ctn.sealNo1,
+    //     sealNo2: ctn.sealNo2,
+    //     class: ctn.class,
+    //     cmStatus: ctn.cmStatus,
+    //     cBay: ctn.cBay,
+    //     cRow: ctn.cRow,
+    //     cTier: ctn.cTier,
+    //     cargoTypeCD: ctn.cargoTypeCD,
+    //     cmdCD: ctn.cmdCD,
+    //     cjModeCD: ctn.cjModeCD,
+    //     cjModeOutCD: ctn.cjModeOutCD,
+    //     isLocal: ctn.isLocal,
+    //   }));
+
+    //   setContainer(formattedContainer);
+    //   form.setFieldsValue(formattedContainer);
+
     try {
       // Tạo bộ lọc tìm kiếm dựa trên số container
-      const searchFilter: any = containerNo
-        ? [{ key: "containerNo", type: "ilike", value: containerNo }]
+      const searchFilter: any = cntrNo
+        ? [{ key: "cntrNo", type: "ilike", value: cntrNo }]
         : [];
-        
-      const res = await getOneCntrDetails(searchFilter);
-      const { data } = res.data;
-      const formattedContainer = data
-      .map((ctn: any) => ({
-        localSZPT: ctn.localSZPT,
-        isoSZTP: ctn.isoSZTP,
-        temperature: ctn.temperature,
-        cWeight: ctn.cWeight,
-        vgm: ctn.vgm,
-        sealNo: ctn.sealNo,
-        sealNo1: ctn.sealNo1,
-        sealNo2: ctn.sealNo2,
-        class: ctn.class,
-        cmStatus: ctn.cmStatus,
-        cBay: ctn.cBay,
-        cRow: ctn.cRow,
-        cTier: ctn.cTier,
-        cargoTypeCD: ctn.cargoTypeCD,
-        cmdCD: ctn.cmdCD,
-        cjModeCD: ctn.cjModeCD,
-        cjModeOutCD: ctn.cjModeOutCD,
-        isLocal: ctn.isLocal,
-      }));
-
-      setContainer(formattedContainer);
-      form.setFieldsValue(formattedContainer);
+      
+      if (!cntrNo) {
+        toast.error("Vui lòng nhập số container");
+        return; // Dừng thực hiện nếu không có số container
+      }
+  
+      const res = await getCntrDetails(searchFilter);
+      if (res.data && res.data.data) {
+        const { data } = res.data;
+        if (data.length > 0) {
+          const formattedContainer = data.map((ctn: any) => ({
+            localSZPT: ctn.localSZPT,
+            isoSZTP: ctn.isoSZTP,
+            temperature: ctn.temperature,
+            cWeight: ctn.cWeight,
+            vgm: ctn.vgm,
+            sealNo: ctn.sealNo,
+            sealNo1: ctn.sealNo1,
+            sealNo2: ctn.sealNo2,
+            class: ctn.class,
+            cmStatus: ctn.cmStatus,
+            cBay: ctn.cBay,
+            cRow: ctn.cRow,
+            cTier: ctn.cTier,
+            cargoTypeCD: ctn.cargoTypeCD,
+            cmdCD: ctn.cmdCD,
+            cjModeCD: ctn.cjModeCD,
+            cjModeOutCD: ctn.cjModeOutCD,
+            isLocal: ctn.isLocal,
+          }));
+  
+          setContainer(formattedContainer);
+          form.setFieldsValue(formattedContainer[0]); // Chỉ set giá trị đầu tiên nếu có
+        } else {
+          toast.error("Không tìm thấy thông tin container");
+        }
+      } else {
+        toast.error("Lỗi khi lấy dữ liệu từ server");
+      }
   
     } catch (error: any) {
       // console.error("Failed to fetch infor:", error);
