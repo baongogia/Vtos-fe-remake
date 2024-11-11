@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
+import { dtoArea } from "@/model/om/area/area";
+import { dtoBlock } from "@/model/om/block/block";
 import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
@@ -131,8 +133,35 @@ export const getModalVessel = (searchFilter = []) => {
 export const getOneCntrDetails = (id: string) => {
   return api.get(`/v1/om/all-cntr-detail/${id}`);
 };
-// Cập nhật tờ khai hq
-export const getTKHQ = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/find-to-khai-hq?${queryString}`);
+
+//Block
+export const getBlock = () => {
+  return api.get(`/v1/om/block`);
+};
+
+export const addBlock = (data: dtoBlock) => {
+  return api.post("/v1/om/block", data);
+};
+export const updateBlock = (id: string, data: dtoBlock) => {
+  return api.put(`/v1/om/block/${id}`, data);
+};
+
+export const deteleBlock = (id: string) => {
+  return api.delete(`/v1/om/block/${id}`);
+};
+
+//Area
+export const getArea = () => {
+  return api.get(`/v1/om/area`);
+};
+
+export const addArea = (data: dtoArea) => {
+  return api.post("/v1/om/area", data);
+};
+export const updateArea = (id: string, data: dtoArea) => {
+  return api.put(`/v1/om/area/${id}`, data);
+};
+
+export const deteleArea = (id: string) => {
+  return api.delete(`/v1/om/area/${id}`);
 };

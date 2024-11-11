@@ -27,7 +27,7 @@ import { toast } from "react-toastify";
 import {
   addListContainerExport,
   deleteListContainerExport,
-  getCntrDetails,
+  getListContainerExport,
   updateListContainerExport,
 } from "@/services/om/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -51,57 +51,74 @@ const Reconcile: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [shipKey, setShipKey] = useState<string>("");
+
   // Fetch data
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getCntrDetails();
-      const allData = res.data.data;
-      console.log("dsdsad", allData);
+  const fetchDataCus = useCallback(
+    async (searchText = "") => {
+      try {
+        const res = await getListContainerExport();
+        const allData = res.data.data;
 
-      // Filter data based on search term if provided
-      const filteredData = searchText
-        ? allData.filter(
-            (item: dtoMnfLd) =>
-              item.vgm && item.blNo?.toString().includes(searchText)
-          )
-        : allData.filter((item: dtoMnfLd) => !!item.vgm);
+        // Filter data based on search term if provided
+        const filteredData = searchText
+          ? allData.filter(
+              (item: dtoMnfLd) =>
+                item.shipKey === shipKey &&
+                item.cntrNo?.toString().includes(searchText) // Apply searchText if provided
+            )
+          : allData.filter(
+              (item: dtoMnfLd) => !!item.vgm && item.shipKey === shipKey // Only check vgm and shipKey if no searchText
+            );
 
-      // Calculate occurrences of each blNo and set quantity accordingly
-      const blNoCounts: Record<string, number> = {};
-      filteredData.forEach((item: dtoMnfLd) => {
-        if (item.blNo) {
-          blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
-        }
-      });
+        setrowDataTemp(filteredData);
+        setRowData(filteredData);
+      } catch (error: any) {
+        toast.error(error.response.data);
+      }
+    },
+    [shipKey]
+  );
 
-      // Map data to include quantity based on blNo counts
-      const dataWithQuantity = filteredData.map((item: dtoMnfLd) => ({
-        ...item,
-        quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
-      }));
-
-      setrowDataTemp(dataWithQuantity);
-      setRowData(dataWithQuantity);
-    } catch (error: any) {
-      toast.error(error.response.data);
+  // Get shipkey from local storage
+  useEffect(() => {
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchDataCus();
-  }, []); // Mảng dependency rỗng để đảm bảo hàm chạy một lần khi component được mount
-  // Handle selected rows
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
+    }
+  }, []);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const updatedShipKey = localStorage.getItem("shipKey");
+      if (updatedShipKey !== shipKey) {
+        setShipKey(updatedShipKey || "");
+      }
+    }, 1000);
+
+    // Clear interval on component unmount
+    return () => clearInterval(intervalId);
+  }, [shipKey]);
+
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
+
   // Col
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "quantity",
-        headerName: t("quantity"),
+        field: "Reconcile",
+        headerName: t("reconcile"),
         editable: true,
         cellStyle: (params) => {
           return duplicateCusIDs.includes(params.value)
@@ -119,13 +136,21 @@ const Reconcile: React.FC = () => {
       { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
       { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
-      { field: "portCD", headerName: t("portCD"), editable: true },
+      { field: "cCangXD", headerName: t("cCangXD"), editable: true },
       { field: "pod", headerName: t("pod"), editable: true },
-      { field: "fPod", headerName: t("fPod"), editable: true },
+      { field: "fpod", headerName: t("fpod"), editable: true },
       {
-        field: "classMode.className",
+        field: "cntrClass",
         headerName: t("cntrClass"),
         editable: true,
+        valueGetter: (params) => params.data.classMode?.className,
+        valueSetter: (params) => {
+          if (!params.data.classMode) {
+            params.data.classMode = {};
+          }
+          params.data.classMode.className = params.newValue;
+          return true;
+        },
       },
       {
         field: "dMethodCD",
@@ -157,9 +182,9 @@ const Reconcile: React.FC = () => {
       { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
       { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
-      { field: "portCD", headerName: t("portCD"), editable: true },
+      { field: "cCangXD", headerName: t("cCangXD"), editable: true },
       { field: "pod", headerName: t("pod"), editable: true },
-      { field: "fPod", headerName: t("fPod"), editable: true },
+      { field: "fpod", headerName: t("fpod"), editable: true },
       {
         field: "classMode.className",
         headerName: t("cntrClass"),
@@ -192,9 +217,6 @@ const Reconcile: React.FC = () => {
   }, []);
 
   // Validate row data
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
 
   const validateRowData = useCallback(
     (data: dtoMnfLd): boolean => {
@@ -254,7 +276,7 @@ const Reconcile: React.FC = () => {
         const updatedRows = prev.filter(
           (row) => row.cntrNo !== event.data.cntrNo
         );
-        updatedRows.push(event.data);
+        updatedRows.push({ ...event.data });
 
         // Detect duplicates by cusID across all rows
         const allCusIDs = rowData.map((row) => row.cntrNo);
@@ -361,15 +383,14 @@ const Reconcile: React.FC = () => {
               const updatedRow: dtoMnfLd = {
                 ...row,
                 code: row.code,
-                shipKey: row.shipKey,
-                quantity: row.quantity,
+                shipKey: shipKey,
                 cntrNo: row.cntrNo,
                 oprCD: row.oprCD,
                 localSZPT: row.localSZPT,
                 isoSZTP: row.isoSZTP,
                 status: row.status,
                 cmdWeight: row.cmdWeight,
-                portCD: row.portCD,
+                cCangXD: row.cCangXD,
                 pod: row.pod,
                 fPod: row.fPod,
                 cntrClass: row.cntrClass,
@@ -410,7 +431,7 @@ const Reconcile: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus, shipKey]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -429,7 +450,7 @@ const Reconcile: React.FC = () => {
         }
         newRows.push({
           code: currentCode,
-          shipKey: "",
+          shipKey: shipKey,
           quantity: 0,
           cntrNo: "",
           oprCD: "",
@@ -443,7 +464,7 @@ const Reconcile: React.FC = () => {
           dMethodCD: "",
           cjModeCD: "",
           cargoTypeCD: "",
-          isLocal: "false",
+          isLocal: "",
           class: "",
           unno: "",
           temperature: "0",
@@ -459,7 +480,7 @@ const Reconcile: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, rowData]);
+  }, [newRowsCount, mes, rowData, shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -490,7 +511,7 @@ const Reconcile: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -593,6 +614,7 @@ const Reconcile: React.FC = () => {
                 whiteSpace: "nowrap",
                 flexShrink: 0,
               }}
+              onClick={() => fetchDataCus(searchTerm)}
             >
               <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
             </Button>
