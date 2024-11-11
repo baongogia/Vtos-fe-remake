@@ -6,6 +6,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import { getCargoType } from "@/services/ca/api";
 import {
   addListContainerExport,
   deleteListContainerExport,
@@ -15,6 +16,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
@@ -31,7 +33,15 @@ import {
 } from "react-icons/ai";
 import { toast } from "react-toastify";
 
-const TemporaryLoadList: React.FC = () => {
+interface TemporaryLoadListProps {
+  shipKey: string;
+  activeTabKey: string;
+}
+const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
+  shipKey,
+  activeTabKey,
+}) => {
+  console.log(activeTabKey);
   const t = useTranslations("TemporaryLoadList");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -46,27 +56,85 @@ const TemporaryLoadList: React.FC = () => {
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [cargoTypeOptions, setCargoTypeOptions] = useState<string[]>([]);
+  const [statusOptions] = useState<string[]>([]);
+  const [cntrNoOptions] = useState<string[]>([]);
+  const [podOptions] = useState<string[]>([]);
+  const [oprOptions] = useState<string[]>([]);
+  const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
+
+  useEffect(() => {
+    const fetchCargoTypeCodes = async () => {
+      try {
+        const response = await getCargoType();
+        const rowData = response.data.data;
+        if (rowData && Array.isArray(rowData)) {
+          const codes = rowData.map((item) => item.code);
+          setCargoTypeOptions(codes);
+        }
+      } catch (error) {
+        console.error("Error fetching cargo type codes:", error);
+      }
+    };
+    fetchCargoTypeCodes();
+  }, []);
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getListContainerExport();
       const allData = res.data.data; // Retrieve all data
-
-      // If a search term is provided, filter data based on multiple fields
+      const filteredByShipKey = shipKey
+        ? allData.filter((item: dtoMnfLd) => item.shipKey === shipKey)
+        : [];
       const filteredData = searchText
-        ? allData.filter((item: dtoMnfLd) =>
-            item?.cntrClass.toLowerCase().includes(searchText.toLowerCase())
+        ? filteredByShipKey.filter(
+            (item: dtoMnfLd) =>
+              item?.cntrNo &&
+              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
           )
-        : allData;
-
+        : filteredByShipKey;
       setrowDataTemp(allData);
       setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
+
+  const handleQuery = async () => {
+    try {
+      const values = await form.validateFields();
+      const searchFilter = Object.keys(values)
+        .filter(
+          (key) =>
+            values[key] !== undefined &&
+            values[key] !== null &&
+            values[key] !== ""
+        )
+        .map((key) => ({
+          key,
+          type: FilterOperationType.IContains,
+          value: values[key],
+        }));
+
+      const res = await getListContainerExport(searchFilter);
+      const fetchedData = res.data.data;
+      if (fetchedData.some((item: dtoMnfLd) => item.shipKey === shipKey)) {
+        const filteredData = fetchedData.filter(
+          (item: dtoMnfLd) => item.shipKey === shipKey
+        );
+        setrowDataTemp(filteredData);
+        setRowData(filteredData);
+      } else {
+        console.log("No data matches the current shipKey in localStorage.");
+        setRowData([]);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -823,137 +891,183 @@ const TemporaryLoadList: React.FC = () => {
               className=""
             >
               {/* Select */}
-              <div style={{ marginBottom: "-12px" }} className="">
-                {/* Select */}
-                <Row
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
-                  gutter={12}
-                >
-                  {[
-                    { span: 5, placeholder: t("status") },
-                    { span: 5, placeholder: t("containernumber") },
-                    { span: 4, placeholder: t("dischargePort") },
-                    { span: 5, placeholder: t("protype") },
-                    { span: 5, placeholder: t("operator") },
-                  ].map((item, index) => (
-                    <Col key={index} className="gutter-row" span={item.span}>
-                      <Cselect
-                        style={{
-                          width: "100%",
-                          height: "36px",
-                          marginTop: "16.5px",
-                        }}
-                        placeholder={item.placeholder}
-                      />
-                    </Col>
-                  ))}
-                </Row>
-                {/* Radio checkbox */}
-                <Row
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginTop: "12px",
-                  }}
-                  gutter={12}
-                >
-                  {[
-                    {
-                      span: 5,
-                      title: t("size"),
-                      options: [
-                        { value: "option1", label: "20" },
-                        { value: "option2", label: "40" },
-                        { value: "option3", label: "45" },
-                      ],
-                    },
-                    {
-                      span: 5,
-                      title: t("method"),
-                      options: [
-                        { value: "option1", label: t("exportport") },
-                        { value: "option2", label: t("exportstraight") },
-                      ],
-                    },
-                    {
-                      span: 4,
-                      title: t("domesticForeign"),
-                      options: [
-                        { value: "option1", label: t("domestic") },
-                        { value: "option2", label: t("foreign") },
-                      ],
-                    },
-                    {
-                      span: 5,
-                      title: t("full/empty"),
-                      options: [
-                        { value: "option1", label: "F" },
-                        { value: "option2", label: "E" },
-                      ],
-                    },
-                    {
-                      span: 5,
-                      title: t("direction"),
-                      options: [
-                        { value: "option1", label: t("import") },
-                        { value: "option2", label: t("export") },
-                      ],
-                    },
-                  ].map((item, index) => (
-                    <Col key={index} className="gutter-row" span={item.span}>
-                      <div
-                        style={{
-                          border: "1px solid #d9d9d9",
-                          padding: "10px",
-                          height: "70%",
-                          borderRadius: "4px",
-                        }}
-                      >
-                        <h4>{item.title}</h4>
-                        <Form.Item>
-                          <Radio.Group style={{ display: "flex", gap: "12px" }}>
-                            {item.options.map((option, idx) => (
-                              <Radio key={idx} value={option.value}>
-                                {option.label}
-                              </Radio>
-                            ))}
-                          </Radio.Group>
+              <Form form={form}>
+                <div style={{ marginBottom: "-12px" }} className="">
+                  {/* Select */}
+                  <Row
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                    }}
+                    gutter={12}
+                  >
+                    {[
+                      {
+                        span: 5,
+                        placeholder: t("status"),
+                        name: "status",
+                        options: statusOptions,
+                      },
+                      {
+                        span: 5,
+                        placeholder: t("containernumber"),
+                        name: "cntrNo",
+                        options: cntrNoOptions,
+                      },
+                      {
+                        span: 5,
+                        placeholder: t("dischargePort"),
+                        name: "pod",
+                        options: podOptions,
+                      },
+                      {
+                        span: 4,
+                        placeholder: t("protype"),
+                        name: "cargoTypeCD",
+                        options: cargoTypeOptions,
+                      },
+                      {
+                        span: 5,
+                        placeholder: t("operator"),
+                        name: "oprCD",
+                        options: oprOptions,
+                      },
+                    ].map((item, index) => (
+                      <Col key={index} className="gutter-row" span={item.span}>
+                        <Form.Item name={item.name}>
+                          <Cselect
+                            style={{
+                              width: "100%",
+                              height: "36px",
+                              marginTop: "16.5px",
+                            }}
+                            placeholder={item.placeholder}
+                            options={item.options.map((option) => ({
+                              label: option,
+                              value: option,
+                            }))}
+                            showSearch={true}
+                          />
                         </Form.Item>
-                      </div>
-                    </Col>
-                  ))}
-                </Row>
-              </div>
-              {/* Query */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  marginBottom: "12px",
-                }}
-                className=""
-              >
-                <Button
-                  className="btn-query"
-                  type="default"
+                      </Col>
+                    ))}
+                  </Row>
+                  {/* Radio checkbox */}
+                  <Row
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginTop: "12px",
+                    }}
+                    gutter={12}
+                  >
+                    {[
+                      {
+                        span: 5,
+                        title: t("size"),
+                        name: "localSZPT",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "20DC", label: "20" },
+                          { value: "40DC", label: "40" },
+                          { value: "45DC", label: "45" },
+                        ],
+                      },
+                      {
+                        span: 5,
+                        title: t("method"),
+                        name: "dMethodCD",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "option1", label: t("exportport") },
+                          { value: "option2", label: t("exportstraight") },
+                        ],
+                      },
+                      {
+                        span: 5,
+                        title: t("domesticForeign"),
+                        name: "isLocal",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "L", label: t("domestic") },
+                          { value: "F", label: t("foreign") },
+                        ],
+                      },
+                      {
+                        span: 4,
+                        title: t("full/empty"),
+                        name: "status",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "F", label: "F" },
+                          { value: "E", label: "E" },
+                        ],
+                      },
+                      {
+                        span: 5,
+                        title: t("direction"),
+                        name: "classMode.className",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "NHẬP", label: t("import") },
+                          { value: "XUẤT", label: t("export") },
+                        ],
+                      },
+                    ].map((item, index) => (
+                      <Col key={index} className="gutter-row" span={item.span}>
+                        <div
+                          style={{
+                            border: "1px solid #d9d9d9",
+                            padding: "10px",
+                            height: "70%",
+                            borderRadius: "4px",
+                          }}
+                        >
+                          <h4>{item.title}</h4>
+                          <Form.Item name={item.name}>
+                            <Radio.Group
+                              style={{ display: "flex", gap: "12px" }}
+                            >
+                              {item.options.map((option, idx) => (
+                                <Radio key={idx} value={option.value}>
+                                  {option.label}
+                                </Radio>
+                              ))}
+                            </Radio.Group>
+                          </Form.Item>
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                </div>
+                {/* Query */}
+                <div
                   style={{
-                    padding: "18px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    marginBottom: "12px",
                   }}
+                  className=""
                 >
-                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                </Button>
-              </div>
-
+                  <Button
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                    onClick={handleQuery}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                  </Button>
+                </div>
+              </Form>
               {/* Button */}
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <InputSearch placeholder={t("search")} onSearch={onSearch} />

@@ -7,6 +7,7 @@ import FinalLoadList from "./FinalLoadList";
 import TemporaryLoadList from "./TemporaryLoadList";
 import PreBooked from "./PreBooked";
 import InputShip from "@/components/chooseShip";
+import { useState } from "react";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -14,25 +15,31 @@ import InputShip from "@/components/chooseShip";
 
 function ContainerShippingList() {
   const t = useTranslations("ContainerShippingList");
+  const [shipKey, setShipKey] = useState("");
+  const [activeTabKey, setActiveTabKey] = useState("1");
+  const handleTabChange = (key: any) => {
+    setActiveTabKey(key);
+  };
+  const handleSelectShip = (selectedShip: any) => {
+    setShipKey(selectedShip.shipKey);
+  };
   const items: TabsProps["items"] = [
     {
       key: "1",
-      label: t("temporaryLoadList"), // Translated key for "Danh sách tải tạm thời"
+      label: t("temporaryLoadList"),
       children: (
-        <>
-          <TemporaryLoadList />
-        </>
+        <TemporaryLoadList shipKey={shipKey} activeTabKey={activeTabKey} />
       ),
     },
     {
       key: "2",
       label: t("preBooked"), // Translated key for "Đã đặt Trước"
-      children: <PreBooked />,
+      children: <PreBooked shipKey={shipKey} activeTabKey={activeTabKey} />,
     },
     {
       key: "3",
       label: t("finalLoadList"), // Translated key for "Danh sách tải cuối cùng"
-      children: <FinalLoadList />,
+      children: <FinalLoadList shipKey={shipKey} activeTabKey={activeTabKey} />,
     },
   ];
   return (
@@ -43,10 +50,14 @@ function ContainerShippingList() {
           <>
             <Row className="gutter-row">
               <Col className="" span={5}>
-                <InputShip />
+                <InputShip onSelectShip={handleSelectShip} />
               </Col>
             </Row>
-            <Tabs defaultActiveKey="1" items={items} />
+            <Tabs
+              defaultActiveKey="1"
+              items={items}
+              onChange={handleTabChange}
+            />
           </>
         }
         content2={
