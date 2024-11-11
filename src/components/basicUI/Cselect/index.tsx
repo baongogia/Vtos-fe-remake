@@ -13,11 +13,14 @@ type MySelectProps = Pick<
   | "showSearch"
   | "mode"
   | "className"
+  | "defaultValue"
+  | "allowClear"
 >;
 
 const Cselect: React.FC<MySelectProps> = ({
   options,
   value,
+  defaultValue,
   onChange,
   placeholder,
   disabled,
@@ -28,6 +31,8 @@ const Cselect: React.FC<MySelectProps> = ({
 }) => {
   return (
     <Select
+      allowClear
+      defaultValue={defaultValue}
       className={className}
       options={options} // Các lựa chọn cho Select
       value={value} // Giá trị hiện tại được chọn
@@ -38,11 +43,11 @@ const Cselect: React.FC<MySelectProps> = ({
       showSearch={showSearch} // Cho phép tìm kiếm trong Select
       mode={mode} // Chế độ: multiple, tags, hoặc default
       optionFilterProp="label" // Tìm kiếm theo nhãn của tùy chọn
-      filterSort={(optionA, optionB) =>
-        String(optionA?.label ?? "")
-          .toLowerCase()
-          .localeCompare(String(optionB?.label ?? "").toLowerCase())
-      } // Sắp xếp các tùy chọn theo nhãn
+      // filterSort={(optionA, optionB) =>
+      //   String(optionA?.label ?? "")
+      //     .toLowerCase()
+      //     .localeCompare(String(optionB?.label ?? "").toLowerCase())
+      // } // Sắp xếp các tùy chọn theo nhãn
     />
   );
 };
