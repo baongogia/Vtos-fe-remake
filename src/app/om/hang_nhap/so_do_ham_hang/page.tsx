@@ -25,7 +25,7 @@ import {
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import {
   addListCntrDetailsExport,
-  deleteListContainerExport,
+  deleteListCntrDetailsExport,
   getCntrDetails,
   updateCntrDetailsExport,
 } from "@/services/om/api";
@@ -51,62 +51,88 @@ const StowageBayPlan: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
-
+  const [shipKey, setShipKey] = useState<string>("");
   // Fetch data
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getCntrDetails();
-      const allData = res.data.data;
-      console.log(allData);
+  const fetchDataCus = useCallback(
+    async (searchText = "") => {
+      try {
+        const res = await getCntrDetails();
+        const allData = res.data.data;
 
-      // Filter data based on search term if provided
-      const filteredData = searchText
-        ? allData.filter(
-            (item: dtoCntrDetails) =>
-              item.vgm === 1 && item.blNo?.toString().includes(searchText)
-          )
-        : allData.filter((item: dtoCntrDetails) => !!item.vgm);
+        // Filter data based on search term if provided
+        const filteredData = searchText
+          ? allData.filter(
+              (item: dtoCntrDetails) =>
+                item.shipKey === shipKey &&
+                item.blNo?.toString().includes(searchText) // Apply searchText if provided
+            )
+          : allData.filter(
+              (item: dtoCntrDetails) => !!item.vgm && item.shipKey === shipKey // Only check vgm and shipKey if no searchText
+            );
 
-      // Calculate occurrences of each blNo and set quantity accordingly
-      const blNoCounts: Record<string, number> = {};
-      filteredData.forEach((item: dtoCntrDetails) => {
-        if (item.blNo) {
-          blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
-        }
-      });
+        // Calculate occurrences of each blNo and set quantity accordingly
+        const blNoCounts: Record<string, number> = {};
+        filteredData.forEach((item: dtoCntrDetails) => {
+          if (item.blNo) {
+            blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
+          }
+        });
 
-      // Map data to include quantity based on blNo counts
-      const dataWithQuantity = filteredData.map((item: dtoCntrDetails) => ({
-        ...item,
-        quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
-      }));
+        // Map data to include quantity based on blNo counts
+        const dataWithQuantity = filteredData.map((item: dtoCntrDetails) => ({
+          ...item,
+          quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
+        }));
 
-      setrowDataTemp(dataWithQuantity);
-      setRowData(dataWithQuantity);
-    } catch (error: any) {
-      toast.error(error.response.data);
+        setrowDataTemp(dataWithQuantity);
+        setRowData(dataWithQuantity);
+      } catch (error: any) {
+        toast.error(error.response.data);
+      }
+    },
+    [shipKey]
+  );
+
+  // Get shipkey from local storage
+  useEffect(() => {
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchDataCus();
-  }, []); // Mảng dependency rỗng để đảm bảo hàm chạy một lần khi component được mount
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
+    }
+  }, []);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const updatedShipKey = localStorage.getItem("shipKey");
+      if (updatedShipKey !== shipKey) {
+        setShipKey(updatedShipKey || "");
+      }
+    }, 1000);
+
+    // Clear interval on component unmount
+    return () => clearInterval(intervalId);
+  }, [shipKey]);
+
   // Handle selected rows
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
+
   // Search
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
 
   // Validate row data
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
-
   const validateRowData = useCallback(
     (data: dtoCntrDetails): boolean => {
       const currentStatus = rowStatus.get(data.cntrNo || "") || {
@@ -192,7 +218,7 @@ const StowageBayPlan: React.FC = () => {
     },
     [rowData]
   );
-
+  // Column definitions
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -336,9 +362,7 @@ const StowageBayPlan: React.FC = () => {
               const updatedRow: dtoCntrDetails = {
                 ...row,
                 code: row.code,
-                shipKey: row.shipKey,
-                quantity: row.quantity,
-                isShipside: row.isShipside,
+                shipKey: shipKey,
                 blNo: row.blNo,
                 cntrNo: row.cntrNo,
                 oprCD: row.oprCD,
@@ -399,7 +423,7 @@ const StowageBayPlan: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus, shipKey]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -418,17 +442,17 @@ const StowageBayPlan: React.FC = () => {
         }
         newRows.push({
           code: currentCode,
-          shipKey: "",
+          shipKey: shipKey,
           quantity: null,
           blNo: null,
-          cntrNo: currentCode.toString(),
+          cntrNo: null,
           oprCD: null,
           localSZPT: null,
           isoSZTP: null,
           cmStatus: null,
           status: null,
           cmdWeight: null,
-          vgm: null,
+          vgm: 0,
           sealNo: null,
           sealNo1: null,
           portCD: null,
@@ -447,10 +471,15 @@ const StowageBayPlan: React.FC = () => {
           oogFront: null,
           cusCD: null,
           isLocal: null,
-          transistCD: null,
-          terminalCD: "",
-          cntrClassCD: "",
+          terminalCD: "nah",
           createdBy: "",
+          cntrClassCD: "1",
+          dMethodOutCD: "BAI-SALAN",
+          transistCD: "TO",
+          cjModeOutCD: "22R1",
+          // cXBay: "01",
+          // cXRow: "01",
+          // cXTier: "01",
         });
       }
       // Use unshift to add new rows to the top
@@ -460,7 +489,7 @@ const StowageBayPlan: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, rowData]);
+  }, [newRowsCount, mes, rowData, shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -472,26 +501,35 @@ const StowageBayPlan: React.FC = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      try {
-        for (const data of selectedData) {
-          await deleteListContainerExport(data.id); // Xóa từng khách hàng dựa trên cusID
+      // Lọc chỉ các hàng có id hợp lệ (các hàng đã lưu trong cơ sở dữ liệu)
+      const selectedData = selectedNodes
+        .map((node) => node.data)
+        .filter((data) => data.id);
+
+      if (selectedData.length > 0) {
+        try {
+          for (const data of selectedData) {
+            await deleteListCntrDetailsExport(data.id); // Xóa từng hàng dựa trên id
+          }
+          // Cập nhật lại rowData để chỉ giữ lại các hàng chưa xóa
+          const remainingRows = rowData.filter(
+            (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
+          );
+          setRowData(remainingRows);
+          toast.success(mes("success.rowsDeleted"));
+          fetchDataCus();
+        } catch (error: any) {
+          toast.error(
+            mes("error.deletingRows", { error: error.response?.data?.message })
+          );
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
-        );
-        setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
-      } catch (error: any) {
-        toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
-        );
+      } else {
+        toast.warning(mes("warning.noRowsSelectedToDelete")); // Cảnh báo nếu không có hàng nào hợp lệ để xóa
       }
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -562,6 +600,7 @@ const StowageBayPlan: React.FC = () => {
                     whiteSpace: "nowrap",
                     flexShrink: 0,
                   }}
+                  onClick={() => fetchDataCus(searchTerm)}
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>

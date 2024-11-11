@@ -43,25 +43,65 @@ const TransitContainer: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const gridRef = useRef<AgGridReact>(null);
-
+  const [shipKey, setShipKey] = useState<string>("");
   // Fetch data with search term
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-      const searchFilter: any = searchText
-        ? [{ key: "cntrNo", type: "ilike", value: searchText }]
-        : [];
-      const res = await getCntrThru(searchFilter);
-      setRowData(res.data.data);
-      setrowDataTemp(res.data.data);
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
-    }
-  };
-  // Cập nhật data mỗi khi thay đổi `searchTerm`
+  const fetchDataCus = useCallback(
+    async (searchText = "") => {
+      try {
+        const res = await getCntrThru();
+        const allData = res.data.data;
+
+        // Filter data based on search term if provided
+        const filteredData = searchText
+          ? allData.filter(
+              (item: dtoCntrThru) =>
+                item.shipKey === shipKey &&
+                item.cntrNo?.toString().includes(searchText) // Apply searchText if provided
+            )
+          : allData.filter(
+              (item: dtoCntrThru) => !!item.vgm && item.shipKey === shipKey // Only check vgm and shipKey if no searchText
+            );
+
+        setrowDataTemp(filteredData);
+        setRowData(filteredData);
+      } catch (error: any) {
+        toast.error(error.response.data);
+      }
+    },
+    [shipKey]
+  );
+  // Get shipkey from local storage
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
+    }
+  }, []);
+
+  useEffect(() => {
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
+    }
+  }, []);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const updatedShipKey = localStorage.getItem("shipKey");
+      if (updatedShipKey !== shipKey) {
+        setShipKey(updatedShipKey || "");
+      }
+    }, 1000);
+
+    // Clear interval on component unmount
+    return () => clearInterval(intervalId);
+  }, [shipKey]);
+
+  // Cập nhật data mỗi khi thay đổi `searchTerm`
+  // useEffect(() => {
+  //   fetchDataCus(searchTerm);
+  // }, [searchTerm]);
+
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -205,7 +245,7 @@ const TransitContainer: React.FC = () => {
       { field: "term", headerName: t("tag"), editable: true },
       { field: "note", headerName: t("notes"), editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, duplicateCusIDs, validationErrors] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -304,7 +344,7 @@ const TransitContainer: React.FC = () => {
               const updatedRow = {
                 ...row,
                 code: row.code,
-                shipKey: row.shipKey,
+                shipKey: shipKey,
                 cntrClass: row.cntrClass,
                 cntrNo: row.cntrNo,
                 oprCD: row.oprCD,
@@ -363,7 +403,7 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus, shipKey]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -378,7 +418,7 @@ const TransitContainer: React.FC = () => {
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           code: currentRowCount + 1,
-          shipKey: "defaultShip",
+          shipKey: shipKey,
           cntrClass: "",
           cntrNo: "",
           oprCD: "",
@@ -419,7 +459,7 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes]);
+  }, [newRowsCount, mes, rowData, shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -450,7 +490,7 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -497,6 +537,7 @@ const TransitContainer: React.FC = () => {
                 whiteSpace: "nowrap",
                 flexShrink: 0,
               }}
+              onClick={() => fetchDataCus(searchTerm)}
             >
               <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
             </Button>
