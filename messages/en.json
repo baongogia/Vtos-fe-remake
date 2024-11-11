@@ -347,7 +347,8 @@
       "noChanges": "No changes to save."
     },
     "warning": {
-      "noRowsSelected": "No rows selected to delete."
+      "noRowsSelected": "No rows selected to delete.",
+      "selectShipFirst": "selectShipFirst"
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:",
@@ -2083,8 +2084,7 @@
       "noChanges": "No changes to save."
     },
     "warning": {
-      "noRowsSelected": "No rows selected to delete.",
-      
+      "noRowsSelected": "No rows selected to delete."
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:"
