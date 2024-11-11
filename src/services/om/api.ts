@@ -80,7 +80,7 @@ export const deleteCntrThru = (id: string) => {
 };
 
 //ds container xuất tàu - Tab 1 - 2
-export const getListContainerExport = (searchFilter = []) => {
+export const getListContainerExport = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-mnf-ld?${queryString}`);
 };
@@ -164,4 +164,9 @@ export const updateArea = (id: string, data: dtoArea) => {
 
 export const deteleArea = (id: string) => {
   return api.delete(`/v1/om/area/${id}`);
+};
+// Cập nhật tờ khai hq
+export const getTKHQ = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/find-to-khai-hq?${queryString}`);
 };
