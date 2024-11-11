@@ -80,7 +80,7 @@ export const deleteCntrThru = (id: string) => {
 };
 
 //ds container xuất tàu - Tab 1 - 2
-export const getListContainerExport = (searchFilter = []) => {
+export const getListContainerExport = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-mnf-ld?${queryString}`);
 };

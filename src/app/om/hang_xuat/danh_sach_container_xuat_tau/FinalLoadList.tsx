@@ -149,21 +149,21 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
     fetchDataCus(searchTerm);
   }, [searchTerm]);
 
-  //Tách ra từng phần của cPosition
-  function parseYardPosition(yardPosition: string): {
-    cBlock: string | null;
-    cBay: string | null;
-    cRow: string | null;
-    cTier: string | null;
-  } {
-    const parts = yardPosition.split("-");
-    return {
-      cBlock: parts[0] || null,
-      cBay: parts[1] || null,
-      cRow: parts[2] || null,
-      cTier: parts[3] || null,
-    };
-  }
+  // //Tách ra từng phần của cPosition
+  // function parseYardPosition(yardPosition: string): {
+  //   cBlock: string | null;
+  //   cBay: string | null;
+  //   cRow: string | null;
+  //   cTier: string | null;
+  // } {
+  //   const parts = yardPosition.split("-");
+  //   return {
+  //     cBlock: parts[0] || null,
+  //     cBay: parts[1] || null,
+  //     cRow: parts[2] || null,
+  //     cTier: parts[3] || null,
+  //   };
+  // }
 
   const validateRowData = useCallback(
     (data: dtoCntrDetails): boolean => {
@@ -623,22 +623,22 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
       const newRows: dtoCntrDetails[] = [];
       const storedShipKey = localStorage.getItem("shipKey") || "";
       for (let i = 0; i < newRowsCount; i++) {
-        let yardPosition = "";
-        let parsedFields: {
-          cBlock: string | null;
-          cBay: string | null;
-          cRow: string | null;
-          cTier: string | null;
-        } = {
-          cBlock: null,
-          cBay: null,
-          cRow: null,
-          cTier: null,
-        };
+        // let yardPosition = "";
+        // let parsedFields: {
+        //   cBlock: string | null;
+        //   cBay: string | null;
+        //   cRow: string | null;
+        //   cTier: string | null;
+        // } = {
+        //   cBlock: null,
+        //   cBay: null,
+        //   cRow: null,
+        //   cTier: null,
+        // };
 
-        if (yardPosition) {
-          parsedFields = parseYardPosition(yardPosition);
-        }
+        // if (yardPosition) {
+        //   parsedFields = parseYardPosition(yardPosition);
+        // }
         newRows.push({
           code: currentRowCount + i + 1,
           cntrNo: null,
@@ -651,10 +651,10 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           oprCD1: null,
           oprCD: null,
           cmdCD: null,
-          cBlock: parsedFields.cBlock,
-          cBay: parsedFields.cBay,
-          cRow: parsedFields.cRow,
-          cTier: parsedFields.cTier,
+          cBlock: null,
+          cBay: null,
+          cRow: null,
+          cTier: null,
           bayIdx: null,
           rowIdx: null,
           cArea: null,
