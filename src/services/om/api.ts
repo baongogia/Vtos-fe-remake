@@ -17,7 +17,7 @@ type SearchFilter = {
 //cắm rút container lạnh
 export const getRefeerOnOff = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/rf-on-off?${queryString}`);
+  return api.get(`/v1/om/plugin-out-cont?${queryString}`);
 };
 
 export const addRefeerOnOff = (data: dtoRfOnOffCommand) => {
@@ -28,7 +28,30 @@ export const updateRefeerOnOff = (id: string, data: dtoRfOnOffCommand) => {
 };
 
 export const deteleRefeerOnOff = (id: string) => {
-  return api.delete(`/v1/om/vermass-info/${id}`);
+  return api.delete(`/v1/om/rf-on-off/${id}`);
+};
+
+//Giám giát container lạnh
+export const getReeferContMonitor = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/reefer-cont-monitor?${queryString}`);
+};
+
+export const addCntrRfDtl = (data: dtoRfOnOffCommand) => {
+  return api.post("/v1/om/cntr-rf-dtl", data);
+};
+export const updateCntrRfDtl = (id: string, data: dtoRfOnOffCommand) => {
+  return api.put(`/v1/om/cntr-rf-dtl/${id}`, data);
+};
+
+export const deteleCntrRfDtl = (id: string) => {
+  return api.delete(`/v1/om/cntr-rf-dtl/${id}`);
+};
+
+//Kết toán sản lượng điện lạnh
+export const getReportStorageReefer = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/report-storage-reefer?${queryString}`);
 };
 
 //Cập nhật thông tin VGM
@@ -107,4 +130,9 @@ export const getModalVessel = (searchFilter = []) => {
 
 export const getOneCntrDetails = (id: string) => {
   return api.get(`/v1/om/all-cntr-detail/${id}`);
+};
+// Cập nhật tờ khai hq
+export const getTKHQ = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/find-to-khai-hq?${queryString}`);
 };

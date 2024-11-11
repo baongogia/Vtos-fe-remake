@@ -8,6 +8,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { dtoReportReeferConfirm } from "@/model/om/container_lanh/reportReeferConfirm";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, InputNumber, message, Modal, Row } from "antd";
@@ -15,103 +16,11 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
-interface usageHours {
-  containerNo: string;
-  type20: string;
-  type40: string;
-  shipTrip: string;
-  arrivalDate: Date;
-  plugDate: Date;
-  unplugDate: Date;
-  hour: number;
-}
-
 function ReeferElectricityUsageHours() {
   const t = useTranslations("ReeferElectricityUsageHours");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<usageHours[]>([]);
-  const [rowData, setRowData] = useState<usageHours[]>([
-    {
-      containerNo: "ABC123",
-      type20: "TypeA",
-      type40: "TypeB",
-      shipTrip: "Titanic / Trip1",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unplugDate: new Date(),
-      hour: 0,
-    },
-    {
-      containerNo: "DEF456",
-      type20: "TypeC",
-      type40: "TypeD",
-      shipTrip: "Addressa / Trip2",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unplugDate: new Date(),
-      hour: 30,
-    },
-    {
-      containerNo: "GHI789",
-      type20: "TypeE",
-      type40: "TypeF",
-      shipTrip: "Bossanova / Trip3",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unplugDate: new Date(),
-      hour: 60,
-    },
-    {
-      containerNo: "JKL012",
-      type20: "TypeG",
-      type40: "TypeH",
-      shipTrip: "Explorer / Trip4",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unplugDate: new Date(),
-      hour: 72,
-    },
-    {
-      containerNo: "MNO345",
-      type20: "TypeI",
-      type40: "TypeJ",
-      shipTrip: "Voyager / Trip5",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unplugDate: new Date(),
-      hour: 85,
-    },
-    {
-      containerNo: "PQR678",
-      type20: "TypeK",
-      type40: "TypeL",
-      shipTrip: "Odyssey / Trip6",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unplugDate: new Date(),
-      hour: 48,
-    },
-    {
-      containerNo: "STU901",
-      type20: "TypeM",
-      type40: "TypeN",
-      shipTrip: "Seafarer / Trip7",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unplugDate: new Date(),
-      hour: 96,
-    },
-    {
-      containerNo: "VWX234",
-      type20: "TypeO",
-      type40: "TypeP",
-      shipTrip: "Navigator / Trip8",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unplugDate: new Date(),
-      hour: 120,
-    },
-  ]);
+  const [editedRows, setEditedRows] = useState<dtoReportReeferConfirm[]>([]);
+  const [rowData, setRowData] = useState<dtoReportReeferConfirm[]>([]);
 
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
   const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
@@ -119,7 +28,7 @@ function ReeferElectricityUsageHours() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "containerNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true },
       { field: "type20", headerName: "20", editable: true },
       { field: "type40", headerName: "40", editable: true },
       { field: "shipTrip", headerName: t("shipTrip"), editable: true },
@@ -143,12 +52,10 @@ function ReeferElectricityUsageHours() {
 
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.containerNo === event.data.containerNo
-      );
+      const existingRow = prev.find((row) => row.cntrNo === event.data.cntrNo);
       if (existingRow) {
         return prev.map((row) =>
-          row.containerNo === event.data.containerNo ? { ...event.data } : row
+          row.cntrNo === event.data.cntrNo ? { ...event.data } : row
         );
       }
       return [...prev, { ...event.data }];
@@ -166,27 +73,27 @@ function ReeferElectricityUsageHours() {
   }, []);
 
   const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: usageHours[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          containerNo: `C00${currentRowCount + i + 1}`,
-          type20: "",
-          type40: "",
-          shipTrip: `Trip${currentRowCount + i + 1}`,
-          arrivalDate: new Date(),
-          plugDate: new Date(),
-          unplugDate: new Date(),
-          hour: 20,
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Add new rows
-      setIsModalVisible(false); // Hide modal
-      message.success(t("rowsAdded", { count: newRowsCount }));
-    } else {
-      message.error(t("invalidRowCount"));
-    }
+    // if (newRowsCount > 0) {
+    //   const newRows: dtoReportReeferConfirm[] = [];
+    //   const currentRowCount = rowData.length;
+    //   for (let i = 0; i < newRowsCount; i++) {
+    //     newRows.push({
+    //       containerNo: `C00${currentRowCount + i + 1}`,
+    //       type20: "",
+    //       type40: "",
+    //       shipTrip: `Trip${currentRowCount + i + 1}`,
+    //       arrivalDate: new Date(),
+    //       plugDate: new Date(),
+    //       unplugDate: new Date(),
+    //       hour: 20,
+    //     });
+    //   }
+    //   setRowData((prev) => [...prev, ...newRows]); // Add new rows
+    //   setIsModalVisible(false); // Hide modal
+      // message.success(t("rowsAdded", { count: newRowsCount }));
+    // } else {
+    //   message.error(t("invalidRowCount"));
+    // }
   }, [newRowsCount, rowData, t]);
 
   const handleModalCancel = useCallback(() => {

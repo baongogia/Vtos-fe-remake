@@ -5,11 +5,13 @@ import "./index.scss";
 interface InputSearchProps {
   placeholder?: string;
   onSearch?: (value: string) => void;
+  onPressEnter?: () => void; // Thêm thuộc tính onPressEnter
 }
 
 const InputSearch: React.FC<InputSearchProps> = ({
   placeholder = "Search...",
   onSearch,
+  onPressEnter,
 }) => {
   const [inputValue, setInputValue] = useState<string>("");
 
@@ -24,8 +26,9 @@ const InputSearch: React.FC<InputSearchProps> = ({
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && onSearch) {
-      onSearch(inputValue); // Gọi hàm onSearch khi nhấn Enter
+    if (e.key === "Enter") {
+      if (onSearch) onSearch(inputValue); // Gọi hàm onSearch khi nhấn Enter
+      if (onPressEnter) onPressEnter(); // Gọi hàm onPressEnter khi nhấn Enter
     }
   };
 

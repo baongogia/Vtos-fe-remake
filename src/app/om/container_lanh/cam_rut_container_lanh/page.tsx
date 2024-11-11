@@ -14,19 +14,21 @@ import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
 import { deteleRefeerOnOff, getRefeerOnOff } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Col,
-  Radio,
-  RadioChangeEvent,
-  Row
-} from "antd";
+import { Button, Col, Form, Radio, RadioChangeEvent, Row } from "antd";
 import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
-
+import "./index.scss";
+interface FormValues {
+  searchTerm: string;
+  oprCode?: string;
+  fromDate?: string;
+  toDate?: string;
+  cntrNo?: string;
+  shipKeyFromForm?: string;
+}
 function PlugUnPlugReeferContainer() {
   const t = useTranslations("PlugUnPlugReeferContainer");
   const mes = useTranslations("HandleNotion");
@@ -42,26 +44,95 @@ function PlugUnPlugReeferContainer() {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoRfOnOffCommand[]>([]);
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-      const searchFilter: any = searchText
-        ? [{ key: "shipCode", type: "ilike", value: searchText }]
-        : [];
-      const res = await getRefeerOnOff(searchFilter);
-      setRowData(res.data.data);
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching customer data");
-    }
-  };
-  // Cập nhật data mỗi khi thay đổi `searchTerm`
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+  // const [shipKey, setShipKey] = useState("");
+  const [form] = Form.useForm();
 
+  // Fetch data based on shipKey and search criteria
+  const fetchData = useCallback(
+    async (
+      searchTerm: string = "",
+      shipKeyFromForm?: string,
+      operatorCode?: string,
+      fromDate?: string,
+      toDate?: string,
+      containerNo?: string
+    ) => {
+      if (!shipKeyFromForm) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
+      }
+      try {
+        const searchFilter: any = searchTerm
+          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
+          : [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKeyFromForm,
+          });
+        if (operatorCode)
+          searchFilter.push({
+            key: "oprCode",
+            type: "ilike",
+            value: operatorCode,
+          });
+        if (fromDate) {
+          searchFilter.push({ key: "fromDate", type: "gte", value: fromDate });
+        }
+        if (toDate) {
+          searchFilter.push({ key: "toDate", type: "lte", value: toDate });
+        }
+        if (containerNo) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: "ilike",
+            value: containerNo,
+          });
+        }
+
+        const res = await getRefeerOnOff(searchFilter);
+
+        setRowData(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+
+  // Effect to initialize client-side rendering
+  useEffect(() => setIsClient(true), []);
+
+  // // Effect to trigger data fetch when shipKey or searchTerm changes
+  // useEffect(() => {
+  //   if (shipKey) fetchData(searchTerm);
+  // }, [shipKey, searchTerm, fetchData]);
+
+  // Handle ship selection and update shipKey
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  // Handle search input
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
+
+  // Handle form submission
+
+  const onFinish = (values: FormValues) => {
+    console.log(values);
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    fetchData(
+      searchTerm,
+      shipKeyFromForm,
+      values.oprCode,
+      values.fromDate,
+      values.toDate,
+      values.cntrNo
+    );
+  };
 
   useEffect(() => {
     if (gridRef.current) {
@@ -94,11 +165,19 @@ function PlugUnPlugReeferContainer() {
         field: "yardLocation",
         headerName: t("yardPosition"),
         editable: false,
+        valueGetter: (params: any) => {
+          const { cBlock, cBay, cRow, cTier } = params.data;
+          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
+        },
       },
       {
         field: "shipLocation",
         headerName: t("shipPosition"),
         editable: false,
+        valueGetter: (params: any) => {
+          const { cBay, cRow, cTier } = params.data;
+          return [cBay, cRow, cTier].filter(Boolean).join("-");
+        },
       },
       { field: "temperature", headerName: t("setUpTem"), editable: false },
       { field: "vent", headerName: t("param"), editable: false },
@@ -127,7 +206,7 @@ function PlugUnPlugReeferContainer() {
       { field: "datePlugOut", headerName: t("plugOutDate"), editable: false },
       { field: "fDate", headerName: t("usageDate"), editable: false },
       { field: "note", headerName: t("note"), editable: false },
-      { field: "CusID", headerName: t("customer"), editable: false },
+      { field: "cntrDetail.cusCD", headerName: t("customer"), editable: false },
       {
         field: "paymentType",
         headerName: t("paymentMethod"),
@@ -149,15 +228,15 @@ function PlugUnPlugReeferContainer() {
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
-        for (const data of selectedData) {
-          await deteleRefeerOnOff(data.id); // Xóa từng khách hàng dựa trên cusID
-        }
+        await Promise.all(
+          selectedData.map((data) => deteleRefeerOnOff(data.id))
+        );
         const remainingRows = rowData.filter(
           (row) => !selectedData.some((data) => data.code === row.code)
         );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
+        fetchData();
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -166,7 +245,7 @@ function PlugUnPlugReeferContainer() {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [fetchData, mes, rowData]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -177,98 +256,126 @@ function PlugUnPlugReeferContainer() {
       <LayoutContent
         layoutType={3}
         content1={
-          <div className="plug-container">
-            <div className="plug-container__section1">
-              <section className="first-left">
-                <Row className="row-gap-left">
+          <Form
+            form={form}
+            onFinish={onFinish}
+            className="from-quey"
+            layout="vertical"
+          >
+            <div className="plug-container">
+              <div className="plug-container__section1">
+                <section className="first-left">
+                  <Row className="row-gap-left">
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item name="shipKey">
+                        <InputShip onSelectShip={handleSelectShip} />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row col-gap" span={24}>
+                      <Form.Item name="oprCode">
+                        <Cselect
+                          placeholder={t("operator")}
+                          options={[
+                            { value: "POS", label: "POS" },
+                            { value: "lucy", label: "Lucy" },
+                            { value: "Yiminghe", label: "Yiminghe" },
+                          ]}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </section>
+                <section className="first-right">
+                  <Row className="row-gap-right">
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item name="fromDate">
+                        <CdatePicker
+                          placeholder={t("fromDate")}
+                          style={{ width: "100%", height: "36px" }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row col-gap" span={24}>
+                      <CdatePicker
+                        placeholder={t("toDate")}
+                        style={{ width: "100%", height: "36px" }}
+                      />
+                    </Col>
+                  </Row>
+                </section>
+              </div>
+              <div className="plug-container__section2">
+                <h4>{t("plugStatus")}</h4>
+                <Row gutter={12}>
                   <Col className="gutter-row" span={24}>
-                    <InputShip onSelectShip={() => console.log("HandleShip")} />
-                  </Col>
-                  <Col className="gutter-row col-gap" span={24}>
-                    <Cselect
-                      placeholder={t("operator")}
-                      style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { value: "jack", label: "Jack" },
-                        { value: "lucy", label: "Lucy" },
-                        { value: "Yiminghe", label: "Yiminghe" },
-                      ]}
-                    />
+                    <Form.Item name="unPlugged">
+                      <Radio.Group
+                        onChange={onChangeRadio}
+                        value={value}
+                        className="rows-gap"
+                        defaultValue={null}
+                      >
+                        <CRadio value={null}>{t("all")}</CRadio>
+                        <CRadio value={"unPlugged"}>{t("unPlugged")}</CRadio>
+                        <CRadio value={"notUnplugged"}>
+                          {t("notUnplugged")}
+                        </CRadio>
+                        <CRadio value={"notPluggedIn"}>
+                          {t("notPluggedIn")}
+                        </CRadio>
+                      </Radio.Group>
+                    </Form.Item>
                   </Col>
                 </Row>
-              </section>
-              <section className="first-right">
-                <Row className="row-gap-right">
-                  <Col className="gutter-row" span={24}>
-                    <CdatePicker
-                      placeholder={t("fromDate")}
-                      style={{ width: "100%", height: "36px" }}
-                    />
-                  </Col>
-                  <Col className="gutter-row col-gap" span={24}>
-                    <CdatePicker
-                      placeholder={t("toDate")}
-                      style={{ width: "100%", height: "36px" }}
-                    />
-                  </Col>
-                </Row>
-              </section>
-            </div>
-            <div className="plug-container__section2">
-              <h4>{t("plugStatus")}</h4>
-              <Row gutter={12}>
-                <Col className="gutter-row" span={24}>
-                  <Radio.Group
-                    onChange={onChangeRadio}
-                    value={value}
-                    className="rows-gap"
-                  >
-                    <CRadio value={1}>{t("all")}</CRadio>
-                    <CRadio value={2}>{t("unPlugged")}</CRadio>
-                    <CRadio value={3}>{t("notUnplugged")}</CRadio>
-                    <CRadio value={4}>{t("notPluggedIn")}</CRadio>
-                  </Radio.Group>
-                </Col>
-              </Row>
 
-              <Row style={{ marginTop: "12px" }}>
-                <Col className="gutter-row" span={10}>
-                  <CcheckBox checked={isChecked} onChange={onChange}>
-                    {t("getList")}
-                  </CcheckBox>
-                </Col>
-              </Row>
-              <Row gutter={12} style={{ marginTop: "12px" }}>
-                <Col className="gutter-row" span={17}>
-                  <CInputLabel
-                    label={t("containerNo")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-                <Col className="gutter-row" span={7}>
-                  <Button
-                    className="query-button"
-                    icon={<AiOutlineLoading3Quarters />}
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                    }}
-                  >
-                    {t("query")}
-                  </Button>
-                </Col>
-              </Row>
+                <Row style={{ marginTop: "12px" }}>
+                  <Col className="gutter-row" span={10}>
+                    <Form.Item name="isCheck" valuePropName="checked">
+                      <CcheckBox checked={isChecked} onChange={onChange}>
+                        {t("getList")}
+                      </CcheckBox>
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Row gutter={12} style={{ marginTop: "12px" }}>
+                  <Col className="gutter-row" span={17}>
+                    <Form.Item name="cntrNo">
+                      <CInputLabel
+                        label={t("containerNo")}
+                        style={{ width: "100%", height: "36px" }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={7}>
+                    <Button
+                      htmlType="submit"
+                      className="query-button"
+                      icon={<AiOutlineLoading3Quarters />}
+                      style={{
+                        padding: "18px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                      }}
+                    >
+                      {t("query")}
+                    </Button>
+                  </Col>
+                </Row>
+              </div>
             </div>
-          </div>
+          </Form>
         }
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                onSearch={onSearch}
+                onPressEnter={() => form.submit()}
+              />
               <ActionButtons isAddDelete onDelete={deleteRow} isSaveHidden />
             </div>
             <AgGridComponent
