@@ -1,4 +1,4 @@
-import { getOperator } from "@/services/om/api";
+import { getOperatorReal } from "@/services/query/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 
@@ -17,8 +17,8 @@ type MySelectProps = Pick<
 >;
 
 type OperatorData = {
-  operatorName: string;
-  operatorCode: string;
+  id: number;
+  cusID: string;
 };
 
 const CoperatorSelect: React.FC<MySelectProps> = ({
@@ -35,12 +35,12 @@ const CoperatorSelect: React.FC<MySelectProps> = ({
   const [operators, setOperators] = useState<OperatorData[]>([]);
   const fetchOperators = async () => {
     try {
-      const res = await getOperator();
-      const allData = res.data.data;
+      const res = await getOperatorReal();
+      const allData = res.data;
       const formattedData: OperatorData[] = allData.map(
-        (operator: { cusCD: string; laneCD: string }): OperatorData => ({
-          operatorName: operator.cusCD || "",
-          operatorCode: operator.laneCD || "",
+        (operator: { id: number; cusID: string }): OperatorData => ({
+          id: operator.id,
+          cusID: operator.cusID || "",
         })
       );
       setOperators(formattedData);
@@ -67,9 +67,9 @@ const CoperatorSelect: React.FC<MySelectProps> = ({
       mode={mode}
       optionFilterProp="label"
       options={operators.map((operator) => ({
-        key: operator.operatorCode,
-        value: operator.operatorName,
-        label: operator.operatorName,
+        key: operator.id,
+        value: operator.id,
+        label: operator.cusID,
       }))}
     />
   );
