@@ -55,7 +55,11 @@ const QueryContainerByList: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(() => [
     { field: "cntrNo", headerName: t("containerNum"), editable: false },
-    { field: "cVBay - cVRow - cVTier", headerName: t("shipPosition"), editable: false },
+    { field: "cVBay - cVRow - cVTier", headerName: t("shipPosition"), editable: false ,
+      valueGetter: (params: any) => {
+      const { cBay, cRow, cTier } = params.data;
+      return [ cBay, cRow, cTier].filter(Boolean).join("-");
+    },},
     { field: "shipCD", headerName: t("shipName"), editable: false },
     { field: "shipYear", headerName: t("year"), editable: false },
     { field: "shipVoy", headerName: t("voyage"), editable: false },

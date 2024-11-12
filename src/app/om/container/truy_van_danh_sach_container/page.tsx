@@ -131,7 +131,7 @@ const ContainerListQuery: React.FC = () => {
         area: area.area,
       }));
 
-      setRowData(responseContainers.data.data);
+      setRowData(responseContainers.data);
       setTerminals(formattedTerminals);
       setOperators(formattedOperators);
       setCargoTypes(formattedCargoTypes);

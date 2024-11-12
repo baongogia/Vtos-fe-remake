@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
@@ -12,11 +13,66 @@ import { useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 // import "./index.scss";
 import TextArea from "antd/es/input/TextArea";
+import { toast } from "react-toastify";
+import { getCntrDetails } from "@/services/om/api";
 
 const UpdateVGMInfor = () => {
     const t = useTranslations("UpdateVGMInfor");
     const [form] = Form.useForm();
     const [isFormValid, setIsFormValid] = useState(false);
+    const [container, setContainer] = useState<any[]>([]);
+
+    const fetchDataCus = async (cntrNo: string) => {
+        try {
+          // Tạo bộ lọc tìm kiếm dựa trên số container
+          const searchFilter: any = cntrNo
+            ? [{ key: "cntrNo", type: "ilike", value: cntrNo }]
+            : [];
+    
+          if (!cntrNo) {
+            toast.error("Vui lòng nhập số container");
+            return;
+          }
+    
+          const responseContainer = await getCntrDetails(searchFilter);
+          if (responseContainer.data && responseContainer.data.data) {
+            const { data } = responseContainer.data;
+            if (data.length > 0) {
+              const formattedContainer = data.map((ctn: any) => ({
+                localSZPT: ctn.localSZPT, 
+                isoSZTP: ctn.isoSZTP, 
+                cWeight: ctn.cWeight, 
+                vgm: ctn.vgm,
+                sealNo: ctn.sealNo, 
+                sealNo1: ctn.sealNo1, 
+                cntrClassCD: ctn.cntrClassCD, 
+                cmStatus: ctn.cmStatus, 
+                oprCD: ctn.oprCD,  
+                shipCD: ctn.shipCD, 
+                shipYear: ctn.shipYear, 
+                shipVoy: ctn.shipVoy, 
+                imVoy: ctn.imVoy, 
+                exVoy: ctn.exVoy, 
+                etb: ctn.vesselSchedule.etb, 
+                etd: ctn.vesselSchedule.etd, 
+                atw: ctn.vesselSchedule.atw, 
+                atc: ctn.vesselSchedule.atc, 
+              }));
+    
+              setContainer(formattedContainer);
+              form.setFieldsValue(formattedContainer[0]); // Chỉ set giá trị đầu tiên nếu có
+            } else {
+              toast.error("Không tìm thấy thông tin container");
+            }
+          } else {
+            toast.error("Lỗi khi lấy dữ liệu từ server");
+          }
+    
+        } catch (error: any) {
+          // console.error("Failed to fetch infor:", error);
+          toast.error(error.response?.data || "Error fetching container data");
+        }
+      };
 
     const handleFormChange = () => {
         const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
@@ -42,12 +98,11 @@ const UpdateVGMInfor = () => {
                         <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="containerNo"
-                            // label="Tên tàu"
-                            name="containerNo"
+                            id="cntrNo"
+                            name="cntrNo"
                             rules={[{ required: true, message: t("errorEnterCtnNo") }]}
                         >
-                            <CInputLabel label="Số Container" />
+                            <CInputLabel label="Số Container" value="cntrNo" />
                         </Form.Item>
                         <Button
                             className="btn-query"
@@ -61,12 +116,24 @@ const UpdateVGMInfor = () => {
                                 color: "#EFB008",
                                 opacity: "0.3 : 1",
                             }}
+                            onClick={() => {
+                                const containerNo = form.getFieldValue("cntrNo");
+                                if (containerNo) {
+                                  fetchDataCus(containerNo);
+                                } else {
+                                  toast.error("Vui lòng nhập số container");
+                                }
+                              }}
                         >
-                            <AiOutlineLoading3Quarters size={20} /> Truy vấn
+                            <AiOutlineLoading3Quarters size={20} /> {t("query")}
                         </Button>
                     </div>
                 </section>
                 <section>
+                {container
+                .slice(0, 4)
+                .map(() => (
+                  <>
                     <Row gutter={24}>
                         {/* section left 1 */}
                         <Col className="px-3" span={24}>
@@ -84,8 +151,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="operator"
-                                        name="operator"
+                                        id="container.oprCD"
+                                        name="container.oprCD"
                                         rules={[{ required: true, message: t("fillIn") + t("operator") }]}
                                     >
                                         <CInputLabel label={t("operator")} disabled />
@@ -95,8 +162,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="internalCode"
-                                        name="internalCode"
+                                        id="localSZPT"
+                                        name="localSZPT"
                                         rules={[{ required: true, message: t("fillIn") + t("internalCode") }]}
                                     >
                                         <CInputLabel label={t("internalCode")} disabled />
@@ -107,8 +174,8 @@ const UpdateVGMInfor = () => {
                                         <Form.Item
                                             className="antd-form__item"
                                             required={false}
-                                            id="ship"
-                                            name="ship"
+                                            id="shipCD"
+                                            name="shipCD"
                                             rules={[{ required: true, message: t("fillIn") + t("ship") }]}
                                         >
                                             <CInputLabel label={t("ship")} disabled />
@@ -118,8 +185,8 @@ const UpdateVGMInfor = () => {
                                         <Form.Item
                                             className="antd-form__item"
                                             required={false}
-                                            id="year"
-                                            name="year"
+                                            id="shipYear"
+                                            name="shipYear"
                                             rules={[{ required: true, message: t("fillIn") + t("year") }]}
                                         >
                                             <CInputLabel label={t("year")} disabled />
@@ -129,8 +196,8 @@ const UpdateVGMInfor = () => {
                                         <Form.Item
                                             className="antd-form__item"
                                             required={false}
-                                            id="voyage"
-                                            name="voyage"
+                                            id="shipVoy"
+                                            name="shipVoy"
                                             rules={[{ required: true, message: t("fillIn") + t("voyage") }]}
                                         >
                                             <CInputLabel label={t("voyage")} disabled />
@@ -144,8 +211,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="direction"
-                                        name="direction"
+                                        id="cntrClassCD"
+                                        name="cntrClassCD"
                                         rules={[{ required: true, message: t("fillIn") + t("direction") }]}
                                     >
                                         <CInputLabel label={t("direction")} disabled />
@@ -155,8 +222,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="size"
-                                        name="size"
+                                        id="isoSZTP"
+                                        name="isoSZTP"
                                         rules={[{ required: true, message: t("fillIn") + t("size") }]}
                                     >
                                         <CInputLabel label={t("size")} disabled />
@@ -166,8 +233,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="importVoyage"
-                                        name="importVoyage"
+                                        id="imVoy"
+                                        name="imVoy"
                                         rules={[{ required: true, message: t("fillIn") + t("importVoyage") }]}
                                     >
                                         <CInputLabel label={t("importVoyage")} disabled />
@@ -177,8 +244,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="exportVoyage"
-                                        name="exportVoyage"
+                                        id="exVoy"
+                                        name="exVoy"
                                         rules={[{ required: true, message: t("fillIn") + t("exportVoyage") }]}
                                     >
                                         <CInputLabel label={t("exportVoyage")} disabled />
@@ -191,8 +258,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="status"
-                                        name="status"
+                                        id="cmStatus"
+                                        name="cmStatus"
                                         rules={[{ required: true, message: t("fillIn") + t("status") }]}
                                     >
                                         <CInputLabel label={t("status")} disabled />
@@ -202,8 +269,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="sealNum"
-                                        name="sealNum"
+                                        id="sealNo"
+                                        name="sealNo"
                                         rules={[{ required: true, message: t("fillIn") + t("sealNum") }]}
                                     >
                                         <CInputLabel label={t("sealNum")} disabled />
@@ -239,8 +306,8 @@ const UpdateVGMInfor = () => {
                                         <Form.Item
                                             className="antd-form__item"
                                             required={false}
-                                            id="weight"
-                                            name="weight"
+                                            id="vgm"
+                                            name="vgm"
                                             rules={[{ required: true, message: t("fillIn") + t("weight") }]}
                                             style={{ width: "100%" }}
                                         >
@@ -257,8 +324,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="sealNum1"
-                                        name="sealNum1"
+                                        id="sealNo1"
+                                        name="sealNo1"
                                         rules={[{ required: true, message: t("fillIn") + t("sealNum1") }]}
                                     >
                                         <CInputLabel label={t("sealNum1")} disabled />
@@ -380,8 +447,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="weight"
-                                        name="weight"
+                                        id="cWeight"
+                                        name="cWeight"
                                         rules={[{ required: true, message: t("fillIn") + t("city") }]}
                                     >
                                         <CInputLabel label={t("city")} />
@@ -417,6 +484,8 @@ const UpdateVGMInfor = () => {
                             </Row>
                         </Col>
                     </Row>
+                    </>
+                ))}
                 </section>
 
                 <div className="antd-form__save">
