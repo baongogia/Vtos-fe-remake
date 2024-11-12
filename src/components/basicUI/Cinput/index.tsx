@@ -25,7 +25,7 @@ function Cinput({
         placeholder={placeholder}
         maxLength={maxLength}
         defaultValue={defaultValue}
-        style={{ color: origin?.color || "black" }}
+        style={{ color: origin?.color || "black", height: "36px" }}
       />
     </>
   );

@@ -10,15 +10,7 @@ import { dtoReportStorageReefer } from "@/model/om/container_lanh/reportStorageR
 import { getReportStorageReefer } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Col,
-  Form,
-  InputNumber,
-  Modal,
-  Radio,
-  Row
-} from "antd";
+import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -68,13 +60,13 @@ function ReportElectricalOutput() {
         if (datePlugIn)
           searchFilter.push({
             key: "datePlugIn",
-            type: "=",
+            type: ">=",
             value: datePlugIn,
           });
         if (datePlugOut)
           searchFilter.push({
             key: "datePlugOut",
-            type: "=",
+            type: ">=",
             value: datePlugOut,
           });
         if (oprCode)
@@ -231,24 +223,65 @@ function ReportElectricalOutput() {
                       </div>
                     </Col>
                     <Col className="gutter-row" span={11}>
-                      <Form.Item name="datePlugIn">
+                      <Form.Item
+                        name="datePlugIn"
+                        rules={[
+                          ({ getFieldValue }) => ({
+                            validator(_, value) {
+                              const endDate = getFieldValue("datePlugOut");
+                              if (
+                                !value ||
+                                !endDate ||
+                                value.isBefore(endDate)
+                              ) {
+                                return Promise.resolve();
+                              }
+                              return Promise.reject(
+                                new Error("Ngày vào không thể lớn hơn ngày ra")
+                              );
+                            },
+                          }),
+                        ]}
+                      >
                         <CdatePicker
                           placeholder="Từ ngày"
                           style={{ width: "100%", height: "36px" }}
                           disabled={selectedRadio !== "dateRange"}
+                          format="YYYY-MM-DD"
                         />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={11}>
-                      <Form.Item name="datePlugOut">
+                      <Form.Item
+                        name="datePlugOut"
+                        rules={[
+                          ({ getFieldValue }) => ({
+                            validator(_, value) {
+                              const startDate = getFieldValue("datePlugIn");
+                              if (
+                                !value ||
+                                !startDate ||
+                                value.isAfter(startDate)
+                              ) {
+                                return Promise.resolve();
+                              }
+                              return Promise.reject(
+                                new Error("Ngày ra không thể bé hơn ngày vào")
+                              );
+                            },
+                          }),
+                        ]}
+                      >
                         <CdatePicker
                           placeholder="Đến ngày"
                           style={{ width: "100%", height: "36px" }}
                           disabled={selectedRadio !== "dateRange"}
+                          format="YYYY-MM-DD"
                         />
                       </Form.Item>
                     </Col>
                   </Row>
+
                   <Row gutter={12}>
                     <Col className="gutter-row" span={1}>
                       <div className="container__radio">
@@ -321,7 +354,7 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={6}>
                       <Form.Item name="status">
                         <Cselect
-                          placeholder={t("status")}
+                          placeholder="Full/Empty"
                           style={{ width: "100%", height: "36px" }}
                           options={[
                             { value: "F", label: "Full" },
