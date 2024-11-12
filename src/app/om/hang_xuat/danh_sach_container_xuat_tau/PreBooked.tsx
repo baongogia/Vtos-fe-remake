@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
-import { getCargoType } from "@/services/ca/api";
 import {
   addListContainerExport,
   deleteListContainerExport,
@@ -53,30 +53,9 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [cargoTypeOptions, setCargoTypeOptions] = useState<string[]>([]);
-  const [bookingOptions] = useState<string[]>([]);
-  const [operatorOptions] = useState<string[]>([]);
-  const [contTypeOptions] = useState<string[]>([]);
-  const [targetOptions] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-
-  useEffect(() => {
-    const fetchCargoTypeCodes = async () => {
-      try {
-        const response = await getCargoType();
-        const rowData = response.data.data;
-        if (rowData && Array.isArray(rowData)) {
-          const codes = rowData.map((item) => item.code);
-          setCargoTypeOptions(codes);
-        }
-      } catch (error) {
-        console.error("Error fetching cargo type codes:", error);
-      }
-    };
-    fetchCargoTypeCodes();
-  }, []);
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
@@ -618,55 +597,66 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     }}
                     gutter={12}
                   >
-                    {[
-                      {
-                        span: 12,
-                        placeholder: t("bookingNumber"),
-                        name: "bookNo",
-                        options: bookingOptions,
-                      },
-                      {
-                        span: 12,
-                        placeholder: t("kt"),
-                        options: operatorOptions,
-                        name: "oprCD",
-                      },
-                      {
-                        span: 8,
-                        placeholder: t("contype"),
-                        options: contTypeOptions,
-                        name: "cntrClass",
-                      },
-                      {
-                        span: 8,
-                        placeholder: t("protype"),
-                        name: "cargoTypeCD",
-                        options: cargoTypeOptions,
-                      },
-                      {
-                        span: 8,
-                        placeholder: t("target"),
-                        options: targetOptions,
-                        name: "fpod",
-                      },
-                    ].map((item, index) => (
-                      <Col key={index} className="gutter-row" span={item.span}>
-                        <Form.Item name={item.name}>
-                          <Cselect
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                              marginTop: "16.5px",
-                            }}
-                            options={item.options.map((option) => ({
-                              label: option,
-                              value: option,
-                            }))}
-                            placeholder={item.placeholder}
-                          />
-                        </Form.Item>
-                      </Col>
-                    ))}
+                    <Col className="gutter-row" span={12}>
+                      <Form.Item name="bookNo">
+                        <Cselect
+                          placeholder={t("bookingNumber")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={12}>
+                      <Form.Item name="oprCD">
+                        <Cselect
+                          placeholder={t("kt")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={8}>
+                      <Form.Item name="contType">
+                        <Cselect
+                          placeholder={t("contype")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={8}>
+                      <Form.Item name="cargoTypeCD">
+                        <CcargoTypeSelect
+                          placeholder={t("protype")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={8}>
+                      <Form.Item name="fpod">
+                        <Cselect
+                          placeholder={t("target")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
                   </Row>
                   {/* Radio checkbox */}
                   <Row
@@ -685,9 +675,9 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                         name: "localSZPT",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "option1", label: "20" },
-                          { value: "option2", label: "40" },
-                          { value: "option3", label: "45" },
+                          { value: "20", label: "20" },
+                          { value: "40", label: "40" },
+                          { value: "45", label: "45" },
                         ],
                       },
                       {
@@ -706,8 +696,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                         name: "isLocal",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "option1", label: t("domestic") },
-                          { value: "option2", label: t("foreign") },
+                          { value: "L", label: t("domestic") },
+                          { value: "F", label: t("foreign") },
                         ],
                       },
                       {
@@ -716,8 +706,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                         name: "status",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "option1", label: "F" },
-                          { value: "option2", label: "E" },
+                          { value: "F", label: "Full" },
+                          { value: "E", label: "Empty" },
                         ],
                       },
                       {

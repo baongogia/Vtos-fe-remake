@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCargoType } from "@/services/ca/api";
 import { getCntrDetails } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -41,28 +41,8 @@ const CancelVesselTransfer: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [cargoTypeOptions, setCargoTypeOptions] = useState<string[]>([]);
-  const [contTypeOptions] = useState<string[]>([]);
-  const [statusOptions] = useState<string[]>([]);
-  const [operatorOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-
-  useEffect(() => {
-    const fetchCargoTypeCodes = async () => {
-      try {
-        const response = await getCargoType();
-        const rowData = response.data.data;
-        if (rowData && Array.isArray(rowData)) {
-          const codes = rowData.map((item) => item.code);
-          setCargoTypeOptions(codes);
-        }
-      } catch (error) {
-        console.error("Error fetching cargo type codes:", error);
-      }
-    };
-    fetchCargoTypeCodes();
-  }, []);
 
   const fetchDataCus = async (searchText = "") => {
     try {
@@ -251,48 +231,58 @@ const CancelVesselTransfer: React.FC = () => {
                     }}
                     gutter={12}
                   >
-                    {[
-                      {
-                        span: 4,
-                        placeholder: t("containertype"),
-                        options: contTypeOptions,
-                      },
-                      {
-                        span: 4,
-                        placeholder: t("protype"),
-                        options: cargoTypeOptions,
-                        name: "cargoTypeCD",
-                      },
-                      {
-                        span: 3,
-                        placeholder: t("status"),
-                        options: statusOptions,
-                        name: "status",
-                      },
-                      {
-                        span: 3,
-                        placeholder: t("operator"),
-                        options: operatorOptions,
-                        name: "oprCD",
-                      },
-                    ].map((item, index) => (
-                      <Col key={index} className="gutter-row" span={item.span}>
-                        <Form.Item name={item.name}>
-                          <Cselect
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                              marginTop: "16.5px",
-                            }}
-                            options={item.options.map((option) => ({
-                              label: option,
-                              value: option,
-                            }))}
-                            placeholder={item.placeholder}
-                          />
-                        </Form.Item>
-                      </Col>
-                    ))}
+                    <Col className="gutter-row" span={4}>
+                      <Form.Item name="contType">
+                        <Cselect
+                          placeholder={t("containertype")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={4}>
+                      <Form.Item name="cargoTypeCD">
+                        <CcargoTypeSelect
+                          placeholder={t("protype")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={3}>
+                      <Form.Item name="status">
+                        <Cselect
+                          placeholder={t("status")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                          options={[
+                            { value: "F", label: "Full" },
+                            { value: "E", label: "Empty" },
+                          ]}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={3}>
+                      <Form.Item name="oprCD">
+                        <Cselect
+                          placeholder={t("operator")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            marginTop: "16.5px",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
                     {[
                       {
                         span: 3,

@@ -1,8 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
-import Cinput from "@/components/basicUI/Cinput";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -34,15 +37,31 @@ const CustomsDeclarationUpdate: React.FC = () => {
   const t = useTranslations("CustomsDeclarationUpdate");
   const [searchTerm, setSearchTerm] = useState("");
   const [shipKey, setShipKey] = useState("");
+  console.log(shipKey);
   const [form] = Form.useForm();
+
+  const getShipKeyFromLocalStorage = () => {
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
+    }
+  };
+
+  useEffect(() => {
+    getShipKeyFromLocalStorage();
+    fetchData();
+  }, []);
 
   const fetchData = async (searchText = "") => {
     try {
       const res = await getTKHQ();
       const allData = res.data.data; // Retrieve all data
-      const filteredByShipKey = shipKey
-        ? allData.filter((item: dtoTkhq) => item.shipKey === shipKey)
+      const storedShipKey = localStorage.getItem("shipKey");
+
+      const filteredByShipKey = storedShipKey
+        ? allData.filter((item: dtoTkhq) => item.shipKey === storedShipKey)
         : [];
+
       const filteredData = searchText
         ? filteredByShipKey.filter(
             (item: dtoTkhq) =>
@@ -50,19 +69,17 @@ const CustomsDeclarationUpdate: React.FC = () => {
               item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
           )
         : filteredByShipKey;
+
       setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
 
-  const handleSelectShip = (selectedShip: any) => {
-    setShipKey(selectedShip.shipKey);
-  };
-
   const handleQuery = async () => {
     try {
       const values = await form.validateFields();
+      const storedShipKey = localStorage.getItem("shipKey");
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
@@ -75,12 +92,11 @@ const CustomsDeclarationUpdate: React.FC = () => {
           type: FilterOperationType.IContains,
           value: values[key],
         }));
-
       const res = await getTKHQ(searchFilter);
       const fetchedData = res.data.data;
-      if (fetchedData.some((item: dtoTkhq) => item.shipKey === shipKey)) {
+      if (fetchedData.some((item: dtoTkhq) => item.shipKey === storedShipKey)) {
         const filteredData = fetchedData.filter(
-          (item: dtoTkhq) => item.shipKey === shipKey
+          (item: dtoTkhq) => item.shipKey === storedShipKey
         );
         setRowData(filteredData);
       } else {
@@ -88,13 +104,9 @@ const CustomsDeclarationUpdate: React.FC = () => {
         setRowData([]);
       }
     } catch (error) {
-      console.log(error);
+      console.error("Error querying data:", error);
     }
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -310,7 +322,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
               <div style={{ flexGrow: 0.4 }} className="">
                 {/* Choose vessel */}
                 <Form.Item style={{ width: "100%" }}>
-                  <InputShip onSelect={handleSelectShip} />
+                  <InputShip />
                 </Form.Item>
                 <div
                   style={{
@@ -402,13 +414,13 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 className=""
               >
                 <div style={{ fontWeight: "600" }}>{t("port")}</div>
-                <Form.Item style={{ width: "100%" }}>
+                <Form.Item name="portCD" style={{ width: "100%" }}>
                   <Cselect placeholder={`${t("portOfLoading")}`} />
                 </Form.Item>
-                <Form.Item style={{ width: "100%" }}>
+                <Form.Item name="pod" style={{ width: "100%" }}>
                   <Cselect placeholder={`${t("dischargePort")}`} />
                 </Form.Item>
-                <Form.Item style={{ width: "100%" }}>
+                <Form.Item name="fPod" style={{ width: "100%" }}>
                   <Cselect placeholder={`${t("destinationPort")}`} />
                 </Form.Item>
               </div>
@@ -434,22 +446,34 @@ const CustomsDeclarationUpdate: React.FC = () => {
                   }}
                 >
                   <Form.Item>
-                    <Cinput placeholder={`${t("entercon")}`} />
+                    <CInputLabel label={`${t("entercon")}`} />
                   </Form.Item>
-                  <Form.Item>
-                    <Cinput placeholder={`${t("operator")}`} />
+                  <Form.Item name="oprCD">
+                    <Cselect placeholder={`${t("operator")}`} />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect placeholder={`${t("feType")}`} />
+                  <Form.Item name="status">
+                    <Cselect
+                      placeholder={`${t("feType")}`}
+                      options={[
+                        { value: "F", label: "Full" },
+                        { value: "E", label: "Empty" },
+                      ]}
+                    />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect placeholder={`${t("enterblock")}`} />
+                  <Form.Item name="cBlock">
+                    <CblockSelect placeholder={`${t("enterblock")}`} />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect placeholder={`${t("domesticOrForeign")}`} />
+                  <Form.Item name="isLocal">
+                    <Cselect
+                      placeholder={`${t("domesticOrForeign")}`}
+                      options={[
+                        { value: "L", label: "Hàng nội" },
+                        { value: "F", label: "Hàng ngoại" },
+                      ]}
+                    />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect placeholder={`${t("Region")}`} />
+                  <Form.Item name="cArea">
+                    <CareaSelect placeholder={`${t("Region")}`} />
                   </Form.Item>
                   <Form.Item>
                     <Cselect placeholder={`${t("enterdirection")}`} />
@@ -457,38 +481,43 @@ const CustomsDeclarationUpdate: React.FC = () => {
                   <Form.Item>
                     <Cselect placeholder={`${t("status")}`} />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect placeholder={`${t("cargoType")}`} />
+                  <Form.Item name="cargoTypeCD">
+                    <CcargoTypeSelect placeholder={`${t("cargoType")}`} />
                   </Form.Item>
                 </div>
               </div>
-            </Form>
 
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                padding: "12px",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                float: "right",
-                backgroundColor: "white",
-                color: "#EFB008",
-                marginTop: "12px",
-                marginRight: "14px",
-              }}
-              onClick={handleQuery}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
+              <Button
+                className="btn-query"
+                type="default"
+                style={{
+                  padding: "12px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  float: "right",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  marginTop: "12px",
+                  marginRight: "14px",
+                }}
+                onClick={handleQuery}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Form>
           </div>
         }
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} onSearch={onSearch} />
-              <ActionButtons onAdd={addRow} onDelete={deleteRow} />
+              <ActionButtons
+                onAdd={addRow}
+                onDelete={deleteRow}
+                isAddDelete
+                isDeleteDelete
+              />
             </div>
 
             <AgGridComponent
