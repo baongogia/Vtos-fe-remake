@@ -1224,7 +1224,8 @@
     "address": "Địa chỉ",
     "city": "Thành phố",
     "nation": "Quốc gia",
-    "note": "Ghi chú"
+    "note": "Ghi chú",
+    "query":"Truy vấn"
   },
   "CustomsDeclarationUpdate": {
     "hqDeclaration": "Tờ khai hải quan",
@@ -1374,7 +1375,7 @@
     "toDate": "Đến ngày",
     "type": "Loại",
     "containerSize": "Kích cỡ container",
-    "selectType": "Chọn loại",
+    "selectType": "Đối tượng TT",
     "currentlyPlugged": "Đang cắm điện trong kì",
     "unplugged": "Rút điện trong kỳ",
     "plugged": "Cắm điện trong kì",
@@ -1384,8 +1385,8 @@
     "selectStatus": "Chọn trạng thái",
     "selectDirection": "Chọn hướng",
     "selectPayment": "Chọn hình thức thanh toán",
-    "selectMethod": "Chọn hình thức",
-    "selectObjectType": "Chọn loại đối tượng",
+    "selectMethod": "Đã Thanh Toán ",
+    "selectObjectType": "Loại đối tượng TT",
     "payment": "Thanh toán"
   },
   "PlugUnPlugReeferContainer": {
@@ -2014,7 +2015,8 @@
     "protype": "Loại hàng"
   },
   "ContainerInforQuery": {
-    "errorEnterShipName": "Vui lòng nhập tên tàu",
+    "errorEnterShipName": "Vui lòng nhập số Container",
+    "query":"Truy vấn",
     "internalCode": "Mã nội bộ",
     "size": "Kích cỡ",
     "temperature": "Nhiệt độ",
@@ -2049,6 +2051,8 @@
     "exitedYardDate": "Ngày ra bãi",
     "receivingDevice": "Phương tiện nhận",
     "deliveryDevice": "Phương tiện giao",
+    "truck": "Xe",
+    "barge": "Sà lan",
     "transportVehicle": "Số phương tiện vận chuyển",
     "romoocNum": "Số romooc",
     "deliveryMethod": "Phương thức giao nhận",
@@ -2134,6 +2138,7 @@
     "success": {
       "newCustomersAdded": "Đã thêm thành công {count} khách hàng mới!",
       "customersUpdated": "Đã cập nhật thành công {count} khách hàng!",
+      "update": "Đã cập nhật thành công {count} dòng!",
       "rowsAdded": "Đã thêm thành công {count} dòng!",
       "rowsDeleted": "Đã xóa thành công các dòng đã chọn!"
     },
@@ -2145,7 +2150,8 @@
       "selectShipFirst": "Vui lòng chọn tàu !!"
     },
     "addRowsTitle": "Thêm Dòng",
-    "addRowsPrompt": "Số dòng bạn muốn thêm:"
+    "addRowsPrompt": "Số dòng bạn muốn thêm:",
+    "selectStatus": "Hàng nội/Ngoại"
   },
   "VesselOperationChange": {
     "containerNumber": "Số container",
