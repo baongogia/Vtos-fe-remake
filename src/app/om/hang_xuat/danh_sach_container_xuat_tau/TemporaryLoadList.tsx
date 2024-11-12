@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -58,9 +62,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [cargoTypeOptions, setCargoTypeOptions] = useState<string[]>([]);
   const [statusOptions] = useState<string[]>([]);
-  const [cntrNoOptions] = useState<string[]>([]);
-  const [podOptions] = useState<string[]>([]);
-  const [oprOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
 
@@ -74,11 +75,15 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           setCargoTypeOptions(codes);
         }
       } catch (error) {
-        console.error("Error fetching cargo type codes:", error);
+        console.error(
+          "Error fetching cargo type codes:",
+          error,
+          cargoTypeOptions
+        );
       }
     };
     fetchCargoTypeCodes();
-  }, []);
+  }, [cargoTypeOptions]);
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
@@ -602,7 +607,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerClass: "header-with-asterisk",
       },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, duplicateCusIDs, validationErrors] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -757,7 +762,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -823,7 +828,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes]);
+  }, [newRowsCount, mes, rowData]);
 
   // Xử lý khi nhấn Cancel trên Modal
 
@@ -855,7 +860,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
 
   if (!isClient) {
     return null;
@@ -901,57 +906,71 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     }}
                     gutter={12}
                   >
-                    {[
-                      {
-                        span: 5,
-                        placeholder: t("status"),
-                        name: "status",
-                        options: statusOptions,
-                      },
-                      {
-                        span: 5,
-                        placeholder: t("containernumber"),
-                        name: "cntrNo",
-                        options: cntrNoOptions,
-                      },
-                      {
-                        span: 5,
-                        placeholder: t("dischargePort"),
-                        name: "pod",
-                        options: podOptions,
-                      },
-                      {
-                        span: 4,
-                        placeholder: t("protype"),
-                        name: "cargoTypeCD",
-                        options: cargoTypeOptions,
-                      },
-                      {
-                        span: 5,
-                        placeholder: t("operator"),
-                        name: "oprCD",
-                        options: oprOptions,
-                      },
-                    ].map((item, index) => (
-                      <Col key={index} className="gutter-row" span={item.span}>
-                        <Form.Item name={item.name}>
-                          <Cselect
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                              marginTop: "16.5px",
-                            }}
-                            placeholder={item.placeholder}
-                            options={item.options.map((option) => ({
-                              label: option,
-                              value: option,
-                            }))}
-                            showSearch={true}
-                          />
-                        </Form.Item>
-                      </Col>
-                    ))}
+                    <Col className="gutter-row" span={5}>
+                      <Cselect
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                          marginTop: "16.5px",
+                        }}
+                        placeholder={t("status")}
+                        options={statusOptions.map((option) => ({
+                          label: option,
+                          value: option,
+                        }))}
+                        showSearch={true}
+                      />
+                    </Col>
+
+                    <Col
+                      style={{
+                        width: "100%",
+                        height: "36px",
+                        marginTop: "16.5px",
+                      }}
+                      className="gutter-row"
+                      span={5}
+                    >
+                      <CInputLabel
+                        // style={{ marginTop: 12 }}
+                        label={t("containernumber")}
+                      />
+                    </Col>
+
+                    <Col className="gutter-row" span={5}>
+                      <CportDtlSelect
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                          marginTop: "16.5px",
+                        }}
+                        placeholder={t("dischargePort")}
+                      />
+                    </Col>
+
+                    <Col className="gutter-row" span={4}>
+                      <CcargoTypeSelect
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                          marginTop: "16.5px",
+                        }}
+                        placeholder={t("protype")}
+                      />
+                    </Col>
+
+                    <Col className="gutter-row" span={5}>
+                      <CoperatorSelect
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                          marginTop: "16.5px",
+                        }}
+                        placeholder={t("operator")}
+                      />
+                    </Col>
                   </Row>
+
                   {/* Radio checkbox */}
                   <Row
                     style={{
@@ -1068,6 +1087,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                   </Button>
                 </div>
               </Form>
+
               {/* Button */}
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <InputSearch placeholder={t("search")} onSearch={onSearch} />

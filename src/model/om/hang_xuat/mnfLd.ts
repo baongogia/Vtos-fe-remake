@@ -1,3 +1,8 @@
+export interface classMode {
+  classCode: number;
+  className: string;
+}
+
 export interface dtoMnfLd {
   code: number;
   quantity: number;
@@ -52,4 +57,5 @@ export interface dtoMnfLd {
   hasCompared?: boolean | null;
   isNhapTau?: string | null;
   soHopDong?: string | null;
+  classMode?: classMode | null;
 }
