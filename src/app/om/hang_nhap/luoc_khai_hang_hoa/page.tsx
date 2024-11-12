@@ -27,13 +27,6 @@ import {
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { toast } from "react-toastify";
 import { validateField } from "@/utils/client/validateTable/validateField ";
-import CportwgSelect from "@/components/basicUI/CapiSelect/PortWgSelect";
-import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
-import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
-import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
-import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 
 const ProductManifest: React.FC = () => {
   // Translations
@@ -603,48 +596,6 @@ const ProductManifest: React.FC = () => {
                   >
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
-                </Col>
-                <Col style={{ marginTop: 8 }} className="gutter-row" span={6}>
-                  <CportwgSelect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Chọn cảng"
-                  />
-                </Col>
-                <Col style={{ marginTop: 8 }} className="gutter-row" span={6}>
-                  <CportFpodSelect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Chọn cảng đích"
-                  />
-                </Col>{" "}
-                <Col style={{ marginTop: 8 }} className="gutter-row" span={6}>
-                  <CportDtlSelect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Chọn cảng dỡ"
-                  />
-                </Col>{" "}
-                <Col style={{ marginTop: 8 }} className="gutter-row" span={6}>
-                  <CoperatorSelect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Chọn hãng khai thác"
-                  />
-                </Col>
-                <Col style={{ marginTop: 8 }} className="gutter-row" span={6}>
-                  <CcargoTypeSelect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Chọn loại hàng hoá"
-                  />
-                </Col>
-                <Col style={{ marginTop: 8 }} className="gutter-row" span={6}>
-                  <CblockSelect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Chọn Block"
-                  />
-                </Col>
-                <Col style={{ marginTop: 8 }} className="gutter-row" span={6}>
-                  <CareaSelect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Chọn Area"
-                  />
                 </Col>
               </Row>
             </Form>
