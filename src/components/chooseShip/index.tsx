@@ -38,7 +38,6 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
             item?.shipKey.toLowerCase().includes(searchText.toLowerCase())
           )
         : allData;
-      console.log("fill", filteredData);
       setRowData(filteredData);
     } catch (error: any) {
       toast.error(error.response.data);

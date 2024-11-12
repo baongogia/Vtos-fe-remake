@@ -170,3 +170,30 @@ export const getTKHQ = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/find-to-khai-hq?${queryString}`);
 };
+
+// Chọn cảng
+export const getPort = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/lane-wg?${queryString}`);
+};
+
+export const getFpodPort = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/lane-fpod?${queryString}`);
+};
+
+export const getDtlPort = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/lane-dtl?${queryString}`);
+};
+// Chọn hãng khai thác
+export const getOperator = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/lane-opr?${queryString}`);
+};
+
+// Chọn loại hàng
+export const getCargoTypes = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/cargo-type?${queryString}`);
+};

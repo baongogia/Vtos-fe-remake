@@ -177,7 +177,6 @@ const HeaderMain = ({
     localStorage.clear();
     window.location.href = "/";
   };
-  console.log(isModalOpen);
   return (
     <>
       <Header
