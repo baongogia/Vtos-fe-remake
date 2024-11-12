@@ -1,163 +1,182 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { dtoReportReeferInYard } from "@/model/om/container_lanh/reportReeferInYard";
+import { getReportReeferInYard } from "@/services/om/api";
+import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Checkbox, Col, InputNumber, message, Modal, Row } from "antd";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Checkbox, Col, Form, InputNumber, Modal, Row } from "antd";
+import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-
-interface reportOutput {
-  containerNo: string;
-  isoSize: string;
-  shipName: string;
-  trip: string;
-  operator: string;
-  direction: string;
-  arrivalDate: Date;
-  plugDate: Date;
-  unPlugDate: Date;
-  yardOutDate: Date;
-  plugPaidHour: number;
-  realTimePlug: number;
-  solnv: number;
-  httt: string;
+import { toast } from "react-toastify";
+interface FormValues {
+  searchTerm: string;
+  datePlugIn?: string;
+  datePlugOut?: string;
+  oprCode?: string;
+  cntrClass?: string;
+  paymentType?: string;
+  paymentChk?: boolean;
+  localSZPT?: string;
 }
-
 function ReportReeferContOutput() {
   const t = useTranslations("ReportReeferContOutput");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<reportOutput[]>([]);
-  const [rowData, setRowData] = useState<reportOutput[]>([
-    {
-      containerNo: "CONT001",
-      isoSize: "20",
-      shipName: "Ship A",
-      trip: "Trip 001",
-      operator: "Operator A",
-      direction: "Inbound",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unPlugDate: new Date(),
-      yardOutDate: new Date(),
-      plugPaidHour: 48,
-      realTimePlug: 45,
-      solnv: 100,
-      httt: "Paid",
-    },
-    {
-      containerNo: "CONT426",
-      isoSize: "40",
-      shipName: "Ship B",
-      trip: "Trip 008",
-      operator: "Operator F",
-      direction: "Outbound",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unPlugDate: new Date(),
-      yardOutDate: new Date(),
-      plugPaidHour: 36,
-      realTimePlug: 34,
-      solnv: 95,
-      httt: "Unpaid",
-    },
-    {
-      containerNo: "CONT426",
-      isoSize: "40",
-      shipName: "Ship B",
-      trip: "Trip 008",
-      operator: "Operator B",
-      direction: "Outbound",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unPlugDate: new Date(),
-      yardOutDate: new Date(),
-      plugPaidHour: 36,
-      realTimePlug: 34,
-      solnv: 95,
-      httt: "Unpaid",
-    },
-    {
-      containerNo: "CONT426",
-      isoSize: "40",
-      shipName: "Ship B",
-      trip: "Trip 008",
-      operator: "Operator E",
-      direction: "Outbound",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unPlugDate: new Date(),
-      yardOutDate: new Date(),
-      plugPaidHour: 36,
-      realTimePlug: 34,
-      solnv: 95,
-      httt: "Unpaid",
-    },
-    {
-      containerNo: "CONT426",
-      isoSize: "40",
-      shipName: "Ship B",
-      trip: "Trip 008",
-      operator: "Operator C",
-      direction: "Outbound",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unPlugDate: new Date(),
-      yardOutDate: new Date(),
-      plugPaidHour: 36,
-      realTimePlug: 34,
-      solnv: 95,
-      httt: "Unpaid",
-    },
-    {
-      containerNo: "CONT426",
-      isoSize: "40",
-      shipName: "Ship B",
-      trip: "Trip 008",
-      operator: "Operator D",
-      direction: "Outbound",
-      arrivalDate: new Date(),
-      plugDate: new Date(),
-      unPlugDate: new Date(),
-      yardOutDate: new Date(),
-      plugPaidHour: 36,
-      realTimePlug: 34,
-      solnv: 95,
-      httt: "Paid",
-    },
-  ]);
-
+  const [searchTerm, setSearchTerm] = useState("");
+  const [rowData, setRowData] = useState<dtoReportReeferInYard[]>([]);
+  const [form] = Form.useForm();
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
+  const [allSelected, setAllSelected] = useState(false);
 
+  const handleAllChange = (e: any) => {
+    setAllSelected(e.target.checked);
+  };
+  const fetchReeferContMonitor = useCallback(
+    async (
+      searchTerm: string = "",
+      datePlugIn?: string,
+      datePlugOut?: string,
+      oprCode?: string,
+      cntrClass?: string,
+      paymentType?: string,
+      paymentChk?: boolean,
+      localSZPT?: string
+    ) => {
+      try {
+        const searchFilter: any = searchTerm
+          ? [
+              {
+                key: "cntrNo",
+                type: FilterOperationType.IContains,
+                value: searchTerm,
+              },
+            ]
+          : [];
+
+        if (datePlugIn)
+          searchFilter.push({
+            key: "datePlugIn",
+            type: ">=",
+            value: datePlugIn,
+          });
+        if (datePlugOut)
+          searchFilter.push({
+            key: "datePlugOut",
+            type: ">=",
+            value: datePlugOut,
+          });
+        if (oprCode)
+          searchFilter.push({ key: "oprCode", type: "=", value: oprCode });
+        if (paymentType)
+          searchFilter.push({
+            key: "paymentType",
+            type: FilterOperationType.Eq,
+            value: paymentType,
+          });
+        if (cntrClass)
+          searchFilter.push({
+            key: "cntrClass",
+            type: FilterOperationType.Eq,
+            value: cntrClass,
+          });
+        if (paymentChk)
+          searchFilter.push({
+            key: "paymentChk",
+            type: FilterOperationType.Eq,
+            value: paymentChk,
+          });
+        if (localSZPT)
+          searchFilter.push({
+            key: "localSZPT",
+            type: FilterOperationType.ArrayContains,
+            value: localSZPT,
+          });
+
+        const res = await getReportReeferInYard(searchFilter);
+
+        setRowData(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+  const onFinish = (values: FormValues) => {
+    console.log(values);
+    fetchReeferContMonitor(
+      searchTerm,
+      values.datePlugIn,
+      values.datePlugOut,
+      values.oprCode,
+      values.cntrClass,
+      values.paymentType,
+      values.paymentChk,
+      values.localSZPT
+    );
+  };
   // Updated column definitions
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "containerNo", headerName: t("containerNo"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "shipName", headerName: t("shipName"), editable: true },
-      { field: "trip", headerName: t("trip"), editable: true },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "direction", headerName: t("direction"), editable: true },
-      { field: "arrivalDate", headerName: t("arrivalDate"), editable: true },
-      { field: "plugDate", headerName: t("plugDate"), editable: true },
-      { field: "unPlugDate", headerName: t("unPlugDate"), editable: true },
-      { field: "yardOutDate", headerName: t("yardOutDate"), editable: true },
-      { field: "plugPaidHour", headerName: t("plugPaidHour"), editable: true },
-      { field: "realTimePlug", headerName: t("realTimePlug"), editable: true },
-      { field: "solnv", headerName: "Solnv", editable: true },
-      { field: "httt", headerName: "HTTT", editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: false },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "vessel.shipName", headerName: t("shipName"), editable: false },
+      { field: "shipVoy", headerName: t("trip"), editable: false },
+      { field: "oprCode", headerName: t("operator"), editable: false },
+      { field: "cntrClass", headerName: t("direction"), editable: false },
+      {
+        field: "vesselSchedule.berthDate",
+        headerName: t("arrivalDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+        },
+      },
+      {
+        field: "datePlugIn",
+        headerName: t("plugDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+        },
+      },
+      {
+        field: "datePlugOut",
+        headerName: t("unPlugDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+        },
+      },
+      { field: "dateOut", headerName: t("yardOutDate"), editable: false },
+      {
+        field: "soGioCamDaTinhTien",
+        headerName: t("plugPaidHour"),
+        editable: false,
+      },
+      { field: "soGioThucTe", headerName: t("realTimePlug"), editable: false },
+      { field: "invNo", headerName: "Solnv", editable: false },
+      { field: "paymentType", headerName: "HTTT", editable: false },
     ],
     [t]
   );
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -169,77 +188,21 @@ function ReportReeferContOutput() {
     setIsClient(true);
   }, []);
 
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.containerNo === event.data.containerNo
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.containerNo === event.data.containerNo ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+  const onCellValueChanged = useCallback(() => {}, []);
 
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
+  const onSave = useCallback(() => {}, []);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true);
   }, []);
 
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: reportOutput[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          containerNo: `CONT${currentRowCount + i + 1}`,
-          isoSize: "",
-          shipName: "",
-          trip: "",
-          operator: "",
-          direction: "",
-          arrivalDate: new Date(),
-          plugDate: new Date(),
-          unPlugDate: new Date(),
-          yardOutDate: new Date(),
-          plugPaidHour: 0,
-          realTimePlug: 0,
-          solnv: 0,
-          httt: "",
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]);
-      setIsModalVisible(false);
-      message.success(t("rowsAdded", { count: newRowsCount }));
-    } else {
-      message.error(t("invalidRowCount"));
-    }
-  }, [newRowsCount, rowData, t]);
+  const handleModalOk = useCallback(() => {}, []);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
   }, []);
 
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
-    } else {
-      message.warning(t("noRowsSelected"));
-    }
-  }, [rowData, t]);
+  const deleteRow = useCallback(() => {}, []);
 
   if (!isClient) {
     return null;
@@ -265,147 +228,249 @@ function ReportReeferContOutput() {
       <LayoutContent
         layoutType={3}
         content1={
-          <div className="report-container">
-            <div className="report-container__section1">
-              <h4 style={{ marginBottom: "12px" }}>{t("time")}</h4>
-              <Row gutter={12}>
-                <Col className="gutter-row" span={12}>
-                  <CdatePicker
-                    placeholder={t("fromDate")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-                <Col className="gutter-row" span={12}>
-                  <CdatePicker
-                    placeholder={t("toDate")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-              </Row>
-              <Row gutter={12}>
-                <Col className="gutter-row" span={12}>
-                  <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
-                    {t("type")}
-                  </h4>
-                </Col>
-                <Col className="gutter-row" span={12}>
-                  <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
-                    {t("containerSize")}
-                  </h4>
-                </Col>
-                <Col className="gutter-row" span={12}>
-                  <Cselect
-                    placeholder={t("selectType")}
-                    style={{ width: "100%", height: "36px" }}
-                    options={[
-                      { value: "1", label: t("currentlyPlugged") },
-                      { value: "2", label: t("unplugged") },
-                      { value: "3", label: t("plugged") },
-                      { value: "4", label: t("pluggedIn") },
-                    ]}
-                  />
-                </Col>
-                <Col className="gutter-row" span={12}>
-                  <Checkbox.Group>
-                    <Row>
-                      <Col style={{ marginBottom: "8px" }} span={24}>
-                        <CcheckBox>{t("all")}</CcheckBox>
-                      </Col>
-                      <Col className="gutter-row" span={8}>
-                        <CcheckBox value="20">20</CcheckBox>
-                      </Col>
-                      <Col className="gutter-row" span={8}>
-                        <CcheckBox value="40">40</CcheckBox>
-                      </Col>
-                      <Col className="gutter-row" span={8}>
-                        <CcheckBox value="45">45</CcheckBox>
-                      </Col>
-                    </Row>
-                  </Checkbox.Group>
-                </Col>
-              </Row>
-            </div>
-            <div className="report-container__section2">
-              <h4 style={{ marginBottom: "12px" }}>{t("status")}</h4>
-              <Row gutter={12}>
-                <Col className="gutter-row" span={8}>
-                  <Cselect
-                    placeholder={t("selectStatus")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-                <Col className="gutter-row" span={8}>
-                  <Cselect
-                    placeholder={t("selectDirection")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-                <Col className="gutter-row" span={8}>
-                  <Cselect
-                    placeholder={t("selectPayment")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-              </Row>
-              <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
-                {t("payment")}
-              </h4>
-              <Row gutter={12}>
-                <Col className="gutter-row" span={8}>
-                  <Cselect
-                    placeholder={t("selectMethod")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-                <Col className="gutter-row" span={8}>
-                  <Cselect
-                    placeholder={t("selectObjectType")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-                <Col className="gutter-row" span={8}>
-                  <Cselect
-                    placeholder={t("selectType")}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Col>
-                <Col
-                  className="gutter-row"
-                  span={24}
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    marginTop: "12px",
-                  }}
-                >
-                  <Button
-                    className="query-button"
-                    icon={<AiOutlineLoading3Quarters />}
+          <Form
+            form={form}
+            onFinish={onFinish}
+            className="from-quey"
+            layout="vertical"
+          >
+            <div className="report-container">
+              <div className="report-container__section1">
+                <h4 style={{ marginBottom: "12px" }}>{t("time")}</h4>
+                <Row gutter={12}>
+                  <Col className="gutter-row" span={12}>
+                    <Form.Item
+                      name="datePlugIn"
+                      rules={[
+                        ({ getFieldValue }) => ({
+                          validator(_, value) {
+                            const endDate = getFieldValue("datePlugOut");
+                            if (!value || !endDate || value.isBefore(endDate)) {
+                              return Promise.resolve();
+                            }
+                            return Promise.reject(
+                              new Error("Ngày vào không thể lớn hơn ngày ra")
+                            );
+                          },
+                        }),
+                      ]}
+                    >
+                      <CdatePicker
+                        placeholder="Từ ngày"
+                        style={{ width: "100%", height: "36px" }}
+                        format="YYYY-MM-DD"
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={12}>
+                    <Form.Item
+                      name="datePlugOut"
+                      rules={[
+                        ({ getFieldValue }) => ({
+                          validator(_, value) {
+                            const startDate = getFieldValue("datePlugIn");
+                            if (
+                              !value ||
+                              !startDate ||
+                              value.isAfter(startDate)
+                            ) {
+                              return Promise.resolve();
+                            }
+                            return Promise.reject(
+                              new Error("Ngày ra không thể bé hơn ngày vào")
+                            );
+                          },
+                        }),
+                      ]}
+                    >
+                      <CdatePicker
+                        placeholder="Đến ngày"
+                        style={{ width: "100%", height: "36px" }}
+                        format="YYYY-MM-DD"
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Row gutter={12}>
+                  <Col className="gutter-row" span={12}>
+                    <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
+                      {t("type")}
+                    </h4>
+                  </Col>
+                  <Col className="gutter-row" span={12}>
+                    <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
+                      {t("containerSize")}
+                    </h4>
+                  </Col>
+                  <Col className="gutter-row" span={12}>
+                    <Cselect
+                      placeholder={t("selectType")}
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: "1", label: t("currentlyPlugged") },
+                        { value: "2", label: t("unplugged") },
+                        { value: "3", label: t("plugged") },
+                        { value: "4", label: t("pluggedIn") },
+                      ]}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={12}>
+                    <Form.Item name="localSZPT">
+                      <Checkbox.Group>
+                        <Row>
+                          <Col style={{ marginBottom: "8px" }} span={24}>
+                            <CcheckBox
+                              value={null}
+                              checked={allSelected}
+                              onChange={handleAllChange}
+                            >
+                              Tất cả
+                            </CcheckBox>
+                          </Col>
+                          <Col className="gutter-row" span={8}>
+                            <CcheckBox value="20" disabled={allSelected}>
+                              20
+                            </CcheckBox>
+                          </Col>
+                          <Col className="gutter-row" span={8}>
+                            <CcheckBox value="40" disabled={allSelected}>
+                              40
+                            </CcheckBox>
+                          </Col>
+                          <Col className="gutter-row" span={8}>
+                            <CcheckBox value="45" disabled={allSelected}>
+                              45
+                            </CcheckBox>
+                          </Col>
+                        </Row>
+                      </Checkbox.Group>
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </div>
+              <div className="report-container__section2">
+                <h4 style={{ marginBottom: "12px" }}>{t("status")}</h4>
+                <Row gutter={12}>
+                  <Col className="gutter-row" span={8}>
+                    <Cselect
+                      placeholder="Full/Empty"
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: null, label: "*" },
+                        { value: "F", label: "Full" },
+                        { value: "E", label: "Empty" },
+                      ]}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={8}>
+                    <Form.Item name="cntrClass">
+                      <CntrClassSelect
+                        placeholder={t("selectDirection")}
+                        style={{ width: "100%", height: "36px" }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={8}>
+                    <Form.Item name="paymentType">
+                      <Cselect
+                        placeholder={t("selectPayment")}
+                        style={{ width: "100%", height: "36px" }}
+                        options={[
+                          { value: null, label: "*" },
+                          { value: "Tiền Mặt", label: "Tiền Mặt" },
+                          { value: "Trả Sau", label: "Trả Sau" },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <h4 style={{ marginBottom: "12px", marginTop: "12px" }}>
+                  {t("payment")}
+                </h4>
+                <Row gutter={12}>
+                  <Col className="gutter-row" span={8}>
+                    <Form.Item name="paymentChk">
+                      <Cselect
+                        placeholder={t("selectMethod")}
+                        style={{ width: "100%", height: "36px" }}
+                        options={[
+                          { value: null, label: "*" },
+                          { value: "true", label: "Rồi" },
+                          { value: "false", label: "Chưa" },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={8}>
+                    <Cselect
+                      placeholder={t("selectObjectType")}
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: null, label: "*" },
+                        {
+                          value: "Hãng tàu/Hãng khai thác",
+                          label: "Hãng tàu/Hãng khai thác",
+                        },
+                        { value: "Đại lý", label: "Đại lý" },
+                        { value: "Chủ hàng", label: "Chủ hàng" },
+                        { value: "Cty giao nhận", label: "Cty giao nhận" },
+                        { value: "Cty vận tải", label: "Cty vận tải" },
+                        { value: "Khác", label: "Khác" },
+                      ]}
+                    />
+                  </Col>
+                  <Col className="gutter-row" span={8}>
+                    <Cselect
+                      placeholder={t("selectType")}
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Col>
+                  <Col
+                    className="gutter-row"
+                    span={24}
                     style={{
-                      marginLeft: "12px",
-                      padding: "18px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      marginTop: "12px",
                     }}
                   >
-                    {t("query")}
-                  </Button>
-                </Col>
-              </Row>
+                    <Button
+                      className="query-button"
+                      htmlType="submit"
+                      icon={<AiOutlineLoading3Quarters />}
+                      style={{
+                        marginLeft: "12px",
+                        padding: "18px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                      }}
+                    >
+                      {t("query")}
+                    </Button>
+                  </Col>
+                </Row>
+              </div>
             </div>
-          </div>
+          </Form>
         }
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch
+                placeholder={t("search")}
+                onSearch={onSearch}
+                onPressEnter={() => form.submit()}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                isAddDelete
+                isDeleteDelete
+                isSaveHidden
               />
             </div>
             <AgGridComponent

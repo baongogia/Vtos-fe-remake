@@ -1,3 +1,26 @@
+interface VesselSchedule {
+  id?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  shipKey?: string | null;
+  shipCD?: string | null;
+  shipYear?: number | null;
+  shipVoy?: string | null;
+  shipArrStatus?: number | null;
+  oprCD?: string | null;
+  imVoy?: string | null;
+  exVoy?: string | null;
+  berthDate?: string | null;
+}
+
+interface Vessel {
+  id?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  shipCD?: string | null;
+  shipName?: string | null;
+}
+
 export interface dtoReportReeferConfirm {
   id?: string | null;
   createdAt?: string | null;
@@ -17,6 +40,10 @@ export interface dtoReportReeferConfirm {
   status?: string | null;
   isoSZTP?: string | null;
   oprCode?: string | null;
+  haiMuoi?: string | null;
+  bonMuoi?: string | null;
+  shipNameVoy?: string | null;
+  soGioThucTe?: string | null;
   cBlock?: string | null;
   cBay?: string | null;
   cRow?: string | null;
@@ -62,26 +89,4 @@ export interface dtoReportReeferConfirm {
   invNo?: string | null;
   vesselSchedule?: VesselSchedule | null;
   vessel?: Vessel | null;
-}
-
-interface VesselSchedule {
-  id?: string | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  shipKey?: string | null;
-  shipCD?: string | null;
-  shipYear?: number | null;
-  shipVoy?: string | null;
-  shipArrStatus?: number | null;
-  oprCD?: string | null;
-  imVoy?: string | null;
-  exVoy?: string | null;
-}
-
-interface Vessel {
-  id?: string | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  shipCD?: string | null;
-  shipName?: string | null;
 }

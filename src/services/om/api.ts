@@ -2,6 +2,7 @@
 import api from "@/config/axios";
 import { dtoArea } from "@/model/om/area/area";
 import { dtoBlock } from "@/model/om/block/block";
+import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
@@ -32,11 +33,28 @@ export const updateRefeerOnOff = (id: string, data: dtoRfOnOffCommand) => {
 export const deteleRefeerOnOff = (id: string) => {
   return api.delete(`/v1/om/rf-on-off/${id}`);
 };
-
+//5.7 Xác nhận số giờ sử dụng điện của container lạnh
+export const getReportReeferConfirm = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/report-reefer-confirm?${queryString}`);
+};
+//Operation Management - Giám sát cont lạnh - Thiết lập thời gian
+export const getRFConfig = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/rf-config?${queryString}`);
+};
+export const updateRFConfig = (id: string, data: dtoRFConfig) => {
+  return api.put(`/v1/om/rf-config/${id}`, data);
+};
 //Giám giát container lạnh
 export const getReeferContMonitor = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/reefer-cont-monitor?${queryString}`);
+};
+//5.9 Sản lượng cắm rút container lạnh
+export const getReportReeferInYard = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/report-reefer-in-yard?${queryString}`);
 };
 
 export const addCntrRfDtl = (data: dtoRfOnOffCommand) => {
@@ -196,4 +214,9 @@ export const getOperator = (searchFilter: SearchFilter[] = []) => {
 export const getCargoTypes = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/cargo-type?${queryString}`);
+};
+//Chuyển tàu nhanh
+export const getGateMonitor = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/gate-monitor?${queryString}`);
 };
