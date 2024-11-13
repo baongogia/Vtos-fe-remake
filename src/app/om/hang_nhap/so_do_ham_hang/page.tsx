@@ -31,6 +31,9 @@ import {
 } from "@/services/om/api";
 import { toast } from "react-toastify";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 
 const StowageBayPlan: React.FC = () => {
   // Translations
@@ -52,23 +55,41 @@ const StowageBayPlan: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [shipKey, setShipKey] = useState<string>("");
+  const [podPort, setPodPort] = useState<string>("");
+  const [cargoTypeCD, setCargoTypeCD] = useState<string>("");
+  const [operator, setOperator] = useState<string>("");
   // Fetch data
   const fetchDataCus = useCallback(
     async (searchText = "") => {
       try {
         const res = await getCntrDetails();
         const allData = res.data.data;
-
         // Filter data based on search term if provided
-        const filteredData = searchText
-          ? allData.filter(
-              (item: dtoCntrDetails) =>
-                item.shipKey === shipKey &&
-                item.blNo?.toString().includes(searchText) // Apply searchText if provided
-            )
-          : allData.filter(
-              (item: dtoCntrDetails) => !!item.vgm && item.shipKey === shipKey // Only check vgm and shipKey if no searchText
-            );
+        const filteredData = allData.filter((item: dtoCntrDetails) => {
+          const matchesShipKey = item.shipKey === shipKey;
+          const matchesSearchTerm = searchText
+            ? item.blNo?.toString().includes(searchText)
+            : true;
+          const matchesPodPort = podPort
+            ? item.fPod?.trim() === podPort.trim()
+            : true;
+          const matchesCargoType = cargoTypeCD
+            ? item.cargoTypeCD === cargoTypeCD.trim()
+            : true;
+          const matchesOperator = operator
+            ? item.oprCD === operator.trim()
+            : true;
+
+          return (
+            matchesShipKey &&
+            matchesSearchTerm &&
+            matchesPodPort &&
+            matchesCargoType &&
+            matchesOperator
+          );
+        });
+
+        console.log("Filtered Data:", filteredData);
 
         // Calculate occurrences of each blNo and set quantity accordingly
         const blNoCounts: Record<string, number> = {};
@@ -90,7 +111,7 @@ const StowageBayPlan: React.FC = () => {
         toast.error(error.response.data);
       }
     },
-    [shipKey]
+    [shipKey, podPort]
   );
 
   // Get shipkey from local storage
@@ -148,7 +169,23 @@ const StowageBayPlan: React.FC = () => {
       let isValid = true;
       const newErrors: string[] = [];
 
-      // Apply validation checks
+      // Check for duplicates only if all three fields match
+      const isDuplicate = rowData.some(
+        (row) =>
+          row !== data &&
+          row.shipKey === data.shipKey &&
+          row.cntrNo === data.cntrNo &&
+          row.cntrClassCD === data.cntrClassCD
+      );
+
+      if (isDuplicate) {
+        newErrors.push(
+          "Duplicate combination of shipKey, cntrNo, and cntrClassCD"
+        );
+        isValid = false;
+      }
+
+      // Additional validation checks for other fields (e.g., cntrNo)
       if (!validateField(t("containerNumber"), data.cntrNo, true)) {
         newErrors.push("cntrNo");
         isValid = false;
@@ -164,18 +201,9 @@ const StowageBayPlan: React.FC = () => {
         })
       );
 
-      // Update rowData with validation result
-      setRowData((prevRowData) =>
-        prevRowData.map((row) =>
-          row.cntrNo === data.cntrNo
-            ? { ...row, isError: !isValid, isSaved: isValid }
-            : row
-        )
-      );
-
       return isValid;
     },
-    [t, rowStatus]
+    [t, rowStatus, rowData]
   );
 
   useEffect(() => {
@@ -225,8 +253,8 @@ const StowageBayPlan: React.FC = () => {
         field: "isShipside",
         headerName: t("isShipside"),
         valueGetter: (params) => {
-          const { cBay, cRow, cTier } = params.data;
-          return `${cBay || ""} - ${cRow || ""} - ${cTier || ""}`.trim();
+          const { cXBay, cXRow, cXTier } = params.data;
+          return `${cXBay || ""} - ${cXRow || ""} - ${cXTier || ""}`.trim();
         },
         editable: true,
       },
@@ -431,65 +459,77 @@ const StowageBayPlan: React.FC = () => {
   }, []);
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
+  const handleModalOk = useCallback(async () => {
     if (newRowsCount > 0) {
-      const existingCodes = new Set(rowData.map((row) => row.code));
-      const newRows: dtoCntrDetails[] = [];
-      let currentCode = 9;
-      for (let i = 0; i < newRowsCount; i++) {
-        while (existingCodes.has(currentCode)) {
-          currentCode++;
+      try {
+        const response = await getCntrDetails();
+        const existingCodes = new Set(
+          response.data.data.map((item: any) => item.code)
+        );
+
+        const newRows: dtoCntrDetails[] = [];
+        let newCode = 1;
+
+        for (let i = 0; i < newRowsCount; i++) {
+          while (existingCodes.has(newCode)) {
+            newCode++;
+          }
+
+          newRows.push({
+            code: newCode,
+            shipKey: shipKey,
+            quantity: null,
+            blNo: null,
+            cntrNo: null,
+            oprCD: null,
+            localSZPT: null,
+            isoSZTP: null,
+            cmStatus: null,
+            status: null,
+            cmdWeight: null,
+            vgm: 0,
+            sealNo: null,
+            sealNo1: null,
+            portCD: null,
+            pod: null,
+            fPod: null,
+            note: null,
+            cjModeCD: null,
+            dMethodCD: null,
+            cargoTypeCD: null,
+            unno: null,
+            temperature: null,
+            oogTop: null,
+            oogLeft: null,
+            oogRight: null,
+            oogBack: null,
+            oogFront: null,
+            cusCD: null,
+            isLocal: null,
+            terminalCD: "nah",
+            cntrClassCD: "1",
+            dMethodOutCD: "BAI-SALAN",
+            transistCD: "TO",
+            cjModeOutCD: "22R1",
+            cXBay: "01",
+            cXRow: "01",
+            cXTier: "01",
+          });
+
+          existingCodes.add(newCode);
         }
-        newRows.push({
-          code: currentCode,
-          shipKey: shipKey,
-          quantity: null,
-          blNo: null,
-          cntrNo: null,
-          oprCD: null,
-          localSZPT: null,
-          isoSZTP: null,
-          cmStatus: null,
-          status: null,
-          cmdWeight: null,
-          vgm: 0,
-          sealNo: null,
-          sealNo1: null,
-          portCD: null,
-          pod: null,
-          fPod: null,
-          note: null,
-          cjModeCD: null,
-          dMethodCD: null,
-          cargoTypeCD: null,
-          unno: null,
-          temperature: null,
-          oogTop: null,
-          oogLeft: null,
-          oogRight: null,
-          oogBack: null,
-          oogFront: null,
-          cusCD: null,
-          isLocal: null,
-          terminalCD: "nah",
-          createdBy: "",
-          cntrClassCD: "1",
-          dMethodOutCD: "BAI-SALAN",
-          transistCD: "TO",
-          cjModeOutCD: "22R1",
-          // cXBay: "01",
-          // cXRow: "01",
-          // cXTier: "01",
-        });
+
+        setRowData((prev) => [...newRows, ...prev]);
+        setIsModalVisible(false);
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } catch (error) {
+        console.error("Error fetching existing codes:", error);
+        toast.error("Failed to fetch existing codes");
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, rowData, shipKey]);
+  }, [newRowsCount, mes, shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -562,21 +602,24 @@ const StowageBayPlan: React.FC = () => {
                 <InputShip />
               </Col>
               <Col className="gutter-row" span={5}>
-                <Cselect
+                <CoperatorSelect
                   style={{ width: "100%", height: "36px" }}
                   placeholder={`${t("kt")}`}
+                  onChange={(value) => setOperator(value)}
                 />
               </Col>
               <Col className="gutter-row" span={4}>
-                <Cselect
+                <CcargoTypeSelect
                   style={{ width: "100%", height: "36px" }}
                   placeholder={`${t("protype")}`}
+                  onChange={(value) => setCargoTypeCD(value)}
                 />
               </Col>
               <Col className="gutter-row" span={4}>
-                <Cselect
+                <CportFpodSelect
                   style={{ width: "100%", height: "36px" }}
                   placeholder={`${t("target")}`}
+                  onChange={(value) => setPodPort(value)}
                 />
               </Col>
               <Col className="gutter-row" span={4}>
