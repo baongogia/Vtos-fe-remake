@@ -14,65 +14,89 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 // import "./index.scss";
 import TextArea from "antd/es/input/TextArea";
 import { toast } from "react-toastify";
-import { getCntrDetails } from "@/services/om/api";
+import { getCntrDetails, getVermassInfo } from "@/services/om/api";
 
 const UpdateVGMInfor = () => {
     const t = useTranslations("UpdateVGMInfor");
     const [form] = Form.useForm();
     const [isFormValid, setIsFormValid] = useState(false);
-    const [container, setContainer] = useState<any[]>([]);
+    const [container, setContainer] = useState<any[]>([]); // Sử dụng mảng để chứa nhiều phần tử
+    const [vermass, setVermass] = useState<any[]>([]);
 
     const fetchDataCus = async (cntrNo: string) => {
         try {
-          // Tạo bộ lọc tìm kiếm dựa trên số container
-          const searchFilter: any = cntrNo
-            ? [{ key: "cntrNo", type: "ilike", value: cntrNo }]
-            : [];
-    
-          if (!cntrNo) {
-            toast.error("Vui lòng nhập số container");
-            return;
-          }
-    
-          const responseContainer = await getCntrDetails(searchFilter);
-          if (responseContainer.data && responseContainer.data.data) {
+            const searchFilter: any = cntrNo
+                ? [{ key: "cntrNo", type: "ilike", value: cntrNo }]
+                : [];
+
+            if (!cntrNo) {
+                toast.error("Vui lòng nhập số container");
+                return;
+            }
+            const responseContainer = await getCntrDetails(searchFilter);
+        if (responseContainer.data && responseContainer.data.data) {
             const { data } = responseContainer.data;
             if (data.length > 0) {
-              const formattedContainer = data.map((ctn: any) => ({
-                localSZPT: ctn.localSZPT, 
-                isoSZTP: ctn.isoSZTP, 
-                cWeight: ctn.cWeight, 
-                vgm: ctn.vgm,
-                sealNo: ctn.sealNo, 
-                sealNo1: ctn.sealNo1, 
-                cntrClassCD: ctn.cntrClassCD, 
-                cmStatus: ctn.cmStatus, 
-                oprCD: ctn.oprCD,  
-                shipCD: ctn.shipCD, 
-                shipYear: ctn.shipYear, 
-                shipVoy: ctn.shipVoy, 
-                imVoy: ctn.imVoy, 
-                exVoy: ctn.exVoy, 
-                etb: ctn.vesselSchedule.etb, 
-                etd: ctn.vesselSchedule.etd, 
-                atw: ctn.vesselSchedule.atw, 
-                atc: ctn.vesselSchedule.atc, 
-              }));
-    
-              setContainer(formattedContainer);
-              form.setFieldsValue(formattedContainer[0]); // Chỉ set giá trị đầu tiên nếu có
+                const formattedContainer = data.map((ctn: any) => ({
+                    cntrNo: ctn.cntrNo, 
+                    localSZPT: ctn.localSZPT,
+                    isoSZTP: ctn.isoSZTP,
+                    cWeight: ctn.cWeight,
+                    vgm: ctn.vgm,
+                    sealNo: ctn.sealNo,
+                    sealNo1: ctn.sealNo1,
+                    cntrClassCD: ctn.cntrClassCD,
+                    cmStatus: ctn.cmStatus,
+                    oprCD: ctn.oprCD,
+                    shipCD: ctn.shipCD,
+                    shipYear: ctn.shipYear,
+                    shipVoy: ctn.shipVoy,
+                    imVoy: ctn.imVoy,
+                    exVoy: ctn.exVoy,
+                    etb: ctn.vesselSchedule.etb,
+                    etd: ctn.vesselSchedule.etd,
+                    atw: ctn.vesselSchedule.atw,
+                    atc: ctn.vesselSchedule.atc,
+                }));
+                // const formattedContainer = data[0];
+
+                setContainer(formattedContainer);
+                form.setFieldsValue(formattedContainer[0]); // Set giá trị ban đầu cho form nếu có dữ liệu
+
+                const containerNumbers = formattedContainer.map((ctn: any) => ctn.cntrNo);
+
+                const responseVermass = await getVermassInfo();
+                const { data: vermassData } = responseVermass.data;
+
+                const formattedVermass = vermassData
+                // .find((vermass: any) => vermass.cntrNo === formattedContainer.cntrNo);
+                    .filter((vermass: any) => containerNumbers.includes(vermass.cntrNo))
+                    .map((vermass: any) => ({
+                        masterRowguid: vermass.masterRowguid,
+                        staffCD: vermass.staffCD,
+                        companyName: vermass.companyName,
+                        updatedAt: vermass.updatedAt,
+                        weighMethod: vermass.weighMethod,
+                        address: vermass.address,
+                        city: vermass.city,
+                        country: vermass.country,
+                        remark: vermass.remark,
+                    }));
+
+                setVermass(formattedVermass);
+                // if (formattedVermass) {
+                //     form.setFieldsValue(formattedVermass);
+                // }
             } else {
-              toast.error("Không tìm thấy thông tin container");
+                toast.error("Không tìm thấy thông tin container");
             }
-          } else {
+        } else {
             toast.error("Lỗi khi lấy dữ liệu từ server");
-          }
-    
-        } catch (error: any) {
-          // console.error("Failed to fetch infor:", error);
-          toast.error(error.response?.data || "Error fetching container data");
         }
-      };
+        } catch (error: any) {
+            toast.error(error.response?.data || "Error fetching container data");
+        }
+    };
 
     const handleFormChange = () => {
         const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
@@ -114,29 +138,30 @@ const UpdateVGMInfor = () => {
                                 fontWeight: "bold",
                                 backgroundColor: "white",
                                 color: "#EFB008",
-                                opacity: "0.3 : 1",
                             }}
                             onClick={() => {
                                 const containerNo = form.getFieldValue("cntrNo");
                                 if (containerNo) {
-                                  fetchDataCus(containerNo);
+                                    fetchDataCus(containerNo);
                                 } else {
-                                  toast.error("Vui lòng nhập số container");
+                                    toast.error("Vui lòng nhập số container");
                                 }
-                              }}
+                            }}
                         >
                             <AiOutlineLoading3Quarters size={20} /> {t("query")}
                         </Button>
                     </div>
                 </section>
+
+                {/* Fields section */}
                 <section>
-                {container
-                .slice(0, 4)
-                .map(() => (
-                  <>
+                    {container
+                                .slice(0, 4)
+                                .map(() => (
+                                <>
                     <Row gutter={24}>
-                        {/* section left 1 */}
                         <Col className="px-3" span={24}>
+                            
                             <Divider
                                 style={{ borderColor: "#808080" }}
                                 orientation="left"
@@ -145,14 +170,14 @@ const UpdateVGMInfor = () => {
                                 {t("ctnInfor")}
                             </Divider>
                             <Row gutter={25}>
-
+                            
                                 {/* First row */}
                                 <Col span={8}>
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="container.oprCD"
-                                        name="container.oprCD"
+                                        id="oprCD"
+                                        name="oprCD"
                                         rules={[{ required: true, message: t("fillIn") + t("operator") }]}
                                     >
                                         <CInputLabel label={t("operator")} disabled />
@@ -354,11 +379,16 @@ const UpdateVGMInfor = () => {
                                     </Form.Item>
                                 </Col>
 
-
+                                
                             </Row>
+                            
                         </Col>
 
                         <Col className="px-3" span={24}>
+                            {vermass
+                            .slice(0, 4)
+                            .map(() => (
+                            <>
                             <Divider
                                 style={{ borderColor: "#808080" }}
                                 orientation="left"
@@ -373,8 +403,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="documentNum"
-                                        name="documentNum"
+                                        id="masterRowguid"
+                                        name="masterRowguid"
                                         rules={[{ required: true, message: t("fillIn") + t("documentNum") }]}
                                     >
                                         <CInputLabel label={t("documentNum")} />
@@ -384,8 +414,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="weighingOperator"
-                                        name="weighingOperator"
+                                        id="staffCD"
+                                        name="staffCD"
                                         rules={[{ required: true, message: t("fillIn") + t("weighingOperator") }]}
                                     >
                                         <CInputLabel label={t("weighingOperator")} />
@@ -395,8 +425,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="company"
-                                        name="company"
+                                        id="companyName"
+                                        name="companyName"
                                         rules={[{ required: true, message: t("fillIn") + t("company") }]}
                                     >
                                         <CInputLabel label={t("company")} />
@@ -408,8 +438,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="documentDate"
-                                        name="documentDate"
+                                        id="updatedAt"
+                                        name="updatedAt"
                                         rules={[{ required: true, message: t("fillIn") + t("documentDate") }]}
                                     >
                                         <CdatePicker placeholder={t("documentDate")} style={{ width: '100%', height: "36px", borderRadius: 8 }} />
@@ -419,8 +449,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="method"
-                                        name="method"
+                                        id="weighMethod"
+                                        name="weighMethod"
                                         rules={[{ required: true, message: t("fillIn") + t("method") }]}
                                     >
                                         <CInputLabel label={t("method")} />
@@ -447,8 +477,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="cWeight"
-                                        name="cWeight"
+                                        id="city"
+                                        name="city"
                                         rules={[{ required: true, message: t("fillIn") + t("city") }]}
                                     >
                                         <CInputLabel label={t("city")} />
@@ -458,8 +488,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="weight"
-                                        name="weight"
+                                        id="country"
+                                        name="country"
                                         rules={[{ required: true, message: t("fillIn") + t("nation") }]}
                                     >
                                         <CInputLabel label={t("nation")} />
@@ -472,8 +502,8 @@ const UpdateVGMInfor = () => {
                                     <Form.Item
                                         className="antd-form__item"
                                         required={false}
-                                        id="weight"
-                                        name="weight"
+                                        id="remark"
+                                        name="remark"
                                         rules={[{ required: true, message: t("fillIn") + t("note") }]}
                                     >
                                         <TextArea rows={4} placeholder={t("note")} style={{ color: "#999", fontSize: "16px" }} />
@@ -482,10 +512,12 @@ const UpdateVGMInfor = () => {
 
 
                             </Row>
+                            </>
+                        ))}
                         </Col>
+                        
                     </Row>
-                    </>
-                ))}
+                    </>))}
                 </section>
 
                 <div className="antd-form__save">

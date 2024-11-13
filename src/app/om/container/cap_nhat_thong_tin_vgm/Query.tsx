@@ -7,76 +7,89 @@ import { dtoVermassInfoCommand } from "@/model/om/container/vermassInfoCommand";
 import { getVermassInfo } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Radio,
-} from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Button, Form, Radio } from "antd";
 import { useTranslations } from "next-intl";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import { RadioChangeEvent } from "antd/lib";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import { RadioChangeEvent } from "antd/lib";
 
 const QueryVGMInfor: React.FC = () => {
-  const t = useTranslations("QueryVGMInfor");  const [isClient, setIsClient] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
+  const t = useTranslations("QueryVGMInfor");
+  const [isClient, setIsClient] = useState(false);
+  const [searchTerm, setSearchTerm] = useState(""); // Search term for container number
+  const [filterDateRange, setFilterDateRange] = useState<string[]>([]);
+  const [selectedFilter, setSelectedFilter] = useState<string | undefined>();
   const gridRef = useRef<AgGridReact>(null);
-  const [value, setValue] = useState();
   const [rowData, setRowData] = useState<dtoVermassInfoCommand[]>([]);
-  const fetchDataCus = async (searchText = "") => {
+  const [form] = Form.useForm();
+
+  const fetchDataCus = async (
+    searchText: string = "",
+    dateRange: string[] = [],
+    filterType: string = ""
+  ) => {
     try {
-      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-      const searchFilter: any = searchText
-        ? [{ key: "cntrNo", type: "ilike", value: searchText }]
-        : [];
+      const searchFilter: any = [
+        // Filter for `cntrNo` column (based on `ctnNum` input)
+        ...(searchText ? [{ key: "cntrNo", type: "ilike", value: searchText }] : []),
+  
+        // Filter for `updatedAt` column based on `dateRange`
+        ...(dateRange.length === 2 ? [{ key: "updatedAt", type: "between", value: dateRange }] : []),
+  
+        // Conditional filter for `updatedAt` or `weightDate` based on `filterType`
+        ...(filterType === "updateTime"
+          ? [{ key: "updatedAt", type: "notNull" }]
+          : filterType === "weightDate"
+          ? [{ key: "weightDate", type: "notNull" }]
+          : []),
+      ];
+  
+      // Fetch data with filters
       const res = await getVermassInfo(searchFilter);
       setRowData(res.data.data);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching customer data");
+      toast.error(error.response?.data || "Error fetching data");
     }
   };
 
-  // Cập nhật data mỗi khi thay đổi `searchTerm`
+  
+
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader();
+    }
+  }, [t]);
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
 
-  useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
-    }
-  }, [t]);
+  const onQuery = () => {
+    fetchDataCus(searchTerm, filterDateRange, selectedFilter || "");
+  };
 
-  useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
+  const onDateChange = (dates: any) => {
+    if (dates) {
+      setFilterDateRange(dates.map((date: any) => date.format("YYYY-MM-DD")));
+    } else {
+      setFilterDateRange([]);
     }
-  }, []);
+  };
 
   const onChange = (e: RadioChangeEvent) => {
-    console.log("radio checked", e.target.value);
-    setValue(e.target.value);
+    setSelectedFilter(e.target.value);
   };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "updatedAt", headerName: t("updateTime"), editable: false },
-      { field: "cntrNo", headerName: t("containerNo"), editable: false },
+      { field: "updatedAt", headerName: t("updateTime"), filter: "agDateColumnFilter", editable: false },
+      { field: "cntrNo", headerName: t("containerNo"), filter: "agTextColumnFilter", editable: false },
       { field: "shipKey", headerName: t("shipKey"), editable: false },
-      { field: "line", headerName: t("line"), editable: false },
+      { field: "masterRowguid", headerName: t("line"), editable: false },
       { field: "cntrClass", headerName: t("booking"), editable: false },
       { field: "country", headerName: t("country"), editable: false },
       { field: "city", headerName: t("city"), editable: false },
@@ -85,7 +98,7 @@ const QueryVGMInfor: React.FC = () => {
       { field: "companyName", headerName: t("companyName"), editable: false },
       { field: "address", headerName: t("address"), editable: false },
       { field: "workerName", headerName: t("workerName"), editable: false },
-      { field: "weighDate", headerName: t("weightDate"), editable: false },
+      { field: "weighDate", headerName: t("weightDate"), filter: "agDateColumnFilter", editable: false },
       { field: "weighMethod", headerName: t("weightMethod"), editable: false },
       { field: "remark", headerName: t("remarks"), editable: false },
     ],
@@ -93,58 +106,73 @@ const QueryVGMInfor: React.FC = () => {
   );
 
   useEffect(() => {
-    setIsClient(true); // Xác định client-side rendering
+    fetchDataCus(searchTerm, filterDateRange, selectedFilter || "");
+  }, [searchTerm, filterDateRange, selectedFilter]);
+
+  useEffect(() => {
+    setIsClient(true);
   }, []);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
     <div className="queryVGMInfor-container" style={{ width: "100%", height: "100%" }}>
       <div className="filter-container">
-        <div style={{width: "31%"}}>
-          <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+        <div style={{ width: "31%" }}>
+          <Form.Item name="dateRange">
+            <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" onChange={onDateChange} />
+          </Form.Item>
         </div>
-        <div style={{width: "31%"}} >
-          <Radio.Group onChange={onChange} value={value} className="radioGroup">
+        <div style={{ width: "31%" }}>
+        <Form.Item name="updateTime">
+          <Radio.Group onChange={onChange} value={selectedFilter} className="radioGroup">
             <CRadio value={"updateTime"}>{t("updateTime")}</CRadio>
             <CRadio value={"weightDate"}>{t("weightDate")}</CRadio>
           </Radio.Group>
+          </Form.Item>
         </div>
-        <div style={{width: "31%"}}>
-          <CInputLabel label={t("ctnNum")} />
+        <div style={{ width: "31%" }}>
+          {/* <CInputLabel label={t("ctnNum")} /> */}
+          <Form.Item name="ctnNum" rules={[{ required: true, message: t("searchRequired") }]}>
+            <CInputLabel label={t("ctnNum")} value="cntrNo" />
+          </Form.Item>
         </div>
-        <div style={{width: "7%", display: "flex", justifyContent: "end"}}>
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                // padding: "18px",
-                height: "36px",
-                // marginRight: "12px",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                color: "#EFB008",
-                opacity: "0.3 : 1",
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} />{t("query")}
-            </Button>
+        <div style={{ width: "7%", display: "flex", justifyContent: "end" }}>
+          <Button
+            className="btn-query"
+            htmlType="submit"
+            style={{
+              height: "36px",
+              border: "1px solid #EFB008",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#EFB008",
+              opacity: "1",
+            }}
+            onClick={() => {
+              form
+                .validateFields()
+                .then(() => {
+                  onQuery();
+                })
+                .catch((errorInfo) => {
+                  console.log("Validation Failed:", errorInfo);
+                });
+            }}
+          >
+            <AiOutlineLoading3Quarters size={20} />
+            {t("query")}
+          </Button>
         </div>
       </div>
 
       <div style={{ marginBottom: "12px" }}>
         <InputSearch placeholder={t("search")} onSearch={onSearch} />
       </div>
-      <AgGridComponent
-        rowData={rowData}
-        columnDefs={columnDefs}
-        gridRef={gridRef}
-        maxRowsVisible={12}
-      />
+      <AgGridComponent rowData={rowData} columnDefs={columnDefs} gridRef={gridRef} maxRowsVisible={12} />
     </div>
   );
 };
