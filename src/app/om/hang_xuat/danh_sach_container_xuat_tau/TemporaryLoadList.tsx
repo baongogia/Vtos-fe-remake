@@ -60,30 +60,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [cargoTypeOptions, setCargoTypeOptions] = useState<string[]>([]);
   const [statusOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-
-  useEffect(() => {
-    const fetchCargoTypeCodes = async () => {
-      try {
-        const response = await getCargoType();
-        const rowData = response.data.data;
-        if (rowData && Array.isArray(rowData)) {
-          const codes = rowData.map((item) => item.code);
-          setCargoTypeOptions(codes);
-        }
-      } catch (error) {
-        console.error(
-          "Error fetching cargo type codes:",
-          error,
-          cargoTypeOptions
-        );
-      }
-    };
-    fetchCargoTypeCodes();
-  }, [cargoTypeOptions]);
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
@@ -961,6 +940,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
                     <Col className="gutter-row" span={5}>
                       <CoperatorSelect
+                        isOpr
                         style={{
                           width: "100%",
                           height: "36px",

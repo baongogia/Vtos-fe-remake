@@ -2,6 +2,7 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -623,7 +624,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     </Col>
                     <Col className="gutter-row" span={8}>
                       <Form.Item name="contType">
-                        <Cselect
+                        <CntrTypeSelect
                           placeholder={t("contype")}
                           style={{
                             width: "100%",

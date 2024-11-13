@@ -118,11 +118,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
       console.log(error);
     }
   };
-
-  useEffect(() => {
-    fetchDataCus();
-  }, []);
-
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
@@ -626,8 +621,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           status: null,
           blNo: null,
           sealNo: null,
-          sealNo1: null,
-          sealNo2: null,
           portCD: null,
           oprCD1: null,
           oprCD: null,
@@ -764,7 +757,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           cntrClassCD: "",
           transistCD: null,
           isLocal: null,
-          createdBy: "",
         });
       }
       // Use unshift to add new rows to the top
