@@ -131,7 +131,7 @@ const ContainerListQuery: React.FC = () => {
         area: area.area,
       }));
 
-      setRowData(responseContainers.data);
+      setRowData(responseContainers.data.data);
       setTerminals(formattedTerminals);
       setOperators(formattedOperators);
       setCargoTypes(formattedCargoTypes);
@@ -368,32 +368,32 @@ const ContainerListQuery: React.FC = () => {
   };
 
   const columnDefs: ColDef[] = useMemo(() => [
-      { field: "status", headerName: t("status"), editable: true },
-      { field: "containerNumber", headerName: t("containerNumber"), editable: true, },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "feType", headerName: t("feType"), editable: true },
-      { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
+      { field: "cmStatus", headerName: t("status"), editable: true },
+      { field: "cntrNo", headerName: t("containerNumber"), editable: true, },
+      { field: "oprCD", headerName: t("operator"), editable: true },
+      { field: "localSZPT", headerName: t("size"), editable: true },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "status", headerName: t("feType"), editable: true },
+      { field: "cmdWeight", headerName: t("cargoWeight"), editable: true },
       { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "weightGroup", headerName: t("weightGroup"), editable: true },
-      { field: "portOfLoading", headerName: t("portOfLoading"), editable: true, },
-      { field: "dischargePort", headerName: t("dischargePort"), editable: true, },
-      { field: "destinationPort", headerName: t("destinationPort"), editable: true, },
-      { field: "owner", headerName: t("owner"), editable: true },
+      { field: "cWeight", headerName: t("weightGroup"), editable: true },
+      { field: "pod", headerName: t("portOfLoading"), editable: true, },
+      { field: "portCD", headerName: t("dischargePort"), editable: true, },
+      { field: "fPod", headerName: t("destinationPort"), editable: true, },
+      { field: "customer.cusName", headerName: t("owner"), editable: true },
       { field: "cargoType", headerName: t("cargoType"), editable: true },
-      { field: "cargoDescription", headerName: t("cargoDescription"), editable: true, },
+      { field: "cargoType.description", headerName: t("cargoDescription"), editable: true, },
       { field: "class", headerName: t("class"), editable: true },
       { field: "unno", headerName: t("unno"), editable: true },
       { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "notes", headerName: t("notes"), editable: true },
+      { field: "note", headerName: t("notes"), editable: true },
       { field: "oogTop", headerName: t("oogTop"), editable: true },
       { field: "oogLeft", headerName: t("oogLeft"), editable: true },
       { field: "oogRight", headerName: t("oogRight"), editable: true },
       { field: "oogBack", headerName: t("oogBack"), editable: true },
       { field: "oogFront", headerName: t("oogFront"), editable: true },
-      { field: "paymentTerms", headerName: t("paymentTerms"), editable: true },
-      { field: "unloadingInstructions", headerName: t("unloadingInstructions"), editable: true, },
+      { field: "term", headerName: t("paymentTerms"), editable: true },
+      { field: "hInCD", headerName: t("unloadingInstructions"), editable: true, },
     ],
     [t] 
   );
