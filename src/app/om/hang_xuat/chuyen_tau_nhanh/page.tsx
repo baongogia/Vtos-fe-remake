@@ -221,7 +221,7 @@ const FastVesselTransfer: React.FC = () => {
                       color: "#EFB008",
                     }}
                   >
-                    {t("searchcont")}
+                    {t("truyvan")}
                   </Button>
                   {/* <Button
                     className="btn-query"

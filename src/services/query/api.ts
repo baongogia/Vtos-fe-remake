@@ -9,3 +9,8 @@ export const getOperatorReal = () => {
 export const getContainerType = () => {
   return api.get(`/v1/om/type-cont`);
 };
+
+//load cảng đích
+export const getFpod = () => {
+  return api.get(`/v1/om/fpod`);
+};

@@ -3,6 +3,8 @@
 import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -599,6 +601,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     gutter={12}
                   >
                     <Col className="gutter-row" span={12}>
+                      {/* BE kh tìm thấy */}
                       <Form.Item name="bookNo">
                         <Cselect
                           placeholder={t("bookingNumber")}
@@ -612,7 +615,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     </Col>
                     <Col className="gutter-row" span={12}>
                       <Form.Item name="oprCD">
-                        <Cselect
+                        <CoperatorSelect
+                          isOpr
                           placeholder={t("kt")}
                           style={{
                             width: "100%",
@@ -623,6 +627,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={8}>
+                      {/* chưa biết trường loại container */}
                       <Form.Item name="contType">
                         <CntrTypeSelect
                           placeholder={t("contype")}
@@ -648,7 +653,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     </Col>
                     <Col className="gutter-row" span={8}>
                       <Form.Item name="fpod">
-                        <Cselect
+                        <CportFpodSelect
                           placeholder={t("target")}
                           style={{
                             width: "100%",

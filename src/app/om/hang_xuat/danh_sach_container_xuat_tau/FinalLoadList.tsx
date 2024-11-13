@@ -3,6 +3,7 @@
 import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -871,12 +872,12 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                     </Col>
                     <Col className="gutter-row" span={5}>
                       <Form.Item name="pod">
-                        <Cselect
-                          placeholder={t("dischargePort")}
+                        <CportDtlSelect
                           style={{
                             width: "100%",
                             height: "36px",
                           }}
+                          placeholder={t("dischargePort")}
                         />
                       </Form.Item>
                     </Col>
@@ -894,6 +895,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                     <Col className="gutter-row" span={5}>
                       <Form.Item name="oprCD">
                         <CoperatorSelect
+                          isOpr
                           placeholder={t("operator")}
                           style={{
                             width: "100%",

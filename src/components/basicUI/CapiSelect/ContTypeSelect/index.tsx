@@ -36,9 +36,7 @@ const CntrTypeSelect: React.FC<MySelectProps> = ({
   const fetchCntrClass = async () => {
     try {
       const res = await getContainerType();
-      console.log(res);
-
-      const allData = res.data.data;
+      const allData = res.data;
       const formattedData: CntrTypeData[] = allData.map(
         (cntrType: { code: string; description: string }): CntrTypeData => ({
           code: cntrType.code || "",

@@ -25,6 +25,7 @@ type OperatorData = {
   id: number;
   cusID: string;
   cusName: string;
+  vatCD?: string;
   isOpr?: boolean;
   isOwner?: boolean;
   isAgency?: boolean;
@@ -55,6 +56,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
           id: number;
           cusID: string;
           cusName: string;
+          vatCD: string;
           isOpr: boolean;
           isAgency: boolean;
           isOwner: boolean;
@@ -62,6 +64,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
           id: operator.id,
           cusID: operator.cusID || "",
           cusName: operator.cusName || "",
+          vatCD: operator.vatCD || "",
           isOpr: operator.isOpr,
           isAgency: operator.isAgency,
           isOwner: operator.isOwner,
@@ -99,11 +102,16 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
       showSearch={showSearch}
       mode={mode}
       optionFilterProp="label"
-      options={operators.map((operator) => ({
-        key: operator.id,
-        value: operator.id,
-        label: operator.cusID,
-      }))}
+      options={[
+        { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+        ...operators.map((operators) => ({
+          key: operators.cusID,
+          value: operators.cusID,
+          label: isOwner
+            ? `${operators.vatCD}-${operators.cusName}`
+            : operators.cusName,
+        })),
+      ]}
     />
   );
 };
