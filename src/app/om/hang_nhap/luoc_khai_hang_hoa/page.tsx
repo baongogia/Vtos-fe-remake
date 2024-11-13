@@ -27,6 +27,7 @@ import {
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { toast } from "react-toastify";
 import { validateField } from "@/utils/client/validateTable/validateField ";
+import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
 
 const ProductManifest: React.FC = () => {
   // Translations
@@ -43,10 +44,9 @@ const ProductManifest: React.FC = () => {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [blNumbers, setBlNumbers] = useState<string[]>([]);
-  const [portOfLoading, setPortOfLoading] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [shipKey, setShipKey] = useState<string>("");
+  const [portOfLoading, setPortOfLoading] = useState("");
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -57,19 +57,13 @@ const ProductManifest: React.FC = () => {
       try {
         const res = await getListContainerExport();
         const allData = res.data.data;
-
         // Filter data based on search term if provided
-        const filteredData = searchText
-          ? allData.filter(
-              (item: dtoMnfLd) =>
-                item.vgm === true &&
-                item.shipKey === shipKey &&
-                item.blNo?.toString().includes(searchText) // Apply searchText if provided
-            )
-          : allData.filter(
-              (item: dtoMnfLd) => item.vgm === true && item.shipKey === shipKey // Only check vgm and shipKey if no searchText
-            );
-
+        const filteredData = allData.filter(
+          (item: dtoMnfLd) =>
+            item.shipKey === shipKey &&
+            (!searchText || item.blNo?.toString().includes(searchText)) &&
+            (!portOfLoading || item.cCangXD?.trim() === portOfLoading)
+        );
         // Calculate occurrences of each blNo and set quantity accordingly
         const blNoCounts: Record<string, number> = {};
         filteredData.forEach((item: dtoMnfLd) => {
@@ -78,16 +72,6 @@ const ProductManifest: React.FC = () => {
           }
         });
 
-        // Set blNumbers based on the filtered data
-        const blNumbersFromData = allData
-          .filter((item: any) => item.vgm === true && item.blNo)
-          .map((item: any) => item.blNo);
-        setBlNumbers(blNumbersFromData);
-        // Set portofloading based on the filtered data
-        const portsFromData = allData
-          .filter((item: any) => item.vgm === true && item.cCangXD)
-          .map((item: any) => item.cCangXD);
-        setPortOfLoading(portsFromData);
         // Map data to include quantity based on blNo counts
         const dataWithQuantity = filteredData.map((item: dtoMnfLd) => ({
           ...item,
@@ -100,7 +84,7 @@ const ProductManifest: React.FC = () => {
         toast.error(error.response.data);
       }
     },
-    [shipKey]
+    [shipKey, portOfLoading]
   );
 
   // Get shipkey from local storage
@@ -289,14 +273,14 @@ const ProductManifest: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by code within editedRows (keep the latest entry)
+      // Bước 1: Loại bỏ các bản ghi trùng lặp trong editedRows và chỉ giữ lại bản ghi cuối cùng
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.code === row.code);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoMnfLd[]);
 
-      // Check if there are any duplicate code entries compared to rowDataTemp
+      // Bước 2: Kiểm tra bản ghi trùng lặp với rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) => existingRow.code === row.code && existingRow !== row
@@ -310,6 +294,8 @@ const ProductManifest: React.FC = () => {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
+
+      // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<number>();
       const newRows = editedRows.filter(
         (row) => !rowDataTemp.some((existing) => existing.code === row.code)
@@ -324,13 +310,13 @@ const ProductManifest: React.FC = () => {
         }
         return false;
       });
+
       try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        // Bước 4: Kiểm tra tính hợp lệ của từng dòng trước khi lưu
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
         if (invalidRows.length > 0) {
           toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -342,26 +328,29 @@ const ProductManifest: React.FC = () => {
           return; // Dừng lại nếu có lỗi
         }
 
-        // Xử lý thêm các hàng mới
+        // Bước 5: Thực hiện thêm các hàng mới
         if (newRows.length > 0) {
-          await Promise.all(
+          const newEntries = await Promise.all(
             newRows.map(async (row) => {
               const filteredRow = Object.fromEntries(
                 Object.entries(row).filter(([, value]) => value !== "")
               ) as dtoMnfLd;
-              await addListContainerExport(filteredRow);
+              const response = await addListContainerExport(filteredRow);
+              return response.data; // Trả về dữ liệu của bản ghi vừa thêm
             })
           );
+
+          // Thêm các hàng mới vào `rowData` để hiển thị ngay lập tức
+          setRowData((prev) => [...newEntries, ...prev]);
           toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.newCustomersAdded", { count: newEntries.length })
           );
         }
 
-        // Xử lý cập nhật các hàng đã có
+        // Bước 6: Thực hiện cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
             updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
               const updatedRow = {
                 ...row,
                 code: row.code,
@@ -411,7 +400,7 @@ const ProductManifest: React.FC = () => {
           );
         }
 
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
             editedRows.some((editedRow) => editedRow.code === row.code)
@@ -419,8 +408,12 @@ const ProductManifest: React.FC = () => {
               : row
           )
         );
+
+        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
         setEditedRows([]);
         setDuplicateCusIDs([]);
+
+        // Gọi lại `fetchDataCus` để đồng bộ dữ liệu từ backend
         fetchDataCus();
       } catch (error: any) {
         const errorMessage =
@@ -438,66 +431,77 @@ const ProductManifest: React.FC = () => {
   }, []);
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
+  const handleModalOk = useCallback(async () => {
     if (newRowsCount > 0) {
-      const existingCodes = new Set(rowData.map((row) => row.code));
-      const newRows: dtoMnfLd[] = [];
-      let currentCode = 9;
-      for (let i = 0; i < newRowsCount; i++) {
-        while (existingCodes.has(currentCode)) {
-          currentCode++;
+      try {
+        const response = await getListContainerExport();
+        const existingCodes = new Set(
+          response.data.data.map((item: any) => item.code)
+        );
+
+        const newRows: dtoMnfLd[] = [];
+        let newCode = 1;
+
+        for (let i = 0; i < newRowsCount; i++) {
+          while (existingCodes.has(newCode)) {
+            newCode++;
+          }
+
+          newRows.push({
+            code: newCode,
+            shipKey: shipKey,
+            quantity: 0,
+            blNo: "",
+            cntrNo: "",
+            oprCD: "",
+            localSZPT: "",
+            isoSZTP: "",
+            status: "",
+            cWeight: 0,
+            vgm: false,
+            cmdWeight: 0,
+            sealNo: "",
+            sealNo2: "",
+            cCangXD: "",
+            pod: "",
+            fpod: "",
+            cjModeCD: "",
+            dMethodCD: "",
+            cusCD: "",
+            cargoTypeCD: "",
+            cmdCD: "",
+            class: "",
+            unno: "",
+            temperature: "",
+            vent: 0,
+            ventUnit: "",
+            cntrClass: "",
+            isLocal: "",
+            note: "",
+            oogTop: 0,
+            oogLeft: 0,
+            oogRight: 0,
+            oogBack: 0,
+            oogFront: 0,
+            term: "",
+            sttMnf: "",
+            transistCD: "",
+            terminalCD: "",
+            hInsCD: "",
+          });
+          existingCodes.add(newCode);
         }
-        newRows.push({
-          code: currentCode,
-          shipKey: shipKey,
-          quantity: 0,
-          blNo: "",
-          cntrNo: "",
-          oprCD: "",
-          localSZPT: "",
-          isoSZTP: "",
-          status: "",
-          cWeight: 0,
-          vgm: false,
-          cmdWeight: 0,
-          sealNo: "",
-          sealNo2: "",
-          cCangXD: "",
-          pod: "",
-          fpod: "",
-          cjModeCD: "",
-          dMethodCD: "",
-          cusCD: "",
-          cargoTypeCD: "",
-          cmdCD: "",
-          class: "",
-          unno: "",
-          temperature: "",
-          vent: 0,
-          ventUnit: "",
-          cntrClass: "",
-          isLocal: "",
-          note: "",
-          oogTop: 0,
-          oogLeft: 0,
-          oogRight: 0,
-          oogBack: 0,
-          oogFront: 0,
-          term: "",
-          sttMnf: "",
-          transistCD: "",
-          terminalCD: "",
-          hInsCD: "",
-        });
+        setRowData((prev) => [...newRows, ...prev]);
+        setIsModalVisible(false);
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } catch (error) {
+        console.error("Error fetching existing codes:", error);
+        toast.error("Failed to fetch existing codes");
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, rowData, shipKey]);
+  }, [newRowsCount, mes, shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -564,17 +568,15 @@ const ProductManifest: React.FC = () => {
                   <Cselect
                     style={{ width: "100%", height: "100%" }}
                     placeholder={`${t("blNumber")}`}
-                    options={blNumbers.map((bl) => ({ value: bl, label: bl }))}
                   />
                 </Col>
                 <Col className="gutter-row" span={7}>
-                  <Cselect
+                  <CportDtlSelect
                     style={{ width: "100%", height: "100%" }}
                     placeholder={`${t("portOfLoading")}`}
-                    options={portOfLoading.map((port) => ({
-                      value: port,
-                      label: port,
-                    }))}
+                    onChange={(value) => {
+                      setPortOfLoading(value);
+                    }}
                   />
                 </Col>
                 <Col span={2}>

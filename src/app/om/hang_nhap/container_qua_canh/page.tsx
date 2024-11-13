@@ -56,11 +56,9 @@ const TransitContainer: React.FC = () => {
           ? allData.filter(
               (item: dtoCntrThru) =>
                 item.shipKey === shipKey &&
-                item.cntrNo?.toString().includes(searchText) // Apply searchText if provided
+                item.cntrNo?.toString().includes(searchText)
             )
-          : allData.filter(
-              (item: dtoCntrThru) => !!item.vgm && item.shipKey === shipKey // Only check vgm and shipKey if no searchText
-            );
+          : allData.filter((item: dtoCntrThru) => item.shipKey === shipKey);
 
         setrowDataTemp(filteredData);
         setRowData(filteredData);

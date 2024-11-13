@@ -152,6 +152,7 @@ export interface dtoCntrDetails {
   createdAt?: string | null;
   updatedAt?: string | null;
   code?: number | null;
+  quantity?: number | null;
   cntrNo?: string | null;
   status?: string | null;
   blNo?: string | null;
@@ -161,6 +162,7 @@ export interface dtoCntrDetails {
   oprCD?: string | null;
   cmdCD?: string | null;
   cBlock?: string | null;
+  sealNo1?: string | null;
   cBay?: string | null;
   cRow?: string | null;
   cTier?: string | null;
@@ -299,8 +301,26 @@ export interface dtoCntrDetails {
   dMode?: Mode | null;
   dModeOut?: Mode | null;
   customer?: Customer | null;
-  classMode?: { id?: string | null; createdAt?: string | null; updatedAt?: string | null; classCode?: string | null; className?: string | null; } | null;
-  transitMode?: { id?: string | null; createdAt?: string | null; updatedAt?: string | null; transitCD?: string | null; transitName?: string | null; } | null;
-  hangngoaiMode?: { id?: string | null; createdAt?: string | null; updatedAt?: string | null; hangngoaiCode?: string | null; hangngoaiName?: string | null; } | null;
+  classMode?: {
+    id?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    classCode?: string | null;
+    className?: string | null;
+  } | null;
+  transitMode?: {
+    id?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    transitCD?: string | null;
+    transitName?: string | null;
+  } | null;
+  hangngoaiMode?: {
+    id?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    hangngoaiCode?: string | null;
+    hangngoaiName?: string | null;
+  } | null;
   stateMode?: StateMode | null;
 }

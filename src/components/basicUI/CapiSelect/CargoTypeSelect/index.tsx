@@ -39,8 +39,8 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
       const allData = res.data.data;
       const formattedData: CargoTypeData[] = allData.map(
         (cargoType: { description: string; code: string }): CargoTypeData => ({
-          cargoTypeName: cargoType.description || "",
-          cargoTypeCode: cargoType.code || "",
+          cargoTypeName: cargoType.code || "",
+          cargoTypeCode: cargoType.description || "",
         })
       );
       setCargoTypes(formattedData);
