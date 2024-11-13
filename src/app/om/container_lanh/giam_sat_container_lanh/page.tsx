@@ -69,6 +69,7 @@ function ReeferContainerMonitor() {
               },
             ]
           : [];
+        const formattedDate = new Date(checkDate).toISOString();
 
         if (oprCD)
           searchFilter.push({
@@ -90,7 +91,7 @@ function ReeferContainerMonitor() {
           searchFilter.push({
             key: "cntrRfDTL.checkDate",
             type: "=",
-            value: checkDate,
+            value: formattedDate,
           });
         if (delivery)
           searchFilter.push({

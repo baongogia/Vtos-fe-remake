@@ -16,7 +16,11 @@ type SearchFilter = {
   type: FilterOperationType;
   value: any;
 };
-
+//5.6 Lịch sử giám sát container lạnh
+export const getReeferMonitorDetail = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/reefer-monitor-detail?${queryString}`);
+};
 //cắm rút container lạnh
 export const getRefeerOnOff = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);

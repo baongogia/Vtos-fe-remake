@@ -1,8 +1,9 @@
+/* eslint-disable react/jsx-key */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
-import CcheckBox from "@/components/basicUI/CcheckBox";
+
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -27,7 +28,7 @@ interface FormValues {
   cntrClass?: string;
   paymentType?: string;
   paymentChk?: boolean;
-  localSZPT?: string;
+  checkedValues?: string;
 }
 function ReportReeferContOutput() {
   const t = useTranslations("ReportReeferContOutput");
@@ -38,11 +39,21 @@ function ReportReeferContOutput() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [allSelected, setAllSelected] = useState(false);
 
-  const handleAllChange = (e: any) => {
-    setAllSelected(e.target.checked);
+  // Trạng thái lưu các giá trị đang được check
+  // Khai báo kiểu dữ liệu của checkedValues là string[]
+  const [checkedValues, setCheckedValues] = useState<string[]>([]);
+
+  const options = ["20", "40", "45"];
+
+  const onChange = (checkedValues: string[]) => {
+    if (checkedValues.includes("All")) {
+      setCheckedValues(["All", ...options]);
+    } else {
+      setCheckedValues(checkedValues);
+    }
   };
+
   const fetchReeferContMonitor = useCallback(
     async (
       searchTerm: string = "",
@@ -52,7 +63,7 @@ function ReportReeferContOutput() {
       cntrClass?: string,
       paymentType?: string,
       paymentChk?: boolean,
-      localSZPT?: string
+      checkedValues?: string
     ) => {
       try {
         const searchFilter: any = searchTerm
@@ -68,14 +79,14 @@ function ReportReeferContOutput() {
         if (datePlugIn)
           searchFilter.push({
             key: "datePlugIn",
-            type: ">=",
-            value: datePlugIn,
+            type: FilterOperationType.Gte,
+            value: new Date(datePlugIn).toISOString(),
           });
         if (datePlugOut)
           searchFilter.push({
             key: "datePlugOut",
-            type: ">=",
-            value: datePlugOut,
+            type: FilterOperationType.Lte,
+            value: new Date(datePlugOut).toISOString(),
           });
         if (oprCode)
           searchFilter.push({ key: "oprCode", type: "=", value: oprCode });
@@ -97,11 +108,11 @@ function ReportReeferContOutput() {
             type: FilterOperationType.Eq,
             value: paymentChk,
           });
-        if (localSZPT)
+        if (checkedValues)
           searchFilter.push({
             key: "localSZPT",
             type: FilterOperationType.ArrayContains,
-            value: localSZPT,
+            value: checkedValues,
           });
 
         const res = await getReportReeferInYard(searchFilter);
@@ -123,7 +134,7 @@ function ReportReeferContOutput() {
       values.cntrClass,
       values.paymentType,
       values.paymentChk,
-      values.localSZPT
+      values.checkedValues
     );
   };
   // Updated column definitions
@@ -304,7 +315,7 @@ function ReportReeferContOutput() {
                   </Col>
                   <Col className="gutter-row" span={12}>
                     <Cselect
-                      placeholder={t("selectType")}
+                      placeholder={t("sType")}
                       style={{ width: "100%", height: "36px" }}
                       options={[
                         { value: "1", label: t("currentlyPlugged") },
@@ -316,34 +327,38 @@ function ReportReeferContOutput() {
                   </Col>
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="localSZPT">
-                      <Checkbox.Group>
-                        <Row>
+                      <Row>
+                        <Checkbox.Group
+                          value={checkedValues}
+                          onChange={onChange}
+                        >
                           <Col style={{ marginBottom: "8px" }} span={24}>
-                            <CcheckBox
-                              value={null}
-                              checked={allSelected}
-                              onChange={handleAllChange}
+                            <Checkbox
+                              value="All"
+                              onChange={() => {
+                                setCheckedValues(
+                                  checkedValues.includes("All")
+                                    ? []
+                                    : ["All", ...options]
+                                );
+                              }}
                             >
                               Tất cả
-                            </CcheckBox>
+                            </Checkbox>
                           </Col>
-                          <Col className="gutter-row" span={8}>
-                            <CcheckBox value="20" disabled={allSelected}>
-                              20
-                            </CcheckBox>
-                          </Col>
-                          <Col className="gutter-row" span={8}>
-                            <CcheckBox value="40" disabled={allSelected}>
-                              40
-                            </CcheckBox>
-                          </Col>
-                          <Col className="gutter-row" span={8}>
-                            <CcheckBox value="45" disabled={allSelected}>
-                              45
-                            </CcheckBox>
-                          </Col>
-                        </Row>
-                      </Checkbox.Group>
+                          {options.map((option) => (
+                            <Col className="gutter-row" span={7}>
+                              <Checkbox
+                                key={option} // Thêm prop "key" cho từng checkbox
+                                value={option}
+                                disabled={checkedValues.includes("All")}
+                              >
+                                {option}
+                              </Checkbox>
+                            </Col>
+                          ))}
+                        </Checkbox.Group>
+                      </Row>
                     </Form.Item>
                   </Col>
                 </Row>

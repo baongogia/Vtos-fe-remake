@@ -306,7 +306,6 @@
     "Add rule": "Add rule",
     "terminal": "Terminal",
     "code": "Code",
-
     "Fax": "Fax",
     "Email": "Email",
     "VATCode": "VAT Code",
@@ -324,7 +323,6 @@
     "plsvalid": "Please enter a valid number of rows to add.",
     "selectrowdel": "Selected rows deleted successfully!",
     "norowdel": "No rows selected to delete.",
-
     "Customer Type": "Customer Type",
     "Phone": "Phone",
     "add": "Add new row",
@@ -556,7 +554,6 @@
     "search": "Search...",
     "fillIn": "Please fill in ",
     "add": "Add new row",
-
     "pod": "POD",
     "fpod": "FPOD",
     "cjModeCD": "CJ Mode Code",
@@ -583,7 +580,6 @@
     "terminalCD": "Terminal Code",
     "shipCD": "Ship Code",
     "shipYear": "Ship Year",
-
     "datasave": "Data saved successfully!",
     "addrow": "rows added successfully!",
     "rowadd": "Add rows",
@@ -770,7 +766,6 @@
     "transistCD": "Transit Code",
     "isLocal": "Local",
     "createdBy": "Created By",
-
     "isShipside": "Ship Side",
     "cCangXD": "Port Of Loading",
     "fpod": "Destination Port"
@@ -965,7 +960,6 @@
     "transistCD": "Transit Code",
     "isLocal": "Local",
     "createdBy": "Created By",
-
     "isShipside": "Ship Side",
     "cCangXD": "Port Of Loading",
     "fpod": "Destination Port"
@@ -1173,7 +1167,7 @@
     "city": "City",
     "nation": "Nation",
     "note": "Notes",
-    "query":"Query"
+    "query": "Query"
   },
   "CustomsDeclarationUpdate": {
     "hqDeclaration": "Customs Declaration",
@@ -1598,7 +1592,6 @@
     "plsvalid": "Please enter a valid number of rows to add.",
     "selectrowdel": "Selected rows deleted successfully!",
     "norowdel": "No rows selected to delete.",
-
     "cntrClass": "Container Class",
     "containerNumber": "Container Number",
     "operator": "Operator",
@@ -1959,7 +1952,7 @@
   },
   "ContainerInforQuery": {
     "errorEnterShipName": "Please enter the Container Number",
-    "query":"Query",
+    "query": "Query",
     "internalCode": "Internal code",
     "size": "Size",
     "temperature": "Temperature",
@@ -2024,7 +2017,8 @@
     "internalNote": "Internal note",
     "ctnInformation": "Container Information",
     "shipInformation": "Ship Information",
-    "otherRelatedInfor": "Other Related Information"
+    "otherRelatedInfor": "Other Related Information",
+    "fillIn": "\"Vui lòng điền\""
   },
   "SiderCD": {
     "gateOperationChange": "Gate Operation Change",
@@ -2124,7 +2118,6 @@
     "directDelivery": "Direct delivery",
     "filterData": "Filter data",
     "job": "Job",
-
     "add": "Add new row",
     "search": "Search...",
     "truyvan": "Query",
@@ -2185,7 +2178,6 @@
     "lowerForTransshipment": "Lower for transshipment",
     "liftForTransshipment": "Lift for transshipment",
     "singleTransshipment": "Single transshipment",
-
     "add": "Add new row",
     "search": "Search...",
     "truyvan": "Query",
@@ -2239,7 +2231,6 @@
     "contnumber": "Container Number",
     "size": "Size",
     "group": "Group",
-
     "add": "Add new row",
     "search": "Search...",
     "truyvan": "Query",
@@ -2916,7 +2907,6 @@
     "plsvalid": "Please enter a valid number of rows to add.",
     "selectrowdel": "Selected rows deleted successfully!",
     "norowdel": "No rows selected to delete.",
-
     "containerNumber": "Container Number",
     "jobType": "Job Type",
     "ship": "Ship (Trip)",
