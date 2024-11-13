@@ -27,7 +27,7 @@ import React, {
 import { toast } from "react-toastify";
 import "./index.scss";
 
-const Operator: React.FC = () => {
+const Shipper: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCustomer[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoCustomer[]>([]);
@@ -334,12 +334,12 @@ const Operator: React.FC = () => {
               // Define `row` with the required fields for update
               const updatedRow = {
                 cusID: row.cusID,
-                cusName: row.cusName || "",
-                vat: row.vat || "",
-                tel: row.tel || "",
-                fax: row.fax || "",
-                address: row.address || "",
-                email: row.email || "",
+                cusName: row.cusName || null,
+                vatCD: row.vatCD || null,
+                tel: row.tel || null,
+                fax: row.fax || null,
+                address: row.address || null,
+                email: row.email || null,
                 isOwner: row.isOwner || true,
                 isLogis: row.isLogis || false,
                 isTrans: row.isTrans || false,
@@ -349,7 +349,10 @@ const Operator: React.FC = () => {
                 isOpr: row.isOpr || false,
                 bankName: row.bankName || null,
               };
-              await updateCustomer(row.id, updatedRow);
+              const finalUpdatedRow = Object.fromEntries(
+                Object.entries(updatedRow).filter(([value]) => value !== null)
+              ) as dtoCustomer;
+              await updateCustomer(row.id, finalUpdatedRow);
             })
           );
           toast.success(
@@ -497,4 +500,4 @@ const Operator: React.FC = () => {
   );
 };
 
-export default Operator;
+export default Shipper;

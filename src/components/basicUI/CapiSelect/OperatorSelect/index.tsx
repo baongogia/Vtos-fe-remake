@@ -1,6 +1,11 @@
-import { getOperatorReal } from "@/services/query/api";
+import { getCustomer } from "@/services/ca/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+interface CustomSelectProps extends MySelectProps {
+  isOpr?: boolean;
+  isOwner?: boolean;
+  isAgency?: boolean;
+}
 
 type MySelectProps = Pick<
   SelectProps,
@@ -19,9 +24,13 @@ type MySelectProps = Pick<
 type OperatorData = {
   id: number;
   cusID: string;
+  cusName: string;
+  isOpr?: boolean;
+  isOwner?: boolean;
+  isAgency?: boolean;
 };
 
-const CoperatorSelect: React.FC<MySelectProps> = ({
+const CoperatorSelect: React.FC<CustomSelectProps> = ({
   value,
   defaultValue,
   onChange,
@@ -31,19 +40,43 @@ const CoperatorSelect: React.FC<MySelectProps> = ({
   showSearch = true,
   className,
   mode,
+  isOpr,
+  isOwner,
+  isAgency,
 }) => {
   const [operators, setOperators] = useState<OperatorData[]>([]);
   const fetchOperators = async () => {
     try {
-      const res = await getOperatorReal();
-      const allData = res.data;
+      const res = await getCustomer();
+      const allData = res.data.data;
+
       const formattedData: OperatorData[] = allData.map(
-        (operator: { id: number; cusID: string }): OperatorData => ({
+        (operator: {
+          id: number;
+          cusID: string;
+          cusName: string;
+          isOpr: boolean;
+          isAgency: boolean;
+          isOwner: boolean;
+        }): OperatorData => ({
           id: operator.id,
           cusID: operator.cusID || "",
+          cusName: operator.cusName || "",
+          isOpr: operator.isOpr,
+          isAgency: operator.isAgency,
+          isOwner: operator.isOwner,
         })
       );
-      setOperators(formattedData);
+
+      // Lọc dữ liệu theo các props `isOpr`, `isAgency`, `isOwner` được truyền vào
+      const filteredData = formattedData.filter(
+        (operator) =>
+          (isOpr && operator.isOpr) ||
+          (isAgency && operator.isAgency) ||
+          (isOwner && operator.isOwner)
+      );
+
+      setOperators(isOpr || isOwner || isAgency ? filteredData : formattedData);
     } catch (error) {
       console.error("Error fetching operator data:", error);
     }
@@ -51,7 +84,7 @@ const CoperatorSelect: React.FC<MySelectProps> = ({
 
   useEffect(() => {
     fetchOperators();
-  }, []);
+  }, [isOpr, isOwner, isAgency]);
 
   return (
     <Select

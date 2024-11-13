@@ -218,5 +218,5 @@ export const getCargoTypes = (searchFilter: SearchFilter[] = []) => {
 //Chuyển tàu nhanh
 export const getGateMonitor = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/gate-monitor?${queryString}`);
+  return api.get(`/v1/om/all-quick-vessel?${queryString}`);
 };
