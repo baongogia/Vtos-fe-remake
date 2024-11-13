@@ -2,6 +2,8 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -231,8 +233,9 @@ const ChargeEmptyContainer: React.FC = () => {
                     gutter={12}
                   >
                     <Col className="gutter-row" span={4}>
+                      {/* chưa biết trường loại container */}
                       <Form.Item name="contType">
-                        <Cselect
+                        <CntrTypeSelect
                           placeholder={t("containertype")}
                           style={{
                             width: "100%",
@@ -272,7 +275,8 @@ const ChargeEmptyContainer: React.FC = () => {
                     </Col>
                     <Col className="gutter-row" span={3}>
                       <Form.Item name="oprCD">
-                        <Cselect
+                        <CoperatorSelect
+                          isOpr
                           placeholder={t("operator")}
                           style={{
                             width: "100%",
@@ -296,11 +300,11 @@ const ChargeEmptyContainer: React.FC = () => {
                       {
                         span: 3,
                         title: t("direction"),
-                        name: "classMode.className",
+                        name: "cntrClass",
                         options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "option1", label: t("import") },
-                          { value: "option2", label: t("export") },
+                          { value: "all", label: "*" },
+                          { defaultValue: "1", label: t("import") },
+                          { value: "2", label: t("export") },
                         ],
                       },
                       {

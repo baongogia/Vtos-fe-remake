@@ -4,6 +4,8 @@ import ActionButtons from "@/components/action-button";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
@@ -417,8 +419,13 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 <Form.Item name="portCD" style={{ width: "100%" }}>
                   <Cselect placeholder={`${t("portOfLoading")}`} />
                 </Form.Item>
-                <Form.Item name="pod" style={{ width: "100%" }}>
-                  <Cselect placeholder={`${t("dischargePort")}`} />
+                <Form.Item
+                  name="pod"
+                  style={{
+                    width: "100%",
+                  }}
+                >
+                  <CportDtlSelect placeholder={t("dischargePort")} />
                 </Form.Item>
                 <Form.Item name="fPod" style={{ width: "100%" }}>
                   <Cselect placeholder={`${t("destinationPort")}`} />
@@ -445,11 +452,18 @@ const CustomsDeclarationUpdate: React.FC = () => {
                     gap: "12px",
                   }}
                 >
-                  <Form.Item>
+                  <Form.Item name="cntrNo">
                     <CInputLabel label={`${t("entercon")}`} />
                   </Form.Item>
                   <Form.Item name="oprCD">
-                    <Cselect placeholder={`${t("operator")}`} />
+                    <CoperatorSelect
+                      isOpr
+                      placeholder={t("operator")}
+                      style={{
+                        width: "100%",
+                        height: "36px",
+                      }}
+                    />
                   </Form.Item>
                   <Form.Item name="status">
                     <Cselect

@@ -1,4 +1,4 @@
-import { getFpodPort } from "@/services/om/api";
+import { getFpod } from "@/services/query/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 
@@ -17,8 +17,7 @@ type MySelectProps = Pick<
 >;
 
 type portData = {
-  portName: string;
-  portCode: string;
+  portCD: string;
 };
 
 const CportFpodSelect: React.FC<MySelectProps> = ({
@@ -35,12 +34,11 @@ const CportFpodSelect: React.FC<MySelectProps> = ({
   const [port, setPort] = useState<portData[]>([]);
   const fetchDataCus = async () => {
     try {
-      const res = await getFpodPort();
-      const allData = res.data.data;
+      const res = await getFpod();
+      const allData = res.data;
       const formattedData: portData[] = allData.map(
-        (port: { portCD: string; laneCD: string }): portData => ({
-          portName: port.portCD || "",
-          portCode: port.laneCD || "",
+        (port: { portCD: string }): portData => ({
+          portCD: port.portCD || "",
         })
       );
       setPort(formattedData);
@@ -66,11 +64,14 @@ const CportFpodSelect: React.FC<MySelectProps> = ({
       showSearch={showSearch}
       mode={mode}
       optionFilterProp="label"
-      options={port.map((port) => ({
-        key: port.portCode,
-        value: port.portName,
-        label: port.portName,
-      }))}
+      options={[
+        { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+        ...port.map((fpod) => ({
+          key: fpod.portCD,
+          value: fpod.portCD,
+          label: fpod.portCD,
+        })),
+      ]}
     />
   );
 };

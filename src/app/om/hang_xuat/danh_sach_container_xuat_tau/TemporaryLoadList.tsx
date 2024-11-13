@@ -10,7 +10,6 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
-import { getCargoType } from "@/services/ca/api";
 import {
   addListContainerExport,
   deleteListContainerExport,
@@ -60,7 +59,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
 
@@ -886,19 +884,24 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     gutter={12}
                   >
                     <Col className="gutter-row" span={5}>
-                      <Cselect
+                      <Form.Item
+                        name="status"
                         style={{
-                          width: "100%",
-                          height: "36px",
                           marginTop: "16.5px",
                         }}
-                        placeholder={t("status")}
-                        options={statusOptions.map((option) => ({
-                          label: option,
-                          value: option,
-                        }))}
-                        showSearch={true}
-                      />
+                      >
+                        <Cselect
+                          placeholder={t("status")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                          options={[
+                            { value: "F", label: "Full" },
+                            { value: "E", label: "Empty" },
+                          ]}
+                        />
+                      </Form.Item>
                     </Col>
 
                     <Col
@@ -910,32 +913,49 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                       className="gutter-row"
                       span={5}
                     >
-                      <CInputLabel
-                        // style={{ marginTop: 12 }}
-                        label={t("containernumber")}
-                      />
+                      <Form.Item name="cntrNo">
+                        <CInputLabel
+                          label={t("containernumber")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                        />
+                      </Form.Item>
                     </Col>
 
                     <Col className="gutter-row" span={5}>
-                      <CportDtlSelect
+                      <Form.Item
+                        name="pod"
                         style={{
-                          width: "100%",
-                          height: "36px",
                           marginTop: "16.5px",
                         }}
-                        placeholder={t("dischargePort")}
-                      />
+                      >
+                        <CportDtlSelect
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                          placeholder={t("dischargePort")}
+                        />
+                      </Form.Item>
                     </Col>
 
                     <Col className="gutter-row" span={4}>
-                      <CcargoTypeSelect
+                      <Form.Item
+                        name="cargoTypeCD"
                         style={{
-                          width: "100%",
-                          height: "36px",
                           marginTop: "16.5px",
                         }}
-                        placeholder={t("protype")}
-                      />
+                      >
+                        <CcargoTypeSelect
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                          placeholder={t("protype")}
+                        />
+                      </Form.Item>
                     </Col>
 
                     <Col className="gutter-row" span={5}>
@@ -978,8 +998,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                         name: "dMethodCD",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "option1", label: t("exportport") },
-                          { value: "option2", label: t("exportstraight") },
+                          { value: "exportPort", label: t("exportport") },
+                          {
+                            value: "exportStraight",
+                            label: t("exportstraight"),
+                          },
                         ],
                       },
                       {
