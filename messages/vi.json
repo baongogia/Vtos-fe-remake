@@ -317,7 +317,6 @@
     "add": "Thêm mới",
     "Customer Name": "Tên khách hàng",
     "duplicateID": "ID trùng lặp: {id}",
-
     "rownumber": "Số dòng bạn muốn thêm",
     "rowadd": "Thêm dòng",
     "addrow": "Dòng đã thêm thành công!",
@@ -328,7 +327,6 @@
     "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
     "norowdel": "Không có dòng nào được chọn để xóa.",
-
     "error": {
       "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
       "invalidData": "Một số hàng có dữ liệu không hợp lệ. Vui lòng sửa trước khi lưu.",
@@ -821,7 +819,6 @@
     "transistCD": "Cảng chuyển",
     "isLocal": "Hàng nội / ngoại",
     "createdBy": "Tạo bởi",
-
     "isShipside": "Vị trí tàu",
     "cCangXD": "Cảng xếp",
     "fpod": "Cảng đích"
@@ -1016,7 +1013,6 @@
     "transistCD": "Cảng chuyển",
     "isLocal": "Hàng nội / ngoại",
     "createdBy": "Tạo bởi",
-
     "isShipside": "Vị trí tàu",
     "cCangXD": "Cảng xếp",
     "fpod": "Cảng đích"
@@ -1225,7 +1221,7 @@
     "city": "Thành phố",
     "nation": "Quốc gia",
     "note": "Ghi chú",
-    "query":"Truy vấn"
+    "query": "Truy vấn"
   },
   "CustomsDeclarationUpdate": {
     "hqDeclaration": "Tờ khai hải quan",
@@ -1376,6 +1372,7 @@
     "type": "Loại",
     "containerSize": "Kích cỡ container",
     "selectType": "Đối tượng TT",
+    "sType": "Chọn Loại",
     "currentlyPlugged": "Đang cắm điện trong kì",
     "unplugged": "Rút điện trong kỳ",
     "plugged": "Cắm điện trong kì",
@@ -1487,8 +1484,8 @@
     "outYard": "Ngoài bãi",
     "selectCode": "Chọn mã",
     "selectDeliveryPerson": "Chọn người giao",
-    "monthYear": "Tháng/Năm",
-    "selectYear": "Chọn năm",
+    "monthYear": "Từ Ngày",
+    "selectYear": "Đến ngày",
     "printDate": "Ngày in",
     "coldReefer": "Container lạnh",
     "electricPlug": "Cắm điện"
@@ -1627,7 +1624,6 @@
     "containerStatus": "Trạng thái container",
     "searchcont": "Tìm kiếm cont",
     "fillIn": "Vui lòng nhập",
-
     "truyvan": "Truy vấn",
     "add": "Thêm dòng",
     "rownumber": "Số dòng bạn muốn thêm:",
@@ -1652,7 +1648,6 @@
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
     "norowdel": "Không có dòng nào được chọn để xóa.",
     "search": "Tìm kiếm...",
-
     "cntrClass": "cntrClass",
     "containerNumber": "Số container",
     "operator": "Hãng khai thác",
@@ -2016,7 +2011,7 @@
   },
   "ContainerInforQuery": {
     "errorEnterShipName": "Vui lòng nhập số Container",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "internalCode": "Mã nội bộ",
     "size": "Kích cỡ",
     "temperature": "Nhiệt độ",
@@ -2037,6 +2032,7 @@
     "operator": "Hãng khai thác",
     "full/empty": "F/E",
     "unno": "Số UN",
+    "fillIn": "Vui lòng điền vào",
     "class": "Class",
     "ventilation": "Hệ thống thông khí",
     "ventilationUnit": "Bộ phận hệ thống thông khí",
@@ -2151,7 +2147,8 @@
     },
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
-    "selectStatus": "Hàng nội/Ngoại"
+    "selectStatus": "Hàng nội/Ngoại",
+    "selectDeliveryPerson": "Chủ Hàng"
   },
   "VesselOperationChange": {
     "containerNumber": "Số container",
@@ -2186,7 +2183,6 @@
     "directDelivery": "Xuất giao thẳng",
     "filterData": "Lọc dữ liệu",
     "job": "Công việc",
-
     "add": "Thêm dòng mới",
     "search": "Tìm kiếm...",
     "truyvan": "Truy vấn",
@@ -2234,7 +2230,6 @@
     "today": "Đến Ngày",
     "job": "Công việc",
     "filterData": "Lọc dữ liệu",
-
     "contnumber": "Số container",
     "lowerFromShip": "Hạ từ tàu",
     "lowerToYard": "Hạ bãi",
@@ -2243,7 +2238,6 @@
     "lowerForTransshipment": "Hạ đảo chuyển",
     "liftForTransshipment": "Nâng để đảo chuyển",
     "singleTransshipment": "Đảo chuyển 1 lần",
-
     "add": "Thêm dòng mới",
     "search": "Tìm kiếm...",
     "truyvan": "Truy vấn",
@@ -2291,14 +2285,12 @@
     "fromday": "Từ Ngày",
     "today": "Đến Ngày",
     "contnumber": "Số container",
-
     "unloadShip": "Dỡ tàu",
     "loadShip": "Xếp tàu",
     "unloadTransshipment": "Dỡ đảo chuyển",
     "loadTransshipment": "Nâng đảo chuyển",
     "size": "Kích cỡ",
     "group": "Nhóm",
-
     "add": "Thêm dòng mới",
     "search": "Tìm kiếm...",
     "truyvan": "Truy vấn",
@@ -2992,7 +2984,6 @@
     "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
     "norowdel": "Không có dòng nào được chọn để xóa.",
-
     "containerNumber": "Số container",
     "jobType": "Loại công việc",
     "ship": "Tàu (Chuyến)",

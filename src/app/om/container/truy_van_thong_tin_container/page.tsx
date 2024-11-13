@@ -19,9 +19,8 @@ const ContainerInforQuery = () => {
   const [form] = Form.useForm();
   // const [isFormValid, setIsFormValid] = useState(false);
   const [container, setContainer] = useState<any[]>([]);
-  const [deviceType, setDeviceType] = useState('');
-  const [portTransferType, setPortTransferType] = useState('');
-
+  const [deviceType, setDeviceType] = useState("");
+  const [portTransferType, setPortTransferType] = useState("");
 
   const mapDeviceType = (value: any) => {
     if (value === "T") {
@@ -33,9 +32,8 @@ const ContainerInforQuery = () => {
   };
 
   const getportTransferType = (cd: any, name: any) => {
-    return `${cd}-${name}`.replace(/-{2,}/g, '-');
+    return `${cd}-${name}`.replace(/-{2,}/g, "-");
   };
-
 
   const fetchDataCus = async (cntrNo: string) => {
     try {
@@ -136,27 +134,38 @@ const ContainerInforQuery = () => {
       } else {
         toast.error("Lỗi khi lấy dữ liệu từ server");
       }
-
     } catch (error: any) {
       // console.error("Failed to fetch infor:", error);
       toast.error(error.response?.data || "Error fetching container data");
     }
   };
+  const [containerNumber, setContainerNumber] = useState<string>("");
+  // Cập nhật form với dữ liệu mới khi `container` thay đổi
+  useEffect(() => {
+    const setFormValues = async () => {
+      const currentCntrNo = form.getFieldValue("cntrNo");
+      setContainerNumber(currentCntrNo);
+      console.log(currentCntrNo);
 
-  // useEffect(() => {
-  //   fetchDataCus(searchTerm);
-  // }, [searchTerm]);
+      if (container.length > 0) {
+        form.resetFields();
+
+        await form.setFieldsValue({ ...container[0] });
+      }
+    };
+    setFormValues();
+  }, [container]);
 
   useEffect(() => {
-    const currentDeviceType = form.getFieldValue('isTruckBarge');
+    const currentDeviceType = form.getFieldValue("isTruckBarge");
     setDeviceType(mapDeviceType(currentDeviceType));
-  }, [form.getFieldValue('isTruckBarge')]);
+  }, [form.getFieldValue("isTruckBarge")]);
 
   useEffect(() => {
-    const transitCD = form.getFieldValue('transitCD');
-    const transitName = form.getFieldValue('transitName');
+    const transitCD = form.getFieldValue("transitCD");
+    const transitName = form.getFieldValue("transitName");
     setPortTransferType(getportTransferType(transitCD, transitName));
-  }, [form.getFieldValue('transitCD'), form.getFieldValue('transitName')]);
+  }, [form.getFieldValue("transitCD"), form.getFieldValue("transitName")]);
 
   // const handleFormChange = () => {
   //   const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
@@ -164,18 +173,15 @@ const ContainerInforQuery = () => {
   //   setIsFormValid(!hasErrors && isTouched);
   // };
 
-  const onChange: CheckboxProps['onChange'] = (e) => {
+  const onChange: CheckboxProps["onChange"] = (e) => {
     console.log(`checked = ${e.target.checked ? 1 : 0}`);
   };
-
-
 
   // const moreInforOptions = [
   //   { label: 'Đối chiếu', value: 'Đối chiếu' },
   //   { label: 'Hủy', value: 'Hủy' },
   //   { label: 'Giữ tại cảng', value: 'Giữ tại cảng' },
   // ];
-
 
   return (
     <>
@@ -187,19 +193,21 @@ const ContainerInforQuery = () => {
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-          // onValuesChange={handleFormChange}
+            // onValuesChange={handleFormChange}
           >
-
             <section className="antd-form__keyShip">
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <Form.Item
                   className="antd-form__item"
                   required={false}
-                  id="cntrNo"
                   name="cntrNo"
                   rules={[{ required: true, message: t("errorEnterShipName") }]}
                 >
-                  <CInputLabel label="Số Container" value="cntrNo" />
+                  <CInputLabel
+                    defaultValue={containerNumber}
+                    label="Số Container"
+                    value="cntrNo"
+                  />
                 </Form.Item>
                 <Button
                   className="btn-query"
@@ -222,16 +230,16 @@ const ContainerInforQuery = () => {
                     }
                   }}
                 >
-                  <AiOutlineLoading3Quarters size={20} />{t("query")}
+                  <AiOutlineLoading3Quarters size={20} />
+                  {t("query")}
                 </Button>
               </div>
             </section>
             <section>
-              {container
-                .slice(0, 4)
-                .map(() => (
+              {(container.length > 0 ? container.slice(0, 4) : [{}]).map(
+                (item, index) => (
                   <>
-                    <Row gutter={24}>
+                    <Row gutter={24} key={index}>
                       {/* section left 1 */}
                       <Col className="px-3" span={8}>
                         <Divider
@@ -249,9 +257,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="localSZPT"
                                 name="localSZPT"
-                                rules={[{ required: true, message: t("fillIn") + t("internalCode") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("internalCode"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("internalCode")} disabled />
+                                <CInputLabel
+                                  label={t("internalCode")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -260,7 +276,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="isoSZTP"
                                 name="isoSZTP"
-                                rules={[{ required: true, message: t("fillIn") + t("size") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("size"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("size")} disabled />
                               </Form.Item>
@@ -271,9 +292,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="temperature"
                                 name="temperature"
-                                rules={[{ required: true, message: t("fillIn") + t("temperature") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("temperature"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("temperature")} disabled />
+                                <CInputLabel
+                                  label={t("temperature")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                           </div>
@@ -283,23 +312,39 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="cWeight"
                               name="cWeight"
-                              rules={[{ required: true, message: t("fillIn") + t("weight") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("weight"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("weight")} disabled />
                             </Form.Item>
                           </Col>
-                          <Col span={3} style={{ display: "flex", justifyContent: "center" }}>
+                          <Col
+                            span={3}
+                            style={{
+                              display: "flex",
+                              justifyContent: "center",
+                            }}
+                          >
                             <Form.Item
                               className="antd-form__item"
                               required={false}
                               id="vgm"
                               name="vgm"
-                              rules={[{ required: true, message: t("fillIn") + t("weight") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("weight"),
+                                },
+                              ]}
                             >
                               <Checkbox
                                 onChange={onChange}
                                 disabled
-                              // checked={vgm === 1} 
+                                // checked={vgm === 1}
                               >
                                 VGM
                               </Checkbox>
@@ -313,7 +358,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="sealNo"
                                 name="sealNo"
-                                rules={[{ required: true, message: t("fillIn") + t("seal") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("seal"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("seal")} disabled />
                               </Form.Item>
@@ -324,7 +374,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="sealNo1"
                                 name="sealNo1"
-                                rules={[{ required: true, message: t("fillIn") + t("seal1") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("seal1"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("seal1")} disabled />
                               </Form.Item>
@@ -335,7 +390,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="sealNo2"
                                 name="sealNo2"
-                                rules={[{ required: true, message: t("fillIn") + t("seal2") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("seal2"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("seal2")} disabled />
                               </Form.Item>
@@ -348,7 +408,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="cntrClassCD"
                               name="cntrClassCD"
-                              rules={[{ required: true, message: t("fillIn") + t("ctnClass") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("ctnClass"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("ctnClass")} disabled />
                             </Form.Item>
@@ -359,7 +424,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="cmStatus"
                               name="cmStatus"
-                              rules={[{ required: true, message: t("fillIn") + t("ctnStatus") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("ctnStatus"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("ctnStatus")} disabled />
                             </Form.Item>
@@ -370,7 +440,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id={"cBay" + "-" + "cRow" + "-" + "cTier"}
                               name={"cBay" + "-" + "cRow" + "-" + "cTier"}
-                              rules={[{ required: true, message: t("fillIn") + t("yardPosition") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("yardPosition"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("yardPosition")} disabled />
                             </Form.Item>
@@ -381,7 +456,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="cargoTypeCD"
                               name="cargoTypeCD"
-                              rules={[{ required: true, message: t("fillIn") + t("cargoType") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("cargoType"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("cargoType")} disabled />
                             </Form.Item>
@@ -392,7 +472,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="cmdCD"
                               name="cmdCD"
-                              rules={[{ required: true, message: t("fillIn") + t("cargo") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("cargo"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("cargo")} disabled />
                             </Form.Item>
@@ -403,7 +488,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="cjModeCD"
                               name="cjModeCD"
-                              rules={[{ required: true, message: t("fillIn") + t("inboundPlan") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("inboundPlan"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("inboundPlan")} disabled />
                             </Form.Item>
@@ -414,7 +504,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="cjModeOutCD"
                               name="cjModeOutCD"
-                              rules={[{ required: true, message: t("fillIn") + t("outboundPlan") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("outboundPlan"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("outboundPlan")} disabled />
                             </Form.Item>
@@ -425,7 +520,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id={"ssOderNo" + ":" + "cjModeCD"}
                               name="ssOderNo"
-                              rules={[{ required: true, message: t("fillIn") + t("service") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("service"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("service")} disabled />
                             </Form.Item>
@@ -436,9 +536,17 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="isLocal"
                               name="isLocal"
-                              rules={[{ required: true, message: t("fillIn") + t("domesticOrForeign") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("domesticOrForeign"),
+                                },
+                              ]}
                             >
-                              <CInputLabel label={t("domesticOrForeign")} disabled />
+                              <CInputLabel
+                                label={t("domesticOrForeign")}
+                                disabled
+                              />
                             </Form.Item>
                           </Col>
                           <Col span={24}>
@@ -447,9 +555,17 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="invNo"
                               name="invNo"
-                              rules={[{ required: true, message: t("fillIn") + t("declarationNum") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("declarationNum"),
+                                },
+                              ]}
                             >
-                              <CInputLabel label={t("declarationNum")} disabled />
+                              <CInputLabel
+                                label={t("declarationNum")}
+                                disabled
+                              />
                             </Form.Item>
                           </Col>
                           <Col span={24}>
@@ -458,7 +574,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="oprCD"
                               name="oprCD"
-                              rules={[{ required: true, message: t("fillIn") + t("operator") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("operator"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("operator")} disabled />
                             </Form.Item>
@@ -469,7 +590,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="status"
                               name="status"
-                              rules={[{ required: true, message: t("fillIn") + t("full/empty") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("full/empty"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("full/empty")} disabled />
                             </Form.Item>
@@ -480,7 +606,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="unno"
                               name="unno"
-                              rules={[{ required: true, message: t("fillIn") + t("unno") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("unno"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("unno")} disabled />
                             </Form.Item>
@@ -491,7 +622,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="class"
                               name="class"
-                              rules={[{ required: true, message: t("fillIn") + t("class") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("class"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("class")} disabled />
                             </Form.Item>
@@ -502,7 +638,12 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="vent"
                               name="vent"
-                              rules={[{ required: true, message: t("fillIn") + t("ventilation") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("ventilation"),
+                                },
+                              ]}
                             >
                               <CInputLabel label={t("ventilation")} disabled />
                             </Form.Item>
@@ -513,9 +654,17 @@ const ContainerInforQuery = () => {
                               required={false}
                               id="ventUnit"
                               name="ventUnit"
-                              rules={[{ required: true, message: t("fillIn") + t("ventilationUnit") }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t("fillIn") + t("ventilationUnit"),
+                                },
+                              ]}
                             >
-                              <CInputLabel label={t("ventilationUnit")} disabled />
+                              <CInputLabel
+                                label={t("ventilationUnit")}
+                                disabled
+                              />
                             </Form.Item>
                           </Col>
                         </Row>
@@ -539,7 +688,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="shipCD"
                                 name="shipCD"
-                                rules={[{ required: true, message: t("fillIn") + t("ship") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("ship"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("ship")} disabled />
                               </Form.Item>
@@ -550,7 +704,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="shipYear"
                                 name="shipYear"
-                                rules={[{ required: true, message: t("fillIn") + t("year") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("year"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("year")} disabled />
                               </Form.Item>
@@ -561,7 +720,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="shipVoy"
                                 name="shipVoy"
-                                rules={[{ required: true, message: t("fillIn") + t("voyage") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("voyage"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("voyage")} disabled />
                               </Form.Item>
@@ -573,9 +737,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="imVoy"
                                 name="imVoy"
-                                rules={[{ required: true, message: t("fillIn") + t("importVoyage") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("importVoyage"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("importVoyage")} disabled />
+                                <CInputLabel
+                                  label={t("importVoyage")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -584,9 +756,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="exVoy"
                                 name="exVoy"
-                                rules={[{ required: true, message: t("fillIn") + t("exportVoyage") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("exportVoyage"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("exportVoyage")} disabled />
+                                <CInputLabel
+                                  label={t("exportVoyage")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -595,7 +775,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="shipKey"
                                 name="shipKey"
-                                rules={[{ required: true, message: t("fillIn") + t("shipName") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("shipName"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("shipName")} disabled />
                               </Form.Item>
@@ -606,9 +791,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id={"cXBay" + "-" + "cXRow" + "-" + "cXTier"}
                                 name={"cXBay" + "-" + "cXRow" + "-" + "cXTier"}
-                                rules={[{ required: true, message: t("fillIn") + t("shipPosition") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("shipPosition"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("shipPosition")} disabled />
+                                <CInputLabel
+                                  label={t("shipPosition")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -617,17 +810,28 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="etb"
                                 name="etb"
-                                rules={[{ required: true, message: t("fillIn") + "ETB" }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + "ETB",
+                                  },
+                                ]}
                               >
                                 <CInputLabel label="ETB" disabled />
                               </Form.Item>
-                            </Col><Col span={12}>
+                            </Col>
+                            <Col span={12}>
                               <Form.Item
                                 className="antd-form__item"
                                 required={false}
                                 id="etd"
                                 name="etd"
-                                rules={[{ required: true, message: t("fillIn") + "ETD" }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + "ETD",
+                                  },
+                                ]}
                               >
                                 <CInputLabel label="ETD" disabled />
                               </Form.Item>
@@ -638,7 +842,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="atb"
                                 name="atb"
-                                rules={[{ required: true, message: t("fillIn") + "ATB" }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + "ATB",
+                                  },
+                                ]}
                               >
                                 <CInputLabel label="ATB" disabled />
                               </Form.Item>
@@ -649,7 +858,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="atd"
                                 name="atd"
-                                rules={[{ required: true, message: t("fillIn") + "ATD" }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + "ATD",
+                                  },
+                                ]}
                               >
                                 <CInputLabel label="ATD" disabled />
                               </Form.Item>
@@ -660,9 +874,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="dateIn"
                                 name="dateIn"
-                                rules={[{ required: true, message: t("fillIn") + t("enteredYardDate") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("enteredYardDate"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("enteredYardDate")} disabled />
+                                <CInputLabel
+                                  label={t("enteredYardDate")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -671,9 +893,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="dateOut"
                                 name="dateOut"
-                                rules={[{ required: true, message: t("fillIn") + t("exitedYardDate") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("exitedYardDate"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("exitedYardDate")} disabled />
+                                <CInputLabel
+                                  label={t("exitedYardDate")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -683,9 +913,17 @@ const ContainerInforQuery = () => {
                                 id="isTruckBarge"
                                 name={deviceType}
                                 initialValue={deviceType}
-                                rules={[{ required: true, message: t("fillIn") + t("receivingDevice") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("receivingDevice"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("receivingDevice")} disabled />
+                                <CInputLabel
+                                  label={t("receivingDevice")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -695,9 +933,17 @@ const ContainerInforQuery = () => {
                                 id="isTruckBarge"
                                 name={deviceType}
                                 initialValue={deviceType}
-                                rules={[{ required: true, message: t("fillIn") + t("deliveryDevice") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("deliveryDevice"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("deliveryDevice")} disabled />
+                                <CInputLabel
+                                  label={t("deliveryDevice")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -706,9 +952,18 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="truckNo"
                                 name="truckNo"
-                                rules={[{ required: true, message: t("fillIn") + t("transportVehicle") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message:
+                                      t("fillIn") + t("transportVehicle"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("transportVehicle")} disabled />
+                                <CInputLabel
+                                  label={t("transportVehicle")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -717,7 +972,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="trailerNumber"
                                 name="trailerNumber"
-                                rules={[{ required: true, message: t("fillIn") + t("romoocNum") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("romoocNum"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("romoocNum")} disabled />
                               </Form.Item>
@@ -728,9 +988,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="dMethodCD"
                                 name="dMethodCD"
-                                rules={[{ required: true, message: t("fillIn") + t("deliveryMethod") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("deliveryMethod"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("deliveryMethod")} disabled />
+                                <CInputLabel
+                                  label={t("deliveryMethod")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -739,7 +1007,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="bargeCD"
                                 name="bargeCD"
-                                rules={[{ required: true, message: t("fillIn") + t("salan") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("salan"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("salan")} disabled />
                               </Form.Item>
@@ -750,7 +1023,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="bargeYear"
                                 name="bargeYear"
-                                rules={[{ required: true, message: t("fillIn") + t("year") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("year"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("year")} disabled />
                               </Form.Item>
@@ -761,7 +1039,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="bargeCallSeq"
                                 name="bargeCallSeq"
-                                rules={[{ required: true, message: t("fillIn") + t("voyage") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("voyage"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("voyage")} disabled />
                               </Form.Item>
@@ -772,9 +1055,19 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="note"
                                 name="note"
-                                rules={[{ required: true, message: t("fillIn") + t("note") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("note"),
+                                  },
+                                ]}
                               >
-                                <TextArea rows={4} placeholder={t("note")} disabled style={{ color: "#999", fontSize: "16px" }} />
+                                <TextArea
+                                  rows={4}
+                                  placeholder={t("note")}
+                                  disabled
+                                  style={{ color: "#999", fontSize: "16px" }}
+                                />
                               </Form.Item>
                             </Col>
                           </Row>
@@ -793,7 +1086,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="updatedAt"
                                 name="updatedAt"
-                                rules={[{ required: true, message: t("fillIn") + t("updateTime") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("updateTime"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("updateTime")} disabled />
                               </Form.Item>
@@ -804,7 +1102,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="cusName"
                                 name="cusName"
-                                rules={[{ required: true, message: t("fillIn") + t("updateUser") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("updateUser"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("updateUser")} disabled />
                               </Form.Item>
@@ -815,7 +1118,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="bookingNo"
                                 name="bookingNo"
-                                rules={[{ required: true, message: t("fillIn") + t("bookingNo") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("bookingNo"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("bookingNo")} disabled />
                               </Form.Item>
@@ -826,9 +1134,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="blNo"
                                 name="blNo"
-                                rules={[{ required: true, message: t("fillIn") + t("billOfLading") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("billOfLading"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("billOfLading")} disabled />
+                                <CInputLabel
+                                  label={t("billOfLading")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -837,9 +1153,18 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="cTLHQ"
                                 name="cTLHQ"
-                                rules={[{ required: true, message: t("fillIn") + t("liquidationCustomDutiy") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message:
+                                      t("fillIn") + t("liquidationCustomDutiy"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("liquidationCustomDutiy")} disabled />
+                                <CInputLabel
+                                  label={t("liquidationCustomDutiy")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -848,9 +1173,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="pod"
                                 name="pod"
-                                rules={[{ required: true, message: t("fillIn") + t("loadingPort") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("loadingPort"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("loadingPort")} disabled />
+                                <CInputLabel
+                                  label={t("loadingPort")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -859,9 +1192,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="portCD"
                                 name="portCD"
-                                rules={[{ required: true, message: t("fillIn") + t("dischargePort") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("dischargePort"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("dischargePort")} disabled />
+                                <CInputLabel
+                                  label={t("dischargePort")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -870,9 +1211,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="fPod"
                                 name="fPod"
-                                rules={[{ required: true, message: t("fillIn") + t("destinationPort") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("destinationPort"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("destinationPort")} disabled />
+                                <CInputLabel
+                                  label={t("destinationPort")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -881,9 +1230,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="eirNo"
                                 name="eirNo"
-                                rules={[{ required: true, message: t("fillIn") + t("receivingOrder") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("receivingOrder"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("receivingOrder")} disabled />
+                                <CInputLabel
+                                  label={t("receivingOrder")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -892,9 +1249,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="eirNo"
                                 name="eirNo"
-                                rules={[{ required: true, message: t("fillIn") + t("deliveryOrder") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("deliveryOrder"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("deliveryOrder")} disabled />
+                                <CInputLabel
+                                  label={t("deliveryOrder")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -903,7 +1268,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="issueDate"
                                 name="issueDate"
-                                rules={[{ required: true, message: t("fillIn") + t("orderDate") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("orderDate"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("orderDate")} disabled />
                               </Form.Item>
@@ -914,19 +1284,38 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="expDate"
                                 name="expDate"
-                                rules={[{ required: true, message: t("fillIn") + t("expirationOrder") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("expirationOrder"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("expirationOrder")} disabled />
+                                <CInputLabel
+                                  label={t("expirationOrder")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
-                            <div style={{ width: "100%", display: "flex", justifyContent: "space-bet" }}>
+                            <div
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                justifyContent: "space-bet",
+                              }}
+                            >
                               <Col>
                                 <Form.Item
                                   className="antd-form__item"
                                   required={false}
                                   id="oogTop"
                                   name="oogTop"
-                                  rules={[{ required: true, message: t("fillIn") + "OOG Top" }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t("fillIn") + "OOG Top",
+                                    },
+                                  ]}
                                 >
                                   <CInputLabel label="OOG Top" disabled />
                                 </Form.Item>
@@ -937,7 +1326,12 @@ const ContainerInforQuery = () => {
                                   required={false}
                                   id="oogLeft"
                                   name="oogLeft"
-                                  rules={[{ required: true, message: t("fillIn") + "OOG Left" }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t("fillIn") + "OOG Left",
+                                    },
+                                  ]}
                                 >
                                   <CInputLabel label="OOG Left" disabled />
                                 </Form.Item>
@@ -948,7 +1342,12 @@ const ContainerInforQuery = () => {
                                   required={false}
                                   id="oogRight"
                                   name="oogRight"
-                                  rules={[{ required: true, message: t("fillIn") + "OOG Right" }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t("fillIn") + "OOG Right",
+                                    },
+                                  ]}
                                 >
                                   <CInputLabel label="OOG Right" disabled />
                                 </Form.Item>
@@ -959,7 +1358,12 @@ const ContainerInforQuery = () => {
                                   required={false}
                                   id="oogBack"
                                   name="oogBack"
-                                  rules={[{ required: true, message: t("fillIn") + "OOG Back" }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t("fillIn") + "OOG Back",
+                                    },
+                                  ]}
                                 >
                                   <CInputLabel label="OOG Back" disabled />
                                 </Form.Item>
@@ -970,7 +1374,12 @@ const ContainerInforQuery = () => {
                                   required={false}
                                   id="oogFront"
                                   name="oogFront"
-                                  rules={[{ required: true, message: t("fillIn") + "OOG Front" }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t("fillIn") + "OOG Front",
+                                    },
+                                  ]}
                                 >
                                   <CInputLabel label="OOG Front" disabled />
                                 </Form.Item>
@@ -982,23 +1391,38 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="status"
                                 name="status"
-                                rules={[{ required: true, message: t("fillIn") + t("status") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("status"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("orderDate")} disabled />
                               </Form.Item>
                             </Col>
-                            <div style={{ width: "100%", display: "flex", justifyContent: "space-around", alignItems: "center", marginBottom: "21px" }}>
+                            <div
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                justifyContent: "space-around",
+                                alignItems: "center",
+                                marginBottom: "21px",
+                              }}
+                            >
                               <Form.Item
                                 className="antd-form__item"
                                 required={false}
                                 id="isRepair"
                                 name="isRepair"
-                                rules={[{ required: true, message: t("fillIn") + t("weight") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("weight"),
+                                  },
+                                ]}
                               >
-                                <Checkbox
-                                  onChange={onChange}
-                                  disabled
-                                >
+                                <Checkbox onChange={onChange} disabled>
                                   {t("reconcile")}
                                 </Checkbox>
                               </Form.Item>
@@ -1007,12 +1431,14 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="isCancelLKH"
                                 name="isCancelLKH"
-                                rules={[{ required: true, message: t("fillIn") + t("weight") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("weight"),
+                                  },
+                                ]}
                               >
-                                <Checkbox
-                                  onChange={onChange}
-                                  disabled
-                                >
+                                <Checkbox onChange={onChange} disabled>
                                   {t("cancel")}
                                 </Checkbox>
                               </Form.Item>
@@ -1021,12 +1447,14 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="terHoldCHK"
                                 name="terHoldCHK"
-                                rules={[{ required: true, message: t("fillIn") + t("weight") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("weight"),
+                                  },
+                                ]}
                               >
-                                <Checkbox
-                                  onChange={onChange}
-                                  disabled
-                                >
+                                <Checkbox onChange={onChange} disabled>
                                   {t("holdAtPort")}
                                 </Checkbox>
                               </Form.Item>
@@ -1040,7 +1468,12 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="cusID"
                                 name="cusID"
-                                rules={[{ required: true, message: t("fillIn") + t("cargoOwner") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("cargoOwner"),
+                                  },
+                                ]}
                               >
                                 <CInputLabel label={t("cargoOwner")} disabled />
                               </Form.Item>
@@ -1051,9 +1484,18 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id={portTransferType}
                                 name={portTransferType}
-                                rules={[{ required: true, message: t("fillIn") + t("portTransferType") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message:
+                                      t("fillIn") + t("portTransferType"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("portTransferType")} disabled />
+                                <CInputLabel
+                                  label={t("portTransferType")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -1062,9 +1504,18 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="terHoldReason"
                                 name="terHoldReason"
-                                rules={[{ required: true, message: t("fillIn") + t("reasonHoldingCtn") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message:
+                                      t("fillIn") + t("reasonHoldingCtn"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("reasonHoldingCtn")} disabled />
+                                <CInputLabel
+                                  label={t("reasonHoldingCtn")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -1073,9 +1524,18 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="ssOderNo"
                                 name="ssOderNo"
-                                rules={[{ required: true, message: t("fillIn") + t("withdrawalOrderNum") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message:
+                                      t("fillIn") + t("withdrawalOrderNum"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("withdrawalOrderNum")} disabled />
+                                <CInputLabel
+                                  label={t("withdrawalOrderNum")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -1084,9 +1544,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="ageDate"
                                 name="ageDate"
-                                rules={[{ required: true, message: t("fillIn") + t("manufactureYear") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("manufactureYear"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("manufactureYear")} disabled />
+                                <CInputLabel
+                                  label={t("manufactureYear")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -1095,9 +1563,17 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="transistCD"
                                 name="transistCD"
-                                rules={[{ required: true, message: t("fillIn") + t("transferPort") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("transferPort"),
+                                  },
+                                ]}
                               >
-                                <CInputLabel label={t("transferPort")} disabled />
+                                <CInputLabel
+                                  label={t("transferPort")}
+                                  disabled
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={24}>
@@ -1106,9 +1582,19 @@ const ContainerInforQuery = () => {
                                 required={false}
                                 id="specialWarnMsg"
                                 name="specialWarnMsg"
-                                rules={[{ required: true, message: t("fillIn") + t("internalNote") }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("fillIn") + t("internalNote"),
+                                  },
+                                ]}
                               >
-                                <TextArea rows={4} placeholder={t("internalNote")} disabled style={{ color: "#999", fontSize: "16px" }} />
+                                <TextArea
+                                  rows={4}
+                                  placeholder={t("internalNote")}
+                                  disabled
+                                  style={{ color: "#999", fontSize: "16px" }}
+                                />
                               </Form.Item>
                             </Col>
                           </Row>
@@ -1116,7 +1602,8 @@ const ContainerInforQuery = () => {
                       </Col>
                     </Row>
                   </>
-                ))}
+                )
+              )}
             </section>
 
             {/* <div className="antd-form__save">
@@ -1132,12 +1619,11 @@ const ContainerInforQuery = () => {
                 Lưu
               </Button>
             </div> */}
-
           </Form>
         }
       />
     </>
   );
-}
+};
 
 export default ContainerInforQuery;

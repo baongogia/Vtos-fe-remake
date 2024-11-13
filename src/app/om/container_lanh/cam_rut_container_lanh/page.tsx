@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
@@ -14,8 +14,10 @@ import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
 import { deteleRefeerOnOff, getRefeerOnOff } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Radio, RadioChangeEvent, Row } from "antd";
 import { CheckboxProps } from "antd/lib";
+import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -27,11 +29,13 @@ interface FormValues {
   fromDate?: string;
   toDate?: string;
   cntrNo?: string;
+  isChecked?: boolean;
   shipKeyFromForm?: string;
+  unPlugged?: string;
 }
 function PlugUnPlugReeferContainer() {
-  const t = useTranslations("PlugUnPlugReeferContainer");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("PlugUnPlugReeferContainer");
   const onChange: CheckboxProps["onChange"] = (e) => {
     setIsChecked(e.target.checked);
   };
@@ -55,7 +59,9 @@ function PlugUnPlugReeferContainer() {
       operatorCode?: string,
       fromDate?: string,
       toDate?: string,
-      containerNo?: string
+      containerNo?: string,
+      isChecked?: boolean,
+      unPlugged?: string
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -74,20 +80,64 @@ function PlugUnPlugReeferContainer() {
         if (operatorCode)
           searchFilter.push({
             key: "oprCode",
-            type: "ilike",
+            type: FilterOperationType.Eq,
             value: operatorCode,
           });
+        if (isChecked)
+          searchFilter.push({
+            key: "cntrDetail.cmStatus",
+            type: FilterOperationType.Ne,
+            value: "D",
+          });
+        if (isChecked)
+          searchFilter.push({
+            key: "cntrDetail.cmStatus",
+            type: FilterOperationType.Ne,
+            value: "B",
+          });
         if (fromDate) {
-          searchFilter.push({ key: "fromDate", type: "gte", value: fromDate });
+          searchFilter.push({
+            key: "dateIn",
+            type: FilterOperationType.Gte,
+            value: new Date(fromDate).toISOString(),
+          });
         }
         if (toDate) {
-          searchFilter.push({ key: "toDate", type: "lte", value: toDate });
+          searchFilter.push({
+            key: "dateIn",
+            type: FilterOperationType.Lte,
+            value: new Date(toDate).toISOString(),
+          });
         }
         if (containerNo) {
           searchFilter.push({
             key: "cntrNo",
             type: "ilike",
             value: containerNo,
+          });
+        }
+        if (unPlugged === "rbNotPlugin") {
+          searchFilter.push({
+            key: "datePlugIn",
+            type: FilterOperationType.EqNull,
+            value: null,
+          });
+        } else if (unPlugged === "rbNotCompleted") {
+          searchFilter.push({
+            key: "datePlugIn",
+            type: FilterOperationType.EqNull,
+            value: null,
+          });
+          searchFilter.push({
+            key: "datePlugOut",
+            type: FilterOperationType.EqNull,
+            value: null,
+          });
+        } else if (unPlugged === "rbNotCorbCompletedmpleted") {
+          searchFilter.push({
+            key: "datePlugOut",
+            type: FilterOperationType.EqNull,
+            value: null,
           });
         }
 
@@ -122,7 +172,6 @@ function PlugUnPlugReeferContainer() {
   // Handle form submission
 
   const onFinish = (values: FormValues) => {
-    console.log(values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
       searchTerm,
@@ -130,7 +179,9 @@ function PlugUnPlugReeferContainer() {
       values.oprCode,
       values.fromDate,
       values.toDate,
-      values.cntrNo
+      values.cntrNo,
+      isChecked,
+      values.unPlugged
     );
   };
 
@@ -182,7 +233,15 @@ function PlugUnPlugReeferContainer() {
       { field: "temperature", headerName: t("setUpTem"), editable: false },
       { field: "vent", headerName: t("param"), editable: false },
       { field: "ventUnit", headerName: t("unit"), editable: false },
-      { field: "dateIn", headerName: t("yardDate"), editable: false },
+      {
+        field: "dateIn",
+        headerName: t("yardDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+        },
+      },
       { field: "cCam", headerName: t("plug"), editable: false },
       {
         field: "chuongCam",
@@ -190,11 +249,23 @@ function PlugUnPlugReeferContainer() {
         editable: false,
       },
       { field: "inTemp", headerName: t("plugTem"), editable: false },
-      { field: "datePlugIn", headerName: t("plugDate"), editable: false },
+      {
+        field: "datePlugIn",
+        headerName: t("plugDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+        },
+      },
       {
         field: "dateOut",
         headerName: t("yardOutDate"),
         editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+        },
       },
       { field: "cRut", headerName: t("plugOut"), editable: false },
       {
@@ -273,14 +344,7 @@ function PlugUnPlugReeferContainer() {
                     </Col>
                     <Col className="gutter-row col-gap" span={24}>
                       <Form.Item name="oprCode">
-                        <Cselect
-                          placeholder={t("operator")}
-                          options={[
-                            { value: "POS", label: "POS" },
-                            { value: "lucy", label: "Lucy" },
-                            { value: "Yiminghe", label: "Yiminghe" },
-                          ]}
-                        />
+                        <CoperatorSelect isOpr placeholder={t("operator")} />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -288,7 +352,26 @@ function PlugUnPlugReeferContainer() {
                 <section className="first-right">
                   <Row className="row-gap-right">
                     <Col className="gutter-row" span={24}>
-                      <Form.Item name="fromDate">
+                      <Form.Item
+                        name="fromDate"
+                        rules={[
+                          ({ getFieldValue }) => ({
+                            validator(_, value) {
+                              const endDate = getFieldValue("toDate");
+                              if (
+                                !value ||
+                                !endDate ||
+                                value.isBefore(endDate)
+                              ) {
+                                return Promise.resolve();
+                              }
+                              return Promise.reject(
+                                new Error("Ngày vào không thể lớn hơn ngày ra")
+                              );
+                            },
+                          }),
+                        ]}
+                      >
                         <CdatePicker
                           placeholder={t("fromDate")}
                           style={{ width: "100%", height: "36px" }}
@@ -296,10 +379,31 @@ function PlugUnPlugReeferContainer() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row col-gap" span={24}>
-                      <CdatePicker
-                        placeholder={t("toDate")}
-                        style={{ width: "100%", height: "36px" }}
-                      />
+                      <Form.Item
+                        name=""
+                        rules={[
+                          ({ getFieldValue }) => ({
+                            validator(_, value) {
+                              const startDate = getFieldValue("fromDate");
+                              if (
+                                !value ||
+                                !startDate ||
+                                value.isAfter(startDate)
+                              ) {
+                                return Promise.resolve();
+                              }
+                              return Promise.reject(
+                                new Error("Ngày ra không thể bé hơn ngày vào")
+                              );
+                            },
+                          }),
+                        ]}
+                      >
+                        <CdatePicker
+                          placeholder={t("toDate")}
+                          style={{ width: "100%", height: "36px" }}
+                        />
+                      </Form.Item>
                     </Col>
                   </Row>
                 </section>
@@ -316,11 +420,11 @@ function PlugUnPlugReeferContainer() {
                         defaultValue={null}
                       >
                         <CRadio value={null}>{t("all")}</CRadio>
-                        <CRadio value={"unPlugged"}>{t("unPlugged")}</CRadio>
-                        <CRadio value={"notUnplugged"}>
+                        <CRadio value={"rbNotPlugin"}>{t("unPlugged")}</CRadio>
+                        <CRadio value={"rbNotCompleted"}>
                           {t("notUnplugged")}
                         </CRadio>
-                        <CRadio value={"notPluggedIn"}>
+                        <CRadio value={"rbCompleted"}>
                           {t("notPluggedIn")}
                         </CRadio>
                       </Radio.Group>

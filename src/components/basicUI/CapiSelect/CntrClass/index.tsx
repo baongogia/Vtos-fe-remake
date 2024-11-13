@@ -46,7 +46,7 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
       const formattedData: CntrClassData[] = allData.map(
         (cntrClass: { id: string; value: string }): CntrClassData => ({
           cntrClassName: cntrClass.value || "",
-          cntrClassCode: cntrClass.id || "",
+          cntrClassCode: String(cntrClass.id) || "",
         })
       );
       setCntrClass(formattedData);
