@@ -634,7 +634,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                         />
                       </Form.Item>
@@ -646,7 +645,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                         />
                       </Form.Item>
@@ -658,7 +656,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                         />
                       </Form.Item>

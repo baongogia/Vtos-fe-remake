@@ -1,17 +1,14 @@
-interface dMethod {
-  id?: string | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  dMethodCD?: string | null;
-  dMethodName?: string | null;
+export interface classMode {
+  classCode: number;
+  className: string;
 }
 
 export interface dtoGateMonitor {
-  id?: string | null;
   code: number;
+  quantity: number;
   shipKey: string;
   cntrClass: string;
-  cntrNo?: string | null;
+  cntrNo: string;
   isIE?: string | null;
   cCangXD?: string | null;
   pod?: string | null;
@@ -60,12 +57,5 @@ export interface dtoGateMonitor {
   hasCompared?: boolean | null;
   isNhapTau?: string | null;
   soHopDong?: string | null;
-  cargoType: string | null;
-  methodMode: string | null;
-  hangngoaiMode: string | null;
-  classMode: string | null;
-  transitMode: string | null;
-  handlInst: string | null;
-  cntrDetail: string | null;
-  dMethod: dMethod;
+  classMode?: classMode | null;
 }

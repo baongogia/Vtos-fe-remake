@@ -834,13 +834,14 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
               className=""
             >
               {/* Select */}
-              <Form style={{ marginTop: "14px" }} form={form}>
+              <Form style={{ marginTop: "16px" }} form={form}>
                 <div style={{ marginBottom: "-12px" }} className="">
                   {/* Select */}
                   <Row
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
+                      height: "37px",
                     }}
                     gutter={12}
                   >
