@@ -28,6 +28,12 @@ import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { toast } from "react-toastify";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import {
+  getCargoType,
+  getDeliveryMethod,
+  getMethodDelivery,
+} from "@/services/ca/api";
 
 const ProductManifest: React.FC = () => {
   // Translations
@@ -46,46 +52,77 @@ const ProductManifest: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [shipKey, setShipKey] = useState<string>("");
-  const [portOfLoading, setPortOfLoading] = useState("");
+  const [form] = Form.useForm();
+  const [fe] = useState([
+    { code: "F", value: "Full" },
+    { code: "E", value: "Empty" },
+  ]);
+  const [cargoType, setCargoType] = useState([{ code: "", value: "" }]);
+  const [dMethodCD, setDMethodCD] = useState([{ dMethodCD: "", value: "" }]);
+  const [cjModeCD, setCjModeCD] = useState([{ cjModeCD: "", value: "" }]);
+
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
-
+  interface FormValues {
+    searchTerm: string;
+    blNo?: string;
+    cCangXD?: string;
+  }
   // Fetch data
   const fetchDataCus = useCallback(
-    async (searchText = "") => {
+    async (searchTerm: string = "", blNo?: string, cCangXD?: string) => {
+      if (!shipKey) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
+      }
       try {
-        const res = await getListContainerExport();
+        const searchFilter: any = searchTerm
+          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
+          : [];
+        if (cCangXD)
+          searchFilter.push({
+            key: "cCangXD",
+            type: FilterOperationType.IContains,
+            value: cCangXD,
+          });
+        const res = await getListContainerExport(searchFilter);
         const allData = res.data.data;
-        // Filter data based on search term if provided
-        const filteredData = allData.filter(
-          (item: dtoMnfLd) =>
-            item.shipKey === shipKey &&
-            (!searchText || item.blNo?.toString().includes(searchText)) &&
-            (!portOfLoading || item.cCangXD?.trim() === portOfLoading)
-        );
-        // Calculate occurrences of each blNo and set quantity accordingly
+
+        const cargoTypeRes = await getCargoType();
+        setCargoType(cargoTypeRes.data.data);
+
+        const dMethodCDRes = await getDeliveryMethod();
+        setDMethodCD(dMethodCDRes.data.data);
+
+        const cMethodCDRes = await getMethodDelivery();
+        setCjModeCD(cMethodCDRes.data.data);
+
         const blNoCounts: Record<string, number> = {};
-        filteredData.forEach((item: dtoMnfLd) => {
+        allData.forEach((item: dtoMnfLd) => {
           if (item.blNo) {
             blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
           }
         });
 
         // Map data to include quantity based on blNo counts
-        const dataWithQuantity = filteredData.map((item: dtoMnfLd) => ({
+        const dataWithQuantity = allData.map((item: dtoMnfLd) => ({
           ...item,
           quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
         }));
-
         setrowDataTemp(dataWithQuantity);
         setRowData(dataWithQuantity);
       } catch (error: any) {
         toast.error(error.response.data);
       }
     },
-    [shipKey, portOfLoading]
+    [mes, shipKey]
   );
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    fetchDataCus(searchTerm, shipKeyFromForm, values.cCangXD);
+  };
 
   // Get shipkey from local storage
   useEffect(() => {
@@ -224,7 +261,19 @@ const ProductManifest: React.FC = () => {
       { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "localSZPT", headerName: t("size"), editable: true },
       { field: "isoSZTP", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("feType"), editable: true },
+      {
+        field: "status",
+        headerName: t("feType"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: fe.map((item) => item.code),
+        },
+        valueFormatter: (params) => {
+          const found = fe.find((item) => item.code === params.value);
+          return found ? found.value : params.value;
+        },
+      },
       { field: "cWeight", headerName: t("cargoWeight"), editable: true },
       { field: "vgm", headerName: t("vgm"), editable: true },
       { field: "cmdWeight", headerName: t("category"), editable: true },
@@ -241,10 +290,34 @@ const ProductManifest: React.FC = () => {
       },
       { field: "pod", headerName: t("pod"), editable: true },
       { field: "fpod", headerName: t("fpod"), editable: true },
-      { field: "cjModeCD", headerName: t("cjModeCD"), editable: true },
-      { field: "dMethodCD", headerName: t("dMethodCD"), editable: true },
+      {
+        field: "cjModeCD",
+        headerName: t("cjModeCD"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cjModeCD.map((item) => item.cjModeCD),
+        },
+      },
+      {
+        field: "dMethodCD",
+        headerName: t("dMethodCD"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: dMethodCD.map((item) => item.dMethodCD),
+        },
+      },
       { field: "cusCD", headerName: t("CusID"), editable: true },
-      { field: "cargoTypeCD", headerName: t("cargoTypeCD"), editable: true },
+      {
+        field: "cargoTypeCD",
+        headerName: t("cargoTypeCD"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cargoType.map((item) => item.code),
+        },
+      },
       { field: "cmdCD", headerName: t("cmdCD"), editable: true },
       { field: "class", headerName: t("class"), editable: true },
       { field: "unno", headerName: t("unno"), editable: true },
@@ -264,7 +337,7 @@ const ProductManifest: React.FC = () => {
       { field: "transistCD", headerName: t("transistCD"), editable: true },
       { field: "terminalCD", headerName: t("terminalCD"), editable: true },
     ],
-    [t, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, duplicateCusIDs, cargoType, cjModeCD, dMethodCD, fe]
   );
 
   useEffect(() => {
@@ -559,7 +632,7 @@ const ProductManifest: React.FC = () => {
         layoutType={3}
         content1={
           <div className="">
-            <Form>
+            <Form form={form} onFinish={onFinish}>
               <Row gutter={12}>
                 <Col className="gutter-row" span={8}>
                   <InputShip />
@@ -571,17 +644,17 @@ const ProductManifest: React.FC = () => {
                   />
                 </Col>
                 <Col className="gutter-row" span={7}>
-                  <CportDtlSelect
-                    style={{ width: "100%", height: "100%" }}
-                    placeholder={`${t("portOfLoading")}`}
-                    onChange={(value) => {
-                      setPortOfLoading(value);
-                    }}
-                  />
+                  <Form.Item style={{ height: 0 }} name="cCangXD">
+                    <CportDtlSelect
+                      style={{ width: "100%", height: 36 }}
+                      placeholder={`${t("portOfLoading")}`}
+                    />
+                  </Form.Item>
                 </Col>
                 <Col span={2}>
                   <Button
                     className="btn-query"
+                    htmlType="submit"
                     type="default"
                     style={{
                       width: "100%",

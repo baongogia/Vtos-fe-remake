@@ -826,6 +826,7 @@
   "Reconcile": {
     "addModalTitle": "Thêm mới",
     "chontau": "Chọn tàu",
+    "reconcile": "Đối chiếu",
     "importExcel": "Nhập từ Excel",
     "target": "Cảng đích",
     "search": "Tìm kiếm...",

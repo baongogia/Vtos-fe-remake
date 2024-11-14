@@ -44,13 +44,14 @@ const TransitContainer: React.FC = () => {
   >(new Map());
   const gridRef = useRef<AgGridReact>(null);
   const [shipKey, setShipKey] = useState<string>("");
+
   // Fetch data with search term
   const fetchDataCus = useCallback(
     async (searchText = "") => {
       try {
         const res = await getCntrThru();
         const allData = res.data.data;
-
+        console.log(allData);
         // Filter data based on search term if provided
         const filteredData = searchText
           ? allData.filter(
@@ -94,11 +95,6 @@ const TransitContainer: React.FC = () => {
     // Clear interval on component unmount
     return () => clearInterval(intervalId);
   }, [shipKey]);
-
-  // Cập nhật data mỗi khi thay đổi `searchTerm`
-  // useEffect(() => {
-  //   fetchDataCus(searchTerm);
-  // }, [searchTerm]);
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -187,13 +183,11 @@ const TransitContainer: React.FC = () => {
       { field: "cntrClass", headerName: t("position"), editable: true },
       {
         field: "cntrNo" + (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         headerName: t("containerNumber"),
@@ -409,55 +403,69 @@ const TransitContainer: React.FC = () => {
   }, []);
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
+  const handleModalOk = useCallback(async () => {
     if (newRowsCount > 0) {
-      const newRows: dtoCntrThru[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          code: currentRowCount + 1,
-          shipKey: shipKey,
-          cntrClass: "",
-          cntrNo: "",
-          oprCD: "",
-          localSzpt: "",
-          isoSztp: "",
-          status: "",
-          sealNo: "",
-          portCD: "",
-          pod: "",
-          fpod: "",
-          cusCD: "",
-          cjModeCD: "",
-          dMethodCD: "",
-          cWeight: 1,
-          cargoType: "",
-          oogTop: 1,
-          oogLeft: 1,
-          oogRight: 1,
-          oogBack: 1,
-          oogFront: 1,
-          shiftTime: "",
-          cVBayNext: "",
-          tractor: "",
-          cBlock: "",
-          cBay: "",
-          cRow: "",
-          cTier: "",
-          cArea: "",
-          term: "",
-          note: "",
-        });
-      }
+      try {
+        const response = await getCntrThru();
+        const existingCodes = new Set(
+          response.data.data.map((item: any) => item.code)
+        );
 
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        const newRows: dtoCntrThru[] = [];
+        let newCode = 1;
+
+        for (let i = 0; i < newRowsCount; i++) {
+          while (existingCodes.has(newCode)) {
+            newCode++;
+          }
+
+          newRows.push({
+            code: newCode,
+            shipKey: shipKey,
+            cntrClass: "",
+            cntrNo: "",
+            oprCD: "",
+            localSzpt: "",
+            isoSztp: "",
+            status: "",
+            sealNo: "",
+            portCD: "",
+            pod: "",
+            fpod: "",
+            cusCD: "",
+            cjModeCD: "",
+            dMethodCD: "",
+            cWeight: 1,
+            cargoType: "",
+            oogTop: 1,
+            oogLeft: 1,
+            oogRight: 1,
+            oogBack: 1,
+            oogFront: 1,
+            shiftTime: "",
+            cVBayNext: "",
+            tractor: "",
+            cBlock: "",
+            cBay: "",
+            cRow: "",
+            cTier: "",
+            cArea: "",
+            term: "",
+            note: "",
+          });
+          existingCodes.add(newCode);
+        }
+        setRowData((prev) => [...newRows, ...prev]);
+        setIsModalVisible(false);
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } catch (error) {
+        console.error("Error fetching existing codes:", error);
+        toast.error("Failed to fetch existing codes");
+      }
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, rowData, shipKey]);
+  }, [newRowsCount, mes, shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
