@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, Button, Col, Row } from "antd";
+import { Modal, InputNumber, Button, Col, Row, Form } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -34,6 +34,19 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import {
+  getCargoType,
+  getDeliveryMethod,
+  getMethodDelivery,
+} from "@/services/ca/api";
+
+interface FormValues {
+  searchTerm: string;
+  cargoTypeCD?: string;
+  oprCD?: string;
+  fPod?: string;
+}
 
 const StowageBayPlan: React.FC = () => {
   // Translations
@@ -55,54 +68,71 @@ const StowageBayPlan: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [shipKey, setShipKey] = useState<string>("");
-  const [podPort, setPodPort] = useState<string>("");
-  const [cargoTypeCD, setCargoTypeCD] = useState<string>("");
-  const [operator, setOperator] = useState<string>("");
+  const [form] = Form.useForm();
+  const [cargoType, setCargoType] = useState([{ code: "", value: "" }]);
+  const [dMethodCD, setDMethodCD] = useState([{ dMethodCD: "", value: "" }]);
+  const [cjModeCD, setCjModeCD] = useState([{ cjModeCD: "", value: "" }]);
+  const [fe] = useState([
+    { code: "F", value: "Full" },
+    { code: "E", value: "Empty" },
+  ]);
   // Fetch data
   const fetchDataCus = useCallback(
-    async (searchText = "") => {
+    async (
+      searchTerm: string = "",
+      cargoTypeCD?: string,
+      oprCD?: string,
+      fPod?: string
+    ) => {
+      if (!shipKey) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
+      }
       try {
-        const res = await getCntrDetails();
-        const allData = res.data.data;
         // Filter data based on search term if provided
-        const filteredData = allData.filter((item: dtoCntrDetails) => {
-          const matchesShipKey = item.shipKey === shipKey;
-          const matchesSearchTerm = searchText
-            ? item.blNo?.toString().includes(searchText)
-            : true;
-          const matchesPodPort = podPort
-            ? item.fPod?.trim() === podPort.trim()
-            : true;
-          const matchesCargoType = cargoTypeCD
-            ? item.cargoTypeCD === cargoTypeCD.trim()
-            : true;
-          const matchesOperator = operator
-            ? item.oprCD === operator.trim()
-            : true;
+        const searchFilter: any = searchTerm
+          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
+          : [];
+        if (cargoTypeCD)
+          searchFilter.push({
+            key: "cargoTypeCD",
+            type: FilterOperationType.IContains,
+            value: cargoTypeCD,
+          });
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        if (fPod)
+          searchFilter.push({
+            key: "fPod",
+            type: FilterOperationType.IContains,
+            value: fPod,
+          });
+        const res = await getCntrDetails(searchFilter);
+        const allData = res.data.data;
+        const cargoTypeRes = await getCargoType();
+        setCargoType(cargoTypeRes.data.data);
 
-          return (
-            matchesShipKey &&
-            matchesSearchTerm &&
-            matchesPodPort &&
-            matchesCargoType &&
-            matchesOperator
-          );
-        });
+        const dMethodCDRes = await getDeliveryMethod();
+        setDMethodCD(dMethodCDRes.data.data);
 
-        console.log("Filtered Data:", filteredData);
-
+        const cMethodCDRes = await getMethodDelivery();
+        setCjModeCD(cMethodCDRes.data.data);
         // Calculate occurrences of each blNo and set quantity accordingly
         const blNoCounts: Record<string, number> = {};
-        filteredData.forEach((item: dtoCntrDetails) => {
+        allData.forEach((item: dtoCntrDetails) => {
           if (item.blNo) {
             blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
           }
         });
 
         // Map data to include quantity based on blNo counts
-        const dataWithQuantity = filteredData.map((item: dtoCntrDetails) => ({
+        const dataWithQuantity = allData.map((item: dtoCntrDetails) => ({
           ...item,
-          quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
+          quantity: item.blNo ? blNoCounts[item.blNo] : 0,
         }));
 
         setrowDataTemp(dataWithQuantity);
@@ -111,9 +141,12 @@ const StowageBayPlan: React.FC = () => {
         toast.error(error.response.data);
       }
     },
-    [shipKey, podPort]
+    [shipKey, mes]
   );
-
+  const onFinish = (values: FormValues) => {
+    console.log("value", values);
+    fetchDataCus(searchTerm, values.cargoTypeCD, values.oprCD, values.fPod);
+  };
   // Get shipkey from local storage
   useEffect(() => {
     const storedShipKey = localStorage.getItem("shipKey");
@@ -156,7 +189,7 @@ const StowageBayPlan: React.FC = () => {
   // Validate row data
   const validateRowData = useCallback(
     (data: dtoCntrDetails): boolean => {
-      const currentStatus = rowStatus.get(data.cntrNo || "") || {
+      const currentStatus = rowStatus.get(data.cntrNo ?? "") || {
         isSaved: false,
         isError: false,
       };
@@ -169,23 +202,7 @@ const StowageBayPlan: React.FC = () => {
       let isValid = true;
       const newErrors: string[] = [];
 
-      // Check for duplicates only if all three fields match
-      const isDuplicate = rowData.some(
-        (row) =>
-          row !== data &&
-          row.shipKey === data.shipKey &&
-          row.cntrNo === data.cntrNo &&
-          row.cntrClassCD === data.cntrClassCD
-      );
-
-      if (isDuplicate) {
-        newErrors.push(
-          "Duplicate combination of shipKey, cntrNo, and cntrClassCD"
-        );
-        isValid = false;
-      }
-
-      // Additional validation checks for other fields (e.g., cntrNo)
+      // Apply validation checks
       if (!validateField(t("containerNumber"), data.cntrNo, true)) {
         newErrors.push("cntrNo");
         isValid = false;
@@ -201,9 +218,18 @@ const StowageBayPlan: React.FC = () => {
         })
       );
 
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.cntrNo === data.cntrNo
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
       return isValid;
     },
-    [t, rowStatus, rowData]
+    [t, rowStatus]
   );
 
   useEffect(() => {
@@ -223,20 +249,12 @@ const StowageBayPlan: React.FC = () => {
 
         // Detect duplicates by cusID across all rows
         const allCusIDs = rowData.map((row) => row.cntrNo);
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
-        );
+        const duplicates = allCusIDs
+          .filter((id, index) => allCusIDs.indexOf(id) !== index)
+          .map(String); // Ensure duplicates are strings
 
         // Update duplicateCusIDs with only duplicate IDs
-        setDuplicateCusIDs(
-          Array.from(
-            new Set(
-              duplicates.filter(
-                (id): id is string => id !== null && id !== undefined
-              )
-            )
-          )
-        );
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         if (gridRef.current) {
           gridRef.current.api.refreshCells({ force: true });
@@ -246,6 +264,7 @@ const StowageBayPlan: React.FC = () => {
     },
     [rowData]
   );
+
   // Column definitions
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -274,7 +293,19 @@ const StowageBayPlan: React.FC = () => {
       { field: "localSZPT", headerName: t("localSZPT"), editable: true },
       { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
       { field: "cmStatus", headerName: t("cmStatus"), editable: true },
-      { field: "status", headerName: t("status"), editable: true },
+      {
+        field: "status",
+        headerName: t("status"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: fe.map((item) => item.code),
+        },
+        valueFormatter: (params) => {
+          const found = fe.find((item) => item.code === params.value);
+          return found ? found.value : params.value;
+        },
+      },
       { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
       { field: "vgm", headerName: t("vgm"), editable: true },
       { field: "sealNo", headerName: t("sealNo"), editable: true },
@@ -283,9 +314,34 @@ const StowageBayPlan: React.FC = () => {
       { field: "pod", headerName: t("pod"), editable: true },
       { field: "fPod", headerName: t("fPod"), editable: true },
       { field: "note", headerName: t("note"), editable: true },
-      { field: "cjModeCD", headerName: t("cjModeCD"), editable: true },
-      { field: "dMethodCD", headerName: t("dMethodCD"), editable: true },
-      { field: "cargoTypeCD", headerName: t("cargoTypeCD"), editable: true },
+      {
+        field: "cjModeCD",
+        headerName: t("cjModeCD"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cjModeCD.map((item) => item.cjModeCD),
+        },
+      },
+      {
+        field: "dMethodCD",
+        headerName: t("dMethodCD"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: dMethodCD.map((item) => item.dMethodCD),
+        },
+      },
+      { field: "cusCD", headerName: t("CusID"), editable: true },
+      {
+        field: "cargoTypeCD",
+        headerName: t("cargoTypeCD"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cargoType.map((item) => item.code),
+        },
+      },
       { field: "unno", headerName: t("unno"), editable: true },
       { field: "temperature", headerName: t("temperature"), editable: true },
       { field: "oogTop", headerName: t("oogTop"), editable: true },
@@ -298,7 +354,7 @@ const StowageBayPlan: React.FC = () => {
       { field: "transistCD", headerName: t("transistCD"), editable: true },
       { field: "transistCD", headerName: t("transistCD"), editable: true },
     ],
-    [t, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, duplicateCusIDs, cargoType, cjModeCD, dMethodCD, fe] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -596,31 +652,34 @@ const StowageBayPlan: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <div className="">
+          <Form form={form} onFinish={onFinish}>
             <Row gutter={12}>
               <Col className="gutter-row" span={5}>
                 <InputShip />
               </Col>
               <Col className="gutter-row" span={5}>
-                <CoperatorSelect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder={`${t("kt")}`}
-                  onChange={(value) => setOperator(value)}
-                />
+                <Form.Item style={{ height: 0 }} name={"oprCD"}>
+                  <CoperatorSelect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder={`${t("kt")}`}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <CcargoTypeSelect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder={`${t("protype")}`}
-                  onChange={(value) => setCargoTypeCD(value)}
-                />
+                <Form.Item style={{ height: 0 }} name={"cargoType"}>
+                  <CcargoTypeSelect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder={`${t("protype")}`}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <CportFpodSelect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder={`${t("target")}`}
-                  onChange={(value) => setPodPort(value)}
-                />
+                <Form.Item style={{ height: 0 }} name={"fPod"}>
+                  <CportFpodSelect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder={`${t("target")}`}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
                 <Cselect
@@ -631,6 +690,7 @@ const StowageBayPlan: React.FC = () => {
               <Col className="gutter-row" span={2}>
                 <Button
                   className="btn-query"
+                  htmlType="submit"
                   type="default"
                   style={{
                     width: "100%",
@@ -649,7 +709,7 @@ const StowageBayPlan: React.FC = () => {
                 </Button>
               </Col>
             </Row>
-          </div>
+          </Form>
         }
         content2={
           <>

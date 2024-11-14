@@ -21,70 +21,83 @@ import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { toast } from "react-toastify";
 import { getListContainerExport } from "@/services/om/api";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 // Định nghĩa interface Reconcile
+interface FormValues {
+  searchTerm: string;
+  oprCD?: string;
+  shipKeyFromForm?: string;
+  status?: string;
+}
 const Reconcile: React.FC = () => {
   const t = useTranslations("Reconcile");
-
+  const mes = useTranslations("HandleNotion");
+  const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
-  const [shipKey, setShipKey] = useState<string>("");
-  const [selectedOperator, setSelectedOperator] = useState<string>("");
 
   // Fetch data
   const fetchDataCus = useCallback(
-    async (searchText = "") => {
+    async (
+      searchTerm: string = "",
+      shipKeyFromForm?: string,
+      operatorCode?: string,
+      status?: string
+    ) => {
+      if (!shipKeyFromForm) {
+        return;
+      }
       try {
-        const res = await getListContainerExport();
-        const allData = res.data.data;
-
-        // Filter data based on shipKey, searchTerm, and selectedOperator
-        const filteredData = allData.filter((item: dtoMnfLd) => {
-          const matchesShipKey = item.shipKey === shipKey;
-          const matchesOperator =
-            !selectedOperator || item.oprCD === selectedOperator;
-          const matchesSearchTerm =
-            !searchText || item.cntrNo?.toString().includes(searchText);
-
-          return matchesShipKey && matchesOperator && matchesSearchTerm;
-        });
-
-        setRowData(filteredData);
+        const searchFilter: any = searchTerm
+          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
+          : [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKeyFromForm,
+          });
+        if (operatorCode)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.Eq,
+            value: operatorCode,
+          });
+        if (status)
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        const res = await getListContainerExport(searchFilter);
+        setRowData(res.data.data);
+        console.log(res.data.data);
       } catch (error: any) {
         toast.error(error.response.data || "Lỗi khi tải dữ liệu.");
       }
     },
-    [shipKey, selectedOperator]
+    []
   );
 
-  // Get shipkey from local storage
-  useEffect(() => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    if (!shipKeyFromForm) {
+      toast.warning(mes("warning.selectShipFirst"));
+      return;
     }
-  }, []);
+    fetchDataCus(searchTerm, shipKeyFromForm, values.oprCD, values.status);
+  };
 
-  useEffect(() => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
+  const handleSelectShip = (selectedShip: any) => {
+    if (selectedShip && selectedShip.shipKey) {
+      form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    } else {
+      toast.warning(mes("warning.selectShipFirst"));
     }
-  }, []);
-
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      const updatedShipKey = localStorage.getItem("shipKey");
-      if (updatedShipKey !== shipKey) {
-        setShipKey(updatedShipKey || "");
-      }
-    }, 1000);
-
-    // Clear interval on component unmount
-    return () => clearInterval(intervalId);
-  }, [shipKey]);
+  };
 
   // Col
   const columnDefs: ColDef[] = useMemo(
@@ -186,73 +199,80 @@ const Reconcile: React.FC = () => {
         layoutType={3}
         content1={
           <Form
-            style={{ display: "flex", alignItems: "center" }}
+            form={form}
+            onFinish={onFinish}
             layout="inline"
+            style={{ display: "flex", alignItems: "center" }}
           >
-            <Form.Item style={{ flexGrow: 1 }}>
-              <InputShip />
+            {/* Choose Ship */}
+            <Form.Item name="shipKey" style={{ flexGrow: 1 }}>
+              <InputShip onSelectShip={handleSelectShip} />
+            </Form.Item>
+            {/* Radio check box  */}
+            <Form.Item
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "20px",
+              }}
+            >
+              <Radio.Group
+                style={{ display: "flex", gap: "12px", alignItems: "center" }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                  }}
+                >
+                  <Radio value={1}>{t("all")}</Radio>
+                  <Radio value={4}>{t("all")}</Radio>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  <Radio value={2}>{t("fit")}</Radio>
+                  <Radio value={5}>Manifest</Radio>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  <Radio value={3}>{t("nofit")}</Radio>
+                  <Radio value={6}>SBP</Radio>
+                </div>
+              </Radio.Group>
             </Form.Item>
 
-            <div>
-              <Form.Item
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "20px",
-                }}
-              >
-                <Radio.Group
-                  style={{ display: "flex", gap: "12px", alignItems: "center" }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                    }}
-                  >
-                    <Radio value={1}>{t("all")}</Radio>
-                    <Radio value={4}>{t("all")}</Radio>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <Radio value={2}>{t("fit")}</Radio>
-                    <Radio value={5}>Manifest</Radio>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <Radio value={3}>{t("nofit")}</Radio>
-                    <Radio value={6}>SBP</Radio>
-                  </div>
-                </Radio.Group>
-              </Form.Item>
-            </div>
-
-            <Form.Item style={{ flexGrow: 1 }}>
+            <Form.Item name="oprCD" style={{ flexGrow: 1 }}>
               <CoperatorSelect
+                isOpr
                 style={{ width: "100%", height: "36px" }}
                 placeholder={`${t("operator")}`}
-                onChange={(value) => setSelectedOperator(value)}
               />
             </Form.Item>
 
-            <Form.Item style={{ flexGrow: 1 }}>
+            <Form.Item name="status" style={{ flexGrow: 1 }}>
               <Cselect
                 style={{ width: "100%", height: "36px" }}
                 placeholder={`${t("full/empty")}`}
+                options={[
+                  { value: "F", label: "Full" },
+                  { value: "E", label: "Empty" },
+                ]}
               />
             </Form.Item>
+
             <Button
               className="btn-query"
               type="default"
+              htmlType="submit"
               style={{
                 padding: "24px",
                 border: "1px solid #EFB008",
@@ -268,6 +288,7 @@ const Reconcile: React.FC = () => {
             >
               <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
             </Button>
+
             <Button
               className="btn-query"
               type="default"
