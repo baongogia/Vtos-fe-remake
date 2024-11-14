@@ -2,8 +2,9 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
-import Cinput from "@/components/basicUI/Cinput";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -22,8 +23,9 @@ import { toast } from "react-toastify";
 interface FormValues {
   searchTerm: string;
   shipKeyFromForm?: string;
-  localSZPT?: string;
+  isoSZTP?: string;
   cntrClass?: string;
+  status?: string;
 }
 function ReeferElectricityUsageHours() {
   const t = useTranslations("ReeferElectricityUsageHours");
@@ -40,8 +42,9 @@ function ReeferElectricityUsageHours() {
     async (
       searchTerm: string = "",
       shipKeyFromForm?: string,
-      localSZPT?: string,
-      cntrClass?: string
+      isoSZTP?: string,
+      cntrClass?: string,
+      status?: string
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -63,17 +66,24 @@ function ReeferElectricityUsageHours() {
             type: FilterOperationType.Eq,
             value: shipKeyFromForm,
           });
-        if (localSZPT)
+        if (isoSZTP)
           searchFilter.push({
-            key: "localSZPT",
+            key: "isoSZTP",
             type: FilterOperationType.IContains,
-            value: localSZPT,
+            value: isoSZTP,
           });
         if (cntrClass) {
           searchFilter.push({
             key: "cntrClass",
-            type: FilterOperationType.Eq,
+            type: FilterOperationType.Contains,
             value: cntrClass,
+          });
+        }
+        if (status) {
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.Contains,
+            value: status,
           });
         }
 
@@ -93,7 +103,13 @@ function ReeferElectricityUsageHours() {
   const onFinish = (values: FormValues) => {
     console.log(values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
-    fetchData(searchTerm, shipKeyFromForm, values.localSZPT, values.cntrClass);
+    fetchData(
+      searchTerm,
+      shipKeyFromForm,
+      values.isoSZTP,
+      values.cntrClass,
+      values.status
+    );
   };
   // const [shipKey, setShipKey] = useState("");
   const [form] = Form.useForm();
@@ -225,23 +241,19 @@ function ReeferElectricityUsageHours() {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={3}>
-                  <Form.Item name="localSZPT">
-                    <Cinput
-                      placeholder={t("inputSize")}
+                  <Form.Item name="isoSZTP">
+                    <CInputLabel
+                      label={t("inputSize")}
                       style={{ width: "100%", height: "36px " }}
                     />
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={3}>
                   <Form.Item name="status">
-                    <Cselect
+                    <CoperatorSelect
+                      isOpr
                       placeholder={mes("selectStatus")}
                       style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { value: null, label: "*" },
-                        { value: "true", label: "Hàng nội" },
-                        { value: "false", label: "Hàng Ngoại" },
-                      ]}
                     />
                   </Form.Item>
                 </Col>

@@ -2,6 +2,7 @@
 import api from "@/config/axios";
 import { dtoArea } from "@/model/om/area/area";
 import { dtoBlock } from "@/model/om/block/block";
+import { dtoVermassInfoCommand } from "@/model/om/container/vermassInfoCommand";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
@@ -51,7 +52,7 @@ export const updateRFConfig = (id: string, data: dtoRFConfig) => {
   return api.put(`/v1/om/rf-config/${id}`, data);
 };
 //Giám giát container lạnh
-export const getReeferContMonitor = (searchFilter = []) => {
+export const getReeferContMonitor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/reefer-cont-monitor?${queryString}`);
 };
@@ -79,11 +80,14 @@ export const getReportStorageReefer = (searchFilter = []) => {
 };
 
 //Cập nhật thông tin VGM
-export const getVermassInfo = (searchFilter = []) => {
+export const getVermassInfo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/vermass-info?${queryString}`);
 };
 
+export const updateVermassInfo = (id: string, data: dtoVermassInfoCommand) => {
+  return api.put(`/v1/om/vermass-info/${id}`, data);
+};
 //container quá cảnh
 export const getCntrThru = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);

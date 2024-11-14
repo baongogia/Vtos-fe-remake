@@ -3,6 +3,7 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
@@ -145,14 +146,18 @@ function ReportReeferContOutput() {
       { field: "vessel.shipName", headerName: t("shipName"), editable: false },
       { field: "shipVoy", headerName: t("trip"), editable: false },
       { field: "oprCode", headerName: t("operator"), editable: false },
-      { field: "cntrClass", headerName: t("direction"), editable: false },
+      {
+        field: "cntrDetail.cntrClassCD",
+        headerName: t("direction"),
+        editable: false,
+      },
       {
         field: "vesselSchedule.berthDate",
         headerName: t("arrivalDate"),
         editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
       {
@@ -161,7 +166,7 @@ function ReportReeferContOutput() {
         editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
       {
@@ -170,10 +175,18 @@ function ReportReeferContOutput() {
         editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
         },
       },
-      { field: "dateOut", headerName: t("yardOutDate"), editable: false },
+      {
+        field: "dateOut",
+        headerName: t("yardOutDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
+        },
+      },
       {
         field: "soGioCamDaTinhTien",
         headerName: t("plugPaidHour"),
@@ -435,7 +448,8 @@ function ReportReeferContOutput() {
                     />
                   </Col>
                   <Col className="gutter-row" span={8}>
-                    <Cselect
+                    <CoperatorSelect
+                      isOwner
                       placeholder={t("selectType")}
                       style={{ width: "100%", height: "36px" }}
                     />

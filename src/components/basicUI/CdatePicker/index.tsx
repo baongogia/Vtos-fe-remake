@@ -1,6 +1,6 @@
-import React from "react";
-import { DatePicker } from "antd";
 import type { DatePickerProps } from "antd";
+import { DatePicker } from "antd";
+import React from "react";
 
 type MyDatePickerProps = Pick<
   DatePickerProps,
@@ -13,6 +13,7 @@ type MyDatePickerProps = Pick<
   | "showTime"
   | "className"
   | "picker"
+  | "defaultValue"
 >;
 
 const CdatePicker: React.FC<MyDatePickerProps> = ({
@@ -25,9 +26,11 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
   style,
   format,
   showTime,
+  defaultValue,
 }) => {
   return (
     <DatePicker
+      defaultValue={defaultValue}
       picker={picker}
       className={className}
       value={value} // Giá trị hiện tại (ngày và/hoặc thời gian được chọn)

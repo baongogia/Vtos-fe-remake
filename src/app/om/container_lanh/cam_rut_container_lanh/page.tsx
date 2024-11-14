@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
+import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
@@ -25,7 +25,7 @@ import { toast } from "react-toastify";
 import "./index.scss";
 interface FormValues {
   searchTerm: string;
-  oprCode?: string;
+  cntrClassCD?: string;
   fromDate?: string;
   toDate?: string;
   cntrNo?: string;
@@ -33,6 +33,11 @@ interface FormValues {
   shipKeyFromForm?: string;
   unPlugged?: string;
 }
+interface UpdatedRow {
+  id: string;
+  updatedFields: { field: string; oldValue: any; newValue: any }[];
+}
+
 function PlugUnPlugReeferContainer() {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("PlugUnPlugReeferContainer");
@@ -56,7 +61,7 @@ function PlugUnPlugReeferContainer() {
     async (
       searchTerm: string = "",
       shipKeyFromForm?: string,
-      operatorCode?: string,
+      cntrClassCD?: string,
       fromDate?: string,
       toDate?: string,
       containerNo?: string,
@@ -77,11 +82,11 @@ function PlugUnPlugReeferContainer() {
             type: "ilike",
             value: shipKeyFromForm,
           });
-        if (operatorCode)
+        if (cntrClassCD)
           searchFilter.push({
-            key: "oprCode",
-            type: FilterOperationType.Eq,
-            value: operatorCode,
+            key: "cntrDetail.cntrClassCD",
+            type: FilterOperationType.Contains,
+            value: cntrClassCD,
           });
         if (isChecked)
           searchFilter.push({
@@ -176,13 +181,47 @@ function PlugUnPlugReeferContainer() {
     fetchData(
       searchTerm,
       shipKeyFromForm,
-      values.oprCode,
+      values.cntrClassCD,
       values.fromDate,
       values.toDate,
       values.cntrNo,
       isChecked,
       values.unPlugged
     );
+  };
+
+  // Trạng thái lưu trữ các dòng đã thay đổi
+  const [updatedRows, setUpdatedRows] = useState<UpdatedRow[]>([]);
+  const onSave = async () => {
+    if (updatedRows.length > 0) {
+      updatedRows.forEach((row) => {
+        console.log(`Dòng với ID: ${row.id} đã thay đổi:`);
+        row.updatedFields.forEach((fieldChange) => {
+          console.log(
+            `  - Trường "${fieldChange.field}" thay đổi từ "${fieldChange.oldValue}" thành "${fieldChange.newValue}"`
+          );
+        });
+      });
+
+      try {
+        // Giả sử gọi API để lưu thay đổi
+        await Promise.all(
+          updatedRows.map((row) => {
+            // Gọi API cập nhật dữ liệu ở đây
+            console.log("Đang lưu dòng:", row);
+            // return updateRefeerOnOff(row.id, row);  // Cập nhật API nếu có
+          })
+        );
+        toast.success("Dữ liệu đã được lưu thành công");
+
+        // Xóa danh sách dòng đã thay đổi sau khi lưu
+        setUpdatedRows([]);
+      } catch (error: any) {
+        toast.error(error);
+      }
+    } else {
+      toast.info("Không có thay đổi nào để lưu");
+    }
   };
 
   useEffect(() => {
@@ -202,7 +241,7 @@ function PlugUnPlugReeferContainer() {
       { field: "shipCode", headerName: t("shipNo"), editable: false },
       { field: "shipYear", headerName: t("year"), editable: false },
       { field: "shipVoy", headerName: t("trip"), editable: false },
-      { field: "cntrClass", headerName: t("direction"), editable: false },
+      { field: "huong", headerName: t("direction"), editable: false },
       {
         field: "cntrNo",
         headerName: t("containerNo"),
@@ -226,8 +265,8 @@ function PlugUnPlugReeferContainer() {
         headerName: t("shipPosition"),
         editable: false,
         valueGetter: (params: any) => {
-          const { cBay, cRow, cTier } = params.data;
-          return [cBay, cRow, cTier].filter(Boolean).join("-");
+          const { cvBay, cvRow, cvTier } = params.data;
+          return [cvBay, cvRow, cvTier].filter(Boolean).join("-");
         },
       },
       { field: "temperature", headerName: t("setUpTem"), editable: false },
@@ -239,43 +278,281 @@ function PlugUnPlugReeferContainer() {
         editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
         },
       },
-      { field: "cCam", headerName: t("plug"), editable: false },
       {
-        field: "chuongCam",
-        headerName: t("plugDirection"),
-        editable: false,
+        field: "cCam",
+        headerName: t("plug"),
+        editable: true,
+        valueSetter: (params: any) => {
+          const { data } = params;
+          const oldValue = data[params.colDef.field]; // Giá trị cũ của cột đang được chỉnh sửa
+          const newValue = params.newValue;
+
+          if (newValue !== oldValue) {
+            // Nếu giá trị thay đổi, cập nhật giá trị và ngày liên quan
+            if (params.colDef.field === "cCam") {
+              data.cCam = newValue;
+              if (newValue) {
+                data.datePlugIn = moment().toISOString(); // Gán ngày hiện tại vào datePlugIn
+              } else {
+                data.datePlugIn = null; // Nếu bỏ tick, set datePlugIn thành null
+              }
+            }
+
+            // Cập nhật lại giá trị trong rowData
+            setRowData((prevRowData) => {
+              const updatedRowData = [...prevRowData];
+              const rowIndex = updatedRowData.findIndex(
+                (row) => row.id === data.id
+              );
+              if (rowIndex !== -1) {
+                updatedRowData[rowIndex] = { ...data }; // Cập nhật dòng dữ liệu đã thay đổi
+              }
+              return updatedRowData;
+            });
+
+            // Thêm dòng đã thay đổi vào updatedRows
+            setUpdatedRows((prevUpdatedRows) => {
+              const rowIndex = prevUpdatedRows.findIndex(
+                (row) => row.id === data.id
+              );
+              if (rowIndex === -1) {
+                // Nếu dòng chưa tồn tại trong updatedRows, thêm mới
+                return [
+                  ...prevUpdatedRows,
+                  {
+                    id: data.id,
+                    updatedFields: [
+                      { field: params.colDef.field, oldValue, newValue },
+                      {
+                        field: "datePlugIn",
+                        oldValue: oldValue === "cCam" ? data.datePlugIn : null,
+                        newValue: data.datePlugIn,
+                      },
+                    ],
+                  },
+                ];
+              } else {
+                // Nếu dòng đã tồn tại, cập nhật các trường đã thay đổi
+                const updatedFields = [
+                  ...prevUpdatedRows[rowIndex].updatedFields,
+                ];
+                const fieldIndex = updatedFields.findIndex(
+                  (field) => field.field === params.colDef.field
+                );
+
+                if (fieldIndex === -1) {
+                  updatedFields.push({
+                    field: params.colDef.field,
+                    oldValue,
+                    newValue,
+                  });
+                } else {
+                  updatedFields[fieldIndex] = {
+                    field: params.colDef.field,
+                    oldValue,
+                    newValue,
+                  };
+                }
+
+                // Thêm hoặc cập nhật datePlugIn
+                const dateFieldIndex = updatedFields.findIndex(
+                  (field) => field.field === "datePlugIn"
+                );
+                if (dateFieldIndex === -1) {
+                  updatedFields.push({
+                    field: "datePlugIn",
+                    oldValue: oldValue === "cCam" ? data.datePlugIn : null,
+                    newValue: data.datePlugIn,
+                  });
+                } else {
+                  updatedFields[dateFieldIndex] = {
+                    field: "datePlugIn",
+                    oldValue: oldValue === "cCam" ? data.datePlugIn : null,
+                    newValue: data.datePlugIn,
+                  };
+                }
+
+                const updatedRows = [...prevUpdatedRows];
+                updatedRows[rowIndex] = { id: data.id, updatedFields };
+                return updatedRows;
+              }
+            });
+
+            // Kiểm tra nếu params.node tồn tại trước khi gọi refreshCells
+            if (params.node) {
+              params.api.refreshCells({ rowNodes: [params.node] });
+            }
+
+            return true; // Trả về true để xác nhận thay đổi
+          }
+
+          return false; // Trả về false nếu không có thay đổi
+        },
       },
-      { field: "inTemp", headerName: t("plugTem"), editable: false },
       {
         field: "datePlugIn",
         headerName: t("plugDate"),
         editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
         },
       },
+      {
+        field: "chuongCam",
+        headerName: t("plugDirection"),
+        editable: false,
+      },
+      { field: "inTemp", headerName: t("plugTem"), editable: false },
+
       {
         field: "dateOut",
         headerName: t("yardOutDate"),
         editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
         },
       },
-      { field: "cRut", headerName: t("plugOut"), editable: false },
+      {
+        field: "cRut",
+        headerName: t("plugOut"),
+        editable: true,
+        valueSetter: (params: any) => {
+          const { data } = params;
+          const oldValue = data[params.colDef.field]; // Giá trị cũ của cột đang được chỉnh sửa
+          const newValue = params.newValue;
+
+          if (newValue !== oldValue) {
+            // Nếu giá trị thay đổi, cập nhật giá trị và ngày liên quan
+            if (params.colDef.field === "cRut") {
+              data.cRut = newValue;
+              if (newValue) {
+                data.datePlugOut = moment().toISOString(); // Gán ngày hiện tại vào datePlugOut
+              } else {
+                data.datePlugOut = null; // Nếu bỏ tick, set datePlugOut thành null
+              }
+            }
+
+            // Cập nhật lại giá trị trong rowData
+            setRowData((prevRowData) => {
+              const updatedRowData = [...prevRowData];
+              const rowIndex = updatedRowData.findIndex(
+                (row) => row.id === data.id
+              );
+              if (rowIndex !== -1) {
+                updatedRowData[rowIndex] = { ...data }; // Cập nhật dòng dữ liệu đã thay đổi
+              }
+              return updatedRowData;
+            });
+
+            // Thêm dòng đã thay đổi vào updatedRows
+            setUpdatedRows((prevUpdatedRows) => {
+              const rowIndex = prevUpdatedRows.findIndex(
+                (row) => row.id === data.id
+              );
+              if (rowIndex === -1) {
+                // Nếu dòng chưa tồn tại trong updatedRows, thêm mới
+                return [
+                  ...prevUpdatedRows,
+                  {
+                    id: data.id,
+                    updatedFields: [
+                      { field: params.colDef.field, oldValue, newValue },
+                      {
+                        field: "datePlugOut",
+                        oldValue: oldValue === "cRut" ? data.datePlugOut : null,
+                        newValue: data.datePlugOut,
+                      },
+                    ],
+                  },
+                ];
+              } else {
+                // Nếu dòng đã tồn tại, cập nhật các trường đã thay đổi
+                const updatedFields = [
+                  ...prevUpdatedRows[rowIndex].updatedFields,
+                ];
+                const fieldIndex = updatedFields.findIndex(
+                  (field) => field.field === params.colDef.field
+                );
+
+                if (fieldIndex === -1) {
+                  updatedFields.push({
+                    field: params.colDef.field,
+                    oldValue,
+                    newValue,
+                  });
+                } else {
+                  updatedFields[fieldIndex] = {
+                    field: params.colDef.field,
+                    oldValue,
+                    newValue,
+                  };
+                }
+
+                // Thêm hoặc cập nhật datePlugOut
+                const dateFieldIndex = updatedFields.findIndex(
+                  (field) => field.field === "datePlugOut"
+                );
+                if (dateFieldIndex === -1) {
+                  updatedFields.push({
+                    field: "datePlugOut",
+                    oldValue: oldValue === "cRut" ? data.datePlugOut : null,
+                    newValue: data.datePlugOut,
+                  });
+                } else {
+                  updatedFields[dateFieldIndex] = {
+                    field: "datePlugOut",
+                    oldValue: oldValue === "cRut" ? data.datePlugOut : null,
+                    newValue: data.datePlugOut,
+                  };
+                }
+
+                const updatedRows = [...prevUpdatedRows];
+                updatedRows[rowIndex] = { id: data.id, updatedFields };
+                return updatedRows;
+              }
+            });
+
+            // Kiểm tra nếu params.node tồn tại trước khi gọi refreshCells
+            if (params.node) {
+              params.api.refreshCells({ rowNodes: [params.node] });
+            }
+
+            return true; // Trả về true để xác nhận thay đổi
+          }
+
+          return false; // Trả về false nếu không có thay đổi
+        },
+      },
+      {
+        field: "datePlugOut",
+        headerName: t("plugOutDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+        },
+      },
       {
         field: "chuongRut",
         headerName: t("plugOutDirection"),
         editable: false,
       },
       { field: "outTemp", headerName: t("plugOutTem"), editable: false },
-      { field: "datePlugOut", headerName: t("plugOutDate"), editable: false },
-      { field: "fDate", headerName: t("usageDate"), editable: false },
+
+      {
+        field: "fDate",
+        headerName: t("usageDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+        },
+      },
       { field: "note", headerName: t("note"), editable: false },
       { field: "cntrDetail.cusCD", headerName: t("customer"), editable: false },
       {
@@ -343,8 +620,16 @@ function PlugUnPlugReeferContainer() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row col-gap" span={24}>
-                      <Form.Item name="oprCode">
-                        <CoperatorSelect isOpr placeholder={t("operator")} />
+                      <Form.Item name="cntrClassCD">
+                        <Cselect
+                          placeholder="Hướng"
+                          style={{ width: "100%", height: "36px" }}
+                          options={[
+                            { value: null, label: "*" },
+                            { value: 1, label: "Nhập" },
+                            { value: 2, label: "Xuất" },
+                          ]}
+                        />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -373,6 +658,7 @@ function PlugUnPlugReeferContainer() {
                         ]}
                       >
                         <CdatePicker
+                          showTime
                           placeholder={t("fromDate")}
                           style={{ width: "100%", height: "36px" }}
                         />
@@ -400,6 +686,7 @@ function PlugUnPlugReeferContainer() {
                         ]}
                       >
                         <CdatePicker
+                          showTime
                           placeholder={t("toDate")}
                           style={{ width: "100%", height: "36px" }}
                         />
@@ -480,7 +767,7 @@ function PlugUnPlugReeferContainer() {
                 onSearch={onSearch}
                 onPressEnter={() => form.submit()}
               />
-              <ActionButtons isAddDelete onDelete={deleteRow} isSaveHidden />
+              <ActionButtons isAddDelete onDelete={deleteRow} onSave={onSave} />
             </div>
             <AgGridComponent
               rowData={rowData}

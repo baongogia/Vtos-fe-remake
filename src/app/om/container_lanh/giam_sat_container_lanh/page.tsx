@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
@@ -8,9 +11,11 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrRfDtl } from "@/model/om/container_lanh/cntrRfDtl";
-import { getReeferContMonitor } from "@/services/om/api";
+import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
+import { getReeferContMonitor, getRFConfig } from "@/services/om/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import {
   Button,
   Col,
@@ -21,6 +26,7 @@ import {
   Row,
   Switch,
 } from "antd";
+import dayjs from "dayjs";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -42,11 +48,42 @@ function ReeferContainerMonitor() {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCntrRfDtl[]>([]);
   const [rowData, setRowData] = useState<dtoCntrRfDtl[]>([]);
+  const [hour, setHour] = useState<dtoRFConfig[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
+  const fetchRFConfig = useCallback(async (searchTerm: string = "") => {
+    try {
+      const searchFilter: any = searchTerm
+        ? [
+            {
+              key: "dailyCheckTime",
+              type: FilterOperationType.Eq,
+              value: searchTerm,
+            },
+          ]
+        : [];
+
+      const res = await getRFConfig(searchFilter);
+
+      const sortedData = res.data.data.sort(
+        (a: dtoRFConfig, b: dtoRFConfig) => {
+          const timeA = a.dailyCheckTime ?? Number.POSITIVE_INFINITY; // Place undefined values at the end
+          const timeB = b.dailyCheckTime ?? Number.POSITIVE_INFINITY;
+          return timeA - timeB;
+        }
+      );
+
+      setHour(sortedData);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  }, []);
+  useEffect(() => {
+    fetchRFConfig();
+  }, []);
   const fetchReeferContMonitor = useCallback(
     async (
       searchTerm: string = "",
@@ -69,12 +106,11 @@ function ReeferContainerMonitor() {
               },
             ]
           : [];
-        const formattedDate = new Date(checkDate).toISOString();
 
         if (oprCD)
           searchFilter.push({
             key: "cntrDetailMaster.oprCD",
-            type: "=",
+            type: FilterOperationType.IContains,
             value: oprCD,
           });
         if (cYard) searchFilter.push({ key: "cYard", type: "=", value: cYard });
@@ -84,21 +120,35 @@ function ReeferContainerMonitor() {
         if (dailyCheckHour)
           searchFilter.push({
             key: "cntrRfDTL.dailyCheckHour",
-            type: "=",
+            type: FilterOperationType.IContains,
             value: dailyCheckHour,
           });
         if (checkDate)
           searchFilter.push({
-            key: "cntrRfDTL.checkDate",
-            type: "=",
-            value: formattedDate,
+            key: "cntrDetailMaster.dateIn",
+            type: FilterOperationType.Lte,
+            value: new Date(checkDate).toISOString(),
           });
-        if (delivery)
+        if (delivery) {
           searchFilter.push({
             key: "cntrDetailMaster.cmStatus",
-            type: "=",
-            value: delivery,
+            type: FilterOperationType.IContains,
+            value: "D",
           });
+          searchFilter.push({
+            key: "cntrDetailMaster.dateOut",
+            type: FilterOperationType.NeNull,
+            value: "",
+          });
+          searchFilter.push({
+            key: "cntrDetailMaster.dateOut",
+            type: FilterOperationType.Gte,
+            value:
+              checkDate && dailyCheckHour
+                ? new Date(`${checkDate}T${dailyCheckHour}`).toISOString() // Chuyển đổi thành DateTime ISO
+                : new Date().toISOString(), // Giá trị mặc định là ngày giờ hiện tại nếu `checkDate` hoặc `dailyCheckHour` không có giá trị
+          });
+        }
         if (cntrNo)
           searchFilter.push({
             key: "cntrDetailMaster.cntrNo",
@@ -118,7 +168,7 @@ function ReeferContainerMonitor() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrClass", headerName: t("direction"), editable: true },
+      { field: "huong", headerName: t("direction"), editable: true },
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
       { field: "isoSZTP", headerName: t("isoSize"), editable: true },
       {
@@ -336,6 +386,7 @@ function ReeferContainerMonitor() {
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="checkDate">
                       <CdatePicker
+                        defaultValue={dayjs()}
                         placeholder={t("selectDate")}
                         style={{ width: "100%", height: "36px" }}
                       />
@@ -346,24 +397,21 @@ function ReeferContainerMonitor() {
                       <Cselect
                         placeholder={t("selectTime")}
                         style={{ width: "97%", height: "36px" }}
-                        options={[
-                          { value: "jack", label: "Jack" },
-                          { value: "lucy", label: "Lucy" },
-                          { value: "Yiminghe", label: "Yiminghe" },
-                        ]}
+                        options={hour
+                          .filter((item) => item.dailyCheckTime !== undefined) // Loại bỏ các phần tử không có dailyCheckTime
+                          .map((item) => ({
+                            value: item.dailyCheckTime!,
+                            label: item.dailyCheckTime!.toString(),
+                          }))}
                       />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="oprCD">
-                      <Cselect
+                      <CoperatorSelect
+                        isOpr
                         placeholder={t("administrator")}
                         style={{ width: "100%", height: "36px" }}
-                        options={[
-                          { value: "jack", label: "Jack" },
-                          { value: "lucy", label: "Lucy" },
-                          { value: "Yiminghe", label: "Yiminghe" },
-                        ]}
                       />
                     </Form.Item>
                   </Col>
@@ -379,42 +427,19 @@ function ReeferContainerMonitor() {
               </div>
               <div className="monitor-container__section2">
                 <Row gutter={12}>
-                  <Col className="gutter-row" span={8}>
-                    <Form.Item name="cYard">
-                      <Cselect
-                        placeholder="Yard"
-                        style={{ width: "100%", height: "36px" }}
-                        options={[
-                          { value: "jack", label: "Jack" },
-                          { value: "lucy", label: "Lucy" },
-                          { value: "Yiminghe", label: "Yiminghe" },
-                        ]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={8}>
+                  <Col className="gutter-row" span={12}>
                     <Form.Item name="cBlock">
-                      <Cselect
+                      <CblockSelect
                         placeholder="Block"
                         style={{ width: "100%", height: "36px" }}
-                        options={[
-                          { value: "jack", label: "Jack" },
-                          { value: "lucy", label: "Lucy" },
-                          { value: "Yiminghe", label: "Yiminghe" },
-                        ]}
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row" span={8}>
+                  <Col className="gutter-row" span={12}>
                     <Form.Item name="cArea">
-                      <Cselect
+                      <CareaSelect
                         placeholder="cArea"
                         style={{ width: "100%", height: "36px" }}
-                        options={[
-                          { value: "jack", label: "Jack" },
-                          { value: "lucy", label: "Lucy" },
-                          { value: "Yiminghe", label: "Yiminghe" },
-                        ]}
                       />
                     </Form.Item>
                   </Col>
@@ -431,7 +456,6 @@ function ReeferContainerMonitor() {
                       <Switch
                         checkedChildren="Delivery"
                         unCheckedChildren="Undelivery"
-                        defaultChecked
                         style={{ marginTop: "7px" }}
                       />
                     </Form.Item>
@@ -469,8 +493,8 @@ function ReeferContainerMonitor() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
-                isAddHidden
-                isDeleteHidden
+                isAddDelete
+                isDeleteDelete
                 isSaveHidden
               />
             </div>
