@@ -37,6 +37,8 @@ export interface dtoReportReeferInYard {
   shipVoy?: string | null;
   fDate?: string | null;
   jobTypeRF?: string | null;
+  cCam?: boolean;
+  cRut?: boolean;
   status?: string | null;
   isoSZTP?: string | null;
   oprCode?: string | null;

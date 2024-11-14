@@ -66,11 +66,14 @@ const CblockSelect: React.FC<MySelectProps> = ({
       showSearch={showSearch}
       mode={mode}
       optionFilterProp="label"
-      options={blocks.map((block) => ({
-        key: block.blockCode,
-        value: block.blockName,
-        label: block.blockName,
-      }))}
+      options={[
+        { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+        ...blocks.map((block) => ({
+          key: block.blockCode,
+          value: block.blockCode,
+          label: block.blockName,
+        })),
+      ]}
     />
   );
 };

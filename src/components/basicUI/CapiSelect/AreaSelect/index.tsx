@@ -66,11 +66,14 @@ const CareaSelect: React.FC<MySelectProps> = ({
       showSearch={showSearch}
       mode={mode}
       optionFilterProp="label"
-      options={areas.map((area) => ({
-        key: area.areaCode,
-        value: area.areaName,
-        label: area.areaName,
-      }))}
+      options={[
+        { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+        ...areas.map((area) => ({
+          key: area.areaCode,
+          value: area.areaCode,
+          label: area.areaName,
+        })),
+      ]}
     />
   );
 };
