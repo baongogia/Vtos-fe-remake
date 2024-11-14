@@ -196,3 +196,9 @@ export const updateWGroup = (id: string, data: dtoWGroup) => {
 export const deleteWGroup = (id: string) => {
   return api.delete(`/v1/category/w-group/${id}`);
 };
+
+//Cảng chuyển tải
+export const getTransit = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/transit-mode?${queryString}`);
+};

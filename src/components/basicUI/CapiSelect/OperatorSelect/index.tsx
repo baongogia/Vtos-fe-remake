@@ -5,6 +5,9 @@ interface CustomSelectProps extends MySelectProps {
   isOpr?: boolean;
   isOwner?: boolean;
   isAgency?: boolean;
+  vatFormat?: boolean;
+  nameFormat?: boolean;
+  isAll?: boolean;
 }
 
 type MySelectProps = Pick<
@@ -29,6 +32,8 @@ type OperatorData = {
   isOpr?: boolean;
   isOwner?: boolean;
   isAgency?: boolean;
+  vatFormat?: boolean;
+  nameFormat?: boolean;
 };
 
 const CoperatorSelect: React.FC<CustomSelectProps> = ({
@@ -44,6 +49,9 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
   isOpr,
   isOwner,
   isAgency,
+  vatFormat,
+  nameFormat,
+  isAll,
 }) => {
   const [operators, setOperators] = useState<OperatorData[]>([]);
   const fetchOperators = async () => {
@@ -56,7 +64,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
           id: number;
           cusID: string;
           cusName: string;
-          vatCD: string;
+          vatCD?: string;
           isOpr: boolean;
           isAgency: boolean;
           isOwner: boolean;
@@ -71,15 +79,18 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
         })
       );
 
-      // Lọc dữ liệu theo các props `isOpr`, `isAgency`, `isOwner` được truyền vào
       const filteredData = formattedData.filter(
         (operator) =>
+          (isAll &&
+            (operator.isOpr || operator.isAgency || operator.isOwner)) ||
           (isOpr && operator.isOpr) ||
           (isAgency && operator.isAgency) ||
           (isOwner && operator.isOwner)
       );
 
-      setOperators(isOpr || isOwner || isAgency ? filteredData : formattedData);
+      setOperators(
+        isAll || isOpr || isOwner || isAgency ? filteredData : formattedData
+      );
     } catch (error) {
       console.error("Error fetching operator data:", error);
     }
@@ -87,7 +98,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
 
   useEffect(() => {
     fetchOperators();
-  }, [isOpr, isOwner, isAgency]);
+  }, [isOpr, isOwner, isAgency, isAll]);
 
   return (
     <Select
@@ -103,14 +114,20 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
       mode={mode}
       optionFilterProp="label"
       options={[
-        { key: "0", value: null, label: "*" }, // Add a null option with an empty label
-        ...operators.map((operators) => ({
-          key: operators.cusID,
-          value: operators.cusID,
-          label: isOwner
-            ? `${operators.vatCD}-${operators.cusName}`
-            : operators.cusName,
-        })),
+        { key: "0", value: null, label: "*" },
+        ...operators.map((operator) => {
+          let label = operator.cusID;
+          if (isOwner && vatFormat) {
+            label = `${operator.vatCD || ""} - ${operator.cusName}`;
+          } else if (isOwner && nameFormat) {
+            label = `${operator.cusName}`;
+          }
+          return {
+            key: operator.cusID,
+            value: operator.cusID,
+            label,
+          };
+        }),
       ]}
     />
   );

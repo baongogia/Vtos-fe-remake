@@ -11,6 +11,12 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import {
+  getCargoType,
+  getDeliveryMethod,
+  getMethodDelivery,
+  getTransit,
+} from "@/services/ca/api";
+import {
   addListContainerExport,
   deleteListContainerExport,
   getListContainerExport,
@@ -61,28 +67,59 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
+  const [data] = useState([
+    { code: "F", value: "Full" },
+    { code: "E", value: "Empty" },
+  ]);
+
+  const [methodOptions, setMethodOptions] = useState<string[]>([]);
+  const [cargoType, setCargoType] = useState<string[]>([]);
+  const [transitOptions, setTransitOptions] = useState<string[]>([]);
+  const [modeOptions, setModeOptions] = useState<string[]>([]);
+  console.log(methodOptions, cargoType, transitOptions, modeOptions);
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const deliRes = await getDeliveryMethod();
+      setMethodOptions(deliRes.data.data.map((item: any) => item.dMethodCD));
+      const cargoRes = await getCargoType();
+      setCargoType(cargoRes.data.data.map((item: any) => item.code));
+      const methodRes = await getMethodDelivery();
+      setModeOptions(methodRes.data.data.map((item: any) => item.cjModeCD));
+      const transitRes = await getTransit();
+      setTransitOptions(
+        transitRes.data.data.map((item: any) => item.transitCD)
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
 
   // Search function
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getListContainerExport();
-      const allData = res.data.data; // Retrieve all data
-      const filteredByShipKey = shipKey
-        ? allData.filter((item: dtoMnfLd) => item.shipKey === shipKey)
-        : [];
-      const filteredData = searchText
-        ? filteredByShipKey.filter(
-            (item: dtoMnfLd) =>
-              item?.cntrNo &&
-              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
-          )
-        : filteredByShipKey;
-      setrowDataTemp(allData);
-      setRowData(filteredData);
-    } catch (error: any) {
-      toast.error(error.response.data);
-    }
-  };
+  const fetchDataCus = useCallback(
+    async (searchText = "") => {
+      try {
+        const res = await getListContainerExport();
+        const allData = res.data.data; // Retrieve all data
+        const filteredByShipKey = shipKey
+          ? allData.filter((item: dtoMnfLd) => item.shipKey === shipKey)
+          : [];
+        const filteredData = searchText
+          ? filteredByShipKey.filter(
+              (item: dtoMnfLd) =>
+                item?.cntrNo &&
+                item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
+            )
+          : filteredByShipKey;
+        setrowDataTemp(allData);
+        setRowData(filteredData);
+        fetchAllOptions();
+      } catch (error: any) {
+        toast.error(error.response.data);
+      }
+    },
+    [shipKey, fetchAllOptions]
+  );
 
   const handleQuery = async () => {
     try {
@@ -294,15 +331,21 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName:
           t("feType") + (validationErrors.includes("status") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "status",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: data.map((item) => item.code), // Sử dụng code để lưu trữ
+        },
+        valueFormatter: (params) => {
+          const found = data.find((item) => item.code === params.value);
+          return found ? found.value : params.value; // Hiển thị value tương ứng
+        },
       },
       {
         headerName:
@@ -441,31 +484,35 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName:
           t("solution") + (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "cjModeCD",
         headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: modeOptions,
+        },
       },
       {
         headerName:
           t("deliveryMethod") +
           (validationErrors.includes("dMethodCD") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "dMethodCD",
         headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: methodOptions,
+        },
       },
       {
         headerName:
@@ -484,16 +531,18 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("cargoType") +
           (validationErrors.includes("cargoTypeCD") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "cargoTypeCD",
         headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cargoType,
+        },
       },
       { headerName: t("cargoClass"), field: "class" },
       {
@@ -561,13 +610,16 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           (validationErrors.includes("transistCD") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "transistCD",
         headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: transitOptions,
+        },
       },
       {
         headerName:
@@ -584,8 +636,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerClass: "header-with-asterisk",
       },
     ],
-    [t, duplicateCusIDs, validationErrors] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [
+      t,
+      duplicateCusIDs,
+      validationErrors,
+      methodOptions,
+      modeOptions,
+      transitOptions,
+      cargoType,
+    ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -658,8 +719,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addListContainerExport(row);
+              // Filter out empty or undefined values from the row
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== undefined && value !== ""
+                )
+              ) as dtoMnfLd;
+
+              await addListContainerExport(filteredRow);
             })
           );
           toast.success(
@@ -677,39 +744,39 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 code: row.code,
                 shipKey: row.shipKey,
                 cntrNo: row.cntrNo,
-                oprCD: row.oprCD,
-                bookNo: row.bookNo,
-                localSZPT: row.localSZPT,
-                isoSZTP: row.isoSZTP,
-                status: row.status,
-                cCangXD: row.cCangXD,
-                pod: row.pod,
-                fpod: row.fpod,
-                cmdWeight: row.cmdWeight,
-                vgm: row.vgm,
-                temperature: row.temperature,
-                vent: row.vent,
-                ventUnit: row.ventUnit,
-                sealNo: row.sealNo,
-                sealNo2: row.sealNo2,
-                cjModeCD: row.cjModeCD,
-                dMethodCD: row.dMethodCD,
-                cusCD: row.cusCD,
-                cargoTypeCD: row.cargoTypeCD,
-                class: row.class,
-                unno: row.unno,
-                cntrClass: 1,
-                hInsCD: row.hInsCD,
-                isLocal: row.isLocal,
-                note: row.note,
-                oogTop: row.oogTop,
-                oogLeft: row.oogLeft,
-                oogRight: row.oogRight,
-                oogBack: row.oogBack,
-                oogFront: row.oogFront,
-                staffCD: row.staffCD,
-                transistCD: row.transistCD,
-                terminalCD: row.terminalCD,
+                oprCD: row.oprCD || null,
+                bookNo: row.bookNo || null,
+                localSZPT: row.localSZPT || null,
+                isoSZTP: row.isoSZTP || null,
+                status: row.status || null,
+                cCangXD: row.cCangXD || null,
+                pod: row.pod || null,
+                fpod: row.fpod || null,
+                cmdWeight: row.cmdWeight || null,
+                vgm: row.vgm || null,
+                temperature: row.temperature || null,
+                vent: row.vent || null,
+                ventUnit: row.ventUnit || null,
+                sealNo: row.sealNo || null,
+                sealNo2: row.sealNo2 || null,
+                cjModeCD: row.cjModeCD || null,
+                dMethodCD: row.dMethodCD || null,
+                cusCD: row.cusCD || null,
+                cargoTypeCD: row.cargoTypeCD || null,
+                class: row.class || null,
+                unno: row.unno || null,
+                cntrClass: 1 || null,
+                hInsCD: row.hInsCD || null,
+                isLocal: row.isLocal || null,
+                note: row.note || null,
+                oogTop: row.oogTop || null,
+                oogLeft: row.oogLeft || null,
+                oogRight: row.oogRight || null,
+                oogBack: row.oogBack || null,
+                oogFront: row.oogFront || null,
+                staffCD: row.staffCD || null,
+                transistCD: row.transistCD || null,
+                terminalCD: row.terminalCD || null,
               };
               await updateListContainerExport(row.id, updatedRow);
             })
@@ -727,15 +794,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }
@@ -757,7 +823,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         }
         newRows.push({
           code: currentCode,
-          shipKey: "dm",
+          shipKey: shipKey,
           quantity: 0,
           blNo: "",
           cntrNo: "",
@@ -880,6 +946,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
+                      height: "65px",
                     }}
                     gutter={12}
                   >
@@ -959,15 +1026,21 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     </Col>
 
                     <Col className="gutter-row" span={5}>
-                      <CoperatorSelect
-                        isOpr
+                      <Form.Item
+                        name="oprCD"
                         style={{
-                          width: "100%",
-                          height: "36px",
                           marginTop: "16.5px",
                         }}
-                        placeholder={t("operator")}
-                      />
+                      >
+                        <CoperatorSelect
+                          isAgency
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                          placeholder={t("operator")}
+                        />
+                      </Form.Item>
                     </Col>
                   </Row>
 
@@ -976,7 +1049,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
-                      marginTop: "12px",
                     }}
                     gutter={12}
                   >
