@@ -403,11 +403,14 @@
     "temporaryLoadList": "Temporary Load List",
     "preBooked": "Pre-Booked",
     "finalLoadList": "Final Load List",
-    "totalcont": "Tổng số container",
-    "totalteu": "Tổng số TEU",
-    "totalweight": "Tổng lượng tải trọng"
+    "totalcont": "Total container",
+    "totalteu": "Total TEU",
+    "totalweight": "Total weight"
   },
   "TemporaryLoadList": {
+    "totalcont": "Total container",
+    "totalteu": "Total TEU",
+    "totalweight": "Total weight",
     "title": "Add New PreBooked Entry",
     "search": "Search...",
     "containerNumber": "Container Number",
@@ -1167,7 +1170,19 @@
     "city": "City",
     "nation": "Nation",
     "note": "Notes",
-    "query": "Query"
+    "query": "Query",
+    "error": {
+      "enterCtnNo": "Please enter the container number",
+      "undefineCtn": "Container information not found",
+      "serverInfor": "Error fetching data from the server",
+      "uploadData": "Error fetching container data",
+      "undefineUpdateID": "ID not found for updating!",
+      "updateInfor": "Error updating information: "
+    },
+    "success": {
+      "updateInfor": "Information updated successfully!"
+    }
+
   },
   "CustomsDeclarationUpdate": {
     "hqDeclaration": "Customs Declaration",
@@ -1822,6 +1837,9 @@
     "shipcode": "Ship Code"
   },
   "PreBooked": {
+    "totalcont": "Total container",
+    "totalteu": "Total TEU",
+    "totalweight": "Total weight",
     "add": "Add new row",
     "search": "Search...",
     "truyvan": "Query",
@@ -1899,6 +1917,9 @@
     "importExcel": "Import Excel"
   },
   "FinalLoadList": {
+    "totalcont": "Total container",
+    "totalteu": "Total TEU",
+    "totalweight": "Total weight",
     "cancel": "Cancel",
     "stt": "Number",
     "containerNumber": "Container Number",

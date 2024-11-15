@@ -14,20 +14,23 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
-import Cselect from "@/components/basicUI/Cselect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getArea, getBlock, getCntrDetails } from "@/services/om/api";
+import { getCntrDetails } from "@/services/om/api";
 import { toast } from "react-toastify";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import { getCargoType, getCustomer, getTerminal } from "@/services/ca/api";
-import { dtoBlock } from "@/model/om/block/block";
-import { dtoArea } from "@/model/om/area/area";
-import { dtoTerminals } from "@/model/ca/danh_muc_chung/terminals";
-import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
-import { dtoCargoType } from "@/model/ca/hang_hoa/cargoType";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CPortSelect from "@/components/basicUI/CapiSelect/TerminalSelect";
+import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 
 // export interface ContainerListQuery {
 //   Masid: number;
@@ -60,92 +63,196 @@ import { dtoCargoType } from "@/model/ca/hang_hoa/cargoType";
 //   unloadingInstructions: string;
 // }
 
+interface FormValues {
+  searchTerm: string;
+  pod?: string;
+  portCD?: string;
+  fPod?: string;
+  cntrNo?: string;
+  eirNo?: string;
+  oprCD?: string;
+  status?: string;
+  cBlock?: string;
+  blNo?: string;
+  isLocal?: string;
+  cArea?: string;
+  classMode?: string;
+  className?: string;
+  bookingNo?: string;
+  cargoTypeCD?: string;
+  stateMode?: string;
+}
+
 const ContainerListQuery: React.FC = () => {
+  const t = useTranslations("ContainerListQuery");
+  const mes = useTranslations("HandleNotion");
+  const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("ContainerListQuery");
   const [searchTerm, setSearchTerm] = useState("");
-  const [terminals, setTerminals] = useState<dtoTerminals[]>([]);
-  const [operators, setOperators] = useState<dtoCustomer[]>([]);
-  const [cargoTypes, setCargoTypes] = useState<dtoCargoType[]>([]);
-  const [blocks, setBlocks] = useState<dtoBlock[]>([]);
-  const [areas, setAreas] = useState<dtoArea[]>([]);
-  const [selectedLoadingPort, setSelectedLoadingPort] = useState<string | undefined>(undefined);
-  const [selectedDischargePort, setSelectedDischargePort] = useState<string | undefined>(undefined);
-  const [selectedDestinationPort, setSelectedDestinationPort] = useState<string | undefined>(undefined);
-  const [selectedFEType, setSelectedFEType] = useState<string | undefined>(undefined);
-  const [selectedBlock, setSelectedBlock] = useState<string | undefined>(undefined);
-  const [selectedDomesticOrForeign, setSelectedDomesticOrForeign] = useState<string | undefined>(undefined);
-  const [selectedArea, setSelectedArea] = useState<string | undefined>(undefined);
-  const [selectedDirection, setSelectedDirection] = useState<string | undefined>(undefined);
-  const [selectedStatus, setSelectedStatus] = useState<string | undefined>(undefined);
-  const [selectedCargoType, setSelectedCargoType] = useState<string | undefined>(undefined);
-  const [selectedOperator, setSelectedOperator] = useState<string | undefined>(undefined);
+  const [shipKey, setShipKey] = useState<string>("");
 
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-      const searchFilter: any = searchText
-        ? [{ key: "cntrNo", type: "ilike", value: searchText }]
-        : [];
-      const responseContainers = await getCntrDetails(searchFilter);
-      const responseTerminals = await getTerminal();
-      const responseOperators = await getCustomer();
-      const responseCargoTypes = await getCargoType();
-      const responseBlocks = await getBlock();
-      const responseAreas = await getArea();
+  const fetchDataCus = useCallback(
+    async (
+      searchTerm: string = "",
+      pod?: string,
+      portCD?: string,
+      fPod?: string,
+      cntrNo?: string,
+      eirNo?: string,
+      oprCD?: string,
+      status?: string,
+      cBlock?: string,
+      blNo?: string,
+      isLocal?: string,
+      cArea?: string,
+      classMode?: string,
+      className?: string,
+      bookingNo?: string,
+      cargoTypeCD?: string,
+      stateMode?: string,
+    ) => {
+      if (!shipKey) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
+      }
 
-      // const { data: containersData } = responseContainers.data;
-      const { data: terminalsData } = responseTerminals.data;
-      const { data: operatorsData } = responseOperators.data;
-      const { data: cargoTypesData } = responseCargoTypes.data;
-      const { data: blocksData } = responseBlocks.data;
-      const { data: areasData } = responseAreas.data;
+      try {
+        // Tạo bộ lọc tìm kiếm dựa trên từ khóa
+        const searchFilter: any = searchTerm
+          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
+          : [];
+        if (pod)
+          searchFilter.push({
+            key: "pod",
+            type: FilterOperationType.IContains,
+            value: pod,
+          });
+        if (portCD)
+          searchFilter.push({
+            key: "portCD",
+            type: FilterOperationType.IContains,
+            value: portCD,
+          });
+        if (fPod)
+          searchFilter.push({
+            key: "fPod",
+            type: FilterOperationType.IContains,
+            value: fPod,
+          });
+        if (cntrNo)
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.IContains,
+            value: cntrNo,
+          });
+        if (eirNo)
+          searchFilter.push({
+            key: "eirNo",
+            type: FilterOperationType.IContains,
+            value: eirNo,
+          });
+        if (status)
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        if (cBlock)
+          searchFilter.push({
+            key: "cBlock",
+            type: FilterOperationType.IContains,
+            value: cBlock,
+          });
+        if (blNo)
+          searchFilter.push({
+            key: "blNo",
+            type: FilterOperationType.IContains,
+            value: blNo,
+          });
+        if (isLocal)
+          searchFilter.push({
+            key: "isLocal",
+            type: FilterOperationType.IContains,
+            value: isLocal,
+          });
+        if (cArea)
+          searchFilter.push({
+            key: "cArea",
+            type: FilterOperationType.IContains,
+            value: cArea,
+          });
+        if (classMode)
+          searchFilter.push({
+            key: "classMode",
+            type: FilterOperationType.IContains,
+            value: classMode,
+          });
+        if (className)
+          searchFilter.push({
+            key: "className",
+            type: FilterOperationType.IContains,
+            value: className,
+          });
+        if (bookingNo)
+          searchFilter.push({
+            key: "bookingNo",
+            type: FilterOperationType.IContains,
+            value: bookingNo,
+          });
+        if (stateMode)
+          searchFilter.push({
+            key: "stateMode",
+            type: FilterOperationType.IContains,
+            value: stateMode,
+          });
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        if (cargoTypeCD)
+          searchFilter.push({
+            key: "cargoTypeCD",
+            type: FilterOperationType.IContains,
+            value: cargoTypeCD,
+          });
+        const responseContainers = await getCntrDetails(searchFilter);
+        setRowData(responseContainers.data.data);
 
-      const formattedTerminals = terminalsData
-      .map((terminal: any) => ({
-        portCD: terminal.portCD,
-        portName: terminal.portName,
-      }));
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching customer data");
+      }
+    },
+    [shipKey, mes]
+  );
 
-      const formattedOperators = operatorsData
-      .filter((opr: any) => (opr.CustomerID !== null && opr.isOpr === true))
-      .map((opr: any) => ({
-        cusID: opr.cusID,
-        cusName: opr.cusName,
-      }));
-
-      const formattedCargoTypes = cargoTypesData
-      .map((cargoType: any) => ({
-        code: cargoType.code,
-      }));
-      
-      const formattedBlocks = blocksData
-      .map((block: any) => ({
-        block: block.block,
-      }));
-
-      const formattedAreas = areasData
-      .map((area: any) => ({
-        area: area.area,
-      }));
-
-      setRowData(responseContainers.data.data);
-      setTerminals(formattedTerminals);
-      setOperators(formattedOperators);
-      setCargoTypes(formattedCargoTypes);
-      setBlocks(formattedBlocks);
-      setAreas(formattedAreas);
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching customer data");
-    }
+  const onFinish = (values: FormValues) => {
+    console.log("value", values);
+    fetchDataCus(searchTerm, values.pod, values.portCD, values.fPod, values.cntrNo, values.eirNo, values.oprCD, values.status, values.cBlock, values.blNo, values.isLocal, values.cArea, values.classMode, values.className, values.bookingNo, values.cargoTypeCD, values.stateMode);
   };
 
-  // Cập nhật data mỗi khi thay đổi `searchTerm`
+  // Get shipkey from local storage
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+    const storedShipKey = localStorage.getItem("shipKey");
+    if (storedShipKey) {
+      setShipKey(storedShipKey);
+    }
+  }, []);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const updatedShipKey = localStorage.getItem("shipKey");
+      if (updatedShipKey !== shipKey) {
+        setShipKey(updatedShipKey || "");
+      }
+    }, 1000);
+
+    // Clear interval on component unmount
+    return () => clearInterval(intervalId);
+  }, [shipKey]);
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -153,9 +260,9 @@ const ContainerListQuery: React.FC = () => {
 
   useEffect(() => {
     if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRef.current.api.refreshHeader();
     }
-  }, [t]); 
+  }, [t]);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -165,9 +272,9 @@ const ContainerListQuery: React.FC = () => {
 
   const [sizeChecks, setSizeChecks] = useState({
     all: false,
-    size20: false,
-    size40: false,
-    size45: false,
+    20: false,
+    40: false,
+    45: false,
   });
 
   const [characteristicsChecks, setCharacteristicsChecks] = useState({
@@ -182,14 +289,14 @@ const ContainerListQuery: React.FC = () => {
       const allSelected = !sizeChecks.all;
       setSizeChecks({
         all: allSelected,
-        size20: allSelected,
-        size40: allSelected,
-        size45: allSelected,
+        20: allSelected,
+        40: allSelected,
+        45: allSelected,
       });
     } else {
       const newSizeChecks = { ...sizeChecks, [key]: !sizeChecks[key] };
       newSizeChecks.all =
-        newSizeChecks.size20 && newSizeChecks.size40 && newSizeChecks.size45;
+        newSizeChecks[20] && newSizeChecks[40] && newSizeChecks[45];
       setSizeChecks(newSizeChecks);
     }
   };
@@ -218,188 +325,57 @@ const ContainerListQuery: React.FC = () => {
     }
   };
 
-  const getTerminalOptions = (data: any[]) => {
-    return data.map((item) => ({
-      value: item.portCD,
-      label: item.portName,
-    }));
-  };
-
-  const getFETypeOptions = () => {
-    return [
-      {
-        value: 'full',
-        label: 'FULL',
-      },
-      {
-        value: 'empty',
-        label: 'EMPTY',
-      },
-    ];
-  };
-
-  const getDomesticOrForeignOptions = () => {
-    return [
-      {
-        value: 'domestic',
-        label: 'Domestic',
-      },
-      {
-        value: 'foreign',
-        label: 'Foreign',
-      },
-    ];
-  };
-  
-  const getOperatorOptions = (data: any[]) => {
-    return data.map((item) => ({
-      value: item.cusID,
-      label: item.cusName,
-    }));
-  };
-
-  const getCargoTypeOptions = (data: any[]) => {
-    return data.map((item) => ({
-      value: item.code,
-      label: item.code,
-    }));
-  };
-
-  const getBlockOptions = (data: any[]) => {
-    return data.map((item) => ({
-      value: item.block,
-      label: item.block,
-    }));
-  };
-
-  const getAreaOptions = (data: any[]) => {
-    return data.map((item) => ({
-      value: item.area,
-      label: item.area,
-    }));
-  };
-
-  const getDirectionOptions = () => {
-    return [
-      {
-        value: 'import',
-        label: 'Import',
-      },
-      {
-        value: 'empty',
-        label: 'Storage Empty',
-      },
-      {
-        value: 'export',
-        label: 'Export',
-      },
-      {
-        value: 'imStorage',
-        label: 'Import Storage',
-      },
-    ];
-  };
-
-  const getStatusOptions = () => {
-    return [
-      {
-        value: 'baplieReserved',
-        label: 'Baplie Reserved',
-      },
-      {
-        value: 'stacking',
-        label: 'Stacking',
-      },
-      {
-        value: 'delivery',
-        label: 'Delivery',
-      },
-      {
-        value: 'incoming',
-        label: 'Incoming',
-      },
-      {
-        value: 'outgoing',
-        label: 'Outgoing',
-      },
-      {
-        value: 'remashalling',
-        label: 'Remashalling',
-      },
-      {
-        value: 'reserved',
-        label: 'Reserved',
-      },
-    ];
-  };
-
-  const handleLoadingPortChange = (value: string) => {
-    setSelectedLoadingPort(value);
-  };
-  const handleDischargePortChange = (value: string) => {
-    setSelectedDischargePort(value);
-  };
-  const handleDestinationPortChange = (value: string) => {
-    setSelectedDestinationPort(value);
-  };
-  const handleFETypeChange = (value: string) => {
-    setSelectedFEType(value);
-  };
-  const handleBlockChange = (value: string) => {
-    setSelectedBlock(value);
-  };
-  const handleDomesticOrForeignChange = (value: string) => {
-    setSelectedDomesticOrForeign(value);
-  };
-  const handleAreaChange = (value: string) => {
-    setSelectedArea(value);
-  };
-  const handleDirectionChange = (value: string) => {
-    setSelectedDirection(value);
-  };
-  const handleStatusChange = (value: string) => {
-    setSelectedStatus(value);
-  };
-  const handleCargoTypeChange = (value: string) => {
-    setSelectedCargoType(value);
-  };
-  const handleOperatorChange = (value: string) => {
-    setSelectedOperator(value);
-  };
 
   const columnDefs: ColDef[] = useMemo(() => [
-      { field: "cmStatus", headerName: t("status"), editable: true },
-      { field: "cntrNo", headerName: t("containerNumber"), editable: true, },
-      { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("feType"), editable: true },
-      { field: "cmdWeight", headerName: t("cargoWeight"), editable: true },
-      { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "cWeight", headerName: t("weightGroup"), editable: true },
-      { field: "pod", headerName: t("portOfLoading"), editable: true, },
-      { field: "portCD", headerName: t("dischargePort"), editable: true, },
-      { field: "fPod", headerName: t("destinationPort"), editable: true, },
-      { field: "customer.cusName", headerName: t("owner"), editable: true },
-      { field: "cargoType", headerName: t("cargoType"), editable: true },
-      { field: "cargoType.description", headerName: t("cargoDescription"), editable: true, },
-      { field: "class", headerName: t("class"), editable: true },
-      { field: "unno", headerName: t("unno"), editable: true },
-      { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "note", headerName: t("notes"), editable: true },
-      { field: "oogTop", headerName: t("oogTop"), editable: true },
-      { field: "oogLeft", headerName: t("oogLeft"), editable: true },
-      { field: "oogRight", headerName: t("oogRight"), editable: true },
-      { field: "oogBack", headerName: t("oogBack"), editable: true },
-      { field: "oogFront", headerName: t("oogFront"), editable: true },
-      { field: "term", headerName: t("paymentTerms"), editable: true },
-      { field: "hInCD", headerName: t("unloadingInstructions"), editable: true, },
-    ],
-    [t] 
+    { field: "shipCD", headerName: t("shipCode"), editable: false, },
+    { field: "shipYear", headerName: t("shipYear"), editable: false },
+    { field: "shipVoy", headerName: t("shipVoy"), editable: false },
+    { field: "shipYear", headerName: t("shipYear"), editable: false },
+    { field: "cntrNo", headerName: t("containerNumber"), editable: false },
+    { field: "oprCD", headerName: t("operator"), editable: false, },
+    { field: "classMode.className", headerName: t("class"), editable: false },
+    { field: "status", headerName: t("feType"), editable: false },
+    { field: "localSZPT", headerName: t("size"), editable: false },
+    { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+    { field: "stateMode", headerName: t("status"), editable: false },
+    { field: "cBlock", headerName: "Block", editable: false },
+    { field: "cBay", headerName: "Bay", editable: false },
+    { field: "cRow", headerName: "Row", editable: false },
+    { field: "cTier", headerName: "Tier", editable: false },
+    { field: "cArea", headerName: t("Region"), editable: false },
+    { field: "pod", headerName: t("portOfLoading"), editable: false, },
+    { field: "portCD", headerName: t("dischargePort"), editable: false, },
+    { field: "fPod", headerName: t("destinationPort"), editable: false, },
+    { field: "dateIn", headerName: t("enteredYardDate"), editable: false },
+    { field: "dateOut", headerName: t("exitedYardDate"), editable: false },
+    { field: "cWeight", headerName: t("shellWeight"), editable: false },
+    { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
+    { field: "cargoTypeCD", headerName: t("cargoType"), editable: false, },
+    { field: "dgCD", headerName: t("dangerousCD"), editable: false },
+    { field: "customer.cusName", headerName: t("owner"), editable: false },
+    { field: "bookingNo", headerName: t("bookingNo"), editable: false },
+    { field: "blNo", headerName: t("billLandingNum"), editable: false },
+    { field: "cmdCD", headerName: t("cargo"), editable: false },
+    { field: "sealNo", headerName: t("sealNum"), editable: false },
+    { field: "sealNo1", headerName: t("sealNum1"), editable: false },
+    { field: "eirNo", headerName: t("commandNo"), editable: false },
+    { field: "isLocal", headerName: t("domesticOrForeign"), editable: false, },
+    { field: "cjModeCD", headerName: t("solution"), editable: false },
+    { field: "dMethodCD", headerName: t("method"), editable: false },
+    { field: "cjModeOutCD", headerName: t("exportSolution"), editable: false },
+    { field: "dMethodOutCD", headerName: t("exportMethod"), editable: false },
+    { field: "cTLHQ", headerName: "TLHQ", editable: false },
+    { field: "cXBay", headerName: t("shipBay"), editable: false },
+    { field: "cXRow", headerName: t("shipRow"), editable: false },
+    { field: "cXTier", headerName: t("shipTier"), editable: false },
+    { field: "note", headerName: t("notes"), editable: false },
+    { field: "specialWarnMsg", headerName: t("internalNote"), editable: false },
+  ],
+    [t]
   );
 
   useEffect(() => {
-    setIsClient(true); 
+    setIsClient(true);
   }, []);
 
 
@@ -414,10 +390,12 @@ const ContainerListQuery: React.FC = () => {
         content1={
           <div>
             <Form
+              form={form}
+              onFinish={onFinish}
               style={{
                 display: "flex",
-                justifyContent: "space-between", 
-                gap: "12px", 
+                justifyContent: "space-between",
+                gap: "12px",
               }}
               layout="inline"
             >
@@ -428,7 +406,7 @@ const ContainerListQuery: React.FC = () => {
                 className=""
               >
                 {/* Choose vessel */}
-                <Form.Item style={{ width: "100%" }}>
+                <Form.Item name="shipCD" style={{ width: "100%" }}>
                   <InputShip />
                 </Form.Item>
 
@@ -452,58 +430,74 @@ const ContainerListQuery: React.FC = () => {
                       {t("Characteristics")}
                     </div>
                     <div style={{ display: "flex", gap: "12px" }}>
-                      <CcheckBox
-                        checked={characteristicsChecks.all}
-                        onChange={() => handleCharacteristicsChange("all")}
-                      >
-                        {t("All")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.dry}
-                        onChange={() => handleCharacteristicsChange("dry")}
-                      >
-                        {t("Dry")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.reffer}
-                        onChange={() => handleCharacteristicsChange("reffer")}
-                      >
-                        {t("Reffer")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.other}
-                        onChange={() => handleCharacteristicsChange("other")}
-                      >
-                        {t("Other")}
-                      </CcheckBox>
+                      <Form.Item name="localSZPT">
+                        <CcheckBox
+                          checked={characteristicsChecks.all}
+                          onChange={() => handleCharacteristicsChange("all")}
+                        >
+                          {t("All")}
+                        </CcheckBox>
+                      </Form.Item>
+                      <Form.Item name="localSZPT">
+                        <CcheckBox
+                          checked={characteristicsChecks.dry}
+                          onChange={() => handleCharacteristicsChange("dry")} // G
+                        >
+                          {t("Dry")}
+                        </CcheckBox>
+                      </Form.Item>
+                      <Form.Item name="localSZPT">
+                        <CcheckBox
+                          checked={characteristicsChecks.reffer}
+                          onChange={() => handleCharacteristicsChange("reffer")} //R
+                        >
+                          {t("Reffer")}
+                        </CcheckBox>
+                      </Form.Item>
+                      <Form.Item name="localSZPT">
+                        <CcheckBox
+                          checked={characteristicsChecks.other}
+                          onChange={() => handleCharacteristicsChange("other")} // || (G && R)
+                        >
+                          {t("Other")}
+                        </CcheckBox>
+                      </Form.Item>
                     </div>
                   </div>
                   <div style={{ fontWeight: 500 }}>{t("size")}</div>
                   <div style={{ display: "flex", gap: "12px" }}>
-                    <CcheckBox
-                      checked={sizeChecks.all}
-                      onChange={() => handleSizeChange("all")}
-                    >
-                      {t("All")}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size20}
-                      onChange={() => handleSizeChange("size20")}
-                    >
-                      {"20'"}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size40}
-                      onChange={() => handleSizeChange("size40")}
-                    >
-                      {"40'"}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size45}
-                      onChange={() => handleSizeChange("size45")}
-                    >
-                      {"45'"}
-                    </CcheckBox>
+                    <Form.Item name="localSZPT">
+                      <CcheckBox
+                        checked={sizeChecks.all}
+                        onChange={() => handleSizeChange("all")}
+                      >
+                        {t("All")}
+                      </CcheckBox>
+                    </Form.Item>
+                    <Form.Item name="localSZPT">
+                      <CcheckBox
+                        checked={sizeChecks[20]}
+                        onChange={() => handleSizeChange(20)}
+                      >
+                        {"20'"}
+                      </CcheckBox>
+                    </Form.Item>
+                    <Form.Item name="localSZPT">
+                      <CcheckBox
+                        checked={sizeChecks[40]}
+                        onChange={() => handleSizeChange(40)}
+                      >
+                        {"40'"}
+                      </CcheckBox>
+                    </Form.Item>
+                    <Form.Item name="localSZPT">
+                      <CcheckBox
+                        checked={sizeChecks[45]}
+                        onChange={() => handleSizeChange(45)}
+                      >
+                        {"45'"}
+                      </CcheckBox>
+                    </Form.Item>
                   </div>
                 </div>
               </div>
@@ -521,28 +515,22 @@ const ContainerListQuery: React.FC = () => {
                 className=""
               >
                 <div style={{ fontWeight: "600" }}>{t("port")}</div>
-                <Form.Item style={{ width: "100%" }}>
-                  <Cselect
+                <Form.Item style={{ width: "100%" }} name="pod">
+                  <CPortSelect
+                    style={{ width: "100%", height: "36px" }}
                     placeholder={`${t("portOfLoading")}`}
-                    options={getTerminalOptions(terminals)}
-                    value={selectedLoadingPort}
-                    onChange={handleLoadingPortChange}
                   />
                 </Form.Item>
-                <Form.Item style={{ width: "100%" }}>
-                  <Cselect
+                <Form.Item style={{ width: "100%" }} name="portCD">
+                  <CPortSelect
+                    style={{ width: "100%", height: "36px" }}
                     placeholder={`${t("dischargePort")}`}
-                    options={getTerminalOptions(terminals)}
-                    value={selectedDischargePort}
-                    onChange={handleDischargePortChange}
                   />
                 </Form.Item>
-                <Form.Item style={{ width: "100%" }}>
-                  <Cselect
+                <Form.Item style={{ width: "100%" }} name="fPod">
+                  <CPortSelect
+                    style={{ width: "100%", height: "36px" }}
                     placeholder={`${t("destinationPort")}`}
-                    options={getTerminalOptions(terminals)}
-                    value={selectedDestinationPort}
-                    onChange={handleDestinationPortChange}
                   />
                 </Form.Item>
               </div>
@@ -563,103 +551,99 @@ const ContainerListQuery: React.FC = () => {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "repeat(3, 1fr)",
+                    gridTemplateColumns: "repeat(4, 1fr)",
                     gap: "12px",
                   }}
                 >
-                  <Form.Item>
+                  <Form.Item name="cntrNo">
                     <CInputLabel label={`${t("entercon")}`} />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect
+                  <Form.Item name="eirNo">
+                    <CInputLabel label={`${t("command")}`} />
+                  </Form.Item>
+                  <Form.Item name="oprCD">
+                    <CoperatorSelect
+                      style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("operator")}`}
-                      options={getOperatorOptions(operators)}
-                      value={selectedOperator}
-                      onChange={handleOperatorChange}
                     />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect
+                  <Form.Item name="status">
+                    <CFESelect
+                      style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("feType")}`}
-                      options={getFETypeOptions()}
-                      value={selectedFEType}
-                      onChange={handleFETypeChange}
                     />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect
+                  <Form.Item name="cBlock">
+                    <CblockSelect
+                      style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("enterblock")}`}
-                      options={getBlockOptions(blocks)}
-                      value={selectedBlock}
-                      onChange={handleBlockChange}
                     />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect
+                  <Form.Item name="blNo">
+                    <CInputLabel label={`${t("billLandingNum")}`} />
+                  </Form.Item>
+                  <Form.Item name="isLocal">
+                    <CLFSelect
+                      style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("domesticOrForeign")}`}
-                      options={getDomesticOrForeignOptions()}
-                      value={selectedDomesticOrForeign}
-                      onChange={handleDomesticOrForeignChange}
                     />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect
+                  <Form.Item name="cArea">
+                    <CareaSelect
+                      style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("Region")}`}
-                      options={getAreaOptions(areas)}
-                      value={selectedArea}
-                      onChange={handleAreaChange}
                     />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect
+                  <Form.Item name="classMode.className">
+                    <CntrClassSelect
+                      style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("enterdirection")}`}
-                      options={getDirectionOptions()}
-                      value={selectedDirection}
-                      onChange={handleDirectionChange}
                     />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect
+                  <Form.Item name="bookingNo">
+                    <CInputLabel label={`${t("bookingNo")}`} />
+                  </Form.Item>
+                  <Form.Item name="status">
+                    <CStateModeSelect
+                      style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("status")}`}
-                      options={getStatusOptions()}
-                      value={selectedStatus}
-                      onChange={handleStatusChange}
                     />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect
+                  <Form.Item name="cargoTypeCD">
+                    <CcargoTypeSelect
+                      style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("cargoType")}`}
-                      options={getCargoTypeOptions(cargoTypes)}
-                      value={selectedCargoType}
-                      onChange={handleCargoTypeChange}
                     />
                   </Form.Item>
                 </div>
               </div>
-            </Form>
 
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                padding: "12px",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                float: "right",
-                backgroundColor: "white",
-                color: "#EFB008",
-                marginRight: "14px",
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
+
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                type="default"
+                style={{
+                  padding: "12px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  float: "right",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  marginRight: "14px",
+                }}
+                onClick={() => fetchDataCus(searchTerm)}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Form>
           </div>
         }
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch}/>
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
             </div>
 
             <AgGridComponent
