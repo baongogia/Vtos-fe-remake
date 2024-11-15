@@ -31,6 +31,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 const CustomsDeclarationUpdate: React.FC = () => {
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoTkhq[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
@@ -39,22 +40,19 @@ const CustomsDeclarationUpdate: React.FC = () => {
   const t = useTranslations("CustomsDeclarationUpdate");
   const [searchTerm, setSearchTerm] = useState("");
   const [shipKey, setShipKey] = useState("");
-  console.log(shipKey);
+
   const [form] = Form.useForm();
 
-  const getShipKeyFromLocalStorage = () => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
-    }
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    setShipKey(selectedShip.shipKey);
   };
 
-  useEffect(() => {
-    getShipKeyFromLocalStorage();
-    fetchData();
-  }, []);
-
   const fetchData = async (searchText = "") => {
+    if (!shipKey) {
+      toast.warning(mes("warning.selectShipFirst"));
+      return;
+    }
     try {
       const res = await getTKHQ();
       const allData = res.data.data; // Retrieve all data
@@ -113,6 +111,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
+
   useEffect(() => {
     fetchData(searchTerm);
   }, [searchTerm]);
@@ -324,7 +323,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
               <div style={{ flexGrow: 0.4 }} className="">
                 {/* Choose vessel */}
                 <Form.Item style={{ width: "100%" }}>
-                  <InputShip />
+                  <InputShip onSelectShip={handleSelectShip} />
                 </Form.Item>
                 <div
                   style={{

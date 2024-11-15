@@ -56,13 +56,13 @@ const FastVesselTransfer: React.FC = () => {
           });
 
         const res = await getGateMonitor(searchFilter);
-
-        setRowData(res.data.data);
+        const data = res.data.data;
+        setRowData(data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes]
   );
 
   useEffect(() => setIsClient(true), []);
@@ -71,10 +71,15 @@ const FastVesselTransfer: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
+  const onSearch = useCallback(
+    (value: string) => {
+      setSearchTerm(value);
+      const shipKeyFromForm = form.getFieldValue("shipKey");
+      console.log({ value });
+      fetchData(value, shipKeyFromForm);
+    },
+    [fetchData, form]
+  );
   const onFinish = (values: FormValues) => {
     console.log(values);
     const shipKeyFromForm = form.getFieldValue("shipKey");

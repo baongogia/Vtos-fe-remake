@@ -51,7 +51,7 @@ const ProductManifest: React.FC = () => {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [shipKey, setShipKey] = useState<string>("");
+  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
   const [fe] = useState([
     { code: "F", value: "Full" },
@@ -60,10 +60,10 @@ const ProductManifest: React.FC = () => {
   const [cargoType, setCargoType] = useState([{ code: "", value: "" }]);
   const [dMethodCD, setDMethodCD] = useState([{ dMethodCD: "", value: "" }]);
   const [cjModeCD, setCjModeCD] = useState([{ cjModeCD: "", value: "" }]);
-
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
+
   interface FormValues {
     searchTerm: string;
     blNo?: string;
@@ -72,7 +72,7 @@ const ProductManifest: React.FC = () => {
   // Fetch data
   const fetchDataCus = useCallback(
     async (searchTerm: string = "", blNo?: string, cCangXD?: string) => {
-      if (!shipKey) {
+      if (!selectedShipKey) {
         toast.warning(mes("warning.selectShipFirst"));
         return;
       }
@@ -89,6 +89,16 @@ const ProductManifest: React.FC = () => {
         const res = await getListContainerExport(searchFilter);
         const allData = res.data.data;
 
+        // So sánh shipKey từ API với selectedShipKey
+        const filteredData = allData.filter(
+          (item: dtoMnfLd) => item.shipKey === selectedShipKey
+        );
+
+        if (filteredData.length === 0) {
+          toast.info(mes("info.noDataForSelectedShip"));
+        }
+        // Get cargoType, dMethodCD, cjModeCD
+
         const cargoTypeRes = await getCargoType();
         setCargoType(cargoTypeRes.data.data);
 
@@ -98,58 +108,37 @@ const ProductManifest: React.FC = () => {
         const cMethodCDRes = await getMethodDelivery();
         setCjModeCD(cMethodCDRes.data.data);
 
+        // Tính toán quantity dựa trên blNo
         const blNoCounts: Record<string, number> = {};
-        allData.forEach((item: dtoMnfLd) => {
+        filteredData.forEach((item: dtoMnfLd) => {
           if (item.blNo) {
             blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
           }
         });
 
         // Map data to include quantity based on blNo counts
-        const dataWithQuantity = allData.map((item: dtoMnfLd) => ({
+        const data = filteredData.map((item: dtoMnfLd) => ({
           ...item,
-          quantity: item.blNo ? blNoCounts[item.blNo] : 0, // Set quantity based on blNo count
+          quantity: item.blNo ? blNoCounts[item.blNo] : 0,
         }));
-        setrowDataTemp(dataWithQuantity);
-        setRowData(dataWithQuantity);
+
+        setrowDataTemp(data);
+        setRowData(data);
       } catch (error: any) {
-        toast.error(error.response.data);
+        toast.error(error.response.data || "Failed to fetch data");
       }
     },
-    [mes, shipKey]
+    [mes, selectedShipKey]
   );
 
   const onFinish = (values: FormValues) => {
-    const shipKeyFromForm = form.getFieldValue("shipKey");
-    fetchDataCus(searchTerm, shipKeyFromForm, values.cCangXD);
+    fetchDataCus(searchTerm, values.blNo, values.cCangXD);
   };
 
-  // Get shipkey from local storage
-  useEffect(() => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
-    }
-  }, []);
-
-  useEffect(() => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
-    }
-  }, []);
-
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      const updatedShipKey = localStorage.getItem("shipKey");
-      if (updatedShipKey !== shipKey) {
-        setShipKey(updatedShipKey || "");
-      }
-    }, 1000);
-
-    // Clear interval on component unmount
-    return () => clearInterval(intervalId);
-  }, [shipKey]);
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    setSelectedShipKey(selectedShip.shipKey);
+  };
 
   // Search
   const onSearch = useCallback((value: string) => {
@@ -427,7 +416,7 @@ const ProductManifest: React.FC = () => {
               const updatedRow = {
                 ...row,
                 code: row.code,
-                shipKey: shipKey,
+                shipKey: selectedShipKey,
                 blNo: row.blNo,
                 cntrNo: row.cntrNo,
                 oprCD: row.oprCD,
@@ -496,7 +485,14 @@ const ProductManifest: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus, shipKey]);
+  }, [
+    editedRows,
+    rowDataTemp,
+    validateRowData,
+    mes,
+    fetchDataCus,
+    selectedShipKey,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -522,7 +518,7 @@ const ProductManifest: React.FC = () => {
 
           newRows.push({
             code: newCode,
-            shipKey: shipKey,
+            shipKey: selectedShipKey,
             quantity: 0,
             blNo: "",
             cntrNo: "",
@@ -574,7 +570,7 @@ const ProductManifest: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, shipKey]);
+  }, [newRowsCount, mes, selectedShipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -635,7 +631,7 @@ const ProductManifest: React.FC = () => {
             <Form form={form} onFinish={onFinish}>
               <Row gutter={12}>
                 <Col className="gutter-row" span={8}>
-                  <InputShip />
+                  <InputShip onSelectShip={handleSelectShip} />
                 </Col>
                 <Col className="gutter-row" span={7}>
                   <Cselect
