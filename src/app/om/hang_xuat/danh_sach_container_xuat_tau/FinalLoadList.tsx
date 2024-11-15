@@ -3,13 +3,14 @@
 import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import { getCargoType, getTransit } from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
   deleteListCntrDetailsExport,
@@ -62,6 +63,26 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
+  const [data] = useState([
+    { code: "F", value: "Full" },
+    { code: "E", value: "Empty" },
+  ]);
+
+  const [cargoType, setCargoType] = useState<string[]>([]);
+  const [transitOptions, setTransitOptions] = useState<string[]>([]);
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const cargoRes = await getCargoType();
+      setCargoType(cargoRes.data.data.map((item: any) => item.code));
+      const transitRes = await getTransit();
+      setTransitOptions(
+        transitRes.data.data.map((item: any) => item.transitCD)
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
@@ -80,6 +101,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         : filteredByShipKey;
       setrowDataTemp(allData);
       setRowData(filteredData);
+      fetchAllOptions();
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -254,7 +276,19 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
       { headerName: t("operator"), field: "oprCD", editable: true },
       { headerName: t("size"), field: "localSZPT", editable: true },
       { headerName: t("isoSize"), field: "isoSZTP", editable: true },
-      { headerName: t("feType"), field: "status", editable: true },
+      {
+        headerName: t("feType"),
+        field: "status",
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: data.map((item) => item.code),
+        },
+        valueFormatter: (params) => {
+          const found = data.find((item) => item.code === params.value);
+          return found ? found.value : params.value;
+        },
+      },
       {
         headerName: t("yardPosition"),
         valueGetter: (params: any) => {
@@ -301,7 +335,16 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         editable: true,
       },
       { headerName: t("owner"), field: "cusCD", editable: true },
-      { headerName: t("cargoType"), field: "cargoTypeCD", editable: true },
+      {
+        headerName: t("cargoType"),
+        field: "cargoTypeCD",
+        editable: true,
+        headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cargoType,
+        },
+      },
       {
         headerName: t("direction"),
         field: "classMode.className",
@@ -318,10 +361,19 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         field: "cTLHQ",
         editable: true,
       },
-      { headerName: t("transitPort"), field: "transistCD", editable: true },
+      {
+        headerName: t("transitPort"),
+        field: "transistCD",
+        editable: true,
+        headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: transitOptions,
+        },
+      },
       { headerName: t("deliveryPort"), field: "terminalCD", editable: true },
     ],
-    [t]
+    [t, cargoType, transitOptions]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -822,7 +874,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         />
       </Modal>
       <LayoutContent
-        layoutType={1}
+        layoutType={4}
         content1={
           <>
             <div
@@ -873,7 +925,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                     </Col>
                     <Col className="gutter-row" span={5}>
                       <Form.Item name="pod">
-                        <CportDtlSelect
+                        <CPodSelect
                           style={{
                             width: "100%",
                             height: "36px",
@@ -909,8 +961,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                   {/* Radio checkbox */}
                   <Row
                     style={{
-                      display: "flex",
-                      justifyContent: "space-between",
                       marginTop: "12px",
                     }}
                     gutter={12}
@@ -928,13 +978,13 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                         ],
                       },
                       {
-                        span: 5,
+                        span: 6,
                         title: t("method"),
                         name: "dMethodCD",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "option1", label: t("exportport") },
-                          { value: "option2", label: t("exportstraight") },
+                          { value: "22R1", label: t("exportport") },
+                          { value: "CTAU", label: t("exportstraight") },
                         ],
                       },
                       {
@@ -948,23 +998,13 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                         ],
                       },
                       {
-                        span: 4,
+                        span: 5,
                         title: t("full/empty"),
                         name: "status",
                         options: [
                           { defaultValue: "all", label: "*" },
                           { value: "F", label: "F" },
                           { value: "E", label: "E" },
-                        ],
-                      },
-                      {
-                        span: 5,
-                        title: t("direction"),
-                        name: "classMode.className",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "NHẬP", label: t("import") },
-                          { value: "XUẤT", label: t("export") },
                         ],
                       },
                     ].map((item, index) => (
@@ -992,35 +1032,38 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                         </div>
                       </Col>
                     ))}
+                    <Col className="gutter-row" span={3}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          marginBottom: "12px",
+                          marginTop: "35px",
+                        }}
+                        className=""
+                      >
+                        <Button
+                          className="btn-query"
+                          type="default"
+                          style={{
+                            padding: "18px",
+                            border: "1px solid #EFB008",
+                            borderRadius: "4px",
+                            fontWeight: "bold",
+                            backgroundColor: "white",
+                            color: "#EFB008",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                          }}
+                          onClick={handleQuery}
+                        >
+                          <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                        </Button>
+                      </div>
+                    </Col>
                   </Row>
                 </div>
                 {/* Query */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    marginBottom: "12px",
-                  }}
-                  className=""
-                >
-                  <Button
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                    onClick={handleQuery}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
-                </div>
               </Form>
 
               {/* Button */}
@@ -1107,6 +1150,98 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
               />
             </div>
           </>
+        }
+        content2={
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+            className=""
+          >
+            <div
+              className=""
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>20F: </b>0
+                </span>
+                <span>
+                  <b>20F: </b>0
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>40F: </b>0
+                </span>
+                <span>
+                  <b>40F: </b>0
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>45F: </b>0
+                </span>
+                <span>
+                  <b>45F: </b>0
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  textAlign: "left",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>{t("totalcont")}: </b>0.0000
+                </span>
+                <span
+                  style={{
+                    textAlign: "left",
+                  }}
+                >
+                  <b>{t("totalteu")}: </b>0.0000
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: "2px",
+              }}
+              className=""
+            >
+              <b> {t("totalweight")}</b>:0
+            </div>
+          </div>
         }
       />
     </div>

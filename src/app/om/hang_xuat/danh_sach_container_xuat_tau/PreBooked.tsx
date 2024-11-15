@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
@@ -10,6 +11,12 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import {
+  getCargoType,
+  getDeliveryMethod,
+  getMethodDelivery,
+  getTransit,
+} from "@/services/ca/api";
 import {
   addListContainerExport,
   deleteListContainerExport,
@@ -59,6 +66,31 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
+  const [data] = useState([
+    { code: "F", value: "Full" },
+    { code: "E", value: "Empty" },
+  ]);
+  const [methodOptions, setMethodOptions] = useState<string[]>([]);
+  const [cargoType, setCargoType] = useState<string[]>([]);
+  const [transitOptions, setTransitOptions] = useState<string[]>([]);
+  const [modeOptions, setModeOptions] = useState<string[]>([]);
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const deliRes = await getDeliveryMethod();
+      setMethodOptions(deliRes.data.data.map((item: any) => item.dMethodCD));
+      const cargoRes = await getCargoType();
+      setCargoType(cargoRes.data.data.map((item: any) => item.code));
+      const methodRes = await getMethodDelivery();
+      setModeOptions(methodRes.data.data.map((item: any) => item.cjModeCD));
+      const transitRes = await getTransit();
+      setTransitOptions(
+        transitRes.data.data.map((item: any) => item.transitCD)
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
 
   // Search function
   const fetchDataCus = async (searchText = "") => {
@@ -77,6 +109,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         : filteredByShipKey;
       setrowDataTemp(allData);
       setRowData(filteredData);
+      fetchAllOptions();
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -85,12 +118,14 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   const handleQuery = async () => {
     try {
       const values = await form.validateFields();
+      const contTypeSelected = values.contTypeSelected;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
             values[key] !== undefined &&
             values[key] !== null &&
-            values[key] !== ""
+            values[key] !== "" &&
+            key !== "contTypeSelected"
         )
         .map((key) => ({
           key,
@@ -98,7 +133,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
           value: values[key],
         }));
 
-      const res = await getListContainerExport(searchFilter);
+      const res = await getListContainerExport(searchFilter, contTypeSelected);
       const fetchedData = res.data.data;
       if (fetchedData.some((item: dtoMnfLd) => item.shipKey === shipKey)) {
         const filteredData = fetchedData.filter(
@@ -228,7 +263,19 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
       },
       { headerName: t("size"), field: "localSZPT", editable: true },
       { headerName: t("isoSize"), field: "isoSZTP", editable: true },
-      { headerName: t("feType"), field: "status", editable: true },
+      {
+        headerName: t("feType"),
+        field: "status",
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: data.map((item) => item.code),
+        },
+        valueFormatter: (params) => {
+          const found = data.find((item) => item.code === params.value);
+          return found ? found.value : params.value;
+        },
+      },
       { headerName: t("loadingPort"), field: "cCangXD", editable: true },
       {
         headerName: t("dischargePort"),
@@ -251,14 +298,37 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
       { headerName: t("ventUnit"), field: "ventUnit", editable: true },
       { headerName: t("sealNumber"), field: "sealNo", editable: true },
       { headerName: t("sealNumber2"), field: "sealNo2", editable: true },
-      { headerName: t("solution"), field: "cjModeCD", editable: true },
+      {
+        headerName: t("solution"),
+        field: "cjModeCD",
+        editable: true,
+        headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: modeOptions,
+        },
+      },
       {
         headerName: t("deliveryMethod"),
         field: "dMethodCD",
         editable: true,
+        headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: methodOptions,
+        },
       },
       { headerName: t("shipper"), field: "cusCD", editable: true },
-      { headerName: t("cargoType"), field: "cargoTypeCD", editable: true },
+      {
+        headerName: t("cargoType"),
+        field: "cargoTypeCD",
+        editable: true,
+        headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cargoType,
+        },
+      },
       { headerName: t("cargoClass"), field: "class", editable: true },
       { headerName: t("unno"), field: "unno", editable: true },
       {
@@ -292,10 +362,15 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         headerName: t("transshipmentPort"),
         field: "transistCD",
         editable: true,
+        headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: transitOptions,
+        },
       },
       { headerName: t("deliveryPort"), field: "terminalCD", editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, methodOptions, modeOptions, transitOptions, cargoType] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -570,7 +645,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         />
       </Modal>
       <LayoutContent
-        layoutType={1}
+        layoutType={4}
         content1={
           <>
             <div
@@ -601,9 +676,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     gutter={12}
                   >
                     <Col className="gutter-row" span={12}>
-                      {/* BE kh tìm thấy */}
-                      <Form.Item name="bookNo">
-                        <Cselect
+                      <Form.Item name="bookingNo">
+                        <BookingNoSelect
                           placeholder={t("bookingNumber")}
                           style={{
                             width: "100%",
@@ -628,7 +702,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     </Col>
                     <Col className="gutter-row" span={8}>
                       {/* chưa biết trường loại container */}
-                      <Form.Item name="contType">
+                      <Form.Item name="contTypeSelected">
                         <CntrTypeSelect
                           placeholder={t("contype")}
                           style={{
@@ -689,8 +763,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                         name: "dMethodCD",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "option1", label: t("exportport") },
-                          { value: "option2", label: t("exportstraight") },
+                          { value: "22R1", label: t("exportport") },
+                          { value: "CTAU", label: t("exportstraight") },
                         ],
                       },
                       {
@@ -719,8 +793,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                         name: "classMode.className",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "option1", label: t("import") },
-                          { value: "option2", label: t("export") },
+                          { value: "NHẬP", label: t("import") },
+                          { value: "XUẤT", label: t("export") },
                         ],
                       },
                     ].map((item, index) => (
@@ -858,6 +932,98 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
               />
             </div>
           </>
+        }
+        content2={
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+            className=""
+          >
+            <div
+              className=""
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>20F: </b>0
+                </span>
+                <span>
+                  <b>20F: </b>0
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>40F: </b>0
+                </span>
+                <span>
+                  <b>40F: </b>0
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>45F: </b>0
+                </span>
+                <span>
+                  <b>45F: </b>0
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  textAlign: "left",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>{t("totalcont")}: </b>0.0000
+                </span>
+                <span
+                  style={{
+                    textAlign: "left",
+                  }}
+                >
+                  <b>{t("totalteu")}: </b>0.0000
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: "2px",
+              }}
+              className=""
+            >
+              <b> {t("totalweight")}</b>:0
+            </div>
+          </div>
         }
       />
     </div>

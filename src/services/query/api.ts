@@ -14,3 +14,13 @@ export const getContainerType = () => {
 export const getFpod = () => {
   return api.get(`/v1/om/fpod`);
 };
+
+//load số booking
+export const getBookingNo = () => {
+  return api.get(`/v1/om/emp-book`);
+};
+
+//load cảng dỡ
+export const getPod = () => {
+  return api.get(`/v1/om/pod`);
+};

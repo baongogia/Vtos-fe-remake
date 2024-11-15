@@ -66,11 +66,14 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
       showSearch={showSearch}
       mode={mode}
       optionFilterProp="label"
-      options={cargoTypes.map((cargoType) => ({
-        key: cargoType.cargoTypeCode,
-        value: cargoType.cargoTypeCode,
-        label: cargoType.cargoTypeName,
-      }))}
+      options={[
+        { key: "0", value: null, label: "*" },
+        ...cargoTypes.map((cargoType) => ({
+          key: cargoType.cargoTypeCode,
+          value: cargoType.cargoTypeCode,
+          label: cargoType.cargoTypeName,
+        })),
+      ]}
     />
   );
 };
