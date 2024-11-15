@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -10,6 +12,7 @@ import { dtoReportStorageReefer } from "@/model/om/container_lanh/reportStorageR
 import { getReportStorageReefer } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
 import moment from "moment";
 import { useTranslations } from "next-intl";
@@ -76,7 +79,7 @@ function ReportElectricalOutput() {
         if (cntrClass)
           searchFilter.push({
             key: "cntrClass",
-            type: "=",
+            type: FilterOperationType.Contains,
             value: cntrClass,
           });
         if (status)
@@ -125,7 +128,7 @@ function ReportElectricalOutput() {
       { field: "bonMuoi", headerName: "40", editable: true },
       { field: "isoSZTP", headerName: t("isoSize"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
-      { field: "cntrClass", headerName: t("direction"), editable: true },
+      { field: "huong", headerName: t("direction"), editable: true },
       {
         field: "datePlugIn",
         headerName: t("plugDate"),
@@ -292,34 +295,38 @@ function ReportElectricalOutput() {
                       </div>
                     </Col>
                     <Col className="gutter-row" span={11}>
-                      <Cselect
-                        placeholder="Chọn tháng"
-                        style={{ width: "100%", height: "36px" }}
-                        disabled={selectedRadio !== "monthYear"}
-                        showSearch
-                        options={[
-                          { value: 1, label: "Tháng 1" },
-                          { value: 2, label: "Tháng 2" },
-                          { value: 3, label: "Tháng 3" },
-                          { value: 4, label: "Tháng 4" },
-                          { value: 5, label: "Tháng 5" },
-                          { value: 6, label: "Tháng 6" },
-                          { value: 7, label: "Tháng 7" },
-                          { value: 8, label: "Tháng 8" },
-                          { value: 9, label: "Tháng 9" },
-                          { value: 10, label: "Tháng 10" },
-                          { value: 11, label: "Tháng 11" },
-                          { value: 12, label: "Tháng 12" },
-                        ]}
-                      />
+                      <Form.Item name="month">
+                        <Cselect
+                          placeholder="Chọn tháng"
+                          style={{ width: "100%", height: "36px" }}
+                          showSearch
+                          disabled={selectedRadio !== "monthYear"}
+                          options={[
+                            { value: 1, label: "Tháng 1" },
+                            { value: 2, label: "Tháng 2" },
+                            { value: 3, label: "Tháng 3" },
+                            { value: 4, label: "Tháng 4" },
+                            { value: 5, label: "Tháng 5" },
+                            { value: 6, label: "Tháng 6" },
+                            { value: 7, label: "Tháng 7" },
+                            { value: 8, label: "Tháng 8" },
+                            { value: 9, label: "Tháng 9" },
+                            { value: 10, label: "Tháng 10" },
+                            { value: 11, label: "Tháng 11" },
+                            { value: 12, label: "Tháng 12" },
+                          ]}
+                        />
+                      </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={11}>
-                      <CdatePicker
-                        placeholder="Chọn năm"
-                        picker="year"
-                        style={{ width: "100%", height: "36px" }}
-                        disabled={selectedRadio !== "monthYear"}
-                      />
+                      <Form.Item name="year">
+                        <CdatePicker
+                          placeholder="Chọn năm"
+                          picker="year"
+                          disabled={selectedRadio !== "monthYear"}
+                          style={{ width: "100%", height: "36px" }}
+                        />
+                      </Form.Item>
                     </Col>
                   </Row>
                 </div>
@@ -327,14 +334,10 @@ function ReportElectricalOutput() {
                   <Row gutter={12} className="rows">
                     <Col className="gutter-row" span={6}>
                       <Form.Item name="oprCode">
-                        <Cselect
+                        <CoperatorSelect
+                          isOpr
                           placeholder={t("operator")}
                           style={{ width: "100%", height: "36px" }}
-                          options={[
-                            { value: "jack", label: "Jack" },
-                            { value: "lucy", label: "Lucy" },
-                            { value: "Yiminghe", label: "Yiminghe" },
-                          ]}
                         />
                       </Form.Item>
                     </Col>
@@ -365,14 +368,9 @@ function ReportElectricalOutput() {
                     </Col>
                     <Col className="gutter-row" span={6}>
                       <Form.Item name="cntrClass">
-                        <Cselect
+                        <CntrClassSelect
                           placeholder={t("direction")}
                           style={{ width: "100%", height: "36px" }}
-                          options={[
-                            { value: "jack", label: "Jack" },
-                            { value: "lucy", label: "Lucy" },
-                            { value: "Yiminghe", label: "Yiminghe" },
-                          ]}
                         />
                       </Form.Item>
                     </Col>

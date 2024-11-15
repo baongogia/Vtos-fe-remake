@@ -16,6 +16,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
+import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -26,12 +27,17 @@ interface FormValues {
   cntrNo?: string;
   oprCode?: string;
   cntrClass?: string;
+  valueRadio?: string;
+  owner?: string;
+  fromDate?: string;
+  toDate?: string;
+  printDate?: string;
 }
 function ReeferMonitorHistory() {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("ReeferMonitorHistory");
   const [isClient, setIsClient] = useState(false);
-  const [value, setValue] = useState();
+  const [valueRadio, setValueRadio] = useState();
   const [form] = Form.useForm();
   const [searchTerm, setSearchTerm] = useState("");
   const [rowData, setRowData] = useState<dtoReeferMonitorDetail[]>([]);
@@ -42,7 +48,12 @@ function ReeferMonitorHistory() {
       shipKeyFromForm?: string,
       cntrNo?: string,
       oprCode?: string,
-      cntrClass?: string
+      cntrClass?: string,
+      value?: string,
+      owner?: string,
+      fromDate?: string | undefined, // Explicitly allow undefined or string
+      toDate?: string | undefined,
+      printDate?: string
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -59,29 +70,143 @@ function ReeferMonitorHistory() {
             value: shipKeyFromForm,
           });
 
-        // if (datePlugIn)
-        //   searchFilter.push({
-        //     key: "datePlugIn",
-        //     type: FilterOperationType.Gte,
-        //     value: new Date(datePlugIn).toISOString(),
-        //   });
+        if (fromDate) {
+          searchFilter.push({
+            key: "dateIn",
+            type: FilterOperationType.Gte,
+            value: new Date(fromDate).toISOString(),
+          });
+        }
+        if (toDate) {
+          searchFilter.push({
+            key: "dateIn",
+            type: FilterOperationType.Lte,
+            value: new Date(toDate).toISOString(),
+          });
+        }
+        if (value === "inYard") {
+          if (fromDate) {
+            const fromDateObj = new Date(fromDate);
+            if (!isNaN(fromDateObj.getTime())) {
+              // Ensure it's a valid date
+              searchFilter.push({
+                key: "dateIn",
+                type: FilterOperationType.Gte,
+                value: fromDateObj.toISOString(),
+              });
+            }
+          }
+
+          // Check if toDate is valid before using it
+          if (toDate) {
+            const toDateObj = new Date(toDate);
+            if (!isNaN(toDateObj.getTime())) {
+              // Ensure it's a valid date
+              searchFilter.push({
+                key: "dateIn",
+                type: FilterOperationType.Lte,
+                value: toDateObj.toISOString(),
+              });
+            }
+          }
+        }
+        if (value === "stacking") {
+          if (fromDate) {
+            const fromDateObj = new Date(fromDate);
+            if (!isNaN(fromDateObj.getTime())) {
+              // Ensure it's a valid date
+              searchFilter.push({
+                key: "dateOut",
+                type: FilterOperationType.Gte,
+                value: fromDateObj.toISOString(),
+              });
+            }
+          }
+
+          // Check if toDate is valid before using it
+          if (toDate) {
+            const toDateObj = new Date(toDate);
+            if (!isNaN(toDateObj.getTime())) {
+              // Ensure it's a valid date
+              searchFilter.push({
+                key: "dateOut",
+                type: FilterOperationType.Lte,
+                value: toDateObj.toISOString(),
+              });
+            }
+          }
+        }
+        if (value === "outYard") {
+          if (fromDate) {
+            const fromDateObj = new Date(fromDate);
+            if (!isNaN(fromDateObj.getTime())) {
+              // Ensure it's a valid date
+              searchFilter.push({
+                key: "dateIn",
+                type: FilterOperationType.Gte,
+                value: fromDateObj.toISOString(),
+              });
+            }
+          }
+
+          // Check if toDate is valid before using it
+          if (toDate) {
+            const toDateObj = new Date(toDate);
+            if (!isNaN(toDateObj.getTime())) {
+              // Ensure it's a valid date
+              searchFilter.push({
+                key: "dateIn",
+                type: FilterOperationType.Lte,
+                value: toDateObj.toISOString(),
+              });
+            }
+          }
+          searchFilter.push({
+            key: "dateOut",
+            type: FilterOperationType.EqNull,
+            value: "",
+          });
+          if (toDate) {
+            const toDateObj = new Date(toDate);
+            if (!isNaN(toDateObj.getTime())) {
+              // Ensure it's a valid date
+              searchFilter.push({
+                key: "dateout",
+                type: FilterOperationType.Lte,
+                value: toDateObj.toISOString(),
+              });
+            }
+          }
+        }
         if (cntrNo)
           searchFilter.push({
             key: "cntrNo",
-            type: FilterOperationType.Eq,
+            type: FilterOperationType.IContains,
             value: cntrNo,
           });
         if (oprCode)
           searchFilter.push({
             key: "oprCode",
-            type: FilterOperationType.Eq,
+            type: FilterOperationType.IContains,
             value: oprCode,
           });
         if (cntrClass)
           searchFilter.push({
             key: "cntrClass",
-            type: FilterOperationType.Eq,
-            value: String(`"${cntrClass}"`),
+            type: FilterOperationType.IContains,
+            value: cntrClass,
+          });
+        if (owner)
+          searchFilter.push({
+            key: "cntrClass",
+            type: FilterOperationType.IContains,
+            value: owner,
+          });
+        if (printDate)
+          searchFilter.push({
+            key: "cntrClass",
+            type: FilterOperationType.IContains,
+            value: new Date(printDate).toISOString(),
           });
 
         const res = await getReeferMonitorDetail(searchFilter);
@@ -101,12 +226,17 @@ function ReeferMonitorHistory() {
       shipKeyFromForm,
       values.cntrNo,
       values.oprCode,
-      values.cntrClass
+      values.cntrClass,
+      valueRadio,
+      values.owner,
+      values.fromDate,
+      values.toDate,
+      values.printDate
     );
   };
   const onChange = (e: RadioChangeEvent) => {
     console.log("radio checked", e.target.value);
-    setValue(e.target.value);
+    setValueRadio(e.target.value);
   };
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -153,7 +283,15 @@ function ReeferMonitorHistory() {
       },
       { field: "cmdCD", headerName: t("product"), editable: true },
       { field: "inTemp", headerName: t("plugTem"), editable: true },
-      { field: "datePlugIn", headerName: t("plugDate"), editable: true },
+      {
+        field: "datePlugIn",
+        headerName: t("plugDate"),
+        editable: true,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+        },
+      },
       {
         field: "cntrRfDTL.temperature",
         headerName: t("temperature"),
@@ -245,10 +383,10 @@ function ReeferMonitorHistory() {
                   </Form.Item>
                   <Col className="gutter-row rows-gap" span={24}>
                     <Form.Item name="">
-                      <Radio.Group onChange={onChange} value={value}>
-                        <CRadio value={1}>{t("inYard")}</CRadio>
-                        <CRadio value={2}>{t("stacking")}</CRadio>
-                        <CRadio value={3}>{t("outYard")}</CRadio>
+                      <Radio.Group onChange={onChange} value={valueRadio}>
+                        <CRadio value="inYard">{t("inYard")}</CRadio>
+                        <CRadio value="stacking">{t("stacking")}</CRadio>
+                        <CRadio value="outYard">{t("outYard")}</CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </Col>
@@ -274,9 +412,10 @@ function ReeferMonitorHistory() {
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={12}>
-                    <Form.Item name="">
+                    <Form.Item name="owner">
                       <CoperatorSelect
                         isOwner
+                        nameFormat
                         placeholder={t("selectDeliveryPerson")}
                         style={{ width: "100%", height: "36px" }}
                       />
@@ -295,22 +434,35 @@ function ReeferMonitorHistory() {
               <div className="history-container__section3">
                 <Row gutter={12}>
                   <Col className="gutter-row" span={12}>
-                    <CdatePicker
-                      placeholder={t("monthYear")}
-                      style={{ width: "100%", height: "36px" }}
-                    />
+                    <Form.Item name="fromDate">
+                      <CdatePicker
+                        showTime
+                        placeholder={t("monthYear")}
+                        style={{ width: "100%", height: "36px" }}
+                      />
+                    </Form.Item>
                   </Col>
+
                   <Col className="gutter-row" span={12}>
-                    <CdatePicker
-                      placeholder={t("selectYear")}
-                      style={{ width: "100%", height: "36px" }}
-                    />
+                    <Form.Item name="toDate">
+                      <CdatePicker
+                        showTime
+                        placeholder={t("selectYear")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
                   </Col>
                   <Col className="gutter-row rows-gap" span={12}>
-                    <CdatePicker
-                      placeholder={t("printDate")}
-                      style={{ width: "100%", height: "36px" }}
-                    />
+                    <Form.Item name="printDate">
+                      <CdatePicker
+                        showTime
+                        placeholder={t("printDate")}
+                        style={{ width: "100%", height: "36px" }}
+                      />
+                    </Form.Item>
                   </Col>
                   <Col
                     className="gutter-row"
