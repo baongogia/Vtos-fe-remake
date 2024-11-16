@@ -31,37 +31,7 @@ import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
-
-// export interface ContainerListQuery {
-//   Masid: number;
-//   stt: number;
-//   status: string;
-//   containerNumber: string;
-//   operator: string;
-//   size: string;
-//   isoSize: string;
-//   feType: string;
-//   cargoWeight: number;
-//   vgm: number;
-//   weightGroup: string;
-//   portOfLoading: string;
-//   dischargePort: string;
-//   destinationPort: string;
-//   owner: string;
-//   cargoType: string;
-//   cargoDescription: string;
-//   class: string;
-//   unno: string;
-//   temperature: number;
-//   notes: string;
-//   oogTop: number;
-//   oogLeft: number;
-//   oogRight: number;
-//   oogBack: number;
-//   oogFront: number;
-//   paymentTerms: string;
-//   unloadingInstructions: string;
-// }
+import moment from "moment";
 
 interface FormValues {
   searchTerm: string;
@@ -71,7 +41,7 @@ interface FormValues {
   cntrNo?: string;
   eirNo?: string;
   oprCD?: string;
-  status?: string;
+  feType?: string;
   cBlock?: string;
   blNo?: string;
   isLocal?: string;
@@ -81,6 +51,10 @@ interface FormValues {
   bookingNo?: string;
   cargoTypeCD?: string;
   stateMode?: string;
+  stateName?: string;
+  localSZPT?: string;
+  // selectedSizes?: string[];
+  // selectedISO?: string[];
 }
 
 const ContainerListQuery: React.FC = () => {
@@ -92,6 +66,9 @@ const ContainerListQuery: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [shipKey, setShipKey] = useState<string>("");
+  // const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  // const [selectedISO, setSelectedISO] = useState<string[]>([]);
+
 
   const fetchDataCus = useCallback(
     async (
@@ -102,7 +79,7 @@ const ContainerListQuery: React.FC = () => {
       cntrNo?: string,
       eirNo?: string,
       oprCD?: string,
-      status?: string,
+      feType?: string,
       cBlock?: string,
       blNo?: string,
       isLocal?: string,
@@ -112,6 +89,9 @@ const ContainerListQuery: React.FC = () => {
       bookingNo?: string,
       cargoTypeCD?: string,
       stateMode?: string,
+      stateName?: string,
+      // selectedSizes: string[] = [],
+      // selectedISO: string[] = []
     ) => {
       if (!shipKey) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -153,11 +133,11 @@ const ContainerListQuery: React.FC = () => {
             type: FilterOperationType.IContains,
             value: eirNo,
           });
-        if (status)
+        if (feType)
           searchFilter.push({
             key: "status",
             type: FilterOperationType.IContains,
-            value: status,
+            value: feType,
           });
         if (cBlock)
           searchFilter.push({
@@ -185,14 +165,14 @@ const ContainerListQuery: React.FC = () => {
           });
         if (classMode)
           searchFilter.push({
-            key: "classMode",
-            type: FilterOperationType.IContains,
+            key: "classMode.classCode",
+            type: FilterOperationType.IContains, // Dựa vào code
             value: classMode,
           });
         if (className)
           searchFilter.push({
-            key: "className",
-            type: FilterOperationType.IContains,
+            key: "classMode.className",
+            type: FilterOperationType.IContains, // Dựa vào tên lớp
             value: className,
           });
         if (bookingNo)
@@ -203,9 +183,15 @@ const ContainerListQuery: React.FC = () => {
           });
         if (stateMode)
           searchFilter.push({
-            key: "stateMode",
-            type: FilterOperationType.IContains,
+            key: "stateMode.stateCode",
+            type: FilterOperationType.IContains, // Dựa vào mã trạng thái
             value: stateMode,
+          });
+        if (stateName)
+          searchFilter.push({
+            key: "stateMode.stateName",
+            type: FilterOperationType.IContains, // Dựa vào mã trạng thái
+            value: stateName,
           });
         if (oprCD)
           searchFilter.push({
@@ -219,8 +205,26 @@ const ContainerListQuery: React.FC = () => {
             type: FilterOperationType.IContains,
             value: cargoTypeCD,
           });
+        // if (selectedSizes.length > 0) {
+        //   searchFilter.push({
+        //     key: "localSZPT",
+        //     type: FilterOperationType.IContains,
+        //     value: selectedSizes.map((size) => size.padStart(2, "0")), // Lọc 2 ký tự đầu
+        //   });
+        // }
+
+        // if (selectedISO.length > 0) {
+        //   searchFilter.push({
+        //     key: "isoSZTP",
+        //     type: FilterOperationType.In,
+        //     value: selectedISO, // Lọc ký tự thứ 3
+        //   });
+        // }
+
+
         const responseContainers = await getCntrDetails(searchFilter);
         setRowData(responseContainers.data.data);
+
 
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching customer data");
@@ -230,8 +234,10 @@ const ContainerListQuery: React.FC = () => {
   );
 
   const onFinish = (values: FormValues) => {
-    console.log("value", values);
-    fetchDataCus(searchTerm, values.pod, values.portCD, values.fPod, values.cntrNo, values.eirNo, values.oprCD, values.status, values.cBlock, values.blNo, values.isLocal, values.cArea, values.classMode, values.className, values.bookingNo, values.cargoTypeCD, values.stateMode);
+    console.log("value", values.localSZPT);
+  //   console.log("Selected Sizes:", values.selectedSizes); //localSZPT
+  // console.log("Selected ISO:", values.selectedISO);
+    fetchDataCus(searchTerm, values.pod, values.portCD, values.fPod, values.cntrNo, values.eirNo, values.oprCD, values.feType, values.cBlock, values.blNo, values.isLocal, values.cArea, values.classMode, values.className, values.bookingNo, values.cargoTypeCD, values.stateMode, values.stateName);
   };
 
   // Get shipkey from local storage
@@ -279,9 +285,9 @@ const ContainerListQuery: React.FC = () => {
 
   const [characteristicsChecks, setCharacteristicsChecks] = useState({
     all: false,
-    dry: false,
-    reffer: false,
-    other: false,
+    G: false,
+    R: false,
+    O: false,
   });
 
   const handleSizeChange = (key: keyof typeof sizeChecks) => {
@@ -301,6 +307,35 @@ const ContainerListQuery: React.FC = () => {
     }
   };
 
+  // const handleSizeChange = (key: keyof typeof sizeChecks) => {
+  //   if (key === "all") {
+  //     const allSelected = !sizeChecks.all;
+  //     setSizeChecks({
+  //       all: allSelected,
+  //       20: allSelected,
+  //       40: allSelected,
+  //       45: allSelected,
+  //     });
+
+  //     // Nếu chọn "All", lọc tất cả các kích cỡ
+  //     setSelectedSizes(allSelected ? ["20", "40", "45"] : []);
+  //   } else {
+  //     const newSizeChecks = { ...sizeChecks, [key]: !sizeChecks[key] };
+  //     newSizeChecks.all =
+  //       newSizeChecks[20] && newSizeChecks[40] && newSizeChecks[45];
+
+  //     setSizeChecks(newSizeChecks);
+
+  //     // Cập nhật selectedSizes theo các kích cỡ đã chọn
+  //     const newSelectedSizes = Object.keys(newSizeChecks)
+  //       .filter((size) => size !== "all" && newSizeChecks[size as keyof typeof sizeChecks])
+  //       .map((size) => size.toString());
+
+  //     setSelectedSizes(newSelectedSizes);
+  //   }
+  // };
+
+
   const handleCharacteristicsChange = (
     key: keyof typeof characteristicsChecks
   ) => {
@@ -308,9 +343,9 @@ const ContainerListQuery: React.FC = () => {
       const allSelected = !characteristicsChecks.all;
       setCharacteristicsChecks({
         all: allSelected,
-        dry: allSelected,
-        reffer: allSelected,
-        other: allSelected,
+        G: allSelected,
+        R: allSelected,
+        O: allSelected,
       });
     } else {
       const newCharacteristicsChecks = {
@@ -318,26 +353,67 @@ const ContainerListQuery: React.FC = () => {
         [key]: !characteristicsChecks[key],
       };
       newCharacteristicsChecks.all =
-        newCharacteristicsChecks.dry &&
-        newCharacteristicsChecks.reffer &&
-        newCharacteristicsChecks.other;
+        newCharacteristicsChecks.G &&
+        newCharacteristicsChecks.R &&
+        newCharacteristicsChecks.O;
       setCharacteristicsChecks(newCharacteristicsChecks);
     }
   };
+
+  // const handleCharacteristicsChange = (key: keyof typeof characteristicsChecks) => {
+  //   console.log({key})
+  //   if (key === "all") {
+  //     const allSelected = !characteristicsChecks.all;
+  //     setCharacteristicsChecks({
+  //       all: allSelected,
+  //       G: allSelected,
+  //       R: allSelected,
+  //       O: allSelected,
+  //     });
+
+  //     // Nếu chọn "All", lọc tất cả các đặc tính
+  //     setSelectedISO(allSelected ? ["G", "R", "O"] : []);
+  //   } else {
+  //     const newCharacteristicsChecks = {
+  //       ...characteristicsChecks,
+  //       [key]: !characteristicsChecks[key],
+  //     };
+  //     newCharacteristicsChecks.all =
+  //       newCharacteristicsChecks.G &&
+  //       newCharacteristicsChecks.R &&
+  //       newCharacteristicsChecks.O;
+
+  //     setCharacteristicsChecks(newCharacteristicsChecks);
+
+  //     // Cập nhật selectedISO theo các đặc tính đã chọn
+  //     const newSelectedISO = Object.entries(newCharacteristicsChecks)
+  //       .filter(([characteristic, isChecked]) => characteristic !== "all" && isChecked)
+  //       .map(([characteristic]) =>
+  //         characteristic === "G"
+  //           ? "G"
+  //           : characteristic === "reffer"
+  //             ? "R"
+  //             : "O"
+  //       );
+
+  //     setSelectedISO(newSelectedISO);
+  //   }
+  // };
+
 
 
   const columnDefs: ColDef[] = useMemo(() => [
     { field: "shipCD", headerName: t("shipCode"), editable: false, },
     { field: "shipYear", headerName: t("shipYear"), editable: false },
     { field: "shipVoy", headerName: t("shipVoy"), editable: false },
-    { field: "shipYear", headerName: t("shipYear"), editable: false },
+    // { field: "shipYear", headerName: t("shipYear"), editable: false },
     { field: "cntrNo", headerName: t("containerNumber"), editable: false },
     { field: "oprCD", headerName: t("operator"), editable: false, },
     { field: "classMode.className", headerName: t("class"), editable: false },
     { field: "status", headerName: t("feType"), editable: false },
     { field: "localSZPT", headerName: t("size"), editable: false },
     { field: "isoSZTP", headerName: t("isoSize"), editable: false },
-    { field: "stateMode", headerName: t("status"), editable: false },
+    { field: "stateMode.stateName", headerName: t("status"), editable: false },
     { field: "cBlock", headerName: "Block", editable: false },
     { field: "cBay", headerName: "Bay", editable: false },
     { field: "cRow", headerName: "Row", editable: false },
@@ -346,8 +422,20 @@ const ContainerListQuery: React.FC = () => {
     { field: "pod", headerName: t("portOfLoading"), editable: false, },
     { field: "portCD", headerName: t("dischargePort"), editable: false, },
     { field: "fPod", headerName: t("destinationPort"), editable: false, },
-    { field: "dateIn", headerName: t("enteredYardDate"), editable: false },
-    { field: "dateOut", headerName: t("exitedYardDate"), editable: false },
+    {
+      field: "dateIn", headerName: t("enteredYardDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+    },
+    {
+      field: "dateOut", headerName: t("exitedYardDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+    },
     { field: "cWeight", headerName: t("shellWeight"), editable: false },
     { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
     { field: "cargoTypeCD", headerName: t("cargoType"), editable: false, },
@@ -430,7 +518,7 @@ const ContainerListQuery: React.FC = () => {
                       {t("Characteristics")}
                     </div>
                     <div style={{ display: "flex", gap: "12px" }}>
-                      <Form.Item name="localSZPT">
+                      <Form.Item name="isoSZTP">
                         <CcheckBox
                           checked={characteristicsChecks.all}
                           onChange={() => handleCharacteristicsChange("all")}
@@ -438,26 +526,26 @@ const ContainerListQuery: React.FC = () => {
                           {t("All")}
                         </CcheckBox>
                       </Form.Item>
-                      <Form.Item name="localSZPT">
+                      <Form.Item name="isoSZTP">
                         <CcheckBox
-                          checked={characteristicsChecks.dry}
-                          onChange={() => handleCharacteristicsChange("dry")} // G
+                          checked={characteristicsChecks.G}
+                          onChange={() => handleCharacteristicsChange("G")} // G
                         >
                           {t("Dry")}
                         </CcheckBox>
                       </Form.Item>
-                      <Form.Item name="localSZPT">
+                      <Form.Item name="isoSZTP">
                         <CcheckBox
-                          checked={characteristicsChecks.reffer}
-                          onChange={() => handleCharacteristicsChange("reffer")} //R
+                          checked={characteristicsChecks.R}
+                          onChange={() => handleCharacteristicsChange("R")} //R
                         >
                           {t("Reffer")}
                         </CcheckBox>
                       </Form.Item>
-                      <Form.Item name="localSZPT">
+                      <Form.Item name="isoSZTP">
                         <CcheckBox
-                          checked={characteristicsChecks.other}
-                          onChange={() => handleCharacteristicsChange("other")} // || (G && R)
+                          checked={characteristicsChecks.O}
+                          onChange={() => handleCharacteristicsChange("O")} // || (G && R)
                         >
                           {t("Other")}
                         </CcheckBox>
@@ -474,15 +562,15 @@ const ContainerListQuery: React.FC = () => {
                         {t("All")}
                       </CcheckBox>
                     </Form.Item>
-                    <Form.Item name="localSZPT">
+                    <Form.Item name="isoSZTP">
                       <CcheckBox
                         checked={sizeChecks[20]}
-                        onChange={() => handleSizeChange(20)}
+                        // onChange={() => handleSizeChange(20)}
                       >
                         {"20'"}
                       </CcheckBox>
                     </Form.Item>
-                    <Form.Item name="localSZPT">
+                    <Form.Item name="isoSZTP">
                       <CcheckBox
                         checked={sizeChecks[40]}
                         onChange={() => handleSizeChange(40)}
@@ -490,7 +578,7 @@ const ContainerListQuery: React.FC = () => {
                         {"40'"}
                       </CcheckBox>
                     </Form.Item>
-                    <Form.Item name="localSZPT">
+                    <Form.Item name="isoSZTP">
                       <CcheckBox
                         checked={sizeChecks[45]}
                         onChange={() => handleSizeChange(45)}
@@ -594,7 +682,7 @@ const ContainerListQuery: React.FC = () => {
                       placeholder={`${t("Region")}`}
                     />
                   </Form.Item>
-                  <Form.Item name="classMode.className">
+                  <Form.Item name="classMode">
                     <CntrClassSelect
                       style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("enterdirection")}`}
@@ -603,7 +691,7 @@ const ContainerListQuery: React.FC = () => {
                   <Form.Item name="bookingNo">
                     <CInputLabel label={`${t("bookingNo")}`} />
                   </Form.Item>
-                  <Form.Item name="status">
+                  <Form.Item name="stateMode">
                     <CStateModeSelect
                       style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("status")}`}
