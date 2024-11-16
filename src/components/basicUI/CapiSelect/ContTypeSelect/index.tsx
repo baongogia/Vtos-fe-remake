@@ -71,7 +71,7 @@ const CntrTypeSelect: React.FC<MySelectProps> = ({
         ...cntrType.map((cntrType) => ({
           key: cntrType.code,
           value: cntrType.code,
-          label: cntrType.description,
+          label: cntrType.code,
         })),
       ]}
     />

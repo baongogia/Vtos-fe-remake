@@ -3,7 +3,7 @@
 import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -71,12 +71,55 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
-
+  const [totalContainers, setTotalContainers] = useState(0);
+  const [totalWeight, setTotalWeight] = useState(0);
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
+  const [contCount, setContCount] = useState({
+    "20E": 0,
+    "20F": 0,
+    "40E": 0,
+    "40F": 0,
+    "45E": 0,
+    "45F": 0,
+  });
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
   const [modeOptions, setModeOptions] = useState<string[]>([]);
-  console.log(methodOptions, cargoType, transitOptions, modeOptions);
+
+  const filterContainer = () => {
+    const updatedCounts = {
+      "20E": 0,
+      "20F": 0,
+      "40E": 0,
+      "40F": 0,
+      "45E": 0,
+      "45F": 0,
+    };
+    console.log(contCount);
+    // const updatedCounts = { ...contCount };
+    rowDataTemp.forEach((row) => {
+      if (row.localSZPT === "20DC") {
+        if (row.status === "E") {
+          updatedCounts["20E"] += 1;
+        } else if (row.status === "F") {
+          updatedCounts["20F"] += 1;
+        }
+      } else if (row.localSZPT === "40DC") {
+        if (row.status === "E") {
+          updatedCounts["40E"] += 1;
+        } else if (row.status === "F") {
+          updatedCounts["40F"] += 1;
+        }
+      } else if (row.localSZPT === "45DC") {
+        if (row.status === "E") {
+          updatedCounts["45E"] += 1;
+        } else if (row.status === "F") {
+          updatedCounts["45F"] += 1;
+        }
+      }
+    });
+    setContCount(updatedCounts);
+  };
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -124,12 +167,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const handleQuery = async () => {
     try {
       const values = await form.validateFields();
+      const statusSelected = values.statusSelected;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
             values[key] !== undefined &&
             values[key] !== null &&
-            values[key] !== ""
+            values[key] !== "" &&
+            key !== "statusSelected"
         )
         .map((key) => ({
           key,
@@ -137,8 +182,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           value: values[key],
         }));
 
-      const res = await getListContainerExport(searchFilter);
+      const res = await getListContainerExport(searchFilter, statusSelected);
       const fetchedData = res.data.data;
+      setTotalContainers(fetchedData.length);
+      const totalWeightSum = fetchedData.reduce(
+        (sum: number, item: any) => sum + (parseFloat(item.cmdWeight) || 0),
+        0
+      );
+      setTotalWeight(totalWeightSum);
+
+      filterContainer();
+
       if (fetchedData.some((item: dtoMnfLd) => item.shipKey === shipKey)) {
         const filteredData = fetchedData.filter(
           (item: dtoMnfLd) => item.shipKey === shipKey
@@ -278,12 +332,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName:
           t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "oprCD",
@@ -305,12 +357,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName:
           t("size") + (validationErrors.includes("localSZPT") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "localSZPT",
@@ -567,15 +617,13 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("containerClass") +
           (validationErrors.includes("cntrClass") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
-        field: "cntrClass",
+        field: "classMode.className",
         headerClass: "header-with-asterisk",
       },
       {
@@ -927,7 +975,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         />
       </Modal>
       <LayoutContent
-        layoutType={1}
+        layoutType={4}
         content1={
           <>
             <div
@@ -952,7 +1000,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                   >
                     <Col className="gutter-row" span={5}>
                       <Form.Item
-                        name="status"
+                        name="statusSelected"
                         style={{
                           marginTop: "16.5px",
                         }}
@@ -964,8 +1012,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                             height: "36px",
                           }}
                           options={[
-                            { value: "F", label: "Full" },
-                            { value: "E", label: "Empty" },
+                            { value: "1", label: t("all") },
+                            { value: "2", label: t("inYard") },
+                            { value: "3", label: t("notReturn") },
+                            { value: "4", label: t("notRegister") },
+                            { value: "5", label: t("exported") },
                           ]}
                         />
                       </Form.Item>
@@ -998,7 +1049,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                           marginTop: "16.5px",
                         }}
                       >
-                        <CportDtlSelect
+                        <CPodSelect
                           style={{
                             width: "100%",
                             height: "36px",
@@ -1033,7 +1084,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                         }}
                       >
                         <CoperatorSelect
-                          isAgency
+                          isOpr
                           style={{
                             width: "100%",
                             height: "36px",
@@ -1046,10 +1097,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
                   {/* Radio checkbox */}
                   <Row
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                    }}
+                    // style={{
+                    //   display: "flex",
+                    //   justifyContent: "space-between",
+                    // }}
                     gutter={12}
                   >
                     {[
@@ -1065,14 +1116,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                         ],
                       },
                       {
-                        span: 5,
+                        span: 6,
                         title: t("method"),
                         name: "dMethodCD",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "exportPort", label: t("exportport") },
+                          { value: "22R1", label: t("exportport") },
                           {
-                            value: "exportStraight",
+                            value: "CTAU",
                             label: t("exportstraight"),
                           },
                         ],
@@ -1088,25 +1139,25 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                         ],
                       },
                       {
-                        span: 4,
+                        span: 5,
                         title: t("full/empty"),
                         name: "status",
                         options: [
-                          { defaultValue: "all", label: "*" },
+                          { defaultValue: null, label: "*" },
                           { value: "F", label: "F" },
                           { value: "E", label: "E" },
                         ],
                       },
-                      {
-                        span: 5,
-                        title: t("direction"),
-                        name: "classMode.className",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "NHẬP", label: t("import") },
-                          { value: "XUẤT", label: t("export") },
-                        ],
-                      },
+                      // {
+                      //   span: 5,
+                      //   title: t("direction"),
+                      //   name: "classMode.className",
+                      //   options: [
+                      //     { defaultValue: "all", label: "*" },
+                      //     { value: "NHẬP", label: t("import") },
+                      //     { value: "XUẤT", label: t("export") },
+                      //   ],
+                      // },
                     ].map((item, index) => (
                       <Col key={index} className="gutter-row" span={item.span}>
                         <div
@@ -1132,35 +1183,38 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                         </div>
                       </Col>
                     ))}
+                    <Col className="gutter-row" span={3}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          marginBottom: "12px",
+                          marginTop: "35px",
+                        }}
+                        className=""
+                      >
+                        <Button
+                          className="btn-query"
+                          type="default"
+                          style={{
+                            padding: "18px",
+                            border: "1px solid #EFB008",
+                            borderRadius: "4px",
+                            fontWeight: "bold",
+                            backgroundColor: "white",
+                            color: "#EFB008",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                          }}
+                          onClick={handleQuery}
+                        >
+                          <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                        </Button>
+                      </div>
+                    </Col>
                   </Row>
                 </div>
                 {/* Query */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    marginBottom: "12px",
-                  }}
-                  className=""
-                >
-                  <Button
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                    onClick={handleQuery}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
-                </div>
               </Form>
 
               {/* Button */}
@@ -1247,6 +1301,106 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               />
             </div>
           </>
+        }
+        content2={
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+            className=""
+          >
+            <div
+              className=""
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>20F: </b>
+                  {contCount["20F"]}
+                </span>
+                <span>
+                  <b>20E: </b>
+                  {contCount["20E"]}
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>40F: </b>
+                  {contCount["40F"]}
+                </span>
+                <span>
+                  <b>40E: </b>
+                  {contCount["40E"]}
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>45F: </b>
+                  {contCount["45F"]}
+                </span>
+                <span>
+                  <b>45E: </b>
+                  {contCount["45E"]}
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  textAlign: "left",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>{t("totalcont")}: </b>
+                  {totalContainers}
+                </span>
+                <span
+                  style={{
+                    textAlign: "left",
+                  }}
+                >
+                  <b>{t("totalteu")}: </b>0.0000
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: "2px",
+              }}
+              className=""
+            >
+              <b> {t("totalweight")}: </b>
+              {totalWeight}
+            </div>
+          </div>
         }
       />
     </div>
