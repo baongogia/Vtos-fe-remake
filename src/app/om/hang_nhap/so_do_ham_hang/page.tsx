@@ -67,7 +67,7 @@ const StowageBayPlan: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [shipKey, setShipKey] = useState<string>("");
+  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
   const [cargoType, setCargoType] = useState([{ code: "", value: "" }]);
   const [dMethodCD, setDMethodCD] = useState([{ dMethodCD: "", value: "" }]);
@@ -84,7 +84,7 @@ const StowageBayPlan: React.FC = () => {
       oprCD?: string,
       fPod?: string
     ) => {
-      if (!shipKey) {
+      if (!selectedShipKey) {
         toast.warning(mes("warning.selectShipFirst"));
         return;
       }
@@ -141,39 +141,15 @@ const StowageBayPlan: React.FC = () => {
         toast.error(error.response.data);
       }
     },
-    [shipKey, mes]
+    [selectedShipKey, mes]
   );
   const onFinish = (values: FormValues) => {
-    console.log("value", values);
     fetchDataCus(searchTerm, values.cargoTypeCD, values.oprCD, values.fPod);
   };
-  // Get shipkey from local storage
-  useEffect(() => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
-    }
-  }, []);
-
-  useEffect(() => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
-    }
-  }, []);
-
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      const updatedShipKey = localStorage.getItem("shipKey");
-      if (updatedShipKey !== shipKey) {
-        setShipKey(updatedShipKey || "");
-      }
-    }, 1000);
-
-    // Clear interval on component unmount
-    return () => clearInterval(intervalId);
-  }, [shipKey]);
-
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    setSelectedShipKey(selectedShip.shipKey);
+  };
   // Handle selected rows
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -189,7 +165,7 @@ const StowageBayPlan: React.FC = () => {
   // Validate row data
   const validateRowData = useCallback(
     (data: dtoCntrDetails): boolean => {
-      const currentStatus = rowStatus.get(data.cntrNo ?? "") || {
+      const currentStatus = rowStatus.get(data.cntrNo || "") || {
         isSaved: false,
         isError: false,
       };
@@ -212,7 +188,7 @@ const StowageBayPlan: React.FC = () => {
 
       // Update rowStatus with the current validation outcome
       setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cntrNo ?? "", {
+        new Map(prevStatus).set(data.cntrNo || "", {
           isSaved: isValid,
           isError: !isValid,
         })
@@ -242,13 +218,11 @@ const StowageBayPlan: React.FC = () => {
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.cntrNo !== event.data.cntrNo
-        );
+        const updatedRows = prev.filter((row) => row.code !== event.data.code);
         updatedRows.push(event.data);
 
         // Detect duplicates by cusID across all rows
-        const allCusIDs = rowData.map((row) => row.cntrNo);
+        const allCusIDs = rowData.map((row) => row.code);
         const duplicates = allCusIDs
           .filter((id, index) => allCusIDs.indexOf(id) !== index)
           .map(String); // Ensure duplicates are strings
@@ -370,24 +344,21 @@ const StowageBayPlan: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.cntrNo === row.cntrNo);
+        const exists = acc.some((r) => r.code === row.code);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoCntrDetails[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
-          (existingRow) =>
-            existingRow.cntrNo === row.cntrNo && existingRow !== row
+          (existingRow) => existingRow.code === row.code && existingRow !== row
         )
       );
 
       if (duplicateRows.length > 0) {
         setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
+          duplicateRows.map((row) => mes("duplicateID", { id: row.code }))
         );
         toast.error(mes("error.duplicateIDs"));
         return;
@@ -446,7 +417,7 @@ const StowageBayPlan: React.FC = () => {
               const updatedRow: dtoCntrDetails = {
                 ...row,
                 code: row.code,
-                shipKey: shipKey,
+                shipKey: selectedShipKey,
                 blNo: row.blNo,
                 cntrNo: row.cntrNo,
                 oprCD: row.oprCD,
@@ -507,7 +478,14 @@ const StowageBayPlan: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus, shipKey]);
+  }, [
+    editedRows,
+    rowDataTemp,
+    validateRowData,
+    mes,
+    fetchDataCus,
+    selectedShipKey,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -533,7 +511,7 @@ const StowageBayPlan: React.FC = () => {
 
           newRows.push({
             code: newCode,
-            shipKey: shipKey,
+            shipKey: selectedShipKey,
             quantity: null,
             blNo: null,
             cntrNo: null,
@@ -585,7 +563,7 @@ const StowageBayPlan: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, shipKey]);
+  }, [newRowsCount, mes, selectedShipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -655,7 +633,7 @@ const StowageBayPlan: React.FC = () => {
           <Form form={form} onFinish={onFinish}>
             <Row gutter={12}>
               <Col className="gutter-row" span={5}>
-                <InputShip />
+                <InputShip onSelectShip={handleSelectShip} />
               </Col>
               <Col className="gutter-row" span={5}>
                 <Form.Item style={{ height: 0 }} name={"oprCD"}>

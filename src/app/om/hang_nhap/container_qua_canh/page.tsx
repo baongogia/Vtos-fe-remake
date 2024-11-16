@@ -44,7 +44,7 @@ const TransitContainer: React.FC = () => {
   >(new Map());
   const gridRef = useRef<AgGridReact>(null);
   const [shipKey, setShipKey] = useState<string>("");
-
+  const [form] = Form.useForm();
   // Fetch data with search term
   const fetchDataCus = useCallback(
     async (searchText = "") => {
@@ -69,32 +69,10 @@ const TransitContainer: React.FC = () => {
     },
     [shipKey]
   );
-  // Get shipkey from local storage
-  useEffect(() => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
-    }
-  }, []);
-
-  useEffect(() => {
-    const storedShipKey = localStorage.getItem("shipKey");
-    if (storedShipKey) {
-      setShipKey(storedShipKey);
-    }
-  }, []);
-
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      const updatedShipKey = localStorage.getItem("shipKey");
-      if (updatedShipKey !== shipKey) {
-        setShipKey(updatedShipKey || "");
-      }
-    }, 1000);
-
-    // Clear interval on component unmount
-    return () => clearInterval(intervalId);
-  }, [shipKey]);
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    setShipKey(selectedShip.shipKey);
+  };
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -527,7 +505,7 @@ const TransitContainer: React.FC = () => {
             layout="inline"
           >
             <Form.Item style={{ flexGrow: 0.15 }}>
-              <InputShip />
+              <InputShip onSelectShip={handleSelectShip} />
             </Form.Item>
 
             <Button
