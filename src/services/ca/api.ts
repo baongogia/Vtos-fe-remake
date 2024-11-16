@@ -202,3 +202,8 @@ export const getTransit = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/transit-mode?${queryString}`);
 };
+
+// Trạng thái Container 
+export const getStateMode = () => {
+  return api.get(`/v1/category/state-mode?${limit}`);
+};

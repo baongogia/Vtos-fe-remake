@@ -1,4 +1,5 @@
 export interface dtoVermassInfoCommand {
+  id?: string;
   staffCD?: string;
   updatedAt?: Date;
   masterRowguid: string;
