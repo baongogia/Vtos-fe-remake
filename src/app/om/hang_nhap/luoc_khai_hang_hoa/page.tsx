@@ -15,7 +15,6 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
-import Cselect from "@/components/basicUI/Cselect";
 import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import {
@@ -34,6 +33,8 @@ import {
   getDeliveryMethod,
   getMethodDelivery,
 } from "@/services/ca/api";
+import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
+import Cselect from "@/components/basicUI/Cselect";
 
 const ProductManifest: React.FC = () => {
   // Translations
@@ -80,6 +81,12 @@ const ProductManifest: React.FC = () => {
         const searchFilter: any = searchTerm
           ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
           : [];
+        if (blNo)
+          searchFilter.push({
+            key: "blNo",
+            type: FilterOperationType.IContains,
+            value: blNo,
+          });
         if (cCangXD)
           searchFilter.push({
             key: "cCangXD",
@@ -125,7 +132,7 @@ const ProductManifest: React.FC = () => {
         setrowDataTemp(data);
         setRowData(data);
       } catch (error: any) {
-        toast.error(error.response.data || "Failed to fetch data");
+        toast.error(error.response?.data || "Failed to fetch data");
       }
     },
     [mes, selectedShipKey]
@@ -313,7 +320,11 @@ const ProductManifest: React.FC = () => {
       { field: "temperature", headerName: t("temperature"), editable: true },
       { field: "vent", headerName: t("vent"), editable: true },
       { field: "ventUnit", headerName: t("ventUnit"), editable: true },
-      { field: "cntrClass", headerName: t("cntrClass"), editable: true },
+      {
+        field: "classMode.className",
+        headerName: t("cntrClass"),
+        editable: false,
+      },
       { field: "isLocal", headerName: t("isLocal"), editable: true },
       { field: "note", headerName: t("note"), editable: true },
       { field: "oogTop", headerName: t("oogTop"), editable: true },
@@ -634,10 +645,12 @@ const ProductManifest: React.FC = () => {
                   <InputShip onSelectShip={handleSelectShip} />
                 </Col>
                 <Col className="gutter-row" span={7}>
-                  <Cselect
-                    style={{ width: "100%", height: "100%" }}
-                    placeholder={`${t("blNumber")}`}
-                  />
+                  <Form.Item style={{ height: 0 }} name="blNo">
+                    <BookingNoSelect
+                      style={{ width: "100%", height: 36 }}
+                      placeholder={`${t("blNumber")}`}
+                    />
+                  </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={7}>
                   <Form.Item style={{ height: 0 }} name="cCangXD">
@@ -667,6 +680,23 @@ const ProductManifest: React.FC = () => {
                   >
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
+                </Col>
+
+                <Col style={{ marginTop: 12 }} className="gutter-row" span={8}>
+                  <Cselect
+                    style={{ width: "100%", height: 36 }}
+                    label="Port"
+                    options={[
+                      {
+                        value: "1",
+                        label: "MVS",
+                      },
+                      {
+                        value: "2",
+                        label: "SGN",
+                      },
+                    ]}
+                  />
                 </Col>
               </Row>
             </Form>
