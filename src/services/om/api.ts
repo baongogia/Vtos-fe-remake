@@ -88,9 +88,22 @@ export const deteleCntrRfDtl = (id: string) => {
 };
 
 //Kết toán sản lượng điện lạnh
-export const getReportStorageReefer = (searchFilter = []) => {
+export const getReportStorageReefer = (
+  searchFilter: SearchFilter[] = [],
+  month?: number,
+  year?: number
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/report-storage-reefer?${queryString}`);
+
+  let url = `/v1/om/report-storage-reefer?${queryString}`;
+  if (month !== undefined) {
+    url += `&month=${month}`;
+  }
+  if (year !== undefined) {
+    url += `&year=${year}`;
+  }
+
+  return api.get(url);
 };
 
 //Cập nhật thông tin VGM
@@ -250,4 +263,23 @@ export const getCargoTypes = (searchFilter: SearchFilter[] = []) => {
 export const getGateMonitor = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-quick-vessel?${queryString}`);
+};
+//xuất giao thẳng
+export const getContShipside = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/all-confirm-cont-shipside?${queryString}`);
+};
+
+//ds container xuất tàu tab1
+export const getListContainerExport2 = (
+  searchFilter: SearchFilter[] = [],
+  statusSelected?: number,
+  contSize?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  const statusParam = statusSelected ? `&statusSelected=${statusSelected}` : "";
+  const contSizeParam = contSize ? `&contSize=${contSize}` : "";
+  return api.get(
+    `/v1/om/all-mnf-ld?${queryString}${statusParam}${contSizeParam}`
+  );
 };

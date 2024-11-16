@@ -14,7 +14,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
-import moment from "moment";
+import moment, { Moment } from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -27,6 +27,10 @@ interface FormValues {
   isoSZTP?: string;
   cntrClass?: string;
   status?: string;
+  month?: number;
+  year?: number | Moment;
+  selectedRadio?: string;
+  huongCam?: string;
 }
 function ReportElectricalOutput() {
   const t = useTranslations("ReportElectricalOutput");
@@ -47,7 +51,11 @@ function ReportElectricalOutput() {
       oprCode: string = "",
       isoSZTP: string = "",
       cntrClass: string = "",
-      status: string = ""
+      status: string = "",
+      month?: number,
+      year?: number,
+      selectedRadio?: string,
+      huongCam?: string
     ) => {
       try {
         const searchFilter: any = searchTerm
@@ -73,9 +81,17 @@ function ReportElectricalOutput() {
             value: datePlugOut,
           });
         if (oprCode)
-          searchFilter.push({ key: "oprCode", type: "=", value: oprCode });
+          searchFilter.push({
+            key: "oprCode",
+            type: FilterOperationType.Contains,
+            value: oprCode,
+          });
         if (isoSZTP)
-          searchFilter.push({ key: "isoSZTP", type: "=", value: isoSZTP });
+          searchFilter.push({
+            key: "isoSZTP",
+            type: FilterOperationType.Contains,
+            value: isoSZTP,
+          });
         if (cntrClass)
           searchFilter.push({
             key: "cntrClass",
@@ -85,11 +101,31 @@ function ReportElectricalOutput() {
         if (status)
           searchFilter.push({
             key: "status",
-            type: "=",
+            type: FilterOperationType.Contains,
             value: status,
           });
+        if (
+          huongCam &&
+          huongCam.length > 0 &&
+          huongCam?.includes("All") === false
+        )
+          searchFilter.push({
+            key: "chuongCam",
+            type: FilterOperationType.InStrings,
+            value: huongCam,
+          });
+        // Tạo đối số gọi API với month và year chỉ khi có giá trị
+        const queryParams: any[] = [searchFilter];
+        if (selectedRadio === "monthYear") {
+          if (month !== undefined) {
+            queryParams.push(month);
+          }
+          if (year !== undefined) {
+            queryParams.push(year);
+          }
+        }
 
-        const res = await getReportStorageReefer(searchFilter);
+        const res = await getReportStorageReefer(...queryParams);
 
         setRowData(res.data.data);
       } catch (error: any) {
@@ -103,6 +139,11 @@ function ReportElectricalOutput() {
   };
   const onFinish = (values: FormValues) => {
     console.log(values);
+    // Kiểm tra và lấy giá trị month, year nếu có
+    const month = values.month ? Number(values.month) : undefined; // Trả về undefined nếu không có giá trị
+    const year = values.year
+      ? (values.year as moment.Moment).year()
+      : moment().year(); // Trả về undefined nếu không có giá trị
     fetchReeferContMonitor(
       searchTerm,
       values.datePlugIn,
@@ -110,7 +151,11 @@ function ReportElectricalOutput() {
       values.oprCode,
       values.isoSZTP,
       values.cntrClass,
-      values.status
+      values.status,
+      month,
+      year,
+      selectedRadio,
+      values.huongCam
     );
   };
   // Handle search input
@@ -214,7 +259,7 @@ function ReportElectricalOutput() {
               layout="vertical"
             >
               <h4 style={{ marginBottom: "12px" }}>Thời gian tập hợp</h4>
-              <div className="container">
+              <div className="container" style={{ maxWidth: "1950px" }}>
                 <div className="container__section1">
                   <Row gutter={12} className="container__rows">
                     <Col className="gutter-row" span={1}>
@@ -347,6 +392,7 @@ function ReportElectricalOutput() {
                           placeholder={t("isoSize")}
                           style={{ width: "100%", height: "36px" }}
                           options={[
+                            { value: null, label: "*" },
                             { value: "20", label: "20" },
                             { value: "40", label: "40" },
                             { value: "45", label: "45" },
@@ -374,20 +420,38 @@ function ReportElectricalOutput() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row col-space" span={6}>
-                      <Cselect
-                        placeholder={t("plugDirection")}
-                        style={{ width: "100%", height: "36px" }}
-                        options={[
-                          { value: "jack", label: "Jack" },
-                          { value: "lucy", label: "Lucy" },
-                          { value: "Yiminghe", label: "Yiminghe" },
-                        ]}
-                      />
+                    <Col className="gutter-row col-space" span={21}>
+                      <Form.Item name="huongCam">
+                        <Cselect
+                          mode="multiple"
+                          placeholder={t("plugDirection")}
+                          style={{ width: "100%", height: "36px" }}
+                          defaultValue={["All"]}
+                          options={[
+                            { value: "All", label: "Chọn tất cả" },
+                            { value: "HC", label: "HC : Hạ container" },
+                            { value: "VC", label: "VC : Vào cổng" },
+                            { value: "DT", label: "DT : Dỡ tàu" },
+                            {
+                              value: "SI",
+                              label: "SI : Plugin for Stuffing",
+                            },
+                            { value: "PI", label: "PI : Plugin for PTI" },
+                            {
+                              value: "CI",
+                              label: "CI : Plugin for Pre-cool",
+                            },
+                            {
+                              value: "BI",
+                              label: "BI : Plugin for PTI and Pre-cool",
+                            },
+                          ]}
+                        />
+                      </Form.Item>
                     </Col>
                     <Col
                       className="gutter-row"
-                      span={18}
+                      span={3}
                       style={{ display: "flex", justifyContent: "end" }}
                     >
                       <Button
