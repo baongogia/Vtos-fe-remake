@@ -250,7 +250,18 @@ function PlugUnPlugReeferContainer() {
       { field: "oprCode", headerName: t("operator"), editable: false },
       { field: "localSZPT", headerName: t("size"), editable: false },
       { field: "isoSZTP", headerName: t("isoSize"), editable: false },
-      { field: "status", headerName: t("status"), editable: false },
+      {
+        field: "status",
+        headerName: t("status"),
+        editable: false,
+        valueGetter: (params) => {
+          console.log(params); // Kiểm tra giá trị của params
+          const status = params.data.status;
+          if (status === "F") return "FULL";
+          if (status === "E") return "EMPTY";
+          return status || ""; // Trả về giá trị mặc định nếu không phải "F" hoặc "E"
+        },
+      },
       {
         field: "yardLocation",
         headerName: t("yardPosition"),

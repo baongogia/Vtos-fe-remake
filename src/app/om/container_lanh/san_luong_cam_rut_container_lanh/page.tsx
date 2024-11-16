@@ -30,6 +30,7 @@ interface FormValues {
   paymentType?: string;
   paymentChk?: boolean;
   checkedValues?: string;
+  status?: string;
 }
 function ReportReeferContOutput() {
   const t = useTranslations("ReportReeferContOutput");
@@ -64,7 +65,8 @@ function ReportReeferContOutput() {
       cntrClass?: string,
       paymentType?: string,
       paymentChk?: boolean,
-      checkedValues?: string
+      checkedValues?: string,
+      status?: string
     ) => {
       try {
         const searchFilter: any = searchTerm
@@ -94,20 +96,26 @@ function ReportReeferContOutput() {
         if (paymentType)
           searchFilter.push({
             key: "paymentType",
-            type: FilterOperationType.Eq,
+            type: FilterOperationType.Contains,
             value: paymentType,
           });
         if (cntrClass)
           searchFilter.push({
             key: "cntrClass",
-            type: FilterOperationType.Eq,
+            type: FilterOperationType.Contains,
             value: cntrClass,
           });
         if (paymentChk)
           searchFilter.push({
             key: "paymentChk",
-            type: FilterOperationType.Eq,
+            type: FilterOperationType.Contains,
             value: paymentChk,
+          });
+        if (status)
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.Contains,
+            value: status,
           });
         if (checkedValues)
           searchFilter.push({
@@ -135,7 +143,8 @@ function ReportReeferContOutput() {
       values.cntrClass,
       values.paymentType,
       values.paymentChk,
-      values.checkedValues
+      values.checkedValues,
+      values.status
     );
   };
   // Updated column definitions
@@ -147,7 +156,7 @@ function ReportReeferContOutput() {
       { field: "shipVoy", headerName: t("trip"), editable: false },
       { field: "oprCode", headerName: t("operator"), editable: false },
       {
-        field: "cntrDetail.cntrClassCD",
+        field: "cntrClass",
         headerName: t("direction"),
         editable: false,
       },
@@ -380,15 +389,17 @@ function ReportReeferContOutput() {
                 <h4 style={{ marginBottom: "12px" }}>{t("status")}</h4>
                 <Row gutter={12}>
                   <Col className="gutter-row" span={8}>
-                    <Cselect
-                      placeholder="Full/Empty"
-                      style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { value: null, label: "*" },
-                        { value: "F", label: "Full" },
-                        { value: "E", label: "Empty" },
-                      ]}
-                    />
+                    <Form.Item name="status">
+                      <Cselect
+                        placeholder="Full/Empty"
+                        style={{ width: "100%", height: "36px" }}
+                        options={[
+                          { value: null, label: "*" },
+                          { value: "F", label: "Full" },
+                          { value: "E", label: "Empty" },
+                        ]}
+                      />
+                    </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={8}>
                     <Form.Item name="cntrClass">
@@ -450,6 +461,7 @@ function ReportReeferContOutput() {
                   <Col className="gutter-row" span={8}>
                     <CoperatorSelect
                       isOwner
+                      vatFormat
                       placeholder={t("selectType")}
                       style={{ width: "100%", height: "36px" }}
                     />

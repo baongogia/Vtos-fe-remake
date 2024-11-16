@@ -39,10 +39,24 @@ export const deteleRefeerOnOff = (id: string) => {
   return api.delete(`/v1/om/rf-on-off/${id}`);
 };
 //5.7 Xác nhận số giờ sử dụng điện của container lạnh
-export const getReportReeferConfirm = (searchFilter: SearchFilter[] = []) => {
+export const getReportReeferConfirm = (
+  searchFilter: SearchFilter[] = [],
+  month?: number,
+  year?: number
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/report-reefer-confirm?${queryString}`);
+
+  let url = `/v1/om/report-reefer-confirm?${queryString}`;
+  if (month !== undefined) {
+    url += `&month=${month}`;
+  }
+  if (year !== undefined) {
+    url += `&year=${year}`;
+  }
+
+  return api.get(url);
 };
+
 //Operation Management - Giám sát cont lạnh - Thiết lập thời gian
 export const getRFConfig = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -106,11 +120,20 @@ export const deleteCntrThru = (id: string) => {
 };
 
 //ds container xuất tàu - Tab 1 - 2
-export const getListContainerExport = (searchFilter: SearchFilter[] = []) => {
+export const getListContainerExport = (
+  searchFilter: SearchFilter[] = [],
+  statusSelected?: number,
+  contType?: string,
+  contSize?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-mnf-ld?${queryString}`);
+  const statusParam = statusSelected ? `&statusSelected=${statusSelected}` : "";
+  const contTypeParam = contType ? `&contType=${contType}` : "";
+  const contSizeParam = contSize ? `&contSize=${contSize}` : "";
+  return api.get(
+    `/v1/om/all-mnf-ld?${queryString}${statusParam}${contTypeParam}${contSizeParam}`
+  );
 };
-
 export const addListContainerExport = (data: dtoMnfLd) => {
   return api.post("/v1/om/mnf-ld", data);
 };

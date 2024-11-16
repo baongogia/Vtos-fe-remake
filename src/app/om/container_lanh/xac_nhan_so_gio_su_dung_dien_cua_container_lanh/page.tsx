@@ -16,6 +16,8 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, InputNumber, message, Modal, Row } from "antd";
+import dayjs from "dayjs";
+import moment, { Moment } from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -26,6 +28,8 @@ interface FormValues {
   isoSZTP?: string;
   cntrClass?: string;
   status?: string;
+  month?: number;
+  year?: number | Moment;
 }
 function ReeferElectricityUsageHours() {
   const t = useTranslations("ReeferElectricityUsageHours");
@@ -44,7 +48,9 @@ function ReeferElectricityUsageHours() {
       shipKeyFromForm?: string,
       isoSZTP?: string,
       cntrClass?: string,
-      status?: string
+      status?: string,
+      month?: number,
+      year?: number
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -86,8 +92,15 @@ function ReeferElectricityUsageHours() {
             value: status,
           });
         }
-
-        const res = await getReportReeferConfirm(searchFilter);
+        // Tạo đối số gọi API với month và year chỉ khi có giá trị
+        const queryParams: any[] = [searchFilter];
+        if (month !== undefined) {
+          queryParams.push(month);
+        }
+        if (year !== undefined) {
+          queryParams.push(year);
+        }
+        const res = await getReportReeferConfirm(...queryParams);
 
         setRowData(res.data.data);
       } catch (error: any) {
@@ -103,14 +116,25 @@ function ReeferElectricityUsageHours() {
   const onFinish = (values: FormValues) => {
     console.log(values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
+
+    // Đảm bảo month luôn có giá trị hợp lệ
+    // Kiểm tra và lấy giá trị month, year nếu có
+    const month = values.month ? Number(values.month) : undefined; // Trả về undefined nếu không có giá trị
+    const year = values.year
+      ? (values.year as moment.Moment).year()
+      : moment().year(); // Trả về undefined nếu không có giá trị
+
     fetchData(
       searchTerm,
       shipKeyFromForm,
       values.isoSZTP,
       values.cntrClass,
-      values.status
+      values.status,
+      month,
+      year
     );
   };
+
   // const [shipKey, setShipKey] = useState("");
   const [form] = Form.useForm();
   // Handle search input
@@ -127,9 +151,29 @@ function ReeferElectricityUsageHours() {
         field: "vesselSchedule.berthDate",
         headerName: t("arrivalDate"),
         editable: true,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
+        },
       },
-      { field: "datePlugIn", headerName: t("plugDate"), editable: true },
-      { field: "datePlugOut", headerName: t("unplugDate"), editable: true },
+      {
+        field: "datePlugIn",
+        headerName: t("plugDate"),
+        editable: true,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
+        },
+      },
+      {
+        field: "datePlugOut",
+        headerName: t("unplugDate"),
+        editable: true,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM:SS") : "";
+        },
+      },
       { field: "soGioThucTe", headerName: t("hour"), editable: true },
     ],
     [t]
@@ -208,32 +252,37 @@ function ReeferElectricityUsageHours() {
             <div>
               <Row gutter={12}>
                 <Col className="gutter-row" span={3}>
-                  <Cselect
-                    placeholder="Chọn tháng"
-                    style={{ width: "100%", height: "36px" }}
-                    showSearch
-                    options={[
-                      { value: 1, label: "Tháng 1" },
-                      { value: 2, label: "Tháng 2" },
-                      { value: 3, label: "Tháng 3" },
-                      { value: 4, label: "Tháng 4" },
-                      { value: 5, label: "Tháng 5" },
-                      { value: 6, label: "Tháng 6" },
-                      { value: 7, label: "Tháng 7" },
-                      { value: 8, label: "Tháng 8" },
-                      { value: 9, label: "Tháng 9" },
-                      { value: 10, label: "Tháng 10" },
-                      { value: 11, label: "Tháng 11" },
-                      { value: 12, label: "Tháng 12" },
-                    ]}
-                  />
+                  <Form.Item name="month">
+                    <Cselect
+                      placeholder="Chọn tháng"
+                      style={{ width: "100%", height: "36px" }}
+                      showSearch
+                      options={[
+                        { value: 1, label: "Tháng 1" },
+                        { value: 2, label: "Tháng 2" },
+                        { value: 3, label: "Tháng 3" },
+                        { value: 4, label: "Tháng 4" },
+                        { value: 5, label: "Tháng 5" },
+                        { value: 6, label: "Tháng 6" },
+                        { value: 7, label: "Tháng 7" },
+                        { value: 8, label: "Tháng 8" },
+                        { value: 9, label: "Tháng 9" },
+                        { value: 10, label: "Tháng 10" },
+                        { value: 11, label: "Tháng 11" },
+                        { value: 12, label: "Tháng 12" },
+                      ]}
+                    />
+                  </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={3}>
-                  <CdatePicker
-                    placeholder="Chọn năm"
-                    picker="year"
-                    style={{ width: "100%", height: "36px" }}
-                  />
+                  <Form.Item name="year">
+                    <CdatePicker
+                      defaultValue={dayjs()}
+                      placeholder="Chọn năm"
+                      picker="year"
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={3}>
                   <Form.Item name="shipKey">
@@ -250,28 +299,22 @@ function ReeferElectricityUsageHours() {
                 </Col>
                 <Col className="gutter-row" span={3}>
                   <Form.Item name="status">
-                    <CoperatorSelect
-                      isOpr
+                    <Cselect
                       placeholder={mes("selectStatus")}
-                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: null, label: "*" },
+                        { value: "L", label: "Hàng nội" },
+                        { value: "F", label: "Hàng ngoại" },
+                      ]}
                     />
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={3}>
                   <Form.Item name="">
-                    <Cselect
+                    <CoperatorSelect
+                      isAll
                       placeholder={t("selectShipCompany")}
                       style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { value: "jack", label: "Jack" },
-                        { value: "lucy", label: "Lucy" },
-                        { value: "Yiminghe", label: "Yiminghe" },
-                        {
-                          value: "disabled",
-                          label: "Disabled",
-                          disabled: true,
-                        },
-                      ]}
                     />
                   </Form.Item>
                 </Col>
