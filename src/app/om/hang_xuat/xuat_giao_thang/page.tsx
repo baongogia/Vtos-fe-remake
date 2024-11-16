@@ -1,5 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { dtoContShipside } from "@/model/om/hang_xuat/contShipside";
+import { getContShipside } from "@/services/om/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,217 +21,86 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message, Form, Button, Row, Col } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import Cselect from "@/components/basicUI/Cselect";
-import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
-// Định nghĩa interface DirectDelivery
-export interface DirectDelivery {
-  Masid: number;
-  select: boolean;
-  cntrClass: string;
-  containerNumber: string;
-  operator: string;
-  size: string;
-  isoSize: string;
-  feType: string;
-  portOfLoading: string;
-  dischargePort: string;
-  destinationPort: string;
-  bookingNo: string;
-  planCode: string;
-  gnMethod: string;
-  notes: string;
+interface FormValues {
+  searchTerm: string;
+  cntrNo?: string;
+  oprCD?: string;
+  size?: string;
 }
 
 const DirectDelivery: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<DirectDelivery[]>([]); // Track các dòng đã được chỉnh sửa
-
-  const [rowData, setRowData] = useState<DirectDelivery[]>([
-    {
-      Masid: 1,
-      select: false,
-      cntrClass: "Class A",
-      containerNumber: "CNT001",
-      operator: "Operator A",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      portOfLoading: "Port A",
-      dischargePort: "Port B",
-      destinationPort: "Port C",
-      bookingNo: "B001",
-      planCode: "Plan A",
-      gnMethod: "Method 1",
-      notes: "Note A",
-    },
-    {
-      Masid: 2,
-      select: false,
-      cntrClass: "Class B",
-      containerNumber: "CNT002",
-      operator: "Operator B",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      portOfLoading: "Port D",
-      dischargePort: "Port E",
-      destinationPort: "Port F",
-      bookingNo: "B002",
-      planCode: "Plan B",
-      gnMethod: "Method 2",
-      notes: "Note B",
-    },
-    {
-      Masid: 3,
-      select: false,
-      cntrClass: "Class A",
-      containerNumber: "CNT003",
-      operator: "Operator C",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      portOfLoading: "Port G",
-      dischargePort: "Port H",
-      destinationPort: "Port I",
-      bookingNo: "B003",
-      planCode: "Plan C",
-      gnMethod: "Method 3",
-      notes: "Note C",
-    },
-    {
-      Masid: 4,
-      select: false,
-      cntrClass: "Class B",
-      containerNumber: "CNT004",
-      operator: "Operator D",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      portOfLoading: "Port J",
-      dischargePort: "Port K",
-      destinationPort: "Port L",
-      bookingNo: "B004",
-      planCode: "Plan D",
-      gnMethod: "Method 4",
-      notes: "Note D",
-    },
-    {
-      Masid: 5,
-      select: false,
-      cntrClass: "Class A",
-      containerNumber: "CNT005",
-      operator: "Operator E",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      portOfLoading: "Port M",
-      dischargePort: "Port N",
-      destinationPort: "Port O",
-      bookingNo: "B005",
-      planCode: "Plan E",
-      gnMethod: "Method 5",
-      notes: "Note E",
-    },
-    {
-      Masid: 6,
-      select: false,
-      cntrClass: "Class C",
-      containerNumber: "CNT006",
-      operator: "Operator F",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      portOfLoading: "Port P",
-      dischargePort: "Port Q",
-      destinationPort: "Port R",
-      bookingNo: "B006",
-      planCode: "Plan F",
-      gnMethod: "Method 6",
-      notes: "Note F",
-    },
-    {
-      Masid: 7,
-      select: false,
-      cntrClass: "Class A",
-      containerNumber: "CNT007",
-      operator: "Operator G",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      portOfLoading: "Port S",
-      dischargePort: "Port T",
-      destinationPort: "Port U",
-      bookingNo: "B007",
-      planCode: "Plan G",
-      gnMethod: "Method 7",
-      notes: "Note G",
-    },
-    {
-      Masid: 8,
-      select: false,
-      cntrClass: "Class B",
-      containerNumber: "CNT008",
-      operator: "Operator H",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      portOfLoading: "Port V",
-      dischargePort: "Port W",
-      destinationPort: "Port X",
-      bookingNo: "B008",
-      planCode: "Plan H",
-      gnMethod: "Method 8",
-      notes: "Note H",
-    },
-    {
-      Masid: 9,
-      select: false,
-      cntrClass: "Class C",
-      containerNumber: "CNT009",
-      operator: "Operator I",
-      size: "40ft",
-      isoSize: "ISO40",
-      feType: "F",
-      portOfLoading: "Port Y",
-      dischargePort: "Port Z",
-      destinationPort: "Port AA",
-      bookingNo: "B009",
-      planCode: "Plan I",
-      gnMethod: "Method 9",
-      notes: "Note I",
-    },
-    {
-      Masid: 10,
-      select: false,
-      cntrClass: "Class A",
-      containerNumber: "CNT010",
-      operator: "Operator J",
-      size: "20ft",
-      isoSize: "ISO20",
-      feType: "E",
-      portOfLoading: "Port AB",
-      dischargePort: "Port AC",
-      destinationPort: "Port AD",
-      bookingNo: "B010",
-      planCode: "Plan J",
-      gnMethod: "Method 10",
-      notes: "Note J",
-    },
-  ]);
+  const [rowData, setRowData] = useState<dtoContShipside[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const t = useTranslations("DirectDelivery");
+  const mes = useTranslations("HandleNotion");
+  const [form] = Form.useForm();
+
+  // Fetch data based on shipKey and search criteria
+  const fetchData = useCallback(
+    async (
+      searchTerm: string = "",
+      shipKeyFromForm?: string,
+      containerNo?: string,
+      size?: string
+    ) => {
+      if (!shipKeyFromForm) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
+      }
+      try {
+        const searchFilter: any = searchTerm
+          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
+          : [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKeyFromForm,
+          });
+        if (containerNo) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: "ilike",
+            value: containerNo,
+          });
+        }
+        if (size) {
+          searchFilter.push({
+            key: "isoSZPT",
+            type: "ilike",
+            value: containerNo,
+          });
+        }
+
+        const res = await getContShipside(searchFilter);
+        setRowData(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+
+  // Handle ship selection and update shipKey
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  // Handle search input
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    fetchData(searchTerm, shipKeyFromForm, values.cntrNo, values.size);
+  };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -230,36 +113,44 @@ const DirectDelivery: React.FC = () => {
       },
       { field: "cntrClass", headerName: t("cntrClass"), editable: true },
       {
-        field: "containerNumber",
+        field: "cntrNo",
         headerName: t("containerNumber"),
         editable: true,
       },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "feType", headerName: t("feType"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: true },
+      { field: "localSZPT", headerName: t("size"), editable: true },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "status", headerName: t("feType"), editable: true },
       {
-        field: "portOfLoading",
+        field: "cCangXD",
         headerName: t("portOfLoading"),
         editable: true,
       },
       {
-        field: "dischargePort",
+        field: "pod",
         headerName: t("dischargePort"),
         editable: true,
       },
       {
-        field: "destinationPort",
+        field: "fpod",
         headerName: t("destinationPort"),
         editable: true,
       },
-      { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      { field: "planCode", headerName: t("planCode"), editable: true },
-      { field: "gnMethod", headerName: t("gnMethod"), editable: true },
-      { field: "notes", headerName: t("notes"), editable: true },
+      { field: "bookNo", headerName: t("bookingNo"), editable: true },
+      { field: "dMethod.dMethodCD", headerName: t("planCode"), editable: true },
+      {
+        field: "dMethod.methodName",
+        headerName: t("gnMethod"),
+        editable: true,
+      },
+      { field: "note", headerName: t("notes"), editable: true },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+  // Effect to initialize client-side rendering
+  useEffect(() => setIsClient(true), []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -270,96 +161,13 @@ const DirectDelivery: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.Masid === event.data.Masid);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.Masid === event.data.Masid ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
-
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
-
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: DirectDelivery[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          Masid: currentRowCount + i + 1,
-          select: false,
-          cntrClass: "",
-          containerNumber: "",
-          operator: "",
-          size: "",
-          isoSize: "",
-          feType: "",
-          portOfLoading: "",
-          dischargePort: "",
-          destinationPort: "",
-          bookingNo: "",
-          planCode: "",
-          gnMethod: "",
-          notes: "",
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
-    } else {
-      message.error(t("plsvalid"));
-    }
-  }, [newRowsCount, rowData, t]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
-    }
-  }, [rowData, t]);
-
   if (!isClient) {
     return null; // Tránh render trên server
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
+      <Modal title={t("rowadd")}>
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <InputNumber
           id="newRowsCount"
@@ -373,28 +181,47 @@ const DirectDelivery: React.FC = () => {
         layoutType={3}
         content1={
           <div className="">
-            <Form>
+            <Form
+              form={form}
+              onFinish={onFinish}
+              className="from-quey"
+              layout="vertical"
+            >
               <Row gutter={12}>
                 <Col className="gutter-row" span={6}>
-                  <InputShip />
+                  <Form.Item name="shipKey">
+                    <InputShip onSelectShip={handleSelectShip} />
+                  </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "100%" }}
-                    placeholder={`${t("contnumber")}`}
-                  />
+                  <Form.Item name="cntrNo">
+                    <CInputLabel
+                      label={t("containerNumber")}
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
-                  <Cselect
-                    style={{ width: "100%", height: "100%" }}
-                    placeholder={`${t("kt")}`}
-                  />
+                  <Form.Item name="oprCD">
+                    <CoperatorSelect
+                      isOpr
+                      style={{ width: "100%", height: "100%" }}
+                      placeholder={`${t("kt")}`}
+                    />
+                  </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
-                  <Cselect
-                    style={{ width: "100%", height: "100%" }}
-                    placeholder={`${t("size")}`}
-                  />
+                  <Form.Item name="isoSZPT">
+                    <Cselect
+                      style={{ width: "100%", height: "100%" }}
+                      placeholder={`${t("size")}`}
+                      options={[
+                        { value: "20", label: "20" },
+                        { value: "40", label: "40" },
+                        { value: "45", label: "45" },
+                      ]}
+                    />
+                  </Form.Item>
                 </Col>
                 <Col span={2}>
                   <Button
@@ -422,18 +249,13 @@ const DirectDelivery: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <ActionButtons isAddDelete isDeleteDelete />
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={0}

@@ -19,7 +19,7 @@ import {
 import {
   addListContainerExport,
   deleteListContainerExport,
-  getListContainerExport,
+  getListContainerExport2,
   updateListContainerExport,
 } from "@/services/om/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -142,7 +142,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const fetchDataCus = useCallback(
     async (searchText = "") => {
       try {
-        const res = await getListContainerExport();
+        const res = await getListContainerExport2();
         const allData = res.data.data; // Retrieve all data
         const filteredByShipKey = shipKey
           ? allData.filter((item: dtoMnfLd) => item.shipKey === shipKey)
@@ -168,13 +168,15 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     try {
       const values = await form.validateFields();
       const statusSelected = values.statusSelected;
+      const contSize = values.contSize;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
             values[key] !== undefined &&
             values[key] !== null &&
             values[key] !== "" &&
-            key !== "statusSelected"
+            key !== "statusSelected" &&
+            key !== "contSize"
         )
         .map((key) => ({
           key,
@@ -182,7 +184,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           value: values[key],
         }));
 
-      const res = await getListContainerExport(searchFilter, statusSelected);
+      const res = await getListContainerExport2(
+        searchFilter,
+        statusSelected,
+        contSize
+      );
       const fetchedData = res.data.data;
       setTotalContainers(fetchedData.length);
       const totalWeightSum = fetchedData.reduce(
@@ -1107,12 +1113,12 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                       {
                         span: 5,
                         title: t("size"),
-                        name: "localSZPT",
+                        name: "contSize",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "20DC", label: "20" },
-                          { value: "40DC", label: "40" },
-                          { value: "45DC", label: "45" },
+                          { value: "20", label: "20" },
+                          { value: "40", label: "40" },
+                          { value: "45", label: "45" },
                         ],
                       },
                       {
