@@ -6,7 +6,6 @@ import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
@@ -118,14 +117,14 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   const handleQuery = async () => {
     try {
       const values = await form.validateFields();
-      const contTypeSelected = values.contTypeSelected;
+      const contType = values.contType;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
             values[key] !== undefined &&
             values[key] !== null &&
             values[key] !== "" &&
-            key !== "contTypeSelected"
+            key !== "contType"
         )
         .map((key) => ({
           key,
@@ -133,7 +132,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
           value: values[key],
         }));
 
-      const res = await getListContainerExport(searchFilter, contTypeSelected);
+      const res = await getListContainerExport(searchFilter, contType);
       const fetchedData = res.data.data;
       if (fetchedData.some((item: dtoMnfLd) => item.shipKey === shipKey)) {
         const filteredData = fetchedData.filter(
@@ -702,7 +701,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     </Col>
                     <Col className="gutter-row" span={8}>
                       {/* chưa biết trường loại container */}
-                      <Form.Item name="contTypeSelected">
+                      <Form.Item name="contType">
                         <CntrTypeSelect
                           placeholder={t("contype")}
                           style={{
