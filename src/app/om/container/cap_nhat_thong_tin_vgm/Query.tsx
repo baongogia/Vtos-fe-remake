@@ -51,8 +51,8 @@ const QueryVGMInfor: React.FC = () => {
       if (filterDateRange && filterDateRange.length === 2) {
         // Apply the date range filter specifically to updatedAt
         filters.push(
-          { key: "timeRadio", type: FilterOperationType.Gte, value: new Date(filterDateRange[0]).toISOString() },
-          { key: "timeRadio", type: FilterOperationType.Lte, value: new Date(filterDateRange[1]).toISOString() }
+          { key: "updatedAt", type: FilterOperationType.Gte, value: new Date(filterDateRange[0]).toISOString() },
+          { key: "updatedAt", type: FilterOperationType.Lte, value: new Date(filterDateRange[1]).toISOString() }
         );
       }
   
