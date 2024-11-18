@@ -20,7 +20,7 @@ import {
   addListContainerExport,
   deleteListContainerExport,
   getListContainerExportParams,
-  updateListContainerExport
+  updateListContainerExport,
 } from "@/services/om/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -621,11 +621,11 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
           cntrClass: "",
           isLocal: "",
           note: "",
-          oogTop: 0,
-          oogLeft: 0,
-          oogRight: 0,
-          oogBack: 0,
-          oogFront: 0,
+          oogTop: "",
+          oogLeft: "",
+          oogRight: "",
+          oogBack: "",
+          oogFront: "",
           term: "",
           sttMnf: "",
           transistCD: "",
