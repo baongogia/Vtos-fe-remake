@@ -13,7 +13,9 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
->;
+> & {
+  label?: string;
+};
 
 type CntrClassData = {
   cntrClassName: string;
@@ -30,8 +32,11 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
   showSearch = true,
   className,
   mode,
+  label,
 }) => {
   const [cntrClass, setCntrClass] = useState<CntrClassData[]>([]);
+  const [isFocused, setIsFocused] = useState(false);
+  const hasValue = !!value; // Kiểm tra có giá trị hay không
   const fetchCntrClass = async () => {
     try {
       //   const res = await getOperator();
@@ -60,27 +65,39 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
   }, []);
 
   return (
-    <Select
-      allowClear
-      defaultValue={defaultValue}
-      className={className}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      disabled={disabled}
-      style={style}
-      showSearch={showSearch}
-      mode={mode}
-      optionFilterProp="label"
-      options={[
-        { key: "0", value: null, label: "*" }, // Add a null option with an empty label
-        ...cntrClass.map((cntrClass) => ({
-          key: cntrClass.cntrClassCode,
-          value: cntrClass.cntrClassCode,
-          label: cntrClass.cntrClassName,
-        })),
-      ]}
-    />
+    <div
+      className={`custom-select-container ${
+        hasValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`} // Thêm class "disabled"
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value}
+        onChange={(val, option) => {
+          onChange?.(val, option);
+          setIsFocused(!!val);
+        }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(!!value)}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={style}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={[
+          { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+          ...cntrClass.map((cntrClass) => ({
+            key: cntrClass.cntrClassCode,
+            value: cntrClass.cntrClassCode,
+            label: cntrClass.cntrClassName,
+          })),
+        ]}
+      />
+    </div>
   );
 };
 

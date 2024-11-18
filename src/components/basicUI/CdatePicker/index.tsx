@@ -1,6 +1,7 @@
-import type { DatePickerProps } from "antd";
+import React, { useState } from "react";
 import { DatePicker } from "antd";
-import React from "react";
+import type { DatePickerProps } from "antd";
+import "@/components/styles/CustomSelect.scss";
 
 type MyDatePickerProps = Pick<
   DatePickerProps,
@@ -14,7 +15,9 @@ type MyDatePickerProps = Pick<
   | "className"
   | "picker"
   | "defaultValue"
->;
+> & {
+  label?: string; // Label hiển thị
+};
 
 const CdatePicker: React.FC<MyDatePickerProps> = ({
   value,
@@ -27,20 +30,37 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
   format,
   showTime,
   defaultValue,
+  label,
 }) => {
+  const [isFocused, setIsFocused] = useState(false);
+
+  const hasValue = !!value || !!defaultValue; // Kiểm tra có giá trị hay không
+
   return (
-    <DatePicker
-      defaultValue={defaultValue}
-      picker={picker}
-      className={className}
-      value={value} // Giá trị hiện tại (ngày và/hoặc thời gian được chọn)
-      onChange={onChange} // Hàm callback khi chọn ngày hoặc thời gian
-      placeholder={placeholder} // Văn bản nhắc trong DatePicker
-      disabled={disabled} // Vô hiệu hóa DatePicker
-      style={style} // Tùy chỉnh style
-      format={format} // Định dạng ngày hoặc thời gian
-      showTime={showTime} // Cho phép hiển thị và chọn thời gian
-    />
+    <div
+      className={`custom-select-container ${
+        hasValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`} // Thêm class "disabled"
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <DatePicker
+        defaultValue={defaultValue}
+        picker={picker}
+        className={`custom-select ${className || ""}`}
+        value={value}
+        onChange={(val, option) => {
+          onChange?.(val, option);
+          setIsFocused(!!val); // Focus dựa trên giá trị mới
+        }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)} // Xóa trạng thái focus
+        placeholder={placeholder}
+        disabled={disabled}
+        style={style}
+        format={format}
+        showTime={showTime}
+      />
+    </div>
   );
 };
 

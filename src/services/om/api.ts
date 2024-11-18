@@ -90,20 +90,13 @@ export const deteleCntrRfDtl = (id: string) => {
 //Kết toán sản lượng điện lạnh
 export const getReportStorageReefer = (
   searchFilter: SearchFilter[] = [],
-  month?: number,
-  year?: number
+  fromDate?: string,
+  toDate?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-
-  let url = `/v1/om/report-storage-reefer?${queryString}`;
-  if (month !== undefined) {
-    url += `&month=${month}`;
-  }
-  if (year !== undefined) {
-    url += `&year=${year}`;
-  }
-
-  return api.get(url);
+  return api.get(
+    `/v1/om/report-storage-reefer?${queryString}&fromDate=${fromDate}&toDate=${toDate}`
+  );
 };
 
 //Cập nhật thông tin VGM

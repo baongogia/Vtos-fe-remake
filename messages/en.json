@@ -1093,6 +1093,8 @@
     "tabDeparting": "Ships Departing"
   },
   "ReportElectricalOutput": {
+    "addRows": "Add Rows",
+    "enterRowsCount": "Placeholder for testing",
     "select": "Select",
     "shipNo": "Ship No.",
     "trip": "Trip",
@@ -1182,7 +1184,6 @@
     "success": {
       "updateInfor": "Information updated successfully!"
     }
-
   },
   "CustomsDeclarationUpdate": {
     "hqDeclaration": "Customs Declaration",
