@@ -24,7 +24,8 @@ const listModule: Module[] = JSON.parse(`
   {"module_code": "BERTH", "module_name": "Berth Planning"},
   {"module_code": "HIS", "module_name": "His Viewer"},
   {"module_code": "RP", "module_name": "Report"},
-  {"module_code": "EDI", "module_name": "Electronic Data Interchange"}]
+  {"module_code": "EDI", "module_name": "Electronic Data Interchange"},
+  {"module_code": "SA", "module_name": "System Administrators"}]
 `);
 interface ShipInfo {
   shipId: string;

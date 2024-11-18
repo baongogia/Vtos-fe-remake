@@ -20,6 +20,7 @@ import {
   addListContainerExport,
   deleteListContainerExport,
   getListContainerExport2,
+  getListContainerExportParams,
   updateListContainerExport,
 } from "@/services/om/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -86,41 +87,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
   const [modeOptions, setModeOptions] = useState<string[]>([]);
 
-  const filterContainer = () => {
-    const updatedCounts = {
-      "20E": 0,
-      "20F": 0,
-      "40E": 0,
-      "40F": 0,
-      "45E": 0,
-      "45F": 0,
-    };
-    console.log(contCount);
-    // const updatedCounts = { ...contCount };
-    rowDataTemp.forEach((row) => {
-      if (row.localSZPT === "20DC") {
-        if (row.status === "E") {
-          updatedCounts["20E"] += 1;
-        } else if (row.status === "F") {
-          updatedCounts["20F"] += 1;
-        }
-      } else if (row.localSZPT === "40DC") {
-        if (row.status === "E") {
-          updatedCounts["40E"] += 1;
-        } else if (row.status === "F") {
-          updatedCounts["40F"] += 1;
-        }
-      } else if (row.localSZPT === "45DC") {
-        if (row.status === "E") {
-          updatedCounts["45E"] += 1;
-        } else if (row.status === "F") {
-          updatedCounts["45F"] += 1;
-        }
-      }
-    });
-    setContCount(updatedCounts);
-  };
-
   const fetchAllOptions = useCallback(async () => {
     try {
       const deliRes = await getDeliveryMethod();
@@ -166,9 +132,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
   const handleQuery = async () => {
     try {
+      // Validate the form fields to get user input
       const values = await form.validateFields();
-      const statusSelected = values.statusSelected;
+      const contType = values.contType;
       const contSize = values.contSize;
+      const statusSelected = values.statusSelected;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
@@ -183,11 +151,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           type: FilterOperationType.IContains,
           value: values[key],
         }));
-
-      const res = await getListContainerExport2(
+      const res = await getListContainerExportParams(
         searchFilter,
-        statusSelected,
-        contSize
+        contType,
+        contSize,
+        statusSelected
       );
       const fetchedData = res.data.data;
       setTotalContainers(fetchedData.length);
@@ -196,15 +164,39 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         0
       );
       setTotalWeight(totalWeightSum);
-
-      filterContainer();
-
       if (fetchedData.some((item: dtoMnfLd) => item.shipKey === shipKey)) {
         const filteredData = fetchedData.filter(
           (item: dtoMnfLd) => item.shipKey === shipKey
         );
         setrowDataTemp(filteredData);
         setRowData(filteredData);
+        const newCount = {
+          "20E": 0,
+          "20F": 0,
+          "40E": 0,
+          "40F": 0,
+          "45E": 0,
+          "45F": 0,
+        };
+
+        filteredData.forEach((item: any) => {
+          const isoSizeType = item.isoSZTP;
+          const status = item.status;
+          if (isoSizeType === "20" && status === "F") {
+            newCount["20F"] += 1;
+          } else if (isoSizeType === "20" && status === "E") {
+            newCount["20E"] += 1;
+          } else if (isoSizeType === "40" && status === "F") {
+            newCount["40F"] += 1;
+          } else if (isoSizeType === "40" && status === "E") {
+            newCount["40E"] += 1;
+          } else if (isoSizeType.startsWith("45") && status === "F") {
+            newCount["45F"] += 1;
+          } else if (isoSizeType.startsWith("45") && status === "E") {
+            newCount["45E"] += 1;
+          }
+        });
+        setContCount(newCount);
       } else {
         console.log("No data matches the current shipKey in localStorage.");
         setRowData([]);

@@ -1328,13 +1328,14 @@
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
     "norowdel": "Không có dòng nào được chọn để xóa.",
     "truyvan": "Truy vấn",
-    "containerNumber": "Container Number",
+    "containerNumber": "Số Container",
     "status": "Trạng thái",
     "portOfLoading": "Cảng xếp",
     "dischargePort": "Cảng dỡ",
     "select": "Chọn",
     "size": "Kích cỡ",
-    "isoSize": "Cỡ ISO"
+    "isoSize": "Cỡ ISO",
+    "finalPort": "Cảng đích"
   },
   "ReeferContainerMonitor": {
     "direction": "Hướng",
@@ -3487,5 +3488,29 @@
     "PrintShipPlan": "In sơ đồ tàu",
     "general": "Tổng thể",
     "detail": "Chi tiết"
+  },
+  "SiderSystemAdmin": {
+    "title_group_1": "Người dùng",
+    "title_group_2": "Nhóm người dùng",
+    "title_group_3": "Phân quyền",
+    "title_group_4": "Cấu hình menu"
+  },
+  "User": {
+    "stt": "STT",
+    "userGroup": "Nhóm Người Dùng",
+    "userID": "Mã Người Dùng",
+    "firstName": "Họ và tên đệm",
+    "lastName": "Tên",
+    "password": "Mật khẩu",
+    "defaultPassword": "Mật khẩu mặc định",
+    "dob": "Ngày Sinh",
+    "email": "Email",
+    "status": "Trạng Thái",
+    "search": "Tìm kiếm người dùng..."
+  },
+  "UserGroup": {
+    "search": "Tìm kiếm tên nhóm...",
+    "userGroupName": "Tên nhóm",
+    "description": "Mô tả"
   }
 }
