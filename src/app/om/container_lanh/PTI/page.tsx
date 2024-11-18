@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, Button, Radio } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Modal, InputNumber, Button, Radio, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 // import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -21,104 +21,81 @@ import Cselect from "@/components/basicUI/Cselect";
 import InputSearch from "@/components/basicUI/InputSearch";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { RadioChangeEvent } from "antd/lib";
+import { dtoPTI, dtoPTIRF } from "@/model/om/container_lanh/PTI";
+import { toast } from "react-toastify";
+import { getPRI, getPRIRF } from "@/services/om/api";
+import dayjs from "dayjs";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 
-interface ctnList {
-  ctnNum: string;
-  operator: string;
-  size: string;
-  sizeISO: string;
-  fullEmpty: string;
-  ctnStatus: string;
-  enteredYardDate: Date;
-  yardPosition: string;
-  solution: string;
-  cableStatus: string;
-  machineStatus: string;
-  damageConditionNotes: string;
-  select: Date;
-  serviceType: string;
-  serviceOrder: string;
-  ssOrderNo: string;
-  direction: string;
+interface FormValues {
+  searchTerm: string;
+  searchTermRF?: string;
 }
-
-interface coldCtnList {
-  ctnNum: string;
-  operator: string;
-  size: string;
-  sizeISO: string;
-  status: string;
-  serviceOrder: string;
-  type: string;
-  orderCreateDate: Date;
-  plugInDate: string;
-  pullOutDate: string;
-  machinePowerStatus: string;
-  cablePowerStatus: string;
-  notes: string;
-  measuredTemperature: Date;
-  print: boolean;
-  shipKey: string;
-  direction: string;
-}
-
 const PTI: React.FC = () => {
+  // const mes = useTranslations("HandleNotion");
   const t = useTranslations("PTI");
   const [isClient, setIsClient] = useState(false);
   const [value, setValue] = useState();
-
+  const [rowData, setRowData] = useState<dtoPTI[]>([]);
+  const [rowDataRF, setRowDataRF] = useState<dtoPTIRF[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTermRF, setSearchTermRF] = useState("");
+  const [form] = Form.useForm();
   const onChange = (e: RadioChangeEvent) => {
     console.log("radio checked", e.target.value);
     setValue(e.target.value);
   };
+  const fetchData = useCallback(async (searchTerm: string = "") => {
+    try {
+      const searchFilter: any = searchTerm
+        ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
+        : [];
 
-  const [rowData1] = useState<ctnList[]>(
-    Array.from({ length: 20 }, (_, index) => ({
-      ctnNum: `Container ${index + 1}`,
-      operator: `Operator ${String.fromCharCode(65 + index)}`,
-      size: `${20 + index} ft`,
-      sizeISO: `ISO-${1000 + index}`,
-      fullEmpty: index % 2 === 0 ? "Full" : "Empty",
-      ctnStatus: index % 2 === 0 ? "Active" : "Inactive",
-      enteredYardDate: new Date(),
-      yardPosition: `Position ${index + 1}`,
-      solution: `Solution ${index + 1}`,
-      cableStatus: index % 2 === 0 ? "Connected" : "Disconnected",
-      machineStatus: index % 2 === 0 ? "Operational" : "Non-Operational",
-      damageConditionNotes: `No damage noted for Container ${index + 1}`,
-      select: new Date(),
-      serviceType: `Service Type ${index + 1}`,
-      serviceOrder: `Service Order ${index + 1}`,
-      ssOrderNo: `SS-${1000 + index}`,
-      direction: `Direction ${index % 2 === 0 ? "A" : "B"}`,
-    }))
-  );
+      // if (isChecked)
+      //   searchFilter.push({
+      //     key: "cntrDetail.cmStatus",
+      //     type: FilterOperationType.Ne,
+      //     value: "D",
+      //   });
 
-  const [rowData2] = useState<coldCtnList[]>(
-    Array.from({ length: 20 }, (_, index) => ({
-      ctnNum: `Container ${index + 1}`,
-      operator: `Operator ${String.fromCharCode(65 + index)}`,
-      size: `${20 + index} ft`,
-      sizeISO: `ISO-${1000 + index}`,
-      status: index % 2 === 0 ? "Active" : "Inactive",
-      serviceOrder: `Service Order ${index + 1}`,
-      type: `Type ${index % 2 === 0 ? "X" : "Y"}`,
-      orderCreateDate: new Date(),
-      plugInDate: new Date().toISOString(),
-      pullOutDate: new Date().toISOString(),
-      machinePowerStatus: index % 2 === 0 ? "On" : "Off",
-      cablePowerStatus: index % 2 === 0 ? "Active" : "Inactive",
-      notes: `Notes for Container ${index + 1}`,
-      measuredTemperature: new Date(),
-      print: false,
-      shipKey: `ShipKey ${index + 1}`,
-      direction: `Direction ${index % 2 === 0 ? "A" : "B"}`,
-    }))
-  );
+      const res = await getPRI(searchFilter);
 
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  }, []);
+  const fetchDataRF = useCallback(async (searchTermRF: string = "") => {
+    try {
+      const searchFilter: any = searchTermRF
+        ? [{ key: "cntrNo", type: "ilike", value: searchTermRF }]
+        : [];
+
+      const res = await getPRIRF(searchFilter);
+
+      setRowDataRF(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  }, []);
+  const onFinish = (values: FormValues) => {
+    console.log(values);
+
+    fetchData(searchTerm);
+    fetchDataRF(searchTermRF);
+  };
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  // Handle search input
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
+  const onSearchRF = useCallback((value: string) => {
+    setSearchTermRF(value);
+  }, []);
 
   const columnDefs1: ColDef[] = useMemo(
     () => [
@@ -127,30 +104,46 @@ const PTI: React.FC = () => {
       { field: "localSZPT", headerName: t("size"), editable: true },
       { field: "isoSZTP", headerName: t("sizeISO"), editable: true },
       { field: "status", headerName: t("fullEmpty"), editable: true },
-      { field: "ctnStatus", headerName: t("ctnStatus"), editable: true },
-      { field: "dateIn", headerName: t("enteredYardDate"), editable: true },
-      { field: "yardPosition", headerName: t("yardPosition"), editable: true },
-      { field: "solution", headerName: t("solution"), editable: true },
+      { field: "cmStatus", headerName: t("ctnStatus"), editable: true },
       {
-        field: "cableStatusPlugIn",
+        field: "dateIn",
+        headerName: t("enteredYardDate"),
+        editable: true,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY") : "";
+        },
+      },
+      {
+        field: "yardPosition",
+        headerName: t("yardPosition"),
+        editable: true,
+        valueGetter: (params: any) => {
+          const { cBlock, cBay, cRow, cTier } = params.data;
+          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
+        },
+      },
+      { field: "cjModeCD", headerName: t("solution"), editable: true },
+      {
+        field: "cableStatus",
         headerName: t("cableStatus"),
         editable: true,
       },
       {
-        field: "engineStatusPlugIn",
+        field: "engineStatus",
         headerName: t("machineStatus"),
         editable: true,
       },
       {
-        field: "notePlugIn",
+        field: "note",
         headerName: t("damageConditionNotes"),
         editable: true,
       },
       { field: "select", headerName: t("select"), editable: true },
       { field: "serviceType", headerName: t("serviceType"), editable: true },
       { field: "serviceOrder", headerName: t("serviceOrder"), editable: true },
-      { field: "ssOrderNo", headerName: t("ssOrderNo"), editable: true },
-      { field: "cntrClass", headerName: t("direction"), editable: true },
+      { field: "srvOdr.ssOderNo", headerName: t("ssOrderNo"), editable: true },
+      { field: "cntrClassCD", headerName: t("direction"), editable: true },
     ],
     [t]
   );
@@ -167,44 +160,43 @@ const PTI: React.FC = () => {
 
   const columnDefs2: ColDef[] = useMemo(
     () => [
-      { field: "ctnNum", headerName: t("ctnNum"), editable: true },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "sizeISO", headerName: t("sizeISO"), editable: true },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: true },
+      { field: "oprCode", headerName: t("operator"), editable: true },
+      { field: "localSZPT", headerName: t("size"), editable: true },
+      { field: "isoSZTP", headerName: t("sizeISO"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
-      { field: "serviceOrder", headerName: t("serviceOrder"), editable: true },
-      { field: "type", headerName: t("type"), editable: true },
+      { field: "refNo", headerName: t("serviceOrder"), editable: true },
+      { field: "jobTypeRF", headerName: t("type"), editable: true },
       {
-        field: "orderCreateDate",
+        field: "orderDate",
         headerName: t("orderCreateDate"),
         editable: true,
       },
-      { field: "plugInDate", headerName: t("plugInDate"), editable: true },
-      { field: "pullOutDate", headerName: t("pullOutDate"), editable: true },
+      { field: "datePlugIn", headerName: t("plugInDate"), editable: true },
+      { field: "datePlugOut", headerName: t("pullOutDate"), editable: true },
       {
-        field: "machinePowerStatus",
+        field: "engineStatusPlugOut",
         headerName: t("machinePowerStatus"),
         editable: true,
       },
       {
-        field: "cablePowerStatus",
+        field: "cableStatusPlugOut",
         headerName: t("cablePowerStatus"),
         editable: true,
       },
-      { field: "notes", headerName: t("notes"), editable: true },
+      { field: "note", headerName: t("notes"), editable: true },
       {
-        field: "measuredTemperature",
-        headerName: t("measuredTemperature"),
-        editable: true,
-      },
-      {
-        field: "measuredTemperature",
+        field: "inTemp",
         headerName: t("measuredTemperature"),
         editable: true,
       },
       { field: "print", headerName: t("print"), editable: true },
       { field: "shipKey", headerName: t("shipKey"), editable: true },
-      { field: "direction", headerName: t("direction"), editable: true },
+      {
+        field: "classMode.className",
+        headerName: t("direction"),
+        editable: true,
+      },
     ],
     [t]
   );
@@ -249,56 +241,82 @@ const PTI: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <div className="filter-container">
-              <div className="col1">
-                <CInputLabel label={t("ctnOperator")} className="front-field" />
-                <CInputLabel label="Block" className="front-field" />
-              </div>
+            <Form
+              form={form}
+              onFinish={onFinish}
+              className="from-quey"
+              layout="vertical"
+            >
+              <div className="filter-container">
+                <div className="col1">
+                  <CoperatorSelect
+                    isOpr
+                    style={{ width: "100%", height: "36px" }}
+                    label={t("ctnOperator")}
+                    className="front-field"
+                  />
+                  <CblockSelect placeholder="Block" className="front-field" />
+                </div>
 
-              <div className="col1">
-                <CInputLabel label={t("size")} className="front-field" />
-                <CInputLabel label={t("area")} className="front-field" />
-              </div>
+                <div className="col1">
+                  <Cselect
+                    label={t("size")}
+                    style={{ width: "100%", height: "36px" }}
+                    options={[
+                      { value: null, label: "*" },
+                      { value: "20", label: "20" },
+                      { value: "40", label: "40" },
+                      { value: "45", label: "45" },
+                    ]}
+                  />
+                  <CareaSelect
+                    placeholder={t("area")}
+                    className="front-field"
+                  />
+                </div>
 
-              <div className="col1">
-                <Cselect
-                  placeholder={t("condition")}
-                  className="select-field"
-                />
-                <CInputLabel label={t("ctnNum")} className="front-field" />
-              </div>
+                <div className="col1">
+                  <Cselect
+                    label={t("condition")}
+                    style={{ width: "100%" }}
+                    className="select-field"
+                  />
+                  <CInputLabel label={t("ctnNum")} className="front-field" />
+                </div>
 
-              <div className="colRadio">
-                <Radio.Group
-                  onChange={onChange}
-                  value={value}
-                  className="radioGroup"
+                <div className="colRadio">
+                  <Radio.Group
+                    onChange={onChange}
+                    value={value}
+                    className="radioGroup"
+                  >
+                    <CRadio value={"notCompleted"}>{t("notCompleted")}</CRadio>
+                    <CRadio value={"completed"}>{t("completed")}</CRadio>
+                    <CRadio value={"allOrders"}>{t("allOrders")}</CRadio>
+                  </Radio.Group>
+                </div>
+
+                {/* <div className="col1"> */}
+                <Button
+                  className="btn-query"
+                  type="default"
+                  htmlType="submit"
+                  style={{
+                    padding: "18px",
+                    marginRight: "12px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    opacity: "0.3 : 1",
+                  }}
                 >
-                  <CRadio value={"notCompleted"}>{t("notCompleted")}</CRadio>
-                  <CRadio value={"completed"}>{t("completed")}</CRadio>
-                  <CRadio value={"allOrders"}>{t("allOrders")}</CRadio>
-                </Radio.Group>
+                  <AiOutlineLoading3Quarters size={20} /> Truy vấn
+                </Button>
+                {/* </div> */}
               </div>
-
-              {/* <div className="col1"> */}
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  padding: "18px",
-                  marginRight: "12px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  opacity: "0.3 : 1",
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> Truy vấn
-              </Button>
-              {/* </div> */}
-            </div>
+            </Form>
           </>
         }
         content2={
@@ -312,7 +330,11 @@ const PTI: React.FC = () => {
                   marginBottom: "12px",
                 }}
               >
-                <InputSearch placeholder={t("search")} />
+                <InputSearch
+                  placeholder={t("search")}
+                  onSearch={onSearch}
+                  onPressEnter={() => form.submit()}
+                />
                 {/* <ActionButtons
                   onAdd={addRow}
                   onDelete={deleteRow}
@@ -320,7 +342,7 @@ const PTI: React.FC = () => {
                 /> */}
               </div>
               <AgGridComponent
-                rowData={rowData1}
+                rowData={rowData}
                 columnDefs={columnDefs1}
                 // onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
@@ -337,7 +359,11 @@ const PTI: React.FC = () => {
                   marginBottom: "12px",
                 }}
               >
-                <InputSearch placeholder={t("search")} />
+                <InputSearch
+                  placeholder={t("search")}
+                  onSearch={onSearchRF}
+                  onPressEnter={() => form.submit()}
+                />
                 {/* <ActionButtons
                   onAdd={addRow}
                   onDelete={deleteRow}
@@ -345,7 +371,7 @@ const PTI: React.FC = () => {
                 /> */}
               </div>
               <AgGridComponent
-                rowData={rowData2}
+                rowData={rowDataRF}
                 columnDefs={columnDefs2}
                 // onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}

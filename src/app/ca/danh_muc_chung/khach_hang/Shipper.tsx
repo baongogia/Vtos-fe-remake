@@ -15,7 +15,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Checkbox, InputNumber, Modal, Tabs } from "antd";
+import { InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -35,6 +35,10 @@ const Shipper: React.FC = () => {
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
+  const [data] = useState([
+    { code: "C", value: "Thanh toán ngay" },
+    { code: "M", value: "Thanh toán sau" },
+  ]);
   const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [rowDataTemp, setrowDataTemp] = useState<dtoCustomer[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -58,7 +62,7 @@ const Shipper: React.FC = () => {
                   ?.toLowerCase()
                   .includes(searchText.toLowerCase()) ||
                 item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
-                item.cusType?.toString().includes(searchText) ||
+                item.paymentType?.toString().includes(searchText) ||
                 item.tel?.toString().includes(searchText) ||
                 item.fax?.toString().includes(searchText) ||
                 item.address?.toString().includes(searchText) ||
@@ -199,7 +203,7 @@ const Shipper: React.FC = () => {
         editable: true,
       },
       // {
-      //   field: "cusType",
+      //   field: "paymentType",
       //   headerName: t("Customer Type"),
       //   editable: true,
       // },
@@ -229,16 +233,20 @@ const Shipper: React.FC = () => {
         editable: true,
       },
       {
-        field: "bankName",
+        field: "paymentType",
         headerName: t("paymentMethod"),
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: ["Thanh toán ngay", "Thanh toán sau"],
+          values: data.map((item) => item.code), // Sử dụng code để lưu trữ
+        },
+        valueFormatter: (params) => {
+          const found = data.find((item) => item.code === params.value);
+          return found ? found.value : params.value; // Hiển thị value tương ứng
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs]
+    [t, validationErrors, duplicateCusIDs, data]
   );
 
   useEffect(() => {
@@ -347,7 +355,7 @@ const Shipper: React.FC = () => {
                 isActive: row.isActive || (true && false),
                 isAgency: row.isAgency || false,
                 isOpr: row.isOpr || false,
-                bankName: row.bankName || null,
+                paymentType: row.paymentType || null,
               };
               const finalUpdatedRow = Object.fromEntries(
                 Object.entries(updatedRow).filter(([value]) => value !== null)
@@ -406,7 +414,7 @@ const Shipper: React.FC = () => {
           isActive: true,
           isAgency: false,
           isOpr: false,
-          bankName: "Thanh toán ngay",
+          paymentType: "Thanh toán ngay",
         });
       }
 

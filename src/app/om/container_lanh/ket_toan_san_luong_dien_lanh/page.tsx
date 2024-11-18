@@ -26,7 +26,6 @@ interface FormValues {
   datePlugIn?: string;
   datePlugOut?: string;
   oprCode?: string;
-  isoSZTP?: string;
   cntrClass?: string;
   status?: string;
   fromDate?: string | Dayjs;
@@ -34,6 +33,7 @@ interface FormValues {
   huongCam?: string;
   year?: string;
   month?: number;
+  cntrSize?: number;
 }
 function ReportElectricalOutput() {
   const t = useTranslations("ReportElectricalOutput");
@@ -50,12 +50,12 @@ function ReportElectricalOutput() {
     async (
       searchTerm: string = "",
       oprCode: string = "",
-      isoSZTP: string = "",
       cntrClass: string = "",
       status: string = "",
       fromDate?: string | Dayjs,
       toDate?: string | Dayjs,
-      huongCam?: string
+      huongCam?: string,
+      cntrSize?: number
     ) => {
       try {
         const searchFilter: any = searchTerm
@@ -73,12 +73,7 @@ function ReportElectricalOutput() {
             type: FilterOperationType.Contains,
             value: oprCode,
           });
-        if (isoSZTP)
-          searchFilter.push({
-            key: "isoSZTP",
-            type: FilterOperationType.Contains,
-            value: isoSZTP,
-          });
+
         if (cntrClass)
           searchFilter.push({
             key: "cntrClass",
@@ -105,7 +100,8 @@ function ReportElectricalOutput() {
         const res = await getReportStorageReefer(
           searchFilter,
           fromDate ? dayjs(fromDate).toISOString() : dayjs().toISOString(),
-          toDate ? dayjs(toDate).toISOString() : dayjs().toISOString()
+          toDate ? dayjs(toDate).toISOString() : dayjs().toISOString(),
+          cntrSize
         );
 
         setRowData(res.data.data);
@@ -156,12 +152,12 @@ function ReportElectricalOutput() {
     fetchReeferContMonitor(
       searchTerm,
       values.oprCode,
-      values.isoSZTP,
       values.cntrClass,
       values.status,
       calculatedFromDate?.toISOString(), // Chuyển đổi giá trị
       calculatedToDate?.toISOString(), // Chuyển đổi giá trị
-      values.huongCam
+      values.huongCam,
+      values.cntrSize
     );
   };
 
@@ -407,7 +403,7 @@ function ReportElectricalOutput() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={6}>
-                      <Form.Item name="isoSZTP">
+                      <Form.Item name="cntrSize">
                         <Cselect
                           label={t("isoSize")}
                           style={{ width: "100%", height: "36px" }}
