@@ -33,7 +33,7 @@ const CblockSelect: React.FC<MySelectProps> = ({
   mode,
 }) => {
   const [blocks, setblocks] = useState<blockData[]>([]);
-  const fetchblocks = async () => {
+  const fetchlocks = async () => {
     try {
       const res = await getBlock();
       const allData = res.data.data;
@@ -50,7 +50,7 @@ const CblockSelect: React.FC<MySelectProps> = ({
   };
 
   useEffect(() => {
-    fetchblocks();
+    fetchlocks();
   }, []);
 
   return (

@@ -1,86 +1,79 @@
-import { getTerminal } from "@/services/ca/api";
+import { getDtlPort } from "@/services/om/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 
 type MySelectProps = Pick<
-    SelectProps,
-    | "value"
-    | "onChange"
-    | "placeholder"
-    | "disabled"
-    | "style"
-    | "showSearch"
-    | "mode"
-    | "className"
-    | "defaultValue"
-    | "allowClear"
+  SelectProps,
+  | "value"
+  | "onChange"
+  | "placeholder"
+  | "disabled"
+  | "style"
+  | "showSearch"
+  | "mode"
+  | "className"
+  | "defaultValue"
+  | "allowClear"
 >;
 
-type portData = {
-    portCD: string;
-    portName: string;
+type PortData = {
+  portCD: string; // Mã cảng
+  portName: string; // Tên cảng
 };
 
-const CPortSelect: React.FC<MySelectProps> = ({
-    value,
-    defaultValue,
-    onChange,
-    placeholder,
-    disabled,
-    style,
-    showSearch = true,
-    className,
-    mode,
+const CportDtlSelect: React.FC<MySelectProps> = ({
+  value,
+  defaultValue,
+  onChange,
+  placeholder,
+  disabled,
+  style,
+  showSearch = true,
+  className,
+  mode,
 }) => {
-    const [port, setPort] = useState<portData[]>([]);
+  const [ports, setPorts] = useState<PortData[]>([]);
 
-    const fetchData = async () => {
-        try {
-            const res = await getTerminal();
-            console.log("Fetched data:", res.data.data); // Thêm log để kiểm tra dữ liệu
-            const allData = res.data.data; // Truy cập mảng `data` trong phản hồi
-            const formattedData: portData[] = allData.map(
-                (port: { portCD: string; portName: string }): portData => ({
-                    portCD: port.portCD || "",
-                    portName: port.portName || "",
-                })
-            );
+  const fetchDataPorts = async () => {
+    try {
+      const res = await getDtlPort();
+      const allData = res.data.data; // Truy cập danh sách `data` từ phản hồi API
+      const formattedData: PortData[] = allData.map(
+        (port: { portCD: string; portName: string }): PortData => ({
+          portCD: port.portCD || "", // Mã cảng
+          portName: port.portName || "", // Tên cảng
+        })
+      );
+      setPorts(formattedData); // Lưu danh sách cảng vào state
+    } catch (error) {
+      console.error("Error fetching port data:", error);
+    }
+  };
 
-            setPort(formattedData);
-        } catch (error) {
-            console.error("Error fetching port data:", error);
-        }
-    };
+  useEffect(() => {
+    fetchDataPorts();
+  }, []);
 
-
-    useEffect(() => {
-        fetchData();
-    }, []);
-
-    return (
-        <Select
-            allowClear
-            defaultValue={defaultValue}
-            className={className}
-            value={value}
-            onChange={onChange}
-            placeholder={placeholder}
-            disabled={disabled}
-            style={style}
-            showSearch={showSearch}
-            mode={mode}
-            optionFilterProp="label"
-            options={[
-                { key: "0", value: null, label: "*" }, // Thêm một lựa chọn null
-                ...port.map((port) => ({
-                    key: port.portCD,
-                    value: port.portCD,
-                    label: `${port.portCD} ${port.portName}`.trim(), // Label là portCD + portName
-                })),
-            ]}
-        />
-
-    );
+  return (
+    <Select
+      allowClear
+      defaultValue={defaultValue}
+      className={className}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      disabled={disabled}
+      style={style}
+      showSearch={showSearch}
+      mode={mode}
+      optionFilterProp="label"
+      options={ports.map((port) => ({
+        key: port.portCD, // Sử dụng `portCD` làm key
+        value: port.portCD, // Giá trị của lựa chọn là `portCD`
+        label: `${port.portCD} - ${port.portName}`, // Hiển thị cả mã cảng và tên cảng
+      }))}
+    />
+  );
 };
 
-export default CPortSelect;
+export default CportDtlSelect;
