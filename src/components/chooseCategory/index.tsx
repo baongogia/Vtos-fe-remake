@@ -70,7 +70,7 @@ const ChooseCategory = () => {
         window.location.href = "/edi/quan-ly";
         break;
       case "SA":
-        window.location.href = "/sa/quan-ly";
+        window.location.href = "/sa/nguoi_dung";
         break;
       default:
         console.log("No matching module");

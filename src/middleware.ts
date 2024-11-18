@@ -8,6 +8,7 @@ const submodules = [
   "/yard",
   "/cd",
   "/mc",
+  "/sa",
   "/anotherModule",
 ]; // Thêm tất cả phân hệ bạn cần
 
@@ -47,6 +48,7 @@ export const config = {
     "/yard/:path*",
     "/cd/:path*",
     "/mc/:path*",
+    "/sa/:path*",
     "/anotherModule/:path*",
   ], // Áp dụng cho mọi phân hệ
   // Match only internationalized pathnames

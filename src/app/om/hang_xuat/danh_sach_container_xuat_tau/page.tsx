@@ -44,8 +44,11 @@ function ContainerShippingList() {
   return (
     <div style={{ backgroundColor: "white", height: 150 }} className="">
       <Row className="gutter-row">
-        <Col style={{ padding: 12 }} className="" span={7}>
-          <InputShip onSelectShip={handleSelectShip} />
+        <Col style={{ padding: 12 }} className="" span={5}>
+          <InputShip
+            style={{ width: "90% !important" }}
+            onSelectShip={handleSelectShip}
+          />
         </Col>
       </Row>
       <Tabs

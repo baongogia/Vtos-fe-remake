@@ -1272,7 +1272,8 @@
     "portOfLoading": "Port of Loading",
     "dischargePort": "Discharge Port",
     "select": "Select",
-    "size": "Size"
+    "size": "Size",
+    "finalPort": "Final POD"
   },
   "ReeferContainerMonitor": {
     "direction": "Direction",
@@ -3410,5 +3411,29 @@
     "PrintShipPlan": "Print ship plan",
     "general": "General",
     "detail": "Detailed"
+  },
+  "SiderSystemAdmin": {
+    "title_group_1": "Users",
+    "title_group_2": "User Groups",
+    "title_group_3": "Permissions",
+    "title_group_4": "Menu Configuration"
+  },
+  "User": {
+    "stt": "No.",
+    "userGroup": "User Group",
+    "userID": "User ID",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "password": "Password",
+    "defaultPassword": "Default Password",
+    "dob": "Date of Birth",
+    "email": "Email",
+    "status": "Status",
+    "search": "Search for user..."
+  },
+  "UserGroup": {
+    "search": "Search for group name...",
+    "userGroupName": "Group Name",
+    "description": "Description"
   }
 }

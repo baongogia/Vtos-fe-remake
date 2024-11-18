@@ -1,5 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
+import { getEmptyToExport } from "@/services/om/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Form, InputNumber, message, Modal } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,152 +18,57 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message, Button } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
-// Định nghĩa interface EmptyContTransVesselExport
-export interface EmptyContTransVesselExport {
-  Masid: number;
-  select: boolean;
-  containerNumber: string;
-  operator: string;
-  size: string;
-  isoSize: string;
-  containerStatus: string;
-  portOfLoading: string;
-  dischargePort: string;
+interface FormValues {
+  searchTerm: string;
+  shipKeyFromForm?: string;
 }
 
 const EmptyContTransVesselExport: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<EmptyContTransVesselExport[]>(
-    []
-  ); // Track các dòng đã được chỉnh sửa
-
-  const [rowData, setRowData] = useState<EmptyContTransVesselExport[]>([
-    {
-      Masid: 1,
-      select: false,
-      containerNumber: "C001",
-      operator: "Operator A",
-      size: "40ft",
-      isoSize: "ISO40",
-      containerStatus: "Full",
-      portOfLoading: "Port A",
-      dischargePort: "Port B",
-    },
-    {
-      Masid: 2,
-      select: false,
-      containerNumber: "C002",
-      operator: "Operator B",
-      size: "20ft",
-      isoSize: "ISO20",
-      containerStatus: "Empty",
-      portOfLoading: "Port C",
-      dischargePort: "Port D",
-    },
-    {
-      Masid: 3,
-      select: false,
-      containerNumber: "C003",
-      operator: "Operator C",
-      size: "40ft",
-      isoSize: "ISO40",
-      containerStatus: "Full",
-      portOfLoading: "Port E",
-      dischargePort: "Port F",
-    },
-    {
-      Masid: 4,
-      select: false,
-      containerNumber: "C004",
-      operator: "Operator D",
-      size: "20ft",
-      isoSize: "ISO20",
-      containerStatus: "Empty",
-      portOfLoading: "Port G",
-      dischargePort: "Port H",
-    },
-    {
-      Masid: 5,
-      select: false,
-      containerNumber: "C005",
-      operator: "Operator E",
-      size: "40ft",
-      isoSize: "ISO40",
-      containerStatus: "Full",
-      portOfLoading: "Port I",
-      dischargePort: "Port J",
-    },
-    {
-      Masid: 6,
-      select: false,
-      containerNumber: "C006",
-      operator: "Operator F",
-      size: "20ft",
-      isoSize: "ISO20",
-      containerStatus: "Empty",
-      portOfLoading: "Port K",
-      dischargePort: "Port L",
-    },
-    {
-      Masid: 7,
-      select: false,
-      containerNumber: "C007",
-      operator: "Operator G",
-      size: "40ft",
-      isoSize: "ISO40",
-      containerStatus: "Full",
-      portOfLoading: "Port M",
-      dischargePort: "Port N",
-    },
-    {
-      Masid: 8,
-      select: false,
-      containerNumber: "C008",
-      operator: "Operator H",
-      size: "20ft",
-      isoSize: "ISO20",
-      containerStatus: "Empty",
-      portOfLoading: "Port O",
-      dischargePort: "Port P",
-    },
-    {
-      Masid: 9,
-      select: false,
-      containerNumber: "C009",
-      operator: "Operator I",
-      size: "40ft",
-      isoSize: "ISO40",
-      containerStatus: "Full",
-      portOfLoading: "Port Q",
-      dischargePort: "Port R",
-    },
-    {
-      Masid: 10,
-      select: false,
-      containerNumber: "C010",
-      operator: "Operator J",
-      size: "20ft",
-      isoSize: "ISO20",
-      containerStatus: "Empty",
-      portOfLoading: "Port S",
-      dischargePort: "Port T",
-    },
-  ]);
+  const [rowData, setRowData] = useState<dtoEmptyToExport[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [isModalVisible] = useState(false); // Hiển thị Modal
+  const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("EmptyContTransVesselExport");
+  const mes = useTranslations("HandleNotion");
+  const [form] = Form.useForm();
+
+  const fetchData = useCallback(
+    async (searchTerm: string = "", shipKeyFromForm?: string) => {
+      if (!shipKeyFromForm) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
+      }
+      try {
+        const searchFilter: any = searchTerm
+          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
+          : [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKeyFromForm,
+          });
+
+        const res = await getEmptyToExport(searchFilter);
+        const data = res.data.data;
+        setRowData(data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    [mes]
+  );
+
+  useEffect(() => setIsClient(true), []);
+
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -161,6 +77,8 @@ const EmptyContTransVesselExport: React.FC = () => {
         headerName: t("select"),
         editable: true,
         maxWidth: 100,
+        cellRenderer: "agCheckboxCellRenderer",
+        cellEditor: "agCheckboxCellEditor",
         cellStyle: {
           display: "flex",
           justifyContent: "center",
@@ -168,31 +86,52 @@ const EmptyContTransVesselExport: React.FC = () => {
         },
       },
       {
-        field: "containerNumber",
+        field: "cntrNo",
         headerName: t("containerNumber"),
         editable: true,
       },
-      { field: "operator", headerName: t("Operator"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
+      { field: "oprCD", headerName: t("Operator"), editable: true },
+      { field: "localSZPT", headerName: t("size"), editable: true },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
       {
-        field: "containerStatus",
+        field: "status",
         headerName: t("status"),
         editable: true,
       },
       {
-        field: "portOfLoading",
+        field: "portCD",
         headerName: t("portOfLoading"),
         editable: true,
       },
       {
-        field: "dischargePort",
+        field: "pod",
         headerName: t("dischargePort"),
+        editable: true,
+      },
+      {
+        field: "fpod",
+        headerName: t("finalPort"),
         editable: true,
       },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+  const onSearch = useCallback(
+    (value: string) => {
+      setSearchTerm(value);
+      const shipKeyFromForm = form.getFieldValue("shipKey");
+      console.log({ value });
+      fetchData(value, shipKeyFromForm);
+    },
+    [fetchData, form]
+  );
+  const onFinish = (values: FormValues) => {
+    console.log(values);
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    fetchData(searchTerm, shipKeyFromForm);
+  };
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -201,62 +140,6 @@ const EmptyContTransVesselExport: React.FC = () => {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
-  }, []);
-
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.Masid === event.data.Masid);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.Masid === event.data.Masid ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
-
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
-
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: EmptyContTransVesselExport[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          Masid: currentRowCount + i + 1,
-          select: false,
-          containerNumber: "",
-          operator: "",
-          size: "",
-          isoSize: "",
-          containerStatus: "",
-          portOfLoading: "",
-          dischargePort: "",
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
-    } else {
-      message.error(t("plsvalid"));
-    }
-  }, [newRowsCount, rowData, t]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
   }, []);
 
   // Xóa các dòng được chọn
@@ -281,12 +164,7 @@ const EmptyContTransVesselExport: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
+      <Modal title={t("rowadd")} visible={isModalVisible}>
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <InputNumber
           id="newRowsCount"
@@ -299,69 +177,32 @@ const EmptyContTransVesselExport: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: "12px",
-            }}
+          <Form
+            form={form}
+            onFinish={onFinish}
+            className="from-quey"
+            layout="vertical"
           >
-            <div style={{ flexGrow: 0.1 }} className="">
-              <InputShip />
-            </div>
-            <div className="">
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  paddingLeft: "24px",
-                  paddingRight: "24px",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "#5DC9EF",
-                  color: "white",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                  marginRight: "12px",
-                }}
-              >
-                Tim kiem cont
-              </Button>
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  paddingLeft: "24px",
-                  paddingRight: "24px",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "black",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                0 cont
-              </Button>
-            </div>
-          </div>
-        }
-        content2={
-          <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-                className=""
-              >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "12px",
+              }}
+            >
+              <div style={{ flexGrow: 0.1 }} className="">
+                <Form.Item name="shipKey">
+                  <InputShip onSelectShip={handleSelectShip} />
+                </Form.Item>
+              </div>
+
+              <div className="">
                 <Button
+                  htmlType="submit"
                   className="btn-query"
                   type="default"
                   style={{
+                    marginRight: "12px",
                     padding: "18px",
                     border: "1px solid #EFB008",
                     borderRadius: "4px",
@@ -374,19 +215,62 @@ const EmptyContTransVesselExport: React.FC = () => {
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
-
-                <ActionButtons
-                  onAdd={addRow}
-                  onDelete={deleteRow}
-                  onSave={onSave}
-                />
+                {/* <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    paddingLeft: "24px",
+                    paddingRight: "24px",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "#5DC9EF",
+                    color: "white",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                    marginRight: "12px",
+                  }}
+                >
+                  Tim kiem cont
+                </Button>
+                <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    paddingLeft: "24px",
+                    paddingRight: "24px",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "black",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  0 cont
+                </Button> */}
+              </div>
+            </div>
+          </Form>
+        }
+        content2={
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: "12px",
+                }}
+                className=""
+              >
+                <ActionButtons isAddDelete onDelete={deleteRow} />
               </div>
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={1}
