@@ -21,6 +21,7 @@ import {
   addListContainerExport,
   deleteListContainerExport,
   getListContainerExport,
+  getLkhh,
   updateListContainerExport,
 } from "@/services/om/api";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
@@ -34,8 +35,6 @@ import {
   getMethodDelivery,
 } from "@/services/ca/api";
 import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
-import Cselect from "@/components/basicUI/Cselect";
-
 const ProductManifest: React.FC = () => {
   // Translations
   const mes = useTranslations("HandleNotion");
@@ -93,7 +92,7 @@ const ProductManifest: React.FC = () => {
             type: FilterOperationType.IContains,
             value: cCangXD,
           });
-        const res = await getListContainerExport(searchFilter);
+        const res = await getLkhh(searchFilter);
         const allData = res.data.data;
 
         // So sánh shipKey từ API với selectedShipKey
@@ -184,7 +183,7 @@ const ProductManifest: React.FC = () => {
 
       // Update rowStatus with the current validation outcome
       setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cntrNo, {
+        new Map(prevStatus).set(data.cntrNo.toString(), {
           isSaved: isValid,
           isError: !isValid,
         })
@@ -346,14 +345,12 @@ const ProductManifest: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Bước 1: Loại bỏ các bản ghi trùng lặp trong editedRows và chỉ giữ lại bản ghi cuối cùng
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.code === row.code);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoMnfLd[]);
 
-      // Bước 2: Kiểm tra bản ghi trùng lặp với rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) => existingRow.code === row.code && existingRow !== row
@@ -361,6 +358,7 @@ const ProductManifest: React.FC = () => {
       );
 
       if (duplicateRows.length > 0) {
+        console.log("Duplicate rows:", duplicateRows);
         setValidationErrors(
           duplicateRows.map((row) => mes("duplicateID", { id: row.code }))
         );
@@ -452,7 +450,6 @@ const ProductManifest: React.FC = () => {
                 temperature: row.temperature,
                 vent: row.vent,
                 ventUnit: row.ventUnit,
-                cntrClass: row.cntrClass,
                 isLocal: row.isLocal,
                 note: row.note,
                 oogTop: row.oogTop,
@@ -515,9 +512,11 @@ const ProductManifest: React.FC = () => {
     if (newRowsCount > 0) {
       try {
         const response = await getListContainerExport();
-        const existingCodes = new Set(
-          response.data.data.map((item: any) => item.code)
-        );
+        const apiCodes = response.data.data.map((item: any) => item.code);
+        const existingCodes = new Set([
+          ...apiCodes,
+          ...rowDataTemp.map((row) => row.code),
+        ]);
 
         const newRows: dtoMnfLd[] = [];
         let newCode = 1;
@@ -527,7 +526,8 @@ const ProductManifest: React.FC = () => {
             newCode++;
           }
 
-          newRows.push({
+          // Tạo một dòng mới với mã duy nhất
+          const newRow: dtoMnfLd = {
             code: newCode,
             shipKey: selectedShipKey,
             quantity: 0,
@@ -555,22 +555,32 @@ const ProductManifest: React.FC = () => {
             temperature: "",
             vent: 0,
             ventUnit: "",
-            cntrClass: "",
+            cntrClass: "1",
             isLocal: "",
             note: "",
-            oogTop: 0,
-            oogLeft: 0,
-            oogRight: 0,
-            oogBack: 0,
-            oogFront: 0,
+            oogTop: "0",
+            oogLeft: "0",
+            oogRight: "0",
+            oogBack: "0",
+            oogFront: "0",
             term: "",
             sttMnf: "",
             transistCD: "",
             terminalCD: "",
             hInsCD: "",
-          });
+          };
+
+          // Thêm mã mới vào tập hợp kiểm tra trùng lặp
           existingCodes.add(newCode);
+
+          // Thêm dòng mới vào danh sách
+          newRows.push(newRow);
+
+          // Tăng mã mới cho dòng tiếp theo
+          newCode++;
         }
+
+        // Cập nhật dữ liệu dòng
         setRowData((prev) => [...newRows, ...prev]);
         setIsModalVisible(false);
         toast.success(mes("success.rowsAdded", { count: newRowsCount }));
@@ -581,7 +591,7 @@ const ProductManifest: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, selectedShipKey]);
+  }, [newRowsCount, mes, selectedShipKey, rowDataTemp]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -642,13 +652,16 @@ const ProductManifest: React.FC = () => {
             <Form form={form} onFinish={onFinish}>
               <Row gutter={12}>
                 <Col className="gutter-row" span={8}>
-                  <InputShip onSelectShip={handleSelectShip} />
+                  <InputShip
+                    style={{ width: "100%", height: 36 }}
+                    onSelectShip={handleSelectShip}
+                  />
                 </Col>
                 <Col className="gutter-row" span={7}>
                   <Form.Item style={{ height: 0 }} name="blNo">
                     <BookingNoSelect
                       style={{ width: "100%", height: 36 }}
-                      placeholder={`${t("blNumber")}`}
+                      label={`${t("blNumber")}`}
                     />
                   </Form.Item>
                 </Col>
@@ -656,7 +669,7 @@ const ProductManifest: React.FC = () => {
                   <Form.Item style={{ height: 0 }} name="cCangXD">
                     <CportDtlSelect
                       style={{ width: "100%", height: 36 }}
-                      placeholder={`${t("portOfLoading")}`}
+                      label={`${t("portOfLoading")}`}
                     />
                   </Form.Item>
                 </Col>
@@ -680,23 +693,6 @@ const ProductManifest: React.FC = () => {
                   >
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
-                </Col>
-
-                <Col style={{ marginTop: 12 }} className="gutter-row" span={8}>
-                  <Cselect
-                    style={{ width: "100%", height: 36 }}
-                    label="Port"
-                    options={[
-                      {
-                        value: "1",
-                        label: "MVS",
-                      },
-                      {
-                        value: "2",
-                        label: "SGN",
-                      },
-                    ]}
-                  />
                 </Col>
               </Row>
             </Form>

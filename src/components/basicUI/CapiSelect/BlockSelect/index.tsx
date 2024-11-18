@@ -1,6 +1,7 @@
 import { getBlock } from "@/services/om/api"; // Assuming you have a service to fetch cargo types
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+import "@/components/styles/CustomSelect.scss";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -14,7 +15,9 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
->;
+> & {
+  label?: string;
+};
 
 type blockData = {
   blockName: string;
@@ -31,8 +34,15 @@ const CblockSelect: React.FC<MySelectProps> = ({
   showSearch = true,
   className,
   mode,
+  label,
 }) => {
   const [blocks, setblocks] = useState<blockData[]>([]);
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
+
   const fetchlocks = async () => {
     try {
       const res = await getBlock();
@@ -54,27 +64,37 @@ const CblockSelect: React.FC<MySelectProps> = ({
   }, []);
 
   return (
-    <Select
-      allowClear
-      defaultValue={defaultValue}
-      className={className}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      disabled={disabled}
-      style={style}
-      showSearch={showSearch}
-      mode={mode}
-      optionFilterProp="label"
-      options={[
-        { key: "0", value: null, label: "*" }, // Add a null option with an empty label
-        ...blocks.map((block) => ({
-          key: block.blockCode,
-          value: block.blockCode,
-          label: block.blockName,
-        })),
-      ]}
-    />
+    <div
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
+        disabled ? "disabled" : ""
+      }`}
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value}
+        onChange={(val, option) => {
+          onChange?.(val, option);
+          setIsLabelFloating(!!val || val === null);
+        }}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={style}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={[
+          { key: "0", value: null, label: "*" },
+          ...blocks.map((block) => ({
+            key: block.blockCode,
+            value: block.blockCode,
+            label: block.blockName,
+          })),
+        ]}
+      />
+    </div>
   );
 };
 

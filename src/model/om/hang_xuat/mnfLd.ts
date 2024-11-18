@@ -35,11 +35,11 @@ export interface dtoMnfLd {
   bargeCD?: string | null;
   bargeYear?: string | null;
   bargeCallSeq?: string | null;
-  oogTop?: number | null;
-  oogLeft?: number | null;
-  oogRight?: number | null;
-  oogBack?: number | null;
-  oogFront?: number | null;
+  oogTop?: string | null;
+  oogLeft?: string | null;
+  oogRight?: string | null;
+  oogBack?: string | null;
+  oogFront?: string | null;
   sealNo1?: string | null;
   note?: string | null;
   term?: string | null;

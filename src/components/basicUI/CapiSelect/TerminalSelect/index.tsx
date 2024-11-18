@@ -1,6 +1,7 @@
 import { getDtlPort } from "@/services/om/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+import "@/components/styles/CustomSelect.scss";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -14,7 +15,9 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
->;
+> & {
+  label?: string;
+};
 
 type PortData = {
   portCD: string; // Mã cảng
@@ -31,9 +34,14 @@ const CportDtlSelect: React.FC<MySelectProps> = ({
   showSearch = true,
   className,
   mode,
+  label,
 }) => {
   const [ports, setPorts] = useState<PortData[]>([]);
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
 
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
   const fetchDataPorts = async () => {
     try {
       const res = await getDtlPort();
@@ -55,24 +63,34 @@ const CportDtlSelect: React.FC<MySelectProps> = ({
   }, []);
 
   return (
-    <Select
-      allowClear
-      defaultValue={defaultValue}
-      className={className}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      disabled={disabled}
-      style={style}
-      showSearch={showSearch}
-      mode={mode}
-      optionFilterProp="label"
-      options={ports.map((port) => ({
-        key: port.portCD, // Sử dụng `portCD` làm key
-        value: port.portCD, // Giá trị của lựa chọn là `portCD`
-        label: `${port.portCD} - ${port.portName}`, // Hiển thị cả mã cảng và tên cảng
-      }))}
-    />
+    <div
+      className={`custom-select-container ${
+        isLabelFloating ? "focused" : ""
+      }  ${disabled ? "disabled" : ""}`}
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value === null ? "*" : value}
+        onChange={(val, option) => {
+          setIsLabelFloating(!!val || val === null);
+          onChange?.(val === null ? null : val, option);
+        }}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={style}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={ports.map((port) => ({
+          key: port.portCD, // Sử dụng `portCD` làm key
+          value: port.portCD, // Giá trị của lựa chọn là `portCD`
+          label: `${port.portCD} - ${port.portName}`, // Hiển thị cả mã cảng và tên cảng
+        }))}
+      />
+    </div>
   );
 };
 

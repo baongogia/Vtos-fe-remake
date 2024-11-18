@@ -16,7 +16,7 @@ export interface dtoCntrThru {
   localSzpt?: string;
   isoSztp?: string;
   sealNo?: string;
-  cWeight?: number;
+  cWeight?: string;
   cmdWeight?: number;
   cmdCD?: string;
   dMethodCD: string;
@@ -35,11 +35,11 @@ export interface dtoCntrThru {
   onYard?: string;
   cargoType?: string;
   term?: string;
-  oogTop?: number;
-  oogLeft?: number;
-  oogRight?: number;
-  oogBack?: number;
-  oogFront?: number;
+  oogTop?: string;
+  oogLeft?: string;
+  oogRight?: string;
+  oogBack?: string;
+  oogFront?: string;
   tractor?: string;
   cBlock?: string;
   cBay?: string;

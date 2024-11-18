@@ -1,6 +1,7 @@
 import { getPort } from "@/services/om/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+import "@/components/styles/CustomSelect.scss";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -14,7 +15,9 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
->;
+> & {
+  label?: string;
+};
 
 type portData = {
   portName: string;
@@ -31,9 +34,14 @@ const CportwgSelect: React.FC<MySelectProps> = ({
   showSearch = true,
   className,
   mode,
+  label,
 }) => {
   const [port, setPort] = useState<portData[]>([]);
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
 
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
   const fetchDataCus = async () => {
     try {
       const res = await getPort();
@@ -55,24 +63,34 @@ const CportwgSelect: React.FC<MySelectProps> = ({
   }, []);
 
   return (
-    <Select
-      allowClear
-      defaultValue={defaultValue}
-      className={className}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      disabled={disabled}
-      style={style}
-      showSearch={showSearch}
-      mode={mode}
-      optionFilterProp="label"
-      options={port.map((port) => ({
-        key: port.portCode,
-        value: port.portName,
-        label: port.portName,
-      }))}
-    />
+    <div
+      className={`custom-select-container ${
+        isLabelFloating ? "focused" : ""
+      }  ${disabled ? "disabled" : ""}`}
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value === null ? "*" : value}
+        onChange={(val, option) => {
+          setIsLabelFloating(!!val || val === null);
+          onChange?.(val === null ? null : val, option);
+        }}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={style}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={port.map((port) => ({
+          key: port.portCode,
+          value: port.portName,
+          label: port.portName,
+        }))}
+      />
+    </div>
   );
 };
 
