@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { getCustomer } from "@/services/ca/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 interface CustomSelectProps extends MySelectProps {
@@ -23,7 +25,9 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
->;
+> & {
+  cusType?: string;
+};
 
 type OperatorData = {
   id: number;
@@ -54,47 +58,73 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
   nameFormat,
   isAll,
   label,
+  cusType,
 }) => {
   const [operators, setOperators] = useState<OperatorData[]>([]);
   const [isFocused, setIsFocused] = useState(false);
   const hasValue = !!value; // Kiểm tra có giá trị hay không
   const fetchOperators = async () => {
     try {
-      const res = await getCustomer();
+      const searchFilter: any = isOpr
+        ? [
+            {
+              key: "isOpr",
+              type: FilterOperationType.Eq,
+              value: true,
+            },
+          ]
+        : [];
+      if (isAgency)
+        searchFilter.push({
+          key: "isAgency",
+          type: FilterOperationType.Eq,
+          value: true,
+        });
+      if (isOwner)
+        searchFilter.push({
+          key: "isOwner",
+          type: FilterOperationType.Eq,
+          value: true,
+        });
+      if (cusType === "SHP")
+        searchFilter.push({
+          key: "isOpr",
+          type: FilterOperationType.Eq,
+          value: true,
+        });
+      if (cusType === "SHA")
+        searchFilter.push({
+          key: "isAgency",
+          type: FilterOperationType.Eq,
+          value: true,
+        });
+      if (cusType === "CNS")
+        searchFilter.push({
+          key: "isOwner",
+          type: FilterOperationType.Eq,
+          value: true,
+        });
+      if (cusType === "FWD")
+        searchFilter.push({
+          key: "isLogis",
+          type: FilterOperationType.Eq,
+          value: true,
+        });
+      if (cusType === "TRK")
+        searchFilter.push({
+          key: "isTrans",
+          type: FilterOperationType.Eq,
+          value: true,
+        });
+      if (cusType === "DIF")
+        searchFilter.push({
+          key: "isOther",
+          type: FilterOperationType.Eq,
+          value: true,
+        });
+      const res = await getCustomer(searchFilter);
       const allData = res.data.data;
-
-      const formattedData: OperatorData[] = allData.map(
-        (operator: {
-          id: number;
-          cusID: string;
-          cusName: string;
-          vatCD?: string;
-          isOpr: boolean;
-          isAgency: boolean;
-          isOwner: boolean;
-        }): OperatorData => ({
-          id: operator.id,
-          cusID: operator.cusID || "",
-          cusName: operator.cusName || "",
-          vatCD: operator.vatCD || "",
-          isOpr: operator.isOpr,
-          isAgency: operator.isAgency,
-          isOwner: operator.isOwner,
-        })
-      );
-
-      const filteredData = formattedData.filter(
-        (operator) =>
-          (isAll &&
-            (operator.isOpr || operator.isAgency || operator.isOwner)) ||
-          (isOpr && operator.isOpr) ||
-          (isAgency && operator.isAgency) ||
-          (isOwner && operator.isOwner)
-      );
-
-      setOperators(
-        isAll || isOpr || isOwner || isAgency ? filteredData : formattedData
-      );
+      setOperators(allData);
     } catch (error) {
       console.error("Error fetching operator data:", error);
     }
@@ -102,7 +132,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
 
   useEffect(() => {
     fetchOperators();
-  }, [isOpr, isOwner, isAgency, isAll]);
+  }, [isOpr, isOwner, isAgency, isAll, cusType]);
 
   return (
     <div
@@ -132,7 +162,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
           { key: "0", value: null, label: "*" },
           ...operators.map((operator) => {
             let label = operator.cusID;
-            if (isOwner && vatFormat) {
+            if (isAll && vatFormat) {
               label = `${operator.vatCD || ""} - ${operator.cusName}`;
             } else if (isOwner && nameFormat) {
               label = `${operator.cusName}`;

@@ -3,7 +3,7 @@ export interface dtoCustomer {
   cusName?: string | null;
   staffCD?: string | null;
   vatCD?: string | null;
-  cusType?: string | null;
+  paymentType?: string | null;
   tel?: string | null;
   fax?: string | null;
   address?: string | null;

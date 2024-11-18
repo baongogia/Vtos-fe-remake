@@ -35,6 +35,10 @@ const Operator: React.FC = () => {
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
+  const [data] = useState([
+    { code: "C", value: "Thanh toán ngay" },
+    { code: "M", value: "Thanh toán sau" },
+  ]);
   const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [rowDataTemp, setrowDataTemp] = useState<dtoCustomer[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -193,7 +197,7 @@ const Operator: React.FC = () => {
         editable: true,
       },
       // {
-      //   field: "cusType",
+      //   field: "paymentType",
       //   headerName: t("Customer Type"),
       //   editable: true,
       // },
@@ -231,16 +235,20 @@ const Operator: React.FC = () => {
         ),
       },
       {
-        field: "bankName",
+        field: "paymentType",
         headerName: t("paymentMethod"),
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: ["Thanh toán ngay", "Thanh toán sau"],
+          values: data.map((item) => item.code), // Sử dụng code để lưu trữ
+        },
+        valueFormatter: (params) => {
+          const found = data.find((item) => item.code === params.value);
+          return found ? found.value : params.value; // Hiển thị value tương ứng
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs]
+    [t, validationErrors, duplicateCusIDs, data]
   );
 
   useEffect(() => {
@@ -352,7 +360,7 @@ const Operator: React.FC = () => {
                   isActive: row.isActive || (true && false),
                   isAgency: row.isAgency || false,
                   isOpr: row.isOpr || true,
-                  bankName: row.bankName || null,
+                  paymentType: row.paymentType || null,
                 };
 
                 // Remove properties with `null` values
@@ -416,7 +424,7 @@ const Operator: React.FC = () => {
           isActive: true,
           isAgency: false,
           isOpr: true,
-          bankName: "Thanh toán ngay",
+          paymentType: "Thanh toán ngay",
         });
       }
 

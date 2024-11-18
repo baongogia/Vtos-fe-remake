@@ -16,59 +16,71 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Checkbox, Col, Form, InputNumber, Modal, Row } from "antd";
+import dayjs, { Dayjs } from "dayjs";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import utc from "dayjs/plugin/utc";
+dayjs.extend(utc);
 interface FormValues {
   searchTerm: string;
-  datePlugIn?: string;
-  datePlugOut?: string;
+  fromDate?: string;
+  toDate?: string;
   oprCode?: string;
   cntrClass?: string;
   paymentType?: string;
   paymentChk?: boolean;
-  checkedValues?: string;
+  checkedValues?: string[];
   status?: string;
+  plugType?: number;
 }
 function ReportReeferContOutput() {
   const t = useTranslations("ReportReeferContOutput");
   const [isClient, setIsClient] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [cusType, setCusType] = useState("");
   const [rowData, setRowData] = useState<dtoReportReeferInYard[]>([]);
   const [form] = Form.useForm();
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-
-  // Trạng thái lưu các giá trị đang được check
-  // Khai báo kiểu dữ liệu của checkedValues là string[]
-  const [checkedValues, setCheckedValues] = useState<string[]>([]);
-
   const options = ["20", "40", "45"];
+  const defaultCheckedValues = ["All", ...options];
+  // Khai báo kiểu dữ liệu của checkedValues là string[]
+  const [checkedValues, setCheckedValues] =
+    useState<string[]>(defaultCheckedValues);
 
-  const onChange = (checkedValues: string[]) => {
-    if (checkedValues.includes("All")) {
+  // Hàm xử lý khi giá trị thay đổi
+  const handleCheckboxChange = (values: string[]) => {
+    if (values.includes("All")) {
       setCheckedValues(["All", ...options]);
     } else {
-      setCheckedValues(checkedValues);
+      setCheckedValues(values);
     }
   };
 
   const fetchReeferContMonitor = useCallback(
     async (
       searchTerm: string = "",
-      datePlugIn?: string,
-      datePlugOut?: string,
+      fromDate?: string,
+      toDate?: string,
       oprCode?: string,
       cntrClass?: string,
       paymentType?: string,
       paymentChk?: boolean,
-      checkedValues?: string,
-      status?: string
+      checkedValues?: string[],
+      status?: string,
+      plugType?: number
     ) => {
       try {
+        // Loại bỏ "All" ra khỏi checkedValues
+        const filteredCheckedValues = checkedValues?.filter(
+          (value) => value !== "All"
+        );
+        console.log(filteredCheckedValues);
+
         const searchFilter: any = searchTerm
           ? [
               {
@@ -79,20 +91,12 @@ function ReportReeferContOutput() {
             ]
           : [];
 
-        if (datePlugIn)
-          searchFilter.push({
-            key: "datePlugIn",
-            type: FilterOperationType.Gte,
-            value: new Date(datePlugIn).toISOString(),
-          });
-        if (datePlugOut)
-          searchFilter.push({
-            key: "datePlugOut",
-            type: FilterOperationType.Lte,
-            value: new Date(datePlugOut).toISOString(),
-          });
         if (oprCode)
-          searchFilter.push({ key: "oprCode", type: "=", value: oprCode });
+          searchFilter.push({
+            key: "oprCode",
+            type: FilterOperationType.IContains,
+            value: oprCode,
+          });
         if (paymentType)
           searchFilter.push({
             key: "paymentType",
@@ -108,8 +112,14 @@ function ReportReeferContOutput() {
         if (paymentChk)
           searchFilter.push({
             key: "paymentChk",
-            type: FilterOperationType.Contains,
-            value: paymentChk,
+            type: FilterOperationType.Eq,
+            value: true,
+          });
+        if (paymentChk === false)
+          searchFilter.push({
+            key: "paymentChk",
+            type: FilterOperationType.Eq,
+            value: false,
           });
         if (status)
           searchFilter.push({
@@ -117,14 +127,13 @@ function ReportReeferContOutput() {
             type: FilterOperationType.Contains,
             value: status,
           });
-        if (checkedValues)
-          searchFilter.push({
-            key: "localSZPT",
-            type: FilterOperationType.ArrayContains,
-            value: checkedValues,
-          });
-
-        const res = await getReportReeferInYard(searchFilter);
+        const res = await getReportReeferInYard(
+          searchFilter,
+          fromDate ? dayjs(fromDate).toISOString() : dayjs().toISOString(),
+          toDate ? dayjs(toDate).toISOString() : dayjs().toISOString(),
+          plugType ? plugType : 1,
+          filteredCheckedValues
+        );
 
         setRowData(res.data.data);
       } catch (error: any) {
@@ -135,16 +144,19 @@ function ReportReeferContOutput() {
   );
   const onFinish = (values: FormValues) => {
     console.log(values);
+    const calculatedFromDate: Dayjs | undefined = dayjs(values.fromDate).utc();
+    const calculatedToDate: Dayjs | undefined = dayjs(values.toDate).utc();
     fetchReeferContMonitor(
       searchTerm,
-      values.datePlugIn,
-      values.datePlugOut,
+      calculatedFromDate?.toISOString(), // Chuyển đổi giá trị
+      calculatedToDate?.toISOString(), // Chuyển đổi giá trị
       values.oprCode,
       values.cntrClass,
       values.paymentType,
       values.paymentChk,
-      values.checkedValues,
-      values.status
+      checkedValues,
+      values.status,
+      values.plugType
     );
   };
   // Updated column definitions
@@ -156,7 +168,7 @@ function ReportReeferContOutput() {
       { field: "shipVoy", headerName: t("trip"), editable: false },
       { field: "oprCode", headerName: t("operator"), editable: false },
       {
-        field: "cntrClass",
+        field: "huong",
         headerName: t("direction"),
         editable: false,
       },
@@ -266,6 +278,10 @@ function ReportReeferContOutput() {
             onFinish={onFinish}
             className="from-quey"
             layout="vertical"
+            initialValues={{
+              fromDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
+              toDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
+            }}
           >
             <div className="report-container">
               <div className="report-container__section1">
@@ -273,7 +289,7 @@ function ReportReeferContOutput() {
                 <Row gutter={12}>
                   <Col className="gutter-row" span={12}>
                     <Form.Item
-                      name="datePlugIn"
+                      name="fromDate"
                       rules={[
                         ({ getFieldValue }) => ({
                           validator(_, value) {
@@ -289,15 +305,17 @@ function ReportReeferContOutput() {
                       ]}
                     >
                       <CdatePicker
-                        placeholder="Từ ngày"
+                        label="Từ ngày"
+                        placeholder="date"
+                        showTime
                         style={{ width: "100%", height: "36px" }}
-                        format="YYYY-MM-DD"
+                        format="YYYY-MM-DD  HH:mm:ss"
                       />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={12}>
                     <Form.Item
-                      name="datePlugOut"
+                      name="toDate"
                       rules={[
                         ({ getFieldValue }) => ({
                           validator(_, value) {
@@ -317,9 +335,11 @@ function ReportReeferContOutput() {
                       ]}
                     >
                       <CdatePicker
-                        placeholder="Đến ngày"
+                        placeholder="date"
+                        label="Đến ngày"
+                        showTime
                         style={{ width: "100%", height: "36px" }}
-                        format="YYYY-MM-DD"
+                        format="YYYY-MM-DD HH:mm:ss"
                       />
                     </Form.Item>
                   </Col>
@@ -336,42 +356,36 @@ function ReportReeferContOutput() {
                     </h4>
                   </Col>
                   <Col className="gutter-row" span={12}>
-                    <Cselect
-                      placeholder={t("sType")}
-                      style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { value: "1", label: t("currentlyPlugged") },
-                        { value: "2", label: t("unplugged") },
-                        { value: "3", label: t("plugged") },
-                        { value: "4", label: t("pluggedIn") },
-                      ]}
-                    />
+                    <Form.Item name="plugType">
+                      <Cselect
+                        placeholder={t("sType")}
+                        style={{ width: "100%", height: "36px" }}
+                        defaultValue={1}
+                        options={[
+                          { value: 1, label: t("currentlyPlugged") },
+                          { value: 2, label: t("unplugged") },
+                          { value: 3, label: t("plugged") },
+                          { value: 4, label: t("pluggedIn") },
+                        ]}
+                      />
+                    </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="localSZPT">
                       <Row>
                         <Checkbox.Group
                           value={checkedValues}
-                          onChange={onChange}
+                          defaultValue={defaultCheckedValues}
+                          onChange={handleCheckboxChange}
                         >
-                          <Col style={{ marginBottom: "8px" }} span={24}>
-                            <Checkbox
-                              value="All"
-                              onChange={() => {
-                                setCheckedValues(
-                                  checkedValues.includes("All")
-                                    ? []
-                                    : ["All", ...options]
-                                );
-                              }}
-                            >
-                              Tất cả
-                            </Checkbox>
+                          {/* Checkbox "Tất cả" */}
+                          <Col span={24} style={{ marginBottom: "8px" }}>
+                            <Checkbox value="All">Tất cả</Checkbox>
                           </Col>
+                          {/* Checkbox các lựa chọn */}
                           {options.map((option) => (
-                            <Col className="gutter-row" span={7}>
+                            <Col key={option} span={7} className="gutter-row">
                               <Checkbox
-                                key={option} // Thêm prop "key" cho từng checkbox
                                 value={option}
                                 disabled={checkedValues.includes("All")}
                               >
@@ -391,7 +405,7 @@ function ReportReeferContOutput() {
                   <Col className="gutter-row" span={8}>
                     <Form.Item name="status">
                       <Cselect
-                        placeholder="Full/Empty"
+                        label="Full/Empty"
                         style={{ width: "100%", height: "36px" }}
                         options={[
                           { value: null, label: "*" },
@@ -404,7 +418,7 @@ function ReportReeferContOutput() {
                   <Col className="gutter-row" span={8}>
                     <Form.Item name="cntrClass">
                       <CntrClassSelect
-                        placeholder={t("selectDirection")}
+                        label={t("selectDirection")}
                         style={{ width: "100%", height: "36px" }}
                       />
                     </Form.Item>
@@ -412,12 +426,12 @@ function ReportReeferContOutput() {
                   <Col className="gutter-row" span={8}>
                     <Form.Item name="paymentType">
                       <Cselect
-                        placeholder={t("selectPayment")}
+                        label={t("selectPayment")}
                         style={{ width: "100%", height: "36px" }}
                         options={[
                           { value: null, label: "*" },
-                          { value: "Tiền Mặt", label: "Tiền Mặt" },
-                          { value: "Trả Sau", label: "Trả Sau" },
+                          { value: "C", label: "Tiền Mặt" },
+                          { value: "M", label: "Trả Sau" },
                         ]}
                       />
                     </Form.Item>
@@ -441,30 +455,38 @@ function ReportReeferContOutput() {
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={8}>
-                    <Cselect
-                      placeholder={t("selectObjectType")}
-                      style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { value: null, label: "*" },
-                        {
-                          value: "Hãng tàu/Hãng khai thác",
-                          label: "Hãng tàu/Hãng khai thác",
-                        },
-                        { value: "Đại lý", label: "Đại lý" },
-                        { value: "Chủ hàng", label: "Chủ hàng" },
-                        { value: "Cty giao nhận", label: "Cty giao nhận" },
-                        { value: "Cty vận tải", label: "Cty vận tải" },
-                        { value: "Khác", label: "Khác" },
-                      ]}
-                    />
+                    <Form.Item name="cusType">
+                      <Cselect
+                        label={t("selectObjectType")}
+                        style={{ width: "100%", height: "36px" }}
+                        options={[
+                          { value: null, label: "*" },
+                          {
+                            value: "SHP",
+                            label: "Hãng tàu/Hãng khai thác",
+                          },
+                          { value: "SHA", label: "Đại lý" },
+                          { value: "CNS", label: "Chủ hàng" },
+                          { value: "FWD", label: "Cty giao nhận" },
+                          { value: "TRK", label: "Cty vận tải" },
+                          { value: "DIF", label: "Khác" },
+                        ]}
+                        onChange={(value) => {
+                          setCusType(value);
+                        }}
+                      />
+                    </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={8}>
-                    <CoperatorSelect
-                      isOwner
-                      vatFormat
-                      placeholder={t("selectType")}
-                      style={{ width: "100%", height: "36px" }}
-                    />
+                    <Form.Item name="oprCode">
+                      <CoperatorSelect
+                        isAll
+                        vatFormat
+                        cusType={cusType}
+                        label={t("selectType")}
+                        style={{ width: "100%", height: "36px" }}
+                      />
+                    </Form.Item>
                   </Col>
                   <Col
                     className="gutter-row"

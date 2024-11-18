@@ -11,9 +11,10 @@ import { dtoCargoType } from "@/model/ca/hang_hoa/cargoType";
 import { dtoCommodity } from "@/model/ca/hang_hoa/commodity";
 import { dtoWGroup } from "@/model/ca/hang_hoa/wGroup";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { SearchFilter } from "../search";
 const limit = "limit=5000";
 //Khách hàng
-export const getCustomer = (searchFilter = []) => {
+export const getCustomer = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/customer?${queryString}`);
 };
@@ -203,7 +204,7 @@ export const getTransit = (searchFilter = []) => {
   return api.get(`/v1/category/transit-mode?${queryString}`);
 };
 
-// Trạng thái Container 
+// Trạng thái Container
 export const getStateMode = () => {
   return api.get(`/v1/category/state-mode?${limit}`);
 };

@@ -9,14 +9,10 @@ import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { SearchFilter } from "../search";
 const limit = "limit=5000";
 console.log(limit);
-type SearchFilter = {
-  key: string;
-  type: FilterOperationType;
-  value: any;
-};
+
 //5.6 Lịch sử giám sát container lạnh
 export const getReeferMonitorDetail = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -37,6 +33,16 @@ export const updateRefeerOnOff = (id: string, data: dtoRfOnOffCommand) => {
 
 export const deteleRefeerOnOff = (id: string) => {
   return api.delete(`/v1/om/rf-on-off/${id}`);
+};
+//PRI
+export const getPRI = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/pti-list-cntr?${queryString}`);
+};
+//PRIRF
+export const getPRIRF = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/pti-list-rf-cntr?${queryString}`);
 };
 //5.7 Xác nhận số giờ sử dụng điện của container lạnh
 export const getReportReeferConfirm = (
@@ -71,9 +77,19 @@ export const getReeferContMonitor = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/om/reefer-cont-monitor?${queryString}`);
 };
 //5.9 Sản lượng cắm rút container lạnh
-export const getReportReeferInYard = (searchFilter: SearchFilter[] = []) => {
+export const getReportReeferInYard = (
+  searchFilter: SearchFilter[] = [],
+  fromDate?: string,
+  toDate?: string,
+  plugType?: number,
+  cntrSize?: string[]
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/report-reefer-in-yard?${queryString}`);
+  return api.get(
+    `/v1/om/report-reefer-in-yard?${queryString}&fromDate=${fromDate}&toDate=${toDate}&plugType=${plugType}&cntrSize=${encodeURIComponent(
+      JSON.stringify(cntrSize)
+    )}`
+  );
 };
 
 export const addCntrRfDtl = (data: dtoRfOnOffCommand) => {
@@ -91,12 +107,15 @@ export const deteleCntrRfDtl = (id: string) => {
 export const getReportStorageReefer = (
   searchFilter: SearchFilter[] = [],
   fromDate?: string,
-  toDate?: string
+  toDate?: string,
+  cntrSize?: number
 ) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(
-    `/v1/om/report-storage-reefer?${queryString}&fromDate=${fromDate}&toDate=${toDate}`
-  );
+  let url = `/v1/om/report-storage-reefer?${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  if (cntrSize !== undefined) {
+    url += `&cntrSize=${cntrSize}`;
+  }
+  return api.get(url);
 };
 
 //Cập nhật thông tin VGM
@@ -275,4 +294,34 @@ export const getListContainerExport2 = (
   return api.get(
     `/v1/om/all-mnf-ld?${queryString}${statusParam}${contSizeParam}`
   );
+};
+//ds container xuất tàu tab1,2 param
+export const getListContainerExportParams = (
+  searchFilter: SearchFilter[] = [],
+  contType?: string,
+  contSize?: string,
+  statusSelected?: number
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/all-mnf-ld?${queryString}`;
+  if (contType !== undefined) {
+    url += `&contType=${contType}`;
+  }
+  if (contSize !== undefined) {
+    url += `&contSize=${contSize}`;
+  }
+  if (statusSelected !== undefined) {
+    url += `&statusSelected=${statusSelected}`;
+  }
+  return api.get(url);
+};
+
+export const getEmptyToExport = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/empty-to-export?${queryString}`);
+};
+// Lược khai hàng hoá '
+export const getLkhh = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/lkhh?${queryString}`);
 };

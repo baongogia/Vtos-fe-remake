@@ -43,6 +43,10 @@ const Operator: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
+  const [data] = useState([
+    { code: "C", value: "Thanh toán ngay" },
+    { code: "M", value: "Thanh toán saus" },
+  ]);
   const fetchDataCus = async (searchText = "") => {
     try {
       const res = await getCustomer();
@@ -58,7 +62,7 @@ const Operator: React.FC = () => {
                   ?.toLowerCase()
                   .includes(searchText.toLowerCase()) ||
                 item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
-                item.cusType?.toString().includes(searchText) ||
+                item.paymentType?.toString().includes(searchText) ||
                 item.tel?.toString().includes(searchText) ||
                 item.fax?.toString().includes(searchText) ||
                 item.address?.toString().includes(searchText) ||
@@ -199,7 +203,7 @@ const Operator: React.FC = () => {
         editable: true,
       },
       // {
-      //   field: "cusType",
+      //   field: "paymentType",
       //   headerName: t("Customer Type"),
       //   editable: true,
       // },
@@ -229,16 +233,20 @@ const Operator: React.FC = () => {
         editable: true,
       },
       {
-        field: "bankName",
+        field: "paymentType",
         headerName: t("paymentMethod"),
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: ["Thanh toán ngay", "Thanh toán sau"],
+          values: data.map((item) => item.code), // Sử dụng code để lưu trữ
+        },
+        valueFormatter: (params) => {
+          const found = data.find((item) => item.code === params.value);
+          return found ? found.value : params.value; // Hiển thị value tương ứng
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs]
+    [t, validationErrors, duplicateCusIDs, data]
   );
 
   useEffect(() => {
@@ -347,7 +355,7 @@ const Operator: React.FC = () => {
                 isActive: row.isActive || (true && false),
                 isAgency: row.isAgency || true,
                 isOpr: row.isOpr || false,
-                bankName: row.bankName || null,
+                paymentType: row.paymentType || null,
               };
               await updateCustomer(row.id, updatedRow);
             })
@@ -403,7 +411,7 @@ const Operator: React.FC = () => {
           isActive: true,
           isAgency: true,
           isOpr: false,
-          bankName: "Thanh toán ngay",
+          paymentType: "Thanh toán ngay",
         });
       }
 
