@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Select } from "antd";
 import type { SelectProps } from "antd";
-import "./index.scss";
+import "@/components/styles/CustomSelect.scss";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -17,7 +17,7 @@ type MySelectProps = Pick<
   | "defaultValue"
   | "allowClear"
 > & {
-  label?: string; // Thêm label
+  label?: string; 
 };
 
 const Cselect: React.FC<MySelectProps> = ({
@@ -34,12 +34,12 @@ const Cselect: React.FC<MySelectProps> = ({
   label,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
-
+  const hasValue = !!value; // Kiểm tra có giá trị hay không
   return (
     <div
       className={`custom-select-container ${
-        isFocused || value ? "focused" : ""
-      }`}
+        hasValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`} // Thêm class "disabled"
     >
       {label && <label className="floating-label">{label}</label>}
       <Select

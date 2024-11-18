@@ -8,6 +8,7 @@ interface CustomSelectProps extends MySelectProps {
   vatFormat?: boolean;
   nameFormat?: boolean;
   isAll?: boolean;
+  label?: string;
 }
 
 type MySelectProps = Pick<
@@ -52,8 +53,11 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
   vatFormat,
   nameFormat,
   isAll,
+  label,
 }) => {
   const [operators, setOperators] = useState<OperatorData[]>([]);
+  const [isFocused, setIsFocused] = useState(false);
+  const hasValue = !!value; // Kiểm tra có giá trị hay không
   const fetchOperators = async () => {
     try {
       const res = await getCustomer();
@@ -101,35 +105,47 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
   }, [isOpr, isOwner, isAgency, isAll]);
 
   return (
-    <Select
-      allowClear
-      defaultValue={defaultValue}
-      className={className}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      disabled={disabled}
-      style={style}
-      showSearch={showSearch}
-      mode={mode}
-      optionFilterProp="label"
-      options={[
-        { key: "0", value: null, label: "*" },
-        ...operators.map((operator) => {
-          let label = operator.cusID;
-          if (isOwner && vatFormat) {
-            label = `${operator.vatCD || ""} - ${operator.cusName}`;
-          } else if (isOwner && nameFormat) {
-            label = `${operator.cusName}`;
-          }
-          return {
-            key: operator.cusID,
-            value: operator.cusID,
-            label,
-          };
-        }),
-      ]}
-    />
+    <div
+      className={`custom-select-container ${
+        hasValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`} // Thêm class "disabled"
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value}
+        onChange={(val, option) => {
+          onChange?.(val, option);
+          setIsFocused(!!val);
+        }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(!!value)}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={style}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={[
+          { key: "0", value: null, label: "*" },
+          ...operators.map((operator) => {
+            let label = operator.cusID;
+            if (isOwner && vatFormat) {
+              label = `${operator.vatCD || ""} - ${operator.cusName}`;
+            } else if (isOwner && nameFormat) {
+              label = `${operator.cusName}`;
+            }
+            return {
+              key: operator.cusID,
+              value: operator.cusID,
+              label,
+            };
+          }),
+        ]}
+      />
+    </div>
   );
 };
 

@@ -14,11 +14,13 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
-import moment, { Moment } from "moment";
+import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import utc from "dayjs/plugin/utc";
+dayjs.extend(utc);
 interface FormValues {
   searchTerm: string;
   datePlugIn?: string;
@@ -27,10 +29,11 @@ interface FormValues {
   isoSZTP?: string;
   cntrClass?: string;
   status?: string;
-  month?: number;
-  year?: number | Moment;
-  selectedRadio?: string;
+  fromDate?: string | Dayjs;
+  toDate?: string | Dayjs;
   huongCam?: string;
+  year?: string;
+  month?: number;
 }
 function ReportElectricalOutput() {
   const t = useTranslations("ReportElectricalOutput");
@@ -46,15 +49,12 @@ function ReportElectricalOutput() {
   const fetchReeferContMonitor = useCallback(
     async (
       searchTerm: string = "",
-      datePlugIn: string = "",
-      datePlugOut: string = "",
       oprCode: string = "",
       isoSZTP: string = "",
       cntrClass: string = "",
       status: string = "",
-      month?: number,
-      year?: number,
-      selectedRadio?: string,
+      fromDate?: string | Dayjs,
+      toDate?: string | Dayjs,
       huongCam?: string
     ) => {
       try {
@@ -67,19 +67,6 @@ function ReportElectricalOutput() {
               },
             ]
           : [];
-
-        if (datePlugIn)
-          searchFilter.push({
-            key: "datePlugIn",
-            type: ">=",
-            value: datePlugIn,
-          });
-        if (datePlugOut)
-          searchFilter.push({
-            key: "datePlugOut",
-            type: ">=",
-            value: datePlugOut,
-          });
         if (oprCode)
           searchFilter.push({
             key: "oprCode",
@@ -114,18 +101,12 @@ function ReportElectricalOutput() {
             type: FilterOperationType.InStrings,
             value: huongCam,
           });
-        // Tạo đối số gọi API với month và year chỉ khi có giá trị
-        const queryParams: any[] = [searchFilter];
-        if (selectedRadio === "monthYear") {
-          if (month !== undefined) {
-            queryParams.push(month);
-          }
-          if (year !== undefined) {
-            queryParams.push(year);
-          }
-        }
 
-        const res = await getReportStorageReefer(...queryParams);
+        const res = await getReportStorageReefer(
+          searchFilter,
+          fromDate ? dayjs(fromDate).toISOString() : dayjs().toISOString(),
+          toDate ? dayjs(toDate).toISOString() : dayjs().toISOString()
+        );
 
         setRowData(res.data.data);
       } catch (error: any) {
@@ -138,26 +119,52 @@ function ReportElectricalOutput() {
     setSelectedRadio(value);
   };
   const onFinish = (values: FormValues) => {
-    console.log(values);
-    // Kiểm tra và lấy giá trị month, year nếu có
-    const month = values.month ? Number(values.month) : undefined; // Trả về undefined nếu không có giá trị
-    const year = values.year
-      ? (values.year as moment.Moment).year()
-      : moment().year(); // Trả về undefined nếu không có giá trị
+    const { year, month, fromDate, toDate } = values;
+
+    let calculatedFromDate: Dayjs | undefined;
+    let calculatedToDate: Dayjs | undefined;
+
+    if (selectedRadio === "monthYear") {
+      // Xử lý logic khi radio là "monthYear"
+      if (year && month && month >= 1 && month <= 12) {
+        // Ngày đầu tháng
+        const formattedYear = dayjs(year).year(); // Lấy ra giá trị năm
+        const formattedMonth = String(month).padStart(2, "0"); // Thêm "0" nếu cần
+
+        calculatedFromDate = dayjs.utc(`${formattedYear}-${formattedMonth}-01`);
+        calculatedToDate = calculatedFromDate.endOf("month"); // Ngày cuối tháng
+      } else {
+        toast.error("Vui lòng chọn đúng năm và tháng.");
+        return;
+      }
+    } else {
+      // Xử lý logic khi radio là "dateRange"
+      calculatedFromDate = dayjs(fromDate).utc();
+      calculatedToDate = dayjs(toDate).utc();
+    }
+
+    // Kiểm tra ngày hợp lệ
+    if (
+      calculatedFromDate &&
+      calculatedToDate &&
+      calculatedFromDate.isAfter(calculatedToDate)
+    ) {
+      toast.error("Từ ngày không thể lớn hơn đến ngày.");
+      return;
+    }
+
     fetchReeferContMonitor(
       searchTerm,
-      values.datePlugIn,
-      values.datePlugOut,
       values.oprCode,
       values.isoSZTP,
       values.cntrClass,
       values.status,
-      month,
-      year,
-      selectedRadio,
+      calculatedFromDate?.toISOString(), // Chuyển đổi giá trị
+      calculatedToDate?.toISOString(), // Chuyển đổi giá trị
       values.huongCam
     );
   };
+
   // Handle search input
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -179,8 +186,8 @@ function ReportElectricalOutput() {
         headerName: t("plugDate"),
         editable: true,
         valueFormatter: (params) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY  HH:mm:ss") : "";
         },
       },
       {
@@ -188,8 +195,8 @@ function ReportElectricalOutput() {
         headerName: t("unplugDate"),
         editable: true,
         valueFormatter: (params) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : "";
         },
       },
       { field: "soGioThucTe", headerName: t("realTimePlug"), editable: true },
@@ -226,7 +233,9 @@ function ReportElectricalOutput() {
   }, []);
 
   const deleteRow = useCallback(() => {}, []);
-
+  useEffect(() => {
+    console.log(form.getFieldsValue());
+  }, [form]);
   if (!isClient) {
     return null;
   }
@@ -257,6 +266,11 @@ function ReportElectricalOutput() {
               onFinish={onFinish}
               className="from-quey"
               layout="vertical"
+              initialValues={{
+                fromDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
+                toDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
+                year: dayjs().utc(),
+              }}
             >
               <h4 style={{ marginBottom: "12px" }}>Thời gian tập hợp</h4>
               <div className="container" style={{ maxWidth: "1950px" }}>
@@ -272,15 +286,15 @@ function ReportElectricalOutput() {
                     </Col>
                     <Col className="gutter-row" span={11}>
                       <Form.Item
-                        name="datePlugIn"
+                        name="fromDate"
                         rules={[
                           ({ getFieldValue }) => ({
                             validator(_, value) {
-                              const endDate = getFieldValue("datePlugOut");
+                              const endDate = getFieldValue("toDate");
                               if (
                                 !value ||
-                                !endDate ||
-                                value.isBefore(endDate)
+                                !dayjs(value).isValid() ||
+                                dayjs(value).isBefore(endDate)
                               ) {
                                 return Promise.resolve();
                               }
@@ -292,24 +306,26 @@ function ReportElectricalOutput() {
                         ]}
                       >
                         <CdatePicker
-                          placeholder="Từ ngày"
+                          placeholder="Date"
+                          label="Từ ngày"
+                          showTime
                           style={{ width: "100%", height: "36px" }}
                           disabled={selectedRadio !== "dateRange"}
-                          format="YYYY-MM-DD"
+                          format="YYYY-MM-DD HH:mm:ss"
                         />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={11}>
                       <Form.Item
-                        name="datePlugOut"
+                        name="toDate"
                         rules={[
                           ({ getFieldValue }) => ({
                             validator(_, value) {
-                              const startDate = getFieldValue("datePlugIn");
+                              const startDate = getFieldValue("fromDate");
                               if (
                                 !value ||
-                                !startDate ||
-                                value.isAfter(startDate)
+                                !dayjs(value).isValid() ||
+                                dayjs(value).isAfter(startDate)
                               ) {
                                 return Promise.resolve();
                               }
@@ -321,10 +337,13 @@ function ReportElectricalOutput() {
                         ]}
                       >
                         <CdatePicker
-                          placeholder="Đến ngày"
+                          placeholder="Date"
+                          showTime
+                          label="Đến ngày"
+                          defaultValue={dayjs()}
                           style={{ width: "100%", height: "36px" }}
                           disabled={selectedRadio !== "dateRange"}
-                          format="YYYY-MM-DD"
+                          format="YYYY-MM-DD HH:mm:ss"
                         />
                       </Form.Item>
                     </Col>
@@ -342,7 +361,7 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={11}>
                       <Form.Item name="month">
                         <Cselect
-                          placeholder="Chọn tháng"
+                          label="Chọn tháng"
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "monthYear"}
@@ -366,7 +385,8 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={11}>
                       <Form.Item name="year">
                         <CdatePicker
-                          placeholder="Chọn năm"
+                          placeholder="Năm"
+                          label="Chọn năm"
                           picker="year"
                           disabled={selectedRadio !== "monthYear"}
                           style={{ width: "100%", height: "36px" }}
@@ -381,7 +401,7 @@ function ReportElectricalOutput() {
                       <Form.Item name="oprCode">
                         <CoperatorSelect
                           isOpr
-                          placeholder={t("operator")}
+                          label={t("operator")}
                           style={{ width: "100%", height: "36px" }}
                         />
                       </Form.Item>
@@ -389,7 +409,7 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={6}>
                       <Form.Item name="isoSZTP">
                         <Cselect
-                          placeholder={t("isoSize")}
+                          label={t("isoSize")}
                           style={{ width: "100%", height: "36px" }}
                           options={[
                             { value: null, label: "*" },
@@ -403,7 +423,7 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={6}>
                       <Form.Item name="status">
                         <Cselect
-                          placeholder="Full/Empty"
+                          label="Full/Empty"
                           style={{ width: "100%", height: "36px" }}
                           options={[
                             { value: "F", label: "Full" },
@@ -415,7 +435,7 @@ function ReportElectricalOutput() {
                     <Col className="gutter-row" span={6}>
                       <Form.Item name="cntrClass">
                         <CntrClassSelect
-                          placeholder={t("direction")}
+                          label={t("direction")}
                           style={{ width: "100%", height: "36px" }}
                         />
                       </Form.Item>
@@ -424,9 +444,8 @@ function ReportElectricalOutput() {
                       <Form.Item name="huongCam">
                         <Cselect
                           mode="multiple"
-                          placeholder={t("plugDirection")}
                           style={{ width: "100%", height: "36px" }}
-                          defaultValue={["All"]}
+                          label={t("plugDirection")}
                           options={[
                             { value: "All", label: "Chọn tất cả" },
                             { value: "HC", label: "HC : Hạ container" },
@@ -509,5 +528,4 @@ function ReportElectricalOutput() {
     </div>
   );
 }
-
 export default ReportElectricalOutput;
