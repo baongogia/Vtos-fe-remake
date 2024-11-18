@@ -138,13 +138,17 @@ const TransitContainer: React.FC = () => {
         );
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusID across all rows
-        const allCusIDs = rowData.map((row) => row.cntrNo);
+        // Detect duplicates only in the context of rowData, excluding editedRows
+        const allCusIDs = [
+          ...rowData
+            .filter((row) => !updatedRows.some((r) => r.cntrNo === row.cntrNo))
+            .map((row) => row.cntrNo),
+          ...updatedRows.map((row) => row.cntrNo),
+        ];
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
 
-        // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         if (gridRef.current) {
@@ -236,14 +240,13 @@ const TransitContainer: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.cntrNo === row.cntrNo);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoCntrThru[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      // Kiểm tra trùng lặp chỉ với các dòng mới thêm
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
@@ -260,11 +263,11 @@ const TransitContainer: React.FC = () => {
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
+        (row) => !rowDataTemp.some((existing) => existing.code === row.code)
       );
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
-          (existing) => existing.cntrNo === row.cntrNo
+          (existing) => existing.code === row.code
         );
         if (isUpdated && !updatedRowIds.has(row.cntrNo)) {
           updatedRowIds.add(row.cntrNo);
@@ -346,6 +349,7 @@ const TransitContainer: React.FC = () => {
                 term: row.term,
                 note: row.note,
               };
+              console.log({ updatedRow });
               await updateCntrThru(row.id, updatedRow);
             })
           );
@@ -413,13 +417,13 @@ const TransitContainer: React.FC = () => {
             cusCD: "",
             cjModeCD: "",
             dMethodCD: "",
-            cWeight: 1,
             cargoType: "",
-            oogTop: 1,
-            oogLeft: 1,
-            oogRight: 1,
-            oogBack: 1,
-            oogFront: 1,
+            cWeight: "",
+            oogTop: "",
+            oogLeft: "",
+            oogRight: "",
+            oogBack: "",
+            oogFront: "",
             shiftTime: "",
             cVBayNext: "",
             tractor: "",
@@ -430,6 +434,7 @@ const TransitContainer: React.FC = () => {
             cArea: "",
             term: "",
             note: "",
+            shipCD: "BDMR",
           });
           existingCodes.add(newCode);
         }

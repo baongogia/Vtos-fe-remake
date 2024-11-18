@@ -1,6 +1,7 @@
 import { getCargoTypes } from "@/services/om/api"; // Assuming you have a service to fetch cargo types
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+import "@/components/styles/CustomSelect.scss";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -14,7 +15,9 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
->;
+> & {
+  label?: string;
+};
 
 type CargoTypeData = {
   cargoTypeName: string;
@@ -31,8 +34,14 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
   showSearch = true,
   className,
   mode,
+  label,
 }) => {
   const [cargoTypes, setCargoTypes] = useState<CargoTypeData[]>([]);
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
   const fetchCargoTypes = async () => {
     try {
       const res = await getCargoTypes();
@@ -54,27 +63,37 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
   }, []);
 
   return (
-    <Select
-      allowClear
-      defaultValue={defaultValue}
-      className={className}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      disabled={disabled}
-      style={style}
-      showSearch={showSearch}
-      mode={mode}
-      optionFilterProp="label"
-      options={[
-        { key: "0", value: null, label: "*" },
-        ...cargoTypes.map((cargoType) => ({
-          key: cargoType.cargoTypeCode,
-          value: cargoType.cargoTypeCode,
-          label: cargoType.cargoTypeName,
-        })),
-      ]}
-    />
+    <div
+      className={`custom-select-container ${
+        isLabelFloating ? "focused" : ""
+      }  ${disabled ? "disabled" : ""}`}
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value === null ? "*" : value}
+        onChange={(val, option) => {
+          onChange?.(val, option);
+          setIsLabelFloating(!!val || val === null);
+        }}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={{ height: 36, ...style }}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={[
+          { key: "0", value: null, label: "*" },
+          ...cargoTypes.map((cargoType) => ({
+            key: cargoType.cargoTypeCode,
+            value: cargoType.cargoTypeCode,
+            label: cargoType.cargoTypeName,
+          })),
+        ]}
+      />
+    </div>
   );
 };
 
