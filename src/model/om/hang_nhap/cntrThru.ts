@@ -51,4 +51,5 @@ export interface dtoCntrThru {
   cArea?: string;
   vgm?: number;
   unno?: string;
+  cntrDetailID?: string;
 }

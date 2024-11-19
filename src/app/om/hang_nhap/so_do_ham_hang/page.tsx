@@ -143,9 +143,11 @@ const StowageBayPlan: React.FC = () => {
     },
     [selectedShipKey, mes]
   );
+
   const onFinish = (values: FormValues) => {
     fetchDataCus(searchTerm, values.cargoTypeCD, values.oprCD, values.fPod);
   };
+
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setSelectedShipKey(selectedShip.shipKey);
@@ -326,7 +328,7 @@ const StowageBayPlan: React.FC = () => {
       { field: "cusCD", headerName: t("cusCD"), editable: true },
       { field: "isLocal", headerName: t("isLocal"), editable: true },
       { field: "transistCD", headerName: t("transistCD"), editable: true },
-      { field: "transistCD", headerName: t("transistCD"), editable: true },
+      // { field: "transistCD", headerName: t("transistCD"), editable: true },
     ],
     [t, duplicateCusIDs, cargoType, cjModeCD, dMethodCD, fe] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -521,7 +523,7 @@ const StowageBayPlan: React.FC = () => {
             cmStatus: null,
             status: null,
             cmdWeight: null,
-            vgm: 0,
+            vgm: false,
             sealNo: null,
             sealNo1: null,
             portCD: null,
@@ -606,7 +608,7 @@ const StowageBayPlan: React.FC = () => {
   }, [rowData, mes, fetchDataCus]);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
