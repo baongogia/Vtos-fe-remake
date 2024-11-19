@@ -3,9 +3,13 @@
 import ActionButtons from "@/components/action-button";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
@@ -80,19 +84,21 @@ const CustomsDeclarationUpdate: React.FC = () => {
     try {
       const values = await form.validateFields();
       const storedShipKey = localStorage.getItem("shipKey");
+      const cntrSize = values.cntrSize;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
             values[key] !== undefined &&
             values[key] !== null &&
-            values[key] !== ""
+            values[key] !== "" &&
+            key !== "cntrSize"
         )
         .map((key) => ({
           key,
           type: FilterOperationType.IContains,
           value: values[key],
         }));
-      const res = await getTKHQ(searchFilter);
+      const res = await getTKHQ(searchFilter, cntrSize);
       const fetchedData = res.data.data;
       if (fetchedData.some((item: dtoTkhq) => item.shipKey === storedShipKey)) {
         const filteredData = fetchedData.filter(
@@ -173,7 +179,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "hqDeclaration",
+        field: "tkhxNo",
         headerName: t("hqDeclaration"),
         editable: true,
       },
@@ -334,32 +340,38 @@ const CustomsDeclarationUpdate: React.FC = () => {
                   }}
                 >
                   <div style={{ fontWeight: 500 }}>{t("size")}</div>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <CcheckBox
-                      checked={sizeChecks.all}
-                      onChange={() => handleSizeChange("all")}
-                    >
-                      {t("All")}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size20}
-                      onChange={() => handleSizeChange("size20")}
-                    >
-                      {"20'"}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size40}
-                      onChange={() => handleSizeChange("size40")}
-                    >
-                      {"40'"}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size45}
-                      onChange={() => handleSizeChange("size45")}
-                    >
-                      {"45'"}
-                    </CcheckBox>
-                  </div>
+                  <Form.Item name="cntrSize">
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <CcheckBox
+                        checked={sizeChecks.all}
+                        onChange={() => handleSizeChange("all")}
+                        value="all"
+                      >
+                        {t("All")}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={sizeChecks.size20}
+                        onChange={() => handleSizeChange("size20")}
+                        value="20"
+                      >
+                        {"20'"}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={sizeChecks.size40}
+                        onChange={() => handleSizeChange("size40")}
+                        value="40"
+                      >
+                        {"40'"}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={sizeChecks.size45}
+                        onChange={() => handleSizeChange("size45")}
+                        value="45"
+                      >
+                        {"45'"}
+                      </CcheckBox>
+                    </div>
+                  </Form.Item>
 
                   <div
                     style={{
@@ -416,7 +428,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
               >
                 <div style={{ fontWeight: "600" }}>{t("port")}</div>
                 <Form.Item name="portCD" style={{ width: "100%" }}>
-                  <Cselect placeholder={`${t("portOfLoading")}`} />
+                  <CPortSelect label={`${t("portOfLoading")}`} />
                 </Form.Item>
                 <Form.Item
                   name="pod"
@@ -424,10 +436,10 @@ const CustomsDeclarationUpdate: React.FC = () => {
                     width: "100%",
                   }}
                 >
-                  <CportDtlSelect placeholder={t("dischargePort")} />
+                  <CportDtlSelect label={t("dischargePort")} />
                 </Form.Item>
                 <Form.Item name="fPod" style={{ width: "100%" }}>
-                  <Cselect placeholder={`${t("destinationPort")}`} />
+                  <CportFpodSelect label={`${t("destinationPort")}`} />
                 </Form.Item>
               </div>
 
@@ -457,7 +469,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
                   <Form.Item name="oprCD">
                     <CoperatorSelect
                       isOpr
-                      placeholder={t("operator")}
+                      label={t("operator")}
                       style={{
                         width: "100%",
                         height: "36px",
@@ -466,7 +478,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
                   </Form.Item>
                   <Form.Item name="status">
                     <Cselect
-                      placeholder={`${t("feType")}`}
+                      label={`${t("feType")}`}
                       options={[
                         { value: "F", label: "Full" },
                         { value: "E", label: "Empty" },
@@ -474,11 +486,11 @@ const CustomsDeclarationUpdate: React.FC = () => {
                     />
                   </Form.Item>
                   <Form.Item name="cBlock">
-                    <CblockSelect placeholder={`${t("enterblock")}`} />
+                    <CblockSelect label={`${t("enterblock")}`} />
                   </Form.Item>
                   <Form.Item name="isLocal">
                     <Cselect
-                      placeholder={`${t("domesticOrForeign")}`}
+                      label={`${t("domesticOrForeign")}`}
                       options={[
                         { value: "L", label: "Hàng nội" },
                         { value: "F", label: "Hàng ngoại" },
@@ -486,16 +498,16 @@ const CustomsDeclarationUpdate: React.FC = () => {
                     />
                   </Form.Item>
                   <Form.Item name="cArea">
-                    <CareaSelect placeholder={`${t("Region")}`} />
+                    <CareaSelect label={`${t("Region")}`} />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect placeholder={`${t("enterdirection")}`} />
+                  <Form.Item name="cntrClassCD">
+                    <CntrClassSelect label={`${t("enterdirection")}`} />
                   </Form.Item>
-                  <Form.Item>
-                    <Cselect placeholder={`${t("status")}`} />
+                  <Form.Item name="cmStatus">
+                    <CStateModeSelect label={`${t("status")}`} />
                   </Form.Item>
                   <Form.Item name="cargoTypeCD">
-                    <CcargoTypeSelect placeholder={`${t("cargoType")}`} />
+                    <CcargoTypeSelect label={`${t("cargoType")}`} />
                   </Form.Item>
                 </div>
               </div>

@@ -1004,7 +1004,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                         }}
                       >
                         <Cselect
-                          placeholder={t("status")}
+                          label={t("status")}
                           style={{
                             width: "100%",
                             height: "36px",
@@ -1052,7 +1052,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                             width: "100%",
                             height: "36px",
                           }}
-                          placeholder={t("dischargePort")}
+                          label={t("dischargePort")}
                         />
                       </Form.Item>
                     </Col>
@@ -1069,7 +1069,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                             width: "100%",
                             height: "36px",
                           }}
-                          placeholder={t("protype")}
+                          label={t("protype")}
                         />
                       </Form.Item>
                     </Col>
@@ -1087,7 +1087,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                             width: "100%",
                             height: "36px",
                           }}
-                          placeholder={t("operator")}
+                          label={t("operator")}
                         />
                       </Form.Item>
                     </Col>

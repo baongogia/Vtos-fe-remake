@@ -727,7 +727,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     <Col className="gutter-row" span={12}>
                       <Form.Item name="bookingNo">
                         <BookingNoSelect
-                          placeholder={t("bookingNumber")}
+                          label={t("bookingNumber")}
                           style={{
                             width: "100%",
                             height: "36px",
@@ -740,7 +740,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       <Form.Item name="oprCD">
                         <CoperatorSelect
                           isOpr
-                          placeholder={t("kt")}
+                          label={t("kt")}
                           style={{
                             width: "100%",
                             height: "36px",
@@ -753,7 +753,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       {/* chưa biết trường loại container */}
                       <Form.Item name="contType">
                         <CntrTypeSelect
-                          placeholder={t("contype")}
+                          label={t("contype")}
                           style={{
                             width: "100%",
                             height: "36px",
@@ -764,7 +764,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     <Col className="gutter-row" span={8}>
                       <Form.Item name="cargoTypeCD">
                         <CcargoTypeSelect
-                          placeholder={t("protype")}
+                          label={t("protype")}
                           style={{
                             width: "100%",
                             height: "36px",
@@ -775,7 +775,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     <Col className="gutter-row" span={8}>
                       <Form.Item name="fpod">
                         <CportFpodSelect
-                          placeholder={t("target")}
+                          label={t("target")}
                           style={{
                             width: "100%",
                             height: "36px",

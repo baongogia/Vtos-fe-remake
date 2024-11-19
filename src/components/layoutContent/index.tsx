@@ -15,6 +15,7 @@ function LayoutContent({
   content3,
   content4,
 }: LayoutContentProps) {
+  //layout đơn
   if (layoutType === 1) {
     return (
       <section
@@ -29,6 +30,7 @@ function LayoutContent({
         {content1}
       </section>
     );
+    //layout trái phải
   } else if (layoutType === 2) {
     return (
       <section
@@ -65,6 +67,7 @@ function LayoutContent({
         </section>
       </section>
     );
+    //layout trên dưới
   } else if (layoutType === 3) {
     return (
       <div

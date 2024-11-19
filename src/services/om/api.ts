@@ -240,9 +240,16 @@ export const deteleArea = (id: string) => {
   return api.delete(`/v1/om/area/${id}`);
 };
 // Cập nhật tờ khai hq
-export const getTKHQ = (searchFilter: SearchFilter[] = []) => {
+export const getTKHQ = (
+  searchFilter: SearchFilter[] = [],
+  cntrSize?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/find-to-khai-hq?${queryString}`);
+  let url = `/v1/om/find-to-khai-hq?${queryString}`;
+  if (cntrSize !== undefined) {
+    url += `cntrSize=${cntrSize}`;
+  }
+  return api.get(url);
 };
 
 // Chọn cảng

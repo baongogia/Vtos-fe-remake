@@ -652,6 +652,7 @@
     }
   },
   "StowageBayPlan": {
+    "CusID": "Mã khách hàng",
     "addModalTitle": "Thêm mới",
     "chontau": "Chọn tàu",
     "importExcel": "Nhập từ Excel",
@@ -1186,7 +1187,7 @@
     "query": "Truy vấn"
   },
   "QueryContainerByList": {
-    "search": "Tìm kiếm container...",
+    "search": "Tìm kiếm bằng số container...",
     "addQuestion": "Số dòng bạn muốn thêm",
     "successData": "Lưu thông tin thành công!",
     "containerNum": "Số container",
@@ -1518,6 +1519,7 @@
     "electricPlug": "Cắm điện"
   },
   "QueryVGMInfor": {
+    "ctnNum": "Số container",
     "successAdd": "Đã thêm hàng thành công!",
     "errorAdd": "Vui lòng nhập số lượng hàng hợp lệ để thêm.",
     "successDele": "Đã xóa hàng đã chọn thành công!",
@@ -1541,7 +1543,6 @@
     "remarks": "Ghi chú",
     "search": "Tìm kiếm...",
     "query": "Truy vấn",
-    "ctnNum": "Số container",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày"
   },
@@ -2043,6 +2044,7 @@
     "protype": "Loại hàng"
   },
   "ContainerInforQuery": {
+    "ctnNo": "Số Container",
     "errorEnterShipName": "Vui lòng nhập số Container",
     "query": "Truy vấn",
     "internalCode": "Mã nội bộ",
@@ -3508,12 +3510,16 @@
     "dob": "Ngày Sinh",
     "email": "Email",
     "status": "Trạng Thái",
-    "search": "Tìm kiếm người dùng..."
+    "search": "Tìm kiếm người dùng...",
+    "rownumber": "Số dòng bạn muốn thêm",
+    "rowadd": "Thêm dòng"
   },
   "UserGroup": {
     "search": "Tìm kiếm tên nhóm...",
     "userGroupName": "Tên nhóm",
-    "description": "Mô tả"
+    "description": "Mô tả",
+    "rownumber": "Số dòng bạn muốn thêm",
+    "rowadd": "Thêm dòng"
   },
   "SiderShip": {
     "thiet_lap_quy_luat": "Thiết Lập Quy Luật",
@@ -3536,5 +3542,19 @@
     "thong_tin_tau": "Thông Tin Tàu",
     "ke_hoach": "Kế Hoạch",
     "pre_planning": "Pre Planning"
+  },
+  "Permission": {
+    "userID": "Mã Người Dùng",
+    "userName": "Tên Người Dùng",
+    "pickAccountGroup": "Chọn Nhóm Tài Khoản",
+    "truyvan": "Truy vấn",
+    "search": "Tìm kiếm người dùng",
+    "menu": "Dang sách",
+    "function": "Chức năng",
+    "all": "Tất cả",
+    "view": "Xem",
+    "add": "Thêm",
+    "edit": "Sửa",
+    "delete": "Xóa"
   }
 }

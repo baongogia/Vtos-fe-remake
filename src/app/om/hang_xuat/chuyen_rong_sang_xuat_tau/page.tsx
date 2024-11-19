@@ -109,7 +109,7 @@ const EmptyContTransVesselExport: React.FC = () => {
         editable: true,
       },
       {
-        field: "fpod",
+        field: "fPod",
         headerName: t("finalPort"),
         editable: true,
       },
@@ -215,7 +215,7 @@ const EmptyContTransVesselExport: React.FC = () => {
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
-                {/* <Button
+                <Button
                   className="btn-query"
                   type="default"
                   style={{
@@ -232,9 +232,7 @@ const EmptyContTransVesselExport: React.FC = () => {
                 >
                   Tim kiem cont
                 </Button>
-                <Button
-                  className="btn-query"
-                  type="default"
+                <span
                   style={{
                     paddingLeft: "24px",
                     paddingRight: "24px",
@@ -247,7 +245,7 @@ const EmptyContTransVesselExport: React.FC = () => {
                   }}
                 >
                   0 cont
-                </Button> */}
+                </span>
               </div>
             </div>
           </Form>

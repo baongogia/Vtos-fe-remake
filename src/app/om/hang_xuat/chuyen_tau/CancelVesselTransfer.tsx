@@ -235,54 +235,56 @@ const CancelVesselTransfer: React.FC = () => {
                   >
                     <Col className="gutter-row" span={4}>
                       {/* chưa biết trường loại container */}
-                      <Form.Item name="contType">
+                      <Form.Item
+                        name="contType"
+                        style={{ marginTop: "16.5px" }}
+                      >
                         <CntrTypeSelect
-                          placeholder={t("containertype")}
+                          label={t("containertype")}
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                         />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="cargoTypeCD">
+                      <Form.Item
+                        name="cargoTypeCD"
+                        style={{ marginTop: "16.5px" }}
+                      >
                         <CcargoTypeSelect
-                          placeholder={t("protype")}
+                          label={t("protype")}
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                         />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={3}>
-                      <Form.Item name="status">
+                      <Form.Item name="status" style={{ marginTop: "16.5px" }}>
                         <Cselect
-                          placeholder={t("status")}
+                          label={t("status")}
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                           options={[
-                            { value: "F", label: "Full" },
-                            { value: "E", label: "Empty" },
+                            { value: "1", label: "Full" },
+                            { value: "2", label: "Empty" },
                           ]}
                         />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={3}>
-                      <Form.Item name="oprCD">
+                      <Form.Item name="oprCD" style={{ marginTop: "16.5px" }}>
                         <CoperatorSelect
                           isOpr
-                          placeholder={t("operator")}
+                          label={t("operator")}
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                         />
                       </Form.Item>
@@ -304,8 +306,8 @@ const CancelVesselTransfer: React.FC = () => {
                         name: "cntrClass",
                         options: [
                           { value: "all", label: "*" },
-                          { defaultValue: "1", label: t("import") },
-                          { value: "2", label: t("export") },
+                          { value: "1", label: t("import") },
+                          { defaultValue: "2", label: t("export") },
                         ],
                       },
                       {
@@ -340,7 +342,7 @@ const CancelVesselTransfer: React.FC = () => {
                                   value={option.value}
                                   disabled={
                                     item.name === "cntrClass" &&
-                                    option.value !== "1"
+                                    option.value !== "2"
                                   }
                                 >
                                   {option.label}
