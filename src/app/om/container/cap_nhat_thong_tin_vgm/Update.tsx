@@ -16,6 +16,7 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import TextArea from "antd/es/input/TextArea";
 import { toast } from "react-toastify";
 import moment from "moment";
+// import dayjs from "dayjs";
 // import "./index.scss";
 
 const UpdateVGMInfor = () => {
@@ -26,6 +27,7 @@ const UpdateVGMInfor = () => {
   const [container, setContainer] = useState<dtoCntrDetails[]>([]);
   const [vermass, setVermass] = useState<dtoVermassInfoCommand[]>([]);
   const [vermassID, setVermassID] = useState("");
+  const [vgm, setVGM] = useState(false);
 
 
   const fetchDataCus = async (cntrNo: string) => {
@@ -42,7 +44,9 @@ const UpdateVGMInfor = () => {
       if (responseContainer.data && responseContainer.data.data) {
         const { data } = responseContainer.data;
         if (data.length > 0) {
-          const formattedContainer = data.map((ctn: any) => ({
+          const formattedContainer = data
+          .filter((ctn: any) => ctn.cmStatus === "S")
+          .map((ctn: any) => ({
             cntrNo: ctn.cntrNo,
             localSZPT: ctn.localSZPT,
             isoSZTP: ctn.isoSZTP,
@@ -58,10 +62,10 @@ const UpdateVGMInfor = () => {
             shipVoy: ctn.shipVoy,
             imVoy: ctn.imVoy,
             exVoy: ctn.exVoy,
-            etb: ctn.vesselSchedule.etb,
-            etd: ctn.vesselSchedule.etd,
-            atw: ctn.vesselSchedule.atw,
-            atc: ctn.vesselSchedule.atc,
+            etb: ctn.vesselSchedule.etb ? moment(ctn.vesselSchedule.etb) : null,
+            etd: ctn.vesselSchedule.etd ? moment(ctn.vesselSchedule.etd) : null,
+            atw: ctn.vesselSchedule.atw ? moment(ctn.vesselSchedule.atw) : null,
+            atc: ctn.vesselSchedule.atc ? moment(ctn.vesselSchedule.atc) : null,
           }));
 
           const containerNumbers = formattedContainer.map(
@@ -71,9 +75,10 @@ const UpdateVGMInfor = () => {
 
           const { data: vermassData } = responseVermass.data;
 
-          const formattedVermass = vermassData.map((vermass: any) => ({
+          const formattedVermass = vermassData
+          .map((vermass: any) => ({
             ...vermass,
-            updatedAt: vermass.updatedAt ? moment(vermass.updatedAt) : null,
+            weighDate: vermass.weighDate ? moment(vermass.weighDate) : null,
           }));
           const vermassID = formattedVermass.map(
             (vermass: any) => vermass.id
@@ -82,7 +87,8 @@ const UpdateVGMInfor = () => {
           setContainer(formattedContainer);
           form.setFieldsValue(formattedContainer[0]);
           setVermass(formattedVermass);
-          setVermassID(vermassID)
+          setVermassID(vermassID);
+          setVGM(formattedContainer[0].vgm)
         } else {
           toast.error(mes("error.undefineCtn"));
         }
@@ -135,9 +141,10 @@ const UpdateVGMInfor = () => {
         await updateVermassInfo(vermassId, {
           ...formData,
           cntrNo: formData.cntrNo,
+          refNo: formData.refNo,
           staffCD: formData.staffCD,
           companyName: formData.companyName,
-          updatedAt: formData.updatedAt,
+          weighDate: formData.weighDate,
           weighMethod: formData.weighMethod,
           address: formData.address,
           city: formData.city,
@@ -421,7 +428,14 @@ const UpdateVGMInfor = () => {
                             { required: true, message: t("fillIn") + "ETB" },
                           ]}
                         >
-                          <CInputLabel label="ETB" disabled />
+                          <CdatePicker
+                            label="ETB"
+                            // showTime
+                            format="YYYY-MM-DD HH:mm:ss"
+                            // defaultValue={dayjs()}
+                            style={{ width: "100%", height: "36px" }}
+                            disabled
+                          />
                         </Form.Item>
                       </Col>
                       <Col span={4}>
@@ -434,7 +448,14 @@ const UpdateVGMInfor = () => {
                             { required: true, message: t("fillIn") + "ETD" },
                           ]}
                         >
-                          <CInputLabel label="ETD" disabled />
+                          <CdatePicker
+                            label="ETD"
+                            // showTime
+                            format="YYYY-MM-DD HH:mm:ss"
+                            // defaultValue={dayjs()}
+                            style={{ width: "100%", height: "36px" }}
+                            disabled
+                          />
                         </Form.Item>
                       </Col>
 
@@ -472,16 +493,22 @@ const UpdateVGMInfor = () => {
                           </Form.Item>
                         </Col>
                         <Col span={2}>
-                          <div
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-around",
-                              alignItems: "center",
-                              width: "10%",
-                            }}
+                          <Form.Item
+                            className="antd-form__item"
+                            required={false}
+                            id="vgm"
+                            name="vgm"
+                            rules={[
+                              {
+                                required: true,
+                                message: t("fillIn") + t("weight"),
+                              },
+                            ]}
+                            style={{ width: "100%" }}
                           >
-                            <CcheckBox onChange={onChange}>VGM</CcheckBox>
-                          </div>
+                            <CcheckBox onChange={onChange} checked={vgm === true}>VGM</CcheckBox>
+                            </Form.Item>
+                          {/* </div> */}
                         </Col>
                       </Col>
                       <Col span={8}>
@@ -510,7 +537,14 @@ const UpdateVGMInfor = () => {
                             { required: true, message: t("fillIn") + "ATW" },
                           ]}
                         >
-                          <CInputLabel label="ATW" disabled />
+                          <CdatePicker
+                            label="ATW"
+                            // showTime
+                            format="YYYY-MM-DD HH:mm:ss"
+                            // defaultValue={dayjs()}
+                            style={{ width: "100%", height: "36px" }}
+                            disabled
+                          />
                         </Form.Item>
                       </Col>
                       <Col span={4}>
@@ -523,7 +557,14 @@ const UpdateVGMInfor = () => {
                             { required: true, message: t("fillIn") + "ATC" },
                           ]}
                         >
-                          <CInputLabel label="ATC" disabled />
+                          <CdatePicker
+                            label="ATC"
+                            // showTime
+                            format="YYYY-MM-DD HH:mm:ss"
+                            // defaultValue={dayjs()}
+                            style={{ width: "100%", height: "36px" }}
+                            disabled
+                          />
                         </Form.Item>
                       </Col>
                     </Row>
@@ -547,8 +588,8 @@ const UpdateVGMInfor = () => {
                               <Form.Item
                                 className="antd-form__item"
                                 required={false}
-                                id="masterRowguid"
-                                name="masterRowguid"
+                                id="refNo"
+                                name="refNo"
                                 rules={[
                                   {
                                     required: true,
@@ -558,7 +599,6 @@ const UpdateVGMInfor = () => {
                               >
                                 <CInputLabel
                                   label={t("documentNum")}
-                                  value="aaaaaaaaa"
                                 />
                               </Form.Item>
                             </Col>
@@ -602,8 +642,8 @@ const UpdateVGMInfor = () => {
                               <Form.Item
                                 className="antd-form__item"
                                 required={false}
-                                id="updatedAt"
-                                name="updatedAt"
+                                id="weighDate"
+                                name="weighDate"
                                 rules={[
                                   {
                                     required: true,
@@ -613,6 +653,7 @@ const UpdateVGMInfor = () => {
                               >
                                 <CdatePicker
                                   //  value={null}
+                                  format="YYYY-MM-DD HH:mm:ss"
                                   placeholder={t("documentDate")}
                                   style={{
                                     width: "100%",

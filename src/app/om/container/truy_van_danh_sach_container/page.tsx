@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Form, Button } from "antd";
+import { Form, Button, Col, Checkbox } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -17,7 +17,7 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrDetails } from "@/services/om/api";
+import { getContainerListQueryParams } from "@/services/om/api";
 import { toast } from "react-toastify";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -31,7 +31,7 @@ import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import moment from "moment";
-import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
+import CcheckBox from "@/components/basicUI/CcheckBox";
 
 interface FormValues {
   searchTerm: string;
@@ -51,7 +51,7 @@ interface FormValues {
   bookingNo?: string;
   cargoTypeCD?: string;
   stateMode?: string;
-  localSZPT?: string;
+  localSZPT?: number;
   isoSZTP?: string;
 }
 
@@ -63,10 +63,8 @@ const ContainerListQuery: React.FC = () => {
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  // const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
-  // const [selectedISO, setSelectedISO] = useState<string[]>([]);
-  const [localSZPT, setLocalSZPT] = useState<string[]>([]); 
-  const [isoSZTP, setIsoSZTP] = useState<string[]>([]); 
+  // const [localSZPT, setLocalSZPT] = useState<string[]>([]);
+  // const [isoSZTP, setIsoSZTP] = useState<string[]>([]);
 
   const fetchDataCus = useCallback(
     async (
@@ -87,12 +85,12 @@ const ContainerListQuery: React.FC = () => {
       bookingNo?: string,
       cargoTypeCD?: string,
       stateMode?: string,
-      localSZPT?: string,
+      localSZPT?: number,
       isoSZTP?: string,
     ) => {
       if (!shipKeyFromForm) {
         console.log(shipKeyFromForm);
-        
+
         toast.warning(mes("warning.selectShipFirst"));
         return;
       }
@@ -100,14 +98,20 @@ const ContainerListQuery: React.FC = () => {
       try {
         // Tạo bộ lọc tìm kiếm dựa trên từ khóa
         const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
+          ? [
+            {
+              key: "cntrNo",
+              type: FilterOperationType.IContains,
+              value: searchTerm,
+            },
+          ]
           : [];
-          if (shipKeyFromForm)
-            searchFilter.push({
-              key: "shipKey",
-              type: "ilike",
-              value: shipKeyFromForm,
-            });
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKeyFromForm,
+          });
         if (pod)
           searchFilter.push({
             key: "pod",
@@ -182,7 +186,7 @@ const ContainerListQuery: React.FC = () => {
           });
         if (stateMode)
           searchFilter.push({
-            key: "stateMode.stateName",
+            key: "cmStatus",
             type: FilterOperationType.IContains, // Dựa vào mã trạng thái
             value: stateMode,
           });
@@ -198,24 +202,15 @@ const ContainerListQuery: React.FC = () => {
             type: FilterOperationType.IContains,
             value: cargoTypeCD,
           });
-          if (isoSZTP && isoSZTP !== "all")
-            searchFilter.push({
-              key: "isoSZTP",
-              type: FilterOperationType.IContains,
-              value: isoSZTP,
-            });
-          if (localSZPT && localSZPT !== "all") {
-            searchFilter.push({
-              key: "localSZPT",
-              type: FilterOperationType.IContains,
-              value: localSZPT,
-            });
-          }
-
-
-        const responseContainers = await getCntrDetails(searchFilter);
+        const queryParams: any[] = [searchFilter];
+        if (localSZPT !== undefined) {
+          queryParams.push(localSZPT);
+        }
+        if (isoSZTP !== undefined) {
+          queryParams.push(isoSZTP);
+        }
+        const responseContainers = await getContainerListQueryParams(...queryParams);
         setRowData(responseContainers.data.data);
-
 
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching customer data");
@@ -230,25 +225,16 @@ const ContainerListQuery: React.FC = () => {
 
   const onFinish = (values: FormValues) => {
     console.log("value", values.localSZPT);
+    const isoSZTP = values.isoSZTP;
+    const localSZPT = values.localSZPT;
     const shipKeyFromForm = form.getFieldValue("shipKey");
-  //   console.log("Selected Sizes:", values.selectedSizes); //localSZPT
-  // console.log("Selected ISO:", values.selectedISO);
-    fetchDataCus(searchTerm, shipKeyFromForm, values.pod, values.portCD, values.fPod, values.cntrNo, values.eirNo, values.oprCD, values.status, values.cBlock, values.blNo, values.isLocal, values.cArea, values.classMode, values.bookingNo, values.cargoTypeCD, values.stateMode, values.localSZPT, values.isoSZTP);
+
+    fetchDataCus(searchTerm, shipKeyFromForm, values.pod, values.portCD, values.fPod, values.cntrNo, values.eirNo, values.oprCD, values.status, values.cBlock, values.blNo, values.isLocal, values.cArea, values.classMode, values.bookingNo, values.cargoTypeCD, values.stateMode, localSZPT, isoSZTP);
   };
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
-
-  const handleLocalSZPTChange = (checkedValues: string[]) => {
-    setLocalSZPT(checkedValues); // Cập nhật state với giá trị mới
-  };
-
-  const handleIsoSZTPChange = (checkedValues: string[]) => {
-    setIsoSZTP(checkedValues); // Cập nhật state với giá trị mới
-  };
-
-
 
   const columnDefs: ColDef[] = useMemo(() => [
     { field: "shipCD", headerName: t("shipCode"), editable: false, },
@@ -343,7 +329,7 @@ const ContainerListQuery: React.FC = () => {
               >
                 {/* Choose vessel */}
                 <Form.Item name="shipKey" style={{ width: "100%" }}>
-                  <InputShip onSelectShip={handleSelectShip}/>
+                  <InputShip onSelectShip={handleSelectShip} />
                 </Form.Item>
 
                 <div
@@ -362,39 +348,54 @@ const ContainerListQuery: React.FC = () => {
                       marginTop: "6px",
                     }}
                   >
-                    <div style={{ fontWeight: 500 }}>
-                      {t("Characteristics")}
-                    </div>
-                    <div style={{ display: "flex", gap: "12px" }}>
-                      {/* <Form.Item name="isoSZTP"> */}
-                      <Form.Item name="isoSZTP">
-                      <CcheckBoxGroup
-                        options={[
-                          { label: "All", value: "all" },
-                          { label: "Dry", value: "G" },
-                          { label: "Reffer", value: "R" },
-                          { label: "Other", value: "O" },
-                        ]}
-                        value={isoSZTP}  // Truyền mảng localSZPT vào để quản lý các giá trị đã chọn
-                        onChange={handleIsoSZTPChange} // Hàm callback khi có sự thay đổi
-                      />
-                      </Form.Item>
-                      {/* </Form.Item> */}
-                    </div>
-                  </div>
-                  <div style={{ fontWeight: 500 }}>{t("size")}</div>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <Form.Item name="localSZPT">
-                    <CcheckBoxGroup
-                      options={[
-                        { label: "20'", value: "20" },
-                        { label: "40'", value: "40" },
-                        { label: "45'", value: "45" },
-                      ]}
-                      value={localSZPT}  // Truyền mảng localSZPT vào để quản lý các giá trị đã chọn
-                      onChange={handleLocalSZPTChange} // Hàm callback khi có sự thay đổi
-                    />
-                    </Form.Item>
+                    {[
+                      {
+                        // span: 5,
+                        title: t("Characteristics"),
+                        name: "isoSZTP",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "DRY", label: "Dry" },
+                          { value: "REFFER", label: "Reffer" },
+                          { value: "OTHER", label: "Other" },
+                        ],
+                      },
+                      {
+                        // span: 5,
+                        title: t("size"),
+                        name: "localSZPT",
+                        options: [
+                          { defaultValue: "all", label: "*" },
+                          { value: "20", label: "20" },
+                          { value: "40", label: "40" },
+                          { value: "45", label: "45" },
+                        ],
+                      },
+                    ].map((item, index) => (
+                      <Col key={index} className="gutter-row">
+                        <div
+                          style={{
+                            border: "1px solid #d9d9d9",
+                            padding: "5px",
+                            height: "70%",
+                            borderRadius: "4px",
+                          }}
+                        >
+                          <h4>{item.title}</h4>
+                          <Form.Item name={item.name}>
+                            <Checkbox.Group
+                              style={{ display: "flex", gap: "12px" }}
+                            >
+                              {item.options.map((option, idx) => (
+                                <CcheckBox key={idx} value={option.value}>
+                                  {option.label}
+                                </CcheckBox>
+                              ))}
+                            </Checkbox.Group>
+                          </Form.Item>
+                        </div>
+                      </Col>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -515,25 +516,27 @@ const ContainerListQuery: React.FC = () => {
                 </div>
               </div>
 
-
-              <Button
-                className="btn-query"
-                htmlType="submit"
-                type="default"
-                style={{
-                  padding: "12px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  float: "right",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  marginRight: "14px",
-                }}
+              <div style={{ display: "flex", justifyContent: "end" }}>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  type="default"
+                  style={{
+                    padding: "12px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    float: "right",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    marginRight: "14px",
+                  }}
                 // onClick={() => fetchDataCus(searchTerm)}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-              </Button>
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                </Button>
+              </div>
+
             </Form>
           </div>
         }
