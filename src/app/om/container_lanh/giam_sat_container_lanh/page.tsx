@@ -386,6 +386,8 @@ function ReeferContainerMonitor() {
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="checkDate">
                       <CdatePicker
+                        showTime
+                        format="YYYY-MM-DD HH:mm:ss"
                         defaultValue={dayjs()}
                         placeholder={t("selectDate")}
                         style={{ width: "100%", height: "36px" }}

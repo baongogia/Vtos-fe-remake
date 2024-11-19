@@ -5,8 +5,8 @@
     "category": "Choose category"
   },
   "ActionButtons": {
-    "add": "Add new row",
-    "delete": "Delete row",
+    "add": "New",
+    "delete": "Delete",
     "save": "Save",
     "confirmDelete": "Are you sure to delete",
     "item": "item ?"
@@ -251,7 +251,8 @@
     "addQuestion": "The number of rows you would like to add"
   },
   "AgGridComponent": {
-    "totalRow": "Total rows"
+    "totalRow": "Total rows",
+    "Nodata": "No Data"
   },
   "Transportation": {
     "placeholder": "Number of rows want to add",
@@ -1395,7 +1396,8 @@
     "unPlugged": "Not Plugged In",
     "notUnplugged": "Not Unplugged",
     "notPluggedIn": "Unplugged",
-    "getList": "Get yard container list"
+    "getList": "Get yard container list",
+    "cntrClass": "cntrClass"
   },
   "ReeferMonitorHistory": {
     "owner": "Owner",
@@ -3435,5 +3437,27 @@
     "search": "Search for group name...",
     "userGroupName": "Group Name",
     "description": "Description"
+  },
+  "SiderShip": {
+    "thiet_lap_quy_luat": "Rule Setting",
+    "thiet_ke_tau": "Ship Design",
+    "trong_luong_toi_da": "Maximum Weight",
+    "in_so_do_tau": "Print Ship Diagram",
+    "ke_hoach_tau": "Ship Planning",
+    "ke_hoach_do_container": "Container Unloading Plan",
+    "ke_hoach_xep_container": "Container Loading Plan",
+    "thong_ke_ke_hoach_xep_do": "Loading and Unloading Statistics",
+    "gan_cau": "Crane Assignment",
+    "in_ke_hoach": "Print Plan",
+    "cap_nhat_danh_sach_container_xuat_tau": "Update Export Container List",
+    "CMC": "CMC",
+    "danh_sach_pre_plan": "Pre-Plan List",
+    "group_container_xuat_tau": "Export Container Group",
+    "ke_hoach_pre_plan": "Pre-Plan",
+    "so_do_pre_plan": "Pre-Plan Diagram",
+    "dinh_dang": "Formatting",
+    "thong_tin_tau": "Ship Information",
+    "ke_hoach": "Planning",
+    "pre_planning": "Pre Planning"
   }
 }

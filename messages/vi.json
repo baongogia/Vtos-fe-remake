@@ -251,7 +251,8 @@
     "addQuestion": "Số dòng bạn muốn thêm"
   },
   "AgGridComponent": {
-    "totalRow": "Tổng số dòng"
+    "totalRow": "Tổng số dòng",
+    "Nodata": "Không có dữ liệu"
   },
   "Transportation": {
     "transportNo": "Biển số xe",
@@ -1458,7 +1459,8 @@
     "unPlugged": "Chưa cắm điện",
     "notUnplugged": "Chưa rút điện",
     "notPluggedIn": "Đã rút điện",
-    "getList": "Lấy danh sách container tồn bãi"
+    "getList": "Lấy danh sách container tồn bãi",
+    "cntrClass": "Hướng"
   },
   "ReeferMonitorHistory": {
     "owner": "Chủ hàng",
@@ -3512,5 +3514,27 @@
     "search": "Tìm kiếm tên nhóm...",
     "userGroupName": "Tên nhóm",
     "description": "Mô tả"
+  },
+  "SiderShip": {
+    "thiet_lap_quy_luat": "Thiết Lập Quy Luật",
+    "thiet_ke_tau": "Thiết kế tàu",
+    "trong_luong_toi_da": "Trọng lượng tối đa",
+    "in_so_do_tau": "In sơ đồ tàu",
+    "ke_hoach_tau": "Kế hoạch tàu",
+    "ke_hoach_do_container": "Kế hoạch dỡ container",
+    "ke_hoach_xep_container": "Kế hoạch xếp container",
+    "thong_ke_ke_hoach_xep_do": "Thống kê kế hoạch xếp dỡ",
+    "gan_cau": "Gán cẩu",
+    "in_ke_hoach": "In kế hoạch",
+    "cap_nhat_danh_sach_container_xuat_tau": "Cập nhật danh sách container xuất tàu",
+    "CMC": "CMC",
+    "danh_sach_pre_plan": "Danh sách Pre-Plan",
+    "group_container_xuat_tau": "Group container xuất tàu",
+    "ke_hoach_pre_plan": "Kế hoạch Pre-Plan",
+    "so_do_pre_plan": "Sơ đồ Pre-Plan",
+    "dinh_dang": "Định Dạng",
+    "thong_tin_tau": "Thông Tin Tàu",
+    "ke_hoach": "Kế Hoạch",
+    "pre_planning": "Pre Planning"
   }
 }
