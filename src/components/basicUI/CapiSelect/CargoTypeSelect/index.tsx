@@ -86,8 +86,8 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
         optionFilterProp="label"
         options={[
           { key: "0", value: null, label: "*" },
-          ...cargoTypes.map((cargoType) => ({
-            key: cargoType.cargoTypeCode,
+          ...cargoTypes.map((cargoType, index) => ({
+            key:`${cargoType.cargoTypeCode}-${index}`,
             value: cargoType.cargoTypeCode,
             label: cargoType.cargoTypeName,
           })),

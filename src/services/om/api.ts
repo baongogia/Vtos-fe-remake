@@ -35,14 +35,20 @@ export const deteleRefeerOnOff = (id: string) => {
   return api.delete(`/v1/om/rf-on-off/${id}`);
 };
 //PRI
-export const getPRI = (searchFilter: SearchFilter[] = []) => {
+export const getPRI = (searchFilter: SearchFilter[] = [], contSize: string) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/pti-list-cntr?${queryString}`);
+  return api.get(`/v1/om/pti-list-cntr?${queryString}&contSize=${contSize}`);
 };
 //PRIRF
-export const getPRIRF = (searchFilter: SearchFilter[] = []) => {
+export const getPRIRF = (
+  searchFilter: SearchFilter[] = [],
+  plugCondition: string,
+  contSize: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/pti-list-rf-cntr?${queryString}`);
+  return api.get(
+    `/v1/om/pti-list-rf-cntr?${queryString}&plugCondition=${plugCondition}&contSize=${contSize}`
+  );
 };
 //5.7 Xác nhận số giờ sử dụng điện của container lạnh
 export const getReportReeferConfirm = (
@@ -240,9 +246,16 @@ export const deteleArea = (id: string) => {
   return api.delete(`/v1/om/area/${id}`);
 };
 // Cập nhật tờ khai hq
-export const getTKHQ = (searchFilter: SearchFilter[] = []) => {
+export const getTKHQ = (
+  searchFilter: SearchFilter[] = [],
+  cntrSize?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/find-to-khai-hq?${queryString}`);
+  let url = `/v1/om/find-to-khai-hq?${queryString}`;
+  if (cntrSize !== undefined) {
+    url += `cntrSize=${cntrSize}`;
+  }
+  return api.get(url);
 };
 
 // Chọn cảng
@@ -324,4 +337,22 @@ export const getEmptyToExport = (searchFilter: SearchFilter[] = []) => {
 export const getLkhh = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/lkhh?${queryString}`);
+};
+// truy van danh sach container - filter
+export const getContainerListQueryParams = (
+  searchFilter: SearchFilter[] = [],
+  localSZPT?: number,
+  isoSZTP?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+
+  let url = `/v1/om/all-cont-list?${queryString}`;
+  if (isoSZTP !== undefined) {
+    url += `&contProperty=${isoSZTP}`;
+  }
+  if (localSZPT !== undefined) {
+    url += `&contSize=${localSZPT}`;
+  }
+
+  return api.get(url);
 };

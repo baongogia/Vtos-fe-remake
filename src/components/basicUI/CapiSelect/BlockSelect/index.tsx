@@ -87,8 +87,8 @@ const CblockSelect: React.FC<MySelectProps> = ({
         optionFilterProp="label"
         options={[
           { key: "0", value: null, label: "*" },
-          ...blocks.map((block) => ({
-            key: block.blockCode,
+          ...blocks.map((block, index) => ({
+            key: `${block.blockCode}-${index}`,
             value: block.blockCode,
             label: block.blockName,
           })),

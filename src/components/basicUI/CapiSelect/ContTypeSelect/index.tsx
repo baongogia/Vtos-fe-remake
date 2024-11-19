@@ -86,8 +86,8 @@ const CntrTypeSelect: React.FC<MySelectProps> = ({
         optionFilterProp="label"
         options={[
           { key: "0", value: null, label: "*" }, // Add a null option with an empty label
-          ...cntrType.map((cntrType) => ({
-            key: cntrType.code,
+          ...cntrType.map((cntrType, index) => ({
+            key: `${cntrType.code}-${index}`,
             value: cntrType.code,
             label: cntrType.code,
           })),

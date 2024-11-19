@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Select } from "antd";
 import type { SelectProps } from "antd";
 import "@/components/styles/CustomSelect.scss";
@@ -17,7 +17,7 @@ type MySelectProps = Pick<
   | "defaultValue"
   | "allowClear"
 > & {
-  label?: string; 
+  label?: string;
 };
 
 const Cselect: React.FC<MySelectProps> = ({
@@ -33,13 +33,15 @@ const Cselect: React.FC<MySelectProps> = ({
   mode,
   label,
 }) => {
-  const [isFocused, setIsFocused] = useState(false);
-  const hasValue = !!value; // Kiểm tra có giá trị hay không
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
   return (
     <div
-      className={`custom-select-container ${
-        hasValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`} // Thêm class "disabled"
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
+        disabled ? "disabled" : ""
+      }`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -50,13 +52,11 @@ const Cselect: React.FC<MySelectProps> = ({
         value={value}
         onChange={(val, option) => {
           onChange?.(val, option);
-          setIsFocused(!!val);
+          setIsLabelFloating(!!val || val === null);
         }}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(!!value)}
         placeholder={placeholder}
         disabled={disabled}
-        style={{ height: 36, ...style }}
+        style={{ height: "36px", ...style }}
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"
