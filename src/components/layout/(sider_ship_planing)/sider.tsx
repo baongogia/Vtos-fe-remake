@@ -8,6 +8,7 @@ import {
   MenuUnfoldOutlined,
 } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -29,7 +30,7 @@ import {
   AiOutlineProfile,
   AiOutlineSchedule,
   AiOutlineSliders,
-  AiOutlineTruck
+  AiOutlineTruck,
 } from "react-icons/ai";
 import { FiInfo } from "react-icons/fi";
 const { Sider } = Layout;
@@ -421,86 +422,99 @@ const SiderMain: React.FC<SiderMainProps> = ({
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   clearShipInfo: () => void;
 }) => {
+  const t = useTranslations("SiderShip");
   const menuMapping: MenuMapping = {
     thiet_lap_quy_luat: {
       icon: <AiOutlineHome />,
-      title: "Thiết Lập Quy Luật",
+      title: t("thiet_lap_quy_luat"), // Dịch tiêu đề
     },
-    // thong_tin_so_do: { icon: <AiOutlineNodeIndex />, title: "Thông tin sơ đồ" },
-    thiet_ke_tau: { icon: <AiOutlineEdit />, title: "Thiết kế tàu" },
+    thiet_ke_tau: {
+      icon: <AiOutlineEdit />,
+      title: t("thiet_ke_tau"),
+    },
     trong_luong_toi_da: {
       icon: <AiOutlineTruck />,
-      title: "Trọng lượng tối đa",
+      title: t("trong_luong_toi_da"),
     },
-    in_so_do_tau: { icon: <AiOutlinePrinter />, title: "In sơ đồ tàu" },
-    ke_hoach_tau: { icon: <AiOutlineCalendar />, title: "Kế hoạch tàu" },
+    in_so_do_tau: {
+      icon: <AiOutlinePrinter />,
+      title: t("in_so_do_tau"),
+    },
+    ke_hoach_tau: {
+      icon: <AiOutlineCalendar />,
+      title: t("ke_hoach_tau"),
+    },
     ke_hoach_do_container: {
       icon: <AiOutlineDropbox />,
-      title: "Kế hoạch dỡ container",
+      title: t("ke_hoach_do_container"),
     },
     ke_hoach_xep_container: {
       icon: <AiOutlineInbox />,
-      title: "Kế hoạch xếp container",
+      title: t("ke_hoach_xep_container"),
     },
     thong_ke_ke_hoach_xep_do: {
       icon: <AiOutlineSliders />,
-      title: "Thống kê kế hoạch xếp dỡ",
+      title: t("thong_ke_ke_hoach_xep_do"),
     },
-    gan_cau: { icon: <AiOutlineFire />, title: "Gán cẩu" },
-    in_ke_hoach: { icon: <AiOutlinePrinter />, title: "In kế hoạch" },
+    gan_cau: {
+      icon: <AiOutlineFire />,
+      title: t("gan_cau"),
+    },
+    in_ke_hoach: {
+      icon: <AiOutlinePrinter />,
+      title: t("in_ke_hoach"),
+    },
     cap_nhat_danh_sach_container_xuat_tau: {
       icon: <AiOutlineFolderOpen />,
-      title: "Cập nhật danh sách container xuất tàu",
+      title: t("cap_nhat_danh_sach_container_xuat_tau"),
     },
     CMC: {
       icon: <AiOutlineContacts />,
-      title: "CMC",
+      title: t("CMC"),
     },
-
     danh_sach_pre_plan: {
       icon: <AiOutlineBook />,
-      title: "Danh sách Pre-Plan",
+      title: t("danh_sach_pre_plan"),
     },
     group_container_xuat_tau: {
       icon: <AiOutlineGroup />,
-      title: "Group container xuất tàu",
+      title: t("group_container_xuat_tau"),
     },
     ke_hoach_pre_plan: {
       icon: <AiOutlineProfile />,
-      title: "Kế hoạch Pre-Plan",
+      title: t("ke_hoach_pre_plan"),
     },
     so_do_pre_plan: {
       icon: <AiOutlineApartment />,
-      title: "Sơ đồ Pre-Plan",
+      title: t("so_do_pre_plan"),
     },
   };
 
-  // Đối tượng gộp chứa cả tiêu đề tiếng Việt và icon
   const groupMapping: GroupMapping = {
     thiet_lap_quy_luat: {
-      title: "Thiết Lập Quy Luật",
+      title: t("thiet_lap_quy_luat"),
       icon: <DesktopOutlined />,
-      order: 1, // Vị trí thứ 1
+      order: 1,
     },
     dinh_dang: {
-      title: "Định Dạng",
+      title: t("dinh_dang"),
       icon: <AiOutlineCodepen />,
-      order: 3, // Vị trí thứ 3
+      order: 3,
     },
     thong_tin_tau: {
-      title: "Thông Tin Tàu",
+      title: t("thong_tin_tau"),
       icon: <FiInfo />,
-      order: 2, // Vị trí thứ 3
+      order: 2,
     },
     ke_hoach: {
-      title: "Kế Hoạch",
+      title: t("ke_hoach"),
       icon: <AiOutlineSchedule />,
-      order: 4, // Vị trí thứ 4
+      order: 4,
     },
     pre_planning: {
-      title: "Pre Planning",
+      title: t("pre_planning"),
       icon: <AiOutlineCalculator />,
-      order: 5, // Vị trí thứ 5
+      order: 5,
     },
   };
 

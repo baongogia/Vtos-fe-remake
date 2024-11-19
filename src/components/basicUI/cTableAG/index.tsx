@@ -139,6 +139,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           suppressRowHoverHighlight={false}
           rowHeight={56}
           stopEditingWhenCellsLoseFocus={true}
+          overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
+            "Nodata"
+          )}</span>`} // Thêm nội dung khi không có dữ liệu
         />
       </div>
 

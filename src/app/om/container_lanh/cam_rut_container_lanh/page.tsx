@@ -212,7 +212,7 @@ function PlugUnPlugReeferContainer() {
             // return updateRefeerOnOff(row.id, row);  // Cập nhật API nếu có
           })
         );
-        toast.success("Dữ liệu đã được lưu thành công");
+        toast.success(mes("success.update", { count: updatedRows.length }));
 
         // Xóa danh sách dòng đã thay đổi sau khi lưu
         setUpdatedRows([]);
@@ -220,7 +220,7 @@ function PlugUnPlugReeferContainer() {
         toast.error(error);
       }
     } else {
-      toast.info("Không có thay đổi nào để lưu");
+      toast.info(mes("info.noChanges"));
     }
   };
 
@@ -633,7 +633,7 @@ function PlugUnPlugReeferContainer() {
                     <Col className="gutter-row col-gap" span={24}>
                       <Form.Item name="cntrClassCD">
                         <Cselect
-                          placeholder="Hướng"
+                          placeholder={t("cntrClass")}
                           style={{ width: "100%", height: "36px" }}
                           options={[
                             { value: null, label: "*" },
