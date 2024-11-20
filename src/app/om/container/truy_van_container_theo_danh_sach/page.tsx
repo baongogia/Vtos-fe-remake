@@ -7,6 +7,7 @@ import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrDetails } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import moment from "moment";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -77,8 +78,18 @@ const QueryContainerByList: React.FC = () => {
     { field: "cBay", headerName: t("bay"), editable: false },
     { field: "cRow", headerName: t("row"), editable: false },
     { field: "cTier", headerName: t("tier"), editable: false },
-    { field: "dateIn", headerName: t("enteredYardDate"), editable: false },
-    { field: "dateOut", headerName: t("exitedYardDate"), editable: false },
+    { field: "dateIn", headerName: t("enteredYardDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+     },
+    { field: "dateOut", headerName: t("exitedYardDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+     },
     { field: "bookingNo", headerName: t("bookingNum"), editable: false },
     { field: "billCHK", headerName: t("billLandingNum"), editable: false },
     { field: "contCondition", headerName: t("shellStatus"), editable: false },

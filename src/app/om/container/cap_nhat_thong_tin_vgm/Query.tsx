@@ -16,7 +16,6 @@ import "./index.scss";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { RadioChangeEvent } from "antd/lib";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import moment from "moment";
 
 interface FormValues {
@@ -33,54 +32,62 @@ const QueryVGMInfor: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoVermassInfoCommand[]>([]);
-  // const [ setFilterDateRange] = useState<string[]>([]);
-  // const [setFilterDateRange] = useState<string[]>([]);
   const [value, setValue] = useState<string | undefined>();
   const [cntrNo, setCntrNo] = useState<string>("");
+  const [selectedFilter] = useState<string | undefined>();
 
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
 
-  const buildFilterQuery = useCallback(
-    (searchTerm: string, filterDateRange?: string[], timeRadio?: string, cntrNo?: string) => {
-      const filters: any = searchTerm
-        ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-        : [];
-  
-      if (filterDateRange && filterDateRange.length === 2) {
-        // Apply the date range filter specifically to updatedAt
-        filters.push(
-          { key: "updatedAt", type: FilterOperationType.Gte, value: new Date(filterDateRange[0]).toISOString() },
-          { key: "updatedAt", type: FilterOperationType.Lte, value: new Date(filterDateRange[1]).toISOString() }
-        );
-      }
-  
-      if (cntrNo) {
-        filters.push({ key: "cntrNo", type: FilterOperationType.IContains, value: cntrNo });
-      }
-  
-      return filters;
-    },
-    []
-  );
-  
-  
-
   const fetchDataCus = useCallback(
-    async (searchTerm: string, filterDateRange?: string[], timeRadio?: string, cntrNo?: string) => {
-      try {
-        const filters = buildFilterQuery(searchTerm, filterDateRange, timeRadio, cntrNo);
-        const res = await getVermassInfo(filters);
-        console.log('API response:', res);
-        setRowData(res.data.data);
-      } catch (error: any) {
-        console.error('Error details:', error);
-        toast.error(error.response?.data || "Error fetching data");
-      }
-    },
-    [buildFilterQuery]
-  );
+  async (
+    searchTerm: string = "",
+    filterDateRange: string[],
+    timeRadio?: string,
+    cntrNo?: string,
+  ) => {
+    try {
+      const res = await getVermassInfo();
+      const allData = res.data.data;
+
+      const filteredData = allData.filter((item: dtoVermassInfoCommand) => {
+        const matchesSearchTerm = searchTerm ? item.cntrNo?.includes(searchTerm) : true;
+        const matchesCntrNo = cntrNo ? item.cntrNo?.includes(cntrNo) : true;
+
+        let matchesDateRange = true;
+        if (filterDateRange.length === 2) {
+          const dateField =
+            timeRadio === "updatedAt"
+              ? item.updatedAt
+              : timeRadio === "weightDate"
+              ? item.weighDate
+              : null;
+
+          matchesDateRange = dateField
+            ? new Date(dateField) >= new Date(filterDateRange[0]) &&
+              new Date(dateField) <= new Date(filterDateRange[1])
+            : false;
+        }
+
+        let matchesTimeRadio = true;
+        if (timeRadio === "updatedAt") {
+          matchesTimeRadio = item.updatedAt !== null;
+        } else if (timeRadio === "weightDate") {
+          matchesTimeRadio = item.weighDate !== null;
+        }
+
+        return matchesSearchTerm && matchesCntrNo && matchesDateRange && matchesTimeRadio;
+      });
+
+      setRowData(filteredData);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  },
+  [searchTerm, selectedFilter]
+);
+
 
   useEffect(() => {
     setIsClient(true);
@@ -98,7 +105,7 @@ const QueryVGMInfor: React.FC = () => {
   const onFinish = (values: FormValues) => {
     fetchDataCus(
       searchTerm,
-      values.filterDateRange,
+      values.filterDateRange || [], // Default to an empty array if undefined
       values.timeRadio,
       values.cntrNo
     );
@@ -116,7 +123,7 @@ const QueryVGMInfor: React.FC = () => {
         editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },
       { field: "cntrNo", headerName: t("containerNo"), editable: false },
@@ -136,7 +143,7 @@ const QueryVGMInfor: React.FC = () => {
         editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },
       { field: "weighMethod", headerName: t("weightMethod"), editable: false },

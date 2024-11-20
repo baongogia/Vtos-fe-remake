@@ -21,6 +21,10 @@ const ContainerInforQuery = () => {
   const [container, setContainer] = useState<any[]>([]);
   const [deviceType, setDeviceType] = useState("");
   const [portTransferType, setPortTransferType] = useState("");
+  const [vgm, setVGM] = useState(false);
+  const [isRepair, setIsRepair] = useState(false);
+  const [isCancelLKH, setIsCancelLKH] = useState(false);
+  const [terHoldCHK, setTerHoldCHK] = useState(false);
 
   const mapDeviceType = (value: any) => {
     if (value === "T") {
@@ -43,7 +47,7 @@ const ContainerInforQuery = () => {
         : [];
 
       if (!cntrNo) {
-        toast.error("Vui lòng nhập số container");
+        toast.error(t("errorEnterShipName"));
         return;
       }
 
@@ -71,6 +75,7 @@ const ContainerInforQuery = () => {
             cjModeOutCD: ctn.cjModeOutCD,
             ssOderNo: ctn.ssOderNo,
             isLocal: ctn.isLocal,
+            isRepair: ctn.isRepair,
             invNo: ctn.invNo,
             bookingNo: ctn.bookingNo,
             oprCD: ctn.oprCD,
@@ -124,10 +129,17 @@ const ContainerInforQuery = () => {
             cusID: ctn.customer.cusID,
             transitCD: ctn.transitMode.transitCD,
             transitName: ctn.transitMode.transitName,
+            isCancelLKH: ctn.isCancelLKH,
+            terHoldCHK: ctn.terHoldCHK,
           }));
 
           setContainer(formattedContainer);
           form.setFieldsValue(formattedContainer[0]); // Chỉ set giá trị đầu tiên nếu có
+          setVGM(formattedContainer[0].vgm); 
+          setIsRepair(formattedContainer[0].isRepair);
+          setIsCancelLKH(formattedContainer[0].isCancelLKH);
+          setTerHoldCHK(formattedContainer[0].terHoldCHK);
+          
         } else {
           toast.error("Không tìm thấy thông tin container");
         }
@@ -139,6 +151,7 @@ const ContainerInforQuery = () => {
       toast.error(error.response?.data || "Error fetching container data");
     }
   };
+
   const [containerNumber, setContainerNumber] = useState<string>("");
   // Cập nhật form với dữ liệu mới khi `container` thay đổi
   useEffect(() => {
@@ -174,14 +187,10 @@ const ContainerInforQuery = () => {
   // };
 
   const onChange: CheckboxProps["onChange"] = (e) => {
-    console.log(`checked = ${e.target.checked ? 1 : 0}`);
+    // const isChecked = e.target.checked;
+    // setVGM(isChecked ? "true" : "false");
+    console.log(`checked = ${e.target.checked ? true : false}`);
   };
-
-  // const moreInforOptions = [
-  //   { label: 'Đối chiếu', value: 'Đối chiếu' },
-  //   { label: 'Hủy', value: 'Hủy' },
-  //   { label: 'Giữ tại cảng', value: 'Giữ tại cảng' },
-  // ];
 
   return (
     <>
@@ -205,7 +214,7 @@ const ContainerInforQuery = () => {
                 >
                   <CInputLabel
                     defaultValue={containerNumber}
-                    label="Số Container"
+                    label={t("ctnNo")}
                     value="cntrNo"
                   />
                 </Form.Item>
@@ -236,7 +245,7 @@ const ContainerInforQuery = () => {
               </div>
             </section>
             <section>
-              {(container.length > 0 ? container.slice(0, 4) : [{}]).map(
+              {(container.length > 0 ? container.slice(0, 1) : [{}]).map(
                 (item, index) => (
                   <>
                     <Row gutter={24} key={index}>
@@ -344,7 +353,7 @@ const ContainerInforQuery = () => {
                               <Checkbox
                                 onChange={onChange}
                                 disabled
-                                // checked={vgm === 1}
+                                checked={vgm === true}
                               >
                                 VGM
                               </Checkbox>
@@ -1422,7 +1431,10 @@ const ContainerInforQuery = () => {
                                   },
                                 ]}
                               >
-                                <Checkbox onChange={onChange} disabled>
+                                <Checkbox 
+                                  onChange={onChange} 
+                                  checked={isRepair === true}
+                                  disabled>
                                   {t("reconcile")}
                                 </Checkbox>
                               </Form.Item>
@@ -1438,7 +1450,10 @@ const ContainerInforQuery = () => {
                                   },
                                 ]}
                               >
-                                <Checkbox onChange={onChange} disabled>
+                                <Checkbox 
+                                  onChange={onChange} 
+                                  checked={isCancelLKH === true}
+                                  disabled>
                                   {t("cancel")}
                                 </Checkbox>
                               </Form.Item>
@@ -1454,7 +1469,10 @@ const ContainerInforQuery = () => {
                                   },
                                 ]}
                               >
-                                <Checkbox onChange={onChange} disabled>
+                                <Checkbox 
+                                  onChange={onChange} 
+                                  checked={terHoldCHK === true}
+                                  disabled>
                                   {t("holdAtPort")}
                                 </Checkbox>
                               </Form.Item>
