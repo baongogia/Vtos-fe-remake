@@ -57,6 +57,7 @@ const UpdateVGMInfor = () => {
             cntrClassCD: ctn.cntrClassCD,
             cmStatus: ctn.cmStatus,
             oprCD: ctn.oprCD,
+            shipKey: ctn.shipKey,
             shipCD: ctn.shipCD,
             shipYear: ctn.shipYear,
             shipVoy: ctn.shipVoy,
@@ -71,7 +72,25 @@ const UpdateVGMInfor = () => {
           const containerNumbers = formattedContainer.map(
             (ctn: any) => ctn.cntrNo
           );
-          const responseVermass = await getVermassInfo([{ key: "cntrNo", type: FilterOperationType.In, value: containerNumbers, },]);
+
+          const shipKey = formattedContainer.map(
+            (ctn: any) => ctn.shipKey
+          );
+
+          const cntrClass = formattedContainer.map(
+            (ctn: any) => ctn.cntrClassCD
+          );
+
+          const responseVermass = await getVermassInfo([
+            { key: "cntrNo", type: FilterOperationType.IContains, value: containerNumbers, },
+            { key: "shipKey", type: FilterOperationType.IContains, value: shipKey, },
+            { key: "cntrClass", type: FilterOperationType.IContains, value: cntrClass, },
+          ]);
+
+          console.log(containerNumbers);
+          console.log(shipKey);
+          console.log(cntrClass);
+          
 
           const { data: vermassData } = responseVermass.data;
 

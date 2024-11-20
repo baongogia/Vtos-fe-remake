@@ -10,17 +10,18 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import {
-  AiOutlineBuild,
-  AiOutlineCompass,
   AiOutlineHome,
-  AiOutlineProduct,
-  AiOutlineProfile,
-  AiOutlineShoppingCart,
-  AiOutlineSolution,
-  AiOutlineTeam,
-  AiOutlineTruck,
+  AiOutlineSchedule,
 } from "react-icons/ai";
-import { IoCarOutline } from "react-icons/io5";
+import { GrPlan } from "react-icons/gr";
+import { BsJournalBookmark } from "react-icons/bs";
+import { IoIosFiling, IoIosList } from "react-icons/io";
+import { FiAnchor } from "react-icons/fi";
+import { MdOutlineConfirmationNumber, MdOutlineHomeRepairService, MdOutlinePreview, MdTrolley } from "react-icons/md";
+import { RiShipLine } from "react-icons/ri";
+import { GiCargoCrane } from "react-icons/gi";
+import { TbBrandGoogleBigQuery } from "react-icons/tb";
+
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -196,19 +197,19 @@ const SiderBerth: React.FC<SiderMainProps> = ({
   const t = useTranslations("SiderBerth");
 
   const menuMapping: MenuMapping = {
-    danh_sach_ben: { icon: <AiOutlineTeam />, title: t("terminals_list") },
-    danh_sach_bitt: { icon: <IoCarOutline />, title: t("bitt_list") },
+    danh_sach_ben: { icon: <FiAnchor />, title: t("terminals_list") },
+    danh_sach_bitt: { icon: <MdTrolley />, title: t("bitt_list") },
+    lich_trinh_tau: { icon: <AiOutlineSchedule />, title: t("train_schedule") },
 
-    lich_trich_tau: { icon: <IoCarOutline />, title: t("train_schedule") },
-    dang_ky_cau_ben: { icon: <AiOutlineBuild />, title: t("berth_register") },
-    thong_tin_tau_cap_ben: { icon: <AiOutlineSolution />, title: t("ship_arrival_information") },
-    xac_nhan_thong_tin_tau: { icon: <AiOutlineCompass />, title: t("confirm_ship_information") },
-    khai_bao_tau_cap_cang_khac: { icon: <AiOutlineProduct />, title: t("declare_ship_another_port"), },
-    dich_vu_tau: { icon: <AiOutlineProduct />, title: t("train_service"), },
-    danh_sach_thong_tin_tau_salan: { icon: <AiOutlineProduct />, title: t("ship_barge_information_list"), },
+    dang_ky_cau_ben: { icon: <GiCargoCrane />, title: t("berth_register") },
+    thong_tin_tau_cap_ben: { icon: <RiShipLine />, title: t("ship_arrival_information") },
+    xac_nhan_thong_tin_tau: { icon: <MdOutlineConfirmationNumber />, title: t("confirm_ship_information") },
+    khai_bao_tau_cap_cang_khac: { icon: <IoIosFiling />, title: t("declare_ship_another_port"), },
+    dich_vu_tau: { icon: <MdOutlineHomeRepairService />, title: t("train_service"), },
+    danh_sach_thong_tin_tau_salan: { icon: <IoIosList />, title: t("ship_barge_information_list"), },
 
-    xem_ke_hoach_ben: { icon: <AiOutlineProfile />, title: t("view_dock_plan") },
-    nhat_ky_theo_doi_sau: { icon: <AiOutlineProduct />, title: t("log_follow_up") },
+    xem_ke_hoach_ben: { icon: <MdOutlinePreview />, title: t("view_dock_plan") },
+    nhat_ky_theo_doi_sau: { icon: <BsJournalBookmark />, title: t("log_follow_up") },
   };
 
   const groupMapping: GroupMapping = {
@@ -220,13 +221,13 @@ const SiderBerth: React.FC<SiderMainProps> = ({
 
     ke_hoach: {
       title: t("title_group_2"),
-      icon: <AiOutlineTruck />,
+      icon: <GrPlan />,
       order: 2,
     },
 
     truy_van: {
       title: t("title_group_3"),
-      icon: <AiOutlineShoppingCart />,
+      icon: <TbBrandGoogleBigQuery />,
       order: 3,
     },
   };

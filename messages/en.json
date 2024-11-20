@@ -2151,13 +2151,16 @@
       "invalidData": "Some rows have invalid data. Please correct them before saving.",
       "processingRows": "Error processing rows: {error}",
       "invalidRowCount": "Please enter a valid number of rows to add.",
-      "deletingRows": "Error deleting rows: {error}"
+      "deletingRows": "Error deleting rows: {error}",
+      "enterValidRowsCount": "Please enter a valid number of rows to add."
     },
     "success": {
       "newCustomersAdded": "{count} new customers added successfully!",
       "customersUpdated": "{count} customers updated successfully!",
       "rowsAdded": "{count} rows added successfully!",
-      "rowsDeleted": "Selected rows deleted successfully!"
+      "rowsDeleted": "Selected rows deleted successfully!",
+      "saveData": "Data has been saved successfully!",
+      "enterValidRowsCount": "rows added successfully!"
     },
     "info": {
       "noChanges": "No changes to save."
@@ -3551,5 +3554,71 @@
     "title_group_1": "Define",
     "title_group_2": "Plan",
     "title_group_3": "Query"
+  },
+  "TerminalsList": {
+    "enterRowsCount": "Number of rows you want to add: ",
+    "search": "Search by dock code...",
+    "dockCode": "Dock code",
+    "depth": "Depth",
+    "weight": "Weight",
+    "meterFrom": "From meter",
+    "meterTo": "To meter",
+    "equipment": "Equipment",
+    "order": "Order",
+    "group": "Group",
+    "note": "Note",
+    "error": {
+      "notDeleteRow": "No rows selected to delete."
+    },
+    "success": {
+      "deleteRow": "Selected rows deleted successfully!"
+    }
+  },
+  "BittList": {
+    "enterRowsCount": "Number of rows you want to add: ",
+    "search": "Search by code...",
+    "dockCode": "Dock code",
+    "bittCode": "Bitt code",
+    "meterFrom": "From meter",
+    "meterTo": "To meter",
+    "note": "Note",
+    "error": {
+      "notDeleteRow": "No rows selected to delete."
+    },
+    "success": {
+      "deleteRow": "Selected rows deleted successfully!"
+    }
+  },
+  "BerthRegister": {
+    "enterRowsCount": "Number of rows you want to add: ",
+    "shipCode": "Ship Code",
+    "shipName": "Ship Name",
+    "year": "Year",
+    "voyage": "Voyage",
+    "operator": "Operator",
+    "callOn": "Call-On",
+    "dockCode": "Dock Code",
+    "bittCode": "Bitt Code",
+    "alongSide": "Along Side",
+    "fromPOS": "From POS",
+    "serviceIn": "Service In",
+    "serviceOut": "Service Out",
+    "deliveryPort": "Delivery Port",
+    "note": "Note",
+    "monthChoose": "Choose Month",
+    "month1": "January",
+    "month2": "February",
+    "month3": "March",
+    "month4": "April",
+    "month5": "May",
+    "month6": "June",
+    "month7": "July",
+    "month8": "August",
+    "month9": "September",
+    "month10": "October",
+    "month11": "November",
+    "month12": "December",
+    "yearChoose": "Choose Year",
+    "search": "Search..."
   }
 }
