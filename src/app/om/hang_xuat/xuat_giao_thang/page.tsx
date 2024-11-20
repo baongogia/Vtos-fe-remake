@@ -26,6 +26,7 @@ import { toast } from "react-toastify";
 
 interface FormValues {
   searchTerm: string;
+  shipKeyFromForm: string;
   cntrNo?: string;
   oprCD?: string;
   size?: string;
@@ -205,16 +206,16 @@ const DirectDelivery: React.FC = () => {
                   <Form.Item name="oprCD">
                     <CoperatorSelect
                       isOpr
-                      style={{ width: "100%", height: "100%" }}
-                      placeholder={`${t("kt")}`}
+                      style={{ width: "100%", height: "36px" }}
+                      label={`${t("kt")}`}
                     />
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
                   <Form.Item name="isoSZPT">
                     <Cselect
-                      style={{ width: "100%", height: "100%" }}
-                      placeholder={`${t("size")}`}
+                      style={{ width: "100%", height: "36px" }}
+                      label={`${t("size")}`}
                       options={[
                         { value: "20", label: "20" },
                         { value: "40", label: "40" },
@@ -225,6 +226,7 @@ const DirectDelivery: React.FC = () => {
                 </Col>
                 <Col span={2}>
                   <Button
+                    htmlType="submit"
                     className="btn-query"
                     type="default"
                     style={{

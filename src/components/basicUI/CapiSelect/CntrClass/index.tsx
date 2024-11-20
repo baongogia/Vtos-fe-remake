@@ -1,3 +1,4 @@
+import { getCntrClass } from "@/services/ca/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 
@@ -18,8 +19,8 @@ type MySelectProps = Pick<
 };
 
 type CntrClassData = {
-  cntrClassName: string;
-  cntrClassCode: string;
+  classCode: string;
+  className: string;
 };
 
 const CntrClassSelect: React.FC<MySelectProps> = ({
@@ -35,23 +36,21 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
   label,
 }) => {
   const [cntrClass, setCntrClass] = useState<CntrClassData[]>([]);
-  const [isFocused, setIsFocused] = useState(false);
-  const hasValue = !!value; // Kiểm tra có giá trị hay không
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
   const fetchCntrClass = async () => {
     try {
-      //   const res = await getOperator();
-      //   const allData = res.data.data;
-      const allData = [
-        { id: "1", value: "Import" },
-        { id: "2", value: "Storage Empty" },
-        { id: "3", value: "Export" },
-        { id: "4", value: "Import Storage" },
-        { id: "5", value: "Empty" },
-      ];
+      const res = await getCntrClass();
+      const allData = res.data.data;
       const formattedData: CntrClassData[] = allData.map(
-        (cntrClass: { id: string; value: string }): CntrClassData => ({
-          cntrClassName: cntrClass.value || "",
-          cntrClassCode: String(cntrClass.id) || "",
+        (cntrClass: {
+          classCode: string;
+          className: string;
+        }): CntrClassData => ({
+          className: cntrClass.className || "",
+          classCode: cntrClass.classCode || "",
         })
       );
       setCntrClass(formattedData);
@@ -66,9 +65,9 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
 
   return (
     <div
-      className={`custom-select-container ${
-        hasValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`} // Thêm class "disabled"
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
+        disabled ? "disabled" : ""
+      }`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -78,10 +77,8 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
         value={value}
         onChange={(val, option) => {
           onChange?.(val, option);
-          setIsFocused(!!val);
+          setIsLabelFloating(!!val || val === null);
         }}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(!!value)}
         placeholder={placeholder}
         disabled={disabled}
         style={style}
@@ -89,11 +86,10 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" }, // Add a null option with an empty label
-          ...cntrClass.map((cntrClass) => ({
-            key: cntrClass.cntrClassCode,
-            value: cntrClass.cntrClassCode,
-            label: cntrClass.cntrClassName,
+          ...cntrClass.map((cntrClass, index) => ({
+            key: `${cntrClass.classCode}-${index}`,
+            value: cntrClass.classCode,
+            label: cntrClass.className,
           })),
         ]}
       />

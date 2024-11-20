@@ -208,3 +208,13 @@ export const getTransit = (searchFilter = []) => {
 export const getStateMode = () => {
   return api.get(`/v1/category/state-mode?${limit}`);
 };
+
+// Cảng xếp
+export const getCangXep = () => {
+  return api.get(`/v1/category/cang-xep?${limit}`);
+};
+
+// Hướng (cntr class)
+export const getCntrClass = () => {
+  return api.get(`/v1/category/class-mode?${limit}`);
+};

@@ -1,0 +1,99 @@
+import "@/components/styles/CustomSelect.scss";
+import { getCangXep } from "@/services/ca/api";
+import { Select, SelectProps } from "antd";
+import React, { useEffect, useState } from "react";
+
+type MySelectProps = Pick<
+  SelectProps,
+  | "value"
+  | "onChange"
+  | "placeholder"
+  | "disabled"
+  | "style"
+  | "showSearch"
+  | "mode"
+  | "className"
+  | "defaultValue"
+  | "allowClear"
+> & {
+  label?: string;
+};
+
+type podData = {
+  portCD: string;
+};
+
+const CPortSelect: React.FC<MySelectProps> = ({
+  value,
+  defaultValue,
+  onChange,
+  placeholder,
+  disabled,
+  style,
+  showSearch = true,
+  className,
+  mode,
+  label,
+}) => {
+  const [pod, setPod] = useState<podData[]>([]);
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
+
+  const fetchDataCus = async () => {
+    try {
+      const res = await getCangXep();
+      const allData = res.data;
+      const formattedData: podData[] = allData.map(
+        (pod: { portCD: string }): podData => ({
+          portCD: pod.portCD || "",
+        })
+      );
+      setPod(formattedData);
+    } catch (error) {
+      console.error("Error fetching port data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchDataCus();
+  }, []);
+
+  return (
+    <div
+      className={`custom-select-container ${
+        isLabelFloating ? "focused" : ""
+      }  ${disabled ? "disabled" : ""}`}
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value === null ? "*" : value}
+        onChange={(val, option) => {
+          setIsLabelFloating(!!val || val === null);
+          onChange?.(val === null ? null : val, option);
+        }}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={{ height: 36, ...style }}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={[
+          { key: "0", value: null, label: "*" },
+          ...pod.map((port) => ({
+            key: port.portCD,
+            value: port.portCD,
+            label: port.portCD,
+          })),
+        ]}
+      />
+    </div>
+  );
+};
+
+export default CPortSelect;

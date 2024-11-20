@@ -900,7 +900,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                     <Col className="gutter-row" span={5}>
                       <Form.Item name="status">
                         <Cselect
-                          placeholder={t("status")}
+                          label={t("status")}
                           style={{
                             width: "100%",
                             height: "36px",
@@ -930,14 +930,14 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                             width: "100%",
                             height: "36px",
                           }}
-                          placeholder={t("dischargePort")}
+                          label={t("dischargePort")}
                         />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
                       <Form.Item name="cargoTypeCD">
                         <CcargoTypeSelect
-                          placeholder={t("protype")}
+                          label={t("protype")}
                           style={{
                             width: "100%",
                             height: "36px",
@@ -949,7 +949,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                       <Form.Item name="oprCD">
                         <CoperatorSelect
                           isOpr
-                          placeholder={t("operator")}
+                          label={t("operator")}
                           style={{
                             width: "100%",
                             height: "36px",
