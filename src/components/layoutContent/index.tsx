@@ -36,7 +36,7 @@ function LayoutContent({
       <section
         style={{
           display: "flex",
-          gap: "24px",
+          gap: "12px",
           backgroundColor: "transparent",
           borderRadius: "10px",
         }}

@@ -130,6 +130,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
       const contType = values.contType;
       const contSize = values.contSize;
       const statusSelected = values.statusSelected;
+      const cjMode = values.cjMode;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
@@ -138,7 +139,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
             values[key] !== "" &&
             key !== "contType" &&
             key !== "contSize" &&
-            key !== "statusSelected"
+            key !== "cjMode"
         )
         .map((key) => ({
           key,
@@ -149,7 +150,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         searchFilter,
         contType,
         contSize,
-        statusSelected
+        statusSelected,
+        cjMode
       );
       const fetchedData = res.data.data;
       setTotalContainers(fetchedData.length);
@@ -725,26 +727,24 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     gutter={12}
                   >
                     <Col className="gutter-row" span={12}>
-                      <Form.Item name="bookingNo">
+                      <Form.Item name="bookingNo" style={{ marginTop: "12px" }}>
                         <BookingNoSelect
                           label={t("bookingNumber")}
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                         />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={12}>
-                      <Form.Item name="oprCD">
+                      <Form.Item name="oprCD" style={{ marginTop: "12px" }}>
                         <CoperatorSelect
                           isOpr
                           label={t("kt")}
                           style={{
                             width: "100%",
                             height: "36px",
-                            marginTop: "16.5px",
                           }}
                         />
                       </Form.Item>
@@ -798,7 +798,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       {
                         span: 5,
                         title: t("size"),
-                        name: "localSZPT",
+                        name: "contSize",
                         options: [
                           { defaultValue: "all", label: "*" },
                           { value: "20", label: "20" },
@@ -809,11 +809,11 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       {
                         span: 5,
                         title: t("method"),
-                        name: "dMethodCD",
+                        name: "cjMode",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "22R1", label: t("exportport") },
-                          { value: "CTAU", label: t("exportstraight") },
+                          { value: "XTAU", label: t("exportport") },
+                          { value: "XGTH", label: t("exportstraight") },
                         ],
                       },
                       {

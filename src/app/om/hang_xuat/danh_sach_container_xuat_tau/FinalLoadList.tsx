@@ -67,7 +67,16 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
-
+  const [totalContainers, setTotalContainers] = useState(0);
+  const [totalWeight, setTotalWeight] = useState(0);
+  const [contCount, setContCount] = useState({
+    "20E": 0,
+    "20F": 0,
+    "40E": 0,
+    "40F": 0,
+    "45E": 0,
+    "45F": 0,
+  });
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
 
@@ -110,12 +119,16 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
   const handleQuery = async () => {
     try {
       const values = await form.validateFields();
+      const contSize = values.contSize;
+      const cjMode = values.cjMode;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
             values[key] !== undefined &&
             values[key] !== null &&
-            values[key] !== ""
+            values[key] !== "" &&
+            key !== "contSize" &&
+            key !== "cjMode"
         )
         .map((key) => ({
           key,
@@ -123,8 +136,14 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           value: values[key],
         }));
 
-      const res = await getCntrDetails(searchFilter);
+      const res = await getCntrDetails(searchFilter, contSize, cjMode);
       const fetchedData = res.data.data;
+      setTotalContainers(fetchedData.length);
+      const totalWeightSum = fetchedData.reduce(
+        (sum: number, item: any) => sum + (parseFloat(item.cmdWeight) || 0),
+        0
+      );
+      setTotalWeight(totalWeightSum);
       if (
         fetchedData.some((item: dtoCntrDetails) => item.shipKey === shipKey)
       ) {
@@ -133,6 +152,33 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         );
         setrowDataTemp(filteredData);
         setRowData(filteredData);
+        const newCount = {
+          "20E": 0,
+          "20F": 0,
+          "40E": 0,
+          "40F": 0,
+          "45E": 0,
+          "45F": 0,
+        };
+
+        filteredData.forEach((item: any) => {
+          const isoSizeType = item.isoSZTP;
+          const status = item.status;
+          if (isoSizeType === "20" && status === "F") {
+            newCount["20F"] += 1;
+          } else if (isoSizeType === "20" && status === "E") {
+            newCount["20E"] += 1;
+          } else if (isoSizeType === "40" && status === "F") {
+            newCount["40F"] += 1;
+          } else if (isoSizeType === "40" && status === "E") {
+            newCount["40E"] += 1;
+          } else if (isoSizeType.startsWith("45") && status === "F") {
+            newCount["45F"] += 1;
+          } else if (isoSizeType.startsWith("45") && status === "E") {
+            newCount["45E"] += 1;
+          }
+        });
+        setContCount(newCount);
       } else {
         console.log("No data matches the current shipKey in localStorage.");
         setRowData([]);
@@ -969,22 +1015,22 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                       {
                         span: 5,
                         title: t("size"),
-                        name: "localSZPT",
+                        name: "contSize",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "20DC", label: "20" },
-                          { value: "40DC", label: "40" },
-                          { value: "45DC", label: "45" },
+                          { value: "20", label: "20" },
+                          { value: "40", label: "40" },
+                          { value: "45", label: "45" },
                         ],
                       },
                       {
                         span: 6,
                         title: t("method"),
-                        name: "dMethodCD",
+                        name: "cjMode",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "22R1", label: t("exportport") },
-                          { value: "CTAU", label: t("exportstraight") },
+                          { value: "XTAU", label: t("exportport") },
+                          { value: "XGTH", label: t("exportstraight") },
                         ],
                       },
                       {
@@ -1173,25 +1219,12 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                 }}
               >
                 <span>
-                  <b>20F: </b>0
+                  <b>20F: </b>
+                  {contCount["20F"]}
                 </span>
                 <span>
-                  <b>20F: </b>0
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>40F: </b>0
-                </span>
-                <span>
-                  <b>40F: </b>0
+                  <b>20E: </b>
+                  {contCount["20E"]}
                 </span>
               </div>
               <div
@@ -1203,10 +1236,29 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                 }}
               >
                 <span>
-                  <b>45F: </b>0
+                  <b>40F: </b>
+                  {contCount["40F"]}
                 </span>
                 <span>
-                  <b>45F: </b>0
+                  <b>40E: </b>
+                  {contCount["40E"]}
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}
+              >
+                <span>
+                  <b>45F: </b>
+                  {contCount["45F"]}
+                </span>
+                <span>
+                  <b>45E: </b>
+                  {contCount["45E"]}
                 </span>
               </div>
               <div
@@ -1220,7 +1272,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                 }}
               >
                 <span>
-                  <b>{t("totalcont")}: </b>0.0000
+                  <b>{t("totalcont")}: </b>
+                  {totalContainers}
                 </span>
                 <span
                   style={{
@@ -1239,7 +1292,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
               }}
               className=""
             >
-              <b> {t("totalweight")}</b>:0
+              <b> {t("totalweight")}: </b>
+              {totalWeight}
             </div>
           </div>
         }

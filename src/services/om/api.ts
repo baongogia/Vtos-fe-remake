@@ -188,9 +188,24 @@ export const getProductManifest = (searchFilter = []) => {
 };
 
 // Sơ đồ hầm hàng + ds container xuất tàu - Tab3
-export const getCntrDetails = (searchFilter: SearchFilter[] = []) => {
+export const getCntrDetails = (
+  searchFilter: SearchFilter[] = [],
+  contSize?: string,
+  cjMode?: string,
+  contType?: string,
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-cntr-detail?${queryString}`);
+  let url = `/v1/om/all-cntr-detail?${queryString}`;
+  if (contSize !== undefined) {
+    url += `&contSize=${contSize}`;
+  }
+  if (cjMode !== undefined) {
+    url += `&cjMode=${cjMode}`;
+  }
+  if (contType !== undefined) {
+    url += `&contType=${contType}`;
+  }
+  return api.get(url);
 };
 
 export const updateCntrDetailsExport = (id: string, data: dtoCntrDetails) => {
@@ -248,12 +263,16 @@ export const deteleArea = (id: string) => {
 // Cập nhật tờ khai hq
 export const getTKHQ = (
   searchFilter: SearchFilter[] = [],
-  cntrSize?: string
+  cntrSize?: string[],
+  cntrProperty?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/find-to-khai-hq?${queryString}`;
   if (cntrSize !== undefined) {
-    url += `cntrSize=${cntrSize}`;
+    url += `&cntrSize=${encodeURIComponent(JSON.stringify(cntrSize))}`;
+  }
+  if (cntrProperty !== undefined) {
+    url += `&cntrProperty=${encodeURIComponent(JSON.stringify(cntrProperty))}`;
   }
   return api.get(url);
 };
@@ -313,7 +332,8 @@ export const getListContainerExportParams = (
   searchFilter: SearchFilter[] = [],
   contType?: string,
   contSize?: string,
-  statusSelected?: number
+  statusSelected?: number,
+  cjMode?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/all-mnf-ld?${queryString}`;
@@ -325,6 +345,9 @@ export const getListContainerExportParams = (
   }
   if (statusSelected !== undefined) {
     url += `&statusSelected=${statusSelected}`;
+  }
+  if (cjMode !== undefined) {
+    url += `&cjMode=${cjMode}`;
   }
   return api.get(url);
 };

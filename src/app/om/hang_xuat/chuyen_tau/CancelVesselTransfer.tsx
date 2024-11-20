@@ -4,7 +4,7 @@ import ActionButtons from "@/components/action-button";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import Cselect from "@/components/basicUI/Cselect";
+import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
@@ -69,12 +69,16 @@ const CancelVesselTransfer: React.FC = () => {
   const handleQuery = async () => {
     try {
       const values = await form.validateFields();
+      const contSize = values.contSize;
+      const cjMode = values.cjMode;
+      const contType = values.contType;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
             values[key] !== undefined &&
             values[key] !== null &&
-            values[key] !== ""
+            values[key] !== "" &&
+            key !== "contType"
         )
         .map((key) => ({
           key,
@@ -82,7 +86,12 @@ const CancelVesselTransfer: React.FC = () => {
           value: values[key],
         }));
 
-      const res = await getCntrDetails(searchFilter);
+      const res = await getCntrDetails(
+        searchFilter,
+        contSize,
+        cjMode,
+        contType
+      );
       const fetchedData = res.data.data;
       if (
         fetchedData.some((item: dtoCntrDetails) => item.shipKey === shipKey)
@@ -263,17 +272,16 @@ const CancelVesselTransfer: React.FC = () => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={3}>
-                      <Form.Item name="status" style={{ marginTop: "16.5px" }}>
-                        <Cselect
-                          label={t("status")}
+                      <Form.Item
+                        name="cmStatus"
+                        style={{ marginTop: "16.5px" }}
+                      >
+                        <CStateModeSelect
+                          label={`${t("status")}`}
                           style={{
                             width: "100%",
                             height: "36px",
                           }}
-                          options={[
-                            { value: "1", label: "Full" },
-                            { value: "2", label: "Empty" },
-                          ]}
                         />
                       </Form.Item>
                     </Col>
@@ -404,27 +412,27 @@ const CancelVesselTransfer: React.FC = () => {
             </div>
           </>
         }
-        content2={
-          <div className="">
-            <AgGridComponent
-              rowData={[
-                { shipcode: "SC001", year: "2023" },
-                { shipcode: "SC002", year: "2024" },
-              ]}
-              columnDefs={[
-                {
-                  field: "shipcode",
-                  headerName: t("shipcode"),
-                  editable: true,
-                },
-                { field: "year", headerName: t("year"), editable: true },
-              ]}
-              gridRef={gridRef}
-              maxRowsVisible={2}
-              columnFlex={1}
-            />
-          </div>
-        }
+        // content2={
+        //   <div className="">
+        //     <AgGridComponent
+        //       rowData={[
+        //         { shipcode: "SC001", year: "2023" },
+        //         { shipcode: "SC002", year: "2024" },
+        //       ]}
+        //       columnDefs={[
+        //         {
+        //           field: "shipcode",
+        //           headerName: t("shipcode"),
+        //           editable: true,
+        //         },
+        //         { field: "year", headerName: t("year"), editable: true },
+        //       ]}
+        //       gridRef={gridRef}
+        //       maxRowsVisible={2}
+        //       columnFlex={1}
+        //     />
+        //   </div>
+        // }
       />
     </div>
   );
