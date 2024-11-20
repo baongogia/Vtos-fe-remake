@@ -10,7 +10,6 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
-import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -22,7 +21,7 @@ import { getTKHQ } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form, InputNumber, message, Modal } from "antd";
+import { Button, Checkbox, Form, InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -44,8 +43,30 @@ const CustomsDeclarationUpdate: React.FC = () => {
   const t = useTranslations("CustomsDeclarationUpdate");
   const [searchTerm, setSearchTerm] = useState("");
   const [shipKey, setShipKey] = useState("");
-
+  const options = ["20", "40", "45"];
+  const options2 = ["dry", "reefer", "other"];
+  const defaultCheckedValues = ["All", ...options];
+  const defaultCheckedValues2 = ["All", ...options2];
+  const [checkedValues, setCheckedValues] =
+    useState<string[]>(defaultCheckedValues);
+  const [checkedValues2, setCheckedValues2] = useState<string[]>(
+    defaultCheckedValues2
+  );
   const [form] = Form.useForm();
+  const handleCheckboxChange = (values: string[]) => {
+    if (values.includes("All")) {
+      setCheckedValues(["All", ...options]);
+    } else {
+      setCheckedValues(values);
+    }
+  };
+  const handleCheckboxChange2 = (values: string[]) => {
+    if (values.includes("All")) {
+      setCheckedValues2(["All", ...options]);
+    } else {
+      setCheckedValues2(values);
+    }
+  };
 
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
@@ -84,21 +105,31 @@ const CustomsDeclarationUpdate: React.FC = () => {
     try {
       const values = await form.validateFields();
       const storedShipKey = localStorage.getItem("shipKey");
-      const cntrSize = values.cntrSize;
+      const filteredCheckedValues = checkedValues?.filter(
+        (value) => value !== "All"
+      );
+      const filteredCheckedValues2 = checkedValues2?.filter(
+        (value) => value !== "All"
+      );
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
             values[key] !== undefined &&
             values[key] !== null &&
             values[key] !== "" &&
-            key !== "cntrSize"
+            key !== "cntrSize" &&
+            key !== "cntrProperty"
         )
         .map((key) => ({
           key,
           type: FilterOperationType.IContains,
           value: values[key],
         }));
-      const res = await getTKHQ(searchFilter, cntrSize);
+      const res = await getTKHQ(
+        searchFilter,
+        filteredCheckedValues,
+        filteredCheckedValues2
+      );
       const fetchedData = res.data.data;
       if (fetchedData.some((item: dtoTkhq) => item.shipKey === storedShipKey)) {
         const filteredData = fetchedData.filter(
@@ -122,60 +153,6 @@ const CustomsDeclarationUpdate: React.FC = () => {
     fetchData(searchTerm);
   }, [searchTerm]);
 
-  const [sizeChecks, setSizeChecks] = useState({
-    all: false,
-    size20: false,
-    size40: false,
-    size45: false,
-  });
-
-  const [characteristicsChecks, setCharacteristicsChecks] = useState({
-    all: false,
-    dry: false,
-    reffer: false,
-    other: false,
-  });
-
-  const handleSizeChange = (key: keyof typeof sizeChecks) => {
-    if (key === "all") {
-      const allSelected = !sizeChecks.all;
-      setSizeChecks({
-        all: allSelected,
-        size20: allSelected,
-        size40: allSelected,
-        size45: allSelected,
-      });
-    } else {
-      const newSizeChecks = { ...sizeChecks, [key]: !sizeChecks[key] };
-      newSizeChecks.all =
-        newSizeChecks.size20 && newSizeChecks.size40 && newSizeChecks.size45;
-      setSizeChecks(newSizeChecks);
-    }
-  };
-
-  const handleCharacteristicsChange = (
-    key: keyof typeof characteristicsChecks
-  ) => {
-    if (key === "all") {
-      const allSelected = !characteristicsChecks.all;
-      setCharacteristicsChecks({
-        all: allSelected,
-        dry: allSelected,
-        reffer: allSelected,
-        other: allSelected,
-      });
-    } else {
-      const newCharacteristicsChecks = {
-        ...characteristicsChecks,
-        [key]: !characteristicsChecks[key],
-      };
-      newCharacteristicsChecks.all =
-        newCharacteristicsChecks.dry &&
-        newCharacteristicsChecks.reffer &&
-        newCharacteristicsChecks.other;
-      setCharacteristicsChecks(newCharacteristicsChecks);
-    }
-  };
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -341,35 +318,31 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 >
                   <div style={{ fontWeight: 500 }}>{t("size")}</div>
                   <Form.Item name="cntrSize">
-                    <div style={{ display: "flex", gap: "12px" }}>
-                      <CcheckBox
-                        checked={sizeChecks.all}
-                        onChange={() => handleSizeChange("all")}
-                        value="all"
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "12px",
+                      }}
+                    >
+                      <Checkbox.Group
+                        value={checkedValues}
+                        defaultValue={defaultCheckedValues}
+                        onChange={handleCheckboxChange}
                       >
-                        {t("All")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={sizeChecks.size20}
-                        onChange={() => handleSizeChange("size20")}
-                        value="20"
-                      >
-                        {"20'"}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={sizeChecks.size40}
-                        onChange={() => handleSizeChange("size40")}
-                        value="40"
-                      >
-                        {"40'"}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={sizeChecks.size45}
-                        onChange={() => handleSizeChange("size45")}
-                        value="45"
-                      >
-                        {"45'"}
-                      </CcheckBox>
+                        <Checkbox value="All" style={{ marginRight: "20px" }}>
+                          Tất cả
+                        </Checkbox>
+                        {options.map((option) => (
+                          <Checkbox
+                            key={option}
+                            value={option}
+                            disabled={checkedValues.includes("All")}
+                            style={{ marginRight: "20px" }}
+                          >
+                            {option}
+                          </Checkbox>
+                        ))}
+                      </Checkbox.Group>
                     </div>
                   </Form.Item>
 
@@ -385,30 +358,37 @@ const CustomsDeclarationUpdate: React.FC = () => {
                       {t("Characteristics")}
                     </div>
                     <div style={{ display: "flex", gap: "12px" }}>
-                      <CcheckBox
-                        checked={characteristicsChecks.all}
-                        onChange={() => handleCharacteristicsChange("all")}
-                      >
-                        {t("All")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.dry}
-                        onChange={() => handleCharacteristicsChange("dry")}
-                      >
-                        {t("Dry")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.reffer}
-                        onChange={() => handleCharacteristicsChange("reffer")}
-                      >
-                        {t("Reffer")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.other}
-                        onChange={() => handleCharacteristicsChange("other")}
-                      >
-                        {t("Other")}
-                      </CcheckBox>
+                      <Form.Item name="cntrProperty">
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "12px",
+                          }}
+                        >
+                          <Checkbox.Group
+                            value={checkedValues2}
+                            defaultValue={defaultCheckedValues2}
+                            onChange={handleCheckboxChange2}
+                          >
+                            <Checkbox
+                              value="All"
+                              style={{ marginRight: "20px" }}
+                            >
+                              Tất cả
+                            </Checkbox>
+                            {options2.map((option) => (
+                              <Checkbox
+                                key={option}
+                                value={option}
+                                disabled={checkedValues2.includes("All")}
+                                style={{ marginRight: "20px" }}
+                              >
+                                {option}
+                              </Checkbox>
+                            ))}
+                          </Checkbox.Group>
+                        </div>
+                      </Form.Item>
                     </div>
                   </div>
                 </div>

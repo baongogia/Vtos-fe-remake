@@ -137,6 +137,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       const contType = values.contType;
       const contSize = values.contSize;
       const statusSelected = values.statusSelected;
+      const cjMode = values.cjMode;
       const searchFilter = Object.keys(values)
         .filter(
           (key) =>
@@ -144,7 +145,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             values[key] !== null &&
             values[key] !== "" &&
             key !== "statusSelected" &&
-            key !== "contSize"
+            key !== "contSize" &&
+            key !== "cjMode"
         )
         .map((key) => ({
           key,
@@ -155,7 +157,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         searchFilter,
         contType,
         contSize,
-        statusSelected
+        statusSelected,
+        cjMode
       );
       const fetchedData = res.data.data;
       setTotalContainers(fetchedData.length);
@@ -1116,12 +1119,12 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                       {
                         span: 6,
                         title: t("method"),
-                        name: "dMethodCD",
+                        name: "cjMode",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "22R1", label: t("exportport") },
+                          { value: "XTAU", label: t("exportport") },
                           {
-                            value: "CTAU",
+                            value: "XGTH",
                             label: t("exportstraight"),
                           },
                         ],

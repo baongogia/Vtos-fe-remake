@@ -138,9 +138,9 @@ const DirectDelivery: React.FC = () => {
         editable: true,
       },
       { field: "bookNo", headerName: t("bookingNo"), editable: true },
-      { field: "dMethod.dMethodCD", headerName: t("planCode"), editable: true },
+      { field: "cjModeCD", headerName: t("planCode"), editable: true },
       {
-        field: "dMethod.methodName",
+        field: "dMethodCD",
         headerName: t("gnMethod"),
         editable: true,
       },
