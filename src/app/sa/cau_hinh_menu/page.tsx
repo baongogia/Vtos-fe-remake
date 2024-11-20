@@ -61,6 +61,12 @@ function MenuConfiguration() {
       headerName: "Danh mục",
       field: "menu",
       flex: 2,
+      cellStyle: (params) => {
+        if (params.data.type === "child") {
+          return { display: "none" };
+        }
+        return { display: "block" };
+      },
       cellRenderer: (params: CellRendererParams) => {
         if (params.data.type === "parent") {
           return (
@@ -173,7 +179,7 @@ function MenuConfiguration() {
       children: [
         {
           type: "child",
-          menu: "",
+          menu: "Nhóm 1",
           function: "Xem Booking",
           all: false,
           view: true,
@@ -183,7 +189,7 @@ function MenuConfiguration() {
         },
         {
           type: "child",
-          menu: "",
+          menu: "Nhóm 1",
           function: "Chỉnh sửa Booking",
           all: false,
           view: true,
@@ -202,11 +208,11 @@ function MenuConfiguration() {
       add: true,
       edit: true,
       delete: true,
-      isExpanded: false, // Giá trị mặc định
+      isExpanded: false,
       children: [
         {
           type: "child",
-          menu: "",
+          menu: "Nhóm 2",
           function: "Xem Container",
           all: false,
           view: true,
@@ -216,7 +222,7 @@ function MenuConfiguration() {
         },
         {
           type: "child",
-          menu: "",
+          menu: "Nhóm 2",
           function: "Xóa Container",
           all: false,
           view: false,
@@ -260,15 +266,16 @@ function MenuConfiguration() {
         } else if (
           item.type === "child" &&
           updatedData.some(
-            (parent) => parent.menu === row.menu && parent.isExpanded
+            (parent) =>
+              parent.menu === item.menu &&
+              parent.type === "parent" &&
+              parent.isExpanded
           )
         ) {
-          acc.push(item); // Giữ lại các dòng con đang thuộc dòng cha mở rộng
+          acc.push(item);
         }
         return acc;
       }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
-
-      // Cập nhật dữ liệu hiển thị
       setGridData(flattenedData);
     }
   };
