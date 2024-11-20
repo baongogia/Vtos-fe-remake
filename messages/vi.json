@@ -2170,7 +2170,8 @@
       "serverInfor": "Lỗi khi lấy dữ liệu từ server",
       "uploadData": "Lỗi khi tải dữ liệu container",
       "undefineUpdateID": "Không tìm thấy ID để cập nhật!",
-      "updateInfor": "Lỗi khi cập nhật thông tin: "
+      "updateInfor": "Lỗi khi cập nhật thông tin: ",
+      "enterValidRowsCount": "Vui lòng nhập số hàng hợp lệ để thêm."
     },
     "success": {
       "newCustomersAdded": "Đã thêm thành công {count} khách hàng mới!",
@@ -2178,7 +2179,9 @@
       "update": "Đã cập nhật thành công {count} dòng!",
       "rowsAdded": "Đã thêm thành công {count} dòng!",
       "rowsDeleted": "Đã xóa thành công các dòng đã chọn!",
-      "updateInfor": "Cập nhật thông tin thành công!"
+      "updateInfor": "Cập nhật thông tin thành công!",
+      "saveData": "Lưu thông tin thành công!",
+      "enterValidRowsCount": "hàng đã được thêm thành công!"
     },
     "info": {
       "noChanges": "Không có thay đổi nào cần lưu."
@@ -3572,5 +3575,60 @@
     "title_group_1": "Định nghĩa",
     "title_group_2": "Kế hoạch",
     "title_group_3": "Truy vấn"
+  },
+  "TerminalsList": {
+    "enterRowsCount": "Số dòng bạn muốn thêm: ",
+    "search": "Tìm kiếm bằng mã bến...",
+    "dockCode": "Mã bến",
+    "depth": "Độ sâu",
+    "weight": "Trọng tải",
+    "meterFrom": "Từ mét",
+    "meterTo": "Đến mét",
+    "equipment": "Thiết bị",
+    "order": "Thứ tự",
+    "group": "Nhóm",
+    "note": "Ghi chú"
+  },
+  "BittList": {
+    "enterRowsCount": "Số dòng bạn muốn thêm: ",
+    "search": "Tìm kiếm bằng mã...",
+    "dockCode": "Mã bến",
+    "bittCode": "Mã Bitt",
+    "meterFrom": "Từ mét",
+    "meterTo": "Đến mét",
+    "note": "Ghi chú"
+  },
+  "BerthRegister": {
+    "enterRowsCount": "Số dòng bạn muốn thêm: ",
+    "shipCode":"Mã tàu",
+    "shipName":"Tên tàu",
+    "year": "Năm",
+    "voyage":"Chuyến",
+    "operator":"Hãng khai thác",
+    "callOn": "Call-On",
+    "dockCode":"Mã bến",
+    "bittCode":"Mã Bitt",
+    "alongSide": "Along Side",
+    "fromPOS": "From POS",
+    "serviceIn":"Dịch vụ vào",
+    "serviceOut": "Dịch vụ ra",
+    "deliveryPort":"Cảng giao nhận",
+    "note":"Ghi chú",
+    "monthChoose": "Chọn tháng",
+    "month1": "Tháng 1",
+    "month2": "Tháng 2",
+    "month3": "Tháng 3",
+    "month4": "Tháng 4",
+    "month5": "Tháng 5",
+    "month6": "Tháng 6",
+    "month7": "Tháng 7",
+    "month8": "Tháng 8",
+    "month9": "Tháng 9",
+    "month10": "Tháng 10",
+    "month11": "Tháng 11",
+    "month12": "Tháng 12",
+    "yearChoose": "Chọn năm",
+    "search": "Tìm kiếm...",
+    "query":"Truy vấn"
   }
 }
