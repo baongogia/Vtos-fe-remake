@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DatePicker } from "antd";
 import type { DatePickerProps } from "antd";
 import "@/components/styles/CustomSelect.scss";
@@ -32,15 +32,15 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
   defaultValue,
   label,
 }) => {
-  const [isFocused, setIsFocused] = useState(false);
-
-  const hasValue = !!value || !!defaultValue; // Kiểm tra có giá trị hay không
-
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
   return (
     <div
-      className={`custom-select-container ${
-        hasValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`} // Thêm class "disabled"
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
+        disabled ? "disabled" : ""
+      }`}
     >
       {label && <label className="floating-label">{label}</label>}
       <DatePicker
@@ -50,10 +50,8 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
         value={value}
         onChange={(val, option) => {
           onChange?.(val, option);
-          setIsFocused(!!val); // Focus dựa trên giá trị mới
+          setIsLabelFloating(!!val || val === null);
         }}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)} // Xóa trạng thái focus
         placeholder={placeholder}
         disabled={disabled}
         style={style}

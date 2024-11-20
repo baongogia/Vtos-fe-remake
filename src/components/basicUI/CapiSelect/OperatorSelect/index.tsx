@@ -61,8 +61,10 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
   cusType,
 }) => {
   const [operators, setOperators] = useState<OperatorData[]>([]);
-  const [isFocused, setIsFocused] = useState(false);
-  const hasValue = !!value; // Kiểm tra có giá trị hay không
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
   const fetchOperators = async () => {
     try {
       const searchFilter: any = isOpr
@@ -136,9 +138,9 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
 
   return (
     <div
-      className={`custom-select-container ${
-        hasValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`} // Thêm class "disabled"
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
+        disabled ? "disabled" : ""
+      }`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -148,10 +150,8 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
         value={value}
         onChange={(val, option) => {
           onChange?.(val, option);
-          setIsFocused(!!val);
+          setIsLabelFloating(!!val || val === null);
         }}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(!!value)}
         placeholder={placeholder}
         disabled={disabled}
         style={style}
@@ -160,7 +160,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
         optionFilterProp="label"
         options={[
           { key: "0", value: null, label: "*" },
-          ...operators.map((operator) => {
+          ...operators.map((operator, index) => {
             let label = operator.cusID;
             if (isAll && vatFormat) {
               label = `${operator.vatCD || ""} - ${operator.cusName}`;
@@ -168,7 +168,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
               label = `${operator.cusName}`;
             }
             return {
-              key: operator.cusID,
+              key: `${operator.cusID}-${index}`,
               value: operator.cusID,
               label,
             };

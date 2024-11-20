@@ -84,8 +84,8 @@ const CportDtlSelect: React.FC<MySelectProps> = ({
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"
-        options={port.map((port) => ({
-          key: port.portCode,
+        options={port.map((port, index) => ({
+          key: `${port.portName}-${index}`,
           value: port.portName,
           label: port.portName,
         }))}

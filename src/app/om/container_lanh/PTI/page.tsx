@@ -28,10 +28,19 @@ import dayjs from "dayjs";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
+import LoadConditionSelect from "@/components/basicUI/CapiSelect/LoadConditionSelect";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 interface FormValues {
-  searchTerm: string;
+  searchTerm?: string;
   searchTermRF?: string;
+  plugCondition?: string | undefined;
+  contCondition?: string;
+  oprCD?: string;
+  cBlock?: string;
+  cArea?: string;
+  cntrNo?: string;
+  contSize?: string;
 }
 const PTI: React.FC = () => {
   // const mes = useTranslations("HandleNotion");
@@ -44,47 +53,126 @@ const PTI: React.FC = () => {
   const [searchTermRF, setSearchTermRF] = useState("");
   const [form] = Form.useForm();
   const onChange = (e: RadioChangeEvent) => {
-    console.log("radio checked", e.target.value);
     setValue(e.target.value);
   };
-  const fetchData = useCallback(async (searchTerm: string = "") => {
-    try {
-      const searchFilter: any = searchTerm
-        ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
-        : [];
+  const fetchData = useCallback(
+    async (
+      searchTerm: string = "",
+      contCondition?: string,
+      oprCD?: string,
+      cBlock?: string,
+      cArea?: string,
+      cntrNo?: string,
+      contSize?: string
+    ) => {
+      try {
+        const searchFilter: any = searchTerm
+          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
+          : [];
 
-      // if (isChecked)
-      //   searchFilter.push({
-      //     key: "cntrDetail.cmStatus",
-      //     type: FilterOperationType.Ne,
-      //     value: "D",
-      //   });
+        if (contCondition)
+          searchFilter.push({
+            key: "contCondition",
+            type: FilterOperationType.Contains,
+            value: contCondition,
+          });
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.Contains,
+            value: oprCD,
+          });
+        if (cBlock)
+          searchFilter.push({
+            key: "cBlock",
+            type: FilterOperationType.Contains,
+            value: cBlock,
+          });
+        if (cArea)
+          searchFilter.push({
+            key: "cArea",
+            type: FilterOperationType.Contains,
+            value: cArea,
+          });
+        if (cntrNo)
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.Contains,
+            value: cntrNo,
+          });
+        const res = await getPRI(searchFilter, contSize || "");
 
-      const res = await getPRI(searchFilter);
+        setRowData(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+  const fetchDataRF = useCallback(
+    async (
+      searchTermRF: string = "",
+      plugCondition: string = "allOrder",
+      oprCD: string,
+      cBlock?: string,
+      cArea?: string,
+      contSize?: string
+    ) => {
+      try {
+        const searchFilter: any = searchTermRF
+          ? [{ key: "cntrNo", type: "ilike", value: searchTermRF }]
+          : [];
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCode",
+            type: FilterOperationType.Contains,
+            value: oprCD,
+          });
+        if (cBlock)
+          searchFilter.push({
+            key: "cBlock",
+            type: FilterOperationType.Contains,
+            value: cBlock,
+          });
+        if (cArea)
+          searchFilter.push({
+            key: "cArea",
+            type: FilterOperationType.Contains,
+            value: cArea,
+          });
+        const res = await getPRIRF(
+          searchFilter,
+          plugCondition !== undefined ? plugCondition : "allOrder",
+          contSize || ""
+        );
 
-      setRowData(res.data.data);
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
-    }
-  }, []);
-  const fetchDataRF = useCallback(async (searchTermRF: string = "") => {
-    try {
-      const searchFilter: any = searchTermRF
-        ? [{ key: "cntrNo", type: "ilike", value: searchTermRF }]
-        : [];
-
-      const res = await getPRIRF(searchFilter);
-
-      setRowDataRF(res.data.data);
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
-    }
-  }, []);
+        setRowDataRF(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
   const onFinish = (values: FormValues) => {
     console.log(values);
 
-    fetchData(searchTerm);
-    fetchDataRF(searchTermRF);
+    fetchData(
+      searchTerm,
+      values.contCondition || "",
+      values.oprCD || "",
+      values.cBlock,
+      values.cArea,
+      values.cntrNo,
+      values.contSize
+    );
+    fetchDataRF(
+      searchTermRF,
+      values.plugCondition || "",
+      values.oprCD || "",
+      values.cBlock,
+      values.cArea,
+      values.contSize
+    );
   };
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
@@ -103,7 +191,17 @@ const PTI: React.FC = () => {
       { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "localSZPT", headerName: t("size"), editable: true },
       { field: "isoSZTP", headerName: t("sizeISO"), editable: true },
-      { field: "status", headerName: t("fullEmpty"), editable: true },
+      {
+        field: "status",
+        headerName: t("fullEmpty"),
+        editable: true,
+        valueGetter: (params) => {
+          const status = params.data.status;
+          if (status === "F") return "FULL";
+          if (status === "E") return "EMPTY";
+          return status || ""; // Trả về giá trị mặc định nếu không phải "F" hoặc "E"
+        },
+      },
       { field: "cmStatus", headerName: t("ctnStatus"), editable: true },
       {
         field: "dateIn",
@@ -140,8 +238,12 @@ const PTI: React.FC = () => {
         editable: true,
       },
       { field: "select", headerName: t("select"), editable: true },
-      { field: "serviceType", headerName: t("serviceType"), editable: true },
-      { field: "serviceOrder", headerName: t("serviceOrder"), editable: true },
+      {
+        field: "srvOdr.cjModeCD",
+        headerName: t("serviceType"),
+        editable: true,
+      },
+      { field: "ssOderNo", headerName: t("serviceOrder"), editable: true },
       { field: "srvOdr.ssOderNo", headerName: t("ssOrderNo"), editable: true },
       { field: "cntrClassCD", headerName: t("direction"), editable: true },
     ],
@@ -249,51 +351,73 @@ const PTI: React.FC = () => {
             >
               <div className="filter-container">
                 <div className="col1">
-                  <CoperatorSelect
-                    isOpr
-                    style={{ width: "100%", height: "36px" }}
-                    label={t("ctnOperator")}
-                    className="front-field"
-                  />
-                  <CblockSelect placeholder="Block" className="front-field" />
+                  <Form.Item name="oprCD">
+                    <CoperatorSelect
+                      isOpr
+                      style={{ width: "100%", height: "36px" }}
+                      label={t("ctnOperator")}
+                      className="front-field"
+                    />
+                  </Form.Item>
+                  <Form.Item name="cBlock">
+                    <CblockSelect
+                      style={{ width: "100%", height: "36px" }}
+                      label="Block"
+                      className="front-field"
+                    />
+                  </Form.Item>
                 </div>
 
                 <div className="col1">
-                  <Cselect
-                    label={t("size")}
-                    style={{ width: "100%", height: "36px" }}
-                    options={[
-                      { value: null, label: "*" },
-                      { value: "20", label: "20" },
-                      { value: "40", label: "40" },
-                      { value: "45", label: "45" },
-                    ]}
-                  />
-                  <CareaSelect
-                    placeholder={t("area")}
-                    className="front-field"
-                  />
+                  <Form.Item name="contSize">
+                    <Cselect
+                      label={t("size")}
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: null, label: "*" },
+                        { value: "20", label: "20" },
+                        { value: "40", label: "40" },
+                        { value: "45", label: "45" },
+                      ]}
+                    />
+                  </Form.Item>
+                  <Form.Item name="cArea">
+                    <CareaSelect
+                      style={{ width: "100%", height: "36px" }}
+                      label={t("area")}
+                      className="front-field"
+                    />
+                  </Form.Item>
                 </div>
 
                 <div className="col1">
-                  <Cselect
-                    label={t("condition")}
-                    style={{ width: "100%" }}
-                    className="select-field"
-                  />
-                  <CInputLabel label={t("ctnNum")} className="front-field" />
+                  <Form.Item name="contCondition">
+                    <LoadConditionSelect
+                      label={t("condition")}
+                      style={{ width: "100%" }}
+                      className="select-field"
+                    />
+                  </Form.Item>
+                  <Form.Item name="cntrNo">
+                    <CInputLabel label={t("ctnNum")} className="front-field" />
+                  </Form.Item>
                 </div>
 
                 <div className="colRadio">
-                  <Radio.Group
-                    onChange={onChange}
-                    value={value}
-                    className="radioGroup"
-                  >
-                    <CRadio value={"notCompleted"}>{t("notCompleted")}</CRadio>
-                    <CRadio value={"completed"}>{t("completed")}</CRadio>
-                    <CRadio value={"allOrders"}>{t("allOrders")}</CRadio>
-                  </Radio.Group>
+                  <Form.Item name="plugCondition">
+                    <Radio.Group
+                      onChange={onChange}
+                      value={value}
+                      className="radioGroup"
+                      defaultValue={"allOrder"}
+                    >
+                      <CRadio value={"notCompleted"}>
+                        {t("notCompleted")}
+                      </CRadio>
+                      <CRadio value={"completed"}>{t("completed")}</CRadio>
+                      <CRadio value={"allOrder"}>{t("allOrders")}</CRadio>
+                    </Radio.Group>
+                  </Form.Item>
                 </div>
 
                 {/* <div className="col1"> */}

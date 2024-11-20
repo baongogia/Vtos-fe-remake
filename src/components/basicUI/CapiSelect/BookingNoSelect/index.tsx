@@ -86,8 +86,8 @@ const BookingNoSelect: React.FC<MySelectProps> = ({
         optionFilterProp="label"
         options={[
           { key: "0", value: null, label: "*" },
-          ...bookingNo.map((bookingNo) => ({
-            key: bookingNo.bookingNo,
+          ...bookingNo.map((bookingNo, index) => ({
+            key: `${bookingNo.bookingNo}-${index}`,
             value: bookingNo.bookingNo,
             label: bookingNo.bookingNo,
           })),

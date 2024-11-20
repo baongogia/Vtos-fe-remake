@@ -77,8 +77,8 @@ const CareaSelect: React.FC<MySelectProps> = ({
         className={`custom-select ${className || ""}`}
         options={[
           { key: "0", value: null, label: "*" },
-          ...areas.map((area) => ({
-            key: area.areaCode,
+          ...areas.map((area, index) => ({
+            key: `${area.areaCode}-${index}`,
             value: area.areaName,
             label: area.areaName,
           })),
