@@ -58,7 +58,7 @@ const ChooseCategory = () => {
         window.location.href = "/cd/thay_doi/thay_doi_cong_viec_cong";
         break;
       case "BERTH":
-        window.location.href = "/berth/quan-ly";
+        window.location.href = "/berth/dinh_nghia/danh_sach_ben";
         break;
       case "HIS":
         window.location.href = "/his-viewer/quan-ly";

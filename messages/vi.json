@@ -3556,5 +3556,21 @@
     "add": "Thêm",
     "edit": "Sửa",
     "delete": "Xóa"
+  },
+  "SiderBerth": {
+    "terminals_list": "Danh sách bến",
+    "bitt_list": "Danh sách Bitt",
+    "train_schedule": "Lịch trình tàu",
+    "berth_register": "Đăng ký cầu bến",
+    "ship_arrival_information": "Thông tin tàu cập bến",
+    "confirm_ship_information": "Xác nhận thông tin tàu",
+    "declare_ship_another_port": "Khai báo tàu cập cảng khác",
+    "train_service": "Dịch vụ tàu",
+    "ship_barge_information_list": "Danh sách thông tin tàu / sà lan",
+    "view_dock_plan": "Xem kế hoạch bến",
+    "log_follow_up": "Nhật ký theo dõi sau",
+    "title_group_1": "Định nghĩa",
+    "title_group_2": "Kế hoạch",
+    "title_group_3": "Truy vấn"
   }
 }

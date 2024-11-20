@@ -3535,5 +3535,21 @@
     "add": "Add",
     "edit": "Edit",
     "delete": "Delete"
+  },
+  "SiderBerth": {
+    "terminals_list": "Terminals List",
+    "bitt_list": "Bitt List",
+    "train_schedule": "Train Schedule",
+    "berth_register": "Register for Berth",
+    "ship_arrival_information": "Ship arrival information",
+    "confirm_ship_information": "Confirm ship information",
+    "declare_ship_another_port": "Declare ship to another port",
+    "train_service": "Train service",
+    "ship_barge_information_list": "Ship / Barge information list",
+    "view_dock_plan": "View dock plan",
+    "log_follow_up": "Follow-up log",
+    "title_group_1": "Define",
+    "title_group_2": "Plan",
+    "title_group_3": "Query"
   }
 }
