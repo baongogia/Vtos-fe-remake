@@ -261,3 +261,7 @@
     }
   }
 }
+.temp-selected {
+  border: 1px dashed #00f; /* Đường viền tạm thời */
+  background-color: rgba(0, 0, 255, 0.1); /* Màu nền nhẹ */
+}

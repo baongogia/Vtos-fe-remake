@@ -79,7 +79,9 @@ function ShipDesign() {
   const [selectedBay, setSelectedBay] = useState<string>(dataBay[0].bay || "");
   const [hamTier, setHamTier] = useState<number | null>(dataBay[0].hamTier);
   const [soKhoang, setSoKhoang] = useState<number | null>(dataBay[0].soKhoang);
-  const [isDragging, setIsDragging] = useState(false); // Trạng thái kéo chuột
+  const [isDragging, setIsDragging] = useState(false); // Trạng thái đang kéo chuột
+  const [dragStart, setDragStart] = useState<string | null>(null); // Vị trí bắt đầu kéo
+
   const [selectedDivs, setSelectedDivs] = useState<Set<string>>(new Set()); // Để lưu các vị trí đã chọn
   const [addedBays, setAddedBays] = useState<any[]>([]); // Danh sách các mục đã thêm
   const [editedBays, setEditedBays] = useState<any[]>([]); // Danh sách các mục đã chỉnh sửa
@@ -607,181 +609,111 @@ function ShipDesign() {
     saveBayData();
   };
 
-  const handleDivToggle = (key: string) => {
-    // Toggle only the active state based on the mode
-    if (isChoose) {
-      toggleDivState(key, selectedDivs, setSelectedDivs);
-    } else if (isBlock) {
-      toggleDivState(key, blockedDivs, setBlockedDivs);
-    } else if (isDanger) {
-      toggleDivState(key, dangeredDivs, setDangeredDivs);
-    } else if (isHigh) {
-      toggleDivState(key, highedDivs, setHighedDivs);
-    } else if (isSnow) {
-      toggleDivState(key, snowedDivs, setSnowedDivs);
-    }
-  };
+  // const handleDivToggle = (key: string) => {
+  //   // Toggle only the active state based on the mode
+  //   if (isChoose) {
+  //     toggleDivState(key, selectedDivs, setSelectedDivs);
+  //   } else if (isBlock) {
+  //     toggleDivState(key, blockedDivs, setBlockedDivs);
+  //   } else if (isDanger) {
+  //     toggleDivState(key, dangeredDivs, setDangeredDivs);
+  //   } else if (isHigh) {
+  //     toggleDivState(key, highedDivs, setHighedDivs);
+  //   } else if (isSnow) {
+  //     toggleDivState(key, snowedDivs, setSnowedDivs);
+  //   }
+  // };
 
-  const toggleDivState = (
-    key: string,
-    divSet: Set<string>,
-    setDivSet: React.Dispatch<React.SetStateAction<Set<string>>>
-  ) => {
-    setDivSet((prevDivSet) => {
-      const newDivSet = new Set(prevDivSet);
-      if (newDivSet.has(key)) {
-        newDivSet.delete(key); // Remove if it already exists
-      } else {
-        newDivSet.add(key); // Add if it doesn’t exist
-      }
-      return newDivSet;
-    });
-  };
+  // const toggleDivState = (
+  //   key: string,
+  //   divSet: Set<string>,
+  //   setDivSet: React.Dispatch<React.SetStateAction<Set<string>>>
+  // ) => {
+  //   setDivSet((prevDivSet) => {
+  //     const newDivSet = new Set(prevDivSet);
+  //     if (newDivSet.has(key)) {
+  //       newDivSet.delete(key); // Remove if it already exists
+  //     } else {
+  //       newDivSet.add(key); // Add if it doesn’t exist
+  //     }
+  //     return newDivSet;
+  //   });
+  // };
+  const [tempSelectedDivs, setTempSelectedDivs] = useState<Set<string>>(
+    new Set()
+  );
+  const handleMouseMove = (key: string) => {
+    if (isDragging && dragStart) {
+      const [startSection, startTier, startRow] = dragStart.split("-");
+      const [currentSection, currentTier, currentRow] = key.split("-");
 
-  const handleMouseDown = (key: string) => {
-    setIsDragging(true);
+      if (startSection === currentSection) {
+        const minTier = Math.min(Number(startTier), Number(currentTier));
+        const maxTier = Math.max(Number(startTier), Number(currentTier));
+        const minRow = Math.min(Number(startRow), Number(currentRow));
+        const maxRow = Math.max(Number(startRow), Number(currentRow));
 
-    if (isBlock) {
-      // If in blocking mode, toggle block status and clear other states
-      setBlockedDivs((prevBlockedDivs) => {
-        const newBlockedDivs = new Set(prevBlockedDivs);
-
-        if (newBlockedDivs.has(key)) {
-          newBlockedDivs.delete(key); // Remove block if already blocked
-        } else {
-          newBlockedDivs.add(key); // Block if not already blocked
-
-          // Remove key from other states if it becomes blocked
-          setSelectedDivs((prevSelectedDivs) => {
-            const newSelectedDivs = new Set(prevSelectedDivs);
-            newSelectedDivs.delete(key);
-            return newSelectedDivs;
-          });
-          setDangeredDivs((prevDangeredDivs) => {
-            const newDangeredDivs = new Set(prevDangeredDivs);
-            newDangeredDivs.delete(key);
-            return newDangeredDivs;
-          });
-          setHighedDivs((prevHighedDivs) => {
-            const newHighedDivs = new Set(prevHighedDivs);
-            newHighedDivs.delete(key);
-            return newHighedDivs;
-          });
-          setSnowedDivs((prevSnowedDivs) => {
-            const newSnowedDivs = new Set(prevSnowedDivs);
-            newSnowedDivs.delete(key);
-            return newSnowedDivs;
-          });
+        const tempDivs = new Set<string>();
+        for (let tier = minTier; tier <= maxTier; tier++) {
+          for (let row = minRow; row <= maxRow; row++) {
+            tempDivs.add(`${startSection}-${tier}-${row}`);
+          }
         }
-        return newBlockedDivs;
-      });
-    } else if (isChoose && !blockedDivs.has(key)) {
-      // Toggle selection if not blocked and clear other states
-      handleDivToggle(key);
-      setDangeredDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-      setHighedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-      setSnowedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-    } else if (isDanger && !blockedDivs.has(key)) {
-      // Toggle danger if not blocked and clear other states
-      setDangeredDivs((prevDangeredDivs) => {
-        const newDangeredDivs = new Set(prevDangeredDivs);
-        newDangeredDivs.has(key)
-          ? newDangeredDivs.delete(key)
-          : newDangeredDivs.add(key);
-        return newDangeredDivs;
-      });
-      setSelectedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-      setHighedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-      setSnowedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-    } else if (isHigh && !blockedDivs.has(key)) {
-      // Toggle high if not blocked and clear other states
-      setHighedDivs((prevHighedDivs) => {
-        const newHighedDivs = new Set(prevHighedDivs);
-        newHighedDivs.has(key)
-          ? newHighedDivs.delete(key)
-          : newHighedDivs.add(key);
-        return newHighedDivs;
-      });
-      setSelectedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-      setDangeredDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-      setSnowedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-    } else if (isSnow && !blockedDivs.has(key)) {
-      // Toggle snow if not blocked and clear other states
-      setSnowedDivs((prevSnowedDivs) => {
-        const newSnowedDivs = new Set(prevSnowedDivs);
-        newSnowedDivs.has(key)
-          ? newSnowedDivs.delete(key)
-          : newSnowedDivs.add(key);
-        return newSnowedDivs;
-      });
-      setSelectedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-      setDangeredDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
-      setHighedDivs((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(key);
-        return newSet;
-      });
+        setTempSelectedDivs(tempDivs); // Cập nhật vùng tạm thời
+      }
     }
+  };
+  const handleMouseDown = (key: string) => {
+    setIsDragging(true); // Bật trạng thái kéo chuột
+    setDragStart(key); // Lưu vị trí bắt đầu kéo
+    setTempSelectedDivs(new Set([key])); // Khởi tạo vùng tạm thời
   };
 
   const handleMouseUp = () => {
-    setIsDragging(false); // Ngừng tô màu khi thả chuột
+    if (dragStart) {
+      const updateState = (
+        setState: React.Dispatch<React.SetStateAction<Set<string>>>
+      ) => {
+        // Use Array.from for better compatibility
+        setState(
+          (prev) =>
+            new Set([...Array.from(prev), ...Array.from(tempSelectedDivs)])
+        );
+      };
+
+      // Determine the selection mode and update the corresponding state
+      if (isChoose) {
+        updateState(setSelectedDivs);
+      } else if (isBlock) {
+        updateState(setBlockedDivs);
+      } else if (isDanger) {
+        updateState(setDangeredDivs);
+      } else if (isHigh) {
+        updateState(setHighedDivs);
+      } else if (isSnow) {
+        updateState(setSnowedDivs);
+      }
+    }
+    setTempSelectedDivs(new Set()); // Clear temporary selections
+    setIsDragging(false);
+    setDragStart(null);
   };
 
-  // Khi quét qua các ô bằng cách kéo chuột
-  const handleMouseEnter = (key: string) => {
-    if (isDragging) {
-      handleMouseDown(key); // Call handleMouseDown logic when dragging
-    }
-  };
+  // // Khi quét qua các ô bằng cách kéo chuột
+  // const handleMouseEnter = (key: string) => {
+  //   if (isDragging) {
+  //     handleMouseDown(key); // Call handleMouseDown logic when dragging
+  //   }
+  // };
   useEffect(() => {
-    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("mouseup", () => {
+      setIsDragging(false); // Đảm bảo trạng thái kéo chuột được reset
+    });
+
     return () => {
-      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("mouseup", () => {
+        setIsDragging(false);
+      });
     };
   }, []);
   const handleInputChange = (
@@ -1248,9 +1180,12 @@ function ShipDesign() {
                           <div
                             key={rowIndex}
                             onMouseDown={() => handleMouseDown(key)}
-                            onMouseEnter={() => handleMouseEnter(key)}
+                            onMouseMove={() => handleMouseMove(key)}
+                            onMouseUp={handleMouseUp}
                             className={`item1 ${
-                              blockedDivs.has(key)
+                              tempSelectedDivs.has(key)
+                                ? "temp-selected" // Vùng tạm thời
+                                : blockedDivs.has(key)
                                 ? "blocked"
                                 : selectedDivs.has(key)
                                 ? "selected"
@@ -1327,9 +1262,12 @@ function ShipDesign() {
                         //   handleDivClick(tierIndex, rowIndex, "nap_ham")
                         // }
                         onMouseDown={() => handleMouseDown(key)}
-                        onMouseEnter={() => handleMouseEnter(key)}
+                        onMouseMove={() => handleMouseMove(key)}
+                        onMouseUp={handleMouseUp}
                         className={`nap_ham ${
-                          blockedDivs.has(key)
+                          tempSelectedDivs.has(key)
+                            ? "temp-selected"
+                            : blockedDivs.has(key)
                             ? "blocked"
                             : selectedDivs.has(key)
                             ? "selected"
@@ -1358,9 +1296,12 @@ function ShipDesign() {
                                 //   handleDivClick(tierIndex, rowIndex, "ham")
                                 // }
                                 onMouseDown={() => handleMouseDown(key)}
-                                onMouseEnter={() => handleMouseEnter(key)}
+                                onMouseMove={() => handleMouseMove(key)}
+                                onMouseUp={handleMouseUp}
                                 className={`item1 ${
-                                  blockedDivs.has(key)
+                                  tempSelectedDivs.has(key)
+                                    ? "temp-selected"
+                                    : blockedDivs.has(key)
                                     ? "blocked"
                                     : selectedDivs.has(key)
                                     ? "selected"
