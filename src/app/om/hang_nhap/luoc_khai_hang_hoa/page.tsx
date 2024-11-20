@@ -358,7 +358,6 @@ const ProductManifest: React.FC = () => {
       );
 
       if (duplicateRows.length > 0) {
-        console.log("Duplicate rows:", duplicateRows);
         setValidationErrors(
           duplicateRows.map((row) => mes("duplicateID", { id: row.code }))
         );

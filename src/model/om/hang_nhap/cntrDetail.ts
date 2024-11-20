@@ -252,7 +252,7 @@ export interface dtoCntrDetails {
   engineStatus?: string | null;
   cableStatus?: string | null;
   currentTemperature?: string | null;
-  vgm?: number | null;
+  vgm?: number | null | boolean;
   shipmentMode?: string | null;
   cntrSeq?: number | null;
   billCHK?: number | null;
