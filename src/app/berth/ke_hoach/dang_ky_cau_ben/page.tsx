@@ -13,6 +13,7 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import dayjs from "dayjs";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import InputSearch from "@/components/basicUI/InputSearch";
+import "./index.scss";
 
 // Định nghĩa interface BerthRegister
 export interface BerthRegister {

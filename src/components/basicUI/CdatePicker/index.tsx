@@ -52,7 +52,7 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
         }}
-        placeholder={placeholder}
+        placeholder={placeholder} // Ẩn placeholder nếu có label
         disabled={disabled}
         style={style}
         format={format}
