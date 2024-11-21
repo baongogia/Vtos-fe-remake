@@ -29,8 +29,17 @@ export const getBackgroundColor = (
   container20: SavedData[],
   container40IncrementedData: SavedDataGC[],
   container40DecrementedData: SavedDataGC[],
-  blockData: BlockData[]
+  blockData: BlockData[],
+  temporarySelection: { bay: string; tier: number; row: number }[] // Thêm danh sách vùng tạm
 ): string => {
+  // Kiểm tra nếu ô nằm trong vùng tạm
+  const isTemporarySelected = temporarySelection.some(
+    (cell) => cell.bay === bay && `boong-${cell.tier}-${cell.row}` === posxios // Tạo `posxios` tương ứng
+  );
+  if (isTemporarySelected) {
+    return "rgba(0, 0, 255, 0.2)"; // Màu nền cho vùng tạm
+  }
+
   // Kiểm tra trong container20 và lấy màu theo `PODischarge`
   const container20Item = container20.find(
     (item) => item.cBay === bay && item.posxios === posxios

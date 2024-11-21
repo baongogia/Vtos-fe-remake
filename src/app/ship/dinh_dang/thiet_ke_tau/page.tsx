@@ -92,7 +92,7 @@ function ShipDesign() {
   //Tùy chọn Tính năng
   const [isChoose, setIsChoose] = useState(false);
   const [isBlock, setIsBlock] = useState(false);
-
+  const [isDelete, setIsDelete] = useState(false);
   const [dataHam, setDataHam] = useState({ rowHam: 24, tierHam: 2 });
   useEffect(() => {
     if (hamTier !== null) {
@@ -250,6 +250,7 @@ function ShipDesign() {
         setIsHigh(false);
         setIsSnow(false);
         setIsDanger(false);
+        setIsDelete(false);
       }
       return newState;
     });
@@ -263,6 +264,20 @@ function ShipDesign() {
         setIsHigh(false);
         setIsSnow(false);
         setIsDanger(false);
+        setIsDelete(false);
+      }
+      return newState;
+    });
+  };
+  const handleDelete = () => {
+    setIsDelete((prev) => {
+      const newState = !prev;
+      if (newState) {
+        setIsChoose(false);
+        setIsHigh(false);
+        setIsSnow(false);
+        setIsDanger(false);
+        setIsBlock(false);
       }
       return newState;
     });
@@ -282,6 +297,7 @@ function ShipDesign() {
         setIsHigh(false);
         setIsBlock(false);
         setIsSnow(false);
+        setIsDelete(false);
       }
       return newState;
     });
@@ -295,6 +311,7 @@ function ShipDesign() {
         setIsDanger(false);
         setIsBlock(false);
         setIsSnow(false);
+        setIsDelete(false);
       }
       return newState;
     });
@@ -308,6 +325,7 @@ function ShipDesign() {
         setIsDanger(false);
         setIsBlock(false);
         setIsHigh(false);
+        setIsDelete(false);
       }
       return newState;
     });
@@ -417,6 +435,37 @@ function ShipDesign() {
     setEditedBays([]);
     setDeletedBays([]);
   };
+  const handleClear = () => {
+    if (!selectedBay) {
+      message.warning("Không có bay nào được chọn để xóa.");
+      return;
+    }
+
+    // Lấy dữ liệu hiện tại từ localStorage
+    const allBayData: SavedData[] = JSON.parse(
+      localStorage.getItem("ship-design") || "[]"
+    );
+
+    // Lọc ra các dữ liệu không thuộc bay đang chọn
+    const updatedBayData = allBayData.filter(
+      (data) => data.cBay !== selectedBay
+    );
+
+    // Lưu lại dữ liệu đã lọc
+    localStorage.setItem("ship-design", JSON.stringify(updatedBayData));
+
+    // Cập nhật giao diện bằng cách xóa các ô thuộc bay hiện tại
+    setSelectedDivs(new Set());
+    setBlockedDivs(new Set());
+    setDangeredDivs(new Set());
+    setHighedDivs(new Set());
+    setSnowedDivs(new Set());
+
+    message.success(`Đã xóa tất cả dữ liệu trong bay ${selectedBay}.`);
+
+    console.log(`Bay ${selectedBay} đã được xóa hoàn toàn.`);
+  };
+
   useEffect(() => {
     const allBayDataMain: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design-main") || "[]"
@@ -671,30 +720,106 @@ function ShipDesign() {
 
   const handleMouseUp = () => {
     if (dragStart) {
-      const updateState = (
-        setState: React.Dispatch<React.SetStateAction<Set<string>>>
-      ) => {
-        // Use Array.from for better compatibility
-        setState(
-          (prev) =>
-            new Set([...Array.from(prev), ...Array.from(tempSelectedDivs)])
-        );
-      };
+      if (isDelete) {
+        // Xóa ô khỏi các trạng thái
+        setSelectedDivs((prev) => {
+          const updated = new Set(prev);
+          tempSelectedDivs.forEach((key) => updated.delete(key));
+          return updated;
+        });
+        setBlockedDivs((prev) => {
+          const updated = new Set(prev);
+          tempSelectedDivs.forEach((key) => updated.delete(key));
+          return updated;
+        });
+        setDangeredDivs((prev) => {
+          const updated = new Set(prev);
+          tempSelectedDivs.forEach((key) => updated.delete(key));
+          return updated;
+        });
+        setHighedDivs((prev) => {
+          const updated = new Set(prev);
+          tempSelectedDivs.forEach((key) => updated.delete(key));
+          return updated;
+        });
+        setSnowedDivs((prev) => {
+          const updated = new Set(prev);
+          tempSelectedDivs.forEach((key) => updated.delete(key));
+          return updated;
+        });
+      } else {
+        // Các logic khác cho isChoose, isBlock, isDanger, isHigh, isSnow
+        const updateState = (
+          setState: React.Dispatch<React.SetStateAction<Set<string>>>,
+          removeFromStates: React.Dispatch<React.SetStateAction<Set<string>>>[],
+          skipIfBlocked: boolean = false
+        ) => {
+          setState((prev) => {
+            const newDivs = new Set([
+              ...Array.from(prev),
+              ...Array.from(tempSelectedDivs),
+            ]);
 
-      // Determine the selection mode and update the corresponding state
-      if (isChoose) {
-        updateState(setSelectedDivs);
-      } else if (isBlock) {
-        updateState(setBlockedDivs);
-      } else if (isDanger) {
-        updateState(setDangeredDivs);
-      } else if (isHigh) {
-        updateState(setHighedDivs);
-      } else if (isSnow) {
-        updateState(setSnowedDivs);
+            if (skipIfBlocked) {
+              tempSelectedDivs.forEach((key) => {
+                if (blockedDivs.has(key)) {
+                  newDivs.delete(key);
+                }
+              });
+            }
+
+            removeFromStates.forEach((removeState) => {
+              removeState((otherState) => {
+                const updatedState = new Set(otherState);
+                tempSelectedDivs.forEach((key) => {
+                  if (!blockedDivs.has(key)) {
+                    updatedState.delete(key);
+                  }
+                });
+                return updatedState;
+              });
+            });
+
+            return newDivs;
+          });
+        };
+
+        if (isChoose) {
+          updateState(
+            setSelectedDivs,
+            [setDangeredDivs, setHighedDivs, setSnowedDivs],
+            true
+          );
+        } else if (isBlock) {
+          updateState(setBlockedDivs, [
+            setSelectedDivs,
+            setDangeredDivs,
+            setHighedDivs,
+            setSnowedDivs,
+          ]);
+        } else if (isDanger) {
+          updateState(
+            setDangeredDivs,
+            [setSelectedDivs, setBlockedDivs, setHighedDivs, setSnowedDivs],
+            true
+          );
+        } else if (isHigh) {
+          updateState(
+            setHighedDivs,
+            [setSelectedDivs, setBlockedDivs, setDangeredDivs, setSnowedDivs],
+            true
+          );
+        } else if (isSnow) {
+          updateState(
+            setSnowedDivs,
+            [setSelectedDivs, setBlockedDivs, setDangeredDivs, setHighedDivs],
+            true
+          );
+        }
       }
     }
-    setTempSelectedDivs(new Set()); // Clear temporary selections
+
+    setTempSelectedDivs(new Set());
     setIsDragging(false);
     setDragStart(null);
   };
@@ -917,10 +1042,22 @@ function ShipDesign() {
         content1={
           <>
             <div className="option-coppy-feature">
-              <div onClick={handleChoose} className={isChoose ? "active" : ""}>
+              <div
+                onClick={handleChoose}
+                className={`tick ${isChoose ? "active" : ""}`}
+              >
                 <PiRectangleDashedDuotone size={40} />
               </div>
-              <div onClick={handleBlock} className={isBlock ? "active" : ""}>
+              <div
+                onClick={handleDelete}
+                className={`tick ${isDelete ? "active" : ""}`}
+              >
+                <PiRectangleDashedDuotone size={40} color="#fff" />
+              </div>
+              <div
+                onClick={handleBlock}
+                className={`tick ${isBlock ? "active" : ""}`}
+              >
                 <FcUnlock size={35} />
               </div>
               <div
@@ -1135,7 +1272,7 @@ function ShipDesign() {
                   hoverBgColor: "red",
                   hoverColor: "#fff",
                 }}
-                onClick={handleSave}
+                onClick={handleClear}
               >
                 CLEAR
               </Cbutton>
