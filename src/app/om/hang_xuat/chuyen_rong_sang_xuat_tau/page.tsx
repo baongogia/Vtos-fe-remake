@@ -1,14 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import SearchContainer from "@/components/SearchContainer";
 import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
 import { getEmptyToExport } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Form, InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
@@ -33,12 +36,29 @@ const EmptyContTransVesselExport: React.FC = () => {
   const [isModalVisible] = useState(false); // Hiển thị Modal
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("EmptyContTransVesselExport");
   const mes = useTranslations("HandleNotion");
-  const [form] = Form.useForm();
+  const t = useTranslations("EmptyContTransVesselExport");
 
+  const [form] = Form.useForm();
+  const [cntrNo, setCntrNo] = useState<string[]>([]);
+  const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const toggleModal = () => {
+    if (isSearchContainerOpen) {
+      setIsSearchContainerOpen(true);
+      setTimeout(() => {
+        // setIsAnimating(false);
+        setIsSearchContainerOpen(false);
+      }, 500);
+    } else {
+      setIsSearchContainerOpen(true);
+    }
+  };
   const fetchData = useCallback(
-    async (searchTerm: string = "", shipKeyFromForm?: string) => {
+    async (
+      searchTerm: string = "",
+      shipKeyFromForm?: string,
+      cntrNo?: string[]
+    ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
         return;
@@ -53,6 +73,13 @@ const EmptyContTransVesselExport: React.FC = () => {
             type: "ilike",
             value: shipKeyFromForm,
           });
+        if (cntrNo && cntrNo.length > 0) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.InStrings, // Thay bằng kiểu phù hợp nếu `FilterOperationType` tồn tại
+            value: cntrNo,
+          });
+        }
 
         const res = await getEmptyToExport(searchFilter);
         const data = res.data.data;
@@ -129,7 +156,7 @@ const EmptyContTransVesselExport: React.FC = () => {
   const onFinish = (values: FormValues) => {
     console.log(values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
-    fetchData(searchTerm, shipKeyFromForm);
+    fetchData(searchTerm, shipKeyFromForm, cntrNo);
   };
 
   useEffect(() => {
@@ -196,7 +223,7 @@ const EmptyContTransVesselExport: React.FC = () => {
                 </Form.Item>
               </div>
 
-              <div className="">
+              <div style={{ display: "flex", alignItems: "center" }}>
                 <Button
                   htmlType="submit"
                   className="btn-query"
@@ -215,27 +242,31 @@ const EmptyContTransVesselExport: React.FC = () => {
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
-                <Button
-                  className="btn-query"
-                  type="default"
-                  style={{
-                    paddingLeft: "24px",
-                    paddingRight: "24px",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "#5DC9EF",
-                    color: "white",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                    marginRight: "12px",
+                <Cbutton
+                  origin={{
+                    bgcolor: "#FFF",
+                    color: "#5DC9EF",
+                    hoverBgColor: "#5DC9EF",
+                    hoverColor: "#fff",
+                    border: "1px solid gray",
                   }}
+                  onClick={toggleModal}
                 >
-                  Tim kiem cont
-                </Button>
+                  Tìm Kiếm Cont
+                </Cbutton>
+                <SearchContainer
+                  isOpen={isSearchContainerOpen}
+                  onClose={() => setIsSearchContainerOpen(false)}
+                  onSubmit={(data) => {
+                    setCntrNo(data);
+                    setIsSearchContainerOpen(false);
+                    form.submit();
+                  }}
+                />
                 <span
                   style={{
-                    paddingLeft: "24px",
-                    paddingRight: "24px",
+                    paddingLeft: "4px",
+                    paddingRight: "12px",
                     borderRadius: "4px",
                     fontWeight: "bold",
                     backgroundColor: "white",
@@ -244,7 +275,7 @@ const EmptyContTransVesselExport: React.FC = () => {
                     flexShrink: 0,
                   }}
                 >
-                  0 cont
+                  ({cntrNo.length} cont)
                 </span>
               </div>
             </div>
