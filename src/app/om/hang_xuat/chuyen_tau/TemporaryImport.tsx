@@ -313,11 +313,11 @@ const TemporaryImportForReExport: React.FC = () => {
                       {
                         span: 3,
                         title: t("direction"),
-                        name: "classMode.className",
+                        name: "cntrClass",
                         options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "option1", label: t("import") },
-                          { value: "option2", label: t("export") },
+                          { value: "all", label: "*" },
+                          { defaultValue: "1", label: t("import") },
+                          { value: "2", label: t("export") },
                         ],
                       },
                       {
@@ -347,7 +347,14 @@ const TemporaryImportForReExport: React.FC = () => {
                               style={{ display: "flex", gap: "12px" }}
                             >
                               {item.options.map((option, idx) => (
-                                <Radio key={idx} value={option.value}>
+                                <Radio
+                                  key={idx}
+                                  value={option.value}
+                                  disabled={
+                                    item.name === "cntrClass" &&
+                                    option.value !== "1"
+                                  }
+                                >
                                   {option.label}
                                 </Radio>
                               ))}

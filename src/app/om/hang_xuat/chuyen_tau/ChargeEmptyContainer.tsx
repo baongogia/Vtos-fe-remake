@@ -270,7 +270,10 @@ const ChargeEmptyContainer: React.FC = () => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={3}>
-                      <Form.Item name="cmStatus" style={{ marginTop: "16.5px" }}>
+                      <Form.Item
+                        name="cmStatus"
+                        style={{ marginTop: "16.5px" }}
+                      >
                         <CStateModeSelect
                           label={`${t("status")}`}
                           style={{
@@ -309,8 +312,8 @@ const ChargeEmptyContainer: React.FC = () => {
                         name: "cntrClass",
                         options: [
                           { value: "all", label: "*" },
-                          { defaultValue: "1", label: t("import") },
-                          { value: "2", label: t("export") },
+                          { defaultValue: "1", label: t("storageEmpty") },
+                          // { value: "2", label: t("export") },
                         ],
                       },
                       {
@@ -344,8 +347,10 @@ const ChargeEmptyContainer: React.FC = () => {
                                   key={idx}
                                   value={option.value}
                                   disabled={
-                                    item.name === "status" &&
-                                    option.value !== "E"
+                                    (item.name === "status" &&
+                                      option.value !== "E") ||
+                                    (item.name === "cntrClass" &&
+                                      option.value !== "1")
                                   }
                                 >
                                   {option.label}

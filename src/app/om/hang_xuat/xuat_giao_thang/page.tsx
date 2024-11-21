@@ -29,7 +29,7 @@ interface FormValues {
   shipKeyFromForm: string;
   cntrNo?: string;
   oprCD?: string;
-  size?: string;
+  contSize?: string;
 }
 
 const DirectDelivery: React.FC = () => {
@@ -48,7 +48,8 @@ const DirectDelivery: React.FC = () => {
       searchTerm: string = "",
       shipKeyFromForm?: string,
       containerNo?: string,
-      size?: string
+      oprCD?: string,
+      contSize?: string
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -71,15 +72,15 @@ const DirectDelivery: React.FC = () => {
             value: containerNo,
           });
         }
-        if (size) {
+        if (oprCD) {
           searchFilter.push({
-            key: "isoSZPT",
+            key: "oprCD",
             type: "ilike",
-            value: containerNo,
+            value: oprCD,
           });
         }
 
-        const res = await getContShipside(searchFilter);
+        const res = await getContShipside(searchFilter, contSize);
         setRowData(res.data.data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
@@ -100,51 +101,61 @@ const DirectDelivery: React.FC = () => {
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
-    fetchData(searchTerm, shipKeyFromForm, values.cntrNo, values.size);
+    fetchData(
+      searchTerm,
+      shipKeyFromForm,
+      values.cntrNo,
+      values.oprCD,
+      values.contSize
+    );
   };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "select",
+        field: "isShipside",
         headerName: t("select"),
-        editable: true,
+        editable: false,
         maxWidth: 100,
         cellStyle: { display: "flex", justifyContent: "center" },
       },
-      { field: "cntrClass", headerName: t("cntrClass"), editable: true },
+      {
+        field: "cntrClass",
+        headerName: t("cntrClass"),
+        editable: false,
+      },
       {
         field: "cntrNo",
         headerName: t("containerNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("feType"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "localSZPT", headerName: t("size"), editable: false },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "status", headerName: t("feType"), editable: false },
       {
         field: "cCangXD",
         headerName: t("portOfLoading"),
-        editable: true,
+        editable: false,
       },
       {
         field: "pod",
         headerName: t("dischargePort"),
-        editable: true,
+        editable: false,
       },
       {
         field: "fpod",
         headerName: t("destinationPort"),
-        editable: true,
+        editable: false,
       },
-      { field: "bookNo", headerName: t("bookingNo"), editable: true },
-      { field: "cjModeCD", headerName: t("planCode"), editable: true },
+      { field: "bookNo", headerName: t("bookingNo"), editable: false },
+      { field: "cjModeCD", headerName: t("planCode"), editable: false },
       {
         field: "dMethodCD",
         headerName: t("gnMethod"),
-        editable: true,
+        editable: false,
       },
-      { field: "note", headerName: t("notes"), editable: true },
+      { field: "note", headerName: t("notes"), editable: false },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -212,11 +223,12 @@ const DirectDelivery: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="isoSZPT">
+                  <Form.Item name="contSize">
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("size")}`}
                       options={[
+                        { value: null, label: "*" },
                         { value: "20", label: "20" },
                         { value: "40", label: "40" },
                         { value: "45", label: "45" },

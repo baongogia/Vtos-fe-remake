@@ -80,6 +80,7 @@ function Permission() {
     {
       headerName: t("menu"),
       field: "menu",
+      editable: false,
       flex: 2,
       cellStyle: (params) => {
         if (params.data.type === "child") {
@@ -124,6 +125,7 @@ function Permission() {
       headerName: t("function"),
       field: "function",
       flex: 2,
+      editable: false,
     },
     {
       headerName: t("all"),
@@ -547,7 +549,7 @@ function Permission() {
         ? (row.children || []).map((child: any) => ({
             ...child,
             type: "child",
-            isExpanded: true,
+            isExpanded: false,
           }))
         : [];
       return [parent, ...children];

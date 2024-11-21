@@ -8,6 +8,7 @@ import { Col, message, Row } from "antd";
 import { AgGridReact } from "@ag-grid-community/react";
 import CInputLabel from "../basicUI/CInputLabel";
 import Cbutton from "../basicUI/Cbutton";
+import { useTranslations } from "next-intl";
 
 interface SearchContainerProps {
   isOpen: boolean;
@@ -25,8 +26,9 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
   const modalRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<AgGridReact<any>>(null);
   const [isAnimating, setIsAnimating] = useState(false); // Animation state
+  const t = useTranslations("searchCont");
 
-  const columnDefs = [{ headerName: "Container Number", field: "cntrNo" }];
+  const columnDefs = [{ headerName: t("cntrNo"), field: "cntrNo" }];
   const handleSubmit = () => {
     const containerList = rowData.map((row) => row.cntrNo).filter(Boolean); // Ensure non-empty strings
     onSubmit(containerList); // Pass string[] to onSubmit
@@ -34,7 +36,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
   const addRows = useCallback(() => {
     const numRows = parseInt(inputValue, 10);
     if (isNaN(numRows) || numRows <= 0) {
-      alert("Please enter a valid positive number.");
+      alert(t("valid"));
       return;
     }
     const newRows = Array.from({ length: numRows }, (_, i) => ({
@@ -55,9 +57,9 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
         (row) => !selectedData.includes(row)
       );
       setRowData(remainingRows); // Cập nhật lại rowData
-      message.success("Selected rows deleted successfully.");
+      message.success(t("success"));
     } else {
-      message.warning("Please select rows to delete.");
+      message.warning(t("delete"));
     }
   }, [rowData]);
 
@@ -129,7 +131,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
             <IoMdClose size={20} />
           </div>
           <div style={{ textAlign: "center", cursor: "pointer" }}>
-            <h2>Tìm kiếm container</h2>
+            <h2>{t("searchForCont")}</h2>
           </div>
           <Row gutter={12}>
             <Col span={24}>
@@ -140,7 +142,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    label="Thêm dòng"
+                    label={t("addRow")}
                   />
                 </div>
                 <div className="furute-right_kid">
@@ -154,9 +156,9 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
                       hoverColor: "#FFF",
                     }}
                   >
-                    Xóa dòng
+                    {t("deleteRow")}
                   </Cbutton>
-                  <Cbutton onClick={clearContent}>Clear</Cbutton>
+                  <Cbutton onClick={clearContent}>{t("clear")}</Cbutton>
                 </div>
               </div>
             </Col>
@@ -183,7 +185,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
                   hoverColor: "#FFF",
                 }}
               >
-                Hủy
+                {t("cancel")}
               </Cbutton>
               <Cbutton
                 origin={{
@@ -195,7 +197,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
                 }}
                 onClick={handleSubmit}
               >
-                Truy Vấn
+                {t("query")}
               </Cbutton>
             </Col>
           </Row>

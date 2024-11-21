@@ -320,12 +320,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("containerNumber") +
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "cntrNo",
@@ -429,12 +427,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("destinationPort") +
           (validationErrors.includes("fpod") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "fpod",
@@ -443,12 +439,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("cargoWeight") +
           (validationErrors.includes("cmdWeight") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "cmdWeight",
@@ -482,12 +476,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName:
           t("vent") + (validationErrors.includes("vent") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "vent",
@@ -495,12 +487,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName:
           t("ventUnit") + (validationErrors.includes("ventUnit") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "ventUnit",
@@ -508,12 +498,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName:
           t("sealNumber") + (validationErrors.includes("sealNo") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "sealNo",
@@ -522,12 +510,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("sealNumber2") +
           (validationErrors.includes("sealNo2") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "sealNo2",
@@ -568,12 +554,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       {
         headerName:
           t("shipper") + (validationErrors.includes("cusCD") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "cusCD",
@@ -624,7 +608,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
-        field: "classMode.className",
+        field: "cntrClass",
         headerClass: "header-with-asterisk",
       },
       {
@@ -865,7 +849,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     if (newRowsCount > 0) {
       const existingCodes = new Set(rowData.map((row) => row.code));
       const newRows: dtoMnfLd[] = [];
-      let currentCode = 9;
+      let currentCode = 102;
       for (let i = 0; i < newRowsCount; i++) {
         while (existingCodes.has(currentCode)) {
           currentCode++;
@@ -898,7 +882,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           temperature: "",
           vent: 0,
           ventUnit: "",
-          cntrClass: "",
+          cntrClass: "3",
           isLocal: "",
           note: "",
           oogTop: "",
