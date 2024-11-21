@@ -192,7 +192,7 @@ export const getCntrDetails = (
   searchFilter: SearchFilter[] = [],
   contSize?: string,
   cjMode?: string,
-  contType?: string,
+  contType?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/all-cntr-detail?${queryString}`;
@@ -309,9 +309,16 @@ export const getGateMonitor = (searchFilter = []) => {
   return api.get(`/v1/om/all-quick-vessel?${queryString}`);
 };
 //xuất giao thẳng
-export const getContShipside = (searchFilter: SearchFilter[] = []) => {
+export const getContShipside = (
+  searchFilter: SearchFilter[] = [],
+  contSize?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-confirm-cont-shipside?${queryString}`);
+  let url = `/v1/om/all-confirm-cont-shipside?${queryString}`;
+  if (contSize !== undefined) {
+    url += `&contSize=${contSize}`;
+  }
+  return api.get(url);
 };
 
 //ds container xuất tàu tab1

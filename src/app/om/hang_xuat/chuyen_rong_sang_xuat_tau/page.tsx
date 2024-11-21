@@ -111,6 +111,9 @@ const EmptyContTransVesselExport: React.FC = () => {
           justifyContent: "center",
           alignItems: "center",
         },
+        valueGetter: (params) => {
+          return params.data.select ?? false; // Gán mặc định là false nếu giá trị null
+        },
       },
       {
         field: "cntrNo",
