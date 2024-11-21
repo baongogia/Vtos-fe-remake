@@ -89,7 +89,7 @@ const jsonData = {
         { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
       ],
       status: "PERMIT",
-      menu: "berth/ke_hoach/lich_trinh_tau",
+      menu: "berth/dinh_nghia/lich_trinh_tau",
       scope: ["view", "update", "create", "delete"],
     },
     {
