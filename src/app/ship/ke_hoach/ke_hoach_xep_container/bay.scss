@@ -43,6 +43,9 @@
     opacity: 1;
   }
 }
+.temp-selected {
+  background-color: rgba(0, 123, 255, 0.5); // Example color for drag selection
+}
 
 @keyframes slideOut {
   from {

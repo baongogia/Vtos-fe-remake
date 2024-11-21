@@ -68,6 +68,28 @@ export default function ContainerLoadingPlan() {
     { id: "KRINC", bgColor: "#408080" },
     { id: "HKHKG", bgColor: "#FF8000" },
   ];
+
+  const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
+  // Hàm tạo CSS cho block
+  const getBlockStyle = (id: string, bgColor: string, color?: string) => ({
+    width: selectedBlock?.id === id ? 120 : 90, // Phóng to nếu được chọn
+    height: selectedBlock?.id === id ? 50 : 36, // Tăng chiều cao
+    backgroundColor: bgColor,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontWeight: "bold",
+    color: color || "black",
+   
+    cursor: selectedAction === "Profile" ? "pointer" : "not-allowed",
+    transition: "all 0.3s ease", // Hiệu ứng chuyển động mượt
+  });
+  // Function to handle block click
+  const handleBlockClick = (block: BlockData) => {
+    if (selectedAction === "Profile") {
+      setSelectedBlock(block);
+    }
+  };
   // Book modal
   const bookModal = (
     <div style={{ width: 300, padding: "10px" }}>
@@ -960,7 +982,15 @@ export default function ContainerLoadingPlan() {
       <Row style={{ marginTop: 12 }}>
         <Col>{block("Inbound:", "#808080", "white")}</Col>
         {blockData.map(({ id, bgColor }) => (
-          <Col key={id}>{block(id, bgColor)}</Col>
+          <Col
+            key={id}
+            onClick={() =>
+              selectedAction === "Profile" && handleBlockClick({ id, bgColor })
+            }
+            style={getBlockStyle(id, bgColor)}
+          >
+            {block(id, bgColor)}
+          </Col>
         ))}
       </Row>
       {/* Bay */}
@@ -973,7 +1003,11 @@ export default function ContainerLoadingPlan() {
         }}
         className=""
       >
-        <BayContainer selectedAction={selectedAction} blockData={blockData} />
+        <BayContainer
+          selectedAction={selectedAction}
+          blockData={blockData}
+          selectedBlock={selectedBlock}
+        />
       </div>
       {/* Modal */}
       {isModalOpen && (

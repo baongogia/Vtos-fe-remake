@@ -29,14 +29,14 @@ interface BlockData {
 interface BayContainerProps {
   selectedAction: string | null;
   blockData: BlockData[];
+  selectedBlock: BlockData | null; // Allow null
 }
 
 const BayContainer: React.FC<BayContainerProps> = ({
   selectedAction,
   blockData,
+  selectedBlock,
 }) => {
-  console.log(blockData);
-
   const [dataBay] = useState([
     { bay: "01", hamTier: 5, soKhoang: 1 },
     { bay: "02", hamTier: 5, soKhoang: 1 },
@@ -79,6 +79,65 @@ const BayContainer: React.FC<BayContainerProps> = ({
     [bay: string]: { [pos: number]: string };
   }>({});
 
+  //TÍnh năng kéo chon
+  // State để quản lý vùng tạm
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState<{
+    bay: string;
+    tier: number;
+    row: number;
+  } | null>(null);
+  const [temporarySelection, setTemporarySelection] = useState<
+    { bay: string; tier: number; row: number }[]
+  >([]);
+
+  // Bắt đầu kéo chuột
+  const handleDragStart = (bay: string, tier: number, row: number) => {
+    if (selectedAction === "Profile" && selectedBlock !== null) {
+      setIsDragging(true);
+      setDragStart({ bay, tier, row });
+      setTemporarySelection([{ bay, tier, row }]); // Khởi tạo vùng tạm
+    }
+  };
+
+  // Kéo chuột qua các ô
+  const handleDragMove = (bay: string, tier: number, row: number) => {
+    if (isDragging && dragStart) {
+      const startTier = Math.min(dragStart.tier, tier);
+      const endTier = Math.max(dragStart.tier, tier);
+      const startRow = Math.min(dragStart.row, row);
+      const endRow = Math.max(dragStart.row, row);
+
+      // Cập nhật vùng tạm
+      const newSelection = [];
+      for (let t = startTier; t <= endTier; t++) {
+        for (let r = startRow; r <= endRow; r++) {
+          newSelection.push({ bay, tier: t, row: r });
+        }
+      }
+      setTemporarySelection(newSelection);
+    }
+  };
+
+  // Thả chuột và áp dụng logic
+  const handleDragEnd = () => {
+    if (
+      isDragging &&
+      dragStart &&
+      selectedAction === "Profile" &&
+      selectedBlock !== null
+    ) {
+      setIsDragging(false);
+
+      // Áp dụng logic của `handleCellClick` lên các ô đã chọn
+      temporarySelection.forEach(({ bay, tier, row }) => {
+        handleCellClick(bay, tier, row, "boong");
+      });
+
+      // Reset vùng tạm
+      setTemporarySelection([]);
+    }
+  };
   //tìm tier boong cao nhất
   const findMaxLengths = () => {
     let maxCBayTierLength = 0;
@@ -456,8 +515,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
     }
   }, [container40, allBayDataGC, container40DecrementedData]);
 
-  const [container40Data, setContainer40Data] = useState<SavedData[]>([]);
-  const [container20Data, setContainer20Data] = useState<SavedData[]>([]); // New state for container20Data
+  // const [container40Data, setContainer40Data] = useState<SavedData[]>([]);
+  // const [container20Data, setContainer20Data] = useState<SavedData[]>([]); // New state for container20Data
 
   const handleCellClick = (
     bay: string,
@@ -467,6 +526,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   ) => {
     const posxios = `${cellType}-${tier}-${row}`;
     console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${posxios}`);
+    console.log("Aaaa", allBayDataGC);
 
     const cellData = allBayDataGC.find(
       (data) => data.cBay === bay && data.posxios === posxios
@@ -474,8 +534,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
     console.log("Dữ liệu ô đã chọn:", cellData);
 
     if (cellData) {
-      const { cRow, cTier } = cellData;
-
+      const { cRow, cTier, cloai } = cellData;
+      // Nếu cloai là "block", không cho phép thao tác
+      if (cloai === "block") {
+        console.log(
+          `Vị trí ${posxios} bị khóa (cloai === "block"). Không lưu.`
+        );
+        return;
+      }
       // Hàm kiểm tra trùng lặp trong container20Data và container40Data
       const isDuplicateInContainers = (
         posxios: string,
@@ -485,15 +551,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
       ) => {
         // Nếu là isTwoCnt, bỏ qua trùng lặp giữa các bay khác với cùng cRow và cTier
         if (isTwoCnt) {
-          return container20Data.some(
+          return container20.some(
             (item) =>
               item.cBay === bay && item.cRow === cRow && item.cTier === cTier
           );
         } else {
           // Kiểm tra trùng lặp chính xác trong cả container20Data và container40Data
           return (
-            container20Data.some((item) => item.posxios === posxios) ||
-            container40Data.some((item) => item.posxios === posxios)
+            container20.some((item) => item.posxios === posxios) ||
+            container40.some((item) => item.posxios === posxios)
           );
         }
       };
@@ -511,15 +577,26 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
         if (bayPair) {
           const secondBay = bayPair[1];
+          // Chuyển đổi bay từ dạng string sang số, trừ 1 và chuyển lại string
+          const decrementedBay = String(
+            parseInt(
+              secondBay.startsWith("0") ? secondBay.substring(1) : secondBay,
+              10
+            ) - 1
+          ).padStart(2, "0"); // Đảm bảo luôn có 2 chữ số
+
           const targetCellData = allBayDataGC.find(
             (data) =>
-              data.cBay === secondBay &&
+              data.cBay === decrementedBay &&
               data.cRow === cRow &&
               data.cTier === cTier
           );
 
           if (targetCellData) {
-            setContainer40Data((prevData) => [...prevData, targetCellData]);
+            setContainer40((prevData) => [
+              ...prevData,
+              { ...targetCellData, PODischarge: selectedBlock?.id || "" },
+            ]);
             console.log(`Lưu dữ liệu vào container40Data cho Bay ${secondBay}`);
           } else {
             console.log(
@@ -530,16 +607,20 @@ const BayContainer: React.FC<BayContainerProps> = ({
           console.log(`Không tìm thấy cặp bay cho Bay ${bay}`);
         }
       } else if (cntStatus[bay]?.isTwoCnt) {
-        setContainer20Data((prevData) => [...prevData, cellData]);
+        setContainer20((prevData) => [
+          ...prevData,
+          { ...cellData, PODischarge: selectedBlock?.id || "" },
+        ]);
         console.log(`Lưu dữ liệu vào container20Data cho Bay ${bay}`);
       }
     } else {
       console.log(`Không có dữ liệu cho Bay ${bay} tại Vị trí ${posxios}`);
     }
   };
-
-  // console.log("20", container20Data);
-  // console.log("40", container40Data);
+  console.log("20", container20);
+  console.log("40", container40);
+  console.log("40I", container40IncrementedData);
+  console.log("40D", container40DecrementedData);
 
   return (
     <div style={{ overflowX: "auto", whiteSpace: "nowrap", width: "100%" }}>
@@ -688,21 +769,25 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                   container20,
                                                   container40IncrementedData,
                                                   container40DecrementedData,
-                                                  blockData
+                                                  blockData,
+                                                  temporarySelection
                                                 ),
                                             }}
-                                            onClick={() => {
-                                              if (
-                                                selectedAction === "Profile"
-                                              ) {
-                                                handleCellClick(
-                                                  selectedBay,
-                                                  tierIndex,
-                                                  rowIndex,
-                                                  "boong"
-                                                );
-                                              }
-                                            }}
+                                            onMouseDown={() =>
+                                              handleDragStart(
+                                                selectedBay,
+                                                tierIndex,
+                                                rowIndex
+                                              )
+                                            }
+                                            onMouseUp={handleDragEnd}
+                                            onMouseMove={() =>
+                                              handleDragMove(
+                                                selectedBay,
+                                                tierIndex,
+                                                rowIndex
+                                              )
+                                            } // Cập nhật vùng tạm khi kéo
                                             className={`modal-cell ${
                                               isBlocked
                                                 ? "blocked"
