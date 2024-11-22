@@ -10,6 +10,7 @@ import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
+import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
 const limit = "limit=5000";
 console.log(limit);
 
@@ -385,4 +386,17 @@ export const getContainerListQueryParams = (
   }
 
   return api.get(url);
+};
+//ds container xuất tàu tab1,2 param
+export const getReeferList = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  const url = `/v1/om/reefer-cont-list?${queryString}`;
+  // if (contType !== undefined) {
+  //   url += `&contType=${contType}`;
+  // }
+
+  return api.get(url);
+};
+export const updateEmptyToExport = (id: string, data: dtoEmptyToExport) => {
+  return api.put(`/v1/om/empty-to-export/${id}`, data);
 };

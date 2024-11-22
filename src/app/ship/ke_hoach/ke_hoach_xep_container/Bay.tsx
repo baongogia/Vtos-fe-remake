@@ -1,7 +1,9 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
+import { getProcessedBayData } from "@/utils/client/om/processBayData";
+import { Dropdown, Menu } from "antd";
 interface SavedData {
   PODischarge?: string;
   cBay: string;
@@ -86,22 +88,32 @@ const BayContainer: React.FC<BayContainerProps> = ({
     bay: string;
     tier: number;
     row: number;
+    type: "boong" | "ham";
   } | null>(null);
   const [temporarySelection, setTemporarySelection] = useState<
-    { bay: string; tier: number; row: number }[]
+    { bay: string; tier: number; row: number; type: "boong" | "ham" }[]
   >([]);
 
   // Bắt đầu kéo chuột
-  const handleDragStart = (bay: string, tier: number, row: number) => {
-    if (selectedAction === "Profile" && selectedBlock !== null) {
-      setIsDragging(true);
-      setDragStart({ bay, tier, row });
-      setTemporarySelection([{ bay, tier, row }]); // Khởi tạo vùng tạm
-    }
-  };
+  const handleDragStart = useCallback(
+    (bay: string, tier: number, row: number, type: "boong" | "ham") => {
+      // Logic kéo chuột
+      if (selectedAction === "Profile" && selectedBlock !== null) {
+        setIsDragging(true);
+        setDragStart({ bay, tier, row, type });
+        setTemporarySelection([{ bay, tier, row, type }]); // Khởi tạo vùng tạm
+      }
+    },
+    [selectedAction, selectedBlock]
+  );
 
   // Kéo chuột qua các ô
-  const handleDragMove = (bay: string, tier: number, row: number) => {
+  const handleDragMove = (
+    bay: string,
+    tier: number,
+    row: number,
+    type: "boong" | "ham"
+  ) => {
     if (isDragging && dragStart) {
       const startTier = Math.min(dragStart.tier, tier);
       const endTier = Math.max(dragStart.tier, tier);
@@ -112,7 +124,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       const newSelection = [];
       for (let t = startTier; t <= endTier; t++) {
         for (let r = startRow; r <= endRow; r++) {
-          newSelection.push({ bay, tier: t, row: r });
+          newSelection.push({ bay, tier: t, row: r, type });
         }
       }
       setTemporarySelection(newSelection);
@@ -130,8 +142,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
       setIsDragging(false);
 
       // Áp dụng logic của `handleCellClick` lên các ô đã chọn
-      temporarySelection.forEach(({ bay, tier, row }) => {
-        handleCellClick(bay, tier, row, "boong");
+      temporarySelection.forEach(({ bay, tier, row, type }) => {
+        handleCellClick(bay, tier, row, type);
       });
 
       // Reset vùng tạm
@@ -219,78 +231,16 @@ const BayContainer: React.FC<BayContainerProps> = ({
     console.log("Current cntStatus:", cntStatus);
   }, [cntStatus]);
   useEffect(() => {
-    // Temporary storage for processing data before setting state
-    const tempCBayRow: { [bay: string]: { [pos: number]: string } } = {};
-    const tempCBayTier: { [bay: string]: { [pos: number]: string } } = {}; // New structure
-    const tempCBayHamRow: { [bay: string]: { [pos: number]: string } } = {};
-    const tempCBayHamTier: { [bay: string]: { [pos: number]: string } } = {}; // New structure
-
     // Load saved data from localStorage, assuming cBay is an array of SavedData objects
     const cBay: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design-main") || "[]"
     );
-
-    // Iterate through cBay to categorize data into respective bay configurations based on cloai
-    cBay.forEach((data) => {
-      const { cBay: bay, cRow, cTier, posxios } = data;
-
-      if (!bay || !posxios) return; // Ensure bay and posxios exist
-      const type = posxios.split("-")[0];
-      // Extract the last part of posxios for sorting purposes
-      const posValue = parseInt(posxios.split("-").pop() || "0", 10);
-      const posKey = parseInt(posxios.split("-")[1], 10);
-      if (type === "boong") {
-        // Add to tempCBayRow if cloai is "boong" and cRow is not empty
-        if (cRow) {
-          if (!tempCBayRow[bay]) tempCBayRow[bay] = {};
-          tempCBayRow[bay][posValue] = cRow;
-        }
-        // Add to tempCBayTier if cloai is "boong" and cTier is not empty
-        if (cTier) {
-          if (!tempCBayTier[bay]) tempCBayTier[bay] = {};
-          // Only add the first occurrence of each cTier
-          if (!Object.values(tempCBayTier[bay]).includes(cTier)) {
-            tempCBayTier[bay][posKey] = cTier;
-          }
-        }
-      } else if (type === "ham") {
-        // Add to tempCBayHamRow if cloai is "ham" and cRow is not empty
-        if (cRow) {
-          if (!tempCBayHamRow[bay]) tempCBayHamRow[bay] = {};
-          tempCBayHamRow[bay][posValue] = cRow;
-        }
-        // Add to tempCBayHamTier if cloai is "ham" and cTier is not empty
-        if (cTier) {
-          if (!tempCBayHamTier[bay]) tempCBayHamTier[bay] = {};
-          // Only add the first occurrence of each cTier
-          if (!Object.values(tempCBayHamTier[bay]).includes(cTier)) {
-            tempCBayHamTier[bay][posKey] = cTier;
-          }
-        }
-      }
-    });
-
-    // Sort only the entries in tempCBayRow and tempCBayHamRow based on the posValue
-    const sortEntries = (obj: { [key: string]: { [key: number]: string } }) => {
-      Object.keys(obj).forEach((bay) => {
-        obj[bay] = Object.keys(obj[bay])
-          .sort((a, b) => parseInt(a) - parseInt(b))
-          .reduce<{ [key: number]: string }>((sortedObj, key) => {
-            sortedObj[parseInt(key, 10)] = obj[bay][parseInt(key, 10)];
-            return sortedObj;
-          }, {});
-      });
-    };
-
-    // Apply sorting to tempCBayRow and tempCBayHamRow
-    sortEntries(tempCBayRow);
-    sortEntries(tempCBayHamRow);
-
+    const processedData = getProcessedBayData(cBay);
     // Set the state with sorted data
-    setCBayRow(tempCBayRow);
-    setCBayTier(tempCBayTier); // Store with position-based keys
-    setCBayHamRow(tempCBayHamRow);
-    setCBayHamTier(tempCBayHamTier); // Store with position-based keys
+    setCBayRow(processedData.tempCBayRow);
+    setCBayTier(processedData.tempCBayTier); // Store with position-based keys
+    setCBayHamRow(processedData.tempCBayHamRow);
+    setCBayHamTier(processedData.tempCBayHamTier); // Store with position-based keys
   }, []);
 
   const [selectedDivsMap, setSelectedDivsMap] = useState<{
@@ -374,11 +324,13 @@ const BayContainer: React.FC<BayContainerProps> = ({
     setSnowedDivsMap(tempSnowedDivsMap);
   }, [dataBay]);
   // Group bays into pairs
-  const bayPairs: string[][] = [];
-
-  for (let i = 0; i < selectedBay.length; i += 2) {
-    bayPairs.push(selectedBay.slice(i, i + 2));
-  }
+  const bayPairs = useMemo(() => {
+    const pairs = [];
+    for (let i = 0; i < selectedBay.length; i += 2) {
+      pairs.push(selectedBay.slice(i, i + 2));
+    }
+    return pairs;
+  }, [selectedBay]);
 
   const baysWithSpans = new Set(
     bayPairs.map((pair) => pair[0]) // Take the first item of each pair
@@ -522,7 +474,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     bay: string,
     tier: number,
     row: number,
-    cellType: string
+    cellType: "boong" | "ham"
   ) => {
     const posxios = `${cellType}-${tier}-${row}`;
     console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${posxios}`);
@@ -542,6 +494,17 @@ const BayContainer: React.FC<BayContainerProps> = ({
         );
         return;
       }
+
+      // Kiểm tra trùng lặp trong container40IncrementedData hoặc container40DecrementedData
+      const isDuplicateInContainer40 =
+        container40IncrementedData.some(
+          (item) =>
+            item.cBay === bay && item.cRow === cRow && item.cTier === cTier
+        ) ||
+        container40DecrementedData.some(
+          (item) =>
+            item.cBay === bay && item.cRow === cRow && item.cTier === cTier
+        );
       // Hàm kiểm tra trùng lặp trong container20Data và container40Data
       const isDuplicateInContainers = (
         posxios: string,
@@ -607,6 +570,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
           console.log(`Không tìm thấy cặp bay cho Bay ${bay}`);
         }
       } else if (cntStatus[bay]?.isTwoCnt) {
+        if (isDuplicateInContainer40) {
+          console.log(
+            `Vị trí ${posxios} đã tồn tại trong container40IncrementedData hoặc container40DecrementedData. Không lưu.`
+          );
+          return;
+        }
         setContainer20((prevData) => [
           ...prevData,
           { ...cellData, PODischarge: selectedBlock?.id || "" },
@@ -617,13 +586,99 @@ const BayContainer: React.FC<BayContainerProps> = ({
       console.log(`Không có dữ liệu cho Bay ${bay} tại Vị trí ${posxios}`);
     }
   };
+  const [contextMenuVisible, setContextMenuVisible] = useState(false);
+  const [contextMenuPosition, setContextMenuPosition] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const [selectedCell, setSelectedCell] = useState<string | null>(null); // Lưu key của ô
+  const [selectedCellBay, setSelectedCellBay] = useState<string | null>(null); // Lưu bay của ô
+
+  const handleRightClick = (
+    e: React.MouseEvent<HTMLDivElement>,
+    cellKey: string,
+    bay: string
+  ) => {
+    e.preventDefault();
+
+    // Kiểm tra xem ô có nằm trong container20 hoặc container40 không
+    const isInContainer20 = container20.some(
+      (item) => item.cBay === bay && item.posxios === cellKey
+    );
+    const isInContainer40Inc = container40IncrementedData.some(
+      (item) => item.cBay === bay && item.posxios === cellKey
+    );
+
+    if (isInContainer20 || isInContainer40Inc) {
+      setSelectedCell(cellKey); // Lưu key của ô
+      setSelectedCellBay(bay); // Lưu thông tin bay
+      setContextMenuPosition({ x: e.clientX, y: e.clientY });
+      setContextMenuVisible(true);
+    } else {
+      // Ẩn menu nếu không thuộc container20 hoặc container40
+      setContextMenuVisible(false);
+    }
+  };
+  const deleteFromContainer = (bay: string, posxios: string) => {
+    // Xóa khỏi container20
+    setContainer20((prev) =>
+      prev.filter((item) => !(item.cBay === bay && item.posxios === posxios))
+    );
+
+    // Chuyển đổi cBay từ chuỗi sang số, trừ 1, và chuyển lại thành chuỗi
+    const bayNumber = parseInt(bay.startsWith("0") ? bay.slice(1) : bay, 10); // Loại bỏ tiền tố '0' nếu có
+    const decrementedBay = String(bayNumber - 1).padStart(2, "0"); // Trừ 1 và định dạng lại thành 2 chữ số
+
+    // Xóa khỏi container40
+    setContainer40((prev) =>
+      prev.filter(
+        (item) => !(item.cBay === decrementedBay && item.posxios === posxios)
+      )
+    );
+
+    console.log(
+      `Đã xóa profile tại Bay ${bay} (Key: ${posxios}) và Bay đã chuyển đổi ${decrementedBay}`
+    );
+  };
+
+  const menu = (
+    <Menu
+      onClick={({ key }) => {
+        if (key === "deleteProfile") {
+          if (selectedCell && selectedCellBay) {
+            console.log(
+              `Xóa profile: Bay ${selectedCellBay}, Key ${selectedCell}`
+            );
+            deleteFromContainer(selectedCellBay, selectedCell); // Gọi hàm xóa
+          } else {
+            console.error("Không có thông tin Bay hoặc Key được chọn!");
+          }
+        } else if (key === "deleteSequence") {
+          console.log(`Xóa sequence: ${selectedCell}`);
+          // Thêm logic xóa sequence
+        }
+        setContextMenuVisible(false); // Đóng menu sau khi thực hiện hành động
+      }}
+      items={[
+        { label: "Xóa Profile", key: "deleteProfile" },
+        { label: "Xóa Sequence", key: "deleteSequence" },
+      ]}
+    />
+  );
+
   console.log("20", container20);
   console.log("40", container40);
   console.log("40I", container40IncrementedData);
   console.log("40D", container40DecrementedData);
 
   return (
-    <div style={{ overflowX: "auto", whiteSpace: "nowrap", width: "100%" }}>
+    <div
+      style={{
+        overflowX: "auto",
+        whiteSpace: "nowrap",
+        width: "100%",
+      }}
+    >
       <div style={{ display: "inline-flex" }}>
         {bayPairs.map((selectedBay, colIndex) => (
           <div
@@ -777,7 +832,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                               handleDragStart(
                                                 selectedBay,
                                                 tierIndex,
-                                                rowIndex
+                                                rowIndex,
+                                                "boong"
                                               )
                                             }
                                             onMouseUp={handleDragEnd}
@@ -785,9 +841,17 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                               handleDragMove(
                                                 selectedBay,
                                                 tierIndex,
-                                                rowIndex
+                                                rowIndex,
+                                                "boong"
                                               )
                                             } // Cập nhật vùng tạm khi kéo
+                                            onContextMenu={(e) =>
+                                              handleRightClick(
+                                                e,
+                                                key,
+                                                selectedBay
+                                              )
+                                            } // Thêm sự kiện chuột phải
                                             className={`modal-cell ${
                                               isBlocked
                                                 ? "blocked"
@@ -803,20 +867,138 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                             }`}
                                           >
                                             {displayText}
-                                            {container40DecrementedData.some(
-                                              (item) =>
-                                                item.cBay === selectedBay &&
-                                                item.posxios === key
-                                            ) && (
-                                              <div
-                                                style={{
-                                                  fontSize: "35px",
-                                                  fontWeight: "bold",
-                                                }}
-                                              >
-                                                X
-                                              </div>
-                                            )}
+                                            <div
+                                              style={{
+                                                position: "relative",
+                                                width: "100%",
+                                                height: "100%",
+                                              }}
+                                            >
+                                              {container20.some(
+                                                (item) =>
+                                                  item.cBay === selectedBay &&
+                                                  item.posxios === key
+                                              ) ? (
+                                                container20.map(
+                                                  (item) =>
+                                                    item.cBay === selectedBay &&
+                                                    item.posxios === key && (
+                                                      <>
+                                                        <div
+                                                          style={{
+                                                            position:
+                                                              "absolute",
+                                                            top: "0",
+                                                            left: "0",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          FX
+                                                        </div>
+                                                        <div
+                                                          key={item.posxios}
+                                                          style={{
+                                                            position:
+                                                              "absolute",
+                                                            top: "20px",
+                                                            left: "2px",
+                                                            fontSize: "10px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.PODischarge}
+                                                        </div>
+                                                      </>
+                                                    )
+                                                )
+                                              ) : container40IncrementedData.some(
+                                                  (item) =>
+                                                    item.cBay === selectedBay &&
+                                                    item.posxios === key
+                                                ) ? (
+                                                container40IncrementedData.map(
+                                                  (item) =>
+                                                    item.cBay === selectedBay &&
+                                                    item.posxios === key && (
+                                                      <>
+                                                        <div
+                                                          style={{
+                                                            position:
+                                                              "absolute",
+                                                            top: "0",
+                                                            left: "0",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          FX
+                                                        </div>
+                                                        <div
+                                                          key={item.posxios}
+                                                          style={{
+                                                            position:
+                                                              "absolute",
+                                                            top: "20px",
+                                                            left: "2px",
+                                                            fontSize: "10px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.PODischarge}
+                                                        </div>
+                                                      </>
+                                                    )
+                                                )
+                                              ) : container40DecrementedData.some(
+                                                  (item) =>
+                                                    item.cBay === selectedBay &&
+                                                    item.posxios === key
+                                                ) ? (
+                                                <div
+                                                  style={{
+                                                    position: "relative",
+                                                    width: "100%",
+                                                    height: "100%",
+                                                  }}
+                                                >
+                                                  {/* Đường chéo 1 */}
+                                                  <div
+                                                    style={{
+                                                      position: "absolute",
+                                                      width: "80px",
+                                                      height: "2px",
+                                                      backgroundColor: "gray",
+                                                      transform:
+                                                        "rotate(29deg)",
+                                                      top: "0",
+                                                      left: "0",
+                                                      transformOrigin:
+                                                        "left center",
+                                                    }}
+                                                  ></div>
+                                                  {/* Đường chéo 2 */}
+                                                  <div
+                                                    style={{
+                                                      position: "absolute",
+                                                      width: "80px",
+                                                      height: "2px",
+                                                      backgroundColor: "gray",
+                                                      transform:
+                                                        "rotate(-29deg)",
+                                                      top: "38px",
+                                                      left: "0",
+                                                      transformOrigin:
+                                                        "left center",
+                                                    }}
+                                                  ></div>
+                                                </div>
+                                              ) : null}
+                                            </div>
                                           </div>
                                         );
                                       }
@@ -936,6 +1118,34 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                     return (
                                       <div
                                         key={key}
+                                        style={{
+                                          backgroundColor: getBackgroundColor(
+                                            selectedBay,
+                                            key,
+                                            container20,
+                                            container40IncrementedData,
+                                            container40DecrementedData,
+                                            blockData,
+                                            temporarySelection
+                                          ),
+                                        }}
+                                        onMouseDown={() =>
+                                          handleDragStart(
+                                            selectedBay,
+                                            tierIndex,
+                                            rowIndex,
+                                            "ham"
+                                          )
+                                        }
+                                        onMouseUp={handleDragEnd}
+                                        onMouseMove={() =>
+                                          handleDragMove(
+                                            selectedBay,
+                                            tierIndex,
+                                            rowIndex,
+                                            "ham"
+                                          )
+                                        }
                                         className={`modal-cell ${
                                           isBlocked
                                             ? "blocked"
@@ -951,6 +1161,132 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                         }`}
                                       >
                                         {displayText}
+                                        <div
+                                          style={{
+                                            position: "relative",
+                                            width: "100%",
+                                            height: "100%",
+                                          }}
+                                        >
+                                          {container20.some(
+                                            (item) =>
+                                              item.cBay === selectedBay &&
+                                              item.posxios === key
+                                          ) ? (
+                                            container20.map(
+                                              (item) =>
+                                                item.cBay === selectedBay &&
+                                                item.posxios === key && (
+                                                  <>
+                                                    <div
+                                                      style={{
+                                                        position: "absolute",
+                                                        top: "0",
+                                                        left: "0",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      FX
+                                                    </div>
+                                                    <div
+                                                      key={item.posxios}
+                                                      style={{
+                                                        position: "absolute",
+                                                        top: "20px",
+                                                        left: "2px",
+                                                        fontSize: "10px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.PODischarge}
+                                                    </div>
+                                                  </>
+                                                )
+                                            )
+                                          ) : container40IncrementedData.some(
+                                              (item) =>
+                                                item.cBay === selectedBay &&
+                                                item.posxios === key
+                                            ) ? (
+                                            container40IncrementedData.map(
+                                              (item) =>
+                                                item.cBay === selectedBay &&
+                                                item.posxios === key && (
+                                                  <>
+                                                    <div
+                                                      style={{
+                                                        position: "absolute",
+                                                        top: "0",
+                                                        left: "0",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      FX
+                                                    </div>
+                                                    <div
+                                                      key={item.posxios}
+                                                      style={{
+                                                        position: "absolute",
+                                                        top: "20px",
+                                                        left: "2px",
+                                                        fontSize: "10px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.PODischarge}
+                                                    </div>
+                                                  </>
+                                                )
+                                            )
+                                          ) : container40DecrementedData.some(
+                                              (item) =>
+                                                item.cBay === selectedBay &&
+                                                item.posxios === key
+                                            ) ? (
+                                            <div
+                                              style={{
+                                                position: "relative",
+                                                width: "100%",
+                                                height: "100%",
+                                              }}
+                                            >
+                                              {/* Đường chéo 1 */}
+                                              <div
+                                                style={{
+                                                  position: "absolute",
+                                                  width: "80px",
+                                                  height: "2px",
+                                                  backgroundColor: "gray",
+                                                  transform: "rotate(29deg)",
+                                                  top: "0",
+                                                  left: "0",
+                                                  transformOrigin:
+                                                    "left center",
+                                                }}
+                                              ></div>
+                                              {/* Đường chéo 2 */}
+                                              <div
+                                                style={{
+                                                  position: "absolute",
+                                                  width: "80px",
+                                                  height: "2px",
+                                                  backgroundColor: "gray",
+                                                  transform: "rotate(-29deg)",
+                                                  top: "38px",
+                                                  left: "0",
+                                                  transformOrigin:
+                                                    "left center",
+                                                }}
+                                              ></div>
+                                            </div>
+                                          ) : null}
+                                        </div>
                                       </div>
                                     );
                                   })}
@@ -1015,6 +1351,31 @@ const BayContainer: React.FC<BayContainerProps> = ({
           </div>
         ))}
       </div>
+      {contextMenuVisible && contextMenuPosition && (
+        <Dropdown
+          overlay={menu}
+          open={contextMenuVisible}
+          trigger={["contextMenu"]}
+          onOpenChange={(visible) => setContextMenuVisible(visible)}
+          overlayStyle={{
+            position: "absolute",
+            left: contextMenuPosition.x,
+            top: contextMenuPosition.y,
+            zIndex: 1000,
+          }}
+        >
+          {/* Trigger hợp lệ */}
+          <div
+            style={{
+              width: "1px",
+              height: "1px",
+              position: "absolute",
+              left: contextMenuPosition.x,
+              top: contextMenuPosition.y,
+            }}
+          />
+        </Dropdown>
+      )}
     </div>
   );
 };
