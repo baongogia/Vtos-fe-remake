@@ -10,7 +10,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCargoType, getTransit } from "@/services/ca/api";
+import { getCargoType, getStateMode, getTransit } from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
   deleteListCntrDetailsExport,
@@ -79,6 +79,19 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
   });
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
+  const [stateMode, setStateMode] = useState<string[]>([]);
+  // const [cntrNo, setCntrNo] = useState<string[]>([]);
+  // const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  // const toggleModal = () => {
+  //   if (isSearchContainerOpen) {
+  //     setIsSearchContainerOpen(true);
+  //     setTimeout(() => {
+  //       setIsSearchContainerOpen(false);
+  //     }, 500);
+  //   } else {
+  //     setIsSearchContainerOpen(true);
+  //   }
+  // };
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -88,6 +101,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
       setTransitOptions(
         transitRes.data.data.map((item: any) => item.transitCD)
       );
+      const stateModes = await getStateMode();
+      setStateMode(stateModes.data.data.map((item: any) => item.stateCode));
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -164,13 +179,13 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         filteredData.forEach((item: any) => {
           const isoSizeType = item.isoSZTP;
           const status = item.status;
-          if (isoSizeType === "20" && status === "F") {
+          if (isoSizeType.startsWith("2") && status === "F") {
             newCount["20F"] += 1;
-          } else if (isoSizeType === "20" && status === "E") {
+          } else if (isoSizeType.startsWith("2") && status === "E") {
             newCount["20E"] += 1;
-          } else if (isoSizeType === "40" && status === "F") {
+          } else if (isoSizeType.startsWith("40") && status === "F") {
             newCount["40F"] += 1;
-          } else if (isoSizeType === "40" && status === "E") {
+          } else if (isoSizeType.startsWith("40") && status === "E") {
             newCount["40E"] += 1;
           } else if (isoSizeType.startsWith("45") && status === "F") {
             newCount["45F"] += 1;
@@ -194,7 +209,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
     fetchDataCus(searchTerm);
   }, [searchTerm]);
 
-  // //Tách ra từng phần của cPosition
+  //Tách ra từng phần của cPosition
   // function parseYardPosition(yardPosition: string): {
   //   cBlock: string | null;
   //   cBay: string | null;
@@ -241,7 +256,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           isError: !isValid,
         })
       );
-
       // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
@@ -299,17 +313,15 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
   const columnDefs: ColDef[] = useMemo(
     () => [
       { headerName: t("cancel"), field: "isCancelLKH", editable: true },
-      { headerName: t("stt"), field: "code", editable: true },
+      // { headerName: t("stt"), field: "code", editable: true },
       {
         headerName:
           t("containerNumber") +
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
         field: "cntrNo",
@@ -318,6 +330,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         headerName: t("containerStatus"),
         field: "cmStatus",
         editable: true,
+        headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: stateMode,
+        },
       },
       { headerName: t("operator"), field: "oprCD", editable: true },
       { headerName: t("size"), field: "localSZPT", editable: true },
@@ -336,6 +353,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         },
       },
       {
+        field: "yardPosition",
         headerName: t("yardPosition"),
         valueGetter: (params: any) => {
           const { cBlock, cBay, cRow, cTier } = params.data;
@@ -393,7 +411,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
       },
       {
         headerName: t("direction"),
-        field: "classMode.className",
+        field: "cntrClassCD",
         editable: true,
       },
       {
@@ -696,23 +714,9 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
     if (newRowsCount > 0) {
       const currentRowCount = rowData.length;
       const newRows: dtoCntrDetails[] = [];
-      const storedShipKey = localStorage.getItem("shipKey") || "";
       for (let i = 0; i < newRowsCount; i++) {
-        // let yardPosition = "";
-        // let parsedFields: {
-        //   cBlock: string | null;
-        //   cBay: string | null;
-        //   cRow: string | null;
-        //   cTier: string | null;
-        // } = {
-        //   cBlock: null,
-        //   cBay: null,
-        //   cRow: null,
-        //   cTier: null,
-        // };
-
-        // if (yardPosition) {
-        //   parsedFields = parseYardPosition(yardPosition);
+        // if (rowData.yardPosition) {
+        //   const parsedFields = parseYardPosition(yardPosition);
         // }
         newRows.push({
           code: currentRowCount + i + 1,
@@ -815,8 +819,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           engineStatus: null,
           cableStatus: null,
           currentTemperature: null,
-          vgm: null,
-          shipKey: storedShipKey,
+          vgm: false,
+          shipKey: shipKey,
           shipmentMode: null,
           cntrSeq: null,
           billCHK: null,
@@ -848,10 +852,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           tkhxDate: null,
           terHoldDate: null,
           cargoTypeCD: null,
-          // dMethodCD: "BAI-SALAN",
-          // dMethodOutCD: "BAI-SALAN",
-          // cjModeCD: "22R1",
-          // cjModeOutCD: null,
           cusCD: null,
           cntrClassCD: "",
           transistCD: null,
@@ -1078,35 +1078,50 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                         </div>
                       </Col>
                     ))}
-                    <Col className="gutter-row" span={3}>
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "flex-end",
-                          marginBottom: "12px",
-                          marginTop: "35px",
+                    {/* <Col
+                      className="gutter-row"
+                      span={3}
+                      style={{
+                        paddingTop: "34px",
+                      }}
+                    >
+                      <Cbutton
+                        origin={{
+                          bgcolor: "#FFF",
+                          color: "#5DC9EF",
+                          hoverBgColor: "#5DC9EF",
+                          hoverColor: "#fff",
+                          border: "1px solid #5DC9EF",
                         }}
-                        className=""
+                        onClick={toggleModal}
                       >
-                        <Button
-                          className="btn-query"
-                          type="default"
-                          style={{
-                            padding: "18px",
-                            border: "1px solid #EFB008",
-                            borderRadius: "4px",
-                            fontWeight: "bold",
-                            backgroundColor: "white",
-                            color: "#EFB008",
-                            whiteSpace: "nowrap",
-                            flexShrink: 0,
-                          }}
-                          onClick={handleQuery}
-                        >
-                          <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                        </Button>
-                      </div>
-                    </Col>
+                        {t("searchCont")}
+                      </Cbutton>
+                      <SearchContainer
+                        isOpen={isSearchContainerOpen}
+                        onClose={() => setIsSearchContainerOpen(false)}
+                        onSubmit={(data) => {
+                          setCntrNo(data);
+                          setIsSearchContainerOpen(false);
+                          form.submit();
+                        }}
+                      />
+                      <span
+                        style={{
+                          paddingLeft: "4px",
+                          paddingRight: "12px",
+                          borderRadius: "4px",
+                          fontWeight: "bold",
+                          backgroundColor: "white",
+                          color: "black",
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                          marginLeft: "3px",
+                        }}
+                      >
+                        ({cntrNo.length} cont)
+                      </span>
+                    </Col> */}
                   </Row>
                 </div>
                 {/* Query */}
@@ -1172,6 +1187,30 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                     <AiOutlineImport color="#39BF2D" size={20} />{" "}
                     {t("importExcel")}
                   </Button>
+
+                  <div
+                    style={{ height: "37px" }}
+                    className="vertical-divider"
+                  ></div>
+
+                  <Button
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                    onClick={handleQuery}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                  </Button>
+
                   <div
                     style={{ height: "37px" }}
                     className="vertical-divider"
