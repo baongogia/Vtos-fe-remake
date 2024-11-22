@@ -52,7 +52,7 @@ const ChooseCategory = () => {
         window.location.href = "/mc/bai/cong_viec_tai_bai";
         break;
       case "YARD":
-        window.location.href = "/yard/quan-ly";
+        window.location.href = "/yard/dinh_nghia/dinh_nghia_bai";
         break;
       case "CD":
         window.location.href = "/cd/thay_doi/thay_doi_cong_viec_cong";
@@ -61,7 +61,7 @@ const ChooseCategory = () => {
         window.location.href = "/berth/dinh_nghia/danh_sach_ben";
         break;
       case "HIS":
-        window.location.href = "/his-viewer/quan-ly";
+        window.location.href = "/his-viewer/hien_thi_lich_su/cong";
         break;
       case "RP":
         window.location.href = "/report/quan-ly";

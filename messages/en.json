@@ -3631,15 +3631,15 @@
     "voy": "Voyage",
     "status": "Status",
     "shipID": "Ship ID",
-    "shipVoy":"Ship Voyage",
+    "shipVoy": "Ship Voyage",
     "berthNo": "Berth Number",
     "shipSchedule": "Vessel Schedule",
-    "alongSide":"Along Side",
-    "query":"Query",
+    "alongSide": "Along Side",
+    "query": "Query",
     "fromPos": "From POS (m)",
     "toPos": "To POS (m)",
     "backInput": "Back Input",
-    "save":"Save",
+    "save": "Save",
     "search": "Search..."
   },
   "DeclareShipAnotherPort": {
@@ -3733,5 +3733,22 @@
     "clear": "Clear",
     "cancel": "Cancel",
     "query": "Query"
+  },
+  "SiderYard": {
+    "title_group_1": "Define",
+    "title_group_2": "Plan",
+    "yard_define": "Yard define",
+    "color_define": "Color define",
+    "equipment_define": "Equipment define",
+    "sub_area_define": "Sub area define",
+    "weight_group": "Weight group",
+    "group_criteria": "Group criteria",
+    "lifting_procedure": "Lifting procedure",
+    "select_vessel": "Select vessel",
+    "container_list_by_area": "Container list by area",
+    "display_all_blocks": "Display all blocks",
+    "area_plan": "Area plan",
+    "create_pre_planning": "Create pre-planning",
+    "delete_plan": "Delete plan"
   }
 }

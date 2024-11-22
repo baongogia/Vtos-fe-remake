@@ -52,7 +52,7 @@ function TrainSchedule() {
           className={`vessel_block-border${isLeftBorder ? "-left" : "-back"}`}
         ></div>
         <div
-          className={`vessel_block-border${isLeftBorder ? "-back" : "-none"}`}
+          className={`vessel_block-border${isLeftBorder ? "-back" : "-bottom"}`}
         ></div>
       </div>
     </div>
@@ -187,7 +187,7 @@ function TrainSchedule() {
         content1={
           <>
             {/* Vessel schedule */}
-            <div style={{ height: 395, position: "relative" }} className="">
+            <div style={{ height: 395, position: "relative" }}>
               <Row>
                 {vesselData.map((vessel, index) => (
                   <VesselBlock isLongBorder={true} key={index} {...vessel} />
@@ -199,7 +199,10 @@ function TrainSchedule() {
                   </div>
                   <div className="vessel_block-title"></div>
                   <div className="flex-center">
-                    <div className="vessel_block-border-back"></div>
+                    <div
+                      style={{ marginLeft: 12 }}
+                      className="vessel_block-border-bottom"
+                    ></div>
                   </div>
                 </div>
               </Row>
@@ -250,7 +253,7 @@ function TrainSchedule() {
                 {Array(3)
                   .fill(0)
                   .map((_, index) => (
-                    <VesselBlock style="19px" key={index} />
+                    <LeftBlock key={index} />
                   ))}
                 <div style={{ marginTop: 19 }} className="vessel_block">
                   <div className="vessel_block-name flex-center"></div>
@@ -263,6 +266,7 @@ function TrainSchedule() {
                   </div>
                 </div>
               </Col>
+
               {/* VESSEL */}
               <div
                 style={{
