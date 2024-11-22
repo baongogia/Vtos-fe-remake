@@ -1,25 +1,25 @@
 "use client";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import { Col, Popover, Row, Tooltip } from "antd";
-import { PiBookOpenTextLight } from "react-icons/pi";
-import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useRef, useState } from "react";
 import Cbutton from "@/components/basicUI/Cbutton";
-import { CiMenuKebab } from "react-icons/ci";
-import BayContainer from "./Bay";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { Col, Popover, Row, Tooltip } from "antd";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Draggable from "react-draggable";
-import { IoMdClose } from "react-icons/io";
+import { CiMenuKebab } from "react-icons/ci";
 import {
   FaLock,
   FaMousePointer,
   FaQuestionCircle,
   FaRegSnowflake,
 } from "react-icons/fa";
-
+import { IoMdClose } from "react-icons/io";
+import { PiBookOpenTextLight } from "react-icons/pi";
+import BayContainer from "./Bay";
+import "./block.scss";
 interface BlockData {
   id: string;
   bgColor: string;
@@ -57,6 +57,7 @@ export default function ContainerLoadingPlan() {
   const modalRef = useRef<HTMLDivElement>(null);
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+
   const blockData: BlockData[] = [
     { id: "VNDAD", bgColor: "#FF80FF" },
     { id: "VNHAP", bgColor: "#00FF00" },
@@ -68,21 +69,20 @@ export default function ContainerLoadingPlan() {
     { id: "KRINC", bgColor: "#408080" },
     { id: "HKHKG", bgColor: "#FF8000" },
   ];
-
+  const select_block = selectedAction === "Profile" ? "select_block" : "";
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
   // Hàm tạo CSS cho block
-  const getBlockStyle = (id: string, bgColor: string, color?: string) => ({
-    width: selectedBlock?.id === id ? 120 : 90, // Phóng to nếu được chọn
-    height: selectedBlock?.id === id ? 50 : 36, // Tăng chiều cao
-    backgroundColor: bgColor,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontWeight: "bold",
-    color: color || "black",
-   
-    cursor: selectedAction === "Profile" ? "pointer" : "not-allowed",
-    transition: "all 0.3s ease", // Hiệu ứng chuyển động mượt
+  const getBlockStyle = (id: string, bgColor: string) => ({
+    "--bgColor": bgColor,
+    boxShadow:
+      selectedBlock?.id === id && selectedAction === "Profile"
+        ? `0 0 5px ${bgColor}, 0 0 15px var(--bgColor), 0 0 15px var(--bgColor), 0 0 15px var(--bgColor)`
+        : "",
+    border: selectedBlock?.id === id ? "none" : "",
+    // "-webkit-box-reflect":
+    //   selectedBlock?.id === id && selectedAction === "Profile"
+    //     ? "below 1px linear-gradient(transparent, #0005)"
+    //     : "",
   });
   // Function to handle block click
   const handleBlockClick = (block: BlockData) => {
@@ -94,7 +94,13 @@ export default function ContainerLoadingPlan() {
   const bookModal = (
     <div style={{ width: 300, padding: "10px" }}>
       <Row gutter={[12, 12]}>
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("Detail");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <div style={{ position: "relative" }} className="">
               <div className="">
@@ -112,7 +118,13 @@ export default function ContainerLoadingPlan() {
             </span>
           </div>
         </Col>
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("Assign");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <FaLock size={30} />
             <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
@@ -120,7 +132,13 @@ export default function ContainerLoadingPlan() {
             </span>
           </div>
         </Col>
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("Sequence");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <svg
               width="31"
@@ -157,7 +175,13 @@ export default function ContainerLoadingPlan() {
             </span>
           </div>
         </Col>
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("DG");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <div
               style={{
@@ -179,7 +203,13 @@ export default function ContainerLoadingPlan() {
           </div>
         </Col>
 
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("45");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <div
               style={{
@@ -200,7 +230,13 @@ export default function ContainerLoadingPlan() {
             </span>
           </div>
         </Col>
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("Profile");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <svg
               width="33"
@@ -237,7 +273,13 @@ export default function ContainerLoadingPlan() {
             </span>
           </div>
         </Col>
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("RF");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <FaRegSnowflake size={30} />
             <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
@@ -245,7 +287,13 @@ export default function ContainerLoadingPlan() {
             </span>
           </div>
         </Col>
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("RemoveS");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <svg
               width="25"
@@ -279,7 +327,13 @@ export default function ContainerLoadingPlan() {
             </span>
           </div>
         </Col>
-        <Col span={12}>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("HI");
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center" }}>
             <div
               style={{
@@ -868,6 +922,7 @@ export default function ContainerLoadingPlan() {
 
   // Block
   const block = (title: string, bgcolor: string, color?: string) => {
+    const isSelected = selectedBlock?.id === title;
     return (
       <div
         style={{
@@ -881,9 +936,17 @@ export default function ContainerLoadingPlan() {
           color: color || "black",
           border: "1.4px solid black",
         }}
-        className=""
+        className={`${select_block}`}
       >
         {title}
+        {selectedAction === "Profile" && isSelected && (
+          <>
+            <span className="top"></span>
+            <span className="left"></span>
+            <span className="bottom"></span>
+            <span className="right"></span>
+          </>
+        )}
       </div>
     );
   };
@@ -914,6 +977,7 @@ export default function ContainerLoadingPlan() {
     <>
       {/* Menu */}
       <Row
+        className="menu_feature"
         style={{
           display: "flex",
           backgroundColor: "white",
@@ -979,7 +1043,7 @@ export default function ContainerLoadingPlan() {
         </Col>
       </Row>
       {/* Information */}
-      <Row style={{ marginTop: 12 }}>
+      <Row className="information" style={{ marginTop: 12 }}>
         <Col>{block("Inbound:", "#808080", "white")}</Col>
         {blockData.map(({ id, bgColor }) => (
           <Col
@@ -987,6 +1051,9 @@ export default function ContainerLoadingPlan() {
             onClick={() =>
               selectedAction === "Profile" && handleBlockClick({ id, bgColor })
             }
+            className={`hover-effect-col ${
+              selectedBlock?.id === id ? "selected" : ""
+            }`}
             style={getBlockStyle(id, bgColor)}
           >
             {block(id, bgColor)}

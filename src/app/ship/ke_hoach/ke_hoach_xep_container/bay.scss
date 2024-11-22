@@ -76,6 +76,27 @@
     color: #fff; // Màu chữ khi active
   }
 }
+// CSS đảm bảo hiển thị đúng
+.ant-dropdown {
+  position: fixed !important; // Đảm bảo không bị ảnh hưởng bởi parent
+}
+
+.menu_feature {
+  position: sticky;
+  top: 0;
+  z-index: 1000; /* Để menu nằm trên các phần tử khác */
+  background-color: white; /* Giữ nền menu khi cuộn */
+}
+.information {
+  position: sticky;
+  top: 70px; /* Đặt ngay dưới menu nếu menu cao 60px */
+  z-index: 1000;
+  background-color: white;
+}
+
+.hover-col:hover {
+  cursor: pointer;
+}
 
 .section__bay {
   border-radius: 4px;
@@ -179,7 +200,7 @@
     border: 1px solid black;
   }
   .modal-cell.clicked {
-    background-color: #4caf50 ; /* Change to your desired color for clicked cells */
+    background-color: #4caf50; /* Change to your desired color for clicked cells */
   }
 
   .modal-cell_nap {
