@@ -1695,6 +1695,7 @@
     "tab3": "Temporary Import For Re-export"
   },
   "CancelVesselTransfer": {
+    "searchCont": "Search Containers",
     "shipKey": "Ship Key",
     "trip": "Trip",
     "containerNumber": "Container Number",
@@ -1983,6 +1984,7 @@
     "importExcel": "Import Excel"
   },
   "FinalLoadList": {
+    "searchCont": "Search Containers",
     "totalcont": "Total container",
     "totalteu": "Total TEU",
     "totalweight": "Total weight",
@@ -3750,5 +3752,111 @@
     "area_plan": "Area plan",
     "create_pre_planning": "Create pre-planning",
     "delete_plan": "Delete plan"
+  },
+  "SiderHisViewer": {
+    "container": "Container",
+    "crane_work": "Crane work",
+    "yard_work": "Yard work",
+    "gate_work": "Gate work",
+    "container_warning": "Container warning",
+    "display_n_download_history": "Display and download history",
+    "container_change_history_in_order": "Container change history in the order",
+    "weight_station_history": "Weight station history",
+    "service_order_history": "Service order history",
+    "title_group_1": "Show History"
+  },
+  "SiderEDI": {
+    "edi_configuration": "EDI Configuration",
+    "code_conversion": "Code Conversion",
+    "callsign_by_opr": "Callsign by Operator",
+    "partners_list": "Partners List",
+    "edi_submission_setup": "EDI Submission Setup",
+    "edi_file_format": "EDI File Format",
+    "export_edi_by_container": "Export EDI by Container",
+    "import_edi_bapplie": "Import EDI Bapplie",
+    "edi_submission_history": "EDI Submission History",
+    "export_edi_preplan": "Export EDI Pre-Plan",
+    "title_group_1": "System",
+    "title_group_2": "Catalog",
+    "title_group_3": "EDI Setup",
+    "title_group_4": "Tools"
+  },
+  "YardDefine": {
+    "blockDesign": "Block Design",
+    "reset": "Reset",
+    "capacity": "Capacity",
+    "rotate_angle": "Rotate Angle",
+    "port_code": "Port Code",
+    "handling_equipment": "Handling Equipment",
+    "device": "Device",
+    "device_direction": "Device Direction",
+    "bay_direction": "Bay Direction",
+    "row_direction": "Row Direction"
+  },
+
+  "SubAreaDefine": {
+    "port_code": "Port Code",
+    "area": "Area",
+    "sub_area_info": "Sub-Area Information",
+    "purpose_of_use": "Purpose of Use",
+    "capacity": "Capacity",
+    "rotate_angle": "Rotate Angle",
+    "reset": "Reset"
+  },
+
+  "EquipmetDefine": {
+    "reset": "Reset",
+    "port_code": "Port Code",
+    "equipment_group": "Equipment Group",
+    "equipment_code": "Equipment Code",
+    "max_lifting_capacity": "Max Lifting Capacity",
+    "productivity": "Productivity",
+    "equipment_name": "Equipment Name",
+    "passtier": "Passtier",
+    "max_job": "Max Job",
+    "bay_direction": "Bay Direction",
+    "row_direction": "Row Direction",
+    "ctn": "Ctn/Hours"
+  },
+  "ColorDefine": {
+    "vessel": "Vessel",
+    "opr": "Operation",
+    "cargotype": "Cargo Type",
+    "sztp": "Size Type",
+    "port": "Port",
+    "plan": "Plan",
+    "pod": "Port of Discharge",
+    "fpod": "Final Port of Discharge",
+    "reset": "Reset"
+  },
+  "WeightGrouping": {
+    "journey": "Journey",
+    "weight_tons": "Weight (Tons)",
+    "from": "From",
+    "to": "To",
+    "super_light": "Super Light",
+    "light": "Light",
+    "medium": "Medium",
+    "heavy": "Heavy",
+    "super_heavy": "Super Heavy",
+    "reset": "Reset"
+  },
+  "ContainerListByRegion": {
+    "area": "Area",
+    "shipCode": "Ship Code",
+    "shipYear": "Year",
+    "shipVoy": "Voyage",
+    "imVoy": "Import Voyage",
+    "exVoy": "Export Voyage",
+    "ctnNo": "Container Number",
+    "sizeIso": "ISO Size",
+    "fullEmpty": "F/E",
+    "direction": "Direction",
+    "loadingPort": "Loading Port",
+    "dischargePort": "Discharge Port",
+    "destinationPort": "Destination Port",
+    "cargoType": "Cargo Type",
+    "temperature": "Temperature",
+    "search": "Search..."
   }
 }

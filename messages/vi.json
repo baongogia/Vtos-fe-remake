@@ -1703,6 +1703,7 @@
     "tab3": "Tạm nhập tái xuất"
   },
   "CancelVesselTransfer": {
+    "searchCont": "Tìm kiếm container",
     "shipKey": "Mã tàu",
     "trip": "Chuyến",
     "weight": "Trọng lượng",
@@ -1989,6 +1990,7 @@
     "norowdel": "Không có dòng nào được chọn để xóa."
   },
   "FinalLoadList": {
+    "searchCont": "Tìm kiếm cont",
     "totalcont": "Tổng số container",
     "totalteu": "Tổng số TEU",
     "totalweight": "Tổng lượng tải trọng",
@@ -3760,5 +3762,117 @@
     "area_plan": "Kế hoạch vùng",
     "create_pre_planning": "Lập pre-planning",
     "delete_plan": "Xóa kế hoạch"
+  },
+  "SiderHisViewer": {
+    "container": "Công",
+    "crane_work": "Công việc cẩu",
+    "yard_work": "Công việc bãi",
+    "gate_work": "Công việc cổng",
+    "container_warning": "Cảnh báo cổng",
+    "display_n_download_history": "Lịch sử hiển thị và tải",
+    "container_change_history_in_order": "Lịch sử thay đổi container trong lệnh",
+    "weight_station_history": "Lịch sử trọng lượng cân trạm",
+    "service_order_history": "Lịch sử lệnh dịch vụ",
+    "title_group_1": "Hiển thị lịch sử"
+  },
+  "SiderEDI": {
+    "edi_configuration": "Cấu hình EDI",
+    "code_conversion": "Chuyển đổi mã",
+    "callsign_by_opr": "Callsign by OPR",
+    "partners_list": "Danh sách đối tác",
+    "edi_submission_setup": "Thiết lập gửi EDI",
+    "edi_file_format": "Định dạng file EDI",
+    "export_edi_by_container": "Xuất EDI theo container",
+    "import_edi_bapplie": "Import EDI Bapplies",
+    "edi_submission_history": "Lịch sử gửi EDI",
+    "export_edi_preplan": "Xuất EDI Pre-Plan",
+    "title_group_1": "Hệ thống",
+    "title_group_2": "Danh mục",
+    "title_group_3": "Thiết lập EDI",
+    "title_group_4": "Công cụ"
+  },
+  "SelectVessel": {
+    "shipCode":"Mã tàu",
+    "shipYear":"Năm",
+    "shipVoy":"Chuyến",
+    "serviceIn":"Dịch vụ vào",
+    "shippingLine": "Hãng tàu",
+    "chooseShip": "Chọn"
+  },
+  "YardDefine": {
+    "blockDesign": "Thiết kế block",
+    "reset": "Đặt lại",
+    "capacity": "Sức chứa",
+    "rotate_angle": "Xoay góc",
+    "port_code": "Mã cảng",
+    "handling_equipment": "Thiết bị bốc xếp",
+    "device": "Thiết bị",
+    "device_direction": "Hướng thiết bị",
+    "bay_direction": "Hướng Bay",
+    "row_direction": "Hướng Row"
+  },
+  "SubAreaDefine": {
+    "port_code": "Mã cảng",
+    "area": "Khu vực",
+    "sub_area_info": "Thông tin vùng phụ",
+    "purpose_of_use": "Mục đích sử dụng",
+    "capacity": "Sức chứa",
+    "rotate_angle": "Xoay góc",
+    "reset": "Đặt lại"
+  },
+  "EquipmetDefine": {
+    "reset": "Đặt lại",
+    "port_code": "Mã cảng",
+    "equipment_group": "Nhóm thiết bị",
+    "equipment_code": "Mã thiết bị",
+    "max_lifting_capacity": "Sức nâng tối đa",
+    "productivity": "Năng suất",
+    "equipment_name": "Tên thiết bị",
+    "passtier": "Passtier",
+    "max_job": "Max Job",
+    "bay_direction": "Hướng Bay",
+    "row_direction": "Hướng Row",
+    "ctn": "Ctn/Giờ"
+  },
+  "ColorDefine": {
+    "vessel": "Tàu",
+    "opr": "Hãng khai thác",
+    "cargotype": "Loại hàng hóa",
+    "sztp": "Sztp",
+    "port": "Cảng",
+    "plan": "Kế hoạch",
+    "pod": "Cảng dỡ hàng",
+    "fpod": "Cảng đích",
+    "reset": "Đặt lại"
+  },
+  "WeightGrouping": {
+    "journey": "Hành trình",
+    "weight_tons": "Khối lượng (Tấn)",
+    "from": "Từ",
+    "to": "Đến",
+    "super_light": "Siêu nhẹ",
+    "light": "Nhẹ",
+    "medium": "Trung bình",
+    "heavy": "Nặng",
+    "super_heavy": "Siêu nặng",
+    "reset": "Đặt lại"
+  },
+  "ContainerListByRegion": {
+    "area": "Khu vực",
+    "shipCode":"Mã tàu",
+    "shipYear": "Năm",
+    "shipVoy":"Chuyến tàu",
+    "imVoy":"Chuyến nhập",
+    "exVoy":"Chuyến xuất",
+    "ctnNo":"Số Container",
+    "sizeIso": "Kích thước ISO",
+    "fullEmpty": "F/E",
+    "direction":"Hướng",
+    "loadingPort":"Cảng xếp",
+    "dischargePort":"Cảng dỡ",
+    "destinationPort":"Cảng đích",
+    "cargoType":"Loại hàng hóa",
+    "temperature":"Nhiệt độ",
+    "search": "Tìm kiếm..."
   }
 }
