@@ -177,13 +177,13 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         filteredData.forEach((item: any) => {
           const isoSizeType = item.isoSZTP;
           const status = item.status;
-          if (isoSizeType === "20" && status === "F") {
+          if (isoSizeType.startsWith("20") && status === "F") {
             newCount["20F"] += 1;
-          } else if (isoSizeType === "20" && status === "E") {
+          } else if (isoSizeType.startsWith("20") && status === "E") {
             newCount["20E"] += 1;
-          } else if (isoSizeType === "40" && status === "F") {
+          } else if (isoSizeType.startsWith("40") && status === "F") {
             newCount["40F"] += 1;
-          } else if (isoSizeType === "40" && status === "E") {
+          } else if (isoSizeType.startsWith("40") && status === "E") {
             newCount["40E"] += 1;
           } else if (isoSizeType.startsWith("45") && status === "F") {
             newCount["45F"] += 1;
@@ -287,11 +287,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      {
-        headerName: "STT",
-        field: "code",
-        editable: true,
-      },
       {
         headerName:
           t("containerNumber") +
@@ -408,7 +403,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         field: "hInsCD",
         editable: true,
       },
-      { headerName: t("team"), field: "team", editable: true },
+      { headerName: t("team"), field: "staffCD", editable: true },
       {
         headerName: t("transshipmentPort"),
         field: "transistCD",
@@ -564,15 +559,14 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }
@@ -583,62 +577,82 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
 
-  const handleModalOk = useCallback(() => {
+  const handleModalOk = useCallback(async () => {
     if (newRowsCount > 0) {
-      const existingCodes = new Set(rowData.map((row) => row.code));
-      const newRows: dtoMnfLd[] = [];
-      let currentCode = 9;
-      for (let i = 0; i < newRowsCount; i++) {
-        while (existingCodes.has(currentCode)) {
-          currentCode++;
+      try {
+        const response = await getListContainerExportParams();
+        const apiCodes = response.data.data.map((item: any) => item.code);
+        const existingCodes = new Set([
+          ...apiCodes,
+          ...rowDataTemp.map((row) => row.code),
+        ]);
+
+        const newRows: dtoMnfLd[] = [];
+        let newCode = 1;
+
+        for (let i = 0; i < newRowsCount; i++) {
+          while (existingCodes.has(newCode)) {
+            newCode++;
+          }
+          const newRow: dtoMnfLd = {
+            code: newCode,
+            shipKey: shipKey,
+            quantity: 0,
+            blNo: "",
+            cntrNo: "",
+            oprCD: "",
+            localSZPT: "",
+            isoSZTP: "",
+            status: "",
+            cWeight: 0,
+            vgm: false,
+            cmdWeight: 0,
+            sealNo: "",
+            sealNo2: "",
+            cCangXD: "",
+            pod: "",
+            fpod: "",
+            cjModeCD: "",
+            dMethodCD: "",
+            cusCD: "",
+            cargoTypeCD: "",
+            cmdCD: "",
+            class: "",
+            unno: "",
+            temperature: "",
+            vent: 0,
+            ventUnit: "",
+            cntrClass: "",
+            isLocal: "",
+            note: "",
+            oogTop: "",
+            oogLeft: "",
+            oogRight: "",
+            oogBack: "",
+            oogFront: "",
+            term: "",
+            sttMnf: "",
+            transistCD: "",
+            terminalCD: "",
+            hInsCD: "",
+          };
+          // Thêm mã mới vào tập hợp kiểm tra trùng lặp
+          existingCodes.add(newCode);
+
+          // Thêm dòng mới vào danh sách
+          newRows.push(newRow);
+
+          // Tăng mã mới cho dòng tiếp theo
+          newCode++;
         }
-        newRows.push({
-          code: currentCode,
-          shipKey: "dm",
-          quantity: 0,
-          blNo: "",
-          cntrNo: "",
-          oprCD: "",
-          localSZPT: "",
-          isoSZTP: "",
-          status: "",
-          cWeight: 0,
-          vgm: false,
-          cmdWeight: 0,
-          sealNo: "",
-          sealNo2: "",
-          cCangXD: "",
-          pod: "",
-          fpod: "",
-          cjModeCD: "",
-          dMethodCD: "",
-          cusCD: "",
-          cargoTypeCD: "",
-          cmdCD: "",
-          class: "",
-          unno: "",
-          temperature: "",
-          vent: 0,
-          ventUnit: "",
-          cntrClass: "",
-          isLocal: "",
-          note: "",
-          oogTop: "",
-          oogLeft: "",
-          oogRight: "",
-          oogBack: "",
-          oogFront: "",
-          term: "",
-          sttMnf: "",
-          transistCD: "",
-          terminalCD: "",
-          hInsCD: "",
-        });
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+        setIsModalVisible(false); // Close modal
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } catch (error) {
+        console.error("Error fetching existing codes:", error);
+        toast.error("Failed to fetch existing codes");
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
       toast.error(mes("error.invalidRowCount"));
     }

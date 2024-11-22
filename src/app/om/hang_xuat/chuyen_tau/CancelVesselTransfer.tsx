@@ -5,25 +5,18 @@ import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
+import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import SearchContainer from "@/components/SearchContainer";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrDetails } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import {
-  Button,
-  Col,
-  Form,
-  InputNumber,
-  message,
-  Modal,
-  Radio,
-  Row,
-} from "antd";
+import { Button, Col, Form, message, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -35,93 +28,143 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
+interface FormValues {
+  searchTerm: string;
+  shipKeyFromForm?: string;
+  contSize?: string;
+  cjMode?: string;
+  contType?: string;
+  cargoTypeCD?: string;
+  oprCD?: string;
+  status?: string;
+  isoSZTP?: string;
+}
+
 const CancelVesselTransfer: React.FC = () => {
   const t = useTranslations("CancelVesselTransfer");
-  const [shipKey, setShipKey] = useState("");
   const [isClient, setIsClient] = useState(false);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getCntrDetails();
-      const allData = res.data.data; // Retrieve all data
-      const filteredByShipKey = shipKey
-        ? allData.filter((item: dtoCntrDetails) => item.shipKey === shipKey)
-        : [];
-      const filteredData = searchText
-        ? filteredByShipKey.filter(
-            (item: dtoCntrDetails) =>
-              item?.cntrNo &&
-              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
-          )
-        : filteredByShipKey;
-      setRowData(filteredData);
-    } catch (error: any) {
-      toast.error(error.response.data);
+  const mes = useTranslations("HandleNotion");
+  const [cntrNo, setCntrNo] = useState<string[]>([]);
+  const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const toggleModal = () => {
+    if (isSearchContainerOpen) {
+      setIsSearchContainerOpen(true);
+      setTimeout(() => {
+        setIsSearchContainerOpen(false);
+      }, 500);
+    } else {
+      setIsSearchContainerOpen(true);
     }
   };
 
-  const handleQuery = async () => {
-    try {
-      const values = await form.validateFields();
-      const contSize = values.contSize;
-      const cjMode = values.cjMode;
-      const contType = values.contType;
-      const searchFilter = Object.keys(values)
-        .filter(
-          (key) =>
-            values[key] !== undefined &&
-            values[key] !== null &&
-            values[key] !== "" &&
-            key !== "contType"
-        )
-        .map((key) => ({
-          key,
-          type: FilterOperationType.IContains,
-          value: values[key],
-        }));
-
-      const res = await getCntrDetails(
-        searchFilter,
-        contSize,
-        cjMode,
-        contType
-      );
-      const fetchedData = res.data.data;
-      if (
-        fetchedData.some((item: dtoCntrDetails) => item.shipKey === shipKey)
-      ) {
-        const filteredData = fetchedData.filter(
-          (item: dtoCntrDetails) => item.shipKey === shipKey
-        );
-        setRowData(filteredData);
-      } else {
-        console.log("No data matches the current shipKey in localStorage.");
-        setRowData([]);
+  const fetchData = useCallback(
+    async (
+      searchTerm: string = "",
+      shipKeyFromForm?: string,
+      contSize?: string,
+      cjMode?: string,
+      contType?: string,
+      cargoTypeCD?: string,
+      oprCD?: string,
+      status?: string,
+      isoSZTP?: string,
+      cntrNo?: string[]
+    ) => {
+      if (!shipKeyFromForm) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
       }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+      try {
+        const searchFilter: any = searchTerm
+          ? [
+              {
+                key: "cntrNo",
+                type: FilterOperationType.IContains,
+                value: searchTerm,
+              },
+            ]
+          : [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: FilterOperationType.Eq,
+            value: shipKeyFromForm,
+          });
+        if (isoSZTP)
+          searchFilter.push({
+            key: "isoSZTP",
+            type: FilterOperationType.IContains,
+            value: isoSZTP,
+          });
+        if (cargoTypeCD) {
+          searchFilter.push({
+            key: "cargoTypeCD",
+            type: FilterOperationType.IContains,
+            value: cargoTypeCD,
+          });
+        }
+        if (status) {
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        }
+        if (oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        }
+        if (cntrNo && cntrNo.length > 0) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.InStrings, // Thay bằng kiểu phù hợp nếu `FilterOperationType` tồn tại
+            value: cntrNo,
+          });
+        }
 
-  useEffect(() => {
-    fetchDataCus();
-  }, []);
+        const res = await getCntrDetails(
+          searchFilter,
+          contSize,
+          cjMode,
+          contType
+        );
+        setRowData(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    fetchData(
+      searchTerm,
+      shipKeyFromForm,
+      values.contSize,
+      values.cjMode,
+      values.contType,
+      values.cargoTypeCD,
+      values.oprCD,
+      values.status,
+      values.isoSZTP,
+      cntrNo
+    );
+  };
 
   const handleSelectShip = (selectedShip: any) => {
-    setShipKey(selectedShip.shipKey);
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -173,16 +216,6 @@ const CancelVesselTransfer: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
   // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -205,36 +238,76 @@ const CancelVesselTransfer: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
           <>
             <div
-              style={{ display: "flex", flexDirection: "column" }}
-              className=""
+              style={{
+                display: "flex",
+                flexDirection: "column",
+              }}
             >
-              <Row className="gutter-row">
-                <Col className="" span={5}>
-                  <InputShip onSelectShip={handleSelectShip} />
-                </Col>
-              </Row>
-              {/* Select */}
-              <Form form={form}>
-                <div style={{ marginBottom: "-12px" }} className="">
+              <Form
+                form={form}
+                onFinish={onFinish}
+                className="from-quey"
+                layout="vertical"
+              >
+                <Row
+                  className="gutter-row"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginBottom: "10px",
+                  }}
+                >
+                  <Col className="" span={5}>
+                    <Form.Item name="shipKey">
+                      <InputShip onSelectShip={handleSelectShip} />
+                    </Form.Item>
+                  </Col>
+                  <Col>
+                    <Cbutton
+                      origin={{
+                        bgcolor: "#FFF",
+                        color: "#5DC9EF",
+                        hoverBgColor: "#5DC9EF",
+                        hoverColor: "#fff",
+                        border: "1px solid #5DC9EF",
+                      }}
+                      onClick={toggleModal}
+                    >
+                      {t("searchCont")}
+                    </Cbutton>
+                    <SearchContainer
+                      isOpen={isSearchContainerOpen}
+                      onClose={() => setIsSearchContainerOpen(false)}
+                      onSubmit={(data) => {
+                        setCntrNo(data);
+                        setIsSearchContainerOpen(false);
+                        form.submit();
+                      }}
+                    />
+                    <span
+                      style={{
+                        paddingLeft: "4px",
+                        paddingRight: "12px",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "black",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                    >
+                      ({cntrNo.length} cont)
+                    </span>
+                  </Col>
+                </Row>
+                {/* Select */}
+
+                <div style={{ marginBottom: "12px" }} className="">
                   <Row
                     style={{
                       display: "flex",
@@ -243,7 +316,6 @@ const CancelVesselTransfer: React.FC = () => {
                     gutter={12}
                   >
                     <Col className="gutter-row" span={4}>
-                      {/* chưa biết trường loại container */}
                       <Form.Item
                         name="contType"
                         style={{ marginTop: "16.5px" }}
@@ -321,12 +393,12 @@ const CancelVesselTransfer: React.FC = () => {
                       {
                         span: 4,
                         title: t("size"),
-                        name: "localSZPT",
+                        name: "contSize",
                         options: [
                           { defaultValue: "all", label: "*" },
-                          { value: "20DC", label: "20" },
-                          { value: "40DC", label: "40" },
-                          { value: "45DC", label: "45" },
+                          { value: "20", label: "20" },
+                          { value: "40", label: "40" },
+                          { value: "45", label: "45" },
                         ],
                       },
                     ].map((item, index) => (
@@ -335,7 +407,7 @@ const CancelVesselTransfer: React.FC = () => {
                           style={{
                             border: "1px solid #d9d9d9",
                             padding: "10px",
-                            height: "70%",
+                            height: "100%",
                             borderRadius: "4px",
                           }}
                         >
@@ -380,6 +452,7 @@ const CancelVesselTransfer: React.FC = () => {
                     className=""
                   >
                     <Button
+                      htmlType="submit"
                       className="btn-query"
                       type="default"
                       style={{
@@ -392,12 +465,11 @@ const CancelVesselTransfer: React.FC = () => {
                         whiteSpace: "nowrap",
                         flexShrink: 0,
                       }}
-                      onClick={handleQuery}
                     >
                       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
 
-                    <ActionButtons onAdd={addRow} onDelete={deleteRow} />
+                    <ActionButtons isAddDelete onDelete={deleteRow} />
                   </div>
                 </div>
               </Form>
@@ -412,27 +484,6 @@ const CancelVesselTransfer: React.FC = () => {
             </div>
           </>
         }
-        // content2={
-        //   <div className="">
-        //     <AgGridComponent
-        //       rowData={[
-        //         { shipcode: "SC001", year: "2023" },
-        //         { shipcode: "SC002", year: "2024" },
-        //       ]}
-        //       columnDefs={[
-        //         {
-        //           field: "shipcode",
-        //           headerName: t("shipcode"),
-        //           editable: true,
-        //         },
-        //         { field: "year", headerName: t("year"), editable: true },
-        //       ]}
-        //       gridRef={gridRef}
-        //       maxRowsVisible={2}
-        //       columnFlex={1}
-        //     />
-        //   </div>
-        // }
       />
     </div>
   );

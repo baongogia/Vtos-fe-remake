@@ -47,9 +47,9 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
       const res = await getCargoTypes();
       const allData = res.data.data;
       const formattedData: CargoTypeData[] = allData.map(
-        (cargoType: { description: string; code: string }): CargoTypeData => ({
-          cargoTypeName: cargoType.code || "",
-          cargoTypeCode: cargoType.description || "",
+        (cargoType: { code: string; description: string }): CargoTypeData => ({
+          cargoTypeName: cargoType.description || "",
+          cargoTypeCode: cargoType.code || "",
         })
       );
       setCargoTypes(formattedData);
@@ -87,7 +87,7 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
         options={[
           { key: "0", value: null, label: "*" },
           ...cargoTypes.map((cargoType, index) => ({
-            key:`${cargoType.cargoTypeCode}-${index}`,
+            key: `${cargoType.cargoTypeCode}-${index}`,
             value: cargoType.cargoTypeCode,
             label: cargoType.cargoTypeName,
           })),
