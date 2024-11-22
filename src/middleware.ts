@@ -5,14 +5,14 @@ const submodules = [
   "/ship",
   "/om",
   "/ca",
-  "/yard",
   "/cd",
   "/mc",
   "/sa",
   "/berth",
   "/anotherModule",
   "/yard",
-  "/his-viewer",
+  "/his",
+  "/edi",
 ]; // Thêm tất cả phân hệ bạn cần
 
 export function middleware(req: NextRequest) {
@@ -48,14 +48,14 @@ export const config = {
     "/ship/:path*",
     "/om/:path*",
     "/ca/:path*",
-    "/yard/:path*",
     "/cd/:path*",
     "/mc/:path*",
     "/sa/:path*",
     "/berth/:path*",
     "/anotherModule/:path*",
     "/yard/:path*",
-    "/his-viewer/:path*",
+    "/his/:path*",
+    "/edi/:path*",
   ], // Áp dụng cho mọi phân hệ
   // Match only internationalized pathnames
 };
