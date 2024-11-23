@@ -90,7 +90,7 @@ const ContainerListByRegion: React.FC = () => {
               <Row gutter={24} className="filter-area">
                 <Form.Item name="area">
                   <Cselect
-                    placeholder={t("area")}
+                    label={t("area")}
                     style={{ width: "200px", height: "36px" }}
                     showSearch
                     options={[

@@ -1309,6 +1309,7 @@
     "rownumber": "Số dòng bạn muốn thêm:"
   },
   "EmptyContTransVesselExport": {
+    "searchCont": "Tìm kiếm cont",
     "search": "Tìm kiếm...",
     "Operator": "Hãng khai thác",
     "Agent": "Đại lý",
@@ -3874,5 +3875,36 @@
     "cargoType":"Loại hàng hóa",
     "temperature":"Nhiệt độ",
     "search": "Tìm kiếm..."
+  },
+  "DeletePlan": {
+    "ship": "Tàu/Năm/Chuyến",
+    "block": "Block",
+    "import":"Nhập",
+    "export": "Xuất",
+    "vesselSchedule":"Lịch trình tàu",
+    "beforeExit": "Trước khi rời",
+    "afterExit":"Sau khi rời",
+    "cancelCondition": "Điều kiện hủy",
+    "vslVoy": "Vsl/Voy",
+    "mode": "Cách thức",
+    "search": "Tìm kiếm tàu..."
+  },
+  "GroupingCriteria": {
+    "LocalExport": "Xuất nội",
+    "LocalImport": "Nhập nội",
+    "StorageExport": "Xuất kho",
+    "StorageImport": "Nhập kho",
+    "PrePlan": "Kế hoạch trước",
+    "reset": "Đặt lại",
+    "item": "Mục",
+    "priority": "Ưu tiên",
+    "required": "Bắt buộc",
+    "loaded_container": "Container Hàng",
+    "empty_container": "Container Rỗng"
+  },
+  "LiftOnOffOrder": {
+    "lockBlock": "Khóa Block",
+    "typecd": "Loại CD",
+    "detail": "Chi tiết"
   }
 }

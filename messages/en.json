@@ -1302,6 +1302,7 @@
     "rownumber": "Number of rows you want to add"
   },
   "EmptyContTransVesselExport": {
+    "searchCont": "Search Containers",
     "search": "Search...",
     "Operator": "Operator",
     "Agent": "Agent",
@@ -3858,5 +3859,37 @@
     "cargoType": "Cargo Type",
     "temperature": "Temperature",
     "search": "Search..."
+  },
+  "DeletePlan": {
+    "ship": "Ship/Year/Voyage",
+    "block": "Block",
+    "import": "Import",
+    "export": "Export",
+    "vesselSchedule": "Vessel Schedule",
+    "beforeExit": "Before Exit",
+    "afterExit": "After Exit",
+    "cancelCondition": "Cancel Condition",
+    "vslVoy": "Vsl/Voy",
+    "mode": "Mode",
+    "search": "Search Ship..."
+  },
+  "GroupingCriteria": {
+    "LocalExport": "Local Export",
+    "LocalImport": "Local Import",
+    "StorageExport": "Storage Export",
+    "StorageImport": "Storage Import",
+    "PrePlan": "Pre-Plan",
+    "reset": "Reset",
+    "item": "Item",
+    "priority": "Priority",
+    "required": "Required",
+    "loaded_container": "Loaded Container",
+    "empty_container": "Empty Container"
+  },
+  "LiftOnOffOrder": {
+    "lockBlock": "Lock Block",
+    "typecd": "Type_CD",
+    "detail": "Detail"
   }
+
 }
