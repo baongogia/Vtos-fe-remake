@@ -397,6 +397,11 @@ export const getReeferList = (searchFilter: SearchFilter[] = []) => {
 
   return api.get(url);
 };
-export const updateEmptyToExport = (id: string, data: dtoEmptyToExport) => {
-  return api.put(`/v1/om/empty-to-export/${id}`, data);
+export const updateEmptyToExport = (data: dtoEmptyToExport) => {
+  return api.put("/v1/om/empty-to-export", data);
+};
+
+// Chuyển tàu - Hủy xuất tàu
+export const updateExpCancel = (data: dtoCntrDetails) => {
+  return api.put("/v1/om/exp-cancel", data);
 };

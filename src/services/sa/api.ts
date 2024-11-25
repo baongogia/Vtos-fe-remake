@@ -33,7 +33,7 @@ export const getRole = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/sa/role?${queryString}`);
 };
 
-export const postRole = (data: dtoRole) => {
+export const addRole = (data: dtoRole) => {
   return api.post("/v1/sa/role", data);
 };
 
@@ -43,4 +43,10 @@ export const updateRole = (roleName: string, data: dtoRole) => {
 
 export const deleteRole = (roleName: string) => {
   return api.delete(`/v1/sa/role/${roleName}`);
+};
+
+//Quản lý người dùng - Phân quyền
+export const getPermission = (roleName: string, searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter)
+  return api.get(`/v1/sa/permission/${roleName}?${queryString}`);
 };
