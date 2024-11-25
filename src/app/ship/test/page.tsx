@@ -1,12 +1,8 @@
 "use client";
 import Link from "next/link";
 import React from "react";
-import {
-  GiBus,
-  GiShipWheel,
-  GiTruck,
-  GiCarWheel,
-} from "react-icons/gi"; // Đảm bảo cài đặt react-icons
+
+import { GiBus, GiShipWheel, GiTruck, GiCarWheel } from "react-icons/gi"; // Đảm bảo cài đặt react-icons
 import {
   PieChartOutlined,
   DesktopOutlined,
@@ -15,6 +11,7 @@ import {
 } from "@ant-design/icons";
 import { FiInfo } from "react-icons/fi";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
+import BayDetail from "../ke_hoach/ke_hoach_xep_container/BayDetail";
 // JSON data mẫu với nhiều phân hệ cho 'ship', 'OM', 'YAD', và 'CT'
 const jsonData = {
   permission: [
@@ -284,6 +281,7 @@ const ShipPermissionsPage = () => {
 
   return (
     <div>
+      <BayDetail selectedBay="01"/>
       <h1>Ship Permissions</h1>
       {Object.keys(categoriesData).map((groupKey) => (
         <div key={groupKey}>

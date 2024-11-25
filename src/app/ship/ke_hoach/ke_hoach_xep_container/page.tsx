@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -18,34 +19,18 @@ import {
 } from "react-icons/fa";
 import { IoMdClose } from "react-icons/io";
 import { PiBookOpenTextLight } from "react-icons/pi";
-import BayContainer from "./Bay";
+import BayContainer, { SavedDataGC } from "./Bay";
 import "./block.scss";
+import { useSelector } from "react-redux";
+import {
+  selectContainer20,
+  selectContainer40,
+} from "@/lib/store/slices/bayDataGCSlice";
+import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 interface BlockData {
   id: string;
   bgColor: string;
   color?: string;
-}
-interface vesselList {
-  Vesselid: number;
-  containerNumber: string;
-  position: string;
-  operator: string;
-  isoSize: string;
-  fe: string;
-  handlingInstructions: string;
-  cargoType: string;
-  weightGroup: string;
-  cargoClass: string;
-  temperature: number | null;
-  classCode: string;
-  unno: string;
-  yardPosition: string;
-  block: string;
-  bay: number;
-  row: number;
-  tier: number;
-  area: string;
-  notes: string;
 }
 
 export default function ContainerLoadingPlan() {
@@ -69,13 +54,13 @@ export default function ContainerLoadingPlan() {
     { id: "KRINC", bgColor: "#408080" },
     { id: "HKHKG", bgColor: "#FF8000" },
   ];
-  const select_block = selectedAction === "Profile" ? "select_block" : "";
+  const select_block = "select_block";
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
   // Hàm tạo CSS cho block
   const getBlockStyle = (id: string, bgColor: string) => ({
     "--bgColor": bgColor,
     boxShadow:
-      selectedBlock?.id === id && selectedAction === "Profile"
+      selectedBlock?.id === id
         ? `0 0 5px ${bgColor}, 0 0 15px var(--bgColor), 0 0 15px var(--bgColor), 0 0 15px var(--bgColor)`
         : "",
     border: selectedBlock?.id === id ? "none" : "",
@@ -86,9 +71,9 @@ export default function ContainerLoadingPlan() {
   });
   // Function to handle block click
   const handleBlockClick = (block: BlockData) => {
-    if (selectedAction === "Profile") {
-      setSelectedBlock(block);
-    }
+    // if (selectedAction === "Profile") {
+    setSelectedBlock(block);
+    // }
   };
   // Book modal
   const bookModal = (
@@ -612,232 +597,273 @@ export default function ContainerLoadingPlan() {
       setIsModalOpen(true);
     }
   };
-  const [rowData] = useState<vesselList[]>([
+  const [rowData] = useState<dtoCntrDetails[]>([
     {
-      Vesselid: 101,
-      containerNumber: "CNSH001",
-      position: "A1",
-      operator: "OP001",
-      isoSize: "20GP",
-      fe: "F",
-      handlingInstructions: "Keep upright",
-      cargoType: "Electronics",
-      weightGroup: "Light",
-      cargoClass: "General",
+      id: "101",
+      cntrNo: "XTOI1111114",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "POS",
+      isoSZTP: "20G0",
+      status: "F",
+      dMode: {
+        cjModeName: "ĐI Đii",
+      },
+      cmdWeight: "12",
+      cWeight: null,
+      cargoTypeCD: "GP",
       temperature: null,
-      classCode: "N/A",
+      cntrClassCD: "N/A",
       unno: "N/A",
-      yardPosition: "Y01",
-      block: "B1",
-      bay: 1,
-      row: 1,
-      tier: 1,
-      area: "North",
-      notes: "Handle with care",
+      cBlock: "B1",
+      cBay: "01",
+      cRow: "06",
+      cTier: "03",
+      cArea: null,
+      note: "Nồ nô",
+      pod: "VNSGN",
     },
     {
-      Vesselid: 102,
-      containerNumber: "CNSH002",
-      position: "A2",
-      operator: "OP002",
-      isoSize: "40HC",
-      fe: "E",
-      handlingInstructions: "Stack carefully",
-      cargoType: "Furniture",
-      weightGroup: "Heavy",
-      cargoClass: "General",
+      id: "102",
+      cntrNo: "XTOI1111115",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "MAE",
+      isoSZTP: "40G0",
+      status: "L",
+      dMode: {
+        cjModeName: "Đang vận chuyển",
+      },
+      cmdWeight: "20",
+      cWeight: "19.8",
+      cargoTypeCD: "RE",
+      temperature: "5",
+      cntrClassCD: "A",
+      unno: "UN1202",
+      cBlock: "B2",
+      cBay: "02",
+      cRow: "07",
+      cTier: "02",
+      cArea: "A1",
+      note: "Hàng đông lạnh",
+      pod: "VNSGN",
+    },
+    {
+      id: "103",
+      cntrNo: "XTOI1111116",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "COS",
+      isoSZTP: "20R0",
+      status: "D",
+      dMode: {
+        cjModeName: "Xuất hàng",
+      },
+      cmdWeight: "15",
+      cWeight: "14.5",
+      cargoTypeCD: "GP",
       temperature: null,
-      classCode: "N/A",
-      unno: "N/A",
-      yardPosition: "Y02",
-      block: "B2",
-      bay: 2,
-      row: 2,
-      tier: 2,
-      area: "South",
-      notes: "No special instructions",
+      cntrClassCD: "B",
+      unno: "UN1075",
+      cBlock: "B3",
+      cBay: "03",
+      cRow: "08",
+      cTier: "01",
+      cArea: "A2",
+      note: "Đầy tải",
+      pod: "VNSGN",
     },
     {
-      Vesselid: 103,
-      containerNumber: "CNSH003",
-      position: "B1",
-      operator: "OP003",
-      isoSize: "20RF",
-      fe: "F",
-      handlingInstructions: "Temperature control",
-      cargoType: "Perishables",
-      weightGroup: "Medium",
-      cargoClass: "Refrigerated",
-      temperature: -5,
-      classCode: "N/A",
-      unno: "N/A",
-      yardPosition: "Y03",
-      block: "B3",
-      bay: 3,
-      row: 3,
-      tier: 3,
-      area: "East",
-      notes: "Maintain -5°C",
-    },
-    {
-      Vesselid: 104,
-      containerNumber: "CNSH004",
-      position: "B2",
-      operator: "OP004",
-      isoSize: "40GP",
-      fe: "E",
-      handlingInstructions: "Fragile",
-      cargoType: "Glassware",
-      weightGroup: "Light",
-      cargoClass: "General",
+      id: "104",
+      cntrNo: "XTOI1111117",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "ONE",
+      isoSZTP: "20T0",
+      status: "F",
+      dMode: {
+        cjModeName: "Đang xếp",
+      },
+      cmdWeight: "10",
+      cWeight: null,
+      cargoTypeCD: "GP",
       temperature: null,
-      classCode: "N/A",
+      cntrClassCD: "N/A",
       unno: "N/A",
-      yardPosition: "Y04",
-      block: "B4",
-      bay: 4,
-      row: 4,
-      tier: 4,
-      area: "West",
-      notes: "Handle carefully",
+      cBlock: "B4",
+      cBay: "04",
+      cRow: "09",
+      cTier: "03",
+      cArea: "A3",
+      note: "Hàng thường",
+      pod: "VNSGN",
     },
     {
-      Vesselid: 105,
-      containerNumber: "CNSH005",
-      position: "C1",
-      operator: "OP005",
-      isoSize: "20HC",
-      fe: "F",
-      handlingInstructions: "Do not double stack",
-      cargoType: "Machinery",
-      weightGroup: "Heavy",
-      cargoClass: "General",
+      id: "105",
+      cntrNo: "XTOI1111118",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "HAP",
+      isoSZTP: "40G0",
+      status: "L",
+      dMode: {
+        cjModeName: "Hoàn tất",
+      },
+      cmdWeight: "25",
+      cWeight: "24.7",
+      cargoTypeCD: "RE",
+      temperature: "-18",
+      cntrClassCD: "C",
+      unno: "UN1203",
+      cBlock: "B5",
+      cBay: "05",
+      cRow: "10",
+      cTier: "02",
+      cArea: "A4",
+      note: "Hàng lạnh",
+      pod: "VNSGN",
+    },
+    {
+      id: "106",
+      cntrNo: "XTOI1111119",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "MSC",
+      isoSZTP: "20G0",
+      status: "F",
+      dMode: {
+        cjModeName: "Đang kiểm tra",
+      },
+      cmdWeight: "14",
+      cWeight: "13.9",
+      cargoTypeCD: "GP",
       temperature: null,
-      classCode: "N/A",
+      cntrClassCD: "N/A",
       unno: "N/A",
-      yardPosition: "Y05",
-      block: "B5",
-      bay: 5,
-      row: 5,
-      tier: 5,
-      area: "Central",
-      notes: "Special equipment needed",
+      cBlock: "B6",
+      cBay: "06",
+      cRow: "11",
+      cTier: "01",
+      cArea: "A5",
+      note: "Đang chờ xử lý",
+      pod: "VNSGN",
     },
     {
-      Vesselid: 106,
-      containerNumber: "CNSH006",
-      position: "C2",
-      operator: "OP006",
-      isoSize: "40RF",
-      fe: "F",
-      handlingInstructions: "Temperature control",
-      cargoType: "Frozen Food",
-      weightGroup: "Medium",
-      cargoClass: "Refrigerated",
-      temperature: -18,
-      classCode: "N/A",
-      unno: "N/A",
-      yardPosition: "Y06",
-      block: "B6",
-      bay: 6,
-      row: 6,
-      tier: 6,
-      area: "East",
-      notes: "Maintain -18°C",
-    },
-    {
-      Vesselid: 107,
-      containerNumber: "CNSH007",
-      position: "D1",
-      operator: "OP007",
-      isoSize: "20GP",
-      fe: "E",
-      handlingInstructions: "Stack at base",
-      cargoType: "Chemicals",
-      weightGroup: "Heavy",
-      cargoClass: "Hazardous",
+      id: "107",
+      cntrNo: "XTOI1111120",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "YML",
+      isoSZTP: "40R0",
+      status: "D",
+      dMode: {
+        cjModeName: "Hủy bỏ",
+      },
+      cmdWeight: "18",
+      cWeight: "17.8",
+      cargoTypeCD: "GP",
       temperature: null,
-      classCode: "5.1",
-      unno: "UN2014",
-      yardPosition: "Y07",
-      block: "B7",
-      bay: 7,
-      row: 7,
-      tier: 7,
-      area: "South",
-      notes: "Hazmat precautions",
+      cntrClassCD: "N/A",
+      unno: "UN1263",
+      cBlock: "B7",
+      cBay: "07",
+      cRow: "12",
+      cTier: "02",
+      cArea: "A6",
+      note: "Hủy chuyến",
+      pod: "VNSGN",
     },
     {
-      Vesselid: 108,
-      containerNumber: "CNSH008",
-      position: "D2",
-      operator: "OP008",
-      isoSize: "40HC",
-      fe: "F",
-      handlingInstructions: "Fragile",
-      cargoType: "Electronics",
-      weightGroup: "Light",
-      cargoClass: "General",
+      id: "108",
+      cntrNo: "XTOI1111121",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "CMA",
+      isoSZTP: "40T0",
+      status: "F",
+      dMode: {
+        cjModeName: "Đang sửa chữa",
+      },
+      cmdWeight: "22",
+      cWeight: null,
+      cargoTypeCD: "GP",
       temperature: null,
-      classCode: "N/A",
-      unno: "N/A",
-      yardPosition: "Y08",
-      block: "B8",
-      bay: 8,
-      row: 8,
-      tier: 8,
-      area: "West",
-      notes: "Handle carefully",
+      cntrClassCD: "N/A",
+      unno: "UN3082",
+      cBlock: "B8",
+      cBay: "08",
+      cRow: "13",
+      cTier: "03",
+      cArea: "A7",
+      note: "Đã hoàn tất",
+      pod: "VNSGN",
     },
     {
-      Vesselid: 109,
-      containerNumber: "CNSH009",
-      position: "E1",
-      operator: "OP009",
-      isoSize: "20GP",
-      fe: "E",
-      handlingInstructions: "Stack on top",
-      cargoType: "Clothing",
-      weightGroup: "Medium",
-      cargoClass: "General",
+      id: "109",
+      cntrNo: "XTOI1111122",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "HMM",
+      isoSZTP: "20R0",
+      status: "L",
+      dMode: {
+        cjModeName: "Chờ xử lý",
+      },
+      cmdWeight: "19",
+      cWeight: null,
+      cargoTypeCD: "RE",
+      temperature: "-5",
+      cntrClassCD: "D",
+      unno: "UN3373",
+      cBlock: "B9",
+      cBay: "09",
+      cRow: "14",
+      cTier: "01",
+      cArea: "A8",
+      note: "Đóng kín",
+      pod: "VNSGN",
+    },
+    {
+      id: "110",
+      cntrNo: "XTOI1111123",
+      cXBay: null,
+      cXRow: null,
+      cXTier: null,
+      oprCD: "ZIM",
+      isoSZTP: "40G0",
+      status: "F",
+      dMode: {
+        cjModeName: "Đã hoàn thành",
+      },
+      cmdWeight: "21",
+      cWeight: "20.5",
+      cargoTypeCD: "GP",
       temperature: null,
-      classCode: "N/A",
-      unno: "N/A",
-      yardPosition: "Y09",
-      block: "B9",
-      bay: 9,
-      row: 9,
-      tier: 9,
-      area: "Central",
-      notes: "No special instructions",
-    },
-    {
-      Vesselid: 110,
-      containerNumber: "CNSH010",
-      position: "E2",
-      operator: "OP010",
-      isoSize: "40RF",
-      fe: "F",
-      handlingInstructions: "Temperature control",
-      cargoType: "Pharmaceuticals",
-      weightGroup: "Light",
-      cargoClass: "Refrigerated",
-      temperature: 2,
-      classCode: "N/A",
-      unno: "N/A",
-      yardPosition: "Y10",
-      block: "B10",
-      bay: 10,
-      row: 10,
-      tier: 10,
-      area: "North",
-      notes: "Maintain 2°C",
+      cntrClassCD: "E",
+      unno: "UN1965",
+      cBlock: "B10",
+      cBay: "10",
+      cRow: "15",
+      cTier: "02",
+      cArea: "A9",
+      note: "Hàng hóa thường",
+      pod: "VNSGN",
     },
   ]);
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "containerNumber",
+        field: "cntrNo",
         headerName: t("containerNumber"),
         editable: true,
         key: "containerNumber",
@@ -847,43 +873,47 @@ export default function ContainerLoadingPlan() {
         headerName: t("position"),
         editable: true,
         key: "position",
+        valueGetter: (params: any) => {
+          const { cXBay, cXRow, cXTier } = params.data;
+          return [cXBay, cXRow, cXTier].filter(Boolean).join("-");
+        },
       },
       {
-        field: "operator",
+        field: "oprCD",
         headerName: t("operator"),
         editable: true,
         key: "operator",
       },
       {
-        field: "isoSize",
+        field: "isoSZTP",
         headerName: t("isoSize"),
         editable: true,
         key: "isoSize",
       },
-      { field: "fe", headerName: t("fe"), editable: true, key: "fe" },
+      { field: "status", headerName: t("fe"), editable: true, key: "fe" },
       {
-        field: "handlingInstructions",
+        field: "dMode.cjModeName",
         headerName: t("handlingInstructions"),
         editable: true,
         key: "handlingInstructions",
       },
       {
-        field: "cargoType",
-        headerName: t("cargoType"),
+        field: "cmdWeight",
+        headerName: t("weight"),
         editable: true,
-        key: "cargoType",
+        key: "weightGroup",
       },
       {
-        field: "weightGroup",
+        field: "cWeight",
         headerName: t("weightGroup"),
         editable: true,
         key: "weightGroup",
       },
       {
-        field: "cargoClass",
-        headerName: t("cargoClass"),
+        field: "cargoTypeCD",
+        headerName: t("cargoType"),
         editable: true,
-        key: "cargoClass",
+        key: "cargoType",
       },
       {
         field: "temperature",
@@ -892,7 +922,7 @@ export default function ContainerLoadingPlan() {
         key: "temperature",
       },
       {
-        field: "classCode",
+        field: "cntrClassCD",
         headerName: t("classCode"),
         editable: true,
         key: "classCode",
@@ -903,13 +933,17 @@ export default function ContainerLoadingPlan() {
         headerName: t("yardPosition"),
         editable: true,
         key: "yardPosition",
+        valueGetter: (params: any) => {
+          const { cBlock, cBay, cRow, cTier } = params.data;
+          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
+        },
       },
-      { field: "block", headerName: t("block"), editable: true, key: "block" },
-      { field: "bay", headerName: t("bay"), editable: true, key: "bay" },
-      { field: "row", headerName: t("row"), editable: true, key: "row" },
-      { field: "tier", headerName: t("tier"), editable: true, key: "tier" },
-      { field: "area", headerName: t("area"), editable: true, key: "area" },
-      { field: "notes", headerName: t("notes"), editable: true, key: "notes" },
+      { field: "cBlock", headerName: t("block"), editable: true, key: "block" },
+      { field: "cBay", headerName: t("bay"), editable: true, key: "bay" },
+      { field: "cRow", headerName: t("row"), editable: true, key: "row" },
+      { field: "cTier", headerName: t("tier"), editable: true, key: "tier" },
+      { field: "cArea", headerName: t("area"), editable: true, key: "area" },
+      { field: "note", headerName: t("notes"), editable: true, key: "notes" },
     ],
     [t]
   );
@@ -973,6 +1007,25 @@ export default function ContainerLoadingPlan() {
       </Col>
     );
   };
+  // Sử dụng selector để truy cập dữ liệu từ Redux
+  const getContainer20 = useSelector(selectContainer20) as SavedDataGC[];
+  const getContainer40 = useSelector(selectContainer40) as SavedDataGC[];
+  // Hàm đếm số lượng container theo PODischarge
+  const countContainers = (data: SavedDataGC[]) => {
+    return data.reduce((acc: Record<string, number>, curr) => {
+      acc[curr.poDischarge] = (acc[curr.poDischarge] || 0) + 1;
+      return acc;
+    }, {});
+  };
+  // Đếm số lượng container trong container20 và container40
+  const count20 = countContainers(getContainer20);
+  const count40 = countContainers(getContainer40);
+  // Tạo kết quả kết hợp
+  const combinedPOD = Object.keys({ ...count20, ...count40 }).map((port) => {
+    const count20Port = count20[port] || 0;
+    const count40Port = count40[port] || 0;
+    return `${port}: ${count20Port}/${count40Port}`;
+  });
   return (
     <>
       {/* Menu */}
@@ -990,18 +1043,33 @@ export default function ContainerLoadingPlan() {
         }}
         gutter={12}
       >
-        <Col className="gutter-row" span={9}>
+        <Col className="gutter-row" span={4}>
           <div
-            style={{ width: "50%", display: "flex", alignItems: "center" }}
+            style={{ width: "100%", display: "flex", alignItems: "center" }}
             className=""
           >
             <CiMenuKebab size={30} />
             <CInputLabel label={t("weight")} />
           </div>
         </Col>
-        <Col className="gutter-row" style={{ fontSize: "20px" }} span={9}>
-          <p>HKHKG: 33/34 | VNDAD: 21/0</p>
+        <Col
+          className="gutter-row"
+          style={{
+            fontSize: "19px",
+            whiteSpace: "nowrap", // Ngăn xuống dòng
+            overflowX: "auto", // Cho phép scroll ngang
+            overflowY: "hidden", // Loại bỏ thanh cuộn dọc
+            WebkitOverflowScrolling: "touch", // Cải thiện cuộn trên thiết bị cảm ứng
+            scrollbarWidth: "none", // Ẩn thanh cuộn (Firefox)
+            display: "flex", // Sử dụng flexbox để căn giữa
+            justifyContent: "center", // Căn giữa nội dung ngang
+            alignItems: "center", // Căn giữa nội dung dọc
+          }}
+          span={14}
+        >
+          <p style={{ margin: 0 }}>{combinedPOD.join(" | ")}</p>
         </Col>
+
         <Col
           span={3}
           style={{
@@ -1048,9 +1116,7 @@ export default function ContainerLoadingPlan() {
         {blockData.map(({ id, bgColor }) => (
           <Col
             key={id}
-            onClick={() =>
-              selectedAction === "Profile" && handleBlockClick({ id, bgColor })
-            }
+            onClick={() => handleBlockClick({ id, bgColor })}
             className={`hover-effect-col ${
               selectedBlock?.id === id ? "selected" : ""
             }`}
@@ -1078,82 +1144,82 @@ export default function ContainerLoadingPlan() {
       </div>
       {/* Modal */}
       {isModalOpen && (
-        <div
-          className={`modal-background modal-content ${
-            isAnimating ? "hidden" : ""
-          }`}
+        <Draggable
+          handle={`.draggable-handle ${isAnimating ? "hidden" : ""}`}
+          defaultPosition={{
+            x: window.innerWidth / 2 - 500,
+            y: window.innerHeight - 2300,
+          }}
         >
-          <Draggable handle=".draggable-handle">
+          <div
+            ref={modalRef}
+            className={`draggable-modal draggable-handle`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div
-              ref={modalRef}
-              className={`draggable-modal draggable-handle`}
-              onClick={(e) => e.stopPropagation()}
+              onClick={toggleModal}
+              style={{ float: "right", cursor: "pointer" }}
+              className=""
             >
-              <div
-                onClick={toggleModal}
-                style={{ float: "right", cursor: "pointer" }}
-                className=""
-              >
-                <IoMdClose size={20} />
-              </div>
-              <Row style={{ marginTop: "30px" }} gutter={12}>
-                <Col span={12}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="VNHAP"
-                  />
-                </Col>
-                <Col span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Area"
-                  />
-                </Col>
-                <Col span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Position"
-                  />
-                </Col>
-              </Row>
-
-              <Row style={{ marginTop: "12px" }} gutter={12}>
-                <Col span={12}>
-                  <Row gutter={12}>
-                    {select("All")}
-                    {select("20'")}
-                    {select("20H")}
-                    {select("40'")}
-                    {select("40H")}
-                    {select("45'")}
-                  </Row>
-                </Col>
-                <Col span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Block"
-                  />
-                </Col>
-                <Col span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Bay"
-                  />
-                </Col>
-              </Row>
-
-              <div style={{ marginTop: "12px" }}>
-                <AgGridComponent
-                  rowData={rowData}
-                  columnDefs={columnDefs}
-                  gridRef={gridRef}
-                  maxRowsVisible={5.4}
-                  columnFlex={0}
-                />
-              </div>
+              <IoMdClose size={20} />
             </div>
-          </Draggable>
-        </div>
+            <Row style={{ marginTop: "30px" }} gutter={12}>
+              <Col span={12}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder="VNHAP"
+                />
+              </Col>
+              <Col span={6}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder="Area"
+                />
+              </Col>
+              <Col span={6}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder="Position"
+                />
+              </Col>
+            </Row>
+
+            <Row style={{ marginTop: "12px" }} gutter={12}>
+              <Col span={12}>
+                <Row gutter={12}>
+                  {select("All")}
+                  {select("20'")}
+                  {select("20H")}
+                  {select("40'")}
+                  {select("40H")}
+                  {select("45'")}
+                </Row>
+              </Col>
+              <Col span={6}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder="Block"
+                />
+              </Col>
+              <Col span={6}>
+                <Cselect
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder="Bay"
+                />
+              </Col>
+            </Row>
+
+            <div style={{ marginTop: "12px" }}>
+              <AgGridComponent
+                rowData={rowData}
+                columnDefs={columnDefs}
+                gridRef={gridRef}
+                maxRowsVisible={5.4}
+                columnFlex={0}
+              />
+            </div>
+          </div>
+        </Draggable>
       )}
     </>
   );
