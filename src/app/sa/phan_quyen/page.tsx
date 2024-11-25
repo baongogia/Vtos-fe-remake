@@ -1,17 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import CAccountSelect from "@/components/basicUI/CapiSelect/AccountSelect";
+import CRoleSelect from "@/components/basicUI/CapiSelect/RoleSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { getPermission } from "@/services/sa/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
+import { useForm } from "antd/es/form/Form";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoChevronUp } from "react-icons/io5";
+import { toast } from "react-toastify";
 import "./index.scss";
+
+interface FormValues {
+  searchTerm: string;
+  roleName: string;
+}
 
 export interface dtoPermission {
   menu?: string;
@@ -57,6 +65,7 @@ function Permission() {
       userName: "CEH SOFTWARE",
     },
   ]);
+  const [form] = useForm();
   const columnDefsUserList: ColDef[] = useMemo(
     () => [
       { field: "userID", headerName: t("userID"), editable: true },
@@ -74,7 +83,45 @@ function Permission() {
   const [gridData, setGridData] = useState<
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const gridRefPermission = useRef<AgGridReact>(null);
+  const fetchData = useCallback(
+    async (roleName: string, searchTerm: string = "") => {
+      try {
+        const searchFilter: any = searchTerm
+          ? [{ key: "roleName", type: "ilike", value: searchTerm }]
+          : [];
+        const res = await getPermission(roleName, searchFilter);
+        const data = res.data;
+
+        // Chuyển đổi dữ liệu
+        const transformedData = transformPermissions(data);
+        setGridData(transformedData);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+
+  const handleSelectRole = (selectedRole: any) => {
+    form.setFieldsValue({ roleName: selectedRole.roleName });
+  };
+
+  const onFinish = (values: FormValues) => {
+    console.log(values);
+    const roleName = form.getFieldValue("roleName");
+    fetchData(roleName, searchTerm);
+  };
+
+  const onSearch = useCallback(
+    (value: string) => {
+      setSearchTerm(value);
+      const roleName = form.getFieldValue("roleName");
+      fetchData(roleName, value);
+    },
+    [fetchData, form]
+  );
 
   const columnDefs: ColumnDef[] = [
     {
@@ -179,32 +226,23 @@ function Permission() {
     },
   ];
 
-  function getFunctionName(menu: any) {
-    const parts = menu.split("/");
-    return parts[parts.length - 1]; // Lấy phần tử cuối cùng
-  }
-
-  function convertPermissions(data: any) {
-    const result = [];
-
-    // Nhóm dữ liệu theo parent menu
-    const groupedData = data.reduce((acc: any, item: any) => {
-      const menuParts = item.menu.split("/");
-      const parentMenu = menuParts.slice(0, -1).join("/");
-
-      if (!acc[parentMenu]) {
-        acc[parentMenu] = [];
+  function transformPermissions(data: any[]) {
+    // Nhóm các items theo parent
+    const groupedByParent: Record<string, any[]> = data.reduce((acc, item) => {
+      const parentName = item.attributes?.parent?.[0] || "Unknown Parent";
+      if (!acc[parentName]) {
+        acc[parentName] = [];
       }
-      acc[parentMenu].push(item);
+      acc[parentName].push(item);
       return acc;
     }, {});
 
-    // Chuyển đổi từng nhóm thành rowDataPermission
-    for (const parentMenu in groupedData) {
-      const children = groupedData[parentMenu].map((childItem: any) => {
-        const permissions = childItem.scope.reduce(
+    // Tạo dữ liệu theo dạng menu cha và menu con
+    return Object.entries(groupedByParent).map(([parentName, items]) => {
+      const children = items.map((item) => {
+        const scopes = item.scopes.reduce(
           (acc: any, scope: any) => {
-            acc[scope] = true;
+            acc[scope.name.toLowerCase()] = scope.enabled;
             return acc;
           },
           { view: false, add: false, edit: false, delete: false }
@@ -212,16 +250,16 @@ function Permission() {
 
         return {
           type: "child",
-          menu: childItem.menu,
-          function: getFunctionName(childItem.menu),
-          all: Object.values(permissions).every((perm) => perm),
-          ...permissions,
+          menu: item.name,
+          function: item.displayName,
+          all: Object.values(scopes).every((perm) => perm),
+          ...scopes,
         };
       });
 
-      result.push({
+      return {
         type: "parent",
-        menu: parentMenu,
+        menu: parentName,
         function: "",
         all: false,
         view: false,
@@ -230,333 +268,75 @@ function Permission() {
         delete: false,
         isExpanded: false,
         children,
-      });
-    }
-
-    return result;
+      };
+    });
   }
-
-  const dataFromAPI = [
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/thiet_lap_quy_luat",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/dinh_dang/thong_tin_so_do",
-      scope: ["view", "update", "create", "delete"],
-    },
-
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/dinh_dang/thiet_ke_tau",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/dinh_dang/trong_luong_toi_da",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/dinh_dang/in_so_do_tau",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/thong_tin_tau",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/ke_hoach_tau",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/ke_hoach_do_container",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/ke_hoach_xep_container",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/thong_ke_ke_hoach_xep_do",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/gan_cau",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/cap_nhat_danh_sach_container_xuat_tau",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/in_ke_hoach",
-      scope: ["view", "update", "create", "delete"],
-    },
-    {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/CMC",
-      scope: ["view", "update", "create", "delete"],
-    },
-  ];
-
-  const [rowDataPermission] = useState(() => convertPermissions(dataFromAPI));
-
-  // const [rowDataPermission] = useState<
-  //   (dtoPermission & { type: string; isExpanded: boolean })[]
-  // >([
-  //   {
-  //     type: "parent",
-  //     menu: "ship/dinh_dang",
-  //     function: "",
-  //     all: false,
-  //     view: false,
-  //     add: false,
-  //     edit: false,
-  //     delete: false,
-  //     isExpanded: true,
-  //     children: [
-  //       // {
-  //       //   type: "child",
-  //       //   menu: "Lệnh dịch vụ",
-  //       //   function: "Đăng ký Booking",
-  //       //   all: false,
-  //       //   view: false,
-  //       //   add: false,
-  //       //   edit: false,
-  //       //   delete: false,
-  //       // },
-  //       // {
-  //       //   type: "child",
-  //       //   menu: "Lệnh dịch vụ",
-  //       //   function: "Lệnh đăng ký booking",
-  //       //   all: false,
-  //       //   view: false,
-  //       //   add: false,
-  //       //   edit: false,
-  //       //   delete: false,
-  //       // },
-  //       // {
-  //       //   type: "child",
-  //       //   menu: "Lệnh dịch vụ",
-  //       //   function: "Lệnh giao container rỗng",
-  //       //   all: false,
-  //       //   view: false,
-  //       //   add: false,
-  //       //   edit: false,
-  //       //   delete: false,
-  //       // },
-  //       // {
-  //       //   type: "child",
-  //       //   menu: "Lệnh dịch vụ",
-  //       //   function: "Lệnh hạ container rỗng",
-  //       //   all: false,
-  //       //   view: false,
-  //       //   add: false,
-  //       //   edit: false,
-  //       //   delete: false,
-  //       // },
-  //       // {
-  //       //   type: "child",
-  //       //   menu: "Lệnh dịch vụ",
-  //       //   function: "Lệnh dịch vụ container",
-  //       //   all: false,
-  //       //   view: false,
-  //       //   add: false,
-  //       //   edit: false,
-  //       //   delete: false,
-  //       // },
-  //     ],
-  //   },
-  //   {
-  //     type: "parent",
-  //     menu: "Danh mục",
-  //     function: "",
-  //     all: false,
-  //     view: false,
-  //     add: false,
-  //     edit: false,
-  //     delete: false,
-  //     isExpanded: false,
-  //     children: [
-  //       {
-  //         type: "child",
-  //         menu: "Danh mục",
-  //         function: "Loại hàng",
-  //         all: false,
-  //         view: false,
-  //         add: false,
-  //         edit: false,
-  //         delete: false,
-  //       },
-  //       {
-  //         type: "child",
-  //         menu: "Danh mục",
-  //         function: "Hướng container",
-  //         all: false,
-  //         view: false,
-  //         add: false,
-  //         edit: false,
-  //         delete: false,
-  //       },
-  //     ],
-  //   },
-  // ]);
 
   const handleRowClick = (
     row: dtoPermission & { type: string; isExpanded: boolean }
   ) => {
     if (row.type === "parent") {
+      // Tránh việc re-render quá nhiều lần
       const updatedData = gridData.map((item) =>
         item.menu === row.menu && item.type === "parent"
           ? { ...item, isExpanded: !item.isExpanded }
           : item
       );
 
-      const flattenedData = updatedData.reduce((acc, item) => {
-        if (item.type === "parent") {
-          acc.push(item);
-          if (item.isExpanded && item.menu === row.menu) {
-            const children = rowDataPermission.find(
-              (r) => r.menu === item.menu
-            )?.children;
+      // Chỉ update gridData khi state thay đổi
+      if (JSON.stringify(updatedData) !== JSON.stringify(gridData)) {
+        const flattenedData = updatedData.reduce((acc, item) => {
+          if (item.type === "parent") {
+            acc.push(item);
+            if (item.isExpanded && item.menu === row.menu) {
+              const children = gridData.find(
+                (r) => r.menu === item.menu
+              )?.children;
 
-            if (children) {
-              acc.push(
-                ...children.map((child: any) => ({
-                  ...child,
-                  type: "child",
-                  isExpanded: false,
-                }))
-              );
+              if (children) {
+                acc.push(
+                  ...children.map((child: any) => ({
+                    ...child,
+                    type: "child",
+                    isExpanded: false,
+                  }))
+                );
+              }
             }
+          } else if (
+            item.type === "child" &&
+            updatedData.some(
+              (parent) =>
+                parent.menu === item.menu &&
+                parent.type === "parent" &&
+                parent.isExpanded
+            )
+          ) {
+            acc.push(item);
           }
-        } else if (
-          item.type === "child" &&
-          updatedData.some(
-            (parent) =>
-              parent.menu === item.menu &&
-              parent.type === "parent" &&
-              parent.isExpanded
-          )
-        ) {
-          acc.push(item);
-        }
-        return acc;
-      }, [] as (dtoPermission & { type: string; isExpanded: boolean })[]);
-      setGridData(flattenedData);
+          return acc;
+        }, [] as (dtoPermission & { type: string; isExpanded: boolean })[]);
+
+        setGridData(flattenedData); // Update khi gridData thay đổi
+      }
     }
   };
 
-  useEffect(() => {
-    const flattenedData = rowDataPermission.flatMap((row) => {
-      const parent = { ...row, isExpanded: row.isExpanded ?? false };
-      const children = row.isExpanded
-        ? (row.children || []).map((child: any) => ({
-            ...child,
-            type: "child",
-            isExpanded: false,
-          }))
-        : [];
-      return [parent, ...children];
-    });
-
-    setGridData(flattenedData);
-  }, [rowDataPermission]);
+  // useEffect(() => {
+  //   if (!gridData.some((row) => row.isExpanded)) return; // Chỉ chạy khi có hàng nào đó cần xử lý
+  //   const flattenedData = gridData.flatMap((row) => {
+  //     const parent = { ...row, isExpanded: row.isExpanded ?? false };
+  //     const children = row.isExpanded
+  //       ? (row.children || []).map((child: any) => ({
+  //           ...child,
+  //           type: "child",
+  //           isExpanded: false,
+  //         }))
+  //       : [];
+  //     return [parent, ...children];
+  //   });
+  //   setGridData(flattenedData); // Đảm bảo không lặp
+  // }, [gridData]);
 
   useEffect(() => {
     if (gridRefPermission.current) {
@@ -574,51 +354,62 @@ function Permission() {
 
   return (
     <>
-      <div
-        style={{
-          flex: 2,
-          backgroundColor: "#fff",
-          height: "auto",
-          padding: "12px",
-          borderRadius: "10px",
-          marginBottom: "12px",
-        }}
+      <Form
+        form={form}
+        onFinish={onFinish}
+        className="from-quey"
+        layout="vertical"
       >
-        <Row
+        <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
+            flex: 2,
+            backgroundColor: "#fff",
+            height: "auto",
+            padding: "12px",
+            borderRadius: "10px",
+            marginBottom: "12px",
           }}
         >
-          <Col span={4}>
-            <CAccountSelect
-              label={t("pickAccountGroup")}
-              style={{
-                width: "100%",
-                height: "36px",
-              }}
-            />
-          </Col>
-          <Col>
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                padding: "18px",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
-          </Col>
-        </Row>
-      </div>
+          <Row
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+            }}
+          >
+            <Col span={4}>
+              <Form.Item name="roleName">
+                <CRoleSelect
+                  onSelectRole={handleSelectRole}
+                  label={t("pickAccountGroup")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Button
+                htmlType="submit"
+                className="btn-query"
+                type="default"
+                style={{
+                  padding: "18px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
+          </Row>
+        </div>
+      </Form>
       <LayoutContent
         layoutType={2}
         content1={
@@ -630,7 +421,7 @@ function Permission() {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
             </div>
             <AgGridComponent
               rowData={gridData}

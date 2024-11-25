@@ -1,5 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Button, Form, InputNumber, message, Modal } from "antd";
+import { useTranslations } from "next-intl";
+import { toast } from "react-toastify";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import ActionButtons from "@/components/action-button";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -8,21 +19,10 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
-import { getEmptyToExport } from "@/services/om/api";
+import { getEmptyToExport, updateEmptyToExport } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form, InputNumber, message, Modal } from "antd";
-import { useTranslations } from "next-intl";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { toast } from "react-toastify";
 
 interface FormValues {
   searchTerm: string;
@@ -32,27 +32,28 @@ interface FormValues {
 const EmptyContTransVesselExport: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoEmptyToExport[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible] = useState(false); // Hiển thị Modal
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("EmptyContTransVesselExport");
-
   const [form] = Form.useForm();
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const [selectedRows, setSelectedRows] = useState<dtoEmptyToExport[]>([]);
+
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
       setTimeout(() => {
-        // setIsAnimating(false);
         setIsSearchContainerOpen(false);
       }, 500);
     } else {
       setIsSearchContainerOpen(true);
     }
   };
+
   const fetchData = useCallback(
     async (
       searchTerm: string = "",
@@ -76,7 +77,7 @@ const EmptyContTransVesselExport: React.FC = () => {
         if (cntrNo && cntrNo.length > 0) {
           searchFilter.push({
             key: "cntrNo",
-            type: FilterOperationType.InStrings, // Thay bằng kiểu phù hợp nếu `FilterOperationType` tồn tại
+            type: FilterOperationType.InStrings,
             value: cntrNo,
           });
         }
@@ -100,27 +101,11 @@ const EmptyContTransVesselExport: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "select",
-        headerName: t("select"),
-        editable: true,
-        maxWidth: 100,
-        cellRenderer: "agCheckboxCellRenderer",
-        cellEditor: "agCheckboxCellEditor",
-        cellStyle: {
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        },
-        valueGetter: (params) => {
-          return params.data.select ?? false; // Gán mặc định là false nếu giá trị null
-        },
-      },
-      {
         field: "cntrNo",
         headerName: t("containerNumber"),
         editable: true,
       },
-      { field: "oprCD", headerName: t("Operator"), editable: true },
+      { field: "oprID", headerName: t("Operator"), editable: true },
       { field: "localSZPT", headerName: t("size"), editable: true },
       { field: "isoSZTP", headerName: t("isoSize"), editable: true },
       {
@@ -129,7 +114,7 @@ const EmptyContTransVesselExport: React.FC = () => {
         editable: true,
       },
       {
-        field: "portCD",
+        field: "portCd",
         headerName: t("portOfLoading"),
         editable: true,
       },
@@ -139,23 +124,23 @@ const EmptyContTransVesselExport: React.FC = () => {
         editable: true,
       },
       {
-        field: "fPod",
+        field: "fpod",
         headerName: t("finalPort"),
         editable: true,
       },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t]
   );
 
   const onSearch = useCallback(
     (value: string) => {
       setSearchTerm(value);
       const shipKeyFromForm = form.getFieldValue("shipKey");
-      console.log({ value });
       fetchData(value, shipKeyFromForm);
     },
     [fetchData, form]
   );
+
   const onFinish = (values: FormValues) => {
     console.log(values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
@@ -164,15 +149,14 @@ const EmptyContTransVesselExport: React.FC = () => {
 
   useEffect(() => {
     if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRef.current.api.refreshHeader();
     }
   }, [t]);
 
   useEffect(() => {
-    setIsClient(true); // Xác định client-side rendering
+    setIsClient(true);
   }, []);
 
-  // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
@@ -188,8 +172,35 @@ const EmptyContTransVesselExport: React.FC = () => {
     }
   }, [rowData, t]);
 
+  const updateSelectedRows = useCallback(async () => {
+    if (selectedRows.length === 0) {
+      message.warning(t("noRowSelected"));
+      return;
+    }
+
+    try {
+      const updatePromises = selectedRows.map((row) => {
+        const { shipKey, cntrNo, yCntrNo } = row;
+        return updateEmptyToExport({ shipKey, cntrNo, yCntrNo });
+      });
+
+      await Promise.all(updatePromises);
+      message.success(t("rowsUpdated"));
+    } catch (error: any) {
+      message.error(error.response?.data || "Error updating rows");
+    }
+  }, [selectedRows, t]);
+
+  const onSelectionChanged = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      setSelectedRows(selectedData);
+    }
+  }, []);
+
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -255,7 +266,7 @@ const EmptyContTransVesselExport: React.FC = () => {
                   }}
                   onClick={toggleModal}
                 >
-                  Tìm Kiếm Cont
+                  {t("searchCont")}
                 </Cbutton>
                 <SearchContainer
                   isOpen={isSearchContainerOpen}
@@ -296,7 +307,11 @@ const EmptyContTransVesselExport: React.FC = () => {
                 }}
                 className=""
               >
-                <ActionButtons isAddDelete onDelete={deleteRow} />
+                <ActionButtons
+                  isAddDelete
+                  onDelete={deleteRow}
+                  onSave={updateSelectedRows}
+                />
               </div>
             </div>
 
@@ -306,6 +321,7 @@ const EmptyContTransVesselExport: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={1}
+              onSelectionChanged={onSelectionChanged}
             />
           </>
         }

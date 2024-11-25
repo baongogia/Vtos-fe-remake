@@ -144,11 +144,14 @@ const ChargeEmptyContainer: React.FC = () => {
       { field: "newShipKey", headerName: t("newShipKey"), editable: true },
       { field: "newYear", headerName: t("newYear"), editable: true },
       { field: "newTrip", headerName: t("newTrip"), editable: true },
-      { field: "tripExOut", headerName: t("tripExOut"), editable: true },
-      { field: "cCangXD2", headerName: t("cCangXD2"), editable: true },
-      { field: "pod2", headerName: t("pod2"), editable: true },
-      { field: "fpod2", headerName: t("fpod2"), editable: true },
-      // hết
+      {
+        field: "tripExOut",
+        headerName: t("tripExOut"),
+        editable: false,
+      },
+      { field: "portCD", headerName: t("cCangXD2"), editable: false },
+      { field: "pod", headerName: t("pod2"), editable: false },
+      { field: "fPod", headerName: t("fpod2"), editable: false },
       {
         headerName: t("yardPosition"),
         valueGetter: (params: any) => {

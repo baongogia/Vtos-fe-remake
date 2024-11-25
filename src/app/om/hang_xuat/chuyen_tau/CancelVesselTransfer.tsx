@@ -135,7 +135,13 @@ const CancelVesselTransfer: React.FC = () => {
           cjMode,
           contType
         );
-        setRowData(res.data.data);
+        const modifiedData = res.data.data.map((row: any) => ({
+          ...row,
+          totalWeight:
+            (Number(row.cWeight) || 0) + (Number(row.cmdWeight) || 0),
+          tripExOut: `${row.imVoy || ""}/${row.exVoy || ""}`,
+        }));
+        setRowData(modifiedData);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -169,29 +175,37 @@ const CancelVesselTransfer: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "shipKey", headerName: t("shipKey"), editable: true },
-      { field: "shipYear", headerName: t("year"), editable: true },
-      { field: "shipVoy", headerName: t("trip"), editable: true },
+      { field: "shipKey", headerName: t("shipKey"), editable: false },
+      { field: "shipYear", headerName: t("year"), editable: false },
+      { field: "shipVoy", headerName: t("trip"), editable: false },
       {
         field: "cntrNo",
         headerName: t("containerNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("feType"), editable: true },
-      { field: "cWeight", headerName: t("weight"), editable: true },
-      { field: "cmStatus", headerName: t("containerStatus"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "localSZPT", headerName: t("size"), editable: false },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "status", headerName: t("feType"), editable: false },
+      {
+        field: "totalWeight",
+        headerName: t("weight"),
+        editable: false,
+      },
+      { field: "cmStatus", headerName: t("containerStatus"), editable: false },
       // Trường chưa có
-      { field: "newShipKey", headerName: t("newShipKey"), editable: true },
-      { field: "newYear", headerName: t("newYear"), editable: true },
-      { field: "newTrip", headerName: t("newTrip"), editable: true },
-      { field: "tripExOut", headerName: t("tripExOut"), editable: true },
-      { field: "cCangXD2", headerName: t("cCangXD2"), editable: true },
-      { field: "pod2", headerName: t("pod2"), editable: true },
-      { field: "fpod2", headerName: t("fpod2"), editable: true },
+      { field: "newShipKey", headerName: t("newShipKey"), editable: false },
+      { field: "newYear", headerName: t("newYear"), editable: false },
+      { field: "newTrip", headerName: t("newTrip"), editable: false },
       // hết
+      {
+        field: "tripExOut",
+        headerName: t("tripExOut"),
+        editable: false,
+      },
+      { field: "portCD", headerName: t("cCangXD2"), editable: false },
+      { field: "pod", headerName: t("pod2"), editable: false },
+      { field: "fPod", headerName: t("fpod2"), editable: false },
       {
         headerName: t("yardPosition"),
         valueGetter: (params: any) => {

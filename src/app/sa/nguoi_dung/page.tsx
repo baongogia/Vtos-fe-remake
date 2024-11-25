@@ -1,27 +1,17 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { dtoUser } from "@/model/sa/user";
+import { getUser } from "@/services/sa/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
-
-export interface dtoUser {
-  id?: string;
-  userGroup?: string;
-  userID: string;
-  firstName: string;
-  lastName: string;
-  password: string;
-  defaultPassword: string;
-  dob?: Date;
-  email: string;
-  status: boolean;
-}
 
 function User() {
   const t = useTranslations("User");
@@ -31,121 +21,43 @@ function User() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData, setRowData] = useState<dtoUser[]>([
-    {
-      userGroup: "customer",
-      userID: "U001",
-      firstName: "John",
-      lastName: "Doe",
-      password: "password123",
-      defaultPassword: "defaultPass123",
-      dob: new Date("1990-05-15"),
-      email: "john.doe@example.com",
-      status: true,
-    },
-    {
-      userGroup: "manager",
-      userID: "U002",
-      firstName: "Jane",
-      lastName: "Smith",
-      password: "securePass456",
-      defaultPassword: "default456",
-      dob: new Date("1985-10-20"),
-      email: "jane.smith@example.com",
-      status: false,
-    },
-    {
-      userGroup: "customer",
-      userID: "U003",
-      firstName: "Emily",
-      lastName: "Johnson",
-      password: "pass789",
-      defaultPassword: "default789",
-      email: "emily.johnson@example.com",
-      status: true,
-    },
-    {
-      userGroup: "admin",
-      userID: "U004",
-      firstName: "Michael",
-      lastName: "Brown",
-      password: "mikeSecure101",
-      defaultPassword: "default101",
-      dob: new Date("1992-03-10"),
-      email: "michael.brown@example.com",
-      status: true,
-    },
-    {
-      userGroup: "customer",
-      userID: "U005",
-      firstName: "Sarah",
-      lastName: "Davis",
-      password: "sarahPass202",
-      defaultPassword: "default202",
-      dob: new Date("1995-08-12"),
-      email: "sarah.davis@example.com",
-      status: false,
-    },
-    {
-      userGroup: "manager",
-      userID: "U006",
-      firstName: "Chris",
-      lastName: "Wilson",
-      password: "chrisPass303",
-      defaultPassword: "default303",
-      dob: new Date("1988-01-25"),
-      email: "chris.wilson@example.com",
-      status: true,
-    },
-    {
-      userGroup: "customer",
-      userID: "U007",
-      firstName: "Anna",
-      lastName: "Martinez",
-      password: "annaPass404",
-      defaultPassword: "default404",
-      email: "anna.martinez@example.com",
-      status: true,
-    },
-    {
-      userGroup: "admin",
-      userID: "U008",
-      firstName: "Tom",
-      lastName: "Lee",
-      password: "tomPass505",
-      defaultPassword: "default505",
-      dob: new Date("1993-11-30"),
-      email: "tom.lee@example.com",
-      status: false,
-    },
-    {
-      userGroup: "manager",
-      userID: "U009",
-      firstName: "Laura",
-      lastName: "Garcia",
-      password: "lauraPass606",
-      defaultPassword: "default606",
-      dob: new Date("1991-06-22"),
-      email: "laura.garcia@example.com",
-      status: true,
-    },
-    {
-      userGroup: "customer",
-      userID: "U010",
-      firstName: "David",
-      lastName: "Miller",
-      password: "davidPass707",
-      defaultPassword: "default707",
-      email: "david.miller@example.com",
-      status: false,
-    },
-  ]);
+  const [rowData, setRowData] = useState<dtoUser[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [rowSelected] = useState<number>(0);
+
+  const fetchData = async (searchText = "") => {
+    try {
+      const searchFilter: any = searchText
+        ? [{ key: "username", type: "ilike", value: searchText }]
+        : [];
+      const res = await getUser(searchFilter);
+      setRowData(res.data);
+    } catch (error) {
+      console.log("Error fetching data", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData(searchTerm);
+  }, [searchTerm]);
+
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "userGroup", headerName: t("userGroup"), editable: true },
-      { field: "userID", headerName: t("userID"), editable: true },
+      {
+        field: "groups.name",
+        headerName: t("userGroup"),
+        editable: true,
+        valueGetter: (params) => {
+          return params.data.groups
+            ? params.data.groups.map((group: any) => group.name).join(", ")
+            : "";
+        },
+      },
+      { field: "username", headerName: t("userID"), editable: true },
       { field: "firstName", headerName: t("firstName"), editable: true },
       { field: "lastName", headerName: t("lastName"), editable: true },
       {
@@ -206,29 +118,29 @@ function User() {
   }, []);
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoUser[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          userGroup: "",
-          userID: "",
-          firstName: "",
-          lastName: "",
-          password: "",
-          defaultPassword: "",
-          dob: new Date(),
-          email: "",
-          status: true,
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      toast.success(`${newRowsCount} ${mes("addrow")}`);
-    } else {
-      toast.error(mes("plsvalid"));
-    }
-  }, [newRowsCount, rowData, t]);
+  // const handleModalOk = useCallback(() => {
+  //   if (newRowsCount > 0) {
+  //     const newRows: dtoUser[] = [];
+  //     for (let i = 0; i < newRowsCount; i++) {
+  //       newRows.push({
+  //         userGroup: "",
+  //         userID: "",
+  //         firstName: "",
+  //         lastName: "",
+  //         password: "",
+  //         defaultPassword: "",
+  //         dob: new Date(),
+  //         email: "",
+  //         status: true,
+  //       });
+  //     }
+  //     setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+  //     setIsModalVisible(false); // Đóng modal
+  //     toast.success(`${newRowsCount} ${mes("addrow")}`);
+  //   } else {
+  //     toast.error(mes("plsvalid"));
+  //   }
+  // }, [newRowsCount, rowData, t]);
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
@@ -255,7 +167,7 @@ function User() {
       <Modal
         title={t("rowadd")}
         visible={isModalVisible}
-        onOk={handleModalOk}
+        // onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
@@ -277,7 +189,7 @@ function User() {
                 justifyContent: "space-between",
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
