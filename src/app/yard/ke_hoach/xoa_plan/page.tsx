@@ -25,6 +25,7 @@ export interface DeletePlan {
 const DeletePlan: React.FC = () => {
   const t = useTranslations("DeletePlan"); // Use translations for ContainerStatus
   const [isClient, setIsClient] = useState(false);
+  const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [value, setValue] = useState<string | undefined>();
   const [rowData] = useState<DeletePlan[]>(
@@ -63,23 +64,26 @@ const DeletePlan: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <div>
+            <Form
+              form={form}
+              // layout="inline"
+            >
               <Row gutter={12} className="filter-area" style={{ width: "100%", display: "flex", gap: "12px" }}>
-                <Col className="gutter-row" style={{ width: "24%" }}>
+                <Col className="gutter-row" style={{ width: "21%" }}>
                   <div className="vessel-schedule">
                     <h4>{t("vesselSchedule")}</h4>
                     <Form.Item name="vesselSchedule">
-                      <Radio.Group onChange={onChangeRadio} value={value} className="radioGroup" defaultValue={null}>
-                        <CRadio value={"beforeExit"}>{t("beforeExit")}</CRadio>
+                      <Radio.Group onChange={onChangeRadio} value={value} className="radioGroup" defaultValue="beforeExit">
+                        <CRadio className="radioFirst" value={"beforeExit"}>{t("beforeExit")}</CRadio>
                         <CRadio value={"afterExit"}>{t("afterExit")}</CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </div>
                 </Col>
-                <div className="stack-infor" style={{ display: "flex", flexDirection: "column", gap: "12px", width: "75%" }}>
-                  <span>{t("cancelCondition")}</span>
-                  <div style={{ display: "flex" }}>
-                    <Col style={{ width: "27%" }}>
+                <div className="stack-infor" style={{ display: "flex", flexDirection: "column", gap: "12px", width: "78%" }}>
+                  <h4>{t("cancelCondition")}</h4>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <Col className="select-field">
                       <Form.Item name="vslVoy">
                         <Cselect
                           label={t("vslVoy")}
@@ -101,7 +105,7 @@ const DeletePlan: React.FC = () => {
                         />
                       </Form.Item>
                     </Col>
-                    <Col style={{ width: "27%" }}>
+                    <Col className="select-field">
                       <Form.Item name="mode">
                         <Cselect
                           label={t("mode")}
@@ -115,7 +119,7 @@ const DeletePlan: React.FC = () => {
                         />
                       </Form.Item>
                     </Col>
-                    <Col style={{ width: "27%" }}>
+                    <Col className="select-field">
                       <Form.Item name="block">
                         <Cselect
                           label={t("block")}
@@ -137,13 +141,14 @@ const DeletePlan: React.FC = () => {
                           htmlType="submit"
                           type="default"
                           style={{
-                            padding: "12px",
+                            // padding: "12px",
                             border: "1px solid #D83232",
                             borderRadius: "4px",
                             fontWeight: "bold",
                             backgroundColor: "white",
                             color: "#D83232",
-                            width: "100%"
+                            width: "100%",
+                            height: "36px",
                           }}
                         // onClick={() => fetchDataCus(searchTerm)}
                         >
@@ -155,7 +160,7 @@ const DeletePlan: React.FC = () => {
                   </div>
                 </div>
               </Row>
-            </div>
+            </Form>
           </>
         }
         content2={
