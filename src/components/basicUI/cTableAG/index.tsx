@@ -35,6 +35,7 @@ interface AgGridComponentProps {
   maxRowsVisible?: number; // Prop to limit the number of visible rows
   columnFlex?: number; // New prop to allow users to define flex
   rowSelection?: "single" | "multiple";
+  rownumber?: boolean;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -47,6 +48,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   maxRowsVisible = 11,
   columnFlex = 0, // The flex value passed by the user
   rowSelection = "multiple",
+  rownumber = true,
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -146,11 +148,18 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       </div>
 
       {/* Display total row count below the table */}
-      <div style={{ marginTop: "10px", textAlign: "right" }}>
-        <strong>
-          {t("totalRow")}: {totalRows}
-        </strong>
-      </div>
+      {rownumber && (
+        <div
+          style={{
+            marginTop: "10px",
+            textAlign: "right",
+          }}
+        >
+          <strong>
+            {t("totalRow")}: {totalRows}
+          </strong>
+        </div>
+      )}
     </div>
   );
 };
