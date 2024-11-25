@@ -21,11 +21,13 @@ const Cbutton: React.FC<CustomButtonProps> = ({
   type,
   icon,
   className,
+  disabled,
 }) => {
   return (
     <Button
       className={className}
       size={size}
+      disabled={disabled}
       type={type}
       onClick={onClick}
       icon={icon}

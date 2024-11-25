@@ -1,10 +1,10 @@
 "use client";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import "./bay.scss";
-import { getBackgroundColor } from "./getBackgroundColor";
-import { getProcessedBayData } from "@/utils/client/om/processBayData";
-import { Dropdown, Menu } from "antd";
-import { useDispatch, useSelector } from "react-redux";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import Cbutton from "@/components/basicUI/Cbutton";
 import {
   saveContainer20,
   saveContainer40,
@@ -15,6 +15,13 @@ import {
   selectContainer40DecrementedData,
   selectContainer40IncrementedData,
 } from "@/lib/store/slices/bayDataGCSlice";
+import { selectCntrDetailsList } from "@/lib/store/slices/cntrDetailsSlice";
+import { getProcessedBayData } from "@/utils/client/om/processBayData";
+import { Col, Dropdown, Form, Menu, Row } from "antd";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import "./bay.scss";
+import { getBackgroundColor } from "./getBackgroundColor";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -58,7 +65,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   selectedBlock,
 }) => {
   const dispatch = useDispatch();
-
+  const [form] = Form.useForm();
   const [dataBay] = useState([
     { bay: "01", hamTier: 5, soKhoang: 1 },
     { bay: "02", hamTier: 5, soKhoang: 1 },
@@ -382,6 +389,18 @@ const BayContainer: React.FC<BayContainerProps> = ({
       status: "E",
       oprCode: "POS",
       nTLCnt: 12,
+      cBlock: "A1",
+      cBay: "03",
+      cRow: "06",
+      cTier: "02",
+      shipCD: "ATUS",
+      shipYear: 2023,
+      shipVoy: "0001",
+      shipKey: "ATUS20231008095751",
+      cntrClass: "ExPort",
+      poLoading: "VNHIA",
+      fpoDischarge: "VNDAD",
+      temperature: null,
     },
     {
       cVbay: "03",
@@ -396,6 +415,18 @@ const BayContainer: React.FC<BayContainerProps> = ({
       status: "F",
       oprCode: "HAC",
       nTLCnt: 12,
+      cBlock: "A1",
+      cBay: "03",
+      cRow: "06",
+      cTier: "02",
+      shipCD: "ATUS",
+      shipYear: 2023,
+      shipVoy: "0001",
+      shipKey: "ATUS20231008095751",
+      cntrClass: "ExPort",
+      poLoading: "VNHIA",
+      fpoDischarge: "VNDAD",
+      temperature: null,
     },
     {
       cVbay: "01",
@@ -410,6 +441,18 @@ const BayContainer: React.FC<BayContainerProps> = ({
       status: null,
       oprCode: null,
       nTLCnt: null,
+      cBlock: "A1",
+      cBay: "03",
+      cRow: "06",
+      cTier: "02",
+      shipCD: "ATUS",
+      shipYear: 2023,
+      shipVoy: "0001",
+      shipKey: "ATUS20231008095751",
+      cntrClass: "ExPort",
+      poLoading: "VNHIA",
+      fpoDischarge: "VNDAD",
+      temperature: null,
     },
   ]);
 
@@ -756,6 +799,134 @@ const BayContainer: React.FC<BayContainerProps> = ({
   } | null>(null);
   const [selectedCell, setSelectedCell] = useState<string | null>(null); // Lưu key của ô
   const [selectedCellBay, setSelectedCellBay] = useState<string | null>(null); // Lưu bay của ô
+  const [formVisible, setFormVisible] = useState(false);
+  const [cntrdetailsHaveSeq, setcntrdetailsHaveSeq] = useState<string>();
+  const cntrdetails = useSelector(selectCntrDetailsList);
+  console.log({ cntrdetails });
+  const handleClickDetail = (
+    e: React.MouseEvent<HTMLDivElement>,
+    cellKey: string,
+    bay: string
+  ) => {
+    e.preventDefault();
+
+    // Kiểm tra xem ô có nằm trong container20 hoặc container40 không
+    const isInContainer20 = container20.some(
+      (item) => item.cBay === bay && item.posxios === cellKey
+    );
+    const isInContainer40Inc = container40IncrementedData.some(
+      (item) => item.cBay === bay && item.posxios === cellKey
+    );
+
+    if (isInContainer20 || isInContainer40Inc) {
+      // Hiển thị form nhập
+      // Gán dữ liệu vào form
+      const selectedData =
+        container20.find(
+          (item) => item.cBay === bay && item.posxios === cellKey
+        ) ||
+        container40IncrementedData.find(
+          (item) => item.cBay === bay && item.posxios === cellKey
+        );
+      console.log(selectedData);
+
+      if (selectedData) {
+        let matchedGCWork = null;
+
+        if (container20.some((item) => item === selectedData)) {
+          // Tìm trong GC_WORK bằng cBay, cRow, cTier
+          matchedGCWork = GC_WORK.find(
+            (gcItem) =>
+              gcItem.cVbay === selectedData.cBay &&
+              gcItem.cVRow === selectedData.cRow &&
+              gcItem.cVTier === selectedData.cTier
+          );
+        } else if (
+          container40IncrementedData.some((item) => item === selectedData)
+        ) {
+          // Chuyển đổi cBay bằng cách giảm đi 1
+          const decrementedBay = String(
+            parseInt(
+              selectedData.cBay.startsWith("0")
+                ? selectedData.cBay.substring(1)
+                : selectedData.cBay
+            ) - 1
+          ).padStart(2, "0");
+
+          // Tìm trong GC_WORK bằng decrementedBay, cRow, cTier
+          matchedGCWork = GC_WORK.find(
+            (gcItem) =>
+              gcItem.cVbay === decrementedBay &&
+              gcItem.cVRow === selectedData.cRow &&
+              gcItem.cVTier === selectedData.cTier
+          );
+        }
+
+        if (matchedGCWork) {
+          setcntrdetailsHaveSeq(matchedGCWork.cntrNo || "");
+          const matchedDetail = cntrdetails?.find(
+            (detail) => detail.cntrNo === matchedGCWork.cntrNo
+          );
+
+          if (matchedDetail) {
+            form.setFieldsValue({
+              cntrNo: matchedDetail.cntrNo || "",
+              infoShip:
+                `${matchedDetail.vesselSchedule?.shipCD}/${matchedDetail.vesselSchedule?.shipYear}/${matchedDetail.vesselSchedule?.shipVoy}` ||
+                "",
+              cntrClassCD: matchedDetail.cntrClassCD,
+              portCD: matchedDetail.portCD,
+              fPod: matchedDetail.fPod,
+              pod: matchedDetail.pod,
+              isoSZTP: matchedDetail.isoSZTP,
+              position:
+                `${matchedDetail.cXBay}/${matchedDetail.cXRow}/${matchedDetail.cXTier}` ||
+                "",
+              positionYard:
+                `${matchedDetail.cBlock}-${matchedDetail.cBay}-${matchedDetail.cRow}-${matchedDetail.cTier}` ||
+                "",
+              cmdWeight: matchedDetail.cmdWeight,
+              status: matchedDetail.status,
+              temperature: matchedDetail.temperature,
+              oprCD: matchedDetail.oprCD,
+            });
+          } else
+            form.setFieldsValue({
+              cntrNo: matchedGCWork.cntrNo || "",
+              infoShip:
+                `${matchedGCWork.shipCD}/${matchedGCWork.shipYear}/${matchedGCWork.shipVoy}` ||
+                "",
+              cntrClassCD: matchedGCWork.cntrClass,
+              portCD: matchedGCWork.poLoading,
+              fPod: matchedGCWork.fpoDischarge,
+              pod: matchedGCWork.poDischarge,
+              isoSZTP: matchedGCWork.isoSZTP,
+              position:
+                `${matchedGCWork.cVbay}/${matchedGCWork.cVRow}/${matchedGCWork.cVTier}` ||
+                "",
+              positionYard:
+                `${matchedGCWork.cBlock}-${matchedGCWork.cBay}-${matchedGCWork.cRow}-${matchedGCWork.cTier}` ||
+                "",
+              cmdWeight: matchedGCWork.nTLCnt,
+              status: matchedGCWork.status,
+              temperature: matchedGCWork.temperature,
+              oprCD: matchedGCWork.oprCode,
+            });
+        } else {
+          console.warn("Không tìm thấy dữ liệu tương ứng trong GC_WORK!");
+        }
+      }
+
+      setFormVisible(true);
+      setSelectedCell(cellKey); // Lưu key của ô
+      setSelectedCellBay(bay); // Lưu thông tin bay
+      setContextMenuPosition({ x: e.clientX, y: e.clientY });
+      setContextMenuVisible(true);
+    } else {
+      // Ẩn menu nếu không thuộc container20 hoặc container40
+      setContextMenuVisible(false);
+    }
+  };
 
   const handleRightClick = (
     e: React.MouseEvent<HTMLDivElement>,
@@ -828,7 +999,154 @@ const BayContainer: React.FC<BayContainerProps> = ({
       ]}
     />
   );
+  const formContent = (
+    <div
+      style={{
+        backgroundColor: "white",
+        border: "1px solid #ddd",
+        padding: "8px",
+        borderRadius: "4px",
+        boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)",
+        width: "700px",
+      }}
+    >
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={(e) => {
+          e.preventDefault();
+          // Xử lý dữ liệu form tại đây
+          console.log("Form submitted");
+          setFormVisible(false); // Ẩn form sau khi xử lý
+        }}
+      >
+        <Row gutter={16}>
+          <Col span={24} style={{ textAlign: "center", marginBottom: "12px" }}>
+            <h2>Thông tin chi tiết</h2>
+          </Col>
+          <Col span={12}>
+            <Form.Item name="cntrNo">
+              <CInputLabel
+                label="Số container"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item name="infoShip">
+              <CInputLabel label="Mã tàu/Năm/Chuyến" disabled />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="cntrClassCD">
+              <CInputLabel label="Phương án" disabled />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="portCD">
+              <CPortSelect
+                label="Cảng xếp"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="status">
+              <CInputLabel
+                label="Trạng thái"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="position">
+              <CInputLabel label="Vị trí Tàu" disabled />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="pod">
+              <CPodSelect
+                label="Cảng dỡ"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="isoSZTP">
+              <CInputLabel
+                label="Kích cỡ"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="positionYard">
+              <CInputLabel label="Vị trí Bãi" disabled />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="fPod">
+              <CportFpodSelect
+                label="Cảng đích"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
 
+          <Col span={8}>
+            <Form.Item name="oprCD">
+              <CoperatorSelect
+                isOpr
+                label="Hãng Khai Thác"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="cmdWeight">
+              <CInputLabel
+                label="Trọng Lượng"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="dgCD">
+              <CInputLabel
+                label="Mã Nguy Hiểm"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={8}>
+            <Form.Item name="temperature">
+              <CInputLabel
+                label="Nhiệt độ"
+                disabled={cntrdetailsHaveSeq !== "" ? true : false}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <div style={{ display: "flex", gap: "35px", justifyContent: "center" }}>
+          {" "}
+          <Cbutton disabled={cntrdetailsHaveSeq !== "" ? true : false}>
+            Cập nhật
+          </Cbutton>
+          <Cbutton
+            origin={{
+              bgcolor: "#fff",
+              color: "#5DC9EF",
+              border: "1px solid #5DC9EF",
+            }}
+            disabled={cntrdetailsHaveSeq !== "" ? true : false}
+          >
+            Hủy Shifting
+          </Cbutton>
+          <Cbutton onClick={() => setFormVisible(false)}>Đóng</Cbutton>
+        </div>
+      </Form>
+    </div>
+  );
   // console.log("20", container20);
   // console.log("40", container40);
   // console.log("40I", container40IncrementedData);
@@ -1038,13 +1356,26 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                 "boong"
                                               )
                                             } // Cập nhật vùng tạm khi kéo
-                                            onContextMenu={(e) =>
-                                              handleRightClick(
-                                                e,
-                                                key,
-                                                selectedBay
-                                              )
-                                            } // Thêm sự kiện chuột phải
+                                            onContextMenu={(e) => {
+                                              if (
+                                                selectedAction === "Profile"
+                                              ) {
+                                                handleRightClick(
+                                                  e,
+                                                  key,
+                                                  selectedBay
+                                                );
+                                              }
+                                            }} // Thêm sự kiện chuột phải
+                                            onClick={(e) => {
+                                              if (selectedAction === "Detail") {
+                                                handleClickDetail(
+                                                  e,
+                                                  key,
+                                                  selectedBay
+                                                );
+                                              }
+                                            }}
                                             className={`modal-cell ${
                                               isBlocked
                                                 ? "blocked"
@@ -1849,6 +2180,36 @@ const BayContainer: React.FC<BayContainerProps> = ({
           }}
         >
           {/* Trigger hợp lệ */}
+          <div
+            style={{
+              width: "1px",
+              height: "1px",
+              position: "absolute",
+              left: contextMenuPosition.x,
+              top: contextMenuPosition.y,
+            }}
+          />
+        </Dropdown>
+      )}
+      {contextMenuPosition && formVisible && (
+        <Dropdown
+          overlay={formVisible ? formContent : menu}
+          open={contextMenuVisible || formVisible}
+          trigger={["contextMenu"]}
+          onOpenChange={(visible) => {
+            if (!visible) {
+              setContextMenuVisible(false);
+              setFormVisible(false);
+            }
+          }}
+          overlayStyle={{
+            position: "absolute",
+            left: contextMenuPosition.x,
+            top: contextMenuPosition.y,
+            zIndex: 1000,
+          }}
+        >
+          {/* Trigger invisible */}
           <div
             style={{
               width: "1px",

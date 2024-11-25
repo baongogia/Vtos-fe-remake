@@ -21,12 +21,13 @@ import { IoMdClose } from "react-icons/io";
 import { PiBookOpenTextLight } from "react-icons/pi";
 import BayContainer, { SavedDataGC } from "./Bay";
 import "./block.scss";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   selectContainer20,
   selectContainer40,
 } from "@/lib/store/slices/bayDataGCSlice";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import { setDetails } from "@/lib/store/slices/cntrDetailsSlice";
 interface BlockData {
   id: string;
   bgColor: string;
@@ -35,6 +36,7 @@ interface BlockData {
 
 export default function ContainerLoadingPlan() {
   const t = useTranslations("ContainerLoadingPlan");
+  const dispatch = useDispatch();
   const [activeButton, setActiveButton] = useState<string | null>(null);
   const gridRef = useRef<AgGridReact>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -600,10 +602,10 @@ export default function ContainerLoadingPlan() {
   const [rowData] = useState<dtoCntrDetails[]>([
     {
       id: "101",
-      cntrNo: "XTOI1111114",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
+      cntrNo: "XTOI1111112",
+      cXBay: "03",
+      cXRow: "02",
+      cXTier: "86",
       oprCD: "POS",
       isoSZTP: "20G0",
       status: "F",
@@ -623,13 +625,21 @@ export default function ContainerLoadingPlan() {
       cArea: null,
       note: "Nồ nô",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "102",
-      cntrNo: "XTOI1111115",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
+      cntrNo: "PONX0000019",
+      cXBay: "03",
+      cXRow: "03",
+      cXTier: "88",
       oprCD: "MAE",
       isoSZTP: "40G0",
       status: "L",
@@ -649,6 +659,14 @@ export default function ContainerLoadingPlan() {
       cArea: "A1",
       note: "Hàng đông lạnh",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "103",
@@ -675,6 +693,14 @@ export default function ContainerLoadingPlan() {
       cArea: "A2",
       note: "Đầy tải",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "104",
@@ -701,6 +727,14 @@ export default function ContainerLoadingPlan() {
       cArea: "A3",
       note: "Hàng thường",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "105",
@@ -727,6 +761,14 @@ export default function ContainerLoadingPlan() {
       cArea: "A4",
       note: "Hàng lạnh",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "106",
@@ -753,6 +795,14 @@ export default function ContainerLoadingPlan() {
       cArea: "A5",
       note: "Đang chờ xử lý",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "107",
@@ -779,6 +829,14 @@ export default function ContainerLoadingPlan() {
       cArea: "A6",
       note: "Hủy chuyến",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "108",
@@ -805,6 +863,14 @@ export default function ContainerLoadingPlan() {
       cArea: "A7",
       note: "Đã hoàn tất",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "109",
@@ -831,6 +897,14 @@ export default function ContainerLoadingPlan() {
       cArea: "A8",
       note: "Đóng kín",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
     {
       id: "110",
@@ -857,9 +931,17 @@ export default function ContainerLoadingPlan() {
       cArea: "A9",
       note: "Hàng hóa thường",
       pod: "VNSGN",
+      portCD: "VNSGN",
+      fPod: "VNSGN",
+      dgCD: "111",
+      vesselSchedule: {
+        shipCD: "MMM",
+        shipYear: 2023,
+        shipVoy: "0001",
+      },
     },
   ]);
-
+  dispatch(setDetails(rowData));
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -1112,7 +1194,9 @@ export default function ContainerLoadingPlan() {
       </Row>
       {/* Information */}
       <Row className="information" style={{ marginTop: 12 }}>
-        <Col>{block("Inbound:", "#808080", "white")}</Col>
+        <Col style={{ fontSize: "10px " }}>
+          {block("Outbound:", "#808080", "white")}
+        </Col>
         {blockData.map(({ id, bgColor }) => (
           <Col
             key={id}
