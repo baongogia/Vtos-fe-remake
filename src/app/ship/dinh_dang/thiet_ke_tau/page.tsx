@@ -344,7 +344,67 @@ function ShipDesign() {
   const [cBayHamTier, setCBayHamTier] = useState<{
     [bay: string]: { [pos: number]: string };
   }>({});
-
+  const validateInputs = (): boolean => {
+    const rows = Object.entries(cBayRow[selectedBay] || {});
+    const tiers = Object.entries(cBayTier[selectedBay] || {});
+    const rowsHam = Object.entries(cBayHamRow[selectedBay] || {});
+    const tiersHam = Object.entries(cBayHamTier[selectedBay] || {});
+  
+    // Kiểm tra các input hàng boong
+    const allRowsFilled = Array.from({ length: data.row }).every((_, rowIndex) => {
+      if (isRowSelected(rowIndex)) {
+        return rows.some(([key, value]) => parseInt(key, 10) === rowIndex && value.trim() !== "");
+      }
+      return true; // Không kiểm tra nếu hàng không được chọn
+    });
+  
+    // Kiểm tra các input tầng boong
+    const allTiersFilled = Array.from({ length: data.tier }).every((_, tierIndex) => {
+      if (isTierSelected(tierIndex)) {
+        return tiers.some(([key, value]) => parseInt(key, 10) === tierIndex && value.trim() !== "");
+      }
+      return true; // Không kiểm tra nếu tầng không được chọn
+    });
+  
+    // Kiểm tra các input hàng hầm
+    const allRowsHamFilled = Array.from({ length: dataHam.rowHam }).every((_, rowIndex) => {
+      if (isHamRowSelected(rowIndex)) {
+        return rowsHam.some(([key, value]) => parseInt(key, 10) === rowIndex && value.trim() !== "");
+      }
+      return true; // Không kiểm tra nếu hàng không được chọn
+    });
+  
+    // Kiểm tra các input tầng hầm
+    const allTiersHamFilled = Array.from({ length: dataHam.tierHam }).every((_, tierIndex) => {
+      if (isHamTierSelected(tierIndex)) {
+        return tiersHam.some(([key, value]) => parseInt(key, 10) === tierIndex && value.trim() !== "");
+      }
+      return true; // Không kiểm tra nếu tầng không được chọn
+    });
+  
+    if (!allRowsFilled) {
+      message.warning("Vui lòng điền đầy đủ dữ liệu cho các hàng boong đã chọn.");
+      return false;
+    }
+  
+    if (!allTiersFilled) {
+      message.warning("Vui lòng điền đầy đủ dữ liệu cho các tầng boong đã chọn.");
+      return false;
+    }
+  
+    if (!allRowsHamFilled) {
+      message.warning("Vui lòng điền đầy đủ dữ liệu cho các hàng hầm đã chọn.");
+      return false;
+    }
+  
+    if (!allTiersHamFilled) {
+      message.warning("Vui lòng điền đầy đủ dữ liệu cho các tầng hầm đã chọn.");
+      return false;
+    }
+  
+    return true;
+  };
+  
   // Function to update bay configurations from localStorage data
   const updateBayConfigurations = () => {
     // Temporary storage for processing data before setting state
@@ -421,6 +481,7 @@ function ShipDesign() {
   }, []);
 
   const handleSave = () => {
+    if (!validateInputs()) return; // Stop if validation fails
     saveBayData();
     const allBayData: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design") || "[]"
@@ -598,13 +659,12 @@ function ShipDesign() {
 
     // Store all data under a single "ship-design" key
     localStorage.setItem("ship-design", JSON.stringify(updatedAllBayData));
-
-    console.log("Saved all bay data:", updatedAllBayData);
   };
 
   // Call `saveBayData` whenever you need to save the data for the selected bay
 
   const handleBayClick = (bayItem: BayData) => {
+    if (!validateInputs()) return; // Stop if validation fails
     setSelectedBay(bayItem.bay);
     setHamTier(bayItem.hamTier);
     setSoKhoang(bayItem.soKhoang);
@@ -1024,6 +1084,7 @@ function ShipDesign() {
         blockedDivs.has(key)
       );
     });
+
   const handleSelectShip = (selectedShip: Ship) => {
     localStorage.setItem("selectedData", JSON.stringify(selectedShip));
     window.location.reload();
@@ -1321,7 +1382,9 @@ function ShipDesign() {
                             onMouseUp={handleMouseUp}
                             className={`item1 ${
                               tempSelectedDivs.has(key)
-                                ? "temp-selected" // Vùng tạm thời
+                                ? `temp-selected ${
+                                    isDelete ? "delete-active" : ""
+                                  }` // Vùng tạm thời
                                 : blockedDivs.has(key)
                                 ? "blocked"
                                 : selectedDivs.has(key)

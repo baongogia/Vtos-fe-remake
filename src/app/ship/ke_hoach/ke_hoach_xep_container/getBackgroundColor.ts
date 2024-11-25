@@ -1,26 +1,9 @@
-interface SavedDataGC {
-  cBay: string;
-  cRow: string;
-  cTier: string;
-  posxios: string;
-  PODischarge: string;
-}
+import { SavedData, SavedDataGC } from "./Bay";
 
 interface BlockData {
   id: string;
   bgColor: string;
   color?: string;
-}
-interface SavedData {
-  PODischarge?: string;
-  cBay: string;
-  cloai: string;
-  cRow: string;
-  cTier: string;
-  posxios: string;
-  DG?: boolean;
-  HI?: boolean;
-  RF?: boolean;
 }
 
 export const getBackgroundColor = (
@@ -30,7 +13,8 @@ export const getBackgroundColor = (
   container40IncrementedData: SavedDataGC[],
   container40DecrementedData: SavedDataGC[],
   blockData: BlockData[],
-  temporarySelection: {
+  selectedBlock?: BlockData | null,
+  temporarySelection?: {
     bay: string;
     tier: number;
     row: number;
@@ -43,9 +27,10 @@ export const getBackgroundColor = (
   const FALLBACK_COLOR = "red";
   const INCREMENTED_COLOR = "blue";
   const DECREMENTED_COLOR = "#dcdcdc";
+  const SELECTED_BLOCK_COLOR = "pink";
 
   // Kiểm tra nếu ô nằm trong vùng kéo chọn tạm thời
-  const isTemporarySelected = temporarySelection.some(
+  const isTemporarySelected = temporarySelection?.some(
     (cell) =>
       cell.bay === bay && `${cell.type}-${cell.tier}-${cell.row}` === posxios // Tạo `posxios` tương ứng
   );
@@ -59,8 +44,12 @@ export const getBackgroundColor = (
   );
   if (container20Item) {
     const blockColor = blockData.find(
-      (block) => block.id === container20Item.PODischarge
+      (block) => block.id === container20Item.poDischarge
     );
+    // Kiểm tra nếu selectedBlock trùng với poDischarge
+    if (selectedBlock?.id === container20Item.poDischarge) {
+      return SELECTED_BLOCK_COLOR; // Màu hồng nếu trùng
+    }
     return blockColor ? blockColor.bgColor : FALLBACK_COLOR; // Mặc định "red" nếu không tìm thấy
   }
 
@@ -70,8 +59,12 @@ export const getBackgroundColor = (
   );
   if (incrementedItem) {
     const blockColor = blockData.find(
-      (block) => block.id === incrementedItem.PODischarge
+      (block) => block.id === incrementedItem.poDischarge
     );
+    // Kiểm tra nếu selectedBlock trùng với poDischarge
+    if (selectedBlock?.id === incrementedItem.poDischarge) {
+      return SELECTED_BLOCK_COLOR; // Màu hồng nếu trùng
+    }
     return blockColor ? blockColor.bgColor : INCREMENTED_COLOR; // Mặc định "blue" nếu không tìm thấy
   }
 
@@ -81,7 +74,7 @@ export const getBackgroundColor = (
   );
   if (decrementedItem) {
     // const blockColor = blockData.find(
-    //   (block) => block.id === decrementedItem.PODischarge
+    //   (block) => block.id === decrementedItem.poDischarge
     // );
     return DECREMENTED_COLOR ? DECREMENTED_COLOR : DECREMENTED_COLOR; // Mặc định "gray" nếu không tìm thấy
   }

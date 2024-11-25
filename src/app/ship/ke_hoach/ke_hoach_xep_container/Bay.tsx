@@ -4,8 +4,19 @@ import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
 import { Dropdown, Menu } from "antd";
-interface SavedData {
-  PODischarge?: string;
+import { useDispatch, useSelector } from "react-redux";
+import {
+  saveContainer20,
+  saveContainer40,
+  saveContainer40DecrementedData,
+  saveContainer40IncrementedData,
+  selectContainer20,
+  selectContainer40,
+  selectContainer40DecrementedData,
+  selectContainer40IncrementedData,
+} from "@/lib/store/slices/bayDataGCSlice";
+export interface SavedData {
+  poDischarge?: string;
   cBay: string;
   cloai: string;
   cRow: string;
@@ -16,8 +27,15 @@ interface SavedData {
   RF?: boolean;
 }
 
-interface SavedDataGC extends SavedData {
-  PODischarge: string; // Enforced as string type
+export interface SavedDataGC extends SavedData {
+  poDischarge: string;
+  cntrNo?: string;
+  cntrSeq: number;
+  isoSZTP?: string | null;
+  cargoType?: string | null;
+  status?: string | null;
+  oprCode?: string | null;
+  nTLCnt?: number | null;
 }
 
 const data = { row: 24, tier: 17 };
@@ -39,6 +57,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
   blockData,
   selectedBlock,
 }) => {
+  const dispatch = useDispatch();
+
   const [dataBay] = useState([
     { bay: "01", hamTier: 5, soKhoang: 1 },
     { bay: "02", hamTier: 5, soKhoang: 1 },
@@ -227,14 +247,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
     }
   };
   // Kiểm tra lại cntStatus khi có thay đổi
-  useEffect(() => {
-    console.log("Current cntStatus:", cntStatus);
-  }, [cntStatus]);
+  // useEffect(() => {
+  //   console.log("Current cntStatus:", cntStatus);
+  // }, [cntStatus]);
   useEffect(() => {
     // Load saved data from localStorage, assuming cBay is an array of SavedData objects
     const cBay: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design-main") || "[]"
     );
+    //Hàm lấy ra các tòa độ của Bay
     const processedData = getProcessedBayData(cBay);
     // Set the state with sorted data
     setCBayRow(processedData.tempCBayRow);
@@ -338,12 +359,13 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const baysEven = new Set(
     bayPairs.map((pair) => pair[1]) // Take the second item of each pair
   );
+  console.log({ bayPairs });
 
-  const allBayDataGC: Omit<SavedDataGC, "PODischarge">[] = JSON.parse(
+  const allBayDataGC: Omit<SavedDataGC, "poDischarge">[] = JSON.parse(
     localStorage.getItem("ship-design-main") || "[]"
   ).map((item: SavedDataGC) => ({
     ...item,
-    PODischarge: item.PODischarge ?? "", // Default PODischarge to an empty string
+    poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
   }));
 
   const [GC_WORK] = useState([
@@ -351,46 +373,94 @@ const BayContainer: React.FC<BayContainerProps> = ({
       cVbay: "02",
       cVRow: "03",
       cVTier: "88",
-      PODischarge: "VNDAD",
-      ProfStatus: "PROFILE40",
+      poDischarge: "VNDAD",
+      profStatus: "PROFILE40",
+      cntrNo: "PONX0000019",
+      cntrSeq: 2,
+      isoSZTP: "22G0",
+      cargoType: "GP",
+      status: "E",
+      oprCode: "POS",
+      nTLCnt: 12,
     },
     {
       cVbay: "03",
-      cVRow: "06",
-      cVTier: "88",
-      PODischarge: "VNCMY",
-      ProfStatus: "PROFILE20",
+      cVRow: "02",
+      cVTier: "86",
+      poDischarge: "VNCMY",
+      profStatus: "PROFILE20",
+      cntrSeq: 4,
+      cntrNo: "XTOI1111112",
+      isoSZTP: "22G0",
+      cargoType: "XP",
+      status: "F",
+      oprCode: "HAC",
+      nTLCnt: 12,
     },
     {
       cVbay: "01",
-      cVRow: "06",
+      cVRow: "04",
       cVTier: "88",
-      PODischarge: "INKAT",
-      ProfStatus: "PROFILE20",
+      poDischarge: "INKAT",
+      profStatus: "PROFILE20",
+      cntrSeq: 0,
+      cntrNo: null,
+      isoSZTP: null,
+      cargoType: null,
+      status: null,
+      oprCode: null,
+      nTLCnt: null,
     },
   ]);
 
-  const [matchingItems, setMatchingItems] = useState<SavedData[]>([]);
-  const [container20, setContainer20] = useState<SavedData[]>([]);
-  const [container40, setContainer40] = useState<SavedData[]>([]);
+  const [matchingItems, setMatchingItems] = useState<SavedDataGC[]>([]);
+  const [container20, setContainer20] = useState<SavedDataGC[]>([]);
+  const [container40, setContainer40] = useState<SavedDataGC[]>([]);
 
   useEffect(() => {
-    // Tìm các mục phù hợp từ allBayData và thêm PODischarge từ GC_WORK
-    const foundItems = GC_WORK.map(({ cVbay, cVRow, cVTier, PODischarge }) => {
-      const matchedData = allBayDataGC.find(
-        (item) =>
-          item.cBay === cVbay && item.cRow === cVRow && item.cTier === cVTier
-      );
+    // Tìm các mục phù hợp từ allBayDataGC và thêm thuộc tính từ GC_WORK
+    const foundItems = GC_WORK.map(
+      ({
+        cVbay,
+        cVRow,
+        cVTier,
+        poDischarge,
+        cntrNo,
+        cntrSeq,
+        isoSZTP,
+        cargoType,
+        status,
+        oprCode,
+        nTLCnt,
+      }) => {
+        // Tìm mục tương ứng trong allBayDataGC
+        const matchedData = allBayDataGC.find(
+          (item) =>
+            item.cBay === cVbay && item.cRow === cVRow && item.cTier === cVTier
+        );
 
-      // Use assertion to ensure PODischarge is always a string
-      return matchedData
-        ? ({ ...matchedData, PODischarge: PODischarge ?? "" } as SavedDataGC) // Ensuring PODischarge is of type string
-        : null;
-    }).filter((item): item is SavedDataGC => item !== null); // Type guard to filter null values
+        // Nếu tìm thấy, kết hợp dữ liệu matchedData và GC_WORK
+        return matchedData
+          ? ({
+              ...matchedData,
+              poDischarge: poDischarge ?? "", // Đảm bảo poDischarge luôn là string
+              cntrNo: cntrNo ?? null, // Đảm bảo cntrNo là string hoặc null
+              cntrSeq: cntrSeq ?? 0, // Đảm bảo cntrSeq là number
+              isoSZTP: isoSZTP ?? null, // Đảm bảo isoSZTP là string hoặc null
+              cargoType: cargoType ?? null, // Đảm bảo cargoType là string hoặc null
+              status: status ?? null, // Đảm bảo status là string hoặc null
+              oprCode: oprCode ?? null, // Đảm bảo oprCode là string hoặc null
+              nTLCnt: nTLCnt ?? null, // Đảm bảo nTLCnt là number hoặc null
+            } as SavedDataGC) // Đảm bảo kiểu dữ liệu chính xác
+          : null;
+      }
+    ).filter((item): item is SavedDataGC => item !== null); // Loại bỏ các giá trị null khỏi kết quả
 
     // Cập nhật state matchingItems
     setMatchingItems(foundItems);
-  }, []); // Chỉ chạy khi component mount
+  }, []); // Chạy lại nếu GC_WORK hoặc allBayDataGC thay đổi
+
+  console.log({ matchingItems });
 
   useEffect(() => {
     // Chia mục thành container20 và container40 dựa trên selectedBay
@@ -414,7 +484,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   >([]);
 
   useEffect(() => {
-    // Incremented data logic with PODischarge from container40
+    // Incremented data logic with poDischarge from container40
     const incrementedData: SavedDataGC[] = container40
       .map((item) => {
         const incrementedBay = (parseInt(item.cBay) + 1).toString();
@@ -425,12 +495,21 @@ const BayContainer: React.FC<BayContainerProps> = ({
             data.cTier === item.cTier
         );
 
-        // If a match is found, add PODischarge from container40's item
+        // If a match is found, add poDischarge from container40's item
         return matchedItem
-          ? { ...matchedItem, PODischarge: item.PODischarge }
+          ? {
+              ...matchedItem,
+              poDischarge: item.poDischarge,
+              cntrNo: item.cntrNo,
+              cntrSeq: item.cntrSeq,
+              isoSZTP: item.isoSZTP,
+              nTLCnt: item.nTLCnt,
+              cargoType: item.cargoType,
+              status: item.status,
+            }
           : null;
       })
-      .filter((item): item is SavedDataGC => item !== null); // Filter out null values
+      .filter((item) => item !== null) as SavedDataGC[]; // Filter out null values
 
     if (
       JSON.stringify(incrementedData) !==
@@ -441,7 +520,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   }, [container40, allBayDataGC, container40IncrementedData]);
 
   useEffect(() => {
-    // Decremented data logic with PODischarge from container40
+    // Decremented data logic with poDischarge from container40
     const decrementedData: SavedDataGC[] = container40
       .map((item) => {
         const decrementedBay = (parseInt(item.cBay) - 1).toString();
@@ -452,12 +531,21 @@ const BayContainer: React.FC<BayContainerProps> = ({
             data.cTier === item.cTier
         );
 
-        // If a match is found, add PODischarge from container40's item
+        // If a match is found, add poDischarge from container40's item
         return matchedItem
-          ? { ...matchedItem, PODischarge: item.PODischarge }
+          ? {
+              ...matchedItem,
+              poDischarge: item.poDischarge,
+              cntrNo: item.cntrNo,
+              cntrSeq: item.cntrSeq,
+              isoSZTP: item.isoSZTP,
+              nTLCnt: item.nTLCnt,
+              cargoType: item.cargoType,
+              status: item.status,
+            }
           : null;
       })
-      .filter((item): item is SavedDataGC => item !== null); // Filter out null values
+      .filter((item) => item !== null) as SavedDataGC[]; // Filter out null values
 
     if (
       JSON.stringify(decrementedData) !==
@@ -478,7 +566,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   ) => {
     const posxios = `${cellType}-${tier}-${row}`;
     console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${posxios}`);
-    console.log("Aaaa", allBayDataGC);
+    // console.log("Aaaa", allBayDataGC);
 
     const cellData = allBayDataGC.find(
       (data) => data.cBay === bay && data.posxios === posxios
@@ -496,15 +584,39 @@ const BayContainer: React.FC<BayContainerProps> = ({
       }
 
       // Kiểm tra trùng lặp trong container40IncrementedData hoặc container40DecrementedData
-      const isDuplicateInContainer40 =
-        container40IncrementedData.some(
+      const isDuplicateInContainer40 = (
+        bay: string,
+        cRow: string,
+        cTier: string
+      ): boolean => {
+        // Lấy cặp bay từ bayPairs
+        const bayPair = bayPairs.find((pair) => pair.includes(bay));
+
+        if (!bayPair) {
+          console.error(`Không tìm thấy cặp bay cho Bay ${bay}`);
+          return false;
+        }
+        const [primaryBay, secondaryBay] = bayPair;
+        // Kiểm tra trong container40DecrementedData cho primaryBay
+        const isDuplicateInDecremented = container40DecrementedData.some(
           (item) =>
-            item.cBay === bay && item.cRow === cRow && item.cTier === cTier
-        ) ||
-        container40DecrementedData.some(
-          (item) =>
-            item.cBay === bay && item.cRow === cRow && item.cTier === cTier
+            item.cBay === primaryBay &&
+            item.cRow === cRow &&
+            item.cTier === cTier
         );
+
+        // Kiểm tra trong container40IncrementedData cho secondaryBay
+        const isDuplicateInIncremented = container40IncrementedData.some(
+          (item) =>
+            item.cBay === secondaryBay &&
+            item.cRow === cRow &&
+            item.cTier === cTier
+        );
+
+        // Trả về true nếu có trùng lặp
+        return isDuplicateInDecremented || isDuplicateInIncremented;
+      };
+
       // Hàm kiểm tra trùng lặp trong container20Data và container40Data
       const isDuplicateInContainers = (
         posxios: string,
@@ -512,25 +624,76 @@ const BayContainer: React.FC<BayContainerProps> = ({
         cTier: string,
         isTwoCnt: boolean
       ) => {
-        // Nếu là isTwoCnt, bỏ qua trùng lặp giữa các bay khác với cùng cRow và cTier
         if (isTwoCnt) {
+          // Nếu là container 20, kiểm tra vị trí với cùng cRow và cTier trong container20
           return container20.some(
             (item) =>
-              item.cBay === bay && item.cRow === cRow && item.cTier === cTier
+              item.posxios === posxios &&
+              item.cBay === bay &&
+              item.cRow === cRow &&
+              item.cTier === cTier
           );
         } else {
-          // Kiểm tra trùng lặp chính xác trong cả container20Data và container40Data
+          // Kiểm tra logic tương tự với container40 (bao gồm Incremented và Decremented)
+          const bayPair = bayPairs.find((pair) => pair.includes(bay));
+
+          if (bayPair) {
+            const [primaryBay, secondaryBay] = bayPair;
+
+            // Kiểm tra trùng lặp trong cả Incremented và Decremented
+            const isDuplicateInDecremented = container40DecrementedData.some(
+              (item) =>
+                item.cBay === primaryBay &&
+                item.cRow === cRow &&
+                item.cTier === cTier
+            );
+
+            const isDuplicateInIncremented = container40IncrementedData.some(
+              (item) =>
+                item.cBay === secondaryBay &&
+                item.cRow === cRow &&
+                item.cTier === cTier
+            );
+            // Kiểm tra nếu container20 có chứa bất kỳ bay nào trong cặp bayPair
+            const isDuplicateInContainer20 = container20.some(
+              (item) =>
+                (item.cBay === primaryBay || item.cBay === secondaryBay) &&
+                item.cRow === cRow &&
+                item.cTier === cTier
+            );
+            return (
+              isDuplicateInContainer20 ||
+              isDuplicateInDecremented ||
+              isDuplicateInIncremented
+            );
+          }
+
+          // Nếu không tìm thấy cặp bay, kiểm tra trực tiếp trong container40
           return (
             container20.some((item) => item.posxios === posxios) ||
-            container40.some((item) => item.posxios === posxios)
+            container40.some(
+              (item) =>
+                item.posxios === posxios &&
+                item.cBay === bay &&
+                item.cRow === cRow &&
+                item.cTier === cTier
+            )
           );
         }
       };
-
       // Nếu isFourCnt và vị trí trùng lặp, không lưu
       if (
         isDuplicateInContainers(posxios, cRow, cTier, cntStatus[bay]?.isTwoCnt)
       ) {
+        console.log(
+          isDuplicateInContainers(
+            posxios,
+            cRow,
+            cTier,
+            cntStatus[bay]?.isTwoCnt
+          )
+        );
+
         console.log(`Vị trí ${posxios} đã tồn tại. Không lưu.`);
         return;
       }
@@ -558,7 +721,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           if (targetCellData) {
             setContainer40((prevData) => [
               ...prevData,
-              { ...targetCellData, PODischarge: selectedBlock?.id || "" },
+              { ...targetCellData, poDischarge: selectedBlock?.id || "" },
             ]);
             console.log(`Lưu dữ liệu vào container40Data cho Bay ${secondBay}`);
           } else {
@@ -570,7 +733,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           console.log(`Không tìm thấy cặp bay cho Bay ${bay}`);
         }
       } else if (cntStatus[bay]?.isTwoCnt) {
-        if (isDuplicateInContainer40) {
+        if (isDuplicateInContainer40(bay, cRow, cTier)) {
           console.log(
             `Vị trí ${posxios} đã tồn tại trong container40IncrementedData hoặc container40DecrementedData. Không lưu.`
           );
@@ -578,7 +741,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         }
         setContainer20((prevData) => [
           ...prevData,
-          { ...cellData, PODischarge: selectedBlock?.id || "" },
+          { ...cellData, poDischarge: selectedBlock?.id || "" },
         ]);
         console.log(`Lưu dữ liệu vào container20Data cho Bay ${bay}`);
       }
@@ -666,11 +829,40 @@ const BayContainer: React.FC<BayContainerProps> = ({
     />
   );
 
-  console.log("20", container20);
-  console.log("40", container40);
-  console.log("40I", container40IncrementedData);
-  console.log("40D", container40DecrementedData);
+  // console.log("20", container20);
+  // console.log("40", container40);
+  // console.log("40I", container40IncrementedData);
+  // console.log("40D", container40DecrementedData);
 
+  // Dispatch dữ liệu vào Redux
+  useEffect(() => {
+    dispatch(saveContainer20(container20));
+  }, [container20, dispatch]);
+
+  useEffect(() => {
+    dispatch(saveContainer40(container40));
+  }, [container40, dispatch]);
+
+  useEffect(() => {
+    dispatch(saveContainer40IncrementedData(container40IncrementedData));
+  }, [container40IncrementedData, dispatch]);
+
+  useEffect(() => {
+    dispatch(saveContainer40DecrementedData(container40DecrementedData));
+  }, [container40DecrementedData, dispatch]);
+  // Sử dụng selector để truy cập dữ liệu từ Redux
+  const savedContainer20 = useSelector(selectContainer20);
+  const savedContainer40 = useSelector(selectContainer40);
+  const savedContainer40IncrementedData = useSelector(
+    selectContainer40IncrementedData
+  );
+  const savedContainer40DecrementedData = useSelector(
+    selectContainer40DecrementedData
+  );
+  console.log("20", savedContainer20);
+  console.log("40", savedContainer40);
+  console.log("40I", savedContainer40IncrementedData);
+  console.log("40D", savedContainer40DecrementedData);
   return (
     <div
       style={{
@@ -825,6 +1017,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                   container40IncrementedData,
                                                   container40DecrementedData,
                                                   blockData,
+                                                  selectedBlock,
                                                   temporarySelection
                                                 ),
                                             }}
@@ -886,11 +1079,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       <>
                                                         <div
                                                           style={{
+                                                            color: "black",
                                                             position:
                                                               "absolute",
                                                             top: "0",
-                                                            left: "0",
-                                                            fontSize: "8px",
+                                                            left: "2px",
+                                                            fontSize: "6px",
                                                             transformOrigin:
                                                               "left center",
                                                           }}
@@ -898,18 +1092,92 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                           FX
                                                         </div>
                                                         <div
-                                                          key={item.posxios}
                                                           style={{
+                                                            color: "black",
                                                             position:
                                                               "absolute",
-                                                            top: "20px",
-                                                            left: "2px",
+                                                            top: "0",
+                                                            right: "2px",
                                                             fontSize: "10px",
+                                                            fontWeight: "bold",
                                                             transformOrigin:
                                                               "left center",
                                                           }}
                                                         >
-                                                          {item.PODischarge}
+                                                          {item.cntrSeq !== 0
+                                                            ? item.cntrSeq
+                                                            : ""}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "10px",
+                                                            left: "2px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.cntrNo}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "20px",
+                                                            left: "2px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.poDischarge}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "20px",
+                                                            right: "2px",
+                                                            fontSize: "6px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.cargoType}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "26px",
+                                                            right: "2px",
+                                                            fontSize: "6px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.isoSZTP}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "32px",
+                                                            right: "2px",
+                                                            fontSize: "6px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.nTLCnt}
+                                                          {item.status}
                                                         </div>
                                                       </>
                                                     )
@@ -926,11 +1194,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       <>
                                                         <div
                                                           style={{
+                                                            color: "black",
                                                             position:
                                                               "absolute",
                                                             top: "0",
-                                                            left: "0",
-                                                            fontSize: "8px",
+                                                            left: "2px",
+                                                            fontSize: "6px",
                                                             transformOrigin:
                                                               "left center",
                                                           }}
@@ -938,18 +1207,92 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                           FX
                                                         </div>
                                                         <div
-                                                          key={item.posxios}
                                                           style={{
+                                                            color: "black",
                                                             position:
                                                               "absolute",
-                                                            top: "20px",
-                                                            left: "2px",
+                                                            top: "0",
+                                                            right: "2px",
                                                             fontSize: "10px",
+                                                            fontWeight: "bold",
                                                             transformOrigin:
                                                               "left center",
                                                           }}
                                                         >
-                                                          {item.PODischarge}
+                                                          {item.cntrSeq !== 0
+                                                            ? item.cntrSeq
+                                                            : ""}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "10px",
+                                                            left: "2px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.cntrNo}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "20px",
+                                                            left: "2px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.poDischarge}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "20px",
+                                                            right: "2px",
+                                                            fontSize: "6px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.cargoType}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "26px",
+                                                            right: "2px",
+                                                            fontSize: "6px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.isoSZTP}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "32px",
+                                                            right: "2px",
+                                                            fontSize: "6px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.nTLCnt}
+                                                          {item.status}
                                                         </div>
                                                       </>
                                                     )
@@ -1126,6 +1469,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                             container40IncrementedData,
                                             container40DecrementedData,
                                             blockData,
+                                            selectedBlock,
                                             temporarySelection
                                           ),
                                         }}
@@ -1180,10 +1524,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                   <>
                                                     <div
                                                       style={{
+                                                        color: "black",
                                                         position: "absolute",
                                                         top: "0",
-                                                        left: "0",
-                                                        fontSize: "8px",
+                                                        left: "2px",
+                                                        fontSize: "6px",
                                                         transformOrigin:
                                                           "left center",
                                                       }}
@@ -1191,17 +1536,86 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       FX
                                                     </div>
                                                     <div
-                                                      key={item.posxios}
                                                       style={{
+                                                        color: "black",
                                                         position: "absolute",
-                                                        top: "20px",
-                                                        left: "2px",
+                                                        top: "0",
+                                                        right: "2px",
                                                         fontSize: "10px",
+                                                        fontWeight: "bold",
                                                         transformOrigin:
                                                           "left center",
                                                       }}
                                                     >
-                                                      {item.PODischarge}
+                                                      {item.cntrSeq !== 0
+                                                        ? item.cntrSeq
+                                                        : ""}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "10px",
+                                                        left: "2px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.cntrNo}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "20px",
+                                                        left: "2px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.poDischarge}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "20px",
+                                                        right: "2px",
+                                                        fontSize: "6px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.cargoType}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "26px",
+                                                        right: "2px",
+                                                        fontSize: "6px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.isoSZTP}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "32px",
+                                                        right: "2px",
+                                                        fontSize: "6px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.nTLCnt}
+                                                      {item.status}
                                                     </div>
                                                   </>
                                                 )
@@ -1218,10 +1632,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                   <>
                                                     <div
                                                       style={{
+                                                        color: "black",
                                                         position: "absolute",
                                                         top: "0",
-                                                        left: "0",
-                                                        fontSize: "8px",
+                                                        left: "2px",
+                                                        fontSize: "6px",
                                                         transformOrigin:
                                                           "left center",
                                                       }}
@@ -1229,17 +1644,86 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       FX
                                                     </div>
                                                     <div
-                                                      key={item.posxios}
                                                       style={{
+                                                        color: "black",
                                                         position: "absolute",
-                                                        top: "20px",
-                                                        left: "2px",
+                                                        top: "0",
+                                                        right: "2px",
                                                         fontSize: "10px",
+                                                        fontWeight: "bold",
                                                         transformOrigin:
                                                           "left center",
                                                       }}
                                                     >
-                                                      {item.PODischarge}
+                                                      {item.cntrSeq !== 0
+                                                        ? item.cntrSeq
+                                                        : ""}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "10px",
+                                                        left: "2px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.cntrNo}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "20px",
+                                                        left: "2px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.poDischarge}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "20px",
+                                                        right: "2px",
+                                                        fontSize: "6px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.cargoType}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "26px",
+                                                        right: "2px",
+                                                        fontSize: "6px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.isoSZTP}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "32px",
+                                                        right: "2px",
+                                                        fontSize: "6px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.nTLCnt}
+                                                      {item.status}
                                                     </div>
                                                   </>
                                                 )
