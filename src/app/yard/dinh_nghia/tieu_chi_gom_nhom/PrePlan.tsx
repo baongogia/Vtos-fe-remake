@@ -74,6 +74,7 @@ export default function PrePlan() {
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={19}
+              rownumber={false}
             />
           </div>
         </div>

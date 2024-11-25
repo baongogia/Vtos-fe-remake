@@ -320,7 +320,7 @@ const TransitContainer: React.FC = () => {
                 ...row,
                 code: row.code,
                 shipKey: shipKey,
-                cntrDetailID: "96",
+                // cntrDetailID: 95,
                 cntrClass: row.cntrClass,
                 cntrNo: row.cntrNo,
                 oprCD: row.oprCD,
@@ -406,7 +406,7 @@ const TransitContainer: React.FC = () => {
           newRows.push({
             code: newCode,
             shipKey: shipKey,
-            cntrDetailID: "96",
+            // cntrDetailID: "96",
             shipCD: "BDMR",
             cmdCD: "HH01",
             cntrClass: "",

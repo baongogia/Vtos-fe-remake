@@ -1,9 +1,615 @@
-import React from 'react'
+"use client";
+import ActionButtons from "@/components/action-button";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { Row, Col, Input, Radio, Checkbox, Divider, Button, Tabs } from "antd";
+import { useTranslations } from "next-intl";
+import React from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { FaPlay } from "react-icons/fa";
+import "./custom.scss";
+import Cbutton from "@/components/basicUI/Cbutton";
+import { FaEllipsis } from "react-icons/fa6";
+import Cinput from "@/components/basicUI/Cinput";
 
 function EDISubmissionSetup() {
+  const t = useTranslations("EDISubmissionSetup");
+  // Row, Column data
+  const rowData = [
+    {
+      selected: true,
+      customerCode: "SML",
+      description: "SML",
+      email: "khuong.lv@haiants.vn",
+      ccMail: "khuonglv@gmail.com",
+      partnerType: "*",
+    },
+    {
+      selected: false,
+      customerCode: "ONE",
+      description: "SML",
+      email: "khuong.lv@haiants.vn",
+      ccMail: "khuonglv@gmail.com",
+      partnerType: "*",
+    },
+    {
+      selected: false,
+      customerCode: "ONE",
+      description: "SML",
+      email: "khuong.lv@haiants.vn",
+      ccMail: "khuonglv@gmail.com",
+      partnerType: "*",
+    },
+    {
+      selected: false,
+      customerCode: "ONE",
+      description: "SML",
+      email: "khuong.lv@haiants.vn",
+      ccMail: "khuonglv@gmail.com",
+      partnerType: "*",
+    },
+    {
+      selected: false,
+      customerCode: "ONE",
+      description: "SML",
+      email: "khuong.lv@haiants.vn",
+      ccMail: "khuonglv@gmail.com",
+      partnerType: "*",
+    },
+    {
+      selected: false,
+      customerCode: "ONE",
+      description: "SML",
+      email: "khuong.lv@haiants.vn",
+      ccMail: "khuonglv@gmail.com",
+      partnerType: "*",
+    },
+    {
+      selected: false,
+      customerCode: "ONE",
+      description: "SML",
+      email: "khuong.lv@haiants.vn",
+      ccMail: "khuonglv@gmail.com",
+      partnerType: "*",
+    },
+    {
+      selected: false,
+      customerCode: "ONE",
+      description: "SML",
+      email: "khuong.lv@haiants.vn",
+      ccMail: "khuonglv@gmail.com",
+      partnerType: "*",
+    },
+  ];
+
+  const columnDefs = [
+    {
+      headerName: t("select"),
+      field: "selected",
+      width: 80,
+      flex: 0.5,
+      cellStyle: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
+    },
+    {
+      headerName: t("customerCode"),
+      field: "customerCode",
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+    {
+      headerName: t("description"),
+      field: "description",
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+    {
+      headerName: t("email"),
+      field: "email",
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+    {
+      headerName: t("ccMail"),
+      field: "ccMail",
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+    {
+      headerName: t("partnerType"),
+      field: "partnerType",
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+  ];
+  // Tabs items
+  const items = [
+    {
+      key: "1",
+      label: "Email",
+      children: (
+        <Row gutter={[12, 20]}>
+          <Col span={24}>
+            <h3>{t("emailInfo")}</h3>
+          </Col>
+          <Col span={24}>
+            <CInputLabel label={t("name")} />
+          </Col>
+          <Col span={24}>
+            <CInputLabel label={t("emailAddress")} />
+          </Col>
+
+          <Col span={24}>
+            <h3>{t("serverInfo")}</h3>
+          </Col>
+          <Col span={12}>
+            <CInputLabel label={t("mailServer")} />
+          </Col>
+          <Col span={8}>
+            <CInputLabel label={t("port")} />
+          </Col>
+          <Col style={{ display: "flex", alignItems: "center" }} span={4}>
+            <Radio className="custom-radio"> {t("ssl")}</Radio>
+          </Col>
+
+          <Col span={24}>
+            <h3>{t("loginInfo")}</h3>
+          </Col>
+
+          <Col span={12}>
+            <CInputLabel label={t("username")} />
+          </Col>
+          <Col span={12}>
+            <CInputLabel label={t("password")} />
+          </Col>
+
+          <Col span={24}>
+            <Checkbox className="custom-checkbox" style={{ marginTop: "8px" }}>
+              {t("secureLogin")}
+            </Checkbox>
+          </Col>
+
+          <Col span={24}>
+            <CInputLabel label={t("subject")} />
+          </Col>
+          <Col span={24}>
+            <CInputLabel label={t("body")} />
+          </Col>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              width: "100%",
+              marginRight: 6,
+              gap: 12,
+            }}
+            className=""
+          >
+            <Cbutton
+              style={{
+                textTransform: "uppercase",
+                letterSpacing: "1px",
+                padding: "0 24px",
+              }}
+              origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+            >
+              {t("reset")}
+            </Cbutton>
+            <Cbutton
+              style={{
+                display: "flex",
+                textTransform: "uppercase",
+                justifyContent: "center",
+                alignItems: "center",
+                color: "white",
+                padding: "0 24px",
+              }}
+              origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+            >
+              {t("save")}
+            </Cbutton>
+          </div>
+        </Row>
+      ),
+    },
+    {
+      key: "2",
+      label: "FTP",
+      children: (
+        <Row gutter={[12, 20]}>
+          <Col span={24}>
+            <h3>{t("ftpInfo")}</h3>
+          </Col>
+          <Col span={24}>
+            <CInputLabel label={t("ftpHost")} />
+          </Col>
+
+          <Col span={24}>
+            <h3>{t("loginInfo")}</h3>
+          </Col>
+
+          <Col span={12}>
+            <CInputLabel label={t("username")} />
+          </Col>
+          <Col span={12}>
+            <CInputLabel label={t("password")} />
+          </Col>
+
+          <Col span={24}>
+            <Radio.Group>
+              <Radio
+                className="custom-radio"
+                style={{ fontWeight: 600 }}
+                value="sftp"
+              >
+                {t("sftp")}
+              </Radio>
+            </Radio.Group>
+          </Col>
+
+          <Col span={24}>
+            <Row style={{ display: "flex", alignItems: "center" }}>
+              <Checkbox className="custom-checkbox">{t("secretKey")}</Checkbox>
+              <Input
+                placeholder=""
+                style={{
+                  marginLeft: "8px",
+                  flex: 1,
+                  backgroundColor: "#f5f5f5",
+                  border: "1px solid #d9d9d9",
+                }}
+                disabled
+              />
+              <Button
+                type="primary"
+                icon={<FaEllipsis />}
+                style={{ marginLeft: "8px" }}
+              />
+            </Row>
+          </Col>
+
+          <Col span={24}>
+            <CInputLabel label={t("passPhrase")} />
+          </Col>
+          <Col span={24}>
+            <CInputLabel label={t("folder")} />
+          </Col>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              width: "100%",
+              marginRight: 6,
+              gap: 12,
+            }}
+            className=""
+          >
+            <Cbutton
+              style={{
+                textTransform: "uppercase",
+                letterSpacing: "1px",
+                padding: "0 24px",
+              }}
+              origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+            >
+              {t("reset")}
+            </Cbutton>
+            <Cbutton
+              style={{
+                display: "flex",
+                textTransform: "uppercase",
+                justifyContent: "center",
+                alignItems: "center",
+                color: "white",
+                padding: "0 24px",
+              }}
+              origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+            >
+              {t("save")}
+            </Cbutton>
+          </div>
+        </Row>
+      ),
+    },
+  ];
+
   return (
-    <div>EDISubmissionSetup</div>
-  )
+    <LayoutContent
+      layoutType={7}
+      content1={
+        <Row gutter={[12, 12]}>
+          {/* Select */}
+          <Col span={8}>
+            <Row gutter={[12, 12]}>
+              <Col span={12}>
+                <CInputLabel
+                  style={{ width: "100%", height: 36 }}
+                  label={t("resendInterval")}
+                />
+              </Col>
+              <Col span={12}>
+                <CInputLabel
+                  style={{ width: "100%", height: 36 }}
+                  label={t("startTime")}
+                />
+              </Col>
+              <Col span={12}>
+                <CInputLabel
+                  style={{ width: "100%", height: 36 }}
+                  label={t("delayMinutes")}
+                />
+              </Col>
+              <Col span={12}>
+                <CInputLabel
+                  style={{ width: "100%", height: 36 }}
+                  label={t("extraFile")}
+                />
+              </Col>
+            </Row>
+          </Col>
+          {/* Divider */}
+          <Col className="gutter-row" span={0.5}>
+            <Divider
+              type="vertical"
+              style={{
+                height: "100%",
+                margin: 0,
+              }}
+            />
+          </Col>
+          {/* Radio and select */}
+          <Col span={10}>
+            <Row style={{ marginBottom: "8px" }}>
+              <Col span={24}>
+                <Radio.Group>
+                  <Radio className="custom-radio" value="timePoint">
+                    {t("queryByTimePoint")}
+                  </Radio>
+                  <Radio className="custom-radio" value="gateIn">
+                    {t("queryByGateIn")}
+                  </Radio>
+                </Radio.Group>
+                <div style={{ marginTop: "8px" }}>
+                  <Checkbox className="custom-checkbox">
+                    {t("queryGateIn")}
+                  </Checkbox>
+                </div>
+              </Col>
+            </Row>
+
+            <Row
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Col span={11}>
+                <div>{t("tallyTime")}</div>
+              </Col>
+
+              <Col span={11}>
+                <Input
+                  placeholder="*"
+                  addonAfter={t("minutes")}
+                  style={{
+                    width: "80%",
+                    backgroundColor: "#e6f7ff",
+                    borderRadius: 4,
+                  }}
+                />
+              </Col>
+            </Row>
+          </Col>
+          {/* Divider */}
+          <Col className="gutter-row" span={0.5}>
+            <Divider
+              type="vertical"
+              style={{
+                height: "100%",
+                margin: 0,
+              }}
+            />
+          </Col>
+          {/* Checkbox */}
+          <Col
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+            }}
+            span={5}
+          >
+            <Checkbox className="custom-checkbox" value="timePoint">
+              {t("sendEDIByCycle")}
+            </Checkbox>
+            <Checkbox
+              className="custom-checkbox"
+              style={{ marginTop: 8 }}
+              value="gateIn"
+            >
+              {t("sendEDIByInterval")}
+            </Checkbox>
+          </Col>
+        </Row>
+      }
+      content2={
+        <>
+          <Row style={{ padding: 8 }} gutter={[12, 12]}>
+            <Col span={6}>
+              <Row gutter={[12, 12]}>
+                <div
+                  style={{ marginBottom: "8px", textTransform: "uppercase" }}
+                >
+                  {t("containerTitle")}
+                </div>
+                <Radio className="custom-radio" value="typeFile">
+                  {t("eachTypeFile")}
+                </Radio>
+                <Radio className="custom-radio" value="allFiles">
+                  {t("allInOneFile")}
+                </Radio>
+                <Divider style={{ margin: 0 }} />
+                <Checkbox className="custom-checkbox">
+                  {t("sendForwardFile")}
+                </Checkbox>
+                <Checkbox className="custom-checkbox">
+                  {t("sendEmptyCODECO")}
+                </Checkbox>
+              </Row>
+            </Col>
+            {/* Divider */}
+            <Col span={2}>
+              <Divider type="vertical" style={{ margin: 0, height: "100%" }} />
+            </Col>
+            {/* CODECO Options */}
+            <Col span={6}>
+              <Row gutter={[12, 12]}>
+                <Checkbox className="custom-checkbox">
+                  {t("allCODECOCY")}
+                </Checkbox>
+                <Checkbox className="custom-checkbox">
+                  {t("allCODEShipside")}
+                </Checkbox>
+                <Checkbox className="custom-checkbox">
+                  {t("allCODECOFile")}
+                </Checkbox>
+                <Col style={{ padding: 0 }} span={24}>
+                  <Checkbox className="custom-checkbox">
+                    {t("loading")}
+                  </Checkbox>
+                </Col>
+                <Checkbox className="custom-checkbox">
+                  {t("discharge")}
+                </Checkbox>
+              </Row>
+            </Col>
+
+            {/* Additional operations */}
+            <Col span={5}>
+              <Row gutter={[12, 12]}>
+                <Checkbox className="custom-checkbox">{t("stuffing")}</Checkbox>
+                <Col style={{ padding: 0 }} span={24}>
+                  <Checkbox className="custom-checkbox">
+                    {t("unstuffing")}
+                  </Checkbox>
+                </Col>
+                <Checkbox className="custom-checkbox">
+                  {t("deliverGate")}
+                </Checkbox>
+                <Checkbox className="custom-checkbox">
+                  {t("emptyPropose")}
+                </Checkbox>
+                <Checkbox className="custom-checkbox">
+                  {t("containerRepair")}
+                </Checkbox>
+              </Row>
+            </Col>
+
+            <Col span={5}>
+              <Row gutter={[12, 12]}>
+                <Col style={{ padding: 0 }} span={24}>
+                  <Checkbox className="custom-checkbox">
+                    {t("emptyGate")}
+                  </Checkbox>
+                </Col>
+                <Checkbox className="custom-checkbox">
+                  {t("fullExportGate")}
+                </Checkbox>
+                <Checkbox className="custom-checkbox">
+                  {t("emptyShipGate")}
+                </Checkbox>
+                <Checkbox className="custom-checkbox">
+                  {t("fullExportShipGate")}
+                </Checkbox>
+              </Row>
+            </Col>
+          </Row>
+        </>
+      }
+      content3={
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <Row gutter={12}>
+            <Col span={8}>
+              <Cinput placeholder="*" />
+            </Col>
+            <Col span={8}>
+              <Cinput placeholder="*" />
+            </Col>
+            <Col span={8}>
+              <div
+                style={{
+                  backgroundColor: "#5DC9EF",
+                  height: "100%",
+                  width: 60,
+                  borderRadius: 8,
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  color: "white",
+                }}
+                className=""
+              >
+                <FaPlay />
+              </div>
+            </Col>
+          </Row>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: 12,
+            }}
+          >
+            <Button
+              className="btn-query"
+              type="default"
+              style={{
+                border: "1px solid #EFB008",
+                borderRadius: "4px",
+                padding: 12,
+                height: 38,
+                fontWeight: "bold",
+                backgroundColor: "white",
+                textAlign: "center",
+                color: "#EFB008",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+            >
+              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+            </Button>
+            <ActionButtons
+              onAdd={() => console.log("add")}
+              onDelete={() => console.log("delete")}
+              onSave={() => console.log("save")}
+            />
+          </div>
+          <AgGridComponent
+            rowData={rowData}
+            columnDefs={columnDefs}
+            maxRowsVisible={10}
+            columnFlex={1}
+            gridRef={React.createRef()}
+          />
+        </div>
+      }
+      content4={
+        <>
+          <Tabs className="custom-tabs" defaultActiveKey="1" items={items} />
+        </>
+      }
+    />
+  );
 }
 
-export default EDISubmissionSetup
+export default EDISubmissionSetup;

@@ -77,6 +77,7 @@ export default function LocalExport() {
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={12}
+              rownumber={false}
             />
           </div>
         </div>

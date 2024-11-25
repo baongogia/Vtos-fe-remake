@@ -4,10 +4,11 @@ import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
 import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useState } from "react";
 
 export default function WeightGrouping() {
   const t = useTranslations("WeightGrouping");
+  const [selectedSize, setSelectedSize] = useState<"20" | "40">("20");
   const pick = (title: string, backgroundColor: string, haveBoder: boolean) => {
     return (
       <div
@@ -43,42 +44,47 @@ export default function WeightGrouping() {
               position: "relative",
               borderRadius: 8,
               boxShadow: "1px 1px 6px rgba(0, 0, 0, 0.3)",
+              cursor: "pointer",
             }}
             span={4}
           >
             <div
+              onClick={() => setSelectedSize("20")}
               style={{
                 position: "absolute",
                 top: 0,
                 left: 0,
                 width: "50%",
                 height: 37,
-                backgroundColor: "#5DC9EF",
+                backgroundColor: selectedSize === "20" ? "#5DC9EF" : "#fff",
                 borderTopLeftRadius: 8,
                 borderBottomLeftRadius: 8,
                 display: "flex",
                 fontWeight: 600,
                 justifyContent: "center",
                 alignItems: "center",
+                color: selectedSize === "20" ? "#fff" : "#ccc",
               }}
               className=""
             >
               {"20'"}
             </div>
             <div
+              onClick={() => setSelectedSize("40")}
               style={{
                 position: "absolute",
                 top: 0,
                 right: "0",
                 width: "50%",
                 height: 36,
+                backgroundColor: selectedSize === "40" ? "#5DC9EF" : "#fff",
                 borderTopRightRadius: 8,
                 borderBottomRightRadius: 8,
                 display: "flex",
                 justifyContent: "center",
-                color: "#ccc",
-                fontWeight: 600,
                 alignItems: "center",
+                fontWeight: 600,
+                color: selectedSize === "40" ? "#fff" : "#ccc",
               }}
             >
               {"40'"}
@@ -87,7 +93,7 @@ export default function WeightGrouping() {
           <Col span={10}>
             <Cselect
               style={{ width: "100%", height: 36 }}
-              label={t("Hành trình")}
+              label={t("vessel")}
             />
           </Col>
 
