@@ -72,6 +72,7 @@ export default function StorageImport() {
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={12}
+              rownumber={false}
             />
           </div>
         </div>
