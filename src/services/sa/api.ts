@@ -46,7 +46,26 @@ export const deleteRole = (roleName: string) => {
 };
 
 //Quản lý người dùng - Phân quyền
-export const getPermission = (roleName: string, searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter)
+export const getPermission = (
+  roleName: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/sa/permission/${roleName}?${queryString}`);
+};
+
+// Login
+export const login = (username: string, password: string) => {
+  return api.post("/v1/auth/login", {
+    username: username,
+    password: password,
+  });
+};
+
+// Logout
+export const logout = (token: string, refreshToken: string) => {
+  return api.post("/v1/auth/logout", {
+    token: token,
+    refreshToken: refreshToken,
+  });
 };

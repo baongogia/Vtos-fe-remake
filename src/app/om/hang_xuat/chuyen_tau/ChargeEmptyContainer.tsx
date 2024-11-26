@@ -5,10 +5,12 @@ import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
+import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import SearchContainer from "@/components/SearchContainer";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrDetails } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -35,9 +37,20 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
+interface FormValues {
+  searchTerm: string;
+  shipKeyFromForm?: string;
+  contSize?: string;
+  cjMode?: string;
+  contType?: string;
+  cargoTypeCD?: string;
+  oprCD?: string;
+  status?: string;
+  isoSZTP?: string;
+}
+
 const ChargeEmptyContainer: React.FC = () => {
   const t = useTranslations("ChargeEmptyContainer");
-  const [shipKey, setShipKey] = useState("");
   const [isClient, setIsClient] = useState(false);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
@@ -45,83 +58,130 @@ const ChargeEmptyContainer: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getCntrDetails();
-      const allData = res.data.data; // Retrieve all data
-      const filteredByShipKey = shipKey
-        ? allData.filter((item: dtoCntrDetails) => item.shipKey === shipKey)
-        : [];
-      const filteredData = searchText
-        ? filteredByShipKey.filter(
-            (item: dtoCntrDetails) =>
-              item?.cntrNo &&
-              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
-          )
-        : filteredByShipKey;
-      setRowData(filteredData);
-    } catch (error: any) {
-      toast.error(error.response.data);
+  const [cntrNo, setCntrNo] = useState<string[]>([]);
+  const mes = useTranslations("HandleNotion");
+  const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const toggleModal = () => {
+    if (isSearchContainerOpen) {
+      setIsSearchContainerOpen(true);
+      setTimeout(() => {
+        setIsSearchContainerOpen(false);
+      }, 500);
+    } else {
+      setIsSearchContainerOpen(true);
     }
   };
 
-  const handleQuery = async () => {
-    try {
-      const values = await form.validateFields();
-      const contSize = values.contSize;
-      const cjMode = values.cjMode;
-      const contType = values.contType;
-      const searchFilter = Object.keys(values)
-        .filter(
-          (key) =>
-            values[key] !== undefined &&
-            values[key] !== null &&
-            values[key] !== "" &&
-            key !== "contType"
-        )
-        .map((key) => ({
-          key,
-          type: FilterOperationType.IContains,
-          value: values[key],
-        }));
-
-      const res = await getCntrDetails(
-        searchFilter,
-        contSize,
-        cjMode,
-        contType
-      );
-      const fetchedData = res.data.data;
-      if (
-        fetchedData.some((item: dtoCntrDetails) => item.shipKey === shipKey)
-      ) {
-        const filteredData = fetchedData.filter(
-          (item: dtoCntrDetails) => item.shipKey === shipKey
-        );
-        setRowData(filteredData);
-      } else {
-        console.log("No data matches the current shipKey in localStorage.");
-        setRowData([]);
+  const fetchData = useCallback(
+    async (
+      searchTerm: string = "",
+      shipKeyFromForm?: string,
+      contSize?: string,
+      cjMode?: string,
+      contType?: string,
+      cargoTypeCD?: string,
+      oprCD?: string,
+      status?: string,
+      isoSZTP?: string,
+      cntrNo?: string[]
+    ) => {
+      if (!shipKeyFromForm) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
       }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+      try {
+        const searchFilter: any = searchTerm
+          ? [
+              {
+                key: "cntrNo",
+                type: FilterOperationType.IContains,
+                value: searchTerm,
+              },
+            ]
+          : [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: FilterOperationType.Eq,
+            value: shipKeyFromForm,
+          });
+        if (isoSZTP)
+          searchFilter.push({
+            key: "isoSZTP",
+            type: FilterOperationType.IContains,
+            value: isoSZTP,
+          });
+        if (cargoTypeCD) {
+          searchFilter.push({
+            key: "cargoTypeCD",
+            type: FilterOperationType.IContains,
+            value: cargoTypeCD,
+          });
+        }
+        if (status) {
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        }
+        if (oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        }
+        if (cntrNo && cntrNo.length > 0) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.InStrings, // Thay bằng kiểu phù hợp nếu `FilterOperationType` tồn tại
+            value: cntrNo,
+          });
+        }
 
-  useEffect(() => {
-    fetchDataCus();
-  }, []);
+        const res = await getCntrDetails(
+          searchFilter,
+          contSize,
+          cjMode,
+          contType
+        );
+        const modifiedData = res.data.data.map((row: any) => ({
+          ...row,
+          totalWeight:
+            (Number(row.cWeight) || 0) + (Number(row.cmdWeight) || 0),
+          tripExOut: `${row.imVoy || ""}/${row.exVoy || ""}`,
+        }));
+        setRowData(modifiedData);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    fetchData(
+      searchTerm,
+      shipKeyFromForm,
+      values.contSize,
+      values.cjMode,
+      values.contType,
+      values.cargoTypeCD,
+      values.oprCD,
+      values.status,
+      values.isoSZTP,
+      cntrNo
+    );
+  };
 
   const handleSelectShip = (selectedShip: any) => {
-    setShipKey(selectedShip.shipKey);
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -229,14 +289,66 @@ const ChargeEmptyContainer: React.FC = () => {
               style={{ display: "flex", flexDirection: "column" }}
               className=""
             >
-              <Row className="gutter-row">
-                <Col className="" span={5}>
-                  <InputShip onSelectShip={handleSelectShip} />
-                </Col>
-              </Row>
-              {/* Select */}
-              <Form form={form}>
-                <div style={{ marginBottom: "-12px" }} className="">
+              <Form
+                form={form}
+                onFinish={onFinish}
+                className="from-quey"
+                layout="vertical"
+              >
+                <Row
+                  className="gutter-row"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginBottom: "10px",
+                  }}
+                >
+                  <Col className="" span={5}>
+                    <Form.Item name="shipKey">
+                      <InputShip onSelectShip={handleSelectShip} />
+                    </Form.Item>
+                  </Col>
+                  <Col>
+                    <Cbutton
+                      origin={{
+                        bgcolor: "#FFF",
+                        color: "#5DC9EF",
+                        hoverBgColor: "#5DC9EF",
+                        hoverColor: "#fff",
+                        border: "1px solid #5DC9EF",
+                      }}
+                      onClick={toggleModal}
+                    >
+                      {t("searchCont")}
+                    </Cbutton>
+                    <SearchContainer
+                      isOpen={isSearchContainerOpen}
+                      onClose={() => setIsSearchContainerOpen(false)}
+                      onSubmit={(data) => {
+                        setCntrNo(data);
+                        setIsSearchContainerOpen(false);
+                        form.submit();
+                      }}
+                    />
+                    <span
+                      style={{
+                        paddingLeft: "4px",
+                        paddingRight: "12px",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "black",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                    >
+                      ({cntrNo.length} cont)
+                    </span>
+                  </Col>
+                </Row>
+                {/* Select */}
+
+                <div style={{ marginBottom: "12px" }} className="">
                   <Row
                     style={{
                       display: "flex",
@@ -336,7 +448,7 @@ const ChargeEmptyContainer: React.FC = () => {
                           style={{
                             border: "1px solid #d9d9d9",
                             padding: "10px",
-                            height: "70%",
+                            height: "100%",
                             borderRadius: "4px",
                           }}
                         >
@@ -383,6 +495,7 @@ const ChargeEmptyContainer: React.FC = () => {
                     className=""
                   >
                     <Button
+                      htmlType="submit"
                       className="btn-query"
                       type="default"
                       style={{
@@ -395,7 +508,6 @@ const ChargeEmptyContainer: React.FC = () => {
                         whiteSpace: "nowrap",
                         flexShrink: 0,
                       }}
-                      onClick={handleQuery}
                     >
                       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>

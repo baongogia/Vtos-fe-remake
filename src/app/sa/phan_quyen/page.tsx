@@ -226,6 +226,13 @@ function Permission() {
     },
   ];
 
+  const scopeKeyMapping: Record<string, string> = {
+    View: "view",
+    Delete: "delete",
+    create: "add",
+    update: "edit",
+  };
+
   function transformPermissions(data: any[]) {
     // Nhóm các items theo parent
     const groupedByParent: Record<string, any[]> = data.reduce((acc, item) => {
@@ -242,7 +249,10 @@ function Permission() {
       const children = items.map((item) => {
         const scopes = item.scopes.reduce(
           (acc: any, scope: any) => {
-            acc[scope.name.toLowerCase()] = scope.enabled;
+            const key = scopeKeyMapping[scope.name]; // Đưa tới đúng name từng scope
+            if (key) {
+              acc[key] = scope.enabled;
+            }
             return acc;
           },
           { view: false, add: false, edit: false, delete: false }
@@ -321,22 +331,6 @@ function Permission() {
       }
     }
   };
-
-  // useEffect(() => {
-  //   if (!gridData.some((row) => row.isExpanded)) return; // Chỉ chạy khi có hàng nào đó cần xử lý
-  //   const flattenedData = gridData.flatMap((row) => {
-  //     const parent = { ...row, isExpanded: row.isExpanded ?? false };
-  //     const children = row.isExpanded
-  //       ? (row.children || []).map((child: any) => ({
-  //           ...child,
-  //           type: "child",
-  //           isExpanded: false,
-  //         }))
-  //       : [];
-  //     return [parent, ...children];
-  //   });
-  //   setGridData(flattenedData); // Đảm bảo không lặp
-  // }, [gridData]);
 
   useEffect(() => {
     if (gridRefPermission.current) {
