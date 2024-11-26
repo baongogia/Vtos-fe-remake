@@ -18,9 +18,10 @@ import "./index.scss";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: dtoVesselSchedule) => void;
+  disabled?: boolean;
 }
 
-const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
+const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   const t = useTranslations("InputShip");
   const [inputValue, setInputValue] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -182,11 +183,13 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip }) => {
   return (
     <>
       <Input
+        allowClear
         placeholder={t("selectShip")}
         value={inputValue}
         className="input-container"
         onClick={showModal}
         prefix={<AiOutlineEnvironment style={{ color: "#EFB008" }} />}
+        disabled={disabled}
       />
       <Modal
         title={t("selectShip")}

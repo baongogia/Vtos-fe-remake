@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
@@ -9,11 +10,7 @@ import {
   saveContainer20,
   saveContainer40,
   saveContainer40DecrementedData,
-  saveContainer40IncrementedData,
-  selectContainer20,
-  selectContainer40,
-  selectContainer40DecrementedData,
-  selectContainer40IncrementedData,
+  saveContainer40IncrementedData
 } from "@/lib/store/slices/bayDataGCSlice";
 import { selectCntrDetailsList } from "@/lib/store/slices/cntrDetailsSlice";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
@@ -366,7 +363,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const baysEven = new Set(
     bayPairs.map((pair) => pair[1]) // Take the second item of each pair
   );
-  console.log({ bayPairs });
+  // console.log({ bayPairs });
 
   const allBayDataGC: Omit<SavedDataGC, "poDischarge">[] = JSON.parse(
     localStorage.getItem("ship-design-main") || "[]"
@@ -375,7 +372,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
   }));
 
-  const [GC_WORK] = useState([
+  const [GC_WORK, setGC_WORK] = useState([
     {
       cVbay: "02",
       cVRow: "03",
@@ -503,7 +500,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     setMatchingItems(foundItems);
   }, []); // Chạy lại nếu GC_WORK hoặc allBayDataGC thay đổi
 
-  console.log({ matchingItems });
+  // console.log({ matchingItems });
 
   useEffect(() => {
     // Chia mục thành container20 và container40 dựa trên selectedBay
@@ -802,7 +799,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const [formVisible, setFormVisible] = useState(false);
   const [cntrdetailsHaveSeq, setcntrdetailsHaveSeq] = useState<string>();
   const cntrdetails = useSelector(selectCntrDetailsList);
-  console.log({ cntrdetails });
+  // console.log({ cntrdetails });
   const handleClickDetail = (
     e: React.MouseEvent<HTMLDivElement>,
     cellKey: string,
@@ -1169,18 +1166,68 @@ const BayContainer: React.FC<BayContainerProps> = ({
     dispatch(saveContainer40DecrementedData(container40DecrementedData));
   }, [container40DecrementedData, dispatch]);
   // Sử dụng selector để truy cập dữ liệu từ Redux
-  const savedContainer20 = useSelector(selectContainer20);
-  const savedContainer40 = useSelector(selectContainer40);
-  const savedContainer40IncrementedData = useSelector(
-    selectContainer40IncrementedData
-  );
-  const savedContainer40DecrementedData = useSelector(
-    selectContainer40DecrementedData
-  );
-  console.log("20", savedContainer20);
-  console.log("40", savedContainer40);
-  console.log("40I", savedContainer40IncrementedData);
-  console.log("40D", savedContainer40DecrementedData);
+  // const savedContainer20 = useSelector(selectContainer20);
+  // const savedContainer40 = useSelector(selectContainer40);
+  // const savedContainer40IncrementedData = useSelector(
+  //   selectContainer40IncrementedData
+  // );
+  // const savedContainer40DecrementedData = useSelector(
+  //   selectContainer40DecrementedData
+  // );
+  // Hàm để thêm hoặc cập nhật các đối tượng vào GC_WORK
+  const setContainerData = (newDataArray: any, profStatus: string) => {
+    setGC_WORK((prevState) => [
+      ...prevState,
+      ...newDataArray
+        .filter((newData: any) => newData != null) // Kiểm tra dữ liệu không null
+        .filter((newData: any) => {
+          // Kiểm tra xem đối tượng này đã tồn tại trong GC_WORK chưa dựa trên cVbay, cVRow, cVTier
+          return !prevState.some(
+            (existingData: any) =>
+              existingData.cVbay === newData.cBay &&
+              existingData.cVRow === newData.cRow &&
+              existingData.cVTier === newData.cTier
+          );
+        })
+        .map((newData: any) => ({
+          cVbay: newData.cBay || null,
+          cVRow: newData.cRow || null,
+          cVTier: newData.cTier || null,
+          poDischarge: newData.poDischarge || null,
+          profStatus: profStatus || null, // Gán giá trị profStatus
+          cntrNo: newData.cntrNo || null,
+          cntrSeq: newData.cntrSeq || null,
+          isoSZTP: newData.isoSZTP || null,
+          cargoType: newData.cargoType || null,
+          status: newData.status || null,
+          oprCode: newData.oprCode || null,
+          nTLCnt: newData.nTLCnt || null,
+          cBlock: null,
+          cBay: null,
+          cRow: null,
+          cTier: null,
+          shipCD: newData.shipCD || null,
+          shipYear: newData.shipYear || null,
+          shipVoy: newData.shipVoy || null,
+          shipKey: newData.shipKey || null,
+          cntrClass: newData.cntrClass || null,
+          poLoading: newData.poLoading || null,
+          fpoDischarge: newData.poDischarge || null,
+          temperature: newData.temperature || null,
+        })),
+    ]);
+  };
+  useEffect(() => {
+    setContainerData(container20, "PROFILE20");
+    setContainerData(container40, "PROFILE40");
+  }, [container20,container40]);
+
+  // console.log("20", savedContainer20);
+  // console.log("40", savedContainer40);
+  // console.log("40I", savedContainer40IncrementedData);
+  // console.log("40D", savedContainer40DecrementedData);
+  // console.log("GC", GC_WORK);
+
   return (
     <div
       style={{

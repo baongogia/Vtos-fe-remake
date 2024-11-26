@@ -1,28 +1,40 @@
 interface RFOnOff {
-  id: string;
-  createdAt: string;
-  updatedAt: string;
-  code: number;
-  shipKey: string;
-  cntrClass: string;
-  cntrNo: string;
-  seq: number;
-  chuongCam: string | null;
-  chuongRut: string | null;
-  haiMuoi: string | null;
-  bonMuoi: string | null;
-  shipNameVoy: string | null;
-  soGioThucTe: string | null;
-  soGioCamDaTinhTien: string | null;
-  cCam: boolean;
-  cRut: boolean;
-  huong: string;
-  temperature: string | null;
-  datePlugIn: string | null;
-  datePlugOut: string | null;
-  inTemp: string | null;
-  outTemp: string | null;
-  note: string | null;
+  id?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  code?: string | null;
+  shipKey?: string | null;
+  cntrClass?: string | null;
+  cntrNo?: string | null;
+  seq?: number | null;
+  chuongCam?: string | null;
+  chuongRut?: string | null;
+  haiMuoi?: string | null;
+  bonMuoi?: string | null;
+  shipNameVoy?: string | null;
+  soGioThucTe?: string | null;
+  soGioCamDaTinhTien?: string | null;
+  cCam?: boolean | null;
+  cRut?: boolean | null;
+  huong?: string | null;
+  temperature?: string | null;
+  datePlugIn?: string | null;
+  datePlugOut?: string | null;
+  inTemp?: string | null;
+  outTemp?: string | null;
+  note?: string | null;
+  cntrRfDtl?: CntrRfDtl | null;
+}
+
+interface CntrRfDtl {
+  id?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  shipKey?: string | null;
+  cntrClass?: string | null;
+  cntrNo?: string | null;
+  seq?: number | null;
+  checkDate?: string | null;
 }
 
 export interface dtoReeferList {

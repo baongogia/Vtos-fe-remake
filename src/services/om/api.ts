@@ -388,12 +388,19 @@ export const getContainerListQueryParams = (
   return api.get(url);
 };
 //ds container xuất tàu tab1,2 param
-export const getReeferList = (searchFilter: SearchFilter[] = []) => {
+export const getReeferList = (
+  searchFilter: SearchFilter[] = [],
+  luuBai?: boolean,
+  huongCam?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  const url = `/v1/om/reefer-cont-list?${queryString}`;
-  // if (contType !== undefined) {
-  //   url += `&contType=${contType}`;
-  // }
+  let url = `/v1/om/reefer-cont-list?${queryString}`;
+  if (luuBai !== undefined) {
+    url += `&luuBai=${luuBai}`;
+  }
+  if (huongCam !== undefined) {
+    url += `&huongCam=${huongCam}`;
+  }
 
   return api.get(url);
 };
