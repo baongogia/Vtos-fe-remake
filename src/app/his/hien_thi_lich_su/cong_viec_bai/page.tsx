@@ -13,6 +13,7 @@ import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import moment from "moment";
 
 // Định nghĩa interface YardWork
 export interface YardWork {
@@ -97,40 +98,45 @@ const YardWork: React.FC = () => {
   );
   
   const [columnDefs] = useState<ColDef[]>([
-    { field: "ctnNo", headerName: t("ctnNo"), editable: true },
-    { field: "changedAt", headerName: t("changedAt"), editable: true },
-    { field: "changeDate", headerName: t("changeDate"), editable: true },
-    { field: "changedBy", headerName: t("changedBy"), editable: true },
-    { field: "operation", headerName: t("operation"), editable: true },
-    { field: "shipYearVoy", headerName: t("shipYearVoy"), editable: true },
-    { field: "tripNX", headerName: t("tripNX"), editable: true },
-    { field: "workType", headerName: t("workType"), editable: true },
-    { field: "operator", headerName: t("operator"), editable: true },
-    { field: "direction", headerName: t("direction"), editable: true },
-    { field: "sizeIso", headerName: t("sizeIso"), editable: true },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: true },
-    { field: "workStatus", headerName: t("workStatus"), editable: true },
-    { field: "weight", headerName: t("weight"), editable: true },
-    { field: "dischargePort", headerName: t("dischargePort"), editable: true },
-    { field: "destinationPort", headerName: t("destinationPort"), editable: true },
-    { field: "solution", headerName: t("solution"), editable: true },
-    { field: "deliveryMethod", headerName: t("deliveryMethod"), editable: true },
-    { field: "note", headerName: t("note"), editable: true },
-    { field: "oogTop", headerName: t("oogTop"), editable: true },
-    { field: "oogLeft", headerName: t("oogLeft"), editable: true },
-    { field: "oogRight", headerName: t("oogRight"), editable: true },
-    { field: "oogBack", headerName: t("oogBack"), editable: true },
-    { field: "oogFront", headerName: t("oogFront"), editable: true },
-    { field: "transit", headerName: t("transit"), editable: true },
-    { field: "commandNo", headerName: t("commandNo"), editable: true },
-    { field: "yardCrane", headerName: t("yardCrane"), editable: true },
-    { field: "vesselCrane", headerName: t("vesselCrane"), editable: true },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: true },
-    { field: "yardPosition", headerName: t("yardPosition"), editable: true },
-    { field: "dtttCode", headerName: t("dtttCode"), editable: true },
-    { field: "httt", headerName: t("httt"), editable: true },
-    { field: "trailer", headerName: t("trailer"), editable: true },
-    { field: "remark", headerName: t("remark"), editable: true }
+    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
+    { field: "changedAt", headerName: t("changedAt"), editable: false },
+    { field: "changeDate", headerName: t("changeDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+     },
+    { field: "changedBy", headerName: t("changedBy"), editable: false },
+    { field: "operation", headerName: t("operation"), editable: false },
+    { field: "shipYearVoy", headerName: t("shipYearVoy"), editable: false },
+    { field: "tripNX", headerName: t("tripNX"), editable: false },
+    { field: "workType", headerName: t("workType"), editable: false },
+    { field: "operator", headerName: t("operator"), editable: false },
+    { field: "direction", headerName: t("direction"), editable: false },
+    { field: "sizeIso", headerName: t("sizeIso"), editable: false },
+    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
+    { field: "workStatus", headerName: t("workStatus"), editable: false },
+    { field: "weight", headerName: t("weight"), editable: false },
+    { field: "dischargePort", headerName: t("dischargePort"), editable: false },
+    { field: "destinationPort", headerName: t("destinationPort"), editable: false },
+    { field: "solution", headerName: t("solution"), editable: false },
+    { field: "deliveryMethod", headerName: t("deliveryMethod"), editable: false },
+    { field: "note", headerName: t("note"), editable: false },
+    { field: "oogTop", headerName: t("oogTop"), editable: false },
+    { field: "oogLeft", headerName: t("oogLeft"), editable: false },
+    { field: "oogRight", headerName: t("oogRight"), editable: false },
+    { field: "oogBack", headerName: t("oogBack"), editable: false },
+    { field: "oogFront", headerName: t("oogFront"), editable: false },
+    { field: "transit", headerName: t("transit"), editable: false },
+    { field: "commandNo", headerName: t("commandNo"), editable: false },
+    { field: "yardCrane", headerName: t("yardCrane"), editable: false },
+    { field: "vesselCrane", headerName: t("vesselCrane"), editable: false },
+    { field: "loadingPort", headerName: t("loadingPort"), editable: false },
+    { field: "yardPosition", headerName: t("yardPosition"), editable: false },
+    { field: "dtttCode", headerName: t("dtttCode"), editable: false },
+    { field: "httt", headerName: t("httt"), editable: false },
+    { field: "trailer", headerName: t("trailer"), editable: false },
+    { field: "remark", headerName: t("remark"), editable: false }
   ]);
   
     

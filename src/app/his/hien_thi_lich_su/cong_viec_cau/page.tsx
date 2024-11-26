@@ -13,6 +13,7 @@ import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import moment from "moment";
 
 // Định nghĩa interface CraneWork
 export interface CraneWork {
@@ -95,39 +96,54 @@ const CraneWork: React.FC = () => {
   );
   
   const [columnDefs] = useState<ColDef[]>([
-    { field: "ctnNo", headerName: t("ctnNo"), editable: true },
-    { field: "screen", headerName: t("screen"), editable: true },
-    { field: "updateAt", headerName: t("updateAt"), editable: true },
-    { field: "changeBy", headerName: t("changeBy"), editable: true },
-    { field: "operation", headerName: t("operation"), editable: true },
-    { field: "ship", headerName: t("ship"), editable: true },
-    { field: "year", headerName: t("year"), editable: true },
-    { field: "voy", headerName: t("voy"), editable: true },
-    { field: "imVoy", headerName: t("imVoy"), editable: true },
-    { field: "exVoy", headerName: t("exVoy"), editable: true },
-    { field: "direction", headerName: t("direction"), editable: true },
-    { field: "shipPosition", headerName: t("shipPosition"), editable: true },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: true },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: true },
-    { field: "dischargePort", headerName: t("dischargePort"), editable: true },
-    { field: "destinationPort", headerName: t("destinationPort"), editable: true },
-    { field: "sizeIso", headerName: t("sizeIso"), editable: true },
-    { field: "operator", headerName: t("operator"), editable: true },
-    { field: "workType", headerName: t("workType"), editable: true },
-    { field: "workStatus", headerName: t("workStatus"), editable: true },
-    { field: "startDate", headerName: t("startDate"), editable: true },
-    { field: "completionDate", headerName: t("completionDate"), editable: true },
-    { field: "equipment", headerName: t("equipment"), editable: true },
-    { field: "tractorTruckTitle", headerName: t("tractorTruckTitle"), editable: true },
-    { field: "note", headerName: t("note"), editable: true },
-    { field: "solution", headerName: t("solution"), editable: true },
-    { field: "exportSolution", headerName: t("exportSolution"), editable: true },
-    { field: "sealNumber", headerName: t("sealNumber"), editable: true },
-    { field: "sealNumber1", headerName: t("sealNumber1"), editable: true },
-    { field: "sealNumber2", headerName: t("sealNumber2"), editable: true },
-    { field: "transferPort", headerName: t("transferPort"), editable: true },
-    { field: "ctnCondition", headerName: t("ctnCondition"), editable: true },
-    { field: "weight", headerName: t("weight"), editable: true },
+    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
+    { field: "screen", headerName: t("screen"), editable: false },
+    { field: "updateAt", headerName: t("updateAt"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+     },
+    { field: "changeBy", headerName: t("changeBy"), editable: false },
+    { field: "operation", headerName: t("operation"), editable: false },
+    { field: "ship", headerName: t("ship"), editable: false },
+    { field: "year", headerName: t("year"), editable: false },
+    { field: "voy", headerName: t("voy"), editable: false },
+    { field: "imVoy", headerName: t("imVoy"), editable: false },
+    { field: "exVoy", headerName: t("exVoy"), editable: false },
+    { field: "direction", headerName: t("direction"), editable: false },
+    { field: "shipPosition", headerName: t("shipPosition"), editable: false },
+    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
+    { field: "loadingPort", headerName: t("loadingPort"), editable: false },
+    { field: "dischargePort", headerName: t("dischargePort"), editable: false },
+    { field: "destinationPort", headerName: t("destinationPort"), editable: false },
+    { field: "sizeIso", headerName: t("sizeIso"), editable: false },
+    { field: "operator", headerName: t("operator"), editable: false },
+    { field: "workType", headerName: t("workType"), editable: false },
+    { field: "workStatus", headerName: t("workStatus"), editable: false },
+    { field: "startDate", headerName: t("startDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+     },
+    { field: "completionDate", headerName: t("completionDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+     },
+    { field: "equipment", headerName: t("equipment"), editable: false },
+    { field: "tractorTruckTitle", headerName: t("tractorTruckTitle"), editable: false },
+    { field: "note", headerName: t("note"), editable: false },
+    { field: "solution", headerName: t("solution"), editable: false },
+    { field: "exportSolution", headerName: t("exportSolution"), editable: false },
+    { field: "sealNumber", headerName: t("sealNumber"), editable: false },
+    { field: "sealNumber1", headerName: t("sealNumber1"), editable: false },
+    { field: "sealNumber2", headerName: t("sealNumber2"), editable: false },
+    { field: "transferPort", headerName: t("transferPort"), editable: false },
+    { field: "ctnCondition", headerName: t("ctnCondition"), editable: false },
+    { field: "weight", headerName: t("weight"), editable: false },
   ]);
     
 
