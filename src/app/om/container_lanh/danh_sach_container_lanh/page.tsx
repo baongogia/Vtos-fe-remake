@@ -26,9 +26,11 @@ interface FormValues {
   cntrClassCD?: string;
   oprCD?: string;
   cmStatus?: string;
+  isChecked?: string;
+  huongCam?: string;
 }
 function ReeferList() {
-  const mes = useTranslations("HandleNotion");
+  // const mes = useTranslations("HandleNotion");
   const t = useTranslations("ReeferList");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoReeferList[]>([]);
@@ -51,11 +53,12 @@ function ReeferList() {
       shipKeyFromForm?: string,
       cntrClassCD?: string,
       oprCD?: string,
-      cmStatus?: string
+      cmStatus?: string,
+      isChecked?: boolean,
+      huongCam?: string
     ) => {
-      if (!shipKeyFromForm) {
-        toast.warning(mes("warning.selectShipFirst"));
-        return;
+      if (isChecked) {
+        shipKeyFromForm = "";
       }
       try {
         const searchFilter: any = searchTerm
@@ -85,7 +88,17 @@ function ReeferList() {
             type: FilterOperationType.IContains,
             value: cmStatus,
           });
-        const res = await getReeferList(searchFilter);
+        // Tạo đối số gọi API với isChecked và huongCam chỉ khi có giá trị
+        console.log({ isChecked });
+
+        const queryParams: any[] = [searchFilter];
+        if (isChecked) {
+          queryParams.push(isChecked);
+        }
+        if (huongCam !== undefined) {
+          queryParams.push(huongCam);
+        }
+        const res = await getReeferList(...queryParams);
 
         setRowData(res.data.data);
       } catch (error: any) {
@@ -105,7 +118,9 @@ function ReeferList() {
       shipKeyFromForm,
       values.cntrClassCD,
       values.oprCD,
-      values.cmStatus
+      values.cmStatus,
+      isChecked,
+      values.huongCam
     );
   };
   // Handle search input
@@ -141,7 +156,7 @@ function ReeferList() {
         editable: true,
       },
       { field: "rfOnOff.outTemp", headerName: t("temUnplug"), editable: true },
-      { field: "checkDate", headerName: t("testDate"), editable: true },
+      { field: "rfOnOff.cntrRfDtl.checkDate", headerName: t("testDate"), editable: true },
       {
         field: "rfOnOff.temperature",
         headerName: t("testTem"),
@@ -231,7 +246,10 @@ function ReeferList() {
               </Col>
               <Col className="gutter-row" span={4}>
                 <Form.Item name="shipKey">
-                  <InputShip onSelectShip={handleSelectShip} />
+                  <InputShip
+                    disabled={isChecked ? true : false}
+                    onSelectShip={handleSelectShip}
+                  />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
@@ -270,15 +288,20 @@ function ReeferList() {
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <Cselect
-                  label={t("plugDirection")}
-                  style={{ width: "100%", height: "36px" }}
-                  options={[
-                    { value: "jack", label: "Jack" },
-                    { value: "lucy", label: "Lucy" },
-                    { value: "Yiminghe", label: "Yiminghe" },
-                  ]}
-                />
+                <Form.Item name="huongCam">
+                  <Cselect
+                    label={t("plugDirection")}
+                    style={{ width: "100%", height: "36px" }}
+                    options={[
+                      { value: null, label: "*" },
+                      { value: "VC", label: "Gate In" },
+                      { value: "DT", label: "Discharging" },
+                      { value: "HC", label: "Shift Plug In" },
+                      { value: "SI", label: "Stuffing Plug In" },
+                      { value: "PI", label: "PTI Plugin" },
+                    ]}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={2}>
                 <Button
