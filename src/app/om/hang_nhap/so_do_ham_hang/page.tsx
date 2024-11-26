@@ -54,10 +54,10 @@ const StowageBayPlan: React.FC = () => {
   const t = useTranslations("StowageBayPlan");
   // State
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<dtoCntrDetails[]>([]); // Track các dòng đã được chỉnh sửa
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const [rowData, setRowData] = useState<dtoCntrDetails[]>([]); // Dữ liệu hiển thị trên bảng
+  const [editedRows, setEditedRows] = useState<dtoCntrDetails[]>([]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCntrDetails[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
@@ -227,7 +227,7 @@ const StowageBayPlan: React.FC = () => {
         const allCusIDs = rowData.map((row) => row.code);
         const duplicates = allCusIDs
           .filter((id, index) => allCusIDs.indexOf(id) !== index)
-          .map(String); // Ensure duplicates are strings
+          .map(String);
 
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));

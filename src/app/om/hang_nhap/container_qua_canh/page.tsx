@@ -9,6 +9,7 @@ import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import {
   addCntrThru,
   deleteCntrThru,
+  getCntrDetails,
   getCntrThru,
   updateCntrThru,
 } from "@/services/om/api";
@@ -39,6 +40,8 @@ const TransitContainer: React.FC = () => {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [cntrDetailID, setCntrDetailID] = useState([{ id: "" }]);
+
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -51,7 +54,8 @@ const TransitContainer: React.FC = () => {
       try {
         const res = await getCntrThru();
         const allData = res.data.data;
-        console.log(allData);
+        const cntrDetail = await getCntrDetails();
+        setCntrDetailID(cntrDetail.data.data);
         // Filter data based on search term if provided
         const filteredData = searchText
           ? allData.filter(
@@ -69,6 +73,7 @@ const TransitContainer: React.FC = () => {
     },
     [shipKey]
   );
+
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setShipKey(selectedShip.shipKey);
@@ -320,7 +325,7 @@ const TransitContainer: React.FC = () => {
                 ...row,
                 code: row.code,
                 shipKey: shipKey,
-                // cntrDetailID: 95,
+                cntrDetailID: cntrDetailID[0].id,
                 cntrClass: row.cntrClass,
                 cntrNo: row.cntrNo,
                 oprCD: row.oprCD,
@@ -379,7 +384,15 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus, shipKey]);
+  }, [
+    editedRows,
+    rowDataTemp,
+    validateRowData,
+    mes,
+    fetchDataCus,
+    shipKey,
+    cntrDetailID,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -388,6 +401,9 @@ const TransitContainer: React.FC = () => {
 
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(async () => {
+    const cntrDetail = await getCntrDetails();
+    setCntrDetailID(cntrDetail.data.data);
+    console.log({ cntrDetailID });
     if (newRowsCount > 0) {
       try {
         const response = await getCntrThru();
@@ -406,7 +422,7 @@ const TransitContainer: React.FC = () => {
           newRows.push({
             code: newCode,
             shipKey: shipKey,
-            // cntrDetailID: "96",
+            cntrDetailID: cntrDetailID[0].id,
             shipCD: "BDMR",
             cmdCD: "HH01",
             cntrClass: "",
@@ -424,11 +440,11 @@ const TransitContainer: React.FC = () => {
             dMethodCD: "",
             cargoType: "",
             cWeight: "",
-            oogTop: "",
-            oogLeft: "",
-            oogRight: "",
-            oogBack: "",
-            oogFront: "",
+            oogTop: "1",
+            oogLeft: "1",
+            oogRight: "1",
+            oogBack: "1",
+            oogFront: "1",
             shiftTime: "",
             cVBayNext: "",
             tractor: "",
@@ -452,7 +468,7 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, shipKey]);
+  }, [newRowsCount, mes, shipKey, cntrDetailID]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
