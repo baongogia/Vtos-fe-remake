@@ -1,21 +1,21 @@
 "use client";
+import "./custom.scss";
 import ActionButtons from "@/components/action-button";
 import Cinput from "@/components/basicUI/Cinput";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Checkbox, Col, Divider, Radio, Row, Switch } from "antd";
 import { useTranslations } from "next-intl";
-import "./custom.scss";
 import React, { useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import InputShip from "@/components/chooseShip";
 import Cbutton from "@/components/basicUI/Cbutton";
+import { Button, Checkbox, Col, Divider, Radio, Row, Switch } from "antd";
 
 function ExportEDIByContainer() {
   const t = useTranslations("ExportEDIByContainer");
-  const [selectedMessageId, setSelectedMessageId] = useState<string>("");
+  const [selectedMessageId, setSelectedMessageId] = useState<string>("CODECO");
 
   const options = [
     { value: "BAPLIE", label: "BAPLIE" },
@@ -293,17 +293,409 @@ function ExportEDIByContainer() {
   const renderContent4 = () => {
     switch (selectedMessageId) {
       case "BAPLIE":
-        return <div>{"contentBAPLIE"}</div>;
+        return (
+          <>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("carrier")}
+              />
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("fplan")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("actual")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Divider style={{ margin: 0 }} />
+            </Col>
+            <Col span={24}>
+              <Checkbox className="custom-checkbox">
+                {t("include_container_rob")}
+              </Checkbox>
+            </Col>
+            <Col span={24}>
+              <Checkbox className="custom-checkbox">{t("useVERMAS")}</Checkbox>
+            </Col>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("status")}
+              />
+            </Col>
+            <Col style={{ fontWeight: "bold" }} span={24}>
+              {t("schedule")}
+            </Col>
+            <Col span={24}>
+              <InputShip />
+            </Col>
+            <Col style={{ fontWeight: "bold" }} span={24}>
+              {t("quantity")}
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("load")}
+                disabled
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("unload")}
+                disabled
+              />
+            </Col>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                width: "100%",
+                marginRight: 6,
+                gap: 12,
+              }}
+              className=""
+            >
+              <Cbutton
+                style={{
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+              >
+                {t("reset")}
+              </Cbutton>
+              <Cbutton
+                style={{
+                  display: "flex",
+                  textTransform: "uppercase",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  color: "white",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+              >
+                {t("createEDI")}
+              </Cbutton>
+            </div>
+          </>
+        );
       case "CODECO":
-        return <div>{"contentCODECO"}</div>;
+        return (
+          <>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("carrier")}
+              />
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("all_containers")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">
+                {t("non_transit_containers")}
+              </Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("transit_containers")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Divider style={{ margin: 0 }} />
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("gate_in")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("gate_out")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("all_codeco")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("loading")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("unloading")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("repair_container")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("all_codeco_shipside")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Divider style={{ margin: 0 }} />
+            </Col>
+            <Col span={24}>
+              <Checkbox className="custom-checkbox">{t("useVERMAS")}</Checkbox>
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("status")}
+              />
+            </Col>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                width: "100%",
+                marginRight: 6,
+                gap: 12,
+              }}
+              className=""
+            >
+              <Cbutton
+                style={{
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+              >
+                {t("reset")}
+              </Cbutton>
+              <Cbutton
+                style={{
+                  display: "flex",
+                  textTransform: "uppercase",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  color: "white",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+              >
+                {t("createEDI")}
+              </Cbutton>
+            </div>
+          </>
+        );
       case "COARRI":
-        return <div>{"contentCOARRI"}</div>;
+        return (
+          <>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("carrier")}
+              />
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("all_containers")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">
+                {t("non_transit_containers")}
+              </Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("transit_containers")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Divider style={{ margin: 0 }} />
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("loading")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("unloading")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Divider style={{ margin: 0 }} />
+            </Col>
+            <Col span={24}>
+              <Checkbox className="custom-checkbox">{t("useVERMAS")}</Checkbox>
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("status")}
+              />
+            </Col>
+            <Col style={{ fontWeight: "bold" }} span={24}>
+              {t("schedule")}
+            </Col>
+            <Col span={24}>
+              <InputShip />
+            </Col>
+            <Col style={{ fontWeight: "bold" }} span={24}>
+              {t("quantity")}
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("load")}
+                disabled
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("unload")}
+                disabled
+              />
+            </Col>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                width: "100%",
+                marginRight: 6,
+                gap: 12,
+              }}
+              className=""
+            >
+              <Cbutton
+                style={{
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+              >
+                {t("reset")}
+              </Cbutton>
+              <Cbutton
+                style={{
+                  display: "flex",
+                  textTransform: "uppercase",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  color: "white",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+              >
+                {t("createEDI")}
+              </Cbutton>
+            </div>
+          </>
+        );
       case "DYNAMY":
-        return <div>{"contentDYNAMY"}</div>;
+        return (
+          <>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("carrier")}
+              />
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("all")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("import_goods")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">
+                {t("receive_empty_container")}
+              </Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">
+                {t("return_empty_container")}
+              </Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("repair_container")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Divider style={{ margin: 0 }} />
+            </Col>
+            <Col span={24}>
+              <Checkbox className="custom-checkbox">{t("useVERMAS")}</Checkbox>
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("direction")}
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("direction")}
+              />
+            </Col>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                width: "100%",
+                marginRight: 6,
+                gap: 12,
+              }}
+              className=""
+            >
+              <Cbutton
+                style={{
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+              >
+                {t("reset")}
+              </Cbutton>
+              <Cbutton
+                style={{
+                  display: "flex",
+                  textTransform: "uppercase",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  color: "white",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+              >
+                {t("createEDI")}
+              </Cbutton>
+            </div>
+          </>
+        );
       case "STIFF":
         return (
           <>
-            {" "}
             <Col span={24}>
               <Cselect
                 style={{ width: "100%", height: 36 }}
@@ -356,18 +748,20 @@ function ExportEDIByContainer() {
               <InputShip />
             </Col>
             <Col style={{ fontWeight: "bold" }} span={24}>
-              {t("schedule")}
+              {t("quantity")}
             </Col>
             <Col span={12}>
               <Cselect
                 style={{ width: "100%", height: 36 }}
                 label={t("load")}
+                disabled
               />
             </Col>
             <Col span={12}>
               <Cselect
                 style={{ width: "100%", height: 36 }}
                 label={t("unload")}
+                disabled
               />
             </Col>
             <div
@@ -407,11 +801,226 @@ function ExportEDIByContainer() {
           </>
         );
       case "DESTIM":
-        return <div>{"contentDESTIM"}</div>;
+        return (
+          <>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("carrier")}
+              />
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("all_codeco")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("repair_container")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Divider style={{ margin: 0 }} />
+            </Col>
+            <Col span={24}>
+              <Checkbox className="custom-checkbox">
+                {t("include_container_rob")}
+              </Checkbox>
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("direction")}
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("direction")}
+              />
+            </Col>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("status")}
+              />
+            </Col>
+            <Col style={{ fontWeight: "bold" }} span={24}>
+              {t("schedule")}
+            </Col>
+            <Col span={24}>
+              <InputShip />
+            </Col>
+            <Col style={{ fontWeight: "bold" }} span={24}>
+              {t("quantity")}
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("load")}
+                disabled
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("unload")}
+                disabled
+              />
+            </Col>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                width: "100%",
+                marginRight: 6,
+                gap: 12,
+              }}
+              className=""
+            >
+              <Cbutton
+                style={{
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+              >
+                {t("reset")}
+              </Cbutton>
+              <Cbutton
+                style={{
+                  display: "flex",
+                  textTransform: "uppercase",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  color: "white",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+              >
+                {t("createEDI")}
+              </Cbutton>
+            </div>
+          </>
+        );
       case "BOOKING":
-        return <div>{"contentBOOKING"}</div>;
+        return (
+          <>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("carrier")}
+              />
+            </Col>
+            <Col span={24}>
+              <Radio className="custom-radio">{t("repair_container")}</Radio>
+            </Col>
+            <Col span={24}>
+              <Divider style={{ margin: 0 }} />
+            </Col>
+            <Col span={24}>
+              <Checkbox className="custom-checkbox">{t("useVERMAS")}</Checkbox>
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={12}>
+              <CdatePicker
+                style={{ width: "100%", height: 36 }}
+                label={"dd/mm/yyyy"}
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("direction")}
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("direction")}
+              />
+            </Col>
+            <Col span={24}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("status")}
+              />
+            </Col>
+            <Col style={{ fontWeight: "bold" }} span={24}>
+              {t("schedule")}
+            </Col>
+            <Col span={24}>
+              <InputShip />
+            </Col>
+            <Col style={{ fontWeight: "bold" }} span={24}>
+              {t("quantity")}
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("load")}
+                disabled
+              />
+            </Col>
+            <Col span={12}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("unload")}
+                disabled
+              />
+            </Col>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                width: "100%",
+                marginRight: 6,
+                gap: 12,
+              }}
+              className=""
+            >
+              <Cbutton
+                style={{
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+              >
+                {t("reset")}
+              </Cbutton>
+              <Cbutton
+                style={{
+                  display: "flex",
+                  textTransform: "uppercase",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  color: "white",
+                  padding: "0 24px",
+                }}
+                origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+              >
+                {t("createEDI")}
+              </Cbutton>
+            </div>
+          </>
+        );
       default:
-        return <div>{"defaultContent"}</div>;
+        return <div style={{ height: 495 }}>{""}</div>;
     }
   };
 
@@ -419,8 +1028,16 @@ function ExportEDIByContainer() {
     <LayoutContent
       layoutType={8}
       content1={
-        <Row gutter={12}>
-          <Col span={selectedMessageId === "BAPLIE" ? 6 : 7}>
+        <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
+          <Col
+            span={
+              selectedMessageId === "BAPLIE" ||
+              selectedMessageId === "CODECO" ||
+              selectedMessageId === "STIFF"
+                ? 7
+                : 8
+            }
+          >
             <Cselect
               style={{ width: "100%", height: 36 }}
               label="Message ID"
@@ -448,7 +1065,7 @@ function ExportEDIByContainer() {
             ""
           )}
 
-          <Col span={8}>
+          <Col span={selectedMessageId === "BAPLIE" ? 7 : 8}>
             <Cselect
               style={{ width: "100%", height: 36 }}
               label={t("receiver")}
@@ -458,6 +1075,7 @@ function ExportEDIByContainer() {
             <Cselect
               style={{ width: "100%", height: 36 }}
               label={t("sender")}
+              disabled
             />
           </Col>
           {selectedMessageId === "BAPLIE" && (
