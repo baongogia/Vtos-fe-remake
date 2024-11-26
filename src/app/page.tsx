@@ -1,24 +1,32 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { useEffect, useState } from "react";
-import "./index.scss";
+import ChooseCategory from "@/components/chooseCategory";
+import { login } from "@/services/sa/api";
 import { Button, Divider, Form, Input } from "antd";
 import { useForm } from "antd/es/form/Form";
 import Link from "next/link";
-import { RiLockPasswordFill } from "react-icons/ri";
+import { useEffect, useState } from "react";
 import { AiOutlineLeftCircle } from "react-icons/ai";
-import ChooseCategory from "@/components/chooseCategory";
 import { IoPersonSharp } from "react-icons/io5";
+import { RiLockPasswordFill } from "react-icons/ri";
+
+import { setAuthData } from "@/lib/store/slices/loginSlice";
+import { useTranslations } from "next-intl";
+import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
+import "./index.scss";
 
 interface LoginFormValues {
-  email: string;
+  username: string;
   password: string;
 }
 
 const Login = () => {
+  const t = useTranslations("Login");
   const [signInForm] = useForm<LoginFormValues>();
   const [openCategory, setOpenCategory] = useState<boolean>(false);
   const [backgroundActive, setBackgroundActive] = useState<boolean>(false);
-  const [loginError] = useState<string>("");
+  const [loginError, setLoginError] = useState("");
 
   // Chặn cuộn khi component mount và bỏ chặn khi unmount
   useEffect(() => {
@@ -40,11 +48,25 @@ const Login = () => {
     };
   }, []);
 
+  const dispatch = useDispatch();
   // Handle login
-  const handleLogin = (value: LoginFormValues) => {
-    setOpenCategory(true);
-    console.log(value);
+  const handleLogin = async (value: LoginFormValues) => {
+    try {
+      const res = await login(value.username, value.password);
+      console.log("Login successful:", res);
+      localStorage.setItem("token", res.data.accessToken);
+      localStorage.setItem("refreshToken", res.data.refreshToken);
+      toast.success(t("success"));
+      dispatch(setAuthData(res.data));
+      setOpenCategory(true);
+      console.log(value);
+    } catch (error: any) {
+      console.log(error);
+      setLoginError(error.response?.data?.message);
+      toast.error(t("failed"));
+    }
   };
+  console.log({ loginError });
 
   return (
     <div className="page-container">
@@ -159,7 +181,7 @@ const Login = () => {
             }}
           >
             <Form.Item
-              name="userName"
+              name="username"
               rules={[
                 { required: true, message: "Vui lòng nhập tên đăng nhập !" },
               ]}
@@ -178,7 +200,12 @@ const Login = () => {
                     className="antd-form__input--icon-svg"
                   />
                 </div>
-                <Form.Item noStyle name="userName">
+                <Form.Item
+                  noStyle
+                  name="username"
+                  validateStatus={loginError ? "error" : ""}
+                  normalize={(value) => value.trim()}
+                >
                   <Input
                     className="antd-form__input--text"
                     placeholder={"Tên đăng nhập"}
@@ -188,6 +215,7 @@ const Login = () => {
             </Form.Item>
 
             <Form.Item
+              validateStatus={loginError ? "error" : ""}
               name="password"
               rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
               className="antd-form__item"
@@ -203,7 +231,11 @@ const Login = () => {
                     className="antd-form__input--icon-svg"
                   />
                 </div>
-                <Form.Item noStyle name="password">
+                <Form.Item
+                  noStyle
+                  name="password"
+                  validateStatus={loginError ? "error" : ""}
+                >
                   <Input.Password
                     className="antd-form__input--text-password"
                     placeholder={"Nhập mật khẩu..."}

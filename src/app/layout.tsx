@@ -3,6 +3,8 @@ import { getLocale, getMessages } from "next-intl/server";
 import "@/app/globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ReduxProvider } from "./StoreProvider";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default async function RootLayout({
   children,
@@ -22,6 +24,7 @@ export default async function RootLayout({
         <NextIntlClientProvider messages={messages}>
           <ReduxProvider>
             <AntdRegistry>{children}</AntdRegistry>
+            <ToastContainer />
           </ReduxProvider>
         </NextIntlClientProvider>
       </body>

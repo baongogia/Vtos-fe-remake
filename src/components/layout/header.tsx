@@ -1,13 +1,17 @@
+import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
+import { logout } from "@/services/sa/api";
 import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
-import "./index.scss";
-import { FaRegUser } from "react-icons/fa";
-import { IoSettingsOutline } from "react-icons/io5";
-import { IoMdLogOut, IoMdNotificationsOutline } from "react-icons/io";
-import ChooseCategory from "../chooseCategory";
-import { useCallback, useEffect, useState } from "react";
-import LocaleSwitcher from "../changeLanguage";
 import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { FaRegUser } from "react-icons/fa";
+import { IoMdLogOut, IoMdNotificationsOutline } from "react-icons/io";
+import { IoSettingsOutline } from "react-icons/io5";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import LocaleSwitcher from "../changeLanguage";
+import ChooseCategory from "../chooseCategory";
 import ChooseShip from "../modalChooseShip";
+import "./index.scss";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
 interface Module {
@@ -174,9 +178,16 @@ const HeaderMain = ({
     setIsModalOpen(false);
   };
 
-  const handleLogOut = () => {
-    localStorage.clear();
-    window.location.href = "/";
+  const dispatch = useDispatch();
+  const select = useSelector(selectAuthLogin);
+  const handleLogOut = async () => {
+    try {
+      await logout(select.accessToken, select.refreshToken);
+      dispatch(clearAuthData());
+      window.location.href = "/";
+    } catch (error: any) {
+      toast.error(error.response?.data?.message);
+    }
   };
   return (
     <>
