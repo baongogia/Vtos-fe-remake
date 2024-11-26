@@ -1,9 +1,149 @@
-import React from 'react'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import { ColDef } from "@ag-grid-community/core";
+import { Form, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { useTranslations } from "next-intl";
+import InputSearch from "@/components/basicUI/InputSearch";
+import "./index.scss";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import moment from "moment";
 
-function ContainerWarning() {
-  return (
-    <div>ContainerWarning</div>
-  )
+// Định nghĩa interface ContainerWarning
+export interface ContainerWarning {
+  ctnNo: string; // Số ctn
+  operation: string; // Thao tác
+  changeDate: string; // Ngày thay đổi 
+  changedBy: string; // Người thay đổi 
+  operator: string; // Hãng khai thác
+  fullEmpty: string; // F/E
+  expirationDate: string; // Ngày hết hiệu lực 
+  warningContent: string; // Nội dung cảnh cáo
 }
 
-export default ContainerWarning
+const ContainerWarning: React.FC = () => {
+  const t = useTranslations("ContainerWarning"); // Use translations for ContainerWarning
+  const [isClient, setIsClient] = useState(false);
+  const [form] = Form.useForm();
+  const gridRef = useRef<AgGridReact>(null);
+  const [rowData] = useState<ContainerWarning[]>(
+    Array.from({ length: 10 }, (_, index) => ({
+      ctnNo: `CTN${index + 1}`, // Số container
+      operation: `Operation ${index + 1}`, // Thao tác
+      changeDate: new Date().toISOString(), // Ngày thay đổi
+      changedBy: `User ${index + 1}`, // Người thay đổi
+      operator: `Operator ${index + 1}`, // Hãng khai thác
+      fullEmpty: `F/E ${index + 1}`, // F/E
+      expirationDate: new Date().toISOString(), // Ngày hết hiệu lực
+      warningContent: `Warning content ${index + 1}`, // Nội dung cảnh cáo
+    }))
+  );
+  
+  const [columnDefs] = useState<ColDef[]>([
+    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
+    { field: "operation", headerName: t("operation"), editable: false },
+    { field: "changeDate", headerName: t("changeDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+     },
+    { field: "changedBy", headerName: t("changedBy"), editable: false },
+    { field: "operator", headerName: t("operator"), editable: false },
+    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
+    { field: "expirationDate", headerName: t("expirationDate"), editable: false,
+      valueFormatter: (params) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      },
+     },
+    { field: "warningContent", headerName: t("warningContent"), editable: false },
+  ]);
+  
+    
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
+
+  return (
+    <div className="gateWork-area">
+      <LayoutContent
+        layoutType={3}
+        content1={
+          <>
+            <Form
+              form={form}
+              layout="vertical"
+            >
+              <div className="filter-container">
+                <div style={{ width: "46%" }}>
+                <Form.Item name="cntrNo">
+                    <CInputLabel label={t("ctnNo")} />
+                  </Form.Item>
+                </div>
+                <div style={{ width: "46%" }}>
+                  <Form.Item name="filterDateRange">
+                    <CoperatorSelect
+                      isAll
+                      placeholder={t("operator")}
+                      style={{ width: "100%", height: "36px" }}
+                    />                  
+                  </Form.Item>
+                </div>
+                <div style={{ display: "flex", justifyContent: "end" }}>
+                  <Form.Item name="block">
+                    <Button
+                      className="btn-query"
+                      htmlType="submit"
+                      type="default"
+                      style={{
+                        padding: "12px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                        width: "100%"
+                      }}
+                    >
+                      <AiOutlineLoading3Quarters size={20} />
+                      {t("query")}
+                    </Button>
+                  </Form.Item>
+                  </div>
+              </div>
+            </Form>
+          </>
+        }
+        content2={
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+              <InputSearch placeholder={t("search")} />
+            </div>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              // onCellValueChanged={onCellValueChanged}
+              gridRef={gridRef}
+              maxRowsVisible={13}
+              // columnFlex={1}
+            />
+          </>
+        }
+      />
+    </div>
+  );
+};
+
+export default ContainerWarning;
