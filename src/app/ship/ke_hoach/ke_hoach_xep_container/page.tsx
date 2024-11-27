@@ -8,7 +8,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Popover, Row, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Draggable from "react-draggable";
 import { CiMenuKebab } from "react-icons/ci";
 import {
@@ -349,6 +349,7 @@ export default function ContainerLoadingPlan() {
     setIsBookModalOpen(!isBookModalOpen);
   };
 
+  //hiện thị các action
   const selectActionElement = (value: string | null) => {
     if (!value) return null;
 
@@ -942,6 +943,16 @@ export default function ContainerLoadingPlan() {
     },
   ]);
   dispatch(setDetails(rowData));
+  const [rowSelected, setRowSelected] = useState();
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes: any = gridRef.current?.api.getSelectedNodes();
+    // Lọc ra chỉ các thuộc tính `data` từ mỗi node
+    const selectedData = selectedNodes.map((node: any) => node.data);
+    // Cập nhật trạng thái với dữ liệu đã lọc
+    setRowSelected(selectedData);
+  }, []);
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -1224,6 +1235,7 @@ export default function ContainerLoadingPlan() {
           selectedAction={selectedAction}
           blockData={blockData}
           selectedBlock={selectedBlock}
+          rowSelected={rowSelected}
         />
       </div>
       {/* Modal */}
@@ -1298,6 +1310,7 @@ export default function ContainerLoadingPlan() {
                 rowData={rowData}
                 columnDefs={columnDefs}
                 gridRef={gridRef}
+                onSelectionChanged={onSelectionChanged}
                 maxRowsVisible={5.4}
                 columnFlex={0}
               />
