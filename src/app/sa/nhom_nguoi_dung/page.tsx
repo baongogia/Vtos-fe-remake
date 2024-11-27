@@ -5,7 +5,13 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoRole } from "@/model/sa/role";
-import { addRole, deleteRole, getRole, updateRole } from "@/services/sa/api";
+import {
+  addRole,
+  deleteRole,
+  getRole,
+  getRoleSearch,
+  updateRole,
+} from "@/services/sa/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -27,20 +33,23 @@ function UserGroup() {
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
-  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [rowDataTemp, setrowDataTemp] = useState<dtoRole[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
 
-  const fetchData = async (searchText = "") => {
+  const fetchData = async (searchTerm = "") => {
+    let res;
     try {
-      // If a search term is provided, filter data based on multiple fields
-      const searchFilter: any = searchText
-        ? [{ key: "roleName", type: "ilike", value: searchText }]
-        : [];
-      const res = await getRole(searchFilter);
-      setrowDataTemp(res.data);
-      setRowData(res.data);
+      if (searchTerm) {
+        const response = await getRoleSearch(searchTerm);
+        res = [response.data]
+        setrowDataTemp(res);
+        setRowData(res);
+      } else {
+        res = await getRole();
+        setrowDataTemp(res.data);
+        setRowData(res.data);
+      }
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -53,12 +62,11 @@ function UserGroup() {
   }, []);
 
   useEffect(() => {
-    fetchData(searchTerm);
-    console.log(rowData);
-  }, [searchTerm]);
+    fetchData();
+  }, []);
 
   const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+    fetchData(value);
   }, []);
 
   const validateRowData = useCallback(

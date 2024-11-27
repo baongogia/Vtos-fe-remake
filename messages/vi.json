@@ -1780,7 +1780,7 @@
     "year": "Năm"
   },
   "ChargeEmptyContainer": {
-    "searchCont":"Tìm kiếm cont",
+    "searchCont": "Tìm kiếm cont",
     "storageEmpty": "Kho rỗng",
     "shipKey": "Mã tàu",
     "trip": "Chuyến",
@@ -1857,7 +1857,7 @@
     "year": "Năm"
   },
   "TemporaryImportForReExport": {
-    "searchCont":"Tìm kiếm cont",
+    "searchCont": "Tìm kiếm cont",
     "shipKey": "Mã tàu",
     "trip": "Chuyến đi",
     "containerNumber": "Số container",
@@ -3568,7 +3568,11 @@
     "view": "Xem",
     "add": "Thêm",
     "edit": "Sửa",
-    "delete": "Xóa"
+    "delete": "Xóa",
+    "success": "Cập nhật thành công!",
+    "failed": "Cập nhật thất bại!",
+    "permitAll": "Phân quyền tất cả",
+    "notPermitAll": "Hủy phân quyền tất cả"
   },
   "SiderBerth": {
     "terminals_list": "Danh sách bến",
@@ -3795,10 +3799,10 @@
     "title_group_4": "Công cụ"
   },
   "SelectVessel": {
-    "shipCode":"Mã tàu",
-    "shipYear":"Năm",
-    "shipVoy":"Chuyến",
-    "serviceIn":"Dịch vụ vào",
+    "shipCode": "Mã tàu",
+    "shipYear": "Năm",
+    "shipVoy": "Chuyến",
+    "serviceIn": "Dịch vụ vào",
     "shippingLine": "Hãng tàu",
     "chooseShip": "Chọn"
   },
@@ -3862,30 +3866,30 @@
   },
   "ContainerListByRegion": {
     "area": "Khu vực",
-    "shipCode":"Mã tàu",
+    "shipCode": "Mã tàu",
     "shipYear": "Năm",
-    "shipVoy":"Chuyến tàu",
-    "imVoy":"Chuyến nhập",
-    "exVoy":"Chuyến xuất",
-    "ctnNo":"Số Container",
+    "shipVoy": "Chuyến tàu",
+    "imVoy": "Chuyến nhập",
+    "exVoy": "Chuyến xuất",
+    "ctnNo": "Số Container",
     "sizeIso": "Kích thước ISO",
     "fullEmpty": "F/E",
-    "direction":"Hướng",
-    "loadingPort":"Cảng xếp",
-    "dischargePort":"Cảng dỡ",
-    "destinationPort":"Cảng đích",
-    "cargoType":"Loại hàng hóa",
-    "temperature":"Nhiệt độ",
+    "direction": "Hướng",
+    "loadingPort": "Cảng xếp",
+    "dischargePort": "Cảng dỡ",
+    "destinationPort": "Cảng đích",
+    "cargoType": "Loại hàng hóa",
+    "temperature": "Nhiệt độ",
     "search": "Tìm kiếm..."
   },
   "DeletePlan": {
     "ship": "Tàu/Năm/Chuyến",
     "block": "Block",
-    "import":"Nhập",
+    "import": "Nhập",
     "export": "Xuất",
-    "vesselSchedule":"Lịch trình tàu",
+    "vesselSchedule": "Lịch trình tàu",
     "beforeExit": "Trước khi rời",
-    "afterExit":"Sau khi rời",
+    "afterExit": "Sau khi rời",
     "cancelCondition": "Điều kiện hủy",
     "vslVoy": "Vsl/Voy",
     "mode": "Cách thức",
@@ -3966,7 +3970,7 @@
     "declaration": "Tờ khai",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "search": "Tìm kiếm số container ..."
   },
   "CraneWork": {
@@ -4005,7 +4009,7 @@
     "weight": "Trọng lượng",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "search": "Tìm kiếm số container ..."
   },
   "YardWork": {
@@ -4045,7 +4049,7 @@
     "remark": "Nhận xét",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "search": "Tìm kiếm số container ..."
   },
   "CodeConversion": {
@@ -4286,7 +4290,7 @@
     "bargeVoy": "Chuyến",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "search": "Tìm kiếm số container ..."
   },
   "ContainerWarning": {
@@ -4298,7 +4302,7 @@
     "fullEmpty": "F/E",
     "expirationDate": "Ngày hết hiệu lực",
     "warningContent": "Nội dung cảnh cáo",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "search": "Tìm kiếm số container ..."
   },
   "DisplaynDownloadHistory": {
@@ -4343,7 +4347,7 @@
     "note": "Ghi chú",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "search": "Tìm kiếm số container ..."
   },
   "ContainerChangeHistoryInOrder": {
@@ -4394,7 +4398,7 @@
     "ventilationUnit": "Bộ phận hệ thống thông khí",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "search": "Tìm kiếm số container ...",
     "emptyReleaseOrder": "Lệnh cấp rỗng",
     "stuffingOrder": "Lệnh đóng hàng"
@@ -4412,7 +4416,7 @@
     "note": "Ghi chú",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "search": "Tìm kiếm số container ...",
     "yardDropContainerWeighing": "Cân container hạ bãi",
     "serviceWeighing": "Cân dịch vụ"
@@ -4420,5 +4424,16 @@
   "Login": {
     "success": "Đăng nhập thành công!",
     "failed": "Tên đăng nhập hoặc tài khoản không đúng!"
+  },
+  "MenuConfiguration": {
+    "menu": "Dang sách",
+    "screenName": "Mã màn hình",
+    "function": "Tên màn hình",
+    "all": "Tất cả",
+    "view": "Xem",
+    "add": "Thêm",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "chooseCate": "Chọn phân hệ"
   }
 }
