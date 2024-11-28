@@ -28,9 +28,12 @@ export const deleteUser = (id: string) => {
 };
 
 //Quản lý người dùng - Nhóm người dùng
-export const getRole = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/sa/role?${queryString}`);
+export const getRole = () => {
+  return api.get("/v1/sa/role");
+};
+
+export const getRoleSearch = (roleName: string) => {
+  return api.get(`/v1/sa/role/${roleName}`);
 };
 
 export const addRole = (data: dtoRole) => {
@@ -52,6 +55,32 @@ export const getPermission = (
 ) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/sa/permission/${roleName}?${queryString}`);
+};
+// Quản lý người dùng - Phân quyền PUT
+export const updatePermission = (roleName: string, permissions: any) => {
+  return api.put(`/v1/sa/permission/${roleName}`, { permissions });
+};
+
+//Quản lý người dùng - Nhóm người dùng
+export const getUserGroup = (
+  roleName: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/sa/role/find-users-in-role/${roleName}?${queryString}`);
+};
+
+// Quản lý người dùng - Menu
+export const getMenu = () => {
+  return api.get("/v1/sa/resource");
+};
+
+export const getMenuSearch = (id?: string) => {
+  return api.get(`/v1/sa/resource/${id}`);
+};
+
+export const deleteMenu = (id?: string) => {
+  return api.delete(`/v1/sa/resource/${id}`);
 };
 
 // Login

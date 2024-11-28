@@ -412,3 +412,7 @@ export const updateEmptyToExport = (data: dtoEmptyToExport) => {
 export const updateExpCancel = (data: dtoCntrDetails) => {
   return api.put("/v1/om/exp-cancel", data);
 };
+// Chuyển tàu - Temporary import
+export const updateImpToExp = (data: dtoCntrDetails) => {
+  return api.put("/v1/om/imp-to-exp", data);
+};
