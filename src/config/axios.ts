@@ -21,7 +21,8 @@ api.interceptors.request.use(
       const payload = JSON.parse(window.atob(base64));
       const currentDate = Math.floor(Date.now() / 1000);
       const expDate = payload.exp;
-      if (expDate - currentDate < 8) {
+      const timeLeft = expDate - currentDate;
+      if (timeLeft > 0 && timeLeft < 8) {
         try {
           const res = await axios.post("/v1/auth/refresh-token", refreshToken);
           store.dispatch(setAuthData(res.data));
