@@ -12,7 +12,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrDetails } from "@/services/om/api";
+import { getCntrDetails, updateEmpty } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -163,6 +163,38 @@ const ChargeEmptyContainer: React.FC = () => {
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
+
+  const onSaveSelectedRows = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (!selectedNodes || selectedNodes.length === 0) {
+      toast.warning(mes("warning.noRowsSelect"));
+      return;
+    }
+    const selectedRows = selectedNodes.map((node) => node.data);
+    const payload: dtoCntrDetails[] = selectedRows.map((row) => ({
+      shipKey: row.shipKey || "",
+      shipID: row.shipCD || "",
+      shipYear: row.shipYear || "",
+      shipVoy: row.shipVoy || "",
+      cntrNo: row.cntrNo || "",
+      cntrClass: row.cntrClassCD || "",
+      cCangDen_new: row.portCD || "",
+    }));
+    console.log("payload", payload);
+    try {
+      let res;
+      for (const item of payload) {
+        res = await updateEmpty(item);
+      }
+      if (res?.data?.success) {
+        toast.success(mes("savesuccess"));
+      } else {
+        toast.error(mes("savefail"));
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data);
+    }
+  }, [mes]);
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
@@ -512,7 +544,11 @@ const ChargeEmptyContainer: React.FC = () => {
                       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
 
-                    <ActionButtons onAdd={addRow} onDelete={deleteRow} />
+                    <ActionButtons
+                      onAdd={addRow}
+                      onDelete={deleteRow}
+                      onSave={onSaveSelectedRows}
+                    />
                   </div>
                 </div>
               </Form>

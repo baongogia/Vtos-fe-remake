@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useRef, useCallback } from "react";
 import AgGridComponent from "../basicUI/cTableAG";
-import { IoMdClose } from "react-icons/io";
+import { IoIosCloseCircleOutline } from "react-icons/io";
 import Draggable from "react-draggable";
 import "./index.scss";
 import { Col, message, Row } from "antd";
@@ -108,27 +108,22 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
 
   return (
     <div
-      className={`modal-background ${isAnimating ? "slide-out" : "slide-in"}`}
+      className={`modal-background modal-content ${
+        isAnimating ? "hidden" : ""
+      }`}
     >
-      <Draggable
-        handle=".draggable-handle"
-        defaultPosition={{
-          x: window.innerWidth / 2 - 900,
-          y: window.innerHeight / 2 - 600,
-        }}
-      >
+      <Draggable handle=".draggable-handle">
         <div
           ref={modalRef}
           className="draggable-modal draggable-handle"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Close Button */}
-
           <div
             onClick={closeModalWithAnimation}
             style={{ float: "right", cursor: "pointer" }}
           >
-            <IoMdClose size={20} />
+            <IoIosCloseCircleOutline size={22} />
           </div>
           <div style={{ textAlign: "center", cursor: "pointer" }}>
             <h2>{t("searchForCont")}</h2>
@@ -178,7 +173,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
               <Cbutton
                 onClick={closeModalWithAnimation}
                 origin={{
-                  bgcolor: "red",
+                  bgcolor: "#d40f0f",
                   color: "#fff",
                   border: "1px solid red",
                   hoverBgColor: "red",

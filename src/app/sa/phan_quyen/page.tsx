@@ -39,6 +39,7 @@ export interface dtoPermission {
   delete: boolean;
   children?: dtoPermission[];
   type?: string;
+  isExpanded?: boolean;
   [key: string]: any;
 }
 
@@ -318,26 +319,24 @@ function Permission() {
     row: dtoPermission & { type: string; isExpanded: boolean }
   ) => {
     if (row.type === "parent") {
-      // Tránh việc re-render quá nhiều lần
       const updatedData = gridData.map((item) =>
         item.menu === row.menu && item.type === "parent"
           ? { ...item, isExpanded: !item.isExpanded }
           : item
       );
-
-      // Chỉ update gridData khi state thay đổi
       if (JSON.stringify(updatedData) !== JSON.stringify(gridData)) {
         const flattenedData = updatedData.reduce((acc, item) => {
           if (item.type === "parent") {
             acc.push(item);
-            if (item.isExpanded && item.menu === row.menu) {
+            // Nếu nhóm cha đang mở, thêm các phần tử con vào danh sách
+            if (item.isExpanded) {
               const children = gridData.find(
-                (r) => r.menu === item.menu
+                (parent) =>
+                  parent.menu === item.menu && parent.type === "parent"
               )?.children;
-
               if (children) {
                 acc.push(
-                  ...children.map((child: any) => ({
+                  ...children.map((child) => ({
                     ...child,
                     type: "child",
                     isExpanded: false,
@@ -354,16 +353,15 @@ function Permission() {
                 parent.isExpanded
             )
           ) {
+            // Đảm bảo phần tử con của nhóm cha mở vẫn được giữ lại
             acc.push(item);
           }
           return acc;
         }, [] as (dtoPermission & { type: string; isExpanded: boolean })[]);
-
-        setGridData(flattenedData); // Update khi gridData thay đổi
+        setGridData(flattenedData); // Cập nhật danh sách hiển thị
       }
     }
   };
-
   const handleCheckboxChange = useCallback(
     (
       row: dtoPermission & { type: string; isExpanded: boolean },
