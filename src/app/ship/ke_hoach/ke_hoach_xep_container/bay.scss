@@ -15,7 +15,12 @@
   border: 2px solid #04c2c2;
   z-index: 10;
 }
-
+.no-copy {
+  -webkit-user-select: none; /* Chrome/Safari */
+  -moz-user-select: none; /* Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none; /* Hỗ trợ cho các trình duyệt hiện đại */
+}
 .span_cnrt {
   padding: 10px;
   font-size: 16px;
