@@ -177,7 +177,7 @@ const TemporaryImportForReExport: React.FC = () => {
       cSoBooking_new: row.bookingNo || "",
       cntrNo: row.cntrNo || "",
       shipID: row.tripExOut || "",
-      shipYear: row.shipYear || "",
+      shipYear: row.shipYear,
       shipVoy: row.shipVoy || "",
       imExVoy: `${row.imVoy || ""}/${row.exVoy || ""}`,
       dMethodCD: row.dMethodCD || "",

@@ -416,3 +416,23 @@ export const updateExpCancel = (data: dtoCntrDetails) => {
 export const updateImpToExp = (data: dtoCntrDetails) => {
   return api.put("/v1/om/imp-to-exp", data);
 };
+
+export const updateEmpty = (data: dtoCntrDetails) => {
+  return api.put("/v1/om/empty-discharging", data);
+};
+
+export const reconcileExport = (
+  shipKey: string,
+  oprCD: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/reconcile-export?${queryString}`;
+  if (shipKey !== undefined) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (oprCD !== undefined) {
+    url += `&oprCD=${oprCD}`;
+  }
+  return api.get(url);
+};
