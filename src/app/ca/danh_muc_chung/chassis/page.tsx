@@ -322,14 +322,14 @@ const Chassis: React.FC = () => {
                 : row
             )
           );
+
+          setEditedRows([]);
+          fetchDataCus();
         } catch (error: any) {
           const errorMessage =
             error.response?.data?.message || error.message || "Unknown error";
           toast.error(t("error.processingRows", { error: errorMessage }));
         }
-
-        setEditedRows([]);
-        fetchDataCus();
       } else {
         toast.info(t("info.noChanges"));
       }

@@ -1,19 +1,23 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-// import AgGridComponent from "@/components/basicUI/cTableAG";
+import ActionButtons from "@/components/action-button";
+import CcategorySelect from "@/components/basicUI/CapiSelect/CategorySelect";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { deleteMenu, getMenu, getMenuSearch } from "@/services/sa/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import AgGridComponent2 from "./AgGrid";
-import ActionButtons from "@/components/action-button";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { Button } from "antd";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { IoChevronUp } from "react-icons/io5";
+import { toast } from "react-toastify";
+import AgGridComponent2 from "./AgGrid";
 import "./index.scss";
+import { Col } from "antd";
 export interface dtoMenuConfiguration {
+  id?: string;
   menu: string;
+  screenName: string;
   function: string;
   all: boolean;
   view: boolean;
@@ -30,11 +34,6 @@ interface CellRendererParams {
   data: dtoMenuConfiguration & { type: string; isExpanded: boolean };
 }
 
-export interface dtoUserList {
-  userID: string;
-  userName: string;
-}
-
 //Phần meunu chính
 interface ColumnDef extends ColDef {
   cellRenderer?: (params: CellRendererParams) => JSX.Element | string;
@@ -44,22 +43,36 @@ function MenuConfiguration() {
   const t = useTranslations("MenuConfiguration");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
+  const mes = useTranslations("HandleNotion");
   const [gridData, setGridData] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
-  //Phần danh sách USER
-  const gridRefUserList = useRef<AgGridReact>(null);
-
-  useEffect(() => {
-    if (gridRefUserList.current) {
-      gridRefUserList.current.api.refreshHeader();
+  const fetchData = useCallback(async (searchTerm = "") => {
+    let res;
+    try {
+      if (searchTerm) {
+        const resObject = await getMenuSearch(searchTerm);
+        res = [resObject.data];
+        // Chuyển đổi dữ liệu
+        const transformedData = transformPermissions(res);
+        setGridData(transformedData);
+      } else {
+        const res = await getMenu();
+        const data = res.data;
+        // Chuyển đổi dữ liệu
+        const transformedData = transformPermissions(data);
+        setGridData(transformedData);
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
     }
-  }, [t]);
+  }, []);
 
   const columnDefs: ColumnDef[] = [
     {
-      headerName: "Danh mục",
+      headerName: t("menu"),
       field: "menu",
+      editable: false,
       flex: 2,
       cellStyle: (params) => {
         if (params.data.type === "child") {
@@ -101,208 +114,287 @@ function MenuConfiguration() {
       },
     },
     {
-      headerName: "Mã màn hình",
-      field: "function",
+      headerName: t("screenName"),
+      field: "screenName",
       flex: 2,
+      editable: false,
     },
     {
-      headerName: "Tên màn hình",
+      headerName: t("function"),
       field: "function",
       flex: 2,
+      editable: false,
     },
     {
-      headerName: "Tất cả",
+      headerName: t("all"),
       field: "all",
-      flex: 0.5,
+      flex: 1,
       cellStyle: {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
       },
+      onCellValueChanged: (params) =>
+        handleCheckboxChange(params.data, "all", params.newValue),
     },
     {
-      headerName: "Xem",
+      headerName: t("view"),
       field: "view",
-      flex: 0.5,
+      flex: 1,
+      cellStyle: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      },
+      onCellValueChanged: (params) =>
+        handleCheckboxChange(params.data, "view", params.newValue),
+    },
+    {
+      headerName: t("add"),
+      field: "add",
+      flex: 1,
 
       cellStyle: {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
       },
+      onCellValueChanged: (params) =>
+        handleCheckboxChange(params.data, "add", params.newValue),
     },
     {
-      headerName: "Thêm",
-      field: "add",
-      flex: 0.5,
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      },
-    },
-    {
-      headerName: "Sửa",
+      headerName: t("edit"),
       field: "edit",
-      flex: 0.5,
+      flex: 1,
+
       cellStyle: {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
       },
+      onCellValueChanged: (params) =>
+        handleCheckboxChange(params.data, "edit", params.newValue),
     },
     {
-      headerName: "Xóa",
+      headerName: t("delete"),
       field: "delete",
-      flex: 0.5,
+      flex: 1,
       cellStyle: {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
       },
+      onCellValueChanged: (params) =>
+        handleCheckboxChange(params.data, "delete", params.newValue),
     },
   ];
 
-  const [rowDataMenuConfiguration] = useState<
-    (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
-  >([
-    {
-      type: "parent",
-      menu: "Nhóm 1",
-      function: "Quản lý Booking",
-      all: true,
-      view: true,
-      add: true,
-      edit: true,
-      delete: false,
-      isExpanded: true,
-      children: [
-        {
-          type: "child",
-          menu: "Nhóm 1",
-          function: "Xem Booking",
-          all: false,
-          view: true,
-          add: false,
-          edit: false,
-          delete: false,
-        },
-        {
-          type: "child",
-          menu: "Nhóm 1",
-          function: "Chỉnh sửa Booking",
-          all: false,
-          view: true,
-          add: true,
-          edit: true,
-          delete: false,
-        },
-      ],
-    },
-    {
-      type: "parent",
-      menu: "Nhóm 2",
-      function: "Quản lý Container",
-      all: false,
-      view: true,
-      add: true,
-      edit: true,
-      delete: true,
-      isExpanded: false,
-      children: [
-        {
-          type: "child",
-          menu: "Nhóm 2",
-          function: "Xem Container",
-          all: false,
-          view: true,
-          add: false,
-          edit: false,
-          delete: false,
-        },
-        {
-          type: "child",
-          menu: "Nhóm 2",
-          function: "Xóa Container",
-          all: false,
-          view: false,
-          add: false,
-          edit: false,
-          delete: true,
-        },
-      ],
-    },
-  ]);
+  const scopeKeyMapping: Record<string, string> = {
+    View: "view",
+    Delete: "delete",
+    create: "add",
+    update: "edit",
+  };
 
-  // Handle row click
+  function transformPermissions(data: any[]) {
+    // Nhóm các items theo parent
+    const groupedByParent: Record<string, any[]> = data.reduce((acc, item) => {
+      const parentName = item.attributes?.parent?.[0] || "Unknown Parent";
+      if (!acc[parentName]) {
+        acc[parentName] = [];
+      }
+      acc[parentName].push(item);
+      return acc;
+    }, {});
+
+    // Tạo dữ liệu theo dạng menu cha và menu con
+    return Object.entries(groupedByParent).map(([parentName, items]) => {
+      const children = items.map((item) => {
+        const scopes = item.scopes.reduce(
+          (acc: any, scope: any) => {
+            const key = scopeKeyMapping[scope.name]; // Đưa tới đúng name từng scope
+            if (key) {
+              acc[key] = scope.enabled;
+            }
+            return acc;
+          },
+          { view: false, add: false, edit: false, delete: false }
+        );
+
+        return {
+          type: "child",
+          menu: item.name,
+          screenName: item.name,
+          function: item.displayName,
+          all: Object.values(scopes).every((perm) => perm),
+          ...scopes,
+        };
+      });
+
+      return {
+        type: "parent",
+        menu: parentName,
+        screenName: "",
+        function: "",
+        all: false,
+        view: false,
+        add: false,
+        edit: false,
+        delete: false,
+        isExpanded: false,
+        children,
+      };
+    });
+  }
+
   const handleRowClick = (
     row: dtoMenuConfiguration & { type: string; isExpanded: boolean }
   ) => {
     if (row.type === "parent") {
+      // Cập nhật trạng thái isExpanded của menu cha được nhấn
       const updatedData = gridData.map((item) =>
         item.menu === row.menu && item.type === "parent"
-          ? { ...item, isExpanded: !item.isExpanded }
+          ? { ...item, isExpanded: !item.isExpanded } // Chỉ thay đổi trạng thái của menu cha đang được nhấn
           : item
       );
-
-      const flattenedData = updatedData.reduce((acc, item) => {
-        if (item.type === "parent") {
-          acc.push(item);
-          if (item.isExpanded && item.menu === row.menu) {
-            const children = rowDataMenuConfiguration.find(
-              (r) => r.menu === item.menu
-            )?.children;
-
-            if (children) {
-              acc.push(
-                ...children.map((child) => ({
-                  ...child,
-                  type: "child",
-                  isExpanded: false,
-                }))
-              );
+      if (JSON.stringify(updatedData) !== JSON.stringify(gridData)) {
+        const flattenedData = updatedData.reduce((acc, item) => {
+          if (item.type === "parent") {
+            acc.push(item);
+            // Nếu menu cha được mở, thêm các menu con vào
+            if (item.isExpanded && item.menu === row.menu) {
+              const children = gridData.find(
+                (r) => r.menu === item.menu
+              )?.children;
+              if (children) {
+                acc.push(
+                  ...children.map((child: any) => ({
+                    ...child,
+                    type: "child", // Đảm bảo rằng đây là menu con
+                    isExpanded: false, // Menu con không bị ảnh hưởng khi mở/đóng menu cha
+                  }))
+                );
+              }
             }
+          } else if (
+            item.type === "child" &&
+            updatedData.some(
+              (parent) =>
+                parent.menu === item.menu &&
+                parent.type === "parent" &&
+                parent.isExpanded
+            )
+          ) {
+            // Nếu menu cha đang mở, giữ các menu con
+            acc.push(item);
           }
-        } else if (
-          item.type === "child" &&
-          updatedData.some(
-            (parent) =>
-              parent.menu === item.menu &&
-              parent.type === "parent" &&
-              parent.isExpanded
-          )
-        ) {
-          acc.push(item);
-        }
-        return acc;
-      }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
-      setGridData(flattenedData);
+          return acc;
+        }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
+
+        setGridData(flattenedData); // Cập nhật dữ liệu mới
+      }
     }
   };
 
-  useEffect(() => {
-    const flattenedData = rowDataMenuConfiguration.flatMap((row) => {
-      const parent = { ...row, isExpanded: row.isExpanded ?? false };
-      const children = row.isExpanded
-        ? (row.children || []).map((child) => ({
+  const handleCheckboxChange = useCallback(
+    (
+      row: dtoMenuConfiguration & { type: string; isExpanded: boolean },
+      field: string,
+      newValue: boolean
+    ) => {
+      const updatedGridData = gridData.map((item) => {
+        // Update parent menu
+        if (item.type === "parent" && item.menu === row.menu) {
+          const updatedFields =
+            field === "all"
+              ? {
+                  all: newValue,
+                  view: newValue,
+                  add: newValue,
+                  edit: newValue,
+                  delete: newValue,
+                }
+              : { [field]: newValue };
+          // Update child menus
+          const updatedChildren = item.children?.map((child) => ({
             ...child,
-            type: "child",
-            isExpanded: true,
-          }))
-        : [];
-      return [parent, ...children];
-    });
+            ...updatedFields,
+          }));
 
-    setGridData(flattenedData);
-  }, [rowDataMenuConfiguration]);
+          return {
+            ...item,
+            ...updatedFields,
+            children: updatedChildren || [],
+          };
+        }
+        // Update child menu if it matches
+        if (item.type === "child" && row.menu === item.menu) {
+          const updatedFields =
+            field === "all"
+              ? {
+                  all: newValue,
+                  view: newValue,
+                  add: newValue,
+                  edit: newValue,
+                  delete: newValue,
+                }
+              : { [field]: newValue };
+          return {
+            ...item,
+            ...updatedFields,
+          };
+        }
+        return item;
+      });
+      setGridData(updatedGridData); // Update gridData state
+    },
+    [gridData]
+  );
 
-  // Client
+  const onSearch = useCallback((value: string) => {
+    fetchData(value);
+  }, []);
+
+  const deleteRow = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      try {
+        for (const data of selectedData) {
+          await deleteMenu(data.id); // Xóa từng khách hàng dựa trên cusID
+        }
+        const remainingRows = gridData.filter(
+          (row) => !selectedData.some((data) => data.id === row.id)
+        );
+        setGridData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchData();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [gridData, mes]);
+
   useEffect(() => {
-    setIsClient(true);
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
   }, []);
 
   if (!isClient) {
-    return null;
+    return null; // Tránh render trên server
   }
 
   return (
@@ -312,40 +404,30 @@ function MenuConfiguration() {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={"Tìm kiếm..."} />
+              <div style={{ display: "flex" }}>
+                <Col>
+                  <InputSearch
+                    placeholder={"Tìm kiếm..."}
+                    onSearch={onSearch}
+                  />
+                </Col>
+                <Col className="gutter-row" style={{ marginLeft: "12px" }}>
+                  <CcategorySelect
+                    label={t("chooseCate")}
+                    style={{ width: "300px", height: "38px" }}
+                  />
+                </Col>
+              </div>
               <div
                 style={{
                   display: "flex",
                   justifyContent: "flex-end",
                   gap: "12px",
                 }}
-                className=""
               >
-                <Button
-                  className="btn-query"
-                  htmlType="submit"
-                  type="default"
-                  style={{
-                    height: 36,
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  <AiOutlineLoading3Quarters size={20} /> {"Truy vấn"}
-                </Button>
-                <div
-                  style={{ height: "37px" }}
-                  className="vertical-divider"
-                ></div>
-
                 <ActionButtons
                   onAdd={() => console.log("Add")}
-                  onDelete={() => console.log("Delete")}
+                  onDelete={deleteRow}
                   onSave={() => console.log("Save")}
                   rowSelected={0}
                 />
@@ -355,6 +437,8 @@ function MenuConfiguration() {
               rowData={gridData}
               columnDefs={columnDefs}
               gridRef={gridRef}
+              maxRowsVisible={12}
+              columnFlex={0}
             />
           </>
         }

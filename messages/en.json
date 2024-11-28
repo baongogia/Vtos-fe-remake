@@ -3547,7 +3547,11 @@
     "view": "View",
     "add": "Add",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "success": "Update successfully!",
+    "failed": "Update failed!",
+    "permitAll": "Apply permission for all",
+    "notPermitAll": "Not apply permission for all"
   },
   "SiderBerth": {
     "terminals_list": "Terminals List",
@@ -3950,7 +3954,7 @@
     "declaration": "Declaration",
     "fromDate": "From Date",
     "toDate": "To Date",
-    "query":"Query",
+    "query": "Query",
     "search": "Search by container number..."
   },
   "CraneWork": {
@@ -3989,7 +3993,7 @@
     "weight": "Weight",
     "fromDate": "From Date",
     "toDate": "To Date",
-    "query":"Query",
+    "query": "Query",
     "search": "Search by container number..."
   },
   "YardWork": {
@@ -4029,7 +4033,7 @@
     "remark": "Remark",
     "fromDate": "From Date",
     "toDate": "To Date",
-    "query":"Query",
+    "query": "Query",
     "search": "Search by container number..."
   },
   "CodeConversion": {
@@ -4270,7 +4274,7 @@
     "bargeVoy": "Barge voyage",
     "fromDate": "From Date",
     "toDate": "To Date",
-    "query":"Query",
+    "query": "Query",
     "search": "Search by container number..."
   },
   "ContainerWarning": {
@@ -4282,7 +4286,7 @@
     "fullEmpty": "F/E",
     "expirationDate": "Expiration Date",
     "warningContent": "Warning Content",
-    "query":"Query",
+    "query": "Query",
     "search": "Search by container number..."
   },
   "DisplaynDownloadHistory": {
@@ -4327,7 +4331,7 @@
     "note": "Note",
     "fromDate": "From Date",
     "toDate": "To Date",
-    "query":"Query",
+    "query": "Query",
     "search": "Search by container number..."
   },
   "ContainerChangeHistoryInOrder": {
@@ -4378,7 +4382,7 @@
     "ventilationUnit": "Ventilation Unit",
     "fromDate": "From Date",
     "toDate": "To Date",
-    "query":"Query",
+    "query": "Query",
     "search": "Search by container number...",
     "emptyReleaseOrder": "Empty Release Order",
     "stuffingOrder": "Stuffing Order"
@@ -4396,7 +4400,7 @@
     "note": "Note",
     "fromDate": "From Date",
     "toDate": "To Date",
-    "query":"Query",
+    "query": "Query",
     "search": "Search by container number...",
     "yardDropContainerWeighing": "Yard drop container weighing",
     "serviceWeighing": "Service weighing"
@@ -4404,5 +4408,16 @@
   "Login": {
     "success": "Login successfully!",
     "failed": "Username or password is not correct!"
+  },
+  "MenuConfiguration": {
+    "menu": "Menu",
+    "screenName": "Screen Code",
+    "function": "Screen Name",
+    "all": "All",
+    "view": "View",
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "chooseCate": "Choose category"
   }
 }
