@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from "react-redux";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
 import { findMaxCntrSeq } from "@/utils/client/findMaxCntrSeq";
+import { toast } from "react-toastify";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -55,7 +56,7 @@ interface BayContainerProps {
   selectedAction: string | null;
   blockData: BlockData[];
   selectedBlock: BlockData | null; // Allow null;
-  rowSelected:any
+  rowSelected: any;
 }
 
 const BayContainer: React.FC<BayContainerProps> = ({
@@ -66,7 +67,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
 }) => {
   console.log({ rowSelected });
 
-  
   const dispatch = useDispatch();
   const [form] = Form.useForm();
   const [dataBay] = useState([
@@ -190,7 +190,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
       temporarySelection.forEach(({ bay, tier, row, type }) => {
         handleCellClick(bay, tier, row, type);
       });
-
       // Reset vùng tạm
       setTemporarySelection([]);
     }
@@ -619,6 +618,13 @@ const BayContainer: React.FC<BayContainerProps> = ({
   // const [container40Data, setContainer40Data] = useState<SavedData[]>([]);
   // const [container20Data, setContainer20Data] = useState<SavedData[]>([]); // New state for container20Data
   // Giữ giá trị nextCntrSeq trong useState
+
+  const maxCntrSeq = findMaxCntrSeq("INKAT", GC_WORK);
+  let counter = maxCntrSeq ? maxCntrSeq + 1 : 0;
+  let counterCnter = 0;
+
+  const [tmp, setTmp] = useState<any[]>([]);
+  // let countArry = 0
   const handleCellClick = (
     bay: string,
     tier: number,
@@ -649,20 +655,32 @@ const BayContainer: React.FC<BayContainerProps> = ({
         cRow: string,
         cTier: string
       ) => {
-        return container.map((item) => {
-          if (item.cRow === cRow && item.cTier === cTier && item.cBay === bay) {
-            console.log({ item });
-            console.log(GC_WORK);
+        // Sử dụng find để tìm phần tử đầu tiên thỏa mãn điều kiện
+        const foundItem = container.find(
+          (item) =>
+            item.cRow === cRow && item.cTier === cTier && item.cBay === bay
+        );
 
-            const maxCntrSeq = findMaxCntrSeq("INKAT", GC_WORK);
-            console.log(maxCntrSeq);
-
-            // Cập nhật cntrSeq về 1
-            const newCntrSeq = maxCntrSeq !== null ? maxCntrSeq + 1 : 1;
-          return { ...item, cntrSeq: newCntrSeq };
-          }
-          return item;
-        });
+        if (
+          (foundItem?.cntrSeq === 0 || foundItem?.cntrSeq === undefined) &&
+          rowSelected?.length > 0 !== null && rowSelected  !== undefined && rowSelected[counterCnter]?.cntrNo 
+        ) {
+          // Trả về phần tử đã được cập nhật cntrSeq
+          return {
+            ...foundItem,
+            cntrSeq: counter,
+            cargoType: rowSelected[counterCnter]?.cargoTypeCD ?? null,
+            cntrNo: rowSelected[counterCnter]?.cntrNo ?? null,
+            isoSZTP: rowSelected[counterCnter]?.isoSZTP ?? null,
+            nTLCnt: rowSelected[counterCnter]?.cmdWeight ?? null,
+            oprCode: rowSelected[counterCnter]?.oprCD ?? null,
+            status: rowSelected[counterCnter]?.status ?? null,
+          };
+        }
+        if (counterCnter === 0) {
+          toast.warning("Bạn chưa chọn container hoặc ô đã được gán container!!!");
+        }
+        return null;
       }; // Tìm trong container20 và container40IncrementedData
       if (selectedAction === "Sequence") {
         let isUpdated = false;
@@ -674,19 +692,42 @@ const BayContainer: React.FC<BayContainerProps> = ({
               item.cRow === cRow && item.cTier === cTier && item.cBay === bay
           )
         ) {
-          setContainer20((prevContainer20) => {
-            const updatedContainer20 = updateCntrSeq(
-              prevContainer20,
-              bay,
-              cRow,
-              cTier
-            );
+          const updatedContainer20 = updateCntrSeq(
+            container20,
+            bay,
+            cRow,
+            cTier
+          );
+          counterCnter++;
+          if (updatedContainer20 !== null) {
+            tmp.push({ counter: counter++, data: updatedContainer20 });
+            console.log({ tmp });
+            setTmp(tmp); // Cập nhật state tmp
 
-            console.log(
-              `Cập nhật cntrSeq = 1 trong container20 cho vị trí ${posxios}`
-            );
-            return updatedContainer20; // Cập nhật container20
-          });
+            setContainer20((prevArray2) => {
+              return prevArray2.map((item2) => {
+                // Tìm item tương ứng trong array1
+                const matchItem = tmp.find(
+                  (item1) =>
+                    item1.data.cBay === item2.cBay &&
+                    item1.data.cRow === item2.cRow &&
+                    item1.data.cTier === item2.cTier
+                );
+
+                if (matchItem) {
+                  // Cập nhật thông tin từ item2 nếu tìm thấy match trong array1
+                  return {
+                    ...item2,
+                    ...matchItem.data, // Cập nhật chỉ lấy data từ array1
+                  };
+                }
+
+                return item2; // Giữ nguyên item nếu không có match
+              });
+            });
+          } else {
+            console.log("updatedContainer20 is null, skipping...");
+          }
           isUpdated = true;
           console.log(
             `Cập nhật cntrSeq = 1 trong container20 cho vị trí ${posxios}`
@@ -700,18 +741,50 @@ const BayContainer: React.FC<BayContainerProps> = ({
               item.cRow === cRow && item.cTier === cTier && item.cBay === bay
           )
         ) {
-          setContainer40IncrementedData((prevContainer40) => {
-            const updatedContainer40 = updateCntrSeq(
-              prevContainer40,
-              bay,
-              cRow,
-              cTier
-            );
-            console.log(
-              `Cập nhật cntrSeq = 1 trong container40IncrementedData cho vị trí ${posxios}`
-            );
-            return updatedContainer40; // Cập nhật container40IncrementedData
-          });
+          const updatedContainer40 = updateCntrSeq(
+            container40IncrementedData,
+            bay,
+            cRow,
+            cTier
+          );
+
+          if (updatedContainer40 !== null) {
+            // Assuming cBay is the field you want to modify
+            const updatedData = {
+              ...updatedContainer40,
+              cBay: (parseInt(updatedContainer40.cBay || "0", 10) - 1)
+                .toString()
+                .padStart(2, "0"), // Convert cBay, subtract 1, and ensure 2-digit format
+            };
+
+            tmp.push({ counter: counter++, data: updatedData });
+            console.log({ tmp });
+            setTmp(tmp); // Cập nhật state tmp
+
+            setContainer40((prevArray2) => {
+              return prevArray2.map((item2) => {
+                // Tìm item tương ứng trong array1
+                const matchItem = tmp.find(
+                  (item1) =>
+                    item1.data.cBay === item2.cBay &&
+                    item1.data.cRow === item2.cRow &&
+                    item1.data.cTier === item2.cTier
+                );
+
+                if (matchItem) {
+                  // Cập nhật thông tin từ item2 nếu tìm thấy match trong array1
+                  return {
+                    ...item2,
+                    ...matchItem.data, // Cập nhật chỉ lấy data từ array1
+                  };
+                }
+
+                return item2; // Giữ nguyên item nếu không có match
+              });
+            });
+          } else {
+            console.log("updatedContainer40 is null, skipping...");
+          }
           isUpdated = true;
           console.log(
             `Cập nhật cntrSeq = 1 trong container40IncrementedData cho vị trí ${posxios}`
@@ -1281,15 +1354,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
   //   selectContainer40DecrementedData
   // );
   // Hàm để thêm hoặc cập nhật các đối tượng vào GC_WORK
-  const setContainerData = async (newDataArray : any, profStatus: string) => {
+  const setContainerData = async (newDataArray: any, profStatus: string) => {
     console.log("Setting data for", profStatus);
-    
+
     // Cập nhật dữ liệu
-    setGC_WORK((prevState : any) => {
-      const updatedState = [...prevState];  // Sao chép trạng thái hiện tại
+    setGC_WORK((prevState: any) => {
+      const updatedState = [...prevState]; // Sao chép trạng thái hiện tại
       newDataArray
-        .filter((newData : any) => newData != null)
-        .forEach((newData :any) => {
+        .filter((newData: any) => newData != null)
+        .forEach((newData: any) => {
           // Kiểm tra nếu đối tượng này đã tồn tại trong prevState
           const existingDataIndex = updatedState.findIndex(
             (existingData) =>
@@ -1297,11 +1370,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
               existingData.cVRow === newData.cRow &&
               existingData.cVTier === newData.cTier
           );
-  
+
           if (existingDataIndex !== -1) {
             // Nếu đối tượng đã tồn tại, cập nhật thông tin
             updatedState[existingDataIndex] = {
-              ...updatedState[existingDataIndex],  // Giữ nguyên các trường khác
+              ...updatedState[existingDataIndex], // Giữ nguyên các trường khác
               poDischarge: newData.poDischarge || null,
               profStatus: profStatus || null,
               cntrNo: newData.cntrNo || null,
@@ -1350,18 +1423,18 @@ const BayContainer: React.FC<BayContainerProps> = ({
             });
           }
         });
-  
-      return updatedState;  // Trả về trạng thái đã được cập nhật
+
+      return updatedState; // Trả về trạng thái đã được cập nhật
     });
   };
-  
+
   console.log("20", container20);
   useEffect(() => {
     setContainerData(container20, "PROFILE20");
     setContainerData(container40, "PROFILE40");
   }, [container20, container40]);
-  
-  // console.log("40", container40);
+
+  console.log("40", container40);
   // console.log("40I", container40IncrementedData);
   // console.log("40D", container40DecrementedData);
   // console.log("20", savedContainer20);
