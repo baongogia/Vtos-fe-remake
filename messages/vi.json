@@ -1635,7 +1635,10 @@
     "inyard": "Trong bãi",
     "searchcont": "Tìm kiếm cont",
     "checkallvgm": "Kiểm tra tất cả (VGM)",
-    "checkall": "Kiểm tra tất cả"
+    "checkall": "Kiểm tra tất cả",
+    "select": "Chọn",
+    "allChecked": "Tất cả đã kiểm tra",
+    "allVGMsChecked": "Tất cả VGM đã kiểm tra"
   },
   "FastVesselTransfer": {
     "select": "Chọn",
@@ -2198,7 +2201,8 @@
     },
     "warning": {
       "noRowsSelected": "Không có dòng nào được chọn để xóa.",
-      "selectShipFirst": "Vui lòng chọn tàu !!"
+      "selectShipFirst": "Vui lòng chọn tàu !!",
+      "noRowsSelect": "Không có dòng nào được chọn !"
     },
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
@@ -3525,7 +3529,27 @@
     "status": "Trạng Thái",
     "search": "Tìm kiếm người dùng...",
     "rownumber": "Số dòng bạn muốn thêm",
-    "rowadd": "Thêm dòng"
+    "rowadd": "Thêm dòng",
+    "plsvalid": "Vui lòng nhập số dòng hợp lệ",
+    "duplicateID": "ID trùng lặp: {id}",
+    "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
+    "error": {
+      "invalidData": "Dữ liệu không hợp lệ",
+      "deletingRows": "Lỗi khi xóa dòng: {error}",
+      "processingRows": "Lỗi khi xử lý các hàng: {error}"
+    },
+    "success": {
+      "newUsersAdded": "{count} người dùng mới đã được thêm",
+      "usersUpdated": "{count} người dùng đã được cập nhật",
+      "rowsDeleted": "Các dòng đã được xóa thành công",
+      "rowadded": "Thêm dòng mới thành công"
+    },
+    "warning": {
+      "noRowsSelected": "Không có dòng nào được chọn"
+    },
+    "info": {
+      "noChanges": "Không có thay đổi nào cần lưu."
+    }
   },
   "UserGroup": {
     "search": "Tìm kiếm tên nhóm...",
@@ -4425,6 +4449,51 @@
     "success": "Đăng nhập thành công!",
     "failed": "Tên đăng nhập hoặc tài khoản không đúng!"
   },
+  "CreatePrePlanning": {
+    "mainScreen": "Màn hình chính",
+    "blockGrading": "Xếp hạng block",
+    "selectBarge": "Chọn sà lan"
+  },
+  "MainScreen": {
+    "vesselCode": "Mã tàu",
+    "operator": "Hãng khai thác",
+    "blNo": "Số vận đơn",
+    "type": "Loại",
+    "dry": "Khô",
+    "reefer": "Lạnh",
+    "openTop": "Hở nắp",
+    "tank": "Bồn chứa",
+    "flatRack": "Mặt phẳng",
+    "cargo": "Hàng hóa",
+    "enterdirection": "Hướng",
+    "feType": "F/E",
+    "weightGroup": "Nhóm trọng lượng",
+    "portOfLoading": "Cảng xếp",
+    "destinationPort": "Cảng đích",
+    "laneCode": "Mã chuyến",
+    "statitic": "Thống kê",
+    "qty": "Qty",
+    "setting": "Cài đặt",
+    "size": "Kích cỡ",
+    "blockPreplanView": "Xem trước kế hoạch block",
+    "soundGrade": "Phân loại chất lượng",
+    "back": "Trở lại",
+    "setupSEQ": "Cài đặt thứ tự",
+    "seq": "Thứ tự",
+    "block": "Block",
+    "cBay": "Bay",
+    "cRow": "Row",
+    "color": "Màu",
+    "hcCHK": "HCCHK",
+    "fullEmpty": "Đầy/Rỗng",
+    "shipID": "Mã tàu",
+    "cargoType": "Loại hàng",
+    "ctnCondition": "Tình trạng container",
+    "ptnrCode": "Mã đối tác",
+    "slotStacking": "Xếp chồng slot",
+    "planed": "Kế hoạch",
+    "query": "Truy vấn"
+  },
   "MenuConfiguration": {
     "menu": "Dang sách",
     "screenName": "Mã màn hình",
@@ -4435,5 +4504,10 @@
     "edit": "Sửa",
     "delete": "Xóa",
     "chooseCate": "Chọn phân hệ"
+  },
+  "BlockGrading": {
+    "block":"Block",
+    "seq":"Thứ tự",
+    "bayOrderByDesc": "Thứ tự Bay giảm dần"
   }
 }

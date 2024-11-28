@@ -1628,7 +1628,10 @@
     "checkall": "Check all",
     "selectrowdel": "Selected rows deleted successfully!",
     "truyvan": "Query",
-    "addrow": "rows added successfully!"
+    "addrow": "rows added successfully!",
+    "select": "Select",
+    "allChecked": "All checked",
+    "allVGMsChecked": "All VGM checked"
   },
   "FastVesselTransfer": {
     "select": "Select",
@@ -2176,7 +2179,8 @@
       "noChanges": "No changes to save."
     },
     "warning": {
-      "noRowsSelected": "No rows selected to delete."
+      "noRowsSelected": "No rows selected to delete.",
+      "noRowsSelect": "No rows selected !"
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:"
@@ -3504,7 +3508,26 @@
     "status": "Status",
     "search": "Search for user...",
     "rownumber": "Number of rows you want to add",
-    "rowadd": "Add rows"
+    "plsvalid": "Please enter a valid number of rows",
+    "duplicateID": "Duplicate ID",
+    "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
+    "error": {
+      "invalidData": "Invalid data",
+      "deletingRows": "Error while deleting rows: {error}",
+      "processingRows": "Error while processing rows: {error}"
+    },
+    "success": {
+      "newUsersAdded": "{count} new users added",
+      "usersUpdated": "{count} users updated",
+      "rowsDeleted": "Rows deleted successfully",
+      "rowadded": "Rows added successfully"
+    },
+    "warning": {
+      "noRowsSelected": "No rows selected"
+    },
+    "info": {
+      "noChanges": "No changes to save."
+    }
   },
   "UserGroup": {
     "search": "Search for group name...",
@@ -4059,7 +4082,7 @@
     "dateFormat": "Date Format"
   },
   "EDISubmissionSetup": {
-    "resendInterval": "Resend Interval (hours/minutes)",
+    "resendInterval": "Resend Interval",
     "startTime": "Start Time",
     "delayMinutes": "Delay (minutes)",
     "extraFile": "Extra File",
@@ -4409,6 +4432,11 @@
     "success": "Login successfully!",
     "failed": "Username or password is not correct!"
   },
+  "CreatePrePlanning": {
+    "mainScreen": "Main Screen",
+    "blockGrading": "Block Rank",
+    "selectBarge": "Select Barge"
+  },
   "MenuConfiguration": {
     "menu": "Menu",
     "screenName": "Screen Code",
@@ -4419,5 +4447,49 @@
     "edit": "Edit",
     "delete": "Delete",
     "chooseCate": "Choose category"
+  },
+  "MainScreen": {
+    "vesselCode": "Vessel Code",
+    "operator": "Operator",
+    "blNo": "Bill of Lading Number",
+    "type": "Type",
+    "dry": "Dry",
+    "reefer": "Reefer",
+    "openTop": "Open Top",
+    "tank": "Tank",
+    "flatRack": "Flat Rack",
+    "cargo": "Cargo",
+    "enterdirection": "Direction",
+    "feType": "F/E",
+    "weightGroup": "Weight Group",
+    "portOfLoading": "Port of Loading",
+    "destinationPort": "Destination Port",
+    "laneCode": "Lane Code",
+    "statitic": "Statistics",
+    "qty": "Quantity",
+    "setting": "Setting",
+    "size": "Size",
+    "blockPreplanView": "Block Preplan View",
+    "soundGrade": "Sound grade",
+    "back": "Back",
+    "seq": "Sequence",
+    "block": "Block",
+    "cBay": "Bay",
+    "cRow": "Row",
+    "color": "Color",
+    "hcCHK": "HC Check",
+    "fullEmpty": "Full/Empty",
+    "shipID": "Ship ID",
+    "cargoType": "Cargo Type",
+    "ctnCondition": "Container Condition",
+    "ptnrCode": "Partner Code",
+    "slotStacking": "Slot Stacking",
+    "planed": "Planned",
+    "query": "Query"
+  },
+  "BlockGrading": {
+    "block": "Block",
+    "seq": "Sequence",
+    "bayOrderByDesc": "Bay Order Descending"
   }
 }

@@ -3,12 +3,14 @@
     height: 100%;
     display: flex;
     gap: 12px;
+    position: relative;
 
     .filter-container {
         width: 100%;
         height: 100%;
         display: flex;
         flex-direction: column;
+        gap: 18px;
     }
 
     .setting-form {
@@ -17,7 +19,23 @@
         display: flex;
         flex-direction: column;
         border-radius: 8px;
-        padding: 12px;
+        padding: 24px 12px 12px 12px;
+        gap: 12px;
+        position: relative;
+    }
+
+    .setting-form h4 {
+        position: absolute;
+        top: -12px; /* Nâng tiêu đề lên phía trên */
+        left: 16px; /* Điều chỉnh khoảng cách từ trái */
+        background-color: #fff; /* Đặt nền trắng để che đường viền */
+        padding: 0 10px; /* Tạo khoảng trống xung quanh chữ */
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .design-area {
+        display: flex;
         gap: 12px;
     }
 
@@ -40,4 +58,45 @@
         background-color: white;
         color: #5dc9ef !important;
     }
+
+    .hc-switch {
+        display: flex;
+        align-items: center;
+        margin-left: 50px;
+    }
+
+    .hc-switch span {
+        margin-right: 12px;
+    }
+
+    .qty-note span {
+        font-style: italic;
+        color: #D83232;
+        font-size: 12px;
+    }
+    
+    .mainScreen-area2 {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: white;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .overlay-header {
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 10px;
+    }
+
+    .filter2-container {
+        display: flex;
+        gap: 12px;
+    }
+    
 }
