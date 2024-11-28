@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Form, Button, Radio } from "antd";
+import { Form, Button, Radio, Col } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -45,7 +45,9 @@ const Reconcile: React.FC = () => {
       searchTerm: string = "",
       shipKeyFromForm?: string,
       operatorCode?: string,
-      status?: string
+      status?: string,
+      matchOption?: string,
+      option?: string
     ) => {
       if (!shipKeyFromForm) {
         return;
@@ -72,9 +74,20 @@ const Reconcile: React.FC = () => {
             type: FilterOperationType.IContains,
             value: status,
           });
+        if (matchOption)
+          searchFilter.push({
+            key: "matchOption",
+            type: FilterOperationType.Eq,
+            value: matchOption,
+          });
+        if (option)
+          searchFilter.push({
+            key: "option",
+            type: FilterOperationType.Eq,
+            value: option,
+          });
         const res = await getListContainerExport(searchFilter);
         setRowData(res.data.data);
-        console.log(res.data.data);
       } catch (error: any) {
         toast.error(error.response.data || "Lỗi khi tải dữ liệu.");
       }
@@ -84,11 +97,20 @@ const Reconcile: React.FC = () => {
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
+    const matchOption = form.getFieldValue("matchOption");
+    const option = form.getFieldValue("option");
     if (!shipKeyFromForm) {
       toast.warning(mes("warning.selectShipFirst"));
       return;
     }
-    fetchDataCus(searchTerm, shipKeyFromForm, values.oprCD, values.status);
+    fetchDataCus(
+      searchTerm,
+      shipKeyFromForm,
+      values.oprCD,
+      values.status,
+      matchOption,
+      option
+    );
   };
 
   const handleSelectShip = (selectedShip: any) => {
@@ -98,80 +120,72 @@ const Reconcile: React.FC = () => {
       toast.warning(mes("warning.selectShipFirst"));
     }
   };
-
   // Col
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "Reconcile",
+        field: "hasCompared",
         headerName: t("reconcile"),
-        editable: true,
+        cellStyle: { display: "flex", justifyContent: "center" },
       },
-      { field: "cntrNo", headerName: t("cntrNo"), editable: true },
+      { field: "cntrNo", headerName: t("cntrNo") },
       {
         field: "oprCD",
         headerName: t("oprCD"),
-        editable: true,
       },
-      { field: "localSZPT", headerName: t("localSZPT"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
-      { field: "status", headerName: t("status"), editable: true },
-      { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
-      { field: "cCangXD", headerName: t("cCangXD"), editable: true },
-      { field: "pod", headerName: t("pod"), editable: true },
-      { field: "fpod", headerName: t("fpod"), editable: true },
+      { field: "localSZPT", headerName: t("localSZPT") },
+      { field: "isoSZTP", headerName: t("isoSZTP") },
+      { field: "status", headerName: t("status") },
+      { field: "cmdWeight", headerName: t("cmdWeight") },
+      { field: "cCangXD", headerName: t("cCangXD") },
+      { field: "pod", headerName: t("pod") },
+      { field: "fpod", headerName: t("fpod") },
       {
         field: "cntrClass",
         headerName: t("cntrClass"),
-        editable: false,
       },
       {
         field: "dMethodCD",
         headerName: t("dMethodCD"),
-        editable: true,
       },
       {
         field: "cjModeCD",
         headerName: t("cjModeCD"),
-        editable: true,
       },
       {
         field: "cargoTypeCD",
         headerName: t("cargoTypeCD"),
-        editable: true,
       },
-      { field: "isLocal", headerName: t("isLocal"), editable: true },
-      { field: "class", headerName: t("class"), editable: true },
-      { field: "unno", headerName: t("unno"), editable: true },
-      { field: "temperature", headerName: t("temperature"), editable: true },
+      { field: "isLocal", headerName: t("isLocal") },
+      { field: "class", headerName: t("class") },
+      { field: "unno", headerName: t("unno") },
+      { field: "temperature", headerName: t("temperature") },
       {
         field: "transistCD",
         headerName: t("transistCD"),
-        editable: true,
       },
-      { field: "cntrNo", headerName: t("cntrNo"), editable: true },
-      { field: "oprCD", headerName: t("oprCD"), editable: true },
-      { field: "localSZPT", headerName: t("localSZPT"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
-      { field: "status", headerName: t("status"), editable: true },
-      { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
-      { field: "cCangXD", headerName: t("cCangXD"), editable: true },
-      { field: "pod", headerName: t("pod"), editable: true },
-      { field: "fpod", headerName: t("fpod"), editable: true },
+      { field: "cntrNo", headerName: t("cntrNo") },
+      { field: "oprCD", headerName: t("oprCD") },
+      { field: "localSZPT", headerName: t("localSZPT") },
+      { field: "isoSZTP", headerName: t("isoSZTP") },
+      { field: "status", headerName: t("status") },
+      { field: "cmdWeight", headerName: t("cmdWeight") },
+      { field: "cCangXD", headerName: t("cCangXD") },
+      { field: "pod", headerName: t("pod") },
+      { field: "fpod", headerName: t("fpod") },
       {
         field: "classMode.className",
         headerName: t("cntrClass"),
-        editable: true,
       },
-      { field: "cjModeCD", headerName: t("cjModeCD"), editable: true },
-      { field: "cargoTypeCD", headerName: t("cargoTypeCD"), editable: true },
-      { field: "isLocal", headerName: t("isLocal"), editable: true },
-      { field: "class", headerName: t("class"), editable: true },
-      { field: "unno", headerName: t("unno"), editable: true },
-      { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "transistCD", headerName: t("transistCD"), editable: true },
+      { field: "cjModeCD", headerName: t("cjModeCD") },
+      { field: "cargoTypeCD", headerName: t("cargoTypeCD") },
+      { field: "isLocal", headerName: t("isLocal") },
+      { field: "class", headerName: t("class") },
+      { field: "unno", headerName: t("unno") },
+      { field: "temperature", headerName: t("temperature") },
+      { field: "transistCD", headerName: t("transistCD") },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t]
   );
 
   useEffect(() => {
@@ -216,38 +230,26 @@ const Reconcile: React.FC = () => {
                 gap: "20px",
               }}
             >
-              <Radio.Group
-                style={{ display: "flex", gap: "12px", alignItems: "center" }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                  }}
-                >
-                  <Radio value={1}>{t("all")}</Radio>
-                  <Radio value={4}>{t("all")}</Radio>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                  }}
-                >
-                  <Radio value={2}>{t("fit")}</Radio>
-                  <Radio value={5}>Manifest</Radio>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                  }}
-                >
-                  <Radio value={3}>{t("nofit")}</Radio>
-                  <Radio value={6}>SBP</Radio>
-                </div>
-              </Radio.Group>
+              <Col span={24}>
+                <Form.Item name="matchOption">
+                  <Radio.Group>
+                    <Radio value="all_match">{t("all")}</Radio>
+                    <Radio value="matched">{t("fit")}</Radio>
+                    <Radio value="unmatched">{t("nofit")}</Radio>
+                  </Radio.Group>
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item name="option">
+                  <Radio.Group>
+                    <Radio value="all_list">{t("all")}</Radio>
+                    <Radio value="spb">SBP</Radio>
+                    <Radio style={{ marginLeft: 7 }} value="manifest">
+                      Manifest
+                    </Radio>
+                  </Radio.Group>
+                </Form.Item>
+              </Col>
             </Form.Item>
 
             <Form.Item name="oprCD" style={{ flexGrow: 1 }}>
@@ -268,7 +270,7 @@ const Reconcile: React.FC = () => {
                 ]}
               />
             </Form.Item>
-
+            {/* Button */}
             <Button
               className="btn-query"
               type="default"

@@ -12,7 +12,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrDetails } from "@/services/om/api";
+import { getCntrDetails, updateImpToExp } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -50,13 +50,13 @@ interface FormValues {
 }
 
 const TemporaryImportForReExport: React.FC = () => {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("TemporaryImportForReExport");
   const [isClient, setIsClient] = useState(false);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
@@ -157,8 +157,47 @@ const TemporaryImportForReExport: React.FC = () => {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes]
   );
+
+  const onSaveSelectedRows = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (!selectedNodes || selectedNodes.length === 0) {
+      toast.warning(mes("warning.noRowsSelect"));
+      return;
+    }
+    const selectedRows = selectedNodes.map((node) => node.data);
+    const payload: dtoCntrDetails[] = selectedRows.map((row) => ({
+      cMaTau_new: row.shipKey || "",
+      cNam_new: row.shipYear || "",
+      cChuyen_new: row.shipVoy || "",
+      cCangDi_new: row.transistCD || "",
+      cCangDen_new: row.portCD || "",
+      cMaCang_new: row.pod || "",
+      cSoBooking_new: row.bookingNo || "",
+      cntrNo: row.cntrNo || "",
+      shipID: row.tripExOut || "",
+      shipYear: row.shipYear || "",
+      shipVoy: row.shipVoy || "",
+      imExVoy: `${row.imVoy || ""}/${row.exVoy || ""}`,
+      dMethodCD: row.dMethodCD || "",
+      isLocal: row.isLocal || "",
+    }));
+    console.log("payload", payload);
+    try {
+      let res;
+      for (const item of payload) {
+        res = await updateImpToExp(item);
+      }
+      if (res?.data?.success) {
+        toast.success(mes("savesuccess"));
+      } else {
+        toast.error(mes("savefail"));
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data);
+    }
+  }, [mes]);
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -234,6 +273,7 @@ const TemporaryImportForReExport: React.FC = () => {
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -519,7 +559,11 @@ const TemporaryImportForReExport: React.FC = () => {
                       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
 
-                    <ActionButtons onAdd={addRow} onDelete={deleteRow} />
+                    <ActionButtons
+                      onAdd={addRow}
+                      onDelete={deleteRow}
+                      onSave={onSaveSelectedRows}
+                    />
                   </div>
                 </div>
               </Form>
@@ -534,27 +578,6 @@ const TemporaryImportForReExport: React.FC = () => {
             </div>
           </>
         }
-        // content2={
-        //   <div className="">
-        //     <AgGridComponent
-        //       rowData={[
-        //         { shipcode: "SC001", year: "2023" },
-        //         { shipcode: "SC002", year: "2024" },
-        //       ]}
-        //       columnDefs={[
-        //         {
-        //           field: "shipcode",
-        //           headerName: t("shipcode"),
-        //           editable: true,
-        //         },
-        //         { field: "year", headerName: t("year"), editable: true },
-        //       ]}
-        //       gridRef={gridRef}
-        //       maxRowsVisible={2}
-        //       columnFlex={1}
-        //     />
-        //   </div>
-        // }
       />
     </div>
   );
