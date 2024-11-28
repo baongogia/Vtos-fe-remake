@@ -11,6 +11,7 @@ const initialState = {
   sessionState: "",
   scope: "profile email",
   permissions: [],
+  listModule: [],
 };
 
 const authSlice = createSlice({
@@ -27,6 +28,7 @@ const authSlice = createSlice({
         sessionState,
         scope,
         permissions,
+        listModule,
       } = action.payload;
       state.accessToken = accessToken;
       state.refreshToken = refreshToken;
@@ -36,6 +38,7 @@ const authSlice = createSlice({
       state.sessionState = sessionState;
       state.scope = scope;
       state.permissions = permissions;
+      state.listModule = listModule;
     },
     clearAuthData: (state) => {
       state.accessToken = "";
@@ -46,6 +49,7 @@ const authSlice = createSlice({
       state.sessionState = "";
       state.scope = "";
       state.permissions = [];
+      state.listModule = [];
     },
   },
 });

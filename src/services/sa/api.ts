@@ -3,6 +3,8 @@ import api from "@/config/axios";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoRole } from "@/model/sa/role";
+import { dtoUser } from "@/model/sa/user";
+import { dtoPassword } from "@/model/sa/credential";
 const limit = "limit=5000";
 console.log(limit);
 
@@ -12,14 +14,18 @@ export const getUser = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/sa/user?${queryString}`);
 };
 
-export const postUser = (data: any) => {
+export const getUserSearch = (id?: string) => {
+  return api.get(`/v1/sa/user/${id}`);
+};
+
+export const postUser = (data: dtoUser) => {
   return api.post("/v1/sa/user", data);
 };
 
-export const updateUserProfile = (id: string, data: any) => {
+export const updateUserProfile = (id: string, data: dtoUser) => {
   return api.put(`/v1/sa/user/profile/${id}`, data);
 };
-export const updateUserPassword = (id: string, data: any) => {
+export const updateUserPassword = (id: string, data: dtoPassword) => {
   return api.put(`/v1/sa/user/password/${id}`, data);
 };
 
