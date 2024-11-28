@@ -10,7 +10,7 @@ import {
   saveContainer20,
   saveContainer40,
   saveContainer40DecrementedData,
-  saveContainer40IncrementedData
+  saveContainer40IncrementedData,
 } from "@/lib/store/slices/bayDataGCSlice";
 import { selectCntrDetailsList } from "@/lib/store/slices/cntrDetailsSlice";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
@@ -19,6 +19,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
+import { findMaxCntrSeq } from "@/utils/client/findMaxCntrSeq";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -53,14 +54,19 @@ interface BlockData {
 interface BayContainerProps {
   selectedAction: string | null;
   blockData: BlockData[];
-  selectedBlock: BlockData | null; // Allow null
+  selectedBlock: BlockData | null; // Allow null;
+  rowSelected:any
 }
 
 const BayContainer: React.FC<BayContainerProps> = ({
   selectedAction,
   blockData,
   selectedBlock,
+  rowSelected,
 }) => {
+  console.log({ rowSelected });
+
+  
   const dispatch = useDispatch();
   const [form] = Form.useForm();
   const [dataBay] = useState([
@@ -127,6 +133,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
         setDragStart({ bay, tier, row, type });
         setTemporarySelection([{ bay, tier, row, type }]); // Khởi tạo vùng tạm
       }
+      if (selectedAction === "Sequence") {
+        setIsDragging(true);
+        setDragStart({ bay, tier, row, type });
+        setTemporarySelection([{ bay, tier, row, type }]); // Khởi tạo vùng tạm
+      }
     },
     [selectedAction, selectedBlock]
   );
@@ -165,6 +176,16 @@ const BayContainer: React.FC<BayContainerProps> = ({
     ) {
       setIsDragging(false);
 
+      // Áp dụng logic của `handleCellClick` lên các ô đã chọn
+      temporarySelection.forEach(({ bay, tier, row, type }) => {
+        handleCellClick(bay, tier, row, type);
+      });
+
+      // Reset vùng tạm
+      setTemporarySelection([]);
+    }
+    if (isDragging && dragStart && selectedAction === "Sequence") {
+      setIsDragging(false);
       // Áp dụng logic của `handleCellClick` lên các ô đã chọn
       temporarySelection.forEach(({ bay, tier, row, type }) => {
         handleCellClick(bay, tier, row, type);
@@ -597,7 +618,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
   // const [container40Data, setContainer40Data] = useState<SavedData[]>([]);
   // const [container20Data, setContainer20Data] = useState<SavedData[]>([]); // New state for container20Data
-
+  // Giữ giá trị nextCntrSeq trong useState
   const handleCellClick = (
     bay: string,
     tier: number,
@@ -612,7 +633,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
       (data) => data.cBay === bay && data.posxios === posxios
     );
     console.log("Dữ liệu ô đã chọn:", cellData);
-
     if (cellData) {
       const { cRow, cTier, cloai } = cellData;
       // Nếu cloai là "block", không cho phép thao tác
@@ -622,173 +642,263 @@ const BayContainer: React.FC<BayContainerProps> = ({
         );
         return;
       }
-
-      // Kiểm tra trùng lặp trong container40IncrementedData hoặc container40DecrementedData
-      const isDuplicateInContainer40 = (
+      // Kiểm tra xem ô có trùng với cRow, cTier và cBay ("03") trong container20 hoặc container40IncrementedData
+      const updateCntrSeq = (
+        container: SavedDataGC[],
         bay: string,
         cRow: string,
         cTier: string
-      ): boolean => {
-        // Lấy cặp bay từ bayPairs
-        const bayPair = bayPairs.find((pair) => pair.includes(bay));
-
-        if (!bayPair) {
-          console.error(`Không tìm thấy cặp bay cho Bay ${bay}`);
-          return false;
-        }
-        const [primaryBay, secondaryBay] = bayPair;
-        // Kiểm tra trong container40DecrementedData cho primaryBay
-        const isDuplicateInDecremented = container40DecrementedData.some(
-          (item) =>
-            item.cBay === primaryBay &&
-            item.cRow === cRow &&
-            item.cTier === cTier
-        );
-
-        // Kiểm tra trong container40IncrementedData cho secondaryBay
-        const isDuplicateInIncremented = container40IncrementedData.some(
-          (item) =>
-            item.cBay === secondaryBay &&
-            item.cRow === cRow &&
-            item.cTier === cTier
-        );
-
-        // Trả về true nếu có trùng lặp
-        return isDuplicateInDecremented || isDuplicateInIncremented;
-      };
-
-      // Hàm kiểm tra trùng lặp trong container20Data và container40Data
-      const isDuplicateInContainers = (
-        posxios: string,
-        cRow: string,
-        cTier: string,
-        isTwoCnt: boolean
       ) => {
-        if (isTwoCnt) {
-          // Nếu là container 20, kiểm tra vị trí với cùng cRow và cTier trong container20
-          return container20.some(
+        return container.map((item) => {
+          if (item.cRow === cRow && item.cTier === cTier && item.cBay === bay) {
+            console.log({ item });
+            console.log(GC_WORK);
+
+            const maxCntrSeq = findMaxCntrSeq("INKAT", GC_WORK);
+            console.log(maxCntrSeq);
+
+            // Cập nhật cntrSeq về 1
+            const newCntrSeq = maxCntrSeq !== null ? maxCntrSeq + 1 : 1;
+          return { ...item, cntrSeq: newCntrSeq };
+          }
+          return item;
+        });
+      }; // Tìm trong container20 và container40IncrementedData
+      if (selectedAction === "Sequence") {
+        let isUpdated = false;
+
+        // Kiểm tra trong container20
+        if (
+          container20.some(
             (item) =>
-              item.posxios === posxios &&
-              item.cBay === bay &&
+              item.cRow === cRow && item.cTier === cTier && item.cBay === bay
+          )
+        ) {
+          setContainer20((prevContainer20) => {
+            const updatedContainer20 = updateCntrSeq(
+              prevContainer20,
+              bay,
+              cRow,
+              cTier
+            );
+
+            console.log(
+              `Cập nhật cntrSeq = 1 trong container20 cho vị trí ${posxios}`
+            );
+            return updatedContainer20; // Cập nhật container20
+          });
+          isUpdated = true;
+          console.log(
+            `Cập nhật cntrSeq = 1 trong container20 cho vị trí ${posxios}`
+          );
+        }
+
+        // Kiểm tra trong container40IncrementedData
+        if (
+          container40IncrementedData.some(
+            (item) =>
+              item.cRow === cRow && item.cTier === cTier && item.cBay === bay
+          )
+        ) {
+          setContainer40IncrementedData((prevContainer40) => {
+            const updatedContainer40 = updateCntrSeq(
+              prevContainer40,
+              bay,
+              cRow,
+              cTier
+            );
+            console.log(
+              `Cập nhật cntrSeq = 1 trong container40IncrementedData cho vị trí ${posxios}`
+            );
+            return updatedContainer40; // Cập nhật container40IncrementedData
+          });
+          isUpdated = true;
+          console.log(
+            `Cập nhật cntrSeq = 1 trong container40IncrementedData cho vị trí ${posxios}`
+          );
+        }
+
+        if (!isUpdated) {
+          console.log(
+            `Không tìm thấy ô trùng khớp trong container20 hoặc container40IncrementedData`
+          );
+        }
+      } else {
+        // Kiểm tra trùng lặp trong container40IncrementedData hoặc container40DecrementedData
+        const isDuplicateInContainer40 = (
+          bay: string,
+          cRow: string,
+          cTier: string
+        ): boolean => {
+          // Lấy cặp bay từ bayPairs
+          const bayPair = bayPairs.find((pair) => pair.includes(bay));
+
+          if (!bayPair) {
+            console.error(`Không tìm thấy cặp bay cho Bay ${bay}`);
+            return false;
+          }
+          const [primaryBay, secondaryBay] = bayPair;
+          // Kiểm tra trong container40DecrementedData cho primaryBay
+          const isDuplicateInDecremented = container40DecrementedData.some(
+            (item) =>
+              item.cBay === primaryBay &&
               item.cRow === cRow &&
               item.cTier === cTier
           );
-        } else {
-          // Kiểm tra logic tương tự với container40 (bao gồm Incremented và Decremented)
-          const bayPair = bayPairs.find((pair) => pair.includes(bay));
 
-          if (bayPair) {
-            const [primaryBay, secondaryBay] = bayPair;
+          // Kiểm tra trong container40IncrementedData cho secondaryBay
+          const isDuplicateInIncremented = container40IncrementedData.some(
+            (item) =>
+              item.cBay === secondaryBay &&
+              item.cRow === cRow &&
+              item.cTier === cTier
+          );
 
-            // Kiểm tra trùng lặp trong cả Incremented và Decremented
-            const isDuplicateInDecremented = container40DecrementedData.some(
-              (item) =>
-                item.cBay === primaryBay &&
-                item.cRow === cRow &&
-                item.cTier === cTier
-            );
+          // Trả về true nếu có trùng lặp
+          return isDuplicateInDecremented || isDuplicateInIncremented;
+        };
 
-            const isDuplicateInIncremented = container40IncrementedData.some(
-              (item) =>
-                item.cBay === secondaryBay &&
-                item.cRow === cRow &&
-                item.cTier === cTier
-            );
-            // Kiểm tra nếu container20 có chứa bất kỳ bay nào trong cặp bayPair
-            const isDuplicateInContainer20 = container20.some(
-              (item) =>
-                (item.cBay === primaryBay || item.cBay === secondaryBay) &&
-                item.cRow === cRow &&
-                item.cTier === cTier
-            );
-            return (
-              isDuplicateInContainer20 ||
-              isDuplicateInDecremented ||
-              isDuplicateInIncremented
-            );
-          }
-
-          // Nếu không tìm thấy cặp bay, kiểm tra trực tiếp trong container40
-          return (
-            container20.some((item) => item.posxios === posxios) ||
-            container40.some(
+        // Hàm kiểm tra trùng lặp trong container20Data và container40Data
+        const isDuplicateInContainers = (
+          posxios: string,
+          cRow: string,
+          cTier: string,
+          isTwoCnt: boolean
+        ) => {
+          if (isTwoCnt) {
+            // Nếu là container 20, kiểm tra vị trí với cùng cRow và cTier trong container20
+            return container20.some(
               (item) =>
                 item.posxios === posxios &&
                 item.cBay === bay &&
                 item.cRow === cRow &&
                 item.cTier === cTier
-            )
-          );
-        }
-      };
-      // Nếu isFourCnt và vị trí trùng lặp, không lưu
-      if (
-        isDuplicateInContainers(posxios, cRow, cTier, cntStatus[bay]?.isTwoCnt)
-      ) {
-        console.log(
+            );
+          } else {
+            // Kiểm tra logic tương tự với container40 (bao gồm Incremented và Decremented)
+            const bayPair = bayPairs.find((pair) => pair.includes(bay));
+
+            if (bayPair) {
+              const [primaryBay, secondaryBay] = bayPair;
+
+              // Kiểm tra trùng lặp trong cả Incremented và Decremented
+              const isDuplicateInDecremented = container40DecrementedData.some(
+                (item) =>
+                  item.cBay === primaryBay &&
+                  item.cRow === cRow &&
+                  item.cTier === cTier
+              );
+
+              const isDuplicateInIncremented = container40IncrementedData.some(
+                (item) =>
+                  item.cBay === secondaryBay &&
+                  item.cRow === cRow &&
+                  item.cTier === cTier
+              );
+              // Kiểm tra nếu container20 có chứa bất kỳ bay nào trong cặp bayPair
+              const isDuplicateInContainer20 = container20.some(
+                (item) =>
+                  (item.cBay === primaryBay || item.cBay === secondaryBay) &&
+                  item.cRow === cRow &&
+                  item.cTier === cTier
+              );
+              return (
+                isDuplicateInContainer20 ||
+                isDuplicateInDecremented ||
+                isDuplicateInIncremented
+              );
+            }
+
+            // Nếu không tìm thấy cặp bay, kiểm tra trực tiếp trong container40
+            return (
+              container20.some((item) => item.posxios === posxios) ||
+              container40.some(
+                (item) =>
+                  item.posxios === posxios &&
+                  item.cBay === bay &&
+                  item.cRow === cRow &&
+                  item.cTier === cTier
+              )
+            );
+          }
+        };
+        // Nếu isFourCnt và vị trí trùng lặp, không lưu
+        if (
           isDuplicateInContainers(
             posxios,
             cRow,
             cTier,
             cntStatus[bay]?.isTwoCnt
           )
-        );
-
-        console.log(`Vị trí ${posxios} đã tồn tại. Không lưu.`);
-        return;
-      }
-
-      if (cntStatus[bay]?.isFourCnt) {
-        const bayPair = bayPairs.find((pair) => pair.includes(bay));
-
-        if (bayPair) {
-          const secondBay = bayPair[1];
-          // Chuyển đổi bay từ dạng string sang số, trừ 1 và chuyển lại string
-          const decrementedBay = String(
-            parseInt(
-              secondBay.startsWith("0") ? secondBay.substring(1) : secondBay,
-              10
-            ) - 1
-          ).padStart(2, "0"); // Đảm bảo luôn có 2 chữ số
-
-          const targetCellData = allBayDataGC.find(
-            (data) =>
-              data.cBay === decrementedBay &&
-              data.cRow === cRow &&
-              data.cTier === cTier
-          );
-
-          if (targetCellData) {
-            setContainer40((prevData) => [
-              ...prevData,
-              { ...targetCellData, poDischarge: selectedBlock?.id || "" },
-            ]);
-            console.log(`Lưu dữ liệu vào container40Data cho Bay ${secondBay}`);
-          } else {
-            console.log(
-              `Không tìm thấy dữ liệu cho Bay ${secondBay} với Row ${cRow} và Tier ${cTier}`
-            );
-          }
-        } else {
-          console.log(`Không tìm thấy cặp bay cho Bay ${bay}`);
-        }
-      } else if (cntStatus[bay]?.isTwoCnt) {
-        if (isDuplicateInContainer40(bay, cRow, cTier)) {
+        ) {
           console.log(
-            `Vị trí ${posxios} đã tồn tại trong container40IncrementedData hoặc container40DecrementedData. Không lưu.`
+            isDuplicateInContainers(
+              posxios,
+              cRow,
+              cTier,
+              cntStatus[bay]?.isTwoCnt
+            )
           );
+
+          console.log(`Vị trí ${posxios} đã tồn tại. Không lưu.`);
           return;
         }
-        setContainer20((prevData) => [
-          ...prevData,
-          { ...cellData, poDischarge: selectedBlock?.id || "" },
-        ]);
-        console.log(`Lưu dữ liệu vào container20Data cho Bay ${bay}`);
+
+        if (cntStatus[bay]?.isFourCnt) {
+          const bayPair = bayPairs.find((pair) => pair.includes(bay));
+
+          if (bayPair) {
+            const secondBay = bayPair[1];
+            // Chuyển đổi bay từ dạng string sang số, trừ 1 và chuyển lại string
+            const decrementedBay = String(
+              parseInt(
+                secondBay.startsWith("0") ? secondBay.substring(1) : secondBay,
+                10
+              ) - 1
+            ).padStart(2, "0"); // Đảm bảo luôn có 2 chữ số
+
+            const targetCellData = allBayDataGC.find(
+              (data) =>
+                data.cBay === decrementedBay &&
+                data.cRow === cRow &&
+                data.cTier === cTier
+            );
+
+            if (targetCellData) {
+              setContainer40((prevData) => [
+                ...prevData,
+                { ...targetCellData, poDischarge: selectedBlock?.id || "" },
+              ]);
+              console.log(
+                `Lưu dữ liệu vào container40Data cho Bay ${secondBay}`
+              );
+            } else {
+              console.log(
+                `Không tìm thấy dữ liệu cho Bay ${secondBay} với Row ${cRow} và Tier ${cTier}`
+              );
+            }
+          } else {
+            console.log(`Không tìm thấy cặp bay cho Bay ${bay}`);
+          }
+        } else if (cntStatus[bay]?.isTwoCnt) {
+          if (isDuplicateInContainer40(bay, cRow, cTier)) {
+            console.log(
+              `Vị trí ${posxios} đã tồn tại trong container40IncrementedData hoặc container40DecrementedData. Không lưu.`
+            );
+            return;
+          }
+          setContainer20((prevData) => [
+            ...prevData,
+            { ...cellData, poDischarge: selectedBlock?.id || "" },
+          ]);
+          console.log(`Lưu dữ liệu vào container20Data cho Bay ${bay}`);
+        }
       }
     } else {
       console.log(`Không có dữ liệu cho Bay ${bay} tại Vị trí ${posxios}`);
     }
   };
+  // dispatch(saveContainer20(container20));
   const [contextMenuVisible, setContextMenuVisible] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState<{
     x: number;
@@ -862,7 +972,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         if (matchedGCWork) {
           setcntrdetailsHaveSeq(matchedGCWork.cntrNo || "");
           const matchedDetail = cntrdetails?.find(
-            (detail) => detail.cntrNo === matchedGCWork.cntrNo
+            (detail: any) => detail.cntrNo === matchedGCWork.cntrNo
           );
 
           if (matchedDetail) {
@@ -1144,10 +1254,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
       </Form>
     </div>
   );
-  // console.log("20", container20);
-  // console.log("40", container40);
-  // console.log("40I", container40IncrementedData);
-  // console.log("40D", container40DecrementedData);
 
   // Dispatch dữ liệu vào Redux
   useEffect(() => {
@@ -1175,58 +1281,94 @@ const BayContainer: React.FC<BayContainerProps> = ({
   //   selectContainer40DecrementedData
   // );
   // Hàm để thêm hoặc cập nhật các đối tượng vào GC_WORK
-  const setContainerData = (newDataArray: any, profStatus: string) => {
-    setGC_WORK((prevState) => [
-      ...prevState,
-      ...newDataArray
-        .filter((newData: any) => newData != null) // Kiểm tra dữ liệu không null
-        .filter((newData: any) => {
-          // Kiểm tra xem đối tượng này đã tồn tại trong GC_WORK chưa dựa trên cVbay, cVRow, cVTier
-          return !prevState.some(
-            (existingData: any) =>
+  const setContainerData = async (newDataArray : any, profStatus: string) => {
+    console.log("Setting data for", profStatus);
+    
+    // Cập nhật dữ liệu
+    setGC_WORK((prevState : any) => {
+      const updatedState = [...prevState];  // Sao chép trạng thái hiện tại
+      newDataArray
+        .filter((newData : any) => newData != null)
+        .forEach((newData :any) => {
+          // Kiểm tra nếu đối tượng này đã tồn tại trong prevState
+          const existingDataIndex = updatedState.findIndex(
+            (existingData) =>
               existingData.cVbay === newData.cBay &&
               existingData.cVRow === newData.cRow &&
               existingData.cVTier === newData.cTier
           );
-        })
-        .map((newData: any) => ({
-          cVbay: newData.cBay || null,
-          cVRow: newData.cRow || null,
-          cVTier: newData.cTier || null,
-          poDischarge: newData.poDischarge || null,
-          profStatus: profStatus || null, // Gán giá trị profStatus
-          cntrNo: newData.cntrNo || null,
-          cntrSeq: newData.cntrSeq || null,
-          isoSZTP: newData.isoSZTP || null,
-          cargoType: newData.cargoType || null,
-          status: newData.status || null,
-          oprCode: newData.oprCode || null,
-          nTLCnt: newData.nTLCnt || null,
-          cBlock: null,
-          cBay: null,
-          cRow: null,
-          cTier: null,
-          shipCD: newData.shipCD || null,
-          shipYear: newData.shipYear || null,
-          shipVoy: newData.shipVoy || null,
-          shipKey: newData.shipKey || null,
-          cntrClass: newData.cntrClass || null,
-          poLoading: newData.poLoading || null,
-          fpoDischarge: newData.poDischarge || null,
-          temperature: newData.temperature || null,
-        })),
-    ]);
+  
+          if (existingDataIndex !== -1) {
+            // Nếu đối tượng đã tồn tại, cập nhật thông tin
+            updatedState[existingDataIndex] = {
+              ...updatedState[existingDataIndex],  // Giữ nguyên các trường khác
+              poDischarge: newData.poDischarge || null,
+              profStatus: profStatus || null,
+              cntrNo: newData.cntrNo || null,
+              cntrSeq: newData.cntrSeq || 9,
+              isoSZTP: newData.isoSZTP || null,
+              cargoType: newData.cargoType || null,
+              status: newData.status || null,
+              oprCode: newData.oprCode || null,
+              nTLCnt: newData.nTLCnt || null,
+              shipCD: newData.shipCD || null,
+              shipYear: newData.shipYear || null,
+              shipVoy: newData.shipVoy || null,
+              shipKey: newData.shipKey || null,
+              cntrClass: newData.cntrClass || null,
+              poLoading: newData.poLoading || null,
+              fpoDischarge: newData.poDischarge || null,
+              temperature: newData.temperature || null,
+            };
+          } else {
+            // Nếu đối tượng chưa tồn tại, thêm mới vào updatedState
+            updatedState.push({
+              cVbay: newData.cBay || null,
+              cVRow: newData.cRow || null,
+              cVTier: newData.cTier || null,
+              poDischarge: newData.poDischarge || null,
+              profStatus: profStatus || null,
+              cntrNo: newData.cntrNo || null,
+              cntrSeq: newData.cntrSeq || 9,
+              isoSZTP: newData.isoSZTP || null,
+              cargoType: newData.cargoType || null,
+              status: newData.status || null,
+              oprCode: newData.oprCode || null,
+              nTLCnt: newData.nTLCnt || null,
+              cBlock: null,
+              cBay: null,
+              cRow: null,
+              cTier: null,
+              shipCD: newData.shipCD || null,
+              shipYear: newData.shipYear || null,
+              shipVoy: newData.shipVoy || null,
+              shipKey: newData.shipKey || null,
+              cntrClass: newData.cntrClass || null,
+              poLoading: newData.poLoading || null,
+              fpoDischarge: newData.poDischarge || null,
+              temperature: newData.temperature || null,
+            });
+          }
+        });
+  
+      return updatedState;  // Trả về trạng thái đã được cập nhật
+    });
   };
+  
+  console.log("20", container20);
   useEffect(() => {
     setContainerData(container20, "PROFILE20");
     setContainerData(container40, "PROFILE40");
-  }, [container20,container40]);
-
+  }, [container20, container40]);
+  
+  // console.log("40", container40);
+  // console.log("40I", container40IncrementedData);
+  // console.log("40D", container40DecrementedData);
   // console.log("20", savedContainer20);
   // console.log("40", savedContainer40);
   // console.log("40I", savedContainer40IncrementedData);
   // console.log("40D", savedContainer40DecrementedData);
-  // console.log("GC", GC_WORK);
+  console.log("GC", GC_WORK);
 
   return (
     <div
@@ -1266,7 +1408,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="modal-content-container">
+                  <div className="modal-content-container  no-copy">
                     {/* Filtered Rows in Grid Boong */}
                     <div className="boogn-mainn">
                       <div className="boong-title">D</div>
