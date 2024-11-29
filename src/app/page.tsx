@@ -54,8 +54,8 @@ const Login = () => {
     try {
       const res = await login(value.username, value.password);
       console.log("Login successful:", res);
-      localStorage.setItem("token", res.data.accessToken);
-      localStorage.setItem("refreshToken", res.data.refreshToken);
+      document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
+      document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
       toast.success(t("success"));
       dispatch(setAuthData(res.data));
       setOpenCategory(true);
@@ -66,7 +66,6 @@ const Login = () => {
       toast.error(t("failed"));
     }
   };
-  console.log({ loginError });
 
   return (
     <div className="page-container">

@@ -19,6 +19,26 @@ const submodules = [
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  // Kiểm tra token có hay không
+  const token = req.cookies.get("token")?.value;
+  if (!token) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  // decode token, nếu lỗi thì đưa về login
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(base64));
+    const currentTime = Math.floor(Date.now() / 1000);
+    if (!payload.exp || payload.exp < currentTime) {
+      throw new Error("Token expired");
+    }
+  } catch (error) {
+    console.log("Middleware Token Error:" + error);
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
   // Lấy submodule hiện tại từ đường dẫn
   const currentSubmodule = submodules.find((submodule) =>
     pathname.startsWith(submodule)
