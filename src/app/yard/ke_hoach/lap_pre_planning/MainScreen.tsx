@@ -44,6 +44,16 @@ export interface Sequence {
     seq: number;
 }
 
+export interface SelectBarge {
+    bargeCode: string;
+    bargeYear: number;
+    bargeVoy: string;
+    serviceIn: string;
+    shippingLine: string;
+    atb: string;
+    atd: string;
+}
+
 const MainScreen: React.FC = () => {
     const t = useTranslations("MainScreen");
     const [form] = Form.useForm();
@@ -51,7 +61,8 @@ const MainScreen: React.FC = () => {
     const gridRef = useRef<AgGridReact>(null);
     // const [value, setValue] = useState<string | undefined>();
     // const [selectedAction, setSelectedAction] = useState<string | null>(null);
-    const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+    const [isModalVisibleSetupSEQ, setIsModalVisibleSetupSEQ] = useState(false); // Hiển thị Modal SetupSEQ
+    const [isModalVisibleSelectBarge, setIsModalVisibleSelectBarge] = useState(false); // Hiển thị Modal Chọn Sà lan
     const [size, setSize] = useState<'20' | '40' | '45' | '48'>('20');
     const [isOverlayVisible, setIsOverlayVisible] = useState(false); // Trạng thái hiển thị overlay
 
@@ -83,8 +94,18 @@ const MainScreen: React.FC = () => {
         }))
     );
 
-
-
+    const [rowDataBarge] = useState<SelectBarge[]>(
+        Array.from({ length: 10 }, (_, index) => ({
+            bargeCode: `SLLE`, // Giá trị cố định như mẫu
+            bargeYear: 2023, // Giá trị cố định như mẫu
+            bargeVoy: `000${index + 1}`, // Tạo giá trị biến đổi theo index
+            serviceIn: `HAAL`, // Giá trị cố định như mẫu
+            shippingLine: `SOC`, // Giá trị cố định như mẫu
+            atb: `05-11-2023 09:50:59`, // Giá trị cố định như mẫu
+            atd: `05-11-2023 09:50:59`, // Giá trị cố định như mẫu
+        }))
+    );
+    
     const [columnDefsBlockPreplan] = useState<ColDef[]>([
         { field: "seq", headerName: t("seq"), editable: false },
         { field: "block", headerName: t("block"), editable: false },
@@ -95,10 +116,10 @@ const MainScreen: React.FC = () => {
             headerName: t("color"),
             field: "color",
             cellStyle: (params: { value: string }) => ({
-              backgroundColor: params.value,
-              color: params.value,
+                backgroundColor: params.value,
+                color: params.value,
             }),
-          },
+        },
         { field: "size", headerName: t("size"), editable: false },
         { field: "hcCHK", headerName: t("hcCHK"), editable: false },
         { field: "type", headerName: t("type"), editable: false },
@@ -117,7 +138,15 @@ const MainScreen: React.FC = () => {
         { field: "seq", headerName: t("seq"), editable: false },
     ]);
 
-
+    const [columnDefsBarge] = useState<ColDef[]>([
+        { field: "bargeCode", headerName: t("bargeCode"), editable: false },
+        { field: "bargeYear", headerName: t("bargeYear"), editable: false },
+        { field: "bargeVoy", headerName: t("bargeVoy"), editable: false },
+        { field: "serviceIn", headerName: t("serviceIn"), editable: false },
+        { field: "shippingLine", headerName: t("shippingLine"), editable: false },
+        { field: "atb", headerName: "ATB", editable: false },
+        { field: "atd", headerName: "ATD", editable: false },
+    ]);
 
     // const onChangeRadio = (e: RadioChangeEvent) => {
     //     setValue(e.target.value);
@@ -127,14 +156,118 @@ const MainScreen: React.FC = () => {
         console.log(`switch to ${checked}`);
     };
 
-    const showModal = useCallback(() => {
-        setIsModalVisible(true);
+    // Modal Setup SEQ
+    const showModalSetupSEQ = useCallback(() => {
+        setIsModalVisibleSetupSEQ(true);
     }, []);
 
-    // Xử lý khi nhấn Cancel trên Modal
-    const handleModalCancel = useCallback(() => {
-        setIsModalVisible(false); // Đóng modal
+    const handleModalCancelSetupSEQ = useCallback(() => {     // Xử lý khi nhấn Cancel trên Modal
+        setIsModalVisibleSetupSEQ(false); // Đóng modal
     }, []);
+
+    // Modal Setup SEQ
+    const showModalSelectBarge = useCallback(() => {
+        setIsModalVisibleSelectBarge(true);
+    }, []);
+
+    const handleModalCancelSelectBarge = useCallback(() => {     // Xử lý khi nhấn Cancel trên Modal
+        setIsModalVisibleSelectBarge(false); // Đóng modal
+    }, []);
+
+    const blocks = [
+        { name: "A0", rows: 5, tiers: 3 },
+        { name: "A1", rows: 3, tiers: 3 },
+        { name: "A2", rows: 4, tiers: 4 },
+        { name: "A3", rows: 4, tiers: 5 },
+    ];
+
+    const renderBlock = (block: any) => {
+        return (
+            <div key={block.name} style={{ margin: "20px 0", display: "flex", gap: "12px" }}>
+                {/* Tên Block */}
+                <div style={{ fontWeight: "bold", textAlign: "center", marginBottom: "10px" }}>
+                    <h1>{block.name}</h1>
+                </div>
+    
+                {/* Container tổng */}
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                    {/* Lưới chính và Trục Y */}
+                    <div style={{ display: "flex" }}>
+                        {/* Trục Y (Tier) */}
+                        <div style={{ display: "flex", flexDirection: "column", marginRight: "5px", gap: "2px" }}>
+                            {Array.from({ length: block.tiers }).map((_, tierIndex) => (
+                                <div
+                                    key={`tier-${tierIndex}`}
+                                    style={{
+                                        height: "40px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        fontWeight: "bold",
+                                    }}
+                                >
+                                    {tierIndex + 1} {/* Số thứ tự của Tier */}
+                                </div>
+                            ))}
+                        </div>
+    
+                        {/* Lưới chính */}
+                        <div>
+                            {/* Lưới (rows x tiers) */}
+                            <div
+                                style={{
+                                    display: "grid",
+                                    gridTemplateColumns: `repeat(${block.rows}, 40px)`,
+                                    gridTemplateRows: `repeat(${block.tiers}, 40px)`,
+                                    gap: "2px",
+                                }}
+                            >
+                                {Array.from({ length: block.tiers }).map(() =>
+                                    Array.from({ length: block.rows }).map((_, index) => (
+                                        <div
+                                            key={`cell-${index}`}
+                                            style={{
+                                                width: "40px",
+                                                height: "40px",
+                                                border: "1px solid black",
+                                                backgroundColor: "lightgray",
+                                            }}
+                                        ></div>
+                                    ))
+                                )}
+                            </div>
+    
+                            {/* Trục X (Row) nằm dưới */}
+                            <div
+                                style={{
+                                    display: "grid",
+                                    gridTemplateColumns: `repeat(${block.rows}, 40px)`,
+                                    marginTop: "5px",
+                                }}
+                            >
+                                {Array.from({ length: block.rows }).map((_, rowIndex) => (
+                                    <div
+                                        key={`row-label-${rowIndex}`}
+                                        style={{
+                                            width: "40px",
+                                            height: "20px",
+                                            textAlign: "center",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            fontWeight: "bold",
+                                        }}
+                                    >
+                                        {rowIndex + 1} {/* Số thứ tự của Row */}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    };
 
     useEffect(() => {
         setIsClient(true);
@@ -147,22 +280,54 @@ const MainScreen: React.FC = () => {
     return (
         <>
             <div className="mainScreen-area">
+                <Modal
+                    title={t("selectBarge")}
+                    visible={isModalVisibleSelectBarge}
+                    // onOk={handleModalOk}
+                    onCancel={handleModalCancelSelectBarge}
+                >
+                    <AgGridComponent rowData={rowDataBarge} columnDefs={columnDefsBarge} gridRef={gridRef} maxRowsVisible={5} />
+                </Modal>
                 <div style={{ width: "20%", gap: "12px" }}>
                     <Form form={form} layout="vertical">
                         <div className="filter-container">
                             <div className="setting-form" style={{ padding: "10px 12px" }}>
-                                <div className="design-area">
-                                    <div style={{ padding: "0px" }}>
-                                        <Form.Item name="profile">
-                                            <Image quality={100} width={20} height={20} src="/assets/image/action/tsContextHelp.png" alt="qq" />
-                                        </Form.Item>
+                                <div className="row-action">
+                                    <div className="design-area">
+                                        <div style={{ padding: "0px" }}>
+                                            <Form.Item name="profile">
+                                                <Image quality={100} width={20} height={20} src="/assets/image/action/tsContextHelp.png" alt="qq" />
+                                            </Form.Item>
+                                        </div>
+                                        <div style={{ padding: "0px" }}>
+                                            <Form.Item name="color">
+                                                <Image quality={100} width={20} height={20} src="/assets/image/action/tsColor.png" alt="qq" />
+                                            </Form.Item>
+                                        </div>
                                     </div>
-                                    <div style={{ padding: "0px" }}>
-                                        <Form.Item name="color">
-                                            <Image quality={100} width={20} height={20} src="/assets/image/action/tsColor.png" alt="qq" />
-                                        </Form.Item>
+
+                                    <div>
+                                        <Button
+                                            onClick={showModalSelectBarge}
+                                            className="btn-query"
+                                            htmlType="submit"
+                                            style={{
+                                                height: "36px",
+                                                border: "1px solid #5dc9ef",
+                                                borderRadius: "4px",
+                                                fontWeight: "bold",
+                                                backgroundColor: "white",
+                                                color: "#5dc9ef",
+                                                opacity: "1",
+                                                // width: "100%"
+                                            }}
+                                        >
+                                            {/* <FaSortAmountDown size={20} /> */}
+                                            {t("selectBarge")} {/* Statistics */}
+                                        </Button>
                                     </div>
                                 </div>
+
                             </div>
 
                             <div className="setting-form">
@@ -371,19 +536,23 @@ const MainScreen: React.FC = () => {
                     </Form>
                 </div>
 
-                <div style={{ width: "80%" }}>
-                    <Image quality={100} width={1000} height={700} src="/assets/image/block.png" alt="qq" />
+                <div style={{ width: "80%", paddingLeft: "100px" }}>
+                    {/* <Image quality={100} width={1000} height={700} src="/assets/image/block.png" alt="qq" /> */}
+                    {blocks
+                .filter((block) => block.rows > 0 && block.tiers > 0)
+                .map((block) => renderBlock(block))}
                 </div>
 
                 {isOverlayVisible && (
                     <div className="mainScreen-area2">
                         <Modal
                             title={t("setupSEQ")}
-                            visible={isModalVisible}
+                            visible={isModalVisibleSetupSEQ}
                             // onOk={handleModalOk}
-                            onCancel={handleModalCancel}
+                            onCancel={handleModalCancelSetupSEQ}
                         >
-                            <AgGridComponent rowData={rowDataSequence} columnDefs={columnDefsSequence} gridRef={gridRef} maxRowsVisible={12} />
+                            <AgGridComponent rowData={rowDataSequence} columnDefs={columnDefsSequence} gridRef={gridRef} maxRowsVisible={5} columnFlex={1}
+                            />
                         </Modal>
                         <div className="overlay-header">
                             <Button
@@ -406,7 +575,7 @@ const MainScreen: React.FC = () => {
                             </Button>
 
                             <Button
-                                onClick={showModal}
+                                onClick={showModalSetupSEQ}
                                 className="btn-query"
                                 htmlType="submit"
                                 style={{

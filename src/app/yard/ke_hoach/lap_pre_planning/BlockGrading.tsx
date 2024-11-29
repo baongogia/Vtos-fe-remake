@@ -20,6 +20,9 @@ const BlockGrading: React.FC = () => {
   const t = useTranslations("BlockGrading");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<BlockGrading[]>([]); // Track các dòng đã được chỉnh sửa
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
 
   const [rowData, setRowData] = useState<BlockGrading[]>(
     Array.from({ length: 10 }, (_, index) => ({
@@ -28,10 +31,6 @@ const BlockGrading: React.FC = () => {
       bayOrderByDesc: false,
     }))
 );
-
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const gridRef = useRef<AgGridReact>(null);
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "block", headerName: t("block"), editable: false },
