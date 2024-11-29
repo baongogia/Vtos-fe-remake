@@ -382,6 +382,134 @@ function LayoutContent({
         </section>
       </section>
     );
+  } else if (layoutType === 9) {
+    return (
+      <section>
+        <section
+          style={{
+            width: "100%",
+            backgroundColor: "#fff",
+            padding: "12px",
+            marginBottom: "12px",
+            borderRadius: "10px",
+            border: "1px solid #e0e0e0",
+          }}
+        >
+          {content1}
+        </section>
+        <section
+          style={{
+            display: "flex",
+            gap: "12px",
+            backgroundColor: "transparent",
+            borderRadius: "10px",
+          }}
+        >
+          <section
+            style={{
+              flex: 7,
+              width: "70%",
+              borderRadius: "10px",
+            }}
+          >
+            <section
+              style={{
+                width: "100%",
+                backgroundColor: "#fff",
+                padding: "12px",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content2}
+            </section>
+            <section
+              style={{
+                width: "100%",
+                backgroundColor: "#fff",
+                padding: "12px",
+                marginTop: "12px",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content3}
+            </section>
+          </section>
+        </section>
+      </section>
+    );
+  } else if (layoutType === 10) {
+    return (
+      <section>
+        <section
+          style={{
+            width: "100%",
+            backgroundColor: "#fff",
+            padding: "12px",
+            marginBottom: "12px",
+            borderRadius: "10px",
+            border: "1px solid #e0e0e0",
+          }}
+        >
+          {content1}
+        </section>
+        <section
+          style={{
+            display: "flex",
+            gap: "12px",
+            backgroundColor: "transparent",
+            borderRadius: "10px",
+          }}
+        >
+          <section
+            style={{
+              width: "100%",
+              display: "flex",
+              gap: 12,
+              borderRadius: "10px",
+            }}
+          >
+            <section
+              style={{
+                flex: 2,
+                width: "20%",
+                backgroundColor: "#fff",
+                padding: "12px",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content2}
+            </section>
+            <section
+              style={{
+                backgroundColor: "#fff",
+                padding: "12px",
+                flex: 8,
+                width: "80%",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content3}
+            </section>
+          </section>
+        </section>
+        <section
+          style={{
+            backgroundColor: "#fff",
+            padding: "12px",
+            marginTop: 12,
+            width: "100%",
+            border: "1px solid #e0e0e0",
+            borderRadius: "10px",
+          }}
+        >
+          {content4}
+        </section>
+      </section>
+    );
   }
 
   return null;

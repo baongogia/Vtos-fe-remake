@@ -12,7 +12,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrDetails, updateEmpty } from "@/services/om/api";
+import { getArr, getCntrDetails, getSeq, updateEmpty } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -61,6 +61,8 @@ const ChargeEmptyContainer: React.FC = () => {
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const mes = useTranslations("HandleNotion");
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
+  const [newArr, setNewArr] = useState([{ shipVoy: "" }]);
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
@@ -140,6 +142,9 @@ const ChargeEmptyContainer: React.FC = () => {
           });
         }
 
+        const shipCodeRes = await getArr();
+        setNewShipCode(shipCodeRes.data);
+
         const res = await getCntrDetails(
           searchFilter,
           contSize,
@@ -157,12 +162,39 @@ const ChargeEmptyContainer: React.FC = () => {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes]
   );
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
+
+  const handleRowSelection = async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (!selectedNodes || selectedNodes.length === 0) {
+      toast.warning("No row selected");
+      return;
+    }
+
+    // Lấy dòng đầu tiên được chọn
+    const selectedRow = selectedNodes[0]?.data;
+
+    if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
+      toast.error("Missing shipCD or shipYear in selected row");
+      return;
+    }
+
+    try {
+      // Gọi API getSeq với shipCD và shipYear
+      const response = await getSeq(selectedRow.shipCD, selectedRow.shipYear);
+      const updatedNewArr = response.data;
+
+      // Cập nhật state với kết quả trả về
+      setNewArr(updatedNewArr);
+    } catch (error: any) {
+      toast.error("Failed to fetch sequence", error);
+    }
+  };
 
   const onSaveSelectedRows = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -180,19 +212,18 @@ const ChargeEmptyContainer: React.FC = () => {
       cntrClass: row.cntrClassCD || "",
       cCangDen_new: row.portCD || "",
     }));
-    console.log("payload", payload);
     try {
       let res;
       for (const item of payload) {
         res = await updateEmpty(item);
       }
-      if (res?.data?.success) {
-        toast.success(mes("savesuccess"));
+      if (res?.status === 200) {
+        toast.success("Data saved successfully");
       } else {
-        toast.error(mes("savefail"));
+        toast.error("Failed to save data");
       }
     } catch (error: any) {
-      toast.error(error.response?.data);
+      toast.error(error.response?.data || "Error while saving data");
     }
   }, [mes]);
 
@@ -233,9 +264,35 @@ const ChargeEmptyContainer: React.FC = () => {
       { field: "cmdWeight", headerName: t("weight"), editable: true },
       { field: "cmStatus", headerName: t("containerStatus"), editable: true },
       // Trường chưa có
-      { field: "newShipKey", headerName: t("newShipKey"), editable: true },
-      { field: "newYear", headerName: t("newYear"), editable: true },
-      { field: "newTrip", headerName: t("newTrip"), editable: true },
+      {
+        field: "newShipKey",
+        headerName: t("newShipKey"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: newShipCode?.map((item) => item?.shipCD),
+        },
+      },
+      {
+        field: "newYear",
+        headerName: t("newYear"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: [{ shipYear: "2024" }, { shipYear: "2025" }]?.map(
+            (item) => item?.shipYear
+          ),
+        },
+      },
+      {
+        field: "newTrip",
+        headerName: t("newTrip"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: newArr?.map((item) => item?.shipVoy),
+        },
+      },
       {
         field: "tripExOut",
         headerName: t("tripExOut"),
@@ -255,7 +312,7 @@ const ChargeEmptyContainer: React.FC = () => {
       { field: "berthDate", headerName: t("berthDate"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, newArr, newShipCode] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -557,6 +614,7 @@ const ChargeEmptyContainer: React.FC = () => {
                 rowData={rowData}
                 columnDefs={columnDefs}
                 gridRef={gridRef}
+                onSelectionChanged={handleRowSelection}
                 maxRowsVisible={11}
                 columnFlex={0}
               />
