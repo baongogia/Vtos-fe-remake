@@ -36,6 +36,7 @@ interface AgGridComponentProps {
   columnFlex?: number; // New prop to allow users to define flex
   rowSelection?: "single" | "multiple";
   rownumber?: boolean;
+  gridOptions?: any; 
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -49,6 +50,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   columnFlex = 0, // The flex value passed by the user
   rowSelection = "multiple",
   rownumber = true,
+  gridOptions = {},
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -141,6 +143,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           suppressRowHoverHighlight={false}
           rowHeight={56}
           stopEditingWhenCellsLoseFocus={true}
+          gridOptions={gridOptions}
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"
           )}</span>`} // Thêm nội dung khi không có dữ liệu
