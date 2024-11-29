@@ -12,7 +12,12 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrDetails } from "@/services/om/api";
+import {
+  getArr,
+  getCntrDetails,
+  getSeq,
+  updateExpcancel,
+} from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -50,6 +55,9 @@ const CancelVesselTransfer: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
+  const [newArr, setNewArr] = useState([{ shipVoy: "" }]);
+
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
@@ -129,6 +137,9 @@ const CancelVesselTransfer: React.FC = () => {
           });
         }
 
+        const shipCodeRes = await getArr();
+        setNewShipCode(shipCodeRes.data);
+
         const res = await getCntrDetails(
           searchFilter,
           contSize,
@@ -146,12 +157,85 @@ const CancelVesselTransfer: React.FC = () => {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes]
   );
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
+
+  const handleRowSelection = async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (!selectedNodes || selectedNodes.length === 0) {
+      toast.warning("No row selected");
+      return;
+    }
+
+    // Lấy dòng đầu tiên được chọn
+    const selectedRow = selectedNodes[0]?.data;
+
+    if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
+      toast.error("Missing shipCD or shipYear in selected row");
+      return;
+    }
+
+    try {
+      // Gọi API getSeq với shipCD và shipYear
+      const response = await getSeq(selectedRow.shipCD, selectedRow.shipYear);
+      const updatedNewArr = response.data;
+
+      // Cập nhật state với kết quả trả về
+      setNewArr(updatedNewArr);
+    } catch (error: any) {
+      toast.error("Failed to fetch sequence", error);
+    }
+  };
+
+  const onSave = async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (!selectedNodes || selectedNodes.length === 0) {
+      toast.warning("No row selected");
+      return;
+    }
+
+    const selectedRow = selectedNodes[0]?.data;
+
+    if (!selectedRow) {
+      toast.error("No data found in selected row");
+      return;
+    }
+
+    // Tạo payload từ các trường được chọn
+    const payload = {
+      cMaTau_new: selectedRow.newShipKey || "DefaultValue",
+      cNam_new: selectedRow.newYear || "DefaultValue",
+      cChuyen_new: selectedRow.newTrip || "DefaultValue",
+      cCangDi_new: selectedRow.portCD || "DefaultValue",
+      cCangDen_new: selectedRow.pod || "DefaultValue",
+      cMaCang_new: selectedRow.fPod || "DefaultValue",
+      bookingNo: selectedRow.bookingNo || "DefaultValue",
+      cntrNo: selectedRow.cntrNo || "DefaultValue",
+      shipID: selectedRow.shipCD || "DefaultValue",
+      shipYear: selectedRow.shipYear || "DefaultValue",
+      shipVoy: selectedRow.shipVoy || "DefaultValue",
+      imExVoy: selectedRow.tripExOut || "DefaultValue",
+    };
+
+    console.log({ payload });
+
+    try {
+      const response = await updateExpcancel(payload); // Thay `/api/v1/endpoint` bằng endpoint thực tế
+      if (response.status === 200) {
+        toast.success("Data saved successfully");
+        // Thực hiện hành động cần thiết sau khi lưu thành công (nếu có)
+      } else {
+        toast.error("Failed to save data");
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error while saving data");
+    }
+  };
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
@@ -193,11 +277,37 @@ const CancelVesselTransfer: React.FC = () => {
         editable: false,
       },
       { field: "cmStatus", headerName: t("containerStatus"), editable: false },
-      // Trường chưa có
-      { field: "newShipKey", headerName: t("newShipKey"), editable: false },
-      { field: "newYear", headerName: t("newYear"), editable: false },
-      { field: "newTrip", headerName: t("newTrip"), editable: false },
-      // hết
+      // New update
+      {
+        field: "newShipKey",
+        headerName: t("newShipKey"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: newShipCode?.map((item) => item?.shipCD),
+        },
+      },
+      {
+        field: "newYear",
+        headerName: t("newYear"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: [{ shipYear: "2024" }, { shipYear: "2025" }]?.map(
+            (item) => item?.shipYear
+          ),
+        },
+      },
+      {
+        field: "newTrip",
+        headerName: t("newTrip"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: newArr?.map((item) => item?.shipVoy),
+        },
+      },
+      // End new update
       {
         field: "tripExOut",
         headerName: t("tripExOut"),
@@ -218,7 +328,7 @@ const CancelVesselTransfer: React.FC = () => {
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
       { field: "commandNo", headerName: t("commandNo"), editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, newShipCode, newArr] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -483,7 +593,11 @@ const CancelVesselTransfer: React.FC = () => {
                       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
 
-                    <ActionButtons isAddDelete onDelete={deleteRow} />
+                    <ActionButtons
+                      isAddDelete
+                      onDelete={deleteRow}
+                      onSave={onSave}
+                    />
                   </div>
                 </div>
               </Form>
@@ -493,6 +607,7 @@ const CancelVesselTransfer: React.FC = () => {
                 columnDefs={columnDefs}
                 gridRef={gridRef}
                 maxRowsVisible={11}
+                onSelectionChanged={handleRowSelection}
                 columnFlex={0}
               />
             </div>

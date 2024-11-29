@@ -12,7 +12,12 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrDetails, updateImpToExp } from "@/services/om/api";
+import {
+  getArr,
+  getCntrDetails,
+  getSeq,
+  updateImpToExp,
+} from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -61,6 +66,8 @@ const TemporaryImportForReExport: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
+  const [newArr, setNewArr] = useState([{ shipVoy: "" }]);
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
@@ -139,6 +146,8 @@ const TemporaryImportForReExport: React.FC = () => {
             value: cntrNo,
           });
         }
+        const shipCodeRes = await getArr();
+        setNewShipCode(shipCodeRes.data);
 
         const res = await getCntrDetails(
           searchFilter,
@@ -160,6 +169,33 @@ const TemporaryImportForReExport: React.FC = () => {
     [mes]
   );
 
+  const handleRowSelection = async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (!selectedNodes || selectedNodes.length === 0) {
+      toast.warning("No row selected");
+      return;
+    }
+
+    // Lấy dòng đầu tiên được chọn
+    const selectedRow = selectedNodes[0]?.data;
+
+    if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
+      toast.error("Missing shipCD or shipYear in selected row");
+      return;
+    }
+
+    try {
+      // Gọi API getSeq với shipCD và shipYear
+      const response = await getSeq(selectedRow.shipCD, selectedRow.shipYear);
+      const updatedNewArr = response.data;
+
+      // Cập nhật state với kết quả trả về
+      setNewArr(updatedNewArr);
+    } catch (error: any) {
+      toast.error("Failed to fetch sequence", error);
+    }
+  };
+
   const onSaveSelectedRows = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
@@ -168,18 +204,18 @@ const TemporaryImportForReExport: React.FC = () => {
     }
     const selectedRows = selectedNodes.map((node) => node.data);
     const payload: dtoCntrDetails[] = selectedRows.map((row) => ({
-      cMaTau_new: row.shipKey || "",
-      cNam_new: row.shipYear || "",
-      cChuyen_new: row.shipVoy || "",
+      cMaTau_new: row.newShipKey || "",
+      cNam_new: row.newYear || "",
+      cChuyen_new: row.newTrip || "",
       cCangDi_new: row.transistCD || "",
       cCangDen_new: row.portCD || "",
       cMaCang_new: row.pod || "",
       cSoBooking_new: row.bookingNo || "",
       cntrNo: row.cntrNo || "",
-      shipID: row.tripExOut || "",
+      shipID: row.shipCD || "",
       shipYear: row.shipYear,
       shipVoy: row.shipVoy || "",
-      imExVoy: `${row.imVoy || ""}/${row.exVoy || ""}`,
+      imExVoy: row.tripExOut || "",
       dMethodCD: row.dMethodCD || "",
       isLocal: row.isLocal || "",
     }));
@@ -240,9 +276,35 @@ const TemporaryImportForReExport: React.FC = () => {
       { field: "cmdWeight", headerName: t("weight"), editable: true },
       { field: "cmStatus", headerName: t("containerStatus"), editable: true },
       // Trường chưa có
-      { field: "newShipKey", headerName: t("newShipKey"), editable: true },
-      { field: "newYear", headerName: t("newYear"), editable: true },
-      { field: "newTrip", headerName: t("newTrip"), editable: true },
+      {
+        field: "newShipKey",
+        headerName: t("newShipKey"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: newShipCode?.map((item) => item?.shipCD),
+        },
+      },
+      {
+        field: "newYear",
+        headerName: t("newYear"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: [{ shipYear: "2024" }, { shipYear: "2025" }]?.map(
+            (item) => item?.shipYear
+          ),
+        },
+      },
+      {
+        field: "newTrip",
+        headerName: t("newTrip"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: newArr?.map((item) => item?.shipVoy),
+        },
+      },
       { field: "tripExOut", headerName: t("tripExOut"), editable: true },
       // hết
       { field: "isLocal", headerName: t("domesticOrForeign"), editable: true },
@@ -271,7 +333,7 @@ const TemporaryImportForReExport: React.FC = () => {
       { field: "dMethodCD", headerName: t("method"), editable: true },
       { field: "transistCD", headerName: t("transitPort"), editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, newArr, newShipCode] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -573,6 +635,7 @@ const TemporaryImportForReExport: React.FC = () => {
                 columnDefs={columnDefs}
                 gridRef={gridRef}
                 maxRowsVisible={11}
+                onSelectionChanged={handleRowSelection}
                 columnFlex={0}
               />
             </div>

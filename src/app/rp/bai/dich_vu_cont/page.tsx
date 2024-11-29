@@ -1,9 +1,603 @@
-import React from 'react'
+"use client";
+import "./style.scss";
+import React, { useState } from "react";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import LayoutContent from "@/components/layoutContent";
+import { Col, Divider, Row } from "antd";
+import { useTranslations } from "next-intl";
+import Cselect from "@/components/basicUI/Cselect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 
 function ContainerServices() {
+  const t = useTranslations("ContainerServices");
+
+  const [sizeCheckboxes, setSizeCheckboxes] = useState({
+    all: false,
+    "20": false,
+    "20HC": false,
+    "45": false,
+    "40": false,
+    "40HC": false,
+    "48": false,
+  });
+
+  const [httCheckboxes, setHttCheckboxes] = useState({
+    all: false,
+    payNow: false,
+    payLater: false,
+  });
+
+  // Handle changes for size checkboxes
+  interface SizeCheckboxes {
+    all: boolean;
+    "20": boolean;
+    "20HC": boolean;
+    "45": boolean;
+    "40": boolean;
+    "40HC": boolean;
+    "48": boolean;
+  }
+
+  const handleSizeChange = (key: keyof SizeCheckboxes) => {
+    if (key === "all") {
+      const newValue = !sizeCheckboxes.all;
+      setSizeCheckboxes({
+        all: newValue,
+        "20": newValue,
+        "20HC": newValue,
+        "45": newValue,
+        "40": newValue,
+        "40HC": newValue,
+        "48": newValue,
+      });
+    } else {
+      const updatedCheckboxes: SizeCheckboxes = {
+        ...sizeCheckboxes,
+        [key]: !sizeCheckboxes[key],
+        all: false, // Reset "all" when individual checkbox changes
+      };
+      if (Object.values(updatedCheckboxes).every((value) => value)) {
+        updatedCheckboxes.all = true;
+      }
+      setSizeCheckboxes(updatedCheckboxes);
+    }
+  };
+
+  // Handle changes for HTTT checkboxes
+  interface HttCheckboxes {
+    all: boolean;
+    payNow: boolean;
+    payLater: boolean;
+  }
+
+  const handleHttChange = (key: keyof HttCheckboxes) => {
+    if (key === "all") {
+      const newValue = !httCheckboxes.all;
+      setHttCheckboxes({
+        all: newValue,
+        payNow: newValue,
+        payLater: newValue,
+      });
+    } else {
+      const updatedCheckboxes: HttCheckboxes = {
+        ...httCheckboxes,
+        [key]: !httCheckboxes[key],
+        all: false, // Reset "all" when individual checkbox changes
+      };
+      if (Object.values(updatedCheckboxes).every((value) => value)) {
+        updatedCheckboxes.all = true;
+      }
+      setHttCheckboxes(updatedCheckboxes);
+    }
+  };
+
+  const columnDefs = [
+    { headerName: t("container"), field: "container" },
+    { headerName: t("operator"), field: "hangKhaiThac" },
+    { headerName: t("size"), field: "kichCo" },
+    { headerName: t("ISO size"), field: "kichCoISO" },
+    { headerName: t("direction"), field: "huong" },
+    { headerName: t("weight"), field: "trongLuong" },
+    { headerName: t("cargoType"), field: "loaiHang" },
+    { headerName: t("cargo"), field: "hangHoa" },
+    { headerName: t("owner"), field: "chuHang" },
+    { headerName: t("orderNumber"), field: "soLenh" },
+    { headerName: t("plan"), field: "phuongAn" },
+    { headerName: t("completionDate"), field: "ngayHoanTat" },
+    { headerName: t("modifiedBy"), field: "modifiedBy" },
+    { headerName: t("billOfLading"), field: "soVanDon" },
+    { headerName: t("bookingNumber"), field: "soBooking" },
+    { headerName: t("domesticOrForeign"), field: "hangNoiNgoai" },
+    { headerName: t("invoiceNumber"), field: "soHoaDon" },
+    { headerName: t("paymentMethod"), field: "httt" },
+    { headerName: t("yardPosition"), field: "viTriBai" },
+    { headerName: t("sealNumber"), field: "soNiemChi" },
+    { headerName: t("sealNumber1"), field: "soNiemChi1" },
+    { headerName: t("sealNumber2"), field: "soNiemChi2" },
+  ];
+
+  const rowData = [
+    {
+      container: "TDTU6704433",
+      hangKhaiThac: "DHL1",
+      kichCo: "40RF",
+      kichCoISO: "45R0",
+      huong: "IMPORT",
+      trongLuong: 4.6,
+      loaiHang: "EMPTY REEFER",
+      hangHoa: "",
+      chuHang: "0100100373",
+      soLenh: "2310160003",
+      phuongAn: "CUỐC PTI",
+      ngayHoanTat: "16/10/2023 3:06:31 CH",
+      modifiedBy: "CHIENNV",
+      soVanDon: "",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NGOẠI",
+      soHoaDon: "DR/2023/000089",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "213217048",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+    {
+      container: "HMMU2103245",
+      hangKhaiThac: "HMM",
+      kichCo: "20DC",
+      kichCoISO: "22G0",
+      huong: "IMPORT",
+      trongLuong: 29.25,
+      loaiHang: "GENERAL",
+      hangHoa: "SOSA",
+      chuHang: "0105006947",
+      soLenh: "2310040007",
+      phuongAn: "KIỂM HÓA",
+      ngayHoanTat: "04/10/2023 10:40:29 SA",
+      modifiedBy: "ANHNV",
+      soVanDon: "HDMUNKGA513464",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NGOẠI",
+      soHoaDon: "K23THA31",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "70263",
+      soNiemChi1: "T-0004720",
+      soNiemChi2: "",
+    },
+    {
+      container: "YMLU5327155",
+      hangKhaiThac: "OBS",
+      kichCo: "40RF",
+      kichCoISO: "45R0",
+      huong: "STORAGE EMP",
+      trongLuong: 5.0,
+      loaiHang: "EMPTY REEFER",
+      hangHoa: "",
+      chuHang: "0105006947",
+      soLenh: "2310160004",
+      phuongAn: "CUỐC PTI",
+      ngayHoanTat: "16/10/2023 12:39:06 SA",
+      modifiedBy: "CHIENNV",
+      soVanDon: "",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NỘI",
+      soHoaDon: "DR/2023/000090",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+    {
+      container: "TCNU7579060",
+      hangKhaiThac: "YML",
+      kichCo: "40HC",
+      kichCoISO: "45G0",
+      huong: "IMPORT",
+      trongLuong: 15.0,
+      loaiHang: "GENERAL",
+      hangHoa: "TFC",
+      chuHang: "0200508975-003",
+      soLenh: "2310130001",
+      phuongAn: "KIỂM HÓA",
+      ngayHoanTat: "13/10/2023 8:23:21 SA",
+      modifiedBy: "ANHNV",
+      soVanDon: "YMLUZ580049775",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NGOẠI",
+      soHoaDon: "K23THA43",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "70263",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+    {
+      container: "YMLU5327155",
+      hangKhaiThac: "OBS",
+      kichCo: "40RF",
+      kichCoISO: "45R0",
+      huong: "STORAGE EMP",
+      trongLuong: 5.0,
+      loaiHang: "EMPTY REEFER",
+      hangHoa: "",
+      chuHang: "0105006947",
+      soLenh: "2310160004",
+      phuongAn: "CUỐC PTI",
+      ngayHoanTat: "16/10/2023 12:39:06 SA",
+      modifiedBy: "CHIENNV",
+      soVanDon: "",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NỘI",
+      soHoaDon: "DR/2023/000090",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+    {
+      container: "TCNU7579060",
+      hangKhaiThac: "YML",
+      kichCo: "40HC",
+      kichCoISO: "45G0",
+      huong: "IMPORT",
+      trongLuong: 15.0,
+      loaiHang: "GENERAL",
+      hangHoa: "TFC",
+      chuHang: "0200508975-003",
+      soLenh: "2310130001",
+      phuongAn: "KIỂM HÓA",
+      ngayHoanTat: "13/10/2023 8:23:21 SA",
+      modifiedBy: "ANHNV",
+      soVanDon: "YMLUZ580049775",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NGOẠI",
+      soHoaDon: "K23THA43",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "70263",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+    {
+      container: "YMLU5327155",
+      hangKhaiThac: "OBS",
+      kichCo: "40RF",
+      kichCoISO: "45R0",
+      huong: "STORAGE EMP",
+      trongLuong: 5.0,
+      loaiHang: "EMPTY REEFER",
+      hangHoa: "",
+      chuHang: "0105006947",
+      soLenh: "2310160004",
+      phuongAn: "CUỐC PTI",
+      ngayHoanTat: "16/10/2023 12:39:06 SA",
+      modifiedBy: "CHIENNV",
+      soVanDon: "",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NỘI",
+      soHoaDon: "DR/2023/000090",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+    {
+      container: "TCNU7579060",
+      hangKhaiThac: "YML",
+      kichCo: "40HC",
+      kichCoISO: "45G0",
+      huong: "IMPORT",
+      trongLuong: 15.0,
+      loaiHang: "GENERAL",
+      hangHoa: "TFC",
+      chuHang: "0200508975-003",
+      soLenh: "2310130001",
+      phuongAn: "KIỂM HÓA",
+      ngayHoanTat: "13/10/2023 8:23:21 SA",
+      modifiedBy: "ANHNV",
+      soVanDon: "YMLUZ580049775",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NGOẠI",
+      soHoaDon: "K23THA43",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "70263",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+    {
+      container: "YMLU5327155",
+      hangKhaiThac: "OBS",
+      kichCo: "40RF",
+      kichCoISO: "45R0",
+      huong: "STORAGE EMP",
+      trongLuong: 5.0,
+      loaiHang: "EMPTY REEFER",
+      hangHoa: "",
+      chuHang: "0105006947",
+      soLenh: "2310160004",
+      phuongAn: "CUỐC PTI",
+      ngayHoanTat: "16/10/2023 12:39:06 SA",
+      modifiedBy: "CHIENNV",
+      soVanDon: "",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NỘI",
+      soHoaDon: "DR/2023/000090",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+
+    {
+      container: "TCNU7579060",
+      hangKhaiThac: "YML",
+      kichCo: "40HC",
+      kichCoISO: "45G0",
+      huong: "IMPORT",
+      trongLuong: 15.0,
+      loaiHang: "GENERAL",
+      hangHoa: "TFC",
+      chuHang: "0200508975-003",
+      soLenh: "2310130001",
+      phuongAn: "KIỂM HÓA",
+      ngayHoanTat: "13/10/2023 8:23:21 SA",
+      modifiedBy: "ANHNV",
+      soVanDon: "YMLUZ580049775",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NGOẠI",
+      soHoaDon: "K23THA43",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "70263",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+    {
+      container: "TCNU7579060",
+      hangKhaiThac: "YML",
+      kichCo: "40HC",
+      kichCoISO: "45G0",
+      huong: "IMPORT",
+      trongLuong: 15.0,
+      loaiHang: "GENERAL",
+      hangHoa: "TFC",
+      chuHang: "0200508975-003",
+      soLenh: "2310130001",
+      phuongAn: "KIỂM HÓA",
+      ngayHoanTat: "13/10/2023 8:23:21 SA",
+      modifiedBy: "ANHNV",
+      soVanDon: "YMLUZ580049775",
+      soBooking: "",
+      hangNoiNgoai: "HÀNG NGOẠI",
+      soHoaDon: "K23THA43",
+      httt: "THU NGAY",
+      viTriBai: "",
+      soNiemChi: "70263",
+      soNiemChi1: "",
+      soNiemChi2: "",
+    },
+  ];
   return (
-    <div>ContainerServices</div>
-  )
+    <LayoutContent
+      layoutType={9}
+      content1={
+        <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
+          <Col span={4}>
+            <Row gutter={[12, 12]}>
+              <Col span={24}>
+                <CdatePicker
+                  className="full"
+                  label={t("fromday")}
+                  placeholder={""}
+                ></CdatePicker>
+              </Col>
+              <Col span={24}>
+                <CdatePicker
+                  className="full"
+                  label={t("today")}
+                  placeholder={""}
+                ></CdatePicker>
+              </Col>
+            </Row>
+          </Col>
+
+          <Col span={7}>
+            <Row gutter={[12, 12]}>
+              <Col span={12}>
+                <Cselect className="full" label={t("operator")}></Cselect>
+              </Col>
+              <Col span={12}>
+                <Cselect
+                  className="full"
+                  label={t("domestic/foreign")}
+                ></Cselect>
+              </Col>
+              <Col span={12}>
+                <Cselect className="full" label={t("option")}></Cselect>
+              </Col>
+              <Col span={12}>
+                <Cselect className="full" label={t("direction")}></Cselect>
+              </Col>
+            </Row>
+          </Col>
+
+          <Col className="gutter-row" span={0.5}>
+            <Divider
+              type="vertical"
+              style={{
+                height: 100,
+                margin: 0,
+              }}
+            />
+          </Col>
+
+          <Col style={{ alignSelf: "flex-start" }} span={2}>
+            <p style={{ fontWeight: 600, marginBottom: 8 }}>{t("size")}</p>
+            <CcheckBox
+              className="custom-checkbox"
+              checked={sizeCheckboxes.all}
+              onChange={() => handleSizeChange("all")}
+            >
+              {t("all")}
+            </CcheckBox>
+          </Col>
+
+          <Col span={5}>
+            <Row gutter={[12, 4]}>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={sizeCheckboxes["20"]}
+                  onChange={() => handleSizeChange("20")}
+                >
+                  {"20'"}
+                </CcheckBox>
+              </Col>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={sizeCheckboxes["20HC"]}
+                  onChange={() => handleSizeChange("20HC")}
+                >
+                  {"20'HC"}
+                </CcheckBox>
+              </Col>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={sizeCheckboxes["45"]}
+                  onChange={() => handleSizeChange("45")}
+                >
+                  {"45'"}
+                </CcheckBox>
+              </Col>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={sizeCheckboxes["40"]}
+                  onChange={() => handleSizeChange("40")}
+                >
+                  {"40'"}
+                </CcheckBox>
+              </Col>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={sizeCheckboxes["40HC"]}
+                  onChange={() => handleSizeChange("40HC")}
+                >
+                  {"40'HC"}
+                </CcheckBox>
+              </Col>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={sizeCheckboxes["48"]}
+                  onChange={() => handleSizeChange("48")}
+                >
+                  {"48'"}
+                </CcheckBox>
+              </Col>
+            </Row>
+          </Col>
+
+          <Col className="gutter-row" span={0.5}>
+            <Divider
+              type="vertical"
+              style={{
+                height: 100,
+                margin: 0,
+              }}
+            />
+          </Col>
+
+          <Col style={{ alignSelf: "flex-start" }} span={5}>
+            <Row gutter={[12, 4]}>
+              <Col style={{ marginBottom: 8 }} span={24}>
+                <p style={{ fontWeight: 600 }}>HTTT</p>
+              </Col>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={httCheckboxes.all}
+                  onChange={() => handleHttChange("all")}
+                >
+                  {t("all")}
+                </CcheckBox>
+              </Col>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={httCheckboxes.payNow}
+                  onChange={() => handleHttChange("payNow")}
+                >
+                  {t("pay now")}
+                </CcheckBox>
+              </Col>
+              <Col span={8}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={httCheckboxes.payLater}
+                  onChange={() => handleHttChange("payLater")}
+                >
+                  {t("pay later")}
+                </CcheckBox>
+              </Col>
+            </Row>
+          </Col>
+        </Row>
+      }
+      content2={
+        <>
+          <AgGridComponent
+            rowData={rowData}
+            columnDefs={columnDefs}
+            maxRowsVisible={12}
+            columnFlex={0}
+            gridRef={React.createRef()}
+          />
+        </>
+      }
+      content3={
+        <Row gutter={[12, 12]}>
+          <Col span={11}>
+            <p style={{ fontWeight: 600 }}>20 F: 1</p>
+          </Col>
+          <Col span={11}>
+            <p style={{ fontWeight: 600 }}>20 E: 0</p>
+          </Col>
+          <Col span={2}>
+            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: 4</p>
+          </Col>
+          <Col span={11}>
+            <p style={{ fontWeight: 600 }}>20 F: 1</p>
+          </Col>
+          <Col span={11}>
+            <p style={{ fontWeight: 600 }}>20 F: 1</p>
+          </Col>
+          <Col span={2}>
+            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: 4</p>
+          </Col>
+          <Col span={11}>
+            <p style={{ fontWeight: 600 }}>20 F: 1</p>
+          </Col>
+          <Col span={11}>
+            <p style={{ fontWeight: 600 }}>20 F: 1</p>
+          </Col>
+          <Col span={2}>
+            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 4</p>
+          </Col>
+        </Row>
+      }
+    />
+  );
 }
 
-export default ContainerServices
+export default ContainerServices;

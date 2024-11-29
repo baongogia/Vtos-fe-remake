@@ -20,9 +20,24 @@ export const getReeferMonitorDetail = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/om/reefer-monitor-detail?${queryString}`);
 };
 //cắm rút container lạnh
-export const getRefeerOnOff = (searchFilter = []) => {
+export const getRefeerOnOff = (
+  searchFilter = [],
+  chkStore?: boolean,
+  fromDate?: string,
+  toDate?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/plugin-out-cont?${queryString}`);
+  let url = `/v1/om/plugin-out-cont?${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  if (chkStore) {
+    url += `&chkStore=${chkStore}`;
+  }
+  return api.get(url);
 };
 
 export const addRefeerOnOff = (data: dtoRfOnOffCommand) => {
@@ -435,4 +450,23 @@ export const reconcileExport = (
     url += `&oprCD=${oprCD}`;
   }
   return api.get(url);
+};
+// Chuyến mới
+export const getSeq = (shipCD: string, shipYear: string) => {
+  let url = `/v1/om/get-seq?`;
+  if (shipCD !== undefined) {
+    url += `&shipCD=${shipCD}`;
+  }
+  if (shipYear !== undefined) {
+    url += `&shipYear=${shipYear}`;
+  }
+  return api.get(url);
+};
+// Mã tàu mới
+export const getArr = () => {
+  return api.get(`/v1/om/get-arrange-vessel-name`);
+};
+
+export const updateExpcancel = (data: dtoCntrDetails) => {
+  return api.put("/v1/om/exp-cancel", data);
 };
