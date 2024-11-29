@@ -26,10 +26,10 @@ export interface dtoRfOnOffCommand {
   cvRow?: string | null;
   cvTier?: string | null;
   temperature?: string | null;
-  dateIn?: string | null;
-  dateOut?: string | null;
-  datePlugIn?: string | null;
-  datePlugOut?: string | null;
+  dateIn?: Date | null;
+  dateOut?: Date | null;
+  datePlugIn?: Date | null;
+  datePlugOut?: Date | null;
   inTemp?: string | null;
   outTemp?: string | null;
   note?: string | null;

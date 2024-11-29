@@ -12,11 +12,20 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
 import { deteleRefeerOnOff, getRefeerOnOff } from "@/services/om/api";
-import { ColDef } from "@ag-grid-community/core";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Radio, RadioChangeEvent, Row } from "antd";
+import {
+  Button,
+  Col,
+  DatePicker,
+  Form,
+  Radio,
+  RadioChangeEvent,
+  Row,
+} from "antd";
 import { CheckboxProps } from "antd/lib";
+import dayjs from "dayjs";
 import moment from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -36,6 +45,10 @@ interface FormValues {
 interface UpdatedRow {
   id: string;
   updatedFields: { field: string; oldValue: any; newValue: any }[];
+}
+interface ChangedValue {
+  id: string; // id là kiểu number
+  data: { [key: string]: string }; // data là đối tượng chứa các trường với giá trị string
 }
 
 function PlugUnPlugReeferContainer() {
@@ -65,7 +78,7 @@ function PlugUnPlugReeferContainer() {
       fromDate?: string,
       toDate?: string,
       containerNo?: string,
-      isChecked?: boolean,
+      chkStore?: boolean,
       unPlugged?: string
     ) => {
       if (!shipKeyFromForm) {
@@ -88,32 +101,6 @@ function PlugUnPlugReeferContainer() {
             type: FilterOperationType.Contains,
             value: cntrClassCD,
           });
-        if (isChecked)
-          searchFilter.push({
-            key: "cntrDetail.cmStatus",
-            type: FilterOperationType.Ne,
-            value: "D",
-          });
-        if (isChecked)
-          searchFilter.push({
-            key: "cntrDetail.cmStatus",
-            type: FilterOperationType.Ne,
-            value: "B",
-          });
-        if (fromDate) {
-          searchFilter.push({
-            key: "dateIn",
-            type: FilterOperationType.Gte,
-            value: new Date(fromDate).toISOString(),
-          });
-        }
-        if (toDate) {
-          searchFilter.push({
-            key: "dateIn",
-            type: FilterOperationType.Lte,
-            value: new Date(toDate).toISOString(),
-          });
-        }
         if (containerNo) {
           searchFilter.push({
             key: "cntrNo",
@@ -145,8 +132,20 @@ function PlugUnPlugReeferContainer() {
             value: null,
           });
         }
+        const queryParams: any[] = [searchFilter];
+        if (chkStore) {
+          queryParams.push(chkStore);
+        } else {
+          queryParams.push(false);
+          queryParams.push(
+            fromDate ? dayjs(fromDate).toISOString() : dayjs().toISOString()
+          );
+          queryParams.push(
+            toDate ? dayjs(toDate).toISOString() : dayjs().toISOString()
+          );
+        }
 
-        const res = await getRefeerOnOff(searchFilter);
+        const res = await getRefeerOnOff(...queryParams);
 
         setRowData(res.data.data);
       } catch (error: any) {
@@ -155,6 +154,38 @@ function PlugUnPlugReeferContainer() {
     },
     []
   );
+
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    const id = event.data.id; // Lấy id, giá trị mới và tên trường
+    const fieldName: any = event.colDef.field;
+    const newValue = event.newValue;
+    setChangedValues((prevChangedValues) => {
+      // Kiểm tra xem id đã có trong mảng chưa
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+
+      if (existingItemIndex !== -1) {
+        // Nếu đã có, cập nhật giá trị của trường tương ứng trong phần data
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        // Nếu chưa có, thêm một đối tượng mới vào mảng
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
+  }, []);
+
+  console.log({ changedValues }); // Kiểm tra mảng thay đổi
 
   // Effect to initialize client-side rendering
   useEffect(() => setIsClient(true), []);
@@ -202,6 +233,7 @@ function PlugUnPlugReeferContainer() {
           );
         });
       });
+      console.log({ updatedRows });
 
       try {
         // Giả sử gọi API để lưu thay đổi
@@ -238,8 +270,8 @@ function PlugUnPlugReeferContainer() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "shipCode", headerName: t("shipNo"), editable: false },
-      { field: "shipYear", headerName: t("year"), editable: false },
+      { field: "shipCode", headerName: t("shipNo"), editable: true },
+      { field: "shipYear", headerName: t("year"), editable: true },
       { field: "shipVoy", headerName: t("trip"), editable: false },
       { field: "huong", headerName: t("direction"), editable: false },
       {
@@ -406,10 +438,21 @@ function PlugUnPlugReeferContainer() {
       {
         field: "datePlugIn",
         headerName: t("plugDate"),
-        editable: false,
+        editable: true,
         valueFormatter: (params) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng lại khi hiển thị
+        },
+        cellEditor: (params: any) => {
+          return (
+            <DatePicker
+              showTime
+              value={params.value ? dayjs(params.value) : null}
+              onChange={(date) =>
+                params.setValue(date ? date.format("DD/MM/YYYY HH:mm:ss") : "")
+              }
+            />
+          );
         },
       },
       {
@@ -620,6 +663,10 @@ function PlugUnPlugReeferContainer() {
             onFinish={onFinish}
             className="from-quey"
             layout="vertical"
+            initialValues={{
+              fromDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
+              toDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
+            }}
           >
             <div className="plug-container">
               <div className="plug-container__section1">
@@ -653,7 +700,7 @@ function PlugUnPlugReeferContainer() {
                         rules={[
                           ({ getFieldValue }) => ({
                             validator(_, value) {
-                              const endDate = getFieldValue("toDate");
+                              const endDate = getFieldValue("datePlugOut");
                               if (
                                 !value ||
                                 !endDate ||
@@ -669,19 +716,21 @@ function PlugUnPlugReeferContainer() {
                         ]}
                       >
                         <CdatePicker
+                          label="Từ ngày"
+                          placeholder="date"
                           showTime
-                          placeholder={t("fromDate")}
                           style={{ width: "100%", height: "36px" }}
+                          format="YYYY-MM-DD  HH:mm:ss"
                         />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row col-gap" span={24}>
                       <Form.Item
-                        name=""
+                        name="toDate"
                         rules={[
                           ({ getFieldValue }) => ({
                             validator(_, value) {
-                              const startDate = getFieldValue("fromDate");
+                              const startDate = getFieldValue("datePlugIn");
                               if (
                                 !value ||
                                 !startDate ||
@@ -697,9 +746,11 @@ function PlugUnPlugReeferContainer() {
                         ]}
                       >
                         <CdatePicker
+                          placeholder="date"
+                          label="Đến ngày"
                           showTime
-                          placeholder={t("toDate")}
                           style={{ width: "100%", height: "36px" }}
+                          format="YYYY-MM-DD HH:mm:ss"
                         />
                       </Form.Item>
                     </Col>
@@ -783,6 +834,7 @@ function PlugUnPlugReeferContainer() {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
             />
