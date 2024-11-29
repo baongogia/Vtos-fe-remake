@@ -1,5 +1,3 @@
-import { store } from "@/lib/store";
-import { setAuthData } from "@/lib/store/slices/loginSlice";
 import axios from "axios";
 import dotenv from "dotenv";
 dotenv.config();
@@ -7,11 +5,24 @@ const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_HOST_API,
 });
 
+function getCookie(name: string) {
+  const value = `; ${document.cookie}`;
+  console.log(value);
+
+  const parts = value.split(`; ${name}=`);
+  console.log(parts);
+
+  if (parts.length === 2) return parts.pop()?.split(";").shift();
+  return undefined;
+}
+
 // Add a request interceptor
 api.interceptors.request.use(
   async function (config) {
-    const token = store.getState().auth.accessToken;
-    const refreshToken = store.getState().auth.refreshToken;
+    // const token = store.getState().auth.accessToken;
+    // const refreshToken = store.getState().auth.refreshToken;
+    const token = getCookie("token"); // Lấy token từ cookie
+    const refreshToken = getCookie("refreshToken"); // Lấy refreshToken từ cookie
     //chạy trước khi call api
     // const token = localStorage.getItem("token");
     //set token cho api
@@ -22,10 +33,18 @@ api.interceptors.request.use(
       const currentDate = Math.floor(Date.now() / 1000);
       const expDate = payload.exp;
       const timeLeft = expDate - currentDate;
-      if (timeLeft > 0 && timeLeft < 8) {
+      const timeLeftInMinutes = Math.floor(timeLeft / 60);
+      console.log(timeLeftInMinutes);
+
+      if (timeLeftInMinutes > 0 && timeLeftInMinutes < 8) {
         try {
-          const res = await axios.post("/v1/auth/refresh-token", refreshToken);
-          store.dispatch(setAuthData(res.data));
+          const res = await axios.post(
+            `${process.env.NEXT_PUBLIC_HOST_API}v1/auth/refresh-token`,
+            { refreshToken: refreshToken }
+          );
+          // store.dispatch(setAuthData(res.data));
+          document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
+          document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
         } catch (error) {
           console.log("Error: " + error);
         }

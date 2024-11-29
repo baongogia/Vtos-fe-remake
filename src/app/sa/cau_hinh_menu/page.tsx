@@ -262,9 +262,10 @@ function MenuConfiguration() {
           if (item.type === "parent") {
             acc.push(item);
             // Nếu menu cha được mở, thêm các menu con vào
-            if (item.isExpanded && item.menu === row.menu) {
+            if (item.isExpanded) {
               const children = gridData.find(
-                (r) => r.menu === item.menu
+                (parent) =>
+                  parent.menu === item.menu && parent.type === "parent"
               )?.children;
               if (children) {
                 acc.push(

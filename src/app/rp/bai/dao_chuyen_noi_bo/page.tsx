@@ -1,9 +1,30 @@
-import React from 'react'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import { Tabs } from "antd";
+import { TabsProps } from "antd/lib";
+import { useTranslations } from "next-intl";
+import Detail from "./Detail";
+import General from "./General";
 
 function InternalYardRelocation() {
+  const t = useTranslations("InternalYardRelocation");
+  const items: TabsProps["items"] = [
+    {
+      key: "1",
+      label: t("detail"),
+      children: <Detail />,
+    },
+    {
+      key: "2",
+      label: t("general"), // Translated key for "Đã đặt Trước"
+      children: <General />,
+    },
+  ];
   return (
-    <div>InternalYardRelocation</div>
-  )
+    <div style={{ backgroundColor: "white", height: 150 }} className="">
+      <Tabs items={items} tabBarStyle={{ paddingLeft: 12 }} />
+    </div>
+  );
 }
 
-export default InternalYardRelocation
+export default InternalYardRelocation;

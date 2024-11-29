@@ -68,6 +68,7 @@ function User() {
       }
       const updatedData = res.map((user: dtoUser) => ({
         ...user,
+        // tạo thêm thuộc tính để thực hiện hàm add
         credentials: [{ value: "" }],
       }));
       setRowData(updatedData);
@@ -92,13 +93,18 @@ function User() {
         field: "groups.name",
         headerName: t("userGroup"),
         valueGetter: (params) => {
-          const group = params.data.groups && params.data.groups[0];
-          return group ? group.name : "";
+          if (params.data.groups && params.data.groups[0]) {
+            return params.data.groups[0].name; // Lấy tên của nhóm đầu tiên
+          }
+          return ""; // Trả về chuỗi rỗng nếu không có nhóm
         },
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: roleOption.map((role) => role.roleName),
+          values:
+            roleOption.length > 0
+              ? roleOption.map((role) => role.roleName)
+              : [],
         },
         onCellValueChanged: (event) => {
           const selectedRoleName = event.newValue;
@@ -131,13 +137,6 @@ function User() {
         field: "credentials.value",
         headerName: t("password"),
         editable: true,
-        // valueGetter: (params) => {
-        //   return params.data.credentials
-        //     ? params.data.credentials
-        //         .map((password: any) => password.value)
-        //         .join(", ")
-        //     : "";
-        // },
         valueFormatter: () => "*****",
       },
       {
@@ -148,7 +147,7 @@ function User() {
       },
       { field: "dob", headerName: t("dob"), editable: true },
       { field: "email", headerName: t("email"), editable: true },
-      { field: "status", headerName: t("status"), editable: true },
+      { field: "enabled", headerName: t("status"), editable: true },
     ],
     [t, validationErrors, roleOption] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -165,15 +164,18 @@ function User() {
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    // Kiểm tra xem hàng chỉnh sửa có tồn tại không
     setEditedRows((prev) => {
       const existingRow = prev.find(
         (row) => row.username === event.data.username
       );
+      // Tồn tại thì cập nhật, không thì trả cũ
       if (existingRow) {
         return prev.map((row) =>
           row.username === event.data.username
             ? {
-                ...event.data,
+                ...event.data, // Cập nhật dữ liệu hàng mới
+                // check cột password có thay đổi hay không
                 credentials:
                   event.colDef.field === "credentials.value"
                     ? [{ value: event.newValue }]
@@ -191,31 +193,32 @@ function User() {
 
   const validateRowData = useCallback(
     (data: dtoUser): boolean => {
-      // Retrieve or set default status
+      // lấy status của username, nếu k đặt mặc định là false
       const currentStatus = rowStatus.get(data.username) || {
         isSaved: false,
         isError: false,
       };
-      // Skip validation if the row is already saved
+      // Nếu hàng hợp lệ, return true
       if (currentStatus.isSaved) {
         return true;
       }
+      // biến để theo dõi tính hợp lệ
       let isValid = true;
       const newErrors: string[] = [];
-      // Apply validation checks
+      // Nhận vào field, value, type. Nếu k hợp lệ thì push username vào mảng newErrors
       if (!validateField(t("userID"), data.username, true)) {
         newErrors.push("username");
         isValid = false;
       }
       setValidationErrors(newErrors);
-      // Update rowStatus with the current validation outcome
+      // Cập nhật trạng thái hàng
       setRowStatus((prevStatus) =>
         new Map(prevStatus).set(data.username, {
           isSaved: isValid,
           isError: !isValid,
         })
       );
-      // Update rowData with validation result
+      // Cập nhật dữ liệu hàng
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           row.username === data.username
@@ -237,6 +240,7 @@ function User() {
         return acc;
       }, [] as dtoUser[]);
 
+      //Tìm các hàng mà id đã tồn tại trong rowDataTemp nhưng nội dung khác nhau
       const duplicateRows = editedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
@@ -245,6 +249,7 @@ function User() {
         )
       );
 
+      // Hiển thị lỗi nếu trùng lặp
       if (duplicateRows.length > 0) {
         setValidationErrors(
           duplicateRows.map((row) => t("duplicateID", { id: row.id }))
@@ -253,9 +258,11 @@ function User() {
         return;
       }
 
+      // Xử lý các hàng có id ko tồn tại trong rowDataTemp (thêm mới)
       const newRows = uniqueEditedRows.filter(
         (row) => !rowDataTemp.some((existing) => existing.id === row.id)
       );
+      // Xử lý các hàng có id tồn tại trong rowDataTemp (update)
       const updatedRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some((existing) => existing.id === row.id)
       );
@@ -278,7 +285,7 @@ function User() {
           return;
         }
 
-        // Xử lý thêm dòng mới
+        // Xử lý thêm dòng mới, lọc các trường có giá trị undefined hoặc ""
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
@@ -320,7 +327,7 @@ function User() {
               // Gửi yêu cầu cập nhật thông tin người dùng
               await updateUserProfile(row.id, rowDataForProfileUpdate);
 
-              // Gửi yêu cầu cập nhật mật khẩu nếu cần
+              // Gửi yêu cầu cập nhật mật khẩu
               if (rowDataForPasswordUpdate) {
                 await updateUserPassword(row.id, rowDataForPasswordUpdate);
               }
@@ -379,8 +386,8 @@ function User() {
           emailVerified: true,
           enabled: true,
           attributes: {
-            phone: "",
-            birthday: "",
+            phone: [""],
+            birthday: [""],
           },
           groups: [
             {
