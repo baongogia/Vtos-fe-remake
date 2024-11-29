@@ -144,7 +144,7 @@ const SelectBarge: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={5}
               columnFlex={1}
             />
           </>

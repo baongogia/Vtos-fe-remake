@@ -10,17 +10,26 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import {
-    AiOutlineBuild,
-    AiOutlineGlobal,
-    AiOutlineHome,
-    AiOutlineProduct,
-    AiOutlineProfile,
-    AiOutlineShoppingCart,
-    AiOutlineSolution,
-    AiOutlineTeam,
-    AiOutlineTruck,
+    AiOutlineBarChart,
+    AiOutlineCalculator,
+    AiOutlineDatabase,
+    AiOutlineExclamationCircle,
+    AiOutlineFileAdd,
+    AiOutlineFileDone,
+    AiOutlineFileSearch,
+    AiOutlineFileText,
+    AiOutlineLogin,
+    AiOutlineReload,
+    AiOutlineSwap,
+    AiOutlineTool,
 } from "react-icons/ai";
-import { IoCarOutline } from "react-icons/io5";
+import { FaChartBar, FaRegListAlt, FaShip, FaWarehouse } from "react-icons/fa";
+import { FiMap } from "react-icons/fi";
+import { GiCargoCrane, GiCargoShip, GiOpenGate, GiSnowflake2 } from "react-icons/gi";
+import { IoBusinessOutline, IoConstructOutline, IoCubeOutline, IoWarningOutline } from "react-icons/io5";
+import { MdDevices, MdOutlineFilterFrames, MdOutlineReport } from "react-icons/md";
+import { RiExchangeLine, RiFileChartLine, RiShipLine, RiSnowyLine } from "react-icons/ri";
+import { TbShip } from "react-icons/tb";
 const { Sider } = Layout;
 interface ModuleData {
     title: string;
@@ -396,69 +405,70 @@ const SiderReport: React.FC<SiderMainProps> = ({
     const t = useTranslations("SiderReport");
 
     const menuMapping: MenuMapping = {
-        thong_ke_ton_bai: { icon: <AiOutlineTeam />, title: t("yard_inventory_statistics") },
-        dich_vu_cont: { icon: <IoCarOutline />, title: t("container_services") },
-        dao_chuyen_bai: { icon: <AiOutlineGlobal />, title: t("yard_transfer_operations") },
-        dao_chuyen_noi_bo: { icon: <AiOutlineGlobal />, title: t("internal_yard_relocation") },
-        bien_dong_bai: { icon: <AiOutlineGlobal />, title: t("yard_fluctuation_report") },
-        thong_ke_ha_bai_lay_nguyen: { icon: <AiOutlineGlobal />, title: t("yard_dropOff_or_pickup_statistics") },
-        bao_cao_dong_rut: { icon: <AiOutlineGlobal />, title: t("stuffing_unstuffing_report") },
-        phat_hanh_lenh: { icon: <AiOutlineGlobal />, title: t("order_issuance") },
-        bao_cao_luu_bai: { icon: <AiOutlineGlobal />, title: t("yard_storage_report") },
-        ket_toan_nang_ha: { icon: <AiOutlineGlobal />, title: t("handling_reconciliation") },
+        thong_ke_ton_bai: { icon: <AiOutlineDatabase />, title: t("yard_inventory_statistics") }, // Thống kê tồn bãi
+        dich_vu_cont: { icon: <IoCubeOutline />, title: t("container_services") }, // Dịch vụ cont
+        dao_chuyen_bai: { icon: <RiExchangeLine />, title: t("yard_transfer_operations") }, // Đảo chuyển bãi
+        dao_chuyen_noi_bo: { icon: <AiOutlineSwap />, title: t("internal_yard_relocation") }, // Đảo chuyển nội bộ
+        bien_dong_bai: { icon: <GiCargoShip />, title: t("yard_fluctuation_report") }, // Biến động bãi
+        thong_ke_ha_bai_lay_nguyen: { icon: <AiOutlineBarChart />, title: t("yard_dropOff_or_pickup_statistics") }, // Thống kê hạ bãi/lấy nguyên
+        bao_cao_dong_rut: { icon: <AiOutlineFileDone />, title: t("stuffing_unstuffing_report") }, // Báo cáo đóng/rút
+        phat_hanh_lenh: { icon: <AiOutlineFileAdd />, title: t("order_issuance") }, // Phát hành lệnh
+        bao_cao_luu_bai: { icon: <AiOutlineFileSearch />, title: t("yard_storage_report") }, // Báo cáo lưu bãi
+        ket_toan_nang_ha: { icon: <AiOutlineCalculator />, title: t("handling_reconciliation") }, // Kết toán nâng hạ
 
-        san_luong_co_gioi: { icon: <IoCarOutline />, title: t("mechanical_equipment_productivity") },
-        san_luong_de: { icon: <AiOutlineBuild />, title: t("chassis_productivity") },
+        san_luong_co_gioi: { icon: <IoConstructOutline />, title: t("mechanical_equipment_productivity") }, // Sản lượng cơ giới
+        san_luong_de: { icon: <GiCargoCrane />, title: t("chassis_productivity") }, // Sản lượng đế
 
-        cong_vao_ra: { icon: <AiOutlineSolution />, title: t("gate_in_out") },
+        cong_vao_ra: { icon: <AiOutlineLogin />, title: t("gate_in_out") }, // Gate in/out
 
-        danh_sach_nhap_xuat_cont: { icon: <AiOutlineProfile />, title: t("container_import_export_list") },
-        bien_ban_ket_toan_giao_nhan_hang: { icon: <AiOutlineProduct />, title: t("cargo_handover_reconciliation_record") },
-        ket_toan_xep_do_cont: { icon: <AiOutlineTeam />, title: t("container_loading_unloading_reconciliation") },
-        bao_cao_xep_do_tau_theo_chuyen: { icon: <AiOutlineTeam />, title: t("vessel_loading_unloading_report_by_voyage") },
-        bien_ban_giao_nhan_cont_lanh: { icon: <AiOutlineTeam />, title: t("cold_container_handover_record") },
-        bien_ban_giao_nhan_cont_nguy_hiem: { icon: <AiOutlineTeam />, title: t("dangerous_goods_container_handover_record") },
-        bien_ban_giao_nhan_cont_oog: { icon: <AiOutlineTeam />, title: t("oog_container_handover_record") },
-        san_luong_cont_thong_qua_cang: { icon: <AiOutlineTeam />, title: t("container_throughput_report_port") },
-        san_luong_cont_thong_qua_tau: { icon: <AiOutlineTeam />, title: t("container_throughput_report_vessel") },
-        san_luong_cont_theo_chu_tau: { icon: <AiOutlineTeam />, title: t("container_throughput_report_owner_vessel") },
-        bao_cao_cont_restow: { icon: <AiOutlineTeam />, title: t("restow_container_report") },
-        bao_cao_sai_mat_chi: { icon: <AiOutlineTeam />, title: t("seal_missing_damage_report") },
-        bien_ban_giao_nhan_cont_hu_hong: { icon: <AiOutlineTeam />, title: t("damaged_container_handover_record") },
-        cont_lanh_xep_do_tau: { icon: <AiOutlineTeam />, title: t("cold_container_loading_unloading_report") },
+        danh_sach_nhap_xuat_cont: { icon: <FaRegListAlt />, title: t("container_import_export_list") }, // Danh sách nhập/xuất container
+        bien_ban_ket_toan_giao_nhan_hang: { icon: <AiOutlineFileText />, title: t("cargo_handover_reconciliation_record") }, // Biên bản kết toán giao nhận hàng
+        ket_toan_xep_do_cont: { icon: <RiFileChartLine />, title: t("container_loading_unloading_reconciliation") }, // Kết toán xếp dỡ container
+        bao_cao_xep_do_tau_theo_chuyen: { icon: <MdOutlineReport />, title: t("vessel_loading_unloading_report_by_voyage") }, // Báo cáo xếp dỡ tàu theo chuyến
+        bien_ban_giao_nhan_cont_lanh: { icon: <RiSnowyLine />, title: t("cold_container_handover_record") }, // Biên bản giao nhận container lạnh
+        bien_ban_giao_nhan_cont_nguy_hiem: { icon: <IoWarningOutline />, title: t("dangerous_goods_container_handover_record") }, // Biên bản giao nhận container nguy hiểm
+        bien_ban_giao_nhan_cont_oog: { icon: <MdOutlineFilterFrames />, title: t("oog_container_handover_record") }, // Biên bản giao nhận container OOG
+        san_luong_cont_thong_qua_cang: { icon: <FaWarehouse />, title: t("container_throughput_report_port") }, // Sản lượng container thông qua cảng
+        san_luong_cont_thong_qua_tau: { icon: <FaShip />, title: t("container_throughput_report_vessel") }, // Sản lượng container thông qua tàu
+        san_luong_cont_theo_chu_tau: { icon: <IoBusinessOutline />, title: t("container_throughput_report_owner_vessel") }, // Sản lượng container theo chủ tàu
+        bao_cao_cont_restow: { icon: <AiOutlineReload />, title: t("restow_container_report") }, // Báo cáo container Restow
+        bao_cao_sai_mat_chi: { icon: <AiOutlineExclamationCircle />, title: t("seal_missing_damage_report") }, // Báo cáo sai/mất chì
+        bien_ban_giao_nhan_cont_hu_hong: { icon: <AiOutlineTool />, title: t("damaged_container_handover_record") }, // Biên bản giao nhận container hư hỏng
+        cont_lanh_xep_do_tau: { icon: <GiSnowflake2 />, title: t("cold_container_loading_unloading_report") }, // Container lạnh xếp dỡ tàu
 
-        bao_cao_cont_nhap_xuat_sa_lan: { icon: <AiOutlineTeam />, title: t("barge_import_export_container_report") },
-        bao_cao_san_luong_xep_do_cont_theo_sa_lan: { icon: <AiOutlineTeam />, title: t("container_loading_unloading_productivity_report_barge") },
+        bao_cao_cont_nhap_xuat_sa_lan: { icon: <RiShipLine />, title: t("barge_import_export_container_report") }, // Báo cáo container nhập/xuất sà lan
+        bao_cao_san_luong_xep_do_cont_theo_sa_lan: { icon: <FaChartBar />, title: t("container_loading_unloading_productivity_report_barge") }, // Báo cáo sản lượng xếp dỡ container theo sà lan
+
     };
 
     const groupMapping: GroupMapping = {
         bai: {
             title: t("title_group_1"),
-            icon: <AiOutlineHome />,
+            icon: <FiMap />,
             order: 1,
         },
 
         thiet_bi: {
             title: t("title_group_2"),
-            icon: <AiOutlineTruck />,
+            icon: <MdDevices />,
             order: 2,
         },
 
         cong: {
             title: t("title_group_3"),
-            icon: <AiOutlineShoppingCart />,
+            icon: <GiOpenGate />,
             order: 3,
         },
 
         tau: {
             title: t("title_group_4"),
-            icon: <AiOutlineShoppingCart />,
+            icon: <TbShip />,
             order: 4,
         },
 
         sa_lan: {
             title: t("title_group_5"),
-            icon: <AiOutlineShoppingCart />,
+            icon: <GiCargoShip />,
             order: 5,
         },
     };

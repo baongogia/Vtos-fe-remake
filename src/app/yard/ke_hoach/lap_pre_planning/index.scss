@@ -34,6 +34,11 @@
         font-weight: bold;
     }
 
+    .row-action {
+        display: flex;
+        justify-content: space-between;
+    }
+
     .design-area {
         display: flex;
         gap: 12px;
@@ -82,7 +87,7 @@
         width: 100%;
         height: 100%;
         background-color: white;
-        z-index: 10;
+        // z-index: 10;
         display: flex;
         flex-direction: column;
         gap: 12px;

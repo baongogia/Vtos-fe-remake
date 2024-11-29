@@ -5,7 +5,7 @@ import { TabsProps } from "antd/lib";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import BlockGrading from "./BlockGrading";
-import SelectBarge from "./SelectBarge";
+// import SelectBarge from "./SelectBarge";
 import MainScreen from "./MainScreen";
 
 
@@ -33,11 +33,11 @@ function CreatePrePlanning() {
         </>
       ),
     },
-    {
-      key: "3",
-      label: t("selectBarge"),
-      children: <SelectBarge />,
-    }
+    // {
+    //   key: "3",
+    //   label: t("selectBarge"),
+    //   children: <SelectBarge />,
+    // }
   ];
   return (
     <>
