@@ -13,6 +13,7 @@ const submodules = [
   "/yard",
   "/his",
   "/edi",
+  "/rp",
 ]; // Thêm tất cả phân hệ bạn cần
 
 export function middleware(req: NextRequest) {
@@ -56,6 +57,7 @@ export const config = {
     "/yard/:path*",
     "/his/:path*",
     "/edi/:path*",
+    "/rp/:path*",
   ], // Áp dụng cho mọi phân hệ
   // Match only internationalized pathnames
 };

@@ -64,7 +64,7 @@ const ChooseCategory = () => {
         window.location.href = "/his/hien_thi_lich_su/cong";
         break;
       case "RP":
-        window.location.href = "/report/quan-ly";
+        window.location.href = "/rp/bai/thong_ke_ton_bai";
         break;
       case "EDI":
         window.location.href = "/edi/he_thong/cau_hinh_edi";
