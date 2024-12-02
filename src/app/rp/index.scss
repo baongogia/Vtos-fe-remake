@@ -84,3 +84,18 @@
   color: red;
   margin-left: 4px;
 }
+
+.col-special {
+  max-width: 16% !important;
+  height: 70px !important;
+}
+
+.col-special2 {
+  height: 70px !important;
+  max-width: 16% !important;
+}
+
+.btn-query:hover {
+  background-color: #efb008 !important;
+  color: white !important;
+}

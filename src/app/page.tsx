@@ -53,15 +53,12 @@ const Login = () => {
   const handleLogin = async (value: LoginFormValues) => {
     try {
       const res = await login(value.username, value.password);
-      console.log("Login successful:", res);
       document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
       document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
       toast.success(t("success"));
       dispatch(setAuthData(res.data));
       setOpenCategory(true);
-      console.log(value);
     } catch (error: any) {
-      console.log(error);
       setLoginError(error.response?.data?.message);
       toast.error(t("failed"));
     }

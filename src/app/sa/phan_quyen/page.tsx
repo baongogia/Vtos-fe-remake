@@ -528,6 +528,7 @@ function Permission() {
               display: "flex",
               justifyContent: "space-between",
             }}
+            className="row-container"
           >
             <Col span={4}>
               <Form.Item name="roleName">

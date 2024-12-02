@@ -7,11 +7,7 @@ const api = axios.create({
 
 function getCookie(name: string) {
   const value = `; ${document.cookie}`;
-  console.log(value);
-
   const parts = value.split(`; ${name}=`);
-  console.log(parts);
-
   if (parts.length === 2) return parts.pop()?.split(";").shift();
   return undefined;
 }
@@ -34,8 +30,6 @@ api.interceptors.request.use(
       const expDate = payload.exp;
       const timeLeft = expDate - currentDate;
       const timeLeftInMinutes = Math.floor(timeLeft / 60);
-      console.log(timeLeftInMinutes);
-
       if (timeLeftInMinutes > 0 && timeLeftInMinutes < 8) {
         try {
           const res = await axios.post(

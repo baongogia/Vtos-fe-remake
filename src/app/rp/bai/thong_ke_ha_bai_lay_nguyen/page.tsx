@@ -1,11 +1,11 @@
 "use client";
-import LayoutContent from "@/components/layoutContent";
-import React from "react";
 import CdatePicker from "@/components/basicUI/CdatePicker";
-import { Col, Divider, Row, Switch } from "antd";
-import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { Col, Row, Switch } from "antd";
+import { useTranslations } from "next-intl";
+import React from "react";
 import "./style.scss";
 function YardDropOffOrPickupStatistics() {
   const t = useTranslations("YardDropOffOrPickupStatistics");
