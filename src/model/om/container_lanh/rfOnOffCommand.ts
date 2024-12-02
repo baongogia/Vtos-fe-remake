@@ -76,3 +76,26 @@ interface ContainerDetail {
   cusCD?: string | null;
   cntrClassCD?: string | null;
 }
+
+export interface UpdateRefeerOnOff {
+  cargoType?: string | null;
+  isoSZTP?: string | null;
+  expPluginDate?: string | null; // Date in ISO format
+  cntrNo?: string | null;
+  localSZPT?: string | null;
+  oprCode?: string | null;
+  cCam?: boolean | null;
+  cRut?: boolean | null;
+  inTemp?: string | null;
+  outTemp?: string | null;
+  datePlugIn?: string | null; // Date in ISO format
+  datePlugOut?: string | null; // Date in ISO format
+  dateOut?: string | null; // Date in ISO format
+  fDate?: string | null; // Date in ISO format
+  chuongCam?: string | null;
+  chuongRut?: string | null;
+  note?: string | null;
+  vent?: number | null;
+  ventUnit?: string | null;
+  cntrDetailCD?: string | null; // Assuming this is a string; modify if needed
+}

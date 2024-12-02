@@ -10,20 +10,19 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
-import { deteleRefeerOnOff, getRefeerOnOff } from "@/services/om/api";
+import {
+  dtoRfOnOffCommand,
+  UpdateRefeerOnOff,
+} from "@/model/om/container_lanh/rfOnOffCommand";
+import {
+  deteleRefeerOnOff,
+  getRefeerOnOff,
+  updateRFOO,
+} from "@/services/om/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import {
-  Button,
-  Col,
-  DatePicker,
-  Form,
-  Radio,
-  RadioChangeEvent,
-  Row,
-} from "antd";
+import { Button, Col, Form, Radio, RadioChangeEvent, Row } from "antd";
 import { CheckboxProps } from "antd/lib";
 import dayjs from "dayjs";
 import moment from "moment";
@@ -32,6 +31,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 interface FormValues {
   searchTerm: string;
   cntrClassCD?: string;
@@ -95,12 +95,6 @@ function PlugUnPlugReeferContainer() {
             type: "ilike",
             value: shipKeyFromForm,
           });
-        if (cntrClassCD)
-          searchFilter.push({
-            key: "cntrDetail.cntrClassCD",
-            type: FilterOperationType.Contains,
-            value: cntrClassCD,
-          });
         if (containerNo) {
           searchFilter.push({
             key: "cntrNo",
@@ -134,8 +128,10 @@ function PlugUnPlugReeferContainer() {
         }
         const queryParams: any[] = [searchFilter];
         if (chkStore) {
+          queryParams.push(cntrClassCD);
           queryParams.push(chkStore);
         } else {
+          queryParams.push(cntrClassCD);
           queryParams.push(false);
           queryParams.push(
             fromDate ? dayjs(fromDate).toISOString() : dayjs().toISOString()
@@ -144,7 +140,6 @@ function PlugUnPlugReeferContainer() {
             toDate ? dayjs(toDate).toISOString() : dayjs().toISOString()
           );
         }
-
         const res = await getRefeerOnOff(...queryParams);
 
         setRowData(res.data.data);
@@ -156,7 +151,6 @@ function PlugUnPlugReeferContainer() {
   );
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
-
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     const id = event.data.id; // Lấy id, giá trị mới và tên trường
     const fieldName: any = event.colDef.field;
@@ -224,26 +218,27 @@ function PlugUnPlugReeferContainer() {
   // Trạng thái lưu trữ các dòng đã thay đổi
   const [updatedRows, setUpdatedRows] = useState<UpdatedRow[]>([]);
   const onSave = async () => {
-    if (updatedRows.length > 0) {
-      updatedRows.forEach((row) => {
-        console.log(`Dòng với ID: ${row.id} đã thay đổi:`);
-        row.updatedFields.forEach((fieldChange) => {
-          console.log(
-            `  - Trường "${fieldChange.field}" thay đổi từ "${fieldChange.oldValue}" thành "${fieldChange.newValue}"`
-          );
-        });
-      });
-      console.log({ updatedRows });
-
+    if (changedValues.length > 0) {
       try {
-        // Giả sử gọi API để lưu thay đổi
-        await Promise.all(
-          updatedRows.map((row) => {
-            // Gọi API cập nhật dữ liệu ở đây
-            console.log("Đang lưu dòng:", row);
-            // return updateRefeerOnOff(row.id, row);  // Cập nhật API nếu có
-          })
-        );
+        // // Giả sử gọi API để lưu thay đổi
+        // await Promise.all(
+        //   updatedRows.map((row) => {
+        //     // Gọi API cập nhật dữ liệu ở đây
+        //     console.log("Đang lưu dòng:", row);
+        //     // return updateRefeerOnOff(row.id, row);  // Cập nhật API nếu có
+        //   })
+        // );
+        changedValues.map(async (row) => {
+          console.log(row.data);
+          // Giả sử row là đối tượng có thuộc tính 'id' và 'data' có cấu trúc đúng
+          const updateData: UpdateRefeerOnOff = {
+            ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+            datePlugIn: row.data.cCam === "false" ? null : row.data.datePlugIn,
+            datePlugOut:
+              row.data.cRut === "false" ? null : row.data.datePlugOut,
+          };
+          await updateRFOO(row.id, updateData); // Đảm bảo await trong hàm async
+        });
         toast.success(mes("success.update", { count: updatedRows.length }));
 
         // Xóa danh sách dòng đã thay đổi sau khi lưu
@@ -270,18 +265,18 @@ function PlugUnPlugReeferContainer() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "shipCode", headerName: t("shipNo"), editable: true },
-      { field: "shipYear", headerName: t("year"), editable: true },
+      { field: "shipCode", headerName: t("shipNo"), editable: false },
+      { field: "shipYear", headerName: t("year"), editable: false },
       { field: "shipVoy", headerName: t("trip"), editable: false },
       { field: "huong", headerName: t("direction"), editable: false },
       {
         field: "cntrNo",
         headerName: t("containerNo"),
-        editable: false,
+        editable: true,
       },
-      { field: "oprCode", headerName: t("operator"), editable: false },
-      { field: "localSZPT", headerName: t("size"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "oprCode", headerName: t("operator"), editable: true },
+      { field: "localSZPT", headerName: t("size"), editable: true },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
       {
         field: "status",
         headerName: t("status"),
@@ -313,8 +308,17 @@ function PlugUnPlugReeferContainer() {
         },
       },
       { field: "temperature", headerName: t("setUpTem"), editable: false },
-      { field: "vent", headerName: t("param"), editable: false },
-      { field: "ventUnit", headerName: t("unit"), editable: false },
+      {
+        field: "vent",
+        headerName: t("param"),
+        editable: true,
+        cellEditor: "agNumberCellEditor",
+        cellEditorParams: {
+          min: 0,
+          max: 100,
+        },
+      },
+      { field: "ventUnit", headerName: t("unit"), editable: true },
       {
         field: "dateIn",
         headerName: t("yardDate"),
@@ -439,36 +443,35 @@ function PlugUnPlugReeferContainer() {
         field: "datePlugIn",
         headerName: t("plugDate"),
         editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
-          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng lại khi hiển thị
-        },
-        cellEditor: (params: any) => {
-          return (
-            <DatePicker
-              showTime
-              value={params.value ? dayjs(params.value) : null}
-              onChange={(date) =>
-                params.setValue(date ? date.format("DD/MM/YYYY HH:mm:ss") : "")
-              }
-            />
-          );
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
       {
         field: "chuongCam",
         headerName: t("plugDirection"),
-        editable: false,
+        editable: true,
       },
-      { field: "inTemp", headerName: t("plugTem"), editable: false },
+      { field: "inTemp", headerName: t("plugTem"), editable: true },
 
       {
         field: "dateOut",
         headerName: t("yardOutDate"),
-        editable: false,
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
         valueFormatter: (params) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
       {
@@ -585,36 +588,46 @@ function PlugUnPlugReeferContainer() {
       {
         field: "datePlugOut",
         headerName: t("plugOutDate"),
-        editable: false,
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
         valueFormatter: (params) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
       {
         field: "chuongRut",
         headerName: t("plugOutDirection"),
-        editable: false,
+        editable: true,
       },
-      { field: "outTemp", headerName: t("plugOutTem"), editable: false },
+      { field: "outTemp", headerName: t("plugOutTem"), editable: true },
 
       {
         field: "fDate",
         headerName: t("usageDate"),
-        editable: false,
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
         valueFormatter: (params) => {
-          const date = moment(params.value);
-          return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
-      { field: "note", headerName: t("note"), editable: false },
+      { field: "note", headerName: t("note"), editable: true },
       { field: "cntrDetail.cusCD", headerName: t("customer"), editable: false },
       {
         field: "paymentType",
         headerName: t("paymentMethod"),
-        editable: false,
+        editable: true,
       },
-      { field: "paymentChk", headerName: t("payment"), editable: false },
+      { field: "paymentChk", headerName: t("payment"), editable: true },
       { field: "draftInvNo", headerName: t("fareNote"), editable: false },
     ],
     [t]
@@ -680,8 +693,9 @@ function PlugUnPlugReeferContainer() {
                     <Col className="gutter-row col-gap" span={24}>
                       <Form.Item name="cntrClassCD">
                         <Cselect
-                          placeholder={t("cntrClass")}
+                          label={t("cntrClass")}
                           style={{ width: "100%", height: "36px" }}
+                          defaultValue={null}
                           options={[
                             { value: null, label: "*" },
                             { value: 1, label: "Nhập" },
