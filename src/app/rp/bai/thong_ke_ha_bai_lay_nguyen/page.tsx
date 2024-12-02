@@ -1,5 +1,8 @@
 "use client";
-import CdatePicker from "@/components/basicUI/CdatePicker";
+import LayoutContent from "@/components/layoutContent";
+import React, { useState } from "react";
+import { Col, DatePicker, Row } from "antd";
+import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -7,8 +10,16 @@ import { Col, Row, Switch } from "antd";
 import { useTranslations } from "next-intl";
 import React from "react";
 import "./style.scss";
+import { DatePickerProps } from "antd/lib";
+import { RangePickerProps } from "antd/es/date-picker";
 function YardDropOffOrPickupStatistics() {
   const t = useTranslations("YardDropOffOrPickupStatistics");
+  const [selectedMethod, setSelectedMethod] = useState<"IN" | "OUT">("IN");
+  const onOk = (
+    value: DatePickerProps["value"] | RangePickerProps["value"]
+  ) => {
+    console.log("onOk: ", value);
+  };
   const columnDefs = [
     { headerName: t("operator"), field: "hangKT" },
     { headerName: t("containerNumber"), field: "soContainer" },
@@ -241,39 +252,81 @@ function YardDropOffOrPickupStatistics() {
       layoutType={9}
       content1={
         <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
-          <Col
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-            span={2}
-          >
-            <Switch
-              checkedChildren="IN"
-              unCheckedChildren="OUT"
-              defaultChecked
-            />
-          </Col>
           <Col span={8}>
             <Row gutter={[12, 12]}>
               <Col span={24}>
-                <CdatePicker
-                  className="full"
-                  label={t("fromday")}
-                  placeholder={""}
-                ></CdatePicker>
+                <Col
+                  style={{
+                    position: "relative",
+                    borderRadius: 8,
+                    cursor: "pointer",
+                  }}
+                  span={24}
+                >
+                  <div style={{ width: "100%", height: 36 }} className="">
+                    <div
+                      onClick={() => setSelectedMethod("IN")}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        width: "50%",
+                        height: 36,
+                        backgroundColor:
+                          selectedMethod === "IN" ? "#5DC9EF" : "#fff",
+                        borderTopLeftRadius: 8,
+                        borderBottomLeftRadius: 8,
+                        display: "flex",
+                        fontWeight: 600,
+                        justifyContent: "center",
+                        border: "1px solid #ccc",
+                        alignItems: "center",
+                        color: selectedMethod === "IN" ? "#fff" : "#ccc",
+                      }}
+                      className=""
+                    >
+                      IN
+                    </div>
+                    <div
+                      onClick={() => setSelectedMethod("OUT")}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                        width: "50%",
+                        height: 36,
+                        border: "1px solid #ccc",
+                        backgroundColor:
+                          selectedMethod === "OUT" ? "#5DC9EF" : "#fff",
+                        borderTopRightRadius: 8,
+                        borderBottomRightRadius: 8,
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        fontWeight: 600,
+                        color: selectedMethod === "OUT" ? "#fff" : "#ccc",
+                      }}
+                    >
+                      OUT
+                    </div>
+                  </div>
+                </Col>
               </Col>
               <Col span={24}>
-                <CdatePicker
-                  className="full"
-                  label={t("today")}
-                  placeholder={""}
-                ></CdatePicker>
+                <DatePicker.RangePicker
+                  showTime={{ format: "HH:mm" }}
+                  format="YYYY-MM-DD HH:mm"
+                  onChange={(dateString) => {
+                    console.log("Formatted Selected Time: ", dateString);
+                  }}
+                  onOk={onOk}
+                  style={{ width: "100%", height: "36px" }}
+                />
               </Col>
             </Row>
           </Col>
-          <Col span={7}>
+
+          <Col span={8}>
             <Row gutter={[12, 12]}>
               <Col span={24}>
                 <Cselect className="full" label={t("operator")}></Cselect>
@@ -286,7 +339,7 @@ function YardDropOffOrPickupStatistics() {
               </Col>
             </Row>
           </Col>
-          <Col span={7}>
+          <Col span={8}>
             <Row gutter={[12, 12]}>
               <Col span={24}>
                 <Cselect className="full" label={t("position")}></Cselect>

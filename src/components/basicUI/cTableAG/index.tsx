@@ -18,7 +18,6 @@ import { MenuModule } from "@ag-grid-enterprise/menu";
 import React, { useEffect, useMemo, useState } from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
 import { useTranslations } from "next-intl";
-
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   ColumnsToolPanelModule,
@@ -36,7 +35,7 @@ interface AgGridComponentProps {
   columnFlex?: number; // New prop to allow users to define flex
   rowSelection?: "single" | "multiple";
   rownumber?: boolean;
-  gridOptions?: any; 
+  gridOptions?: any;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -61,13 +60,18 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   }, [rowData]);
 
   // Default column properties with user-specified flex value
-  const defaultColDef = useMemo<ColDef>(() => {
-    return {
-      flex: columnFlex, // Use the flex value passed by the user
-      editable: true,
-      resizable: true, // Allow resizing columns
-    };
-  }, [columnFlex]);
+  const defaultColDef = useMemo<ColDef>(
+    () => ({
+      flex: columnFlex, // Đảm bảo giá trị flex được áp dụng cho các cột
+      editable: true, // Cho phép chỉnh sửa mặc định
+      resizable: true, // Cho phép thay đổi kích thước cột
+      sortable: true, // Cho phép sắp xếp cột
+      filter: true, // Cho phép lọc cột
+      cellEditorFramework: true,
+      cellEditor: true,
+    }),
+    [columnFlex]
+  );
 
   const extendedColumnDefs: ColDef[] = useMemo(() => {
     const sttColumn: ColDef = {
@@ -75,11 +79,11 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       valueGetter: (params: ValueGetterParams<any, any>) =>
         params.node?.rowIndex != null ? params.node.rowIndex + 1 : "",
       width: 70,
-      pinned: "left",
+      pinned: "left", // Gắn cột "STT" vào phía bên trái
       lockPosition: true,
       editable: false,
       suppressMenu: true,
-      resizable: false,
+      resizable: false, // Không thể thay đổi kích thước cột "STT"
       cellStyle: (params: CellClassParams<any>): CellStyle => {
         if (params.data.isSaved) {
           return {

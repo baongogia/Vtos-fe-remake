@@ -3,4 +3,19 @@
     height: 100%;
     display: flex;
     gap: 12px;
+
+    .title {
+        margin-bottom: 12px;
+    }
+
+    .ant-form-item {
+        margin-bottom: 12px ;
+    }
+
+    .btnContainer {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+    }
+
 }

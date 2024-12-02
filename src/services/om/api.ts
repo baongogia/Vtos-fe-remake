@@ -4,7 +4,10 @@ import { dtoArea } from "@/model/om/area/area";
 import { dtoBlock } from "@/model/om/block/block";
 import { dtoVermassInfoCommand } from "@/model/om/container/vermassInfoCommand";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
-import { dtoRfOnOffCommand } from "@/model/om/container_lanh/rfOnOffCommand";
+import {
+  dtoRfOnOffCommand,
+  UpdateRefeerOnOff,
+} from "@/model/om/container_lanh/rfOnOffCommand";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
@@ -22,12 +25,13 @@ export const getReeferMonitorDetail = (searchFilter: SearchFilter[] = []) => {
 //cắm rút container lạnh
 export const getRefeerOnOff = (
   searchFilter = [],
+  cboClass?: string,
   chkStore?: boolean,
   fromDate?: string,
   toDate?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/plugin-out-cont?${queryString}`;
+  let url = `/v1/om/plugin-out-cont?${queryString}&cboClass=${cboClass}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -37,9 +41,12 @@ export const getRefeerOnOff = (
   if (chkStore) {
     url += `&chkStore=${chkStore}`;
   }
+
   return api.get(url);
 };
-
+export const updateRFOO = (id: string, data: UpdateRefeerOnOff) => {
+  return api.put(`/v1/om/plugin-out-cont/${id}`, data);
+};
 export const addRefeerOnOff = (data: dtoRfOnOffCommand) => {
   return api.post("/v1/om/rf-on-off", data);
 };

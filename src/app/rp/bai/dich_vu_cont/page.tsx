@@ -1,16 +1,22 @@
 "use client";
 import "./style.scss";
 import React, { useState } from "react";
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Divider, Row } from "antd";
+import { Col, DatePicker, Divider, Row } from "antd";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { DatePickerProps } from "antd/lib";
+import { RangePickerProps } from "antd/es/date-picker";
 
 function ContainerServices() {
   const t = useTranslations("ContainerServices");
+  const onOk = (
+    value: DatePickerProps["value"] | RangePickerProps["value"]
+  ) => {
+    console.log("onOk: ", value);
+  };
 
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     all: false,
@@ -390,22 +396,25 @@ function ContainerServices() {
       content1={
         <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
           <Col span={4}>
-            <Row gutter={[12, 12]}>
-              <Col span={24}>
-                <CdatePicker
-                  className="full"
-                  label={t("fromday")}
-                  placeholder={""}
-                ></CdatePicker>
-              </Col>
-              <Col span={24}>
-                <CdatePicker
-                  className="full"
-                  label={t("today")}
-                  placeholder={""}
-                ></CdatePicker>
-              </Col>
-            </Row>
+            <DatePicker.RangePicker
+              showTime={{ format: "HH:mm" }}
+              format="YYYY-MM-DD HH:mm"
+              onChange={(dateString) => {
+                console.log("Formatted Selected Time: ", dateString);
+              }}
+              onOk={onOk}
+              style={{ width: "100%", height: "36px" }}
+            />
+          </Col>
+
+          <Col className="gutter-row" span={0.5}>
+            <Divider
+              type="vertical"
+              style={{
+                height: 100,
+                margin: 0,
+              }}
+            />
           </Col>
 
           <Col span={7}>
