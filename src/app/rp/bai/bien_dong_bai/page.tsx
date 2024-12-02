@@ -2,16 +2,23 @@
 import LayoutContent from "@/components/layoutContent";
 import React, { useState } from "react";
 import "./style.scss";
-import CdatePicker from "@/components/basicUI/CdatePicker";
-import { Col, Divider, Row } from "antd";
+import { Col, DatePicker, Divider, Row } from "antd";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
+import { DatePickerProps } from "antd/lib";
+import { RangePickerProps } from "antd/es/date-picker";
 function YardFluctuationReport() {
   const t = useTranslations("YardFluctuationReport");
-  const [selectedSize, setSelectedSize] = useState<"20" | "40">("20");
+
+  const onOk = (
+    value: DatePickerProps["value"] | RangePickerProps["value"]
+  ) => {
+    console.log("onOk: ", value);
+  };
+
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     all: false,
     "20": false,
@@ -400,93 +407,26 @@ function YardFluctuationReport() {
           gutter={[12, 12]}
         >
           <Col span={8}>
-            <Row gutter={[12, 12]}>
-              <Col span={24}>
-                <InputShip />
-              </Col>
-              <Col
-                style={{
-                  position: "relative",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                }}
-                span={24}
-              >
-                <div style={{ width: "100%", height: 36 }} className="">
-                  <div
-                    onClick={() => setSelectedSize("20")}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 7,
-                      width: "50%",
-                      height: 36,
-                      backgroundColor:
-                        selectedSize === "20" ? "#5DC9EF" : "#fff",
-                      borderTopLeftRadius: 8,
-                      borderBottomLeftRadius: 8,
-                      display: "flex",
-                      fontWeight: 600,
-                      justifyContent: "center",
-                      border: "1px solid #ccc",
-                      alignItems: "center",
-                      color: selectedSize === "20" ? "#fff" : "#ccc",
-                    }}
-                    className=""
-                  >
-                    {t("shipArrivingPort")}
-                  </div>
-                  <div
-                    onClick={() => setSelectedSize("40")}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      right: 7,
-                      width: "50%",
-                      height: 36,
-                      border: "1px solid #ccc",
-                      backgroundColor:
-                        selectedSize === "40" ? "#5DC9EF" : "#fff",
-                      borderTopRightRadius: 8,
-                      borderBottomRightRadius: 8,
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      fontWeight: 600,
-                      color: selectedSize === "40" ? "#fff" : "#ccc",
-                    }}
-                  >
-                    {t("shipLeavingPort")}
-                  </div>
-                </div>
-              </Col>
-            </Row>
+            <InputShip />
           </Col>
 
           <Col span={8}>
-            <Row gutter={[12, 12]}>
-              <Col span={24}>
-                <CdatePicker
-                  className="full"
-                  label={t("fromday")}
-                  placeholder={""}
-                ></CdatePicker>
-              </Col>
-              <Col span={24}>
-                <CdatePicker
-                  className="full"
-                  label={t("today")}
-                  placeholder={""}
-                ></CdatePicker>
-              </Col>
-            </Row>
+            <DatePicker.RangePicker
+              showTime={{ format: "HH:mm" }}
+              format="YYYY-MM-DD HH:mm"
+              onChange={(dateString) => {
+                console.log("Formatted Selected Time: ", dateString);
+              }}
+              onOk={onOk}
+              style={{ width: "100%", height: "36px" }}
+            />
           </Col>
 
           <Col className="gutter-row" span={0.5}>
             <Divider
               type="vertical"
               style={{
-                height: 90,
+                height: 50,
                 margin: 0,
                 marginRight: 30,
               }}
@@ -494,14 +434,18 @@ function YardFluctuationReport() {
           </Col>
 
           <Col style={{ alignSelf: "flex-start" }} span={2}>
-            <p style={{ fontWeight: 600, marginBottom: 16 }}>{t("size")}</p>
-            <CcheckBox
-              className="custom-checkbox"
-              checked={sizeCheckboxes.all}
-              onChange={() => handleSizeChange("all")}
-            >
-              {t("all")}
-            </CcheckBox>
+            <Col span={24}>
+              <p style={{ fontWeight: 600 }}>{t("size")}</p>
+            </Col>
+            <Col span={24}>
+              <CcheckBox
+                className="custom-checkbox"
+                checked={sizeCheckboxes.all}
+                onChange={() => handleSizeChange("all")}
+              >
+                {t("all")}
+              </CcheckBox>
+            </Col>
           </Col>
 
           <Col span={5}>
