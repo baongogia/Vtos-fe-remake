@@ -1,19 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import CcategorySelect from "@/components/basicUI/CapiSelect/CategorySelect";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { deleteMenu, getMenu, getMenuSearch } from "@/services/sa/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { Col } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
 import AgGridComponent2 from "./AgGrid";
 import "./index.scss";
-import { Col } from "antd";
 export interface dtoMenuConfiguration {
   id?: string;
   menu: string;
@@ -405,20 +404,9 @@ function MenuConfiguration() {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <div style={{ display: "flex" }}>
-                <Col>
-                  <InputSearch
-                    placeholder={"Tìm kiếm..."}
-                    onSearch={onSearch}
-                  />
-                </Col>
-                <Col className="gutter-row" style={{ marginLeft: "12px" }}>
-                  <CcategorySelect
-                    label={t("chooseCate")}
-                    style={{ width: "300px", height: "38px" }}
-                  />
-                </Col>
-              </div>
+              <Col>
+                <InputSearch placeholder={"Tìm kiếm..."} onSearch={onSearch} />
+              </Col>
               <div
                 style={{
                   display: "flex",
