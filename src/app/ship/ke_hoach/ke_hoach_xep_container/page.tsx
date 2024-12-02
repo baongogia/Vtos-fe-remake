@@ -28,6 +28,7 @@ import {
 } from "@/lib/store/slices/bayDataGCSlice";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { setDetails } from "@/lib/store/slices/cntrDetailsSlice";
+import { toast } from "react-toastify";
 interface BlockData {
   id: string;
   bgColor: string;
@@ -600,7 +601,7 @@ export default function ContainerLoadingPlan() {
       setIsModalOpen(true);
     }
   };
-  const [rowData] = useState<dtoCntrDetails[]>([
+  const [rowData,setRowData] = useState<dtoCntrDetails[]>([
     {
       id: "101",
       cntrNo: "XTOI1111112",
@@ -945,26 +946,54 @@ export default function ContainerLoadingPlan() {
   dispatch(setDetails(rowData));
   const [rowSelected, setRowSelected] = useState();
   const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
+    // Lấy các dòng đã được chọn
     const selectedNodes: any = gridRef.current?.api.getSelectedNodes();
-    // Lọc ra chỉ các thuộc tính `data` từ mỗi node
-    const selectedData = selectedNodes.map((node: any) => node.data);
-    // Cập nhật trạng thái với dữ liệu đã lọc
+
+    // Lọc ra các dòng hợp lệ, tức là không có giá trị trong cột 'position'
+    const validSelectedNodes = selectedNodes.filter(
+      (node: any) => !node.data.cXBay
+    );
+    // Nếu có dòng bị bỏ chọn vì có giá trị trong 'position', hiển thị thông báo toast
+    selectedNodes.forEach((node: any) => {
+      if (node.data.cXBay) {
+        // Hiển thị thông báo toast nếu dòng có giá trị trong 'position'
+        toast.warning("Container đã được xếp !!", {
+          position: "top-right",
+          autoClose: 3000, // Thời gian hiển thị toast (3 giây)
+          // hideProgressBar: true,
+        });
+
+        // Bỏ chọn dòng này
+        node.setSelected(false);
+      }
+    });
+    // Cập nhật trạng thái với dữ liệu đã lọc (chỉ các dòng không có giá trị trong 'position')
+    const selectedData = validSelectedNodes.map((node: any) => node.data);
+
+    // Cập nhật số lượng dòng được chọn (sau khi bỏ chọn các dòng có giá trị 'position')
     setRowSelected(selectedData);
   }, []);
+
+  // const gridOptions = {
+  //   rowSelection: "multiple", // Cho phép chọn nhiều dòng
+  //   isRowSelectable: (node: any) => {
+  //     // Nếu có giá trị trong cột 'position', không cho phép chọn dòng
+  //     return !node.data.position;
+  //   },
+  // };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
         field: "cntrNo",
         headerName: t("containerNumber"),
-        editable: true,
+        editable: false,
         key: "containerNumber",
       },
       {
         field: "position",
         headerName: t("position"),
-        editable: true,
+        editable: false,
         key: "position",
         valueGetter: (params: any) => {
           const { cXBay, cXRow, cXTier } = params.data;
@@ -974,69 +1003,74 @@ export default function ContainerLoadingPlan() {
       {
         field: "oprCD",
         headerName: t("operator"),
-        editable: true,
+        editable: false,
         key: "operator",
       },
       {
         field: "isoSZTP",
         headerName: t("isoSize"),
-        editable: true,
+        editable: false,
         key: "isoSize",
       },
-      { field: "status", headerName: t("fe"), editable: true, key: "fe" },
+      { field: "status", headerName: t("fe"), editable: false, key: "fe" },
       {
         field: "dMode.cjModeName",
         headerName: t("handlingInstructions"),
-        editable: true,
+        editable: false,
         key: "handlingInstructions",
       },
       {
         field: "cmdWeight",
         headerName: t("weight"),
-        editable: true,
+        editable: false,
         key: "weightGroup",
       },
       {
         field: "cWeight",
         headerName: t("weightGroup"),
-        editable: true,
+        editable: false,
         key: "weightGroup",
       },
       {
         field: "cargoTypeCD",
         headerName: t("cargoType"),
-        editable: true,
+        editable: false,
         key: "cargoType",
       },
       {
         field: "temperature",
         headerName: t("temperature"),
-        editable: true,
+        editable: false,
         key: "temperature",
       },
       {
         field: "cntrClassCD",
         headerName: t("classCode"),
-        editable: true,
+        editable: false,
         key: "classCode",
       },
-      { field: "unno", headerName: t("unno"), editable: true, key: "unno" },
+      { field: "unno", headerName: t("unno"), editable: false, key: "unno" },
       {
         field: "yardPosition",
         headerName: t("yardPosition"),
-        editable: true,
+        editable: false,
         key: "yardPosition",
         valueGetter: (params: any) => {
           const { cBlock, cBay, cRow, cTier } = params.data;
           return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
         },
       },
-      { field: "cBlock", headerName: t("block"), editable: true, key: "block" },
-      { field: "cBay", headerName: t("bay"), editable: true, key: "bay" },
-      { field: "cRow", headerName: t("row"), editable: true, key: "row" },
-      { field: "cTier", headerName: t("tier"), editable: true, key: "tier" },
-      { field: "cArea", headerName: t("area"), editable: true, key: "area" },
-      { field: "note", headerName: t("notes"), editable: true, key: "notes" },
+      {
+        field: "cBlock",
+        headerName: t("block"),
+        editable: false,
+        key: "block",
+      },
+      { field: "cBay", headerName: t("bay"), editable: false, key: "bay" },
+      { field: "cRow", headerName: t("row"), editable: false, key: "row" },
+      { field: "cTier", headerName: t("tier"), editable: false, key: "tier" },
+      { field: "cArea", headerName: t("area"), editable: false, key: "area" },
+      { field: "note", headerName: t("notes"), editable: false, key: "notes" },
     ],
     [t]
   );
@@ -1236,6 +1270,7 @@ export default function ContainerLoadingPlan() {
           blockData={blockData}
           selectedBlock={selectedBlock}
           rowSelected={rowSelected}
+          setRowData={setRowData}
         />
       </div>
       {/* Modal */}
