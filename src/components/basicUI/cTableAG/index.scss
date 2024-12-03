@@ -16,7 +16,13 @@
   .ag-cell.ag-cell-not-inline-editing.ag-cell-normal-height.ag-cell-value {
     padding: 4px 15px;
   }
-
+  // Pin header name
+  .ag-theme-quartz .ag-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    
+  }
   // .stt-column {
   //   background-color: #e6f7ff !important; // Default background color for STT column
   // }
