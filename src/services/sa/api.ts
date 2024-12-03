@@ -57,14 +57,22 @@ export const deleteRole = (roleName: string) => {
 //Quản lý người dùng - Phân quyền
 export const getPermission = (
   roleName: string,
-  searchFilter: SearchFilter[] = []
+  searchFilter: SearchFilter[] = [],
+  moduleName?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/sa/permission/${roleName}?${queryString}`);
+  let url = `/v1/sa/permission/${roleName}?${queryString}`;
+  if (moduleName !== undefined) {
+    url += `&moduleName=${moduleName}`;
+  }
+  return api.get(url);
 };
 // Quản lý người dùng - Phân quyền PUT
-export const updatePermission = (roleName: string, permissions: any) => {
-  return api.put(`/v1/sa/permission/${roleName}`, { permissions });
+export const updatePermission = (
+  roleName: string,
+  resources: { resourceId: string; scopeIds: string[]; roleName: string }[]
+) => {
+  return api.put(`/v1/sa/permission/${roleName}`, { resources });
 };
 
 //Quản lý người dùng - Nhóm người dùng
@@ -103,4 +111,9 @@ export const logout = (token: string, refreshToken: string) => {
     token: token,
     refreshToken: refreshToken,
   });
+};
+
+// Chọn phân hệ
+export const getPermissionCategory = (moduleCode: string) => {
+  return api.get(`/v1/sa/permission/module/${moduleCode}`);
 };

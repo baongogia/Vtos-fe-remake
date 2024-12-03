@@ -22,11 +22,13 @@ import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
 import "./index.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
+import CcategorySelect from "@/components/basicUI/CapiSelect/CategorySelect";
 
 interface FormValues {
   searchTerm2: string;
   searchTerm: string;
   roleName: string;
+  moduleName: string;
 }
 
 export interface dtoPermission {
@@ -103,17 +105,18 @@ function Permission() {
   const [gridData, setGridData] = useState<
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm] = useState("");
   const gridRefPermission = useRef<AgGridReact>(null);
   const fetchData = useCallback(
-    async (roleName: string, searchTerm: string = "") => {
+    async (roleName: string, searchTerm: string = "", moduleName: string) => {
       try {
         const searchFilter: any = searchTerm
           ? [{ key: "roleName", type: "ilike", value: searchTerm }]
           : [];
-        const res = await getPermission(roleName, searchFilter);
-        const data = res.data;
+        const res = await getPermission(roleName, searchFilter, moduleName);
+        console.log(res);
 
+        const data = res.data;
         // Chuyển đổi dữ liệu
         const transformedData = transformPermissions(data);
         setGridData(transformedData);
@@ -131,18 +134,20 @@ function Permission() {
   const onFinish = (values: FormValues) => {
     console.log(values);
     const roleName = form.getFieldValue("roleName");
-    fetchData(roleName, searchTerm);
+    const moduleName = form.getFieldValue("moduleName");
+    fetchData(roleName, searchTerm, moduleName);
     fetchDataUser(roleName, searchTerm2);
   };
 
-  const onSearch = useCallback(
-    (value: string) => {
-      setSearchTerm(value);
-      const roleName = form.getFieldValue("roleName");
-      fetchData(roleName, value);
-    },
-    [fetchData, form]
-  );
+  // const onSearch = useCallback(
+  //   (value: string) => {
+  //     setSearchTerm(value);
+  //     const roleName = form.getFieldValue("roleName");
+  //     const moduleName = form.getFieldValue("moduleName");
+  //     fetchData(roleName, value, moduleName);
+  //   },
+  //   [fetchData, form]
+  // );
 
   const columnDefs: ColumnDef[] = [
     {
@@ -417,41 +422,6 @@ function Permission() {
     [gridData]
   );
 
-  const onSave = async () => {
-    try {
-      // Lấy menu và tên quyền
-      const updatedPermissions = gridData.map((item) => {
-        const updatedScopes = item.children?.map((child) => ({
-          id: child.id,
-          name: child.type,
-          enabled: child.view || child.add || child.delete || child.edit,
-        }));
-
-        return {
-          name: item.menu,
-          display: item.function,
-          scopes: updatedScopes || [],
-          _id: item._id,
-        };
-      });
-
-      // request body
-      const payload = {
-        resources: updatedPermissions.map((permission) => ({
-          resourceId: permission._id,
-          scopeIds: permission.scopes.map((scope) => scope.id),
-          roleName: form.getFieldValue("roleName"),
-        })),
-      };
-      const roleName = form.getFieldValue("roleName");
-      await updatePermission(roleName, payload);
-      toast.success(t("success"));
-    } catch (error) {
-      console.log("Error at update permission" + error);
-      toast.error(t("failed"));
-    }
-  };
-
   const handlePermissionForAll = () => {
     const updatedGridData = gridData.map((item) => {
       if (item.type === "parent") {
@@ -491,6 +461,63 @@ function Permission() {
     setIsAllPermissions(!isAllPermissions);
   };
 
+  const scopeMapping = {
+    delete: "3f2c6a69-806a-4395-9511-37c81362dd51",
+    update: "b9c18f89-d49c-457a-a474-bf89971ce391",
+    view: "2f60209e-aafe-42f6-b6ef-0836011ff99f",
+    create: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
+  };
+
+  const onSave = (roleNameString: string = "{roleName}") => {
+    // Xử lý và tạo payload cần thiết
+
+    const resourcesToUpdate = gridData
+      .filter(
+        (item) => item.type === "child" && Object.values(item).includes(true)
+      ) // Lọc các item có ít nhất 1 checkbox ticked
+      .map((item) => {
+        // Lọc các checkbox đã ticked và tạo array scopeIds tương ứng
+        const selectedScopes = Object.keys(item)
+          .filter(
+            (key) => key !== "menu" && key !== "function" && item[key] === true
+          ) // Lọc các checkbox được tick
+          .map((key) => {
+            if (key === "view") return scopeMapping["view"];
+            if (key === "create") return scopeMapping["create"];
+            if (key === "delete") return scopeMapping["delete"];
+            if (key === "update") return scopeMapping["update"];
+            return null; // Trả về null nếu quyền không hợp lệ
+          })
+          .filter((scope) => scope !== null); // Loại bỏ các giá trị null khỏi mảng
+
+        // Nếu có ít nhất 1 quyền được chọn, tạo đối tượng payload
+        if (selectedScopes.length > 0) {
+          return {
+            resourceId: item._id,
+            scopeIds: selectedScopes,
+            roleName: form.getFieldValue("roleName"),
+          };
+        }
+        return null; // Nếu không có quyền nào được chọn, trả về null
+      })
+      .filter((item) => item !== null); // Loại bỏ các item null (nếu không có quyền nào được chọn)
+
+    // Gọi hàm updatePermission và truyền resourcesToUpdate vào
+    if (resourcesToUpdate.length > 0) {
+      updatePermission(roleNameString, resourcesToUpdate)
+        .then((response) => {
+          // Xử lý kết quả trả về từ API (ví dụ: thông báo thành công)
+          console.log("Update success:", response);
+        })
+        .catch((error) => {
+          // Xử lý lỗi nếu có
+          console.error("Update failed:", error);
+        });
+    } else {
+      console.log("No changes to save.");
+    }
+  };
+
   useEffect(() => {
     if (gridRefPermission.current) {
       gridRefPermission.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -523,14 +550,8 @@ function Permission() {
             marginBottom: "12px",
           }}
         >
-          <Row
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-            }}
-            className="row-container"
-          >
-            <Col span={4}>
+          <Row gutter={12} className="row-container">
+            <Col span={4} className="gutter-row">
               <Form.Item name="roleName">
                 <CRoleSelect
                   onSelectRole={handleSelectRole}
@@ -542,7 +563,22 @@ function Permission() {
                 />
               </Form.Item>
             </Col>
-            <Col>
+            <Col span={4} className="gutter-row">
+              <Form.Item name="moduleName">
+                <CcategorySelect
+                  label={t("pickCategory")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col
+              span={16}
+              className="gutter-row"
+              style={{ display: "flex", justifyContent: "flex-end" }}
+            >
               <Button
                 htmlType="submit"
                 className="btn-query"
@@ -569,15 +605,16 @@ function Permission() {
         content1={
           <>
             <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-              }}
+            // style={{
+            //   display: "flex",
+            //   justifyContent: "space-between",
+            // }}
             >
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              {/* <InputSearch placeholder={t("search")} onSearch={onSearch} /> */}
               <div
                 style={{
                   display: "flex",
+                  justifyContent: "flex-end",
                 }}
               >
                 <Cbutton
