@@ -1,6 +1,6 @@
 // DatepickerCellEditor.ts
 import { ICellEditorComp } from "ag-grid-community";
-
+import "./style.scss";
 export class DatepickerCellEditor implements ICellEditorComp {
   private eInput: HTMLInputElement;
 
@@ -8,6 +8,9 @@ export class DatepickerCellEditor implements ICellEditorComp {
     this.eInput = document.createElement("input");
     this.eInput.type = "datetime-local"; // Sử dụng datetime-local cho giờ, phút, giây
     this.eInput.value = "2024-10-28T08:13:19.436Z";
+    this.eInput.style.width = "100%";
+    this.eInput.style.height = "100%";
+    this.eInput.style.padding = "12px";
   }
 
   // Hàm khởi tạo
@@ -58,7 +61,7 @@ export class DatepickerCellEditor implements ICellEditorComp {
     }
     return value; // Trả về giá trị hợp lệ (ISO 8601)
   }
-  
+
   // Hàm xác nhận khi người dùng rời khỏi cell editor
   afterGuiAttached?(): void {
     this.eInput.focus();
