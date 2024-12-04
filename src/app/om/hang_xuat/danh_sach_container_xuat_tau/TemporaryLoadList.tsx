@@ -1301,7 +1301,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
-                maxRowsVisible={12}
+                maxRowsVisible={6}
                 columnFlex={0}
               />
             </div>

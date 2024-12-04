@@ -12,6 +12,7 @@ import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoYardOperation } from "@/model/cd/thay_doi/yardOperation";
 import { getYardOperation, updateYardOperation } from "@/services/cd/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -158,21 +159,16 @@ const YardOperationChange: React.FC = () => {
       { field: "cJobStatus", headerName: t("jobStatus"), editable: true },
       {
         field: "fdate",
-        cellEditor: "agDateCellEditor",
         headerName: t("completionDate"),
         editable: true,
-        valueGetter: (params) => {
-          return params.data.fdate
-            ? dayjs(params.data.fdate).format("DD/MM/YYYY")
-            : null;
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
         },
-        valueSetter: (params) => {  
-          const date = dayjs(params.newValue, "DD/MM/YYYY", true);
-          if (date.isValid()) {
-            params.data.fdate = date.toISOString();
-            return true;
-          }
-          return false;
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
       { field: "equ", headerName: t("terminal"), editable: true },
@@ -272,15 +268,15 @@ const YardOperationChange: React.FC = () => {
     }
     try {
       for (const row of editedRows) {
-        const { id, ...data } = row; // Tách `id` ra để truyền đúng format cho API
+        const { id, ...data } = row; // Tách id truyền API
         if (!id) {
           console.error("Row ID is missing or invalid:", row);
           continue;
         }
-        await updateYardOperation(id, data); // Gọi API với dữ liệu đã chỉnh sửa
+        await updateYardOperation(id, data);
       }
       toast.success(t("datasave"));
-      setEditedRows([]); // Xóa danh sách các dòng đã chỉnh sửa sau khi lưu thành công
+      setEditedRows([]);
     } catch (error) {
       console.error("Error updating rows: ", error);
       toast.error(t("errorUpdate"));
@@ -302,7 +298,6 @@ const YardOperationChange: React.FC = () => {
               display: "flex",
               flexDirection: "column",
               gap: "12px",
-              height: "37px",
             }}
           >
             <Form
@@ -313,12 +308,12 @@ const YardOperationChange: React.FC = () => {
             >
               <Row gutter={12} align="middle">
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="shipKey">
+                  <Form.Item name="shipKey" style={{ margin: 0 }}>
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="date">
+                  <Form.Item name="date" style={{ margin: 0 }}>
                     <CRangePicker
                       style={{ width: "100%", height: "36px" }}
                       onChange={(dates) => {
@@ -337,7 +332,7 @@ const YardOperationChange: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="yardJob">
+                  <Form.Item name="yardJob" style={{ margin: 0 }}>
                     <CjobTypeSelect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("job")}`}
@@ -346,14 +341,14 @@ const YardOperationChange: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="cntrNo">
+                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
                     <CInputLabel label={t("contnumber")} />
                   </Form.Item>
                 </Col>
                 <Col
                   className="gutter-row"
                   span={4}
-                  style={{ display: "flex", marginBottom: "23px" }}
+                  style={{ display: "flex" }}
                 >
                   <Cbutton
                     origin={{
@@ -432,7 +427,7 @@ const YardOperationChange: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
-              maxRowsVisible={15}
+              maxRowsVisible={7}
               columnFlex={0}
             />
           </>

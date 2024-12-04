@@ -10,10 +10,11 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoGateOperation } from "@/model/cd/thay_doi/gateOperation";
 import { getGateOperation, updateGateOperation } from "@/services/cd/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Divider, Form, Row } from "antd";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -133,8 +134,34 @@ const VesselOperationChange: React.FC = () => {
       },
       { field: "gateInName", headerName: t("gateIn"), editable: true },
       { field: "gateOutName", headerName: t("gateOut"), editable: true },
-      { field: "timeIn", headerName: t("timeIn"), editable: true },
-      { field: "timeOut", headerName: t("timeOut"), editable: true },
+      {
+        field: "timeIn",
+        headerName: t("timeIn"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "timeOut",
+        headerName: t("timeOut"),
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
       { field: "isTruckBarge", headerName: t("isTruckBarge"), editable: true },
       { field: "truckNo", headerName: t("vehicleNo"), editable: true },
       { field: "trailersNumber", headerName: t("remoocNo"), editable: true },
@@ -168,7 +195,15 @@ const VesselOperationChange: React.FC = () => {
       const updatedFields: Partial<dtoGateOperation> = {};
       (Object.keys(event.data) as Array<keyof dtoGateOperation>).forEach(
         (key) => {
-          if (event.data[key] !== event.oldValue[key]) {
+          // Nếu giá trị `fdate` thay đổi, chuyển đổi thành ISOString
+          if (
+            key === "timeIn" ||
+            (key === "timeOut" && event.data[key] !== event.oldValue[key])
+          ) {
+            updatedFields[key] = event.data[key]
+              ? new Date(event.data[key]).toISOString()
+              : null;
+          } else if (event.data[key] !== event.oldValue[key]) {
             updatedFields[key] = event.data[key];
           }
         }
@@ -194,15 +229,15 @@ const VesselOperationChange: React.FC = () => {
     }
     try {
       for (const row of editedRows) {
-        const { id, ...data } = row; // Tách `id` ra để truyền đúng format cho API
+        const { id, ...data } = row;
         if (!id) {
           console.error("Row ID is missing or invalid:", row);
           continue;
         }
-        await updateGateOperation(id, data); // Gọi API với dữ liệu đã chỉnh sửa
+        await updateGateOperation(id, data);
       }
       toast.success(t("datasave"));
-      setEditedRows([]); // Xóa danh sách các dòng đã chỉnh sửa sau khi lưu thành công
+      setEditedRows([]);
     } catch (error) {
       console.error("Error updating rows: ", error);
       toast.error(t("errorUpdate"));
