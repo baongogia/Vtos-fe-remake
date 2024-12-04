@@ -14,6 +14,8 @@ import dayjs from "dayjs";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 dayjs.extend(utc);
+import "./style.scss";
+import TotalStaff from "./TotalStaff";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Define the SharedDirectory interface
@@ -37,6 +39,11 @@ function MechanicalEquipmentProductivity() {
       key: "2",
       label: t("Deatil"),
       children: <Detail shipKey={shipKey} />,
+    },
+    {
+      key: "3",
+      label: t("TotalStaff"),
+      children: <TotalStaff shipKey={shipKey} />,
     },
   ];
   const handleRadioChange = (value: any) => {
@@ -73,31 +80,33 @@ function MechanicalEquipmentProductivity() {
                     gap: "12px",
                   }}
                   className=""
-                  span={5}
+                  span={4}
                 >
-                  <InputShip
-                    style={{ width: "90% !important" }}
-                    onSelectShip={handleSelectShip}
-                  />
-                  <CInputLabel
-                    style={{ width: "90% !important" }}
-                    label="TÌm kiếm container"
-                  />
-                  <Cselect
-                    label="Tổ đội công nhân"
-                    style={{ width: "100%", height: "36px" }}
-                    showSearch
-                    options={[
-                      { value: null, label: "*" },
-                      { value: 1, label: "THUE NGOAI" },
-                      { value: 2, label: "HAI AN" },
-                    ]}
-                  />
+                  <Form.Item name="shipKey">
+                    <InputShip
+                      style={{ width: "90% !important" }}
+                      onSelectShip={handleSelectShip}
+                    />
+                  </Form.Item>
+                  <Form.Item name="cntrNo">
+                    <CInputLabel
+                      style={{ width: "90% !important" }}
+                      label="TÌm kiếm container"
+                    />
+                  </Form.Item>
                 </Col>
-
-                <Col span={19}>
+                <Col
+                  style={{
+                    padding: 12,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
+                  }}
+                  className=""
+                  span={10}
+                >
                   <Row gutter={12} className="container__rows">
-                    <Col className="gutter-row" span={0.7}>
+                    <Col className="gutter-row" span={1}>
                       <div>
                         <Radio
                           checked={selectedRadio === "cautau"}
@@ -105,7 +114,7 @@ function MechanicalEquipmentProductivity() {
                         />
                       </div>
                     </Col>
-                    <Col className="gutter-row" span={5}>
+                    <Col className="gutter-row" span={7}>
                       <Form.Item name="cautau">
                         <Cselect
                           label="Cẩu tàu"
@@ -129,76 +138,7 @@ function MechanicalEquipmentProductivity() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={0.7}>
-                      <div>
-                        <Radio
-                          checked={selectedRadio === "monthYear"}
-                          onChange={() => handleRadioChangeDate("monthYear")}
-                        />
-                      </div>
-                    </Col>
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item name="month">
-                        <Cselect
-                          label="Chọn tháng"
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          disabled={selectedRadioDate !== "monthYear"}
-                          options={[
-                            { value: 1, label: "Tháng 1" },
-                            { value: 2, label: "Tháng 2" },
-                            { value: 3, label: "Tháng 3" },
-                            { value: 4, label: "Tháng 4" },
-                            { value: 5, label: "Tháng 5" },
-                            { value: 6, label: "Tháng 6" },
-                            { value: 7, label: "Tháng 7" },
-                            { value: 8, label: "Tháng 8" },
-                            { value: 9, label: "Tháng 9" },
-                            { value: 10, label: "Tháng 10" },
-                            { value: 11, label: "Tháng 11" },
-                            { value: 12, label: "Tháng 12" },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item name="year">
-                        <CdatePicker
-                          placeholder="Năm"
-                          label="Chọn năm"
-                          picker="year"
-                          disabled={selectedRadioDate !== "monthYear"}
-                          style={{ width: "100%", height: "36px" }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={7}>
-                      <Form.Item name="phuongan">
-                        <Cselect
-                          label="Phương án"
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          options={[
-                            { value: 1, label: "Tháng 1" },
-                            { value: 2, label: "Tháng 2" },
-                            { value: 3, label: "Tháng 3" },
-                            { value: 4, label: "Tháng 4" },
-                            { value: 5, label: "Tháng 5" },
-                            { value: 6, label: "Tháng 6" },
-                            { value: 7, label: "Tháng 7" },
-                            { value: 8, label: "Tháng 8" },
-                            { value: 9, label: "Tháng 9" },
-                            { value: 10, label: "Tháng 10" },
-                            { value: 11, label: "Tháng 11" },
-                            { value: 12, label: "Tháng 12" },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-
-                  <Row gutter={12}>
-                    <Col className="gutter-row" span={0.7}>
+                    <Col className="gutter-row" span={1}>
                       <div className="container__radio">
                         <Radio
                           checked={selectedRadio === "xenang"}
@@ -206,7 +146,7 @@ function MechanicalEquipmentProductivity() {
                         />
                       </div>
                     </Col>
-                    <Col className="gutter-row" span={5}>
+                    <Col className="gutter-row" span={7}>
                       <Form.Item name="xenang">
                         <Cselect
                           label="Xe Nâng"
@@ -230,89 +170,7 @@ function MechanicalEquipmentProductivity() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={0.7}>
-                      <div className="container__radio">
-                        <Radio
-                          checked={selectedRadio === "dateRange"}
-                          onChange={() => handleRadioChangeDate("dateRange")}
-                        />
-                      </div>
-                    </Col>
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item
-                        name="fromDate"
-                        rules={[
-                          ({ getFieldValue }) => ({
-                            validator(_, value) {
-                              const endDate = getFieldValue("toDate");
-                              if (
-                                !value ||
-                                !dayjs(value).isValid() ||
-                                dayjs(value).isBefore(endDate)
-                              ) {
-                                return Promise.resolve();
-                              }
-                              return Promise.reject(
-                                new Error("Ngày vào không thể lớn hơn ngày ra")
-                              );
-                            },
-                          }),
-                        ]}
-                      >
-                        <CdatePicker
-                          placeholder="Date"
-                          label="Từ ngày"
-                          showTime
-                          style={{ width: "100%", height: "36px" }}
-                          disabled={selectedRadioDate !== "dateRange"}
-                          format="YYYY-MM-DD HH:mm:ss"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item
-                        name="toDate"
-                        rules={[
-                          ({ getFieldValue }) => ({
-                            validator(_, value) {
-                              const startDate = getFieldValue("fromDate");
-                              if (
-                                !value ||
-                                !dayjs(value).isValid() ||
-                                dayjs(value).isAfter(startDate)
-                              ) {
-                                return Promise.resolve();
-                              }
-                              return Promise.reject(
-                                new Error("Ngày ra không thể bé hơn ngày vào")
-                              );
-                            },
-                          }),
-                        ]}
-                      >
-                        <CdatePicker
-                          placeholder="Date"
-                          showTime
-                          label="Đến ngày"
-                          defaultValue={dayjs()}
-                          style={{ width: "100%", height: "36px" }}
-                          disabled={selectedRadioDate !== "dateRange"}
-                          format="YYYY-MM-DD HH:mm:ss"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={7}>
-                      <Form.Item name="cntrClass">
-                        <CntrClassSelect
-                          label="Hướng"
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                  <Row gutter={12}>
-                    <Col className="gutter-row" span={0.7}>
+                    <Col className="gutter-row" span={1}>
                       <div className="container__radio">
                         <Radio
                           checked={selectedRadio === "xedaukeo"}
@@ -320,10 +178,10 @@ function MechanicalEquipmentProductivity() {
                         />
                       </div>
                     </Col>
-                    <Col className="gutter-row" span={5}>
+                    <Col className="gutter-row" span={7}>
                       <Form.Item name="xedaukeo">
                         <Cselect
-                          label="Xe đầu kéo"
+                          label="Xe Đầu Kéo"
                           style={{ width: "100%", height: "36px" }}
                           showSearch
                           disabled={selectedRadio !== "xedaukeo"}
@@ -344,21 +202,28 @@ function MechanicalEquipmentProductivity() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={0.7}>
-                      <div className="container__radio">
-                        <Radio
-                          checked={selectedRadio === "caDateRange"}
-                          onChange={() => handleRadioChangeDate("caDateRange")}
-                        />
-                      </div>
-                    </Col>
-                    <Col className="gutter-row" span={2}>
-                      <Form.Item name="caDateRange">
+                  </Row>
+                  <Row gutter={12} className="container__rows">
+                    <Col span={8}>
+                      <Form.Item name="teamStaff">
                         <Cselect
-                          label="Ca"
+                          label="Tổ đội công nhân"
                           style={{ width: "100%", height: "36px" }}
                           showSearch
-                          disabled={selectedRadioDate !== "caDateRange"}
+                          options={[
+                            { value: null, label: "*" },
+                            { value: 1, label: "THUE NGOAI" },
+                            { value: 2, label: "HAI AN" },
+                          ]}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item name="phuongan">
+                        <Cselect
+                          label="Phương án"
+                          style={{ width: "100%", height: "36px" }}
+                          showSearch
                           options={[
                             { value: 1, label: "Tháng 1" },
                             { value: 2, label: "Tháng 2" },
@@ -376,67 +241,158 @@ function MechanicalEquipmentProductivity() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={4}>
-                      <Form.Item
-                        name="fromCaDate"
-                        rules={[
-                          ({ getFieldValue }) => ({
-                            validator(_, value) {
-                              const endDate = getFieldValue("toDate");
-                              if (
-                                !value ||
-                                !dayjs(value).isValid() ||
-                                dayjs(value).isBefore(endDate)
-                              ) {
-                                return Promise.resolve();
-                              }
-                              return Promise.reject(
-                                new Error("Ngày vào không thể lớn hơn ngày ra")
-                              );
-                            },
-                          }),
-                        ]}
-                      >
-                        <CdatePicker
-                          placeholder="Date"
-                          label="Từ ngày"
+                    <Col span={8}>
+                      <Form.Item name="cntrClass">
+                        <CntrClassSelect
+                          label="Hướng"
                           style={{ width: "100%", height: "36px" }}
-                          disabled={selectedRadioDate !== "caDateRange"}
-                          format="YYYY-MM-DD"
+                          showSearch
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={4}>
-                      <Form.Item
-                        name="toCaDate"
-                        rules={[
-                          ({ getFieldValue }) => ({
-                            validator(_, value) {
-                              const startDate = getFieldValue("fromDate");
-                              if (
-                                !value ||
-                                !dayjs(value).isValid() ||
-                                dayjs(value).isAfter(startDate)
-                              ) {
-                                return Promise.resolve();
-                              }
-                              return Promise.reject(
-                                new Error("Ngày ra không thể bé hơn ngày vào")
-                              );
-                            },
-                          }),
-                        ]}
-                      >
-                        <CdatePicker
-                          placeholder="Date"
-                          label="Đến ngày"
-                          defaultValue={dayjs()}
-                          style={{ width: "100%", height: "36px" }}
-                          disabled={selectedRadioDate !== "caDateRange"}
-                          format="YYYY-MM-DD"
-                        />
-                      </Form.Item>
+                  </Row>
+                </Col>
+                <Col
+                  span={10}
+                  style={{
+                    padding: 12,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
+                  }}
+                >
+                  <Row gutter={12} className="container__rows">
+                    <Col className="gutter-row" span={8}>
+                      <Radio
+                        checked={selectedRadioDate === "monthYear"}
+                        onChange={() => handleRadioChangeDate("monthYear")}
+                      />
+                      <label>Chọn tháng và năm</label>
                     </Col>
+
+                    <Col className="gutter-row" span={8}>
+                      <Radio
+                        checked={selectedRadioDate === "dateRange"}
+                        onChange={() => handleRadioChangeDate("dateRange")}
+                      />
+                      <label>Chọn khoảng thời gian</label>
+                    </Col>
+
+                    <Col className="gutter-row" span={8}>
+                      <Radio
+                        checked={selectedRadioDate === "caDateRange"}
+                        onChange={() => handleRadioChangeDate("caDateRange")}
+                      />
+                      <label>Chọn ca và ngày</label>
+                    </Col>
+                  </Row>
+
+                  <Row gutter={12} className="container__rows">
+                    {selectedRadioDate === "monthYear" && (
+                      <>
+                        <Col span={12}>
+                          <Form.Item name="month">
+                            <Cselect
+                              label="Chọn tháng"
+                              style={{ width: "100%", height: "36px" }}
+                              showSearch
+                              options={[
+                                { value: 1, label: "Tháng 1" },
+                                { value: 2, label: "Tháng 2" },
+                                { value: 3, label: "Tháng 3" },
+                                { value: 4, label: "Tháng 4" },
+                                { value: 5, label: "Tháng 5" },
+                                { value: 6, label: "Tháng 6" },
+                                { value: 7, label: "Tháng 7" },
+                                { value: 8, label: "Tháng 8" },
+                                { value: 9, label: "Tháng 9" },
+                                { value: 10, label: "Tháng 10" },
+                                { value: 11, label: "Tháng 11" },
+                                { value: 12, label: "Tháng 12" },
+                              ]}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item name="year">
+                            <CdatePicker
+                              placeholder="Năm"
+                              label="Chọn năm"
+                              picker="year"
+                              style={{ width: "100%", height: "36px" }}
+                            />
+                          </Form.Item>
+                        </Col>
+                      </>
+                    )}
+
+                    {selectedRadioDate === "dateRange" && (
+                      <>
+                        <Col span={12}>
+                          <Form.Item name="fromDate">
+                            <CdatePicker
+                              placeholder="Từ ngày"
+                              label="Từ ngày"
+                              showTime
+                              style={{ width: "100%", height: "36px" }}
+                              format="YYYY-MM-DD HH:mm:ss"
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item name="toDate">
+                            <CdatePicker
+                              placeholder="Đến ngày"
+                              showTime
+                              label="Đến ngày"
+                              defaultValue={dayjs()}
+                              style={{ width: "100%", height: "36px" }}
+                              format="YYYY-MM-DD HH:mm:ss"
+                            />
+                          </Form.Item>
+                        </Col>
+                      </>
+                    )}
+
+                    {selectedRadioDate === "caDateRange" && (
+                      <>
+                        <Col span={6}>
+                          <Form.Item name="caDateRange">
+                            <Cselect
+                              label="Ca"
+                              style={{ width: "100%", height: "36px" }}
+                              showSearch
+                              options={[
+                                { value: 1, label: "Ca 1" },
+                                { value: 2, label: "Ca 2" },
+                                { value: 3, label: "Ca 3" },
+                              ]}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col span={9}>
+                          <Form.Item name="fromCaDate">
+                            <CdatePicker
+                              placeholder="Từ ngày"
+                              label="Từ ngày"
+                              style={{ width: "100%", height: "36px" }}
+                              format="YYYY-MM-DD"
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col span={9}>
+                          <Form.Item name="toCaDate">
+                            <CdatePicker
+                              placeholder="Đến ngày"
+                              label="Đến ngày"
+                              defaultValue={dayjs()}
+                              style={{ width: "100%", height: "36px" }}
+                              format="YYYY-MM-DD"
+                            />
+                          </Form.Item>
+                        </Col>
+                      </>
+                    )}
                   </Row>
                 </Col>
               </Row>
@@ -444,14 +400,14 @@ function MechanicalEquipmentProductivity() {
           </>
         }
         content2={
-          <>
+          <div className="equipment">
             <Tabs
               defaultActiveKey="1"
               items={items}
               // onChange={handleTabChange}
               tabBarStyle={{ paddingLeft: 12 }}
             />
-          </>
+          </div>
         }
       />
     </>

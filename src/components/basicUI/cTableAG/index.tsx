@@ -36,7 +36,8 @@ interface AgGridComponentProps {
   rowSelection?: "single" | "multiple";
   rownumber?: boolean;
   gridOptions?: any;
-  sideBar?: any;
+  pinnedBottomRowData?: any[];
+  getRowStyle?: any;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -51,7 +52,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   rowSelection = "multiple",
   rownumber = true,
   gridOptions = {},
-  sideBar = {},
+  pinnedBottomRowData = [],
+  getRowStyle,
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -78,8 +80,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   const extendedColumnDefs: ColDef[] = useMemo(() => {
     const sttColumn: ColDef = {
       headerName: "",
-      valueGetter: (params: ValueGetterParams<any, any>) =>
-        params.node?.rowIndex != null ? params.node.rowIndex + 1 : "",
+      valueGetter: (params: ValueGetterParams<any, any>) => {
+        if (params.node?.rowPinned) {
+          return ""; // Không hiển thị số thứ tự cho pinned row
+        }
+        return params.node?.rowIndex != null ? params.node.rowIndex + 1 : "";
+      },
       width: 70,
       pinned: "left", // Gắn cột "STT" vào phía bên trái
       lockPosition: true,
@@ -133,6 +139,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "auto", // Enable horizontal scroll
           maxHeight: `${maxRowsVisible * 56}px`,
+          height: `${maxRowsVisible * 56}px`,
+          position: "relative",
         }}
         className={"ag-theme-quartz"}
       >
@@ -147,12 +155,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           onCellValueChanged={onCellValueChanged}
           onSelectionChanged={onSelectionChanged}
           rowSelection={rowSelection}
-          domLayout="autoHeight" // Allow table to adjust height automatically
+          domLayout="normal" // Allow table to adjust height automatically
           suppressRowHoverHighlight={false}
           rowHeight={56}
           stopEditingWhenCellsLoseFocus={true}
           gridOptions={gridOptions}
-          sideBar={sideBar} 
+          pinnedBottomRowData={pinnedBottomRowData}
+          animateRows={true}
+          getRowStyle={getRowStyle}
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"
           )}</span>`} // Thêm nội dung khi không có dữ liệu
