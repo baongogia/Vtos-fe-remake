@@ -16,6 +16,8 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
+  | "maxTagCount"
+  | "maxTagPlaceholder"
 > & {
   label?: string;
 };
@@ -32,11 +34,15 @@ const Cselect: React.FC<MySelectProps> = ({
   className,
   mode,
   label,
+  maxTagCount,
+  maxTagPlaceholder,
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
+
   return (
     <div
       className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
@@ -60,6 +66,8 @@ const Cselect: React.FC<MySelectProps> = ({
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"
+        maxTagCount={maxTagCount} // Thêm maxTagCount
+        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
       />
     </div>
   );

@@ -5,4 +5,17 @@
     .ant-form-item {
         margin-bottom: 0px;
     }
+
+    /* Đảm bảo sidebar của AG Grid có thể cuộn */
+.ag-side-bar {
+    overflow-y: auto; /* Bật cuộn dọc */
+    overflow-x: hidden; /* Không cần cuộn ngang */
+    max-height: 100%; /* Đảm bảo sidebar không vượt quá chiều cao */
+  }
+  
+  .ag-tool-panel {
+    overflow-y: auto; /* Bật cuộn khi nội dung dài hơn */
+    max-height: calc(100vh - 100px); /* Giới hạn chiều cao của sidebar */
+  }
+  
 }

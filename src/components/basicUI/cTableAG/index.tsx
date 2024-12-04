@@ -36,6 +36,7 @@ interface AgGridComponentProps {
   rowSelection?: "single" | "multiple";
   rownumber?: boolean;
   gridOptions?: any;
+  sideBar?: any;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -50,6 +51,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   rowSelection = "multiple",
   rownumber = true,
   gridOptions = {},
+  sideBar = {},
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -120,6 +122,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   //   return Math.max(calculatedHeight, minHeight); // Ensure the height is at least the minimum height
   // }, [rowData.length, maxRowsVisible, rowHeight]);
 
+  // Cấu hình sidebar
+
   return (
     <div>
       <div
@@ -148,6 +152,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           rowHeight={56}
           stopEditingWhenCellsLoseFocus={true}
           gridOptions={gridOptions}
+          sideBar={sideBar} 
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"
           )}</span>`} // Thêm nội dung khi không có dữ liệu
