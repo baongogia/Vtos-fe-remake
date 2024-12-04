@@ -990,7 +990,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
-                maxRowsVisible={9}
+                maxRowsVisible={6}
                 columnFlex={0}
               />
             </div>

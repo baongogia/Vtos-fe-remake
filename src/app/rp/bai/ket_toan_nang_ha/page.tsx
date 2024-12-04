@@ -4,6 +4,7 @@ import ActionButtons from "@/components/action-button";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import TotalComponent from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -688,103 +689,12 @@ function HandlingReconciliation() {
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
-                maxRowsVisible={12}
+                maxRowsVisible={8.5}
               />
             </div>
           </>
         }
-        content2={
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-            className=""
-          >
-            <div
-              className=""
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "16px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>20F: 0</b>
-                </span>
-                <span>
-                  <b>20E: 0</b>
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>40F: 0</b>
-                </span>
-                <span>
-                  <b>40E: 0</b>
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>45F: 0</b>
-                </span>
-                <span>
-                  <b>45E: 0</b>
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
-                  textAlign: "left",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>{t("totalcont")}: 0</b>
-                </span>
-                <span
-                  style={{
-                    textAlign: "left",
-                  }}
-                >
-                  <b>{t("totalteu")}: </b>0.0000
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: "2px",
-              }}
-              className=""
-            >
-              <b> {t("totalweight")}: 0</b>
-            </div>
-          </div>
-        }
+        content2={<TotalComponent />}
       />
     </div>
   );

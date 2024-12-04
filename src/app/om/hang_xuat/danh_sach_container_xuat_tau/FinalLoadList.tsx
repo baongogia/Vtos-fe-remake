@@ -1230,7 +1230,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
-                maxRowsVisible={8}
+                maxRowsVisible={6}
                 columnFlex={0}
               />
             </div>

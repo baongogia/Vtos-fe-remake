@@ -3,6 +3,7 @@ import { SearchFilter } from "../search";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { dtoGateOperation } from "@/model/cd/thay_doi/gateOperation";
 import { dtoYardOperation } from "@/model/cd/thay_doi/yardOperation";
+import { dtoVesselOperation } from "@/model/cd/thay_doi/vesselOperation";
 
 //Loại công việc
 export const getAllJobType = () => {
@@ -61,4 +62,29 @@ export const getYardOperation = (
 
 export const updateYardOperation = (id: string, data: dtoYardOperation) => {
   return api.put(`/v1/changeData/yard-operation/${id}`, data);
+};
+
+// Thay đổi công việc tàu
+export const getVesselOperation = (
+  searchFilter: SearchFilter[] = [],
+  fromDate?: string,
+  toDate?: string,
+  yardJob?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/changeData/vessel-operation?${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  if (yardJob !== undefined) {
+    url += `&yardJob=${yardJob}`;
+  }
+  return api.get(url);
+};
+
+export const updateVesselOperation = (id: string, data: dtoVesselOperation) => {
+  return api.put(`/v1/changeData/vessel-operation/${id}`, data);
 };
