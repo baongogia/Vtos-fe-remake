@@ -38,6 +38,8 @@ interface AgGridComponentProps {
   gridOptions?: any;
   pinnedBottomRowData?: any[];
   getRowStyle?: any;
+  headerHeight?: any;
+  sideBar?: any;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -54,6 +56,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   gridOptions = {},
   pinnedBottomRowData = [],
   getRowStyle,
+  headerHeight,
+  sideBar = {},
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -115,18 +119,18 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     return [sttColumn, ...columnDefs];
   }, [columnDefs]);
 
-  // const rowHeight = 56;
+  const rowHeight = 56;
 
   // Dynamically calculate the table height based on rowData length
-  // const gridHeight = useMemo(() => {
-  //   if (rowData.length === 1) {
-  //     return rowHeight * 2; // Height of only one row
-  //   }
-  //   const visibleRows = Math.min(rowData.length, maxRowsVisible);
-  //   const calculatedHeight = visibleRows * rowHeight;
-  //   const minHeight = rowHeight * 3; // Set a minimum height (e.g., 3 rows)
-  //   return Math.max(calculatedHeight, minHeight); // Ensure the height is at least the minimum height
-  // }, [rowData.length, maxRowsVisible, rowHeight]);
+  const gridHeight = useMemo(() => {
+    if (rowData.length === 1) {
+      return rowHeight * 2; // Height of only one row
+    }
+    const visibleRows = Math.min(rowData.length, maxRowsVisible);
+    const calculatedHeight = visibleRows * rowHeight;
+    const minHeight = rowHeight * 3; // Set a minimum height (e.g., 3 rows)
+    return Math.max(calculatedHeight, minHeight); // Ensure the height is at least the minimum height
+  }, [rowData.length, maxRowsVisible, rowHeight]);
 
   // Cấu hình sidebar
 
@@ -134,12 +138,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     <div>
       <div
         style={{
-          // height: `${gridHeight}px`, // Adjust the height dynamically based on the maxRowsVisible
+          height: `${gridHeight + 130}px`, // Adjust the height dynamically based on the maxRowsVisible
           width: "100%",
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "auto", // Enable horizontal scroll
           maxHeight: `${maxRowsVisible * 56}px`,
-          height: `${maxRowsVisible * 56}px`,
+          // height: `${maxRowsVisible * 56}px`,
           position: "relative",
         }}
         className={"ag-theme-quartz"}
@@ -158,11 +162,13 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           domLayout="normal" // Allow table to adjust height automatically
           suppressRowHoverHighlight={false}
           rowHeight={56}
+          headerHeight={headerHeight}
           stopEditingWhenCellsLoseFocus={true}
           gridOptions={gridOptions}
           pinnedBottomRowData={pinnedBottomRowData}
           animateRows={true}
           getRowStyle={getRowStyle}
+          sideBar={sideBar}
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"
           )}</span>`} // Thêm nội dung khi không có dữ liệu

@@ -16,6 +16,7 @@ import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 dayjs.extend(utc);
 import "./style.scss";
 import TotalStaff from "./TotalStaff";
+import TotalWork from "./TotalWork";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Define the SharedDirectory interface
@@ -37,13 +38,18 @@ function MechanicalEquipmentProductivity() {
     },
     {
       key: "2",
-      label: t("Deatil"),
-      children: <Detail shipKey={shipKey} />,
+      label: t("TotalStaff"),
+      children: <TotalStaff shipKey={shipKey} />,
     },
     {
       key: "3",
-      label: t("TotalStaff"),
-      children: <TotalStaff shipKey={shipKey} />,
+      label: t("TotalWork"),
+      children: <TotalWork shipKey={shipKey} />,
+    },
+    {
+      key: "4",
+      label: t("Deatil"),
+      children: <Detail shipKey={shipKey} />,
     },
   ];
   const handleRadioChange = (value: any) => {
@@ -100,7 +106,6 @@ function MechanicalEquipmentProductivity() {
                     padding: 12,
                     display: "flex",
                     flexDirection: "column",
-                    gap: "12px",
                   }}
                   className=""
                   span={10}
@@ -258,7 +263,6 @@ function MechanicalEquipmentProductivity() {
                     padding: 12,
                     display: "flex",
                     flexDirection: "column",
-                    gap: "12px",
                   }}
                 >
                   <Row gutter={12} className="container__rows">
