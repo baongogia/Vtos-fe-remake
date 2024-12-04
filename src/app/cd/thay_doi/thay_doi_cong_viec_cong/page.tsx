@@ -1,18 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoGateOperation } from "@/model/cd/thay_doi/gateOperation";
-import { getGateOperation } from "@/services/cd/api";
+import { getGateOperation, updateGateOperation } from "@/services/cd/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Divider, Form, message, Row } from "antd";
+import { Button, Col, Divider, Form, Row } from "antd";
 import { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -38,7 +38,6 @@ interface FormValues {
 const VesselOperationChange: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoGateOperation[]>([]); // Track các dòng đã được chỉnh sửa
-  // const [rowDataTemp, setrowDataTemp] = useState<dtoGateOperation[]>([]);
   const mes = useTranslations("HandleNotion");
   const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
@@ -111,12 +110,12 @@ const VesselOperationChange: React.FC = () => {
       {
         field: "cntrNo",
         headerName: t("containerNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "eirNo", headerName: t("orderNumber"), editable: true },
-      { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "isoSzpt", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("feType"), editable: true },
+      { field: "eirNo", headerName: t("orderNumber"), editable: false },
+      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "isoSzpt", headerName: t("isoSize"), editable: false },
+      { field: "status", headerName: t("feType"), editable: false },
       {
         field: "classMode.className",
         headerName: t("direction"),
@@ -130,7 +129,7 @@ const VesselOperationChange: React.FC = () => {
       {
         field: "allJobType.nameGate",
         headerName: t("workType"),
-        editable: true,
+        editable: false,
       },
       { field: "gateInName", headerName: t("gateIn"), editable: true },
       { field: "gateOutName", headerName: t("gateOut"), editable: true },
@@ -165,40 +164,50 @@ const VesselOperationChange: React.FC = () => {
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.cntrNo === event.data.containerNumber
+      const existingRow = prev.find((row) => row.id === event.data.id);
+      const updatedFields: Partial<dtoGateOperation> = {};
+      (Object.keys(event.data) as Array<keyof dtoGateOperation>).forEach(
+        (key) => {
+          if (event.data[key] !== event.oldValue[key]) {
+            updatedFields[key] = event.data[key];
+          }
+        }
       );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.cntrNo === event.data.containerNumber ? { ...event.data } : row
-        );
+      if (Object.keys(updatedFields).length > 0) {
+        if (existingRow) {
+          return prev.map((row) =>
+            row.id === event.data.id ? { ...row, ...updatedFields } : row
+          );
+        } else {
+          return [...prev, { id: event.data.id, ...updatedFields }];
+        }
       }
-      return [...prev, { ...event.data }];
+      return prev;
     });
   }, []);
 
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
+  const onSave = useCallback(async () => {
+    if (editedRows.length === 0) {
+      toast.warning(t("noChangesToSave"));
+      return;
     }
-  }, [rowData, t]);
+    try {
+      for (const row of editedRows) {
+        const { id, ...data } = row; // Tách `id` ra để truyền đúng format cho API
+        if (!id) {
+          console.error("Row ID is missing or invalid:", row);
+          continue;
+        }
+        await updateGateOperation(id, data); // Gọi API với dữ liệu đã chỉnh sửa
+      }
+      toast.success(t("datasave"));
+      setEditedRows([]); // Xóa danh sách các dòng đã chỉnh sửa sau khi lưu thành công
+    } catch (error) {
+      console.error("Error updating rows: ", error);
+      toast.error(t("errorUpdate"));
+    }
+  }, [editedRows, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -293,17 +302,10 @@ const VesselOperationChange: React.FC = () => {
                 </Col>
                 <Col className="gutter-row" span={5}>
                   <Form.Item name="gateJob">
-                    <Cselect
+                    <CjobTypeSelect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("job")}`}
-                      options={[
-                        { value: null, label: "*" },
-                        { value: "GO", label: t("liftToGate") },
-                        { value: "GF", label: t("lowerFromGate") },
-                        { value: "DH", label: t("loadCargo") },
-                        { value: "RH", label: t("unloadCargo") },
-                        { value: "GI", label: t("directDelivery") },
-                      ]}
+                      isNameGate
                     />
                   </Form.Item>
                 </Col>
@@ -339,7 +341,12 @@ const VesselOperationChange: React.FC = () => {
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} onSearch={onSearch} />
-              <ActionButtons isAddDelete onDelete={deleteRow} onSave={onSave} />
+              <ActionButtons
+                isHideDivider={false}
+                isAddDelete
+                isDeleteDelete
+                onSave={onSave}
+              />
             </div>
 
             <AgGridComponent

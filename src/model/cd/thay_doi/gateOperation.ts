@@ -1,16 +1,23 @@
 export interface dtoClassMode {
   id?: string | null;
+  classCode?: string | null;
   className?: string | null;
 }
 
 export interface dtoAllJobType {
   id?: string | null;
+  code?: string | null;
   nameGate?: string | null;
+  nameYard?: string | null;
+  nameQuay?: string | null;
 }
 
 export interface dtoMethodMode {
   id?: string | null;
+  mapaCode?: string | null;
   mapaName?: string | null;
+  isImport?: boolean;
+  isExport?: boolean;
 }
 
 export interface dtoGateOperation {

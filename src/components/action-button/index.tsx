@@ -18,6 +18,7 @@ type ActionButtonsProps = {
   isAddDelete?: boolean;
   isDeleteDelete?: boolean;
   rowSelected?: number;
+  isHideDivider?: boolean;
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = ({
@@ -32,6 +33,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   isAddDelete = false,
   isDeleteDelete = false,
   rowSelected,
+  isHideDivider = true,
 }) => {
   const t = useTranslations("ActionButtons");
   return (
@@ -89,8 +91,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
             <RiDeleteBin6Line size={20} /> {t("delete")}
           </Button>
         </Popconfirm>
-
-        <div className="vertical-divider"></div>
+        {isHideDivider && <div className="vertical-divider"></div>}
 
         {/* Button Save */}
         <Button
