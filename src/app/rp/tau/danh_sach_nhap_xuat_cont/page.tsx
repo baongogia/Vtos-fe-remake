@@ -16,6 +16,7 @@ import InputShip from "@/components/chooseShip";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import "./index.scss";
+import CdatePicker from "@/components/basicUI/CdatePicker";
 
 function ContainerImportExportList() {
   const t = useTranslations("ContainerImportExportList");
@@ -122,7 +123,10 @@ function ContainerImportExportList() {
                             />
                           </Form.Item>
                         </Col>
-                        <Col style={{ width: "20%" }}>
+                        
+                      </div>
+                      <div style={{ width: "100%", display: "flex" }}>
+                      <Col style={{ width: "20%" }}>
                           <Form.Item
                             name="solution"
                           >
@@ -150,9 +154,6 @@ function ContainerImportExportList() {
                             />
                           </Form.Item>
                         </Col>
-                      </div>
-                      <div style={{ width: "100%", display: "flex" }}>
-
                         <Col style={{ width: "20%" }}>
                           <Form.Item
                             name="deliveryMethod"
@@ -218,7 +219,10 @@ function ContainerImportExportList() {
                             />
                           </Form.Item>
                         </Col>
-                        <Col style={{ width: "20%" }}>
+                        
+                      </div>
+                      <div style={{ display: "flex", width: "100%" }}>
+                      <Col style={{ width: "20%" }}>
                           <Form.Item
                             name="pod"
                           >
@@ -251,9 +255,39 @@ function ContainerImportExportList() {
                             />
                           </Form.Item>
                         </Col>
-                      </div>
-                      <div style={{width: "100%", display: "flex", justifyContent: "flex-end", padding: "0px 6px", gap: "12px"}}>
-                      <Button
+                        <Col style={{ width: "20%" }}>
+                          <Form.Item
+                            name="startCargoDate"
+                          >
+                            <CdatePicker
+                              label={t("startCargoDate")}
+                              style={{
+                                width: "100%",
+                                height: "36px",
+                              }}
+                              disabled
+                              />
+                          </Form.Item>
+                        </Col>
+                        <Col style={{ width: "20%" }}>
+                          <Form.Item
+                            name="endCargoDate"
+                          >
+                            <CdatePicker
+                              label={t("endCargoDate")}
+                              style={{
+                                width: "100%",
+                                height: "36px",
+                              }}
+                              disabled
+                              />
+                          </Form.Item>
+                        </Col>
+                        <Col style={{ width: "11%" }}>
+                          <Form.Item
+                            name=""
+                          >
+                            <Button
                           className="btn-query"
                           type="default"
                           style={{
@@ -265,11 +299,18 @@ function ContainerImportExportList() {
                             color: "#5dc9ef",
                             whiteSpace: "nowrap",
                             flexShrink: 0,
+                            width: "100%"
                           }}
                         >
                           <AiOutlineExport size={20} /> {t("inList")}
                         </Button>
-                        <Button
+                          </Form.Item>
+                        </Col>
+                        <Col style={{ width: "9%" }}>
+                          <Form.Item
+                            name=""
+                          >
+                            <Button
                           className="btn-query"
                           htmlType="submit"
                           style={{
@@ -281,10 +322,13 @@ function ContainerImportExportList() {
                             color: "#EFB008",
                             whiteSpace: "nowrap",
                             flexShrink: 0,
+                            width: "100%"
                           }}
                         >
                           <AiOutlineLoading3Quarters size={20} /> {t("query")}
                         </Button>
+                          </Form.Item>
+                        </Col>
                       </div>
                     </Row>
                   </div>
