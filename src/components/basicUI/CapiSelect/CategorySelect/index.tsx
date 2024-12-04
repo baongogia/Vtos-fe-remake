@@ -1,6 +1,7 @@
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 import "@/components/styles/CustomSelect.scss";
+import { getPermissionCategory } from "@/services/sa/api";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -19,8 +20,8 @@ type MySelectProps = Pick<
 };
 
 type CategoryData = {
-  categoryName: string;
-  categoryCode: string;
+  moduleCode: string;
+  moduleName: string;
 };
 
 const CcategorySelect: React.FC<MySelectProps> = ({
@@ -42,15 +43,23 @@ const CcategorySelect: React.FC<MySelectProps> = ({
     setIsLabelFloating(!!value || value === null);
   }, [value]);
 
-  // Fake data for cargo types
-  const fakeCargoTypes: CategoryData[] = [
-    { categoryName: "Ship Planning", categoryCode: "SP" },
-    { categoryName: "Yard Planning", categoryCode: "YP" },
-    { categoryName: "Berth Planning", categoryCode: "BP" },
-  ];
+  const fetchCategoryTypes = async (moduleCode: string = "{moduleCode}") => {
+    try {
+      const res = await getPermissionCategory(moduleCode);
+      console.log(res);
+      const allData = res.data;
+      const formattedData: CategoryData[] = Object.keys(allData).map((key) => ({
+        moduleCode: allData[key].moduleCode || "",
+        moduleName: allData[key].moduleName || "",
+      }));
+      setCategoryTypes(formattedData);
+    } catch (error) {
+      console.error("Error fetching cargo type data:", error);
+    }
+  };
 
   useEffect(() => {
-    setCategoryTypes(fakeCargoTypes);
+    fetchCategoryTypes();
   }, []);
 
   return (
@@ -77,9 +86,9 @@ const CcategorySelect: React.FC<MySelectProps> = ({
         optionFilterProp="label"
         options={[
           ...categoryTypes.map((categoryTypes, index) => ({
-            key: `${categoryTypes.categoryCode}-${index}`,
-            value: categoryTypes.categoryCode,
-            label: categoryTypes.categoryName,
+            key: `${categoryTypes.moduleCode}-${index}`,
+            value: categoryTypes.moduleCode,
+            label: categoryTypes.moduleName,
           })),
         ]}
       />

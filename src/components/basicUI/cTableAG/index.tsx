@@ -128,6 +128,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   //   return Math.max(calculatedHeight, minHeight); // Ensure the height is at least the minimum height
   // }, [rowData.length, maxRowsVisible, rowHeight]);
 
+  // Cấu hình sidebar
+
   return (
     <div>
       <div

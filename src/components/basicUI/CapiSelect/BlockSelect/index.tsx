@@ -15,6 +15,8 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
+  | "maxTagCount"
+  | "maxTagPlaceholder"
 > & {
   label?: string;
 };
@@ -35,6 +37,8 @@ const CblockSelect: React.FC<MySelectProps> = ({
   className,
   mode,
   label,
+  maxTagCount,
+  maxTagPlaceholder,
 }) => {
   const [blocks, setblocks] = useState<blockData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -65,9 +69,8 @@ const CblockSelect: React.FC<MySelectProps> = ({
 
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${disabled ? "disabled" : ""
+        }`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -93,6 +96,8 @@ const CblockSelect: React.FC<MySelectProps> = ({
             label: block.blockName,
           })),
         ]}
+        maxTagCount={maxTagCount} // Thêm maxTagCount
+        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
       />
     </div>
   );

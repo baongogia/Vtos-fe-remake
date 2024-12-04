@@ -14,10 +14,12 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import {
   Button,
+  Checkbox,
   Col,
   Form,
   Radio,
-  Row
+  Row,
+  Tooltip
 } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
@@ -35,6 +37,8 @@ import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import CYardSelect from "@/components/basicUI/CapiSelect/YardSelect";
 
 export interface Detail {
   oprCD: string; // Hãng khai thác
@@ -259,7 +263,7 @@ function Detail() {
                               display: "flex",
                               flexDirection: "column",
                               gap: "6px",
-                              width: "fit-content"
+                              width: "max-content"
                             }}
                           >
                             {/* <h4>{t("time")}</h4> */}
@@ -289,10 +293,10 @@ function Detail() {
                             </Form.Item>
                           </Col>
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="pod">
+                            <Form.Item name="size">
                               <Cselect
                                 mode="multiple"
-                                label={t("isoSZTP")}
+                                label={t("size")}
                                 style={{
                                   width: "100%",
                                   height: "36px",
@@ -308,6 +312,15 @@ function Detail() {
                                 ]}
                                 value={selectedValues}
                                 onChange={handleChange}
+                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                                maxTagPlaceholder={(omittedValues) => (
+                                  <Tooltip
+                                    overlayStyle={{ pointerEvents: "none" }}
+                                    title={omittedValues.map(({ label }) => label).join(", ")}
+                                  >
+                                    <span>+{omittedValues.length} more</span>
+                                  </Tooltip>
+                                )}
                               />
                             </Form.Item>
                           </Col>
@@ -319,6 +332,17 @@ function Detail() {
                               <CcargoTypeSelect
                                 label={t("cargoType")}
                                 mode="multiple"
+                                style={{ height: "36px", width: "100%" }}
+                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                                maxTagPlaceholder={(omittedValues) => (
+                                  <Tooltip
+                                    overlayStyle={{ pointerEvents: "none" }}
+                                    title={omittedValues.map(({ label }) => label).join(", ")}
+                                  >
+                                    <span>+{omittedValues.length} more</span>
+                                  </Tooltip>
+                                )}
+                                allowClear
                               />
                             </Form.Item>
                           </Col>
@@ -327,9 +351,19 @@ function Detail() {
                               name="block"
                             >
                               <CblockSelect
-                                label={t("block")}
+                                label="Block"
                                 mode="multiple"
                                 style={{ height: "36px", width: "100%" }}
+                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                                maxTagPlaceholder={(omittedValues) => (
+                                  <Tooltip
+                                    overlayStyle={{ pointerEvents: "none" }}
+                                    title={omittedValues.map(({ label }) => label).join(", ")}
+                                  >
+                                    <span>+{omittedValues.length} more</span>
+                                  </Tooltip>
+                                )}
+                                allowClear
                               />
                             </Form.Item>
                           </Col>
@@ -340,6 +374,17 @@ function Detail() {
                               <CareaSelect
                                 label={t("area")}
                                 mode="multiple"
+                                style={{ height: "36px", width: "100%" }}
+                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                                maxTagPlaceholder={(omittedValues) => (
+                                  <Tooltip
+                                    overlayStyle={{ pointerEvents: "none" }}
+                                    title={omittedValues.map(({ label }) => label).join(", ")}
+                                  >
+                                    <span>+{omittedValues.length} more</span>
+                                  </Tooltip>
+                                )}
+                                allowClear
                               />
                             </Form.Item>
                           </Col>
@@ -349,19 +394,19 @@ function Detail() {
                             <Form.Item
                               name="yard"
                             >
-                              <Cselect
-                                mode="multiple"
+                              <CYardSelect
                                 label={t("yard")}
-                                style={{
-                                  width: "100%",
-                                  height: "36px",
-                                }}
-                                options={[
-                                  { value: "all", label: "*" },
-                                  { value: "HAP", label: "HAP" },
-                                ]}
-                                value={selectedValues}
-                                onChange={handleChange}
+                                mode="multiple"
+                                style={{ height: "36px", width: "100%" }}
+                                maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                                maxTagPlaceholder={(omittedValues) => (
+                                  <Tooltip
+                                    overlayStyle={{ pointerEvents: "none" }}
+                                    title={omittedValues.map(({ label }) => label).join(", ")}
+                                  >
+                                    <span>+{omittedValues.length} more</span>
+                                  </Tooltip>
+                                )}
                               />
                             </Form.Item>
                           </Col>
@@ -502,17 +547,17 @@ function Detail() {
                         >
                           <CPodSelect
                           style={{ width: "100%", height: "36px" }}
-                          label={`${t("pod")}`}
+                          label={`${t("loadingPort")}`}
                           />
                         </Form.Item>
                       </Col>
                       <Col style={{ width: "16.4%" }}>
                         <Form.Item
-                          name="pod"
+                          name="fpod"
                         >
                           <CportFpodSelect
                           style={{ width: "100%", height: "36px" }}
-                          label={`${t("pod")}`}
+                          label={`${t("destinationPort")}`}
                           />
                         </Form.Item>
                       </Col>
@@ -533,25 +578,25 @@ function Detail() {
                             <h4>{t("shellStatus")}</h4>
                             <Form.Item name="time" style={{ display: "flex", gap: "12px" }}>
                               <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                                <Radio.Group
+                                <Checkbox.Group
                                   style={{ display: "flex", gap: "12px" }}
                                 >
-                                  <Radio value="all">
+                                  <CcheckBox value="all">
                                     {t("all")}
-                                  </Radio>
-                                  <Radio value="good">
-                                    {t("A")}
-                                  </Radio>
-                                  <Radio value="normal">
-                                    {t("B")}
-                                  </Radio>
-                                  <Radio value="minorDamage">
-                                    {t("C")}
-                                  </Radio>
-                                  <Radio value="severeDamage">
-                                    {t("D")}
-                                  </Radio>
-                                </Radio.Group>
+                                  </CcheckBox>
+                                  <CcheckBox value="good">
+                                    {t("good")}
+                                  </CcheckBox>
+                                  <CcheckBox value="normal">
+                                    {t("normal")}
+                                  </CcheckBox>
+                                  <CcheckBox value="minorDamage">
+                                    {t("minorDamage")}
+                                  </CcheckBox>
+                                  <CcheckBox value="severeDamage">
+                                    {t("severeDamage")}
+                                  </CcheckBox>
+                                </Checkbox.Group>
                               </div>
                             </Form.Item>
                           </div>
@@ -576,7 +621,7 @@ function Detail() {
                           flexShrink: 0,
                         }}
                       >
-                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                        <AiOutlineLoading3Quarters size={20} /> {t("query")}
                       </Button>
                     </Col>
                   </Row>
