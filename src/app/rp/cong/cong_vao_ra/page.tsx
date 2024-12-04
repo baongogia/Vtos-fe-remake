@@ -260,11 +260,11 @@ function GateInOut() {
           <Col
             style={{
               display: "flex",
-              justifyContent: "center",
+              width: "100%",
+              justifyContent: "flex-end",
             }}
-            span={24}
           >
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 3.056,64</p>
+            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 3.64</p>
           </Col>
         </Row>
       }
