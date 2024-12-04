@@ -1,21 +1,19 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import React, { useEffect, useMemo, useState } from "react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  Area,
-  Line,
-  ComposedChart,
-} from "recharts";
+import { useTranslations } from "next-intl";
+import React, { useMemo, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
-import { useTranslations } from "next-intl";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
 import CustomPinnedRowRenderer from "./CustomPinnedRowRenderer";
 interface TotalProps {
   shipKey: string;
@@ -932,7 +930,7 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
               return {
                 color: "red",
                 fontWeight: "bold",
-                fontSize: "25px",
+                fontSize: "15px",
                 backgroundImage: "url('/assets/image/bg.png')",
               }; // Gán lớp CSS cho dòng "TỔNG"
             }
