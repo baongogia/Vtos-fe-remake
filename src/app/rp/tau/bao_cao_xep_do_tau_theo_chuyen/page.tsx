@@ -1,9 +1,651 @@
-import React from 'react'
+"use client";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { Col, Row } from "antd";
+import { useTranslations } from "next-intl";
+import React from "react";
+import "./style.scss";
 
 function VesselLoadingUnloadingReportByVoyage() {
+  const t = useTranslations("VesselLoadingUnloadingReportByVoyage");
+  const columnDefs = [
+    { headerName: t("Item"), field: "item" },
+    {
+      headerName: t("Discharged VSL-CY"),
+      children: [
+        {
+          headerName: "20'",
+          children: [
+            { headerName: "LD", field: "vslCy20Ld" },
+            { headerName: "MT", field: "vslCy20Mt" },
+            { headerName: "DG", field: "vslCy20Dg" },
+            { headerName: "OG", field: "vslCy20Og" },
+          ],
+        },
+        {
+          headerName: "40'",
+          children: [
+            { headerName: "LD", field: "vslCy40Ld" },
+            { headerName: "MT", field: "vslCy40Mt" },
+            { headerName: "DG", field: "vslCy40Dg" },
+            { headerName: "OG", field: "vslCy40Og" },
+          ],
+        },
+        {
+          headerName: "45'",
+          children: [
+            { headerName: "LD", field: "vslCy45Ld" },
+            { headerName: "MT", field: "vslCy45Mt" },
+            { headerName: "DG", field: "vslCy45Dg" },
+            { headerName: "OG", field: "vslCy45Og" },
+          ],
+        },
+      ],
+    },
+    {
+      headerName: t("Discharged SHIPSIDE"),
+      children: [
+        {
+          headerName: "20'",
+          children: [
+            { headerName: "LD", field: "shipSide20Ld" },
+            { headerName: "MT", field: "shipSide20Mt" },
+            { headerName: "DG", field: "shipSide20Dg" },
+            { headerName: "OG", field: "shipSide20Og" },
+          ],
+        },
+        {
+          headerName: "40'",
+          children: [
+            { headerName: "LD", field: "shipSide40Ld" },
+            { headerName: "MT", field: "shipSide40Mt" },
+            { headerName: "DG", field: "shipSide40Dg" },
+            { headerName: "OG", field: "shipSide40Og" },
+          ],
+        },
+        {
+          headerName: "45'",
+          children: [
+            { headerName: "LD", field: "shipSide45Ld" },
+            { headerName: "MT", field: "shipSide45Mt" },
+            { headerName: "DG", field: "shipSide45Dg" },
+            { headerName: "OG", field: "shipSide45Og" },
+          ],
+        },
+      ],
+    },
+    {
+      headerName: t("TOTAL"),
+      children: [
+        {
+          headerName: "20'",
+          children: [
+            { headerName: "LD", field: "total20Ld" },
+            { headerName: "MT", field: "total20Mt" },
+            { headerName: "DG", field: "total20Dg" },
+            { headerName: "OG", field: "total20Og" },
+          ],
+        },
+        {
+          headerName: "40'",
+          children: [
+            { headerName: "LD", field: "total40Ld" },
+            { headerName: "MT", field: "total40Mt" },
+            { headerName: "DG", field: "total40Dg" },
+            { headerName: "OG", field: "total40Og" },
+          ],
+        },
+        {
+          headerName: "45'",
+          children: [
+            { headerName: "LD", field: "total45Ld" },
+            { headerName: "MT", field: "total45Mt" },
+            { headerName: "DG", field: "total45Dg" },
+            { headerName: "OG", field: "total45Og" },
+          ],
+        },
+        {
+          headerName: "BOX",
+          field: "total40Box",
+        },
+      ],
+    },
+    {
+      headerName: "TEUS",
+      field: "total45Teus",
+    },
+  ];
+  const columnDefs2 = [
+    { headerName: t("Item"), field: "item" },
+    {
+      headerName: t("Discharged VSL-CY"),
+      children: [
+        {
+          headerName: "20'",
+          children: [
+            { headerName: "LD", field: "vslCy20Ld" },
+            { headerName: "MT", field: "vslCy20Mt" },
+            { headerName: "DG", field: "vslCy20Dg" },
+            { headerName: "OG", field: "vslCy20Og" },
+          ],
+        },
+        {
+          headerName: "40'",
+          children: [
+            { headerName: "LD", field: "vslCy40Ld" },
+            { headerName: "MT", field: "vslCy40Mt" },
+            { headerName: "DG", field: "vslCy40Dg" },
+            { headerName: "OG", field: "vslCy40Og" },
+          ],
+        },
+        {
+          headerName: "45'",
+          children: [
+            { headerName: "LD", field: "vslCy45Ld" },
+            { headerName: "MT", field: "vslCy45Mt" },
+            { headerName: "DG", field: "vslCy45Dg" },
+            { headerName: "OG", field: "vslCy45Og" },
+          ],
+        },
+      ],
+    },
+    {
+      headerName: t("Discharged SHIPSIDE"),
+      children: [
+        {
+          headerName: "20'",
+          children: [
+            { headerName: "LD", field: "shipSide20Ld" },
+            { headerName: "MT", field: "shipSide20Mt" },
+            { headerName: "DG", field: "shipSide20Dg" },
+            { headerName: "OG", field: "shipSide20Og" },
+          ],
+        },
+        {
+          headerName: "40'",
+          children: [
+            { headerName: "LD", field: "shipSide40Ld" },
+            { headerName: "MT", field: "shipSide40Mt" },
+            { headerName: "DG", field: "shipSide40Dg" },
+            { headerName: "OG", field: "shipSide40Og" },
+          ],
+        },
+        {
+          headerName: "45'",
+          children: [
+            { headerName: "LD", field: "shipSide45Ld" },
+            { headerName: "MT", field: "shipSide45Mt" },
+            { headerName: "DG", field: "shipSide45Dg" },
+            { headerName: "OG", field: "shipSide45Og" },
+          ],
+        },
+      ],
+    },
+    {
+      headerName: t("TOTAL"),
+      children: [
+        {
+          headerName: "20'",
+          children: [
+            { headerName: "LD", field: "total20Ld" },
+            { headerName: "MT", field: "total20Mt" },
+            { headerName: "DG", field: "total20Dg" },
+            { headerName: "OG", field: "total20Og" },
+          ],
+        },
+        {
+          headerName: "40'",
+          children: [
+            { headerName: "LD", field: "total40Ld" },
+            { headerName: "MT", field: "total40Mt" },
+            { headerName: "DG", field: "total40Dg" },
+            { headerName: "OG", field: "total40Og" },
+          ],
+        },
+        {
+          headerName: "45'",
+          children: [
+            { headerName: "LD", field: "total45Ld" },
+            { headerName: "MT", field: "total45Mt" },
+            { headerName: "DG", field: "total45Dg" },
+            { headerName: "OG", field: "total45Og" },
+          ],
+        },
+        {
+          headerName: "BOX",
+          field: "total40Box",
+        },
+      ],
+    },
+  ];
+  const rowData = [
+    {
+      item: "DISCHARGED",
+      vslCy20Ld: 10,
+      vslCy20Mt: 5,
+      vslCy20Dg: 2,
+      vslCy20Og: 1,
+      vslCy40Ld: 20,
+      vslCy40Mt: 10,
+      vslCy40Dg: 4,
+      vslCy40Og: 2,
+      vslCy45Ld: 5,
+      vslCy45Mt: 3,
+      vslCy45Dg: 1,
+      vslCy45Og: 0,
+      shipSide20Ld: 8,
+      shipSide20Mt: 4,
+      shipSide20Dg: 1,
+      shipSide20Og: 0,
+      shipSide40Ld: 15,
+      shipSide40Mt: 6,
+      shipSide40Dg: 3,
+      shipSide40Og: 1,
+      shipSide45Ld: 4,
+      shipSide45Mt: 2,
+      shipSide45Dg: 1,
+      shipSide45Og: 0,
+      total20Ld: 18,
+      total20Mt: 9,
+      total20Dg: 3,
+      total20Og: 1,
+      total40Ld: 35,
+      total40Mt: 16,
+      total40Dg: 7,
+      total40Og: 3,
+      total45Ld: 9,
+      total45Mt: 5,
+      total45Dg: 2,
+      total45Og: 0,
+      total40Box: 120,
+      total45Teus: 240,
+    },
+    {
+      item: "HÀNG NỘI",
+      vslCy20Ld: 5,
+      vslCy20Mt: 2,
+      vslCy20Dg: 1,
+      vslCy20Og: 0,
+      vslCy40Ld: 10,
+      vslCy40Mt: 4,
+      vslCy40Dg: 2,
+      vslCy40Og: 1,
+      vslCy45Ld: 2,
+      vslCy45Mt: 1,
+      vslCy45Dg: 0,
+      vslCy45Og: 0,
+      shipSide20Ld: 6,
+      shipSide20Mt: 2,
+      shipSide20Dg: 0,
+      shipSide20Og: 1,
+      shipSide40Ld: 12,
+      shipSide40Mt: 5,
+      shipSide40Dg: 1,
+      shipSide40Og: 0,
+      shipSide45Ld: 2,
+      shipSide45Mt: 1,
+      shipSide45Dg: 0,
+      shipSide45Og: 0,
+      total20Ld: 11,
+      total20Mt: 4,
+      total20Dg: 1,
+      total20Og: 1,
+      total40Ld: 22,
+      total40Mt: 9,
+      total40Dg: 3,
+      total40Og: 1,
+      total45Ld: 4,
+      total45Mt: 2,
+      total45Dg: 0,
+      total45Og: 0,
+      total40Box: 60,
+      total45Teus: 120,
+    },
+    {
+      item: "HÀNG NGOẠI",
+      vslCy20Ld: 5,
+      vslCy20Mt: 3,
+      vslCy20Dg: 1,
+      vslCy20Og: 1,
+      vslCy40Ld: 10,
+      vslCy40Mt: 6,
+      vslCy40Dg: 2,
+      vslCy40Og: 1,
+      vslCy45Ld: 3,
+      vslCy45Mt: 2,
+      vslCy45Dg: 1,
+      vslCy45Og: 1,
+      shipSide20Ld: 5,
+      shipSide20Mt: 3,
+      shipSide20Dg: 1,
+      shipSide20Og: 0,
+      shipSide40Ld: 9,
+      shipSide40Mt: 5,
+      shipSide40Dg: 2,
+      shipSide40Og: 1,
+      shipSide45Ld: 3,
+      shipSide45Mt: 1,
+      shipSide45Dg: 1,
+      shipSide45Og: 0,
+      total20Ld: 10,
+      total20Mt: 6,
+      total20Dg: 2,
+      total20Og: 1,
+      total40Ld: 19,
+      total40Mt: 11,
+      total40Dg: 4,
+      total40Og: 2,
+      total45Ld: 6,
+      total45Mt: 3,
+      total45Dg: 2,
+      total45Og: 1,
+      total40Box: 80,
+      total45Teus: 160,
+    },
+    {
+      item: "TỔNG CỘNG",
+      vslCy20Ld: 20,
+      vslCy20Mt: 10,
+      vslCy20Dg: 5,
+      vslCy20Og: 2,
+      vslCy40Ld: 40,
+      vslCy40Mt: 20,
+      vslCy40Dg: 10,
+      vslCy40Og: 4,
+      vslCy45Ld: 10,
+      vslCy45Mt: 6,
+      vslCy45Dg: 2,
+      vslCy45Og: 1,
+      shipSide20Ld: 18,
+      shipSide20Mt: 10,
+      shipSide20Dg: 2,
+      shipSide20Og: 1,
+      shipSide40Ld: 35,
+      shipSide40Mt: 17,
+      shipSide40Dg: 5,
+      shipSide40Og: 2,
+      shipSide45Ld: 8,
+      shipSide45Mt: 4,
+      shipSide45Dg: 1,
+      shipSide45Og: 0,
+      total20Ld: 38,
+      total20Mt: 20,
+      total20Dg: 7,
+      total20Og: 3,
+      total40Ld: 74,
+      total40Mt: 37,
+      total40Dg: 15,
+      total40Og: 7,
+      total45Ld: 18,
+      total45Mt: 10,
+      total45Dg: 4,
+      total45Og: 1,
+      total40Box: 260,
+      total45Teus: 520,
+    },
+    {
+      item: "LOADING",
+      vslCy20Ld: 0,
+      vslCy20Mt: 0,
+      vslCy20Dg: 0,
+      vslCy20Og: 0,
+      vslCy40Ld: 0,
+      vslCy40Mt: 0,
+      vslCy40Dg: 0,
+      vslCy40Og: 0,
+      vslCy45Ld: 0,
+      vslCy45Mt: 0,
+      vslCy45Dg: 0,
+      vslCy45Og: 0,
+      shipSide20Ld: 16,
+      shipSide20Mt: 8,
+      shipSide20Dg: 4,
+      shipSide20Og: 0,
+      shipSide40Ld: 40,
+      shipSide40Mt: 20,
+      shipSide40Dg: 8,
+      shipSide40Og: 4,
+      shipSide45Ld: 8,
+      shipSide45Mt: 4,
+      shipSide45Dg: 2,
+      shipSide45Og: 0,
+      total20Ld: 16,
+      total20Mt: 8,
+      total20Dg: 4,
+      total20Og: 0,
+      total40Ld: 40,
+      total40Mt: 20,
+      total40Dg: 8,
+      total40Og: 4,
+      total45Ld: 8,
+      total45Mt: 4,
+      total45Dg: 2,
+      total45Og: 0,
+      total40Box: 120,
+      total45Teus: 240,
+    },
+    {
+      item: "HÀNG NỘI",
+      vslCy20Ld: 10,
+      vslCy20Mt: 4,
+      vslCy20Dg: 2,
+      vslCy20Og: 0,
+      vslCy40Ld: 20,
+      vslCy40Mt: 8,
+      vslCy40Dg: 4,
+      vslCy40Og: 2,
+      vslCy45Ld: 4,
+      vslCy45Mt: 2,
+      vslCy45Dg: 0,
+      vslCy45Og: 0,
+      shipSide20Ld: 12,
+      shipSide20Mt: 4,
+      shipSide20Dg: 0,
+      shipSide20Og: 2,
+      shipSide40Ld: 24,
+      shipSide40Mt: 10,
+      shipSide40Dg: 2,
+      shipSide40Og: 0,
+      shipSide45Ld: 4,
+      shipSide45Mt: 2,
+      shipSide45Dg: 0,
+      shipSide45Og: 0,
+      total20Ld: 22,
+      total20Mt: 8,
+      total20Dg: 2,
+      total20Og: 2,
+      total40Ld: 44,
+      total40Mt: 18,
+      total40Dg: 6,
+      total40Og: 2,
+      total45Ld: 8,
+      total45Mt: 4,
+      total45Dg: 0,
+      total45Og: 0,
+      total40Box: 120,
+      total45Teus: 240,
+    },
+    {
+      item: "HÀNG NGOẠI",
+      vslCy20Ld: 10,
+      vslCy20Mt: 6,
+      vslCy20Dg: 2,
+      vslCy20Og: 2,
+      vslCy40Ld: 20,
+      vslCy40Mt: 12,
+      vslCy40Dg: 4,
+      vslCy40Og: 2,
+      vslCy45Ld: 6,
+      vslCy45Mt: 4,
+      vslCy45Dg: 2,
+      vslCy45Og: 2,
+      shipSide20Ld: 10,
+      shipSide20Mt: 6,
+      shipSide20Dg: 2,
+      shipSide20Og: 0,
+      shipSide40Ld: 18,
+      shipSide40Mt: 10,
+      shipSide40Dg: 4,
+      shipSide40Og: 2,
+      shipSide45Ld: 6,
+      shipSide45Mt: 2,
+      shipSide45Dg: 2,
+      shipSide45Og: 0,
+      total20Ld: 20,
+      total20Mt: 12,
+      total20Dg: 4,
+      total20Og: 2,
+      total40Ld: 38,
+      total40Mt: 22,
+      total40Dg: 8,
+      total40Og: 4,
+      total45Ld: 12,
+      total45Mt: 6,
+      total45Dg: 4,
+      total45Og: 2,
+      total40Box: 160,
+      total45Teus: 320,
+    },
+    {
+      item: "TỔNG CỘNG",
+      vslCy20Ld: 40,
+      vslCy20Mt: 20,
+      vslCy20Dg: 10,
+      vslCy20Og: 4,
+      vslCy40Ld: 80,
+      vslCy40Mt: 40,
+      vslCy40Dg: 20,
+      vslCy40Og: 8,
+      vslCy45Ld: 20,
+      vslCy45Mt: 12,
+      vslCy45Dg: 4,
+      vslCy45Og: 2,
+      shipSide20Ld: 36,
+      shipSide20Mt: 20,
+      shipSide20Dg: 4,
+      shipSide20Og: 2,
+      shipSide40Ld: 70,
+      shipSide40Mt: 34,
+      shipSide40Dg: 10,
+      shipSide40Og: 4,
+      shipSide45Ld: 16,
+      shipSide45Mt: 8,
+      shipSide45Dg: 2,
+      shipSide45Og: 0,
+      total20Ld: 76,
+      total20Mt: 40,
+      total20Dg: 14,
+      total20Og: 6,
+      total40Ld: 148,
+      total40Mt: 74,
+      total40Dg: 30,
+      total40Og: 14,
+      total45Ld: 36,
+      total45Mt: 20,
+      total45Dg: 8,
+      total45Og: 2,
+      total40Box: 520,
+      total45Teus: 1040,
+    },
+    {
+      item: "TỔNG",
+      vslCy20Ld: 40,
+      vslCy20Mt: 20,
+      vslCy20Dg: 10,
+      vslCy20Og: 4,
+      vslCy40Ld: 80,
+      vslCy40Mt: 40,
+      vslCy40Dg: 20,
+      vslCy40Og: 8,
+      vslCy45Ld: 20,
+      vslCy45Mt: 12,
+      vslCy45Dg: 4,
+      vslCy45Og: 2,
+      shipSide20Ld: 36,
+      shipSide20Mt: 20,
+      shipSide20Dg: 4,
+      shipSide20Og: 2,
+      shipSide40Ld: 70,
+      shipSide40Mt: 34,
+      shipSide40Dg: 10,
+      shipSide40Og: 4,
+      shipSide45Ld: 16,
+      shipSide45Mt: 8,
+      shipSide45Dg: 2,
+      shipSide45Og: 0,
+      total20Ld: 76,
+      total20Mt: 40,
+      total20Dg: 14,
+      total20Og: 6,
+      total40Ld: 148,
+      total40Mt: 74,
+      total40Dg: 30,
+      total40Og: 14,
+      total45Ld: 36,
+      total45Mt: 20,
+      total45Dg: 8,
+      total45Og: 2,
+      total40Box: 520,
+      total45Teus: 1040,
+    },
+  ];
   return (
-    <div>VesselLoadingUnloadingReportByVoyage</div>
-  )
+    <LayoutContent
+      layoutType={9}
+      content1={
+        <Row gutter={12}>
+          <Col span={8}>
+            <InputShip />
+          </Col>
+          <Col span={8}>
+            <Cselect
+              style={{ width: "100%", height: 36 }}
+              label={t("Operator")}
+            />
+          </Col>
+          <Col style={{ position: "relative" }} span={8}>
+            <textarea
+              style={{
+                position: "absolute",
+                width: "98%",
+                top: 0,
+                padding: 1,
+                textIndent: 4,
+                fontWeight: 600,
+                minHeight: 30,
+                zIndex: 1,
+              }}
+              placeholder={t("note")}
+            />
+          </Col>
+        </Row>
+      }
+      content2={
+        <>
+          <AgGridComponent
+            rowData={rowData}
+            columnDefs={columnDefs}
+            maxRowsVisible={12}
+            columnFlex={0}
+            gridRef={React.createRef()}
+          />
+        </>
+      }
+      content3={
+        <>
+          <AgGridComponent
+            rowData={[]}
+            columnDefs={columnDefs2}
+            maxRowsVisible={4}
+            columnFlex={0}
+            gridRef={React.createRef()}
+          />
+        </>
+      }
+    />
+  );
 }
 
-export default VesselLoadingUnloadingReportByVoyage
+export default VesselLoadingUnloadingReportByVoyage;

@@ -210,16 +210,16 @@ function General() {
           gridRef={gridRef}
           maxRowsVisible={12}
           columnFlex={1}
-          // pinnedBottomRowData={[
-          //   {
-          //     equipment: "TOTAL",
-          //     F20: rowData.reduce((acc, row) => acc + row.F20, 0),
-          //     F40: rowData.reduce((acc, row) => acc + row.F40, 0),
-          //     E20: rowData.reduce((acc, row) => acc + row.E20, 0),
-          //     E40: rowData.reduce((acc, row) => acc + row.E40, 0),
-          //     total: rowData.reduce((acc, row) => acc + row.total, 0),
-          //   },
-          // ]}
+          pinnedBottomRowData={[
+            {
+              equipment: "TOTAL",
+              F20: rowData.reduce((acc, row) => acc + row.F20, 0),
+              F40: rowData.reduce((acc, row) => acc + row.F40, 0),
+              E20: rowData.reduce((acc, row) => acc + row.E20, 0),
+              E40: rowData.reduce((acc, row) => acc + row.E40, 0),
+              total: rowData.reduce((acc, row) => acc + row.total, 0),
+            },
+          ]}
         />
       ) : null}
 
