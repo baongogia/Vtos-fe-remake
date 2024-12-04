@@ -9,7 +9,7 @@ import {
   Button,
 } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "@ag-grid-community/styles/ag-grid.css";
 import "@ag-grid-community/styles/ag-theme-quartz.css";
@@ -18,6 +18,7 @@ import { ModuleRegistry } from "@ag-grid-community/core";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 // import { FiltersToolPanelModule } from "@ag-grid-enterprise/filter-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
+import CustomPinnedRowRenderer from "../../thiet_bi/san_luong_co_gioi/CustomPinnedRowRenderer";
 // import { SetFilterModule } from "@ag-grid-enterprise/set-filter";
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -28,39 +29,28 @@ ModuleRegistry.registerModules([
 ]);
 
 export interface General {
-  blockArea: string; // Khu vực
-  oprID: string; // Mã operator
-  class: string; // Lớp
-  shipVoy: string; // Chuyến tàu
-  cargoType: string; // Loại hàng hóa
-  cntrStatus: string; // Trạng thái container
-  pod: string; // Điểm đến (Port of Discharge)
-  portcd: string; // Cảng xếp
-
-  // Dữ liệu kích thước
-  size20: number;
-  size40: number;
-  size45: number;
-
-  // Dữ liệu full container
-  full20: number;
-  full40: number;
-  full20rf: number;
-  full40rf: number;
-
-  // Dữ liệu empty container
-  empty20: number;
-  empty40: number;
-  empty20rf: number;
-  empty40rf: number;
-
-  // Tổng cộng full container
-  fullTotalBOX: number;
-  fullTotalTEUS: number;
-
-  // Tổng cộng empty container
-  emptyTotalBOX: number;
-  emptyTotalTEUS: number;
+  solution: string; // Phương án
+  oprCD: string; // Hãng khai thác
+  cargoType: string; // Loại hàng 
+  fullQTY: string; // Full QTY (20/20hc/40/40hc/45)
+  f20: number;
+  f20hc: number;
+  f40: number;
+  f40hc: number;
+  f45: number;
+  emptyQTY: string; // Empty QTY (20/20hc/40/40hc/45)
+  e20: number;
+  e20hc: number;
+  e40: number;
+  e40hc: number;
+  e45: number;
+  fullTotal: string; // Tổng hàng (VAN/TEU)
+  fullTotal_VAN: number;
+  fullTotal_TEU: number;
+  emptyTotal: string; // Tổng rỗng (VAN/TEU)
+  emptyTotal_VAN: number;
+  emptyTotal_TEU: number;
+  total: string; // Tổng (VAN/TEU)
 }
 
 
@@ -69,112 +59,183 @@ function General() {
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("YardInventoryStatistics_General");
   const [rowData] = useState<General[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      blockArea: `Block ${String.fromCharCode(65 + index % 26)}`, // A-Z lặp lại
-      oprID: `OPR${100 + index}`,
-      class: `Class ${index + 1}`,
-      shipVoy: `Voy${String(index).padStart(3, "0")}`,
-      cargoType: index % 2 === 0 ? "Dry" : "Reefer",
-      cntrStatus: index % 2 === 0 ? "Loaded" : "Empty",
-      pod: index % 2 === 0 ? "HCM" : "VND",
-      portcd: index % 2 === 0 ? "SGN" : "HAN",
+    Array.from({ length: 4 }, (_, index) => ({
+      solution:
+        index === 0
+          ? "General"
+          : index === 1
+            ? "Total(HAC)"
+            : index === 2
+              ? "Total(NTAU)"
+              : "GRAND TOTAL", // Phương án
+      oprCD: `OPR${String(index + 1).padStart(3, "0")}`, // Hãng khai thác
+      cargoType: "General", // Loại hàng
 
-      size20: Math.floor(Math.random() * 50),
-      size40: Math.floor(Math.random() * 30),
-      size45: Math.floor(Math.random() * 10),
+      // Full QTY (20/20hc/40/40hc/45)
+      fullQTY: "1/0/1/1/0",
 
-      full20: Math.floor(Math.random() * 50),
-      full40: Math.floor(Math.random() * 30),
-      full20rf: Math.floor(Math.random() * 10),
-      full40rf: Math.floor(Math.random() * 10),
+      // Values for f20, f20hc, f40, f40hc, f45
+      f20: 1,
+      f20hc: 0,
+      f40: 1,
+      f40hc: 1,
+      f45: 0,
 
-      empty20: Math.floor(Math.random() * 20),
-      empty40: Math.floor(Math.random() * 15),
-      empty20rf: Math.floor(Math.random() * 5),
-      empty40rf: Math.floor(Math.random() * 5),
+      // Empty QTY (20/20hc/40/40hc/45)
+      emptyQTY: "0/0/0/0/0",
 
-      fullTotalBOX: Math.floor(Math.random() * 100),
-      fullTotalTEUS: Math.floor(Math.random() * 200),
+      // Values for e20, e20hc, e40, e40hc, e45
+      e20: 0,
+      e20hc: 0,
+      e40: 0,
+      e40hc: 0,
+      e45: 0,
 
-      emptyTotalBOX: Math.floor(Math.random() * 50),
-      emptyTotalTEUS: Math.floor(Math.random() * 100),
-    }))
+      // Full Total (VAN/TEU)
+      fullTotal: "2/3",
+      fullTotal_VAN: 2,
+      fullTotal_TEU: 3,
+
+      // Empty Total (VAN/TEU)
+      emptyTotal: "0/0",
+      emptyTotal_VAN: 0,
+      emptyTotal_TEU: 0,
+
+      // Total (VAN/TEU)
+      total: "2/3",
+    })),
   );
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "blockArea", headerName: t("blockArea"), editable: false },
-      { field: "oprID", headerName: t("operator"), editable: false },
-      { field: "class", headerName: t("class"), editable: false },
-      { field: "shipVoy", headerName: t("shipVoy"), editable: false },
-      { field: "cargoType", headerName: t("cargoType"), editable: false },
-      { field: "cntrStatus", headerName: t("cntrStatus"), editable: false },
-      { field: "pod", headerName: t("pod"), editable: false },
-      { field: "portcd", headerName: t("portcd"), editable: false }, // Cảng xếp
       {
-        headerName: t("size"),
-        children: [
-          { field: "size20", headerName: "20'", minWidth: 80 },
-          { field: "size40", headerName: "40'", minWidth: 80 },
-          { field: "size45", headerName: "45'", minWidth: 80 },
-        ],
-      },
-      {
-        headerName: t("full"),
-        children: [
-          { field: "full20", headerName: "20'", minWidth: 80 },
-          { field: "full40", headerName: "40'", minWidth: 80 },
-          { field: "full20rf", headerName: "20'RF", minWidth: 80 },
-          { field: "full40rf", headerName: "40'RF", minWidth: 80 },
-        ],
-      },
-      {
-        headerName: t("empty"),
-        children: [
-          { field: "empty20", headerName: "20'", minWidth: 80 },
-          { field: "empty40", headerName: "40'", minWidth: 80 },
-          { field: "empty20rf", headerName: "20'RF", minWidth: 80 },
-          { field: "empty40rf", headerName: "40'RF", minWidth: 80 },
-        ],
-      },
-      {
-        headerName: t("fullTotal"),
-        children: [
-          { field: "fullTotalBOX", headerName: "BOX", minWidth: 80 },
-          { field: "fullTotalTEUS", headerName: "TEUS", minWidth: 80 },
-        ],
-      },
-      {
-        headerName: t("emptyTotal"),
-        children: [
-          { field: "emptyTotalBOX", headerName: "BOX", minWidth: 80 },
-          { field: "emptyTotalTEUS", headerName: "TEUS", minWidth: 80 },
-        ],
-      },
+        field: "solution", headerName: t("solution"), editable: false,
+        cellRendererSelector: (params: any) => {
+          if (params.node.rowPinned) {
+            return {
+              component: CustomPinnedRowRenderer,
+              params: {
+                style: { color: "#5577CC" },
+              },
+            };
+          } else {
+            // rows that are not pinned don't use any cell renderer
+            return undefined;
+          }
+        },
+      }, // Phương án
+      { field: "oprCD", headerName: t("oprCD"), editable: false }, // Hãng khai thác
+      { field: "cargoType", headerName: t("cargoType"), editable: false }, // Loại hàng
+      { field: "fullQTY", headerName: t("fullQTY"), editable: false }, // Full QTY
+      { field: "emptyQTY", headerName: t("emptyQTY"), editable: false }, // Empty QTY
+      { field: "fullTotal", headerName: t("fullTotal"), editable: false }, // Tổng hàng
+      { field: "emptyTotal", headerName: t("emptyTotal"), editable: false }, // Tổng rỗng
+      { field: "total", headerName: t("total"), editable: false }, // Tổng
     ],
     [t]
   );
 
-  const sideBar = useMemo(() => {
-    return {
-      toolPanels: [
-        {
-          id: "columns",
-          labelDefault: t("categorizing"),
-          labelKey: "columns",
-          iconKey: "columns",
-          toolPanel: "agColumnsToolPanel",
-          toolPanelParams: {
-            suppressPivotMode: true, // Vô hiệu hóa Pivot Mode
-            suppressRowGroups: false, // Nếu bạn muốn ẩn Row Groups, set true
-            suppressValues: true, // Nếu bạn muốn ẩn Values, set true
-            suppressPivot: true, // Ẩn tùy chọn Pivot
-          },
-        },
-      ],
-    };
-  }, [t]);
+  const rowDataWithTotal = useMemo(() => {
+    const totals = rowData.reduce(
+      (acc, curr) => {
+        acc.f20 += curr.f20;
+        acc.f20hc += curr.f20hc;
+        acc.f40 += curr.f40;
+        acc.f40hc += curr.f40hc;
+        acc.f45 += curr.f45;
   
+        acc.e20 += curr.e20;
+        acc.e20hc += curr.e20hc;
+        acc.e40 += curr.e40;
+        acc.e40hc += curr.e40hc;
+        acc.e45 += curr.e45;
+  
+        acc.fullTotal_VAN += curr.fullTotal_VAN;
+        acc.fullTotal_TEU += curr.fullTotal_TEU;
+        acc.emptyTotal_VAN += curr.emptyTotal_VAN;
+        acc.emptyTotal_TEU += curr.emptyTotal_TEU;
+  
+        return acc;
+      },
+      {
+        f20: 0,
+        f20hc: 0,
+        f40: 0,
+        f40hc: 0,
+        f45: 0,
+        e20: 0,
+        e20hc: 0,
+        e40: 0,
+        e40hc: 0,
+        e45: 0,
+        fullTotal_VAN: 0,
+        fullTotal_TEU: 0,
+        emptyTotal_VAN: 0,
+        emptyTotal_TEU: 0,
+        total: 0,
+      }
+    );
+  
+    return [
+      ...rowData,
+      {
+        solution: "Tổng",
+        oprCD: "",
+        cargoType: "",
+        fullQTY: `${totals.f20}/${totals.f20hc}/${totals.f40}/${totals.f40hc}/${totals.f45}`,
+        f20: totals.f20,
+        f20hc: totals.f20hc,
+        f40: totals.f40,
+        f40hc: totals.f40hc,
+        f45: totals.f45,
+        emptyQTY: `${totals.e20}/${totals.e20hc}/${totals.e40}/${totals.e40hc}/${totals.e45}`,
+        e20: totals.e20,
+        e20hc: totals.e20hc,
+        e40: totals.e40,
+        e40hc: totals.e40hc,
+        e45: totals.e45,
+        fullTotal: `${totals.fullTotal_VAN}/${totals.fullTotal_TEU}`,
+        fullTotal_VAN: totals.fullTotal_VAN,
+        fullTotal_TEU: totals.fullTotal_TEU,
+        emptyTotal: `${totals.emptyTotal_VAN}/${totals.emptyTotal_TEU}`,
+        emptyTotal_VAN: totals.emptyTotal_VAN,
+        emptyTotal_TEU: totals.emptyTotal_TEU,
+        total: `${totals.fullTotal_VAN + totals.emptyTotal_VAN}/${totals.fullTotal_TEU + totals.emptyTotal_TEU}`,
+      },
+    ];
+  }, [rowData]); // Recalculate only when `rowData` changes
+  
+  
+
+  // const totalItem = rowDataWithTotal.filter((item) => item.solution !== "Tổng");
+
+  const pinnedBottomRowData = useMemo(() => {
+    // Filter row data to find the row with "solution" === "Tổng" and pin it to the bottom
+    return rowDataWithTotal.filter((row) => row.solution === "Tổng");
+  }, [rowDataWithTotal]);
+
+  // Inside the grid component, modify getRowStyle
+  const getRowStyle = (params: any) => {
+    // Apply styles to the pinned "Tổng" row
+    if (params.node.rowPinned) {
+      return {
+        color: "red", // Example style for pinned row
+        fontWeight: "bold",
+        fontSize: "25px",
+        backgroundImage: "url('/assets/image/bg.png')",
+      };
+    }
+
+    // Optional: Apply a style if row.solution === "Tổng"
+    if (params.data.solution === "Tổng") {
+      return {
+        display: "none", // You can hide this row if you need, or apply different styling
+      };
+    }
+
+    return {};
+  };
+
 
   useEffect(() => {
     if (gridRef.current) {
@@ -217,32 +278,32 @@ function General() {
                   className=""
                 >
                   <Button
-                        className="btn-query"
-                        type="default"
-                        style={{
-                          padding: "18px",
-                          border: "1px solid #EFB008",
-                          borderRadius: "4px",
-                          fontWeight: "bold",
-                          backgroundColor: "white",
-                          color: "#EFB008",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                        }}
-                      >
-                        <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                      </Button>
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                  </Button>
                 </div>
               </div>
 
               {/* Table */}
               <AgGridComponent
-                rowData={rowData}
+                rowData={rowDataWithTotal} // This is your normal row data without "Tổng" row
                 columnDefs={columnDefs}
-                gridRef={gridRef}
-                maxRowsVisible={12}
-                sideBar={sideBar}
-                // columnFlex={1}
+                gridRef={React.createRef()}
+                maxRowsVisible={6}
+                pinnedBottomRowData={pinnedBottomRowData} // This will ensure the "Tổng" row is pinned
+                getRowStyle={getRowStyle} // Ensure the style is applied to pinned rows
               />
             </div>
           </>
