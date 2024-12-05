@@ -5266,7 +5266,8 @@
   "MechanicalEquipmentProductivity": {
     "Total": "Tổng kết",
     "Deatil": "Chi tiết",
-    "TotalStaff": "Tổng kết nhân viên"
+    "TotalStaff": "Tổng kết nhân viên",
+    "TotalWork": "Tổng kế theo tác nghiệp"
   },
   "YardInventoryStatistics": {
     "detail": "Chi tiết",
