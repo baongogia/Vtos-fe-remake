@@ -21,8 +21,8 @@ function YardInventoryStatistics() {
     },
   ];
   return (
-    <div style={{ backgroundColor: "white", height: 150 }} className="">
-      <Tabs items={items} tabBarStyle={{ paddingLeft: 12 }} />
+    <div style={{ backgroundColor: "white" }} className="">
+      <Tabs items={items} tabBarStyle={{ paddingLeft: 12, paddingRight: 12, paddingTop: 12 }} />
     </div>
   );
 }

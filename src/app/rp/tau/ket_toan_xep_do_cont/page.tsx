@@ -1,9 +1,294 @@
-import React from 'react'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import { Button, Col, Divider, Form, Row } from "antd";
+import { useTranslations } from "next-intl";
+import LayoutContent from "@/components/layoutContent";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import InputShip from "@/components/chooseShip";
+import "./index.scss";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import { useEffect, useRef, useState } from "react";
+import { AgGridReact } from "@ag-grid-community/react";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import Cselect from "@/components/basicUI/Cselect";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
+import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
+import CTextAreaLabel from "@/components/basicUI/CTextArea";
+import { IoPrint } from "react-icons/io5";
 
 function ContainerLoadingUnloadingReconciliation() {
+  const t = useTranslations("ContainerLoadingUnloadingReconciliation");
+  const [isClient, setIsClient] = useState(false);
+  const gridRef = useRef<AgGridReact>(null);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
+
   return (
-    <div>ContainerLoadingUnloadingReconciliation</div>
-  )
+    <>
+      <div className="containerLoadingUnloadingReconciliation-area">
+        <LayoutContent
+          layoutType={3}
+          content1={
+            <div style={{ width: "100%" }}>
+              <Form>
+                <div style={{ marginBottom: "-1px" }} className="">
+                  <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
+                    <Col >
+                      <Form.Item name="statusSelected">
+                        <InputShip />
+                      </Form.Item>
+                    </Col>
+                    <Col >
+                      <Form.Item
+                        name=""
+                      >
+                        <Button
+                          className="btn-query"
+                          htmlType="submit"
+                          style={{
+                            padding: "18px",
+                            border: "1px solid #EFB008",
+                            borderRadius: "4px",
+                            fontWeight: "bold",
+                            backgroundColor: "white",
+                            color: "#EFB008",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                            // width: "100%"
+                          }}
+                        >
+                          <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                        </Button>
+                      </Form.Item>
+                    </Col>
+                  </div>
+                </div>
+              </Form>
+            </div>
+          }
+          content2={
+            <>
+              {/* <Form>
+                  <div style={{ marginBottom: "-1px" }} className="">
+                    <Row
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        height: "auto",
+                        gap: "12px"
+                      }}
+                      gutter={12}
+                    > */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div style={{ width: "100%", display: "flex", justifyContent: "space-between", textAlign: "center" }}>
+                  <h4>{t("printSelection")}</h4>
+                  <Button
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #5dc9ef",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#5dc9ef",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      // width: "100%"
+                    }}
+                  >
+                    <IoPrint size={20} /> {t("print")}
+                  </Button>
+                </div>
+                <Row
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    height: "auto",
+                    gap: "12px"
+                  }}
+                  gutter={12}
+                >
+                  <div style={{ display: "flex", width: "100%" }}>
+                    <Col style={{ width: "25%" }}>
+                      <Form.Item
+                        name="operator"
+                      >
+                        <CdatePicker
+                          label={t("dischargingCommenced")}
+                          disabled
+                          style={{ width: "100%", height: "36px" }}
+                          showTime
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "25%" }}>
+                      <Form.Item
+                        name="operator"
+                      >
+                        <CdatePicker
+                          label={t("dischargingCompleted")}
+                          disabled
+                          style={{ width: "100%", height: "36px" }}
+                          showTime
+                        />
+                      </Form.Item>
+                    </Col>
+                    {/* <Col span={0.4}> */}
+                    <Divider
+                      type="vertical"
+                      style={{
+                        height: "36px",
+                        marginTop: "1px"
+                      }}
+                    />
+                    {/* </Col> */}
+                    <Col style={{ width: "25%" }}>
+                      <Form.Item
+                        name="operator"
+                      >
+                        <CdatePicker
+                          label={t("loadingCommenced")}
+                          disabled
+                          style={{ width: "100%", height: "36px" }}
+                          showTime
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "25%" }}>
+                      <Form.Item
+                        name="operator"
+                      >
+                        <CdatePicker
+                          label={t("loadingCompleted")}
+                          disabled
+                          style={{ width: "100%", height: "36px" }}
+                          showTime
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+                  <div style={{ display: "flex", width: "100%" }}>
+                    <Col style={{ width: "50%" }}>
+                      <Form.Item
+                        name="operator"
+                      >
+                        <CoperatorSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("operator")}`}
+                          mode="multiple"
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "50%" }}>
+                      <Form.Item
+                        name="job"
+                      >
+                        <Cselect
+                          mode="multiple"
+                          label={t("job")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                          options={[
+                            { value: "*", label: "*" },
+                            { value: "1", label: t("ds") },
+                            { value: "2", label: t("ld") },
+                            { value: "3", label: t("ss") },
+                            { value: "4", label: t("sd") },
+                            { value: "5", label: t("sl") },
+                          ]}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+                  <div style={{ display: "flex", width: "100%" }}>
+                    <Col style={{ width: "50%" }}>
+                      <Form.Item
+                        name="portcd"
+                      >
+                        <CPortSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("loadingPort")}`}
+                          mode="multiple"
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "50%" }}>
+                      <Form.Item
+                        name="pod"
+                      >
+                        <CPodSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={`${t("dischargePort")}`}
+                          mode="multiple"
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+                  <div style={{ display: "flex", width: "100%" }}>
+                    <Col style={{ width: "50%" }}>
+                      <Form.Item
+                        name="solutionList"
+                      >
+                        <Cselect
+                          mode="multiple"
+                          label={t("solutionList")}
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                          }}
+                          options={[
+                            { value: "*", label: t("*") },
+                            { value: "1", label: t("shipImport") },
+                            { value: "2", label: t("ngth") },
+                            { value: "3", label: t("shipExport") },
+                            { value: "4", label: t("xgth") },
+                          ]}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col style={{ width: "50%" }}>
+                      <Form.Item
+                        name="remark"
+                      >
+                        <CTextAreaLabel
+                          label={t("remark")}
+                          // defaultValue="Initial value"
+                          rows={4}
+                          onChange={(e) => console.log(e.target.value)}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </div>
+
+                  {/* </div> */}
+
+                </Row>
+              </div>
+              {/* </Row>
+                  </div>
+                </Form> */}
+            </>
+          }
+        />
+      </div>
+    </>
+  );
 }
 
-export default ContainerLoadingUnloadingReconciliation
+export default ContainerLoadingUnloadingReconciliation;

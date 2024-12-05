@@ -1,21 +1,251 @@
 .yardInventoryStatistics_Detail {
+  width: 100%;
+  height: 100%;
+
+  .ant-form-item {
+    margin-bottom: 0px;
+  }
+
+  /* Đảm bảo sidebar của AG Grid có thể cuộn */
+  .ag-side-bar {
+    overflow-y: auto;
+    /* Bật cuộn dọc */
+    overflow-x: hidden;
+    /* Không cần cuộn ngang */
+    max-height: 100%;
+    /* Đảm bảo sidebar không vượt quá chiều cao */
+  }
+
+  .ag-tool-panel {
+    overflow-y: auto;
+    /* Bật cuộn khi nội dung dài hơn */
+    max-height: calc(100vh - 100px);
+    /* Giới hạn chiều cao của sidebar */
+  }
+
+}
+
+.yardInventoryStatistics_General {
+  width: 100%;
+  height: 100%;
+
+  .full {
+    width: 100%;
+    height: 36px;
+  }
+  
+  // Custom checkbox
+  .custom-checkbox .ant-checkbox-inner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #5dc9ef;
+    border-radius: 6px;
+    background-color: #e6f7ff;
+    transition: all 0.3s;
+    position: relative;
+  }
+  
+  .custom-checkbox .ant-checkbox-inner:hover {
+    border-color: #1890ff;
+  }
+  
+  .custom-checkbox .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #5dc9ef;
+    border-color: #40a9ff;
+    position: relative;
+  }
+  
+  .custom-checkbox .ant-checkbox-checked::after {
+    border: none;
+  }
+  
+  // Custom radio
+  .custom-radio .ant-radio-inner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #5dc9ef;
+    border-radius: 50%;
+    background-color: #e6f7ff;
+    transition: all 0.3s ease-in-out;
+  }
+  
+  .custom-radio .ant-radio-inner:hover {
+    border-color: #5dc9ef;
+  }
+  
+  .custom-radio .ant-radio-checked .ant-radio-inner {
+    background-color: #5dc9ef;
+    border-color: #5dc9ef;
+  }
+  
+  .custom-radio .ant-radio-checked .ant-radio-inner::after {
+    content: "";
+    display: block;
+    width: 12px;
+    height: 12px;
+    background-color: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 100%;
+    left: 100%;
+    transform: translate(-50%, -50%);
+    transition: background-color 0.3s ease-in-out;
+  }
+  
+  .custom-radio .ant-radio:hover .ant-radio-inner {
+    border-color: #5dc9ef;
+    box-shadow: 0 0 5px rgba(24, 144, 255, 0.5);
+  }
+  
+  .custom-radio .ant-radio-disabled .ant-radio-inner {
+    background-color: #f5f5f5;
+    border-color: #d9d9d9;
+  }
+  
+  .custom-radio .ant-radio-disabled .ant-radio-inner::after {
+    background-color: #d9d9d9;
+  }
+  
+  // custom switch Button
+  .gd {
+    display: grid;
+  }
+  
+  .toggle-button-container {
+    position: absolute;
+    right: -25px;
+    top: -70px;
+    scale: 0.9;
+    box-sizing: border-box;
+  }
+  
+  .toggle-button {
+    position: relative;
+    margin: 20px;
+    border-radius: 4px;
+  }
+  
+  .toggle-button:before {
+    counter-increment: button-counter;
+    content: counter(button-counter);
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    color: #d7e3e3;
+    font-size: 12px;
+    line-height: 1;
+    padding: 5px;
+  }
+  
+  .knob,
+  .btn-bg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+  
+  .btn {
+    position: relative;
+    top: 50%;
+    width: 100px;
+    height: 34px;
+    margin: -20px auto 0 auto;
+    overflow: hidden;
+  }
+  
+  .btn.btn-pill,
+  .btn.btn-pill > .btn-bg {
+    border-radius: 100px;
+  }
+  
+  .btn.btn-rect {
+    border-radius: 2px;
+  }
+  
+  .checkbox {
+    position: relative;
     width: 100%;
     height: 100%;
-
-    .ant-form-item {
-        margin-bottom: 0px;
-    }
-
-    /* Đảm bảo sidebar của AG Grid có thể cuộn */
-.ag-side-bar {
-    overflow-y: auto; /* Bật cuộn dọc */
-    overflow-x: hidden; /* Không cần cuộn ngang */
-    max-height: 100%; /* Đảm bảo sidebar không vượt quá chiều cao */
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 3;
   }
   
-  .ag-tool-panel {
-    overflow-y: auto; /* Bật cuộn khi nội dung dài hơn */
-    max-height: calc(100vh - 100px); /* Giới hạn chiều cao của sidebar */
+  .knob {
+    z-index: 2;
   }
   
+  .btn-bg {
+    width: 100%;
+    background-color: #ebf7fc;
+    box-shadow: 0 2px 3px 1px #10898976;
+    border-radius: 4px;
+    transition: 0.3s ease all;
+    z-index: 1;
+  }
+  
+  #custom-switch {
+    overflow: visible;
+  }
+  
+  #custom-switch .knob {
+    perspective: 100px;
+  }
+  
+  #custom-switch .knob:before,
+  #custom-switch .knob:after,
+  #custom-switch .knob span {
+    position: absolute;
+    top: 4px;
+    border-radius: 2px;
+  }
+  
+  #custom-switch .knob:before,
+  #custom-switch .knob:after {
+    width: 20px;
+    height: 10px;
+    color: #4e4e4e;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1;
+    padding: 9px 4px;
+  }
+  
+  #custom-switch .knob:before {
+    content: "CHART";
+    left: 4px;
+  }
+  
+  #custom-switch .knob:after {
+    content: "TABLE";
+    right: 14px;
+  }
+  
+  #custom-switch .knob span {
+    right: 8px;
+    width: 42px;
+    height: 28px;
+    background-color: #03a9f4;
+    transform: rotateY(0);
+    transform-origin: 0% 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.6s ease all;
+    z-index: 1;
+  }
+  
+  #custom-switch .checkbox:checked + .knob span {
+    transform: rotateY(-180deg);
+    background-color: #f44336;
+  }
+  
+  #custom-switch .checkbox:checked ~ .btn-bg {
+    background-color: #fcebeb;
+  }  
 }
