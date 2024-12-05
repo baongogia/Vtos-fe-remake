@@ -16,6 +16,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import Detail from "./Detail";
 import "./style.scss";
 import Total from "./Total";
+import TotalComponent from "@/components/basicUI/Ctotal";
 dayjs.extend(utc);
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -47,7 +48,7 @@ function ContainerThroughputReportVessel() {
   return (
     <>
       <LayoutContent
-        layoutType={3}
+        layoutType={9}
         content1={
           <>
             <Form
@@ -61,7 +62,6 @@ function ContainerThroughputReportVessel() {
                 yearFrom: dayjs().utc(),
                 yearTo: dayjs().utc(),
                 yearQuy: dayjs().utc(),
-
               }}
             >
               <Row gutter={16}>
@@ -329,6 +329,11 @@ function ContainerThroughputReportVessel() {
               tabBarStyle={{ paddingLeft: 12 }}
             />
           </div>
+        }
+        content3={
+          <>
+            <TotalComponent />
+          </>
         }
       />
     </>

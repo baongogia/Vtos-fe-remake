@@ -5043,7 +5043,8 @@
   "MechanicalEquipmentProductivity": {
     "Total": "Total",
     "Deatil": "Deatil",
-    "TotalStaff": "TotalStaff"
+    "TotalStaff": "TotalStaff",
+    "TotalWork": "TotalWork"
   },
   "YardInventoryStatistics": {
     "detail": "Detail",

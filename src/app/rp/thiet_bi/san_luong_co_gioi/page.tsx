@@ -17,6 +17,7 @@ dayjs.extend(utc);
 import "./style.scss";
 import TotalStaff from "./TotalStaff";
 import TotalWork from "./TotalWork";
+import TotalComponent from "@/components/basicUI/Ctotal";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Define the SharedDirectory interface
@@ -61,7 +62,7 @@ function MechanicalEquipmentProductivity() {
   return (
     <>
       <LayoutContent
-        layoutType={3}
+        layoutType={9}
         content1={
           <>
             <Form
@@ -412,6 +413,9 @@ function MechanicalEquipmentProductivity() {
               tabBarStyle={{ paddingLeft: 12 }}
             />
           </div>
+        }
+        content3={
+          <><TotalComponent/></>
         }
       />
     </>

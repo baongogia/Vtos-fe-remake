@@ -119,7 +119,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     return [sttColumn, ...columnDefs];
   }, [columnDefs]);
 
-  const rowHeight = 56;
+  const rowHeight = 36;
 
   // Dynamically calculate the table height based on rowData length
   const gridHeight = useMemo(() => {
@@ -138,7 +138,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     <div>
       <div
         style={{
-          height: `${gridHeight + 130}px`, // Adjust the height dynamically based on the maxRowsVisible
+          height: `${gridHeight + 190}px`, // Adjust the height dynamically based on the maxRowsVisible
           width: "100%",
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "auto", // Enable horizontal scroll

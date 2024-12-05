@@ -249,7 +249,7 @@ const Detail: React.FC<DetailProps> = ({ shipKey }) => {
         rowData={rowData}
         columnDefs={columnDefs}
         gridRef={gridRef}
-        maxRowsVisible={12}
+        maxRowsVisible={11}
       />
     </div>
   );

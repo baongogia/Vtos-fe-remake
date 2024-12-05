@@ -921,8 +921,9 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
         <AgGridComponent
           rowData={totalItem}
           columnDefs={columnDefs}
-          maxRowsVisible={9}
+          maxRowsVisible={12}
           columnFlex={0}
+          headerHeight={36}
           gridRef={React.createRef()}
           pinnedBottomRowData={pinnedBottomRowData}
           getRowStyle={(params: any) => {
