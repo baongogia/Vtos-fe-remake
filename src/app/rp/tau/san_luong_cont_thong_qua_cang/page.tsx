@@ -2,9 +2,11 @@
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
+import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Col, Form, Radio, Row, Tabs } from "antd";
+import { Button, Col, Form, Row, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -14,8 +16,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import Detail from "./Detail";
 import "./style.scss";
 import Total from "./Total";
-import InputShip from "@/components/chooseShip";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 dayjs.extend(utc);
 /* eslint-disable @typescript-eslint/no-explicit-any */
 

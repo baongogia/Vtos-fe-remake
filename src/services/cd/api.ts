@@ -1,9 +1,10 @@
 import api from "@/config/axios";
-import { SearchFilter } from "../search";
-import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { dtoGateOperation } from "@/model/cd/thay_doi/gateOperation";
-import { dtoYardOperation } from "@/model/cd/thay_doi/yardOperation";
+import { dtoOperatorOperation } from "@/model/cd/thay_doi/operatorOperation";
 import { dtoVesselOperation } from "@/model/cd/thay_doi/vesselOperation";
+import { dtoYardOperation } from "@/model/cd/thay_doi/yardOperation";
+import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { SearchFilter } from "../search";
 
 //Loại công việc
 export const getAllJobType = () => {
@@ -87,4 +88,23 @@ export const getVesselOperation = (
 
 export const updateVesselOperation = (id: string, data: dtoVesselOperation) => {
   return api.put(`/v1/changeData/vessel-operation/${id}`, data);
+};
+
+// Thay đổi hãng khai thác
+export const getOperatorOperation = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/changeData/change-opr?${queryString}`);
+};
+
+export const updateOperatorOperation = (
+  id: string,
+  data: dtoOperatorOperation
+) => {
+  return api.put(`/v1/changeData/change-opr/${id}`, data);
+};
+
+// Quản lý tình trạng msc
+export const getMscStatus = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/changeData/quan-ly-tinh-trang-msc?${queryString}`);
 };

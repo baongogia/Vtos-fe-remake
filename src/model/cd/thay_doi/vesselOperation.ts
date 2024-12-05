@@ -72,4 +72,12 @@ export interface dtoVesselOperation {
   deliveryMethod?: dtoDeliMethod;
   deliveryMethodOut?: dtoDeliMethodOut;
   cargoType?: dtoCargoType;
+
+  //Phần update fk
+  groupCD?: string | null;
+  cargoTypeCD?: string | null;
+  cjModeCD?: string | null;
+  cjModeOutCD?: string | null;
+  dMethodCD?: string | null;
+  dMethodOutCD?: string | null;
 }

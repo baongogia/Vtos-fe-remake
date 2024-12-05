@@ -376,12 +376,7 @@ const VesselOperationChange: React.FC = () => {
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} onSearch={onSearch} />
-              <ActionButtons
-                isHideDivider={false}
-                isAddDelete
-                isDeleteDelete
-                onSave={onSave}
-              />
+              <ActionButtons onSave={onSave} />
             </div>
 
             <AgGridComponent
