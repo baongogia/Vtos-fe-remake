@@ -11,12 +11,19 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoVesselOperation } from "@/model/cd/thay_doi/vesselOperation";
-import { getVesselOperation } from "@/services/cd/api";
+import {
+  getCargoType,
+  getDeliveryMethod,
+  getMethodDelivery,
+  getWGroup,
+} from "@/services/ca/api";
+import { getVesselOperation, updateVesselOperation } from "@/services/cd/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, message, Row } from "antd";
-import { Dayjs } from "dayjs";
+import { Button, Col, Form, Row } from "antd";
+import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -39,7 +46,7 @@ interface FormValues {
   status?: string;
   isoSZTP?: string;
   jobStatus?: string;
-  nhom?: string;
+  groupCD?: string;
   cntrNo?: string;
 }
 
@@ -51,7 +58,58 @@ const GateOperationChange: React.FC = () => {
   const [searchTerm] = useState("");
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("GateOperationChange");
+  const [statusOptions] = useState([
+    { code: "F", value: "Full" },
+    { code: "E", value: "Empty" },
+  ]);
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [methodOptions, setMethodOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [modeOptions, setModeOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [groupOptions, setGroupOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [form] = Form.useForm();
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const deliRes = await getDeliveryMethod();
+      setMethodOptions(
+        deliRes.data.data.map((item: any) => ({
+          label: item.dMethodName, // Hiển thị tên
+          value: item.dMethodCD, // Lưu mã
+        }))
+      );
+      const cargoRes = await getCargoType();
+      setCargoOptions(
+        cargoRes.data.data.map((item: any) => ({
+          label: item.description, // Hiển thị tên
+          value: item.code, // Lưu mã
+        }))
+      );
+      const methodRes = await getMethodDelivery();
+      setModeOptions(
+        methodRes.data.data.map((item: any) => ({
+          label: item.cjModeName, // Hiển thị tên
+          value: item.cjModeCD, // Lưu mã
+        }))
+      );
+      const groupRes = await getWGroup();
+      setGroupOptions(
+        groupRes.data.data.map((item: any) => ({
+          label: item.wGroupName,
+          value: item.wGroupCD,
+        }))
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+
   const fetchVesselOperation = useCallback(
     async (
       searchTerm: string = "",
@@ -63,7 +121,7 @@ const GateOperationChange: React.FC = () => {
       status?: string,
       isoSZTP?: string,
       jobStatus?: string,
-      nhom?: string,
+      groupCD?: string,
       cntrNo?: string
     ) => {
       if (!shipKeyFromForm) {
@@ -104,11 +162,11 @@ const GateOperationChange: React.FC = () => {
             type: FilterOperationType.IContains,
             value: jobStatus,
           });
-        if (nhom)
+        if (groupCD)
           searchFilter.push({
-            key: "nhom",
+            key: "groupCD",
             type: FilterOperationType.IContains,
-            value: nhom,
+            value: groupCD,
           });
         if (cntrNo)
           searchFilter.push({
@@ -123,6 +181,7 @@ const GateOperationChange: React.FC = () => {
           yardJob
         );
         setRowData(res.data.data);
+        fetchAllOptions();
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -135,8 +194,6 @@ const GateOperationChange: React.FC = () => {
   };
 
   const onFinish = (values: FormValues) => {
-    console.log(values);
-
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
@@ -150,7 +207,7 @@ const GateOperationChange: React.FC = () => {
       values.status,
       values.isoSZTP,
       values.jobStatus,
-      values.nhom,
+      values.groupCD,
       values.cntrNo
     );
   };
@@ -162,9 +219,23 @@ const GateOperationChange: React.FC = () => {
         headerName: t("containerNumber"),
         editable: false,
       },
-      { field: "oprCD", headerName: t("operator"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
-      { field: "status", headerName: t("feType"), editable: false },
+      { field: "oprCD", headerName: t("operator"), editable: true },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      {
+        field: "status",
+        headerName: t("feType"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: statusOptions.map((item) => item.code),
+        },
+        valueFormatter: (params) => {
+          const found = statusOptions.find(
+            (item) => item.code === params.value
+          );
+          return found ? found.value : params.value; // Hiển thị value tương ứng
+        },
+      },
       {
         field: "classMode.className",
         headerName: t("direction"),
@@ -173,7 +244,34 @@ const GateOperationChange: React.FC = () => {
       {
         field: "cargoType.description",
         headerName: t("cargoType"),
-        editable: false,
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cargoOptions.map((cargo) => cargo.label),
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (cargo) => cargo.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+        valueGetter: (params) => {
+          const found = cargoOptions.find(
+            (cargo) => cargo.value === params.data.cargoType?.value
+          );
+          return found ? found.label : params.data.cargoType?.description;
+        },
+        valueSetter: (params) => {
+          const found = cargoOptions.find(
+            (cargo) => cargo.label === params.newValue
+          );
+          if (found) {
+            params.data.cargoType.description = found.label;
+            params.data.cargoType.value = found.value;
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "isLocal",
@@ -185,9 +283,69 @@ const GateOperationChange: React.FC = () => {
         headerName: t("jobType"),
         editable: false,
       },
-      { field: "wGroup.wGroupName", headerName: t("team"), editable: false },
-      { field: "startDate", headerName: t("startDate"), editable: false },
-      { field: "fdate", headerName: t("endDate"), editable: false },
+      {
+        field: "wGroup.wGroupName",
+        headerName: t("team"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: groupOptions.map((group) => group.label),
+        },
+        valueFormatter: (params) => {
+          const found = groupOptions.find(
+            (group) => group.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+        valueGetter: (params) => {
+          const found = groupOptions.find(
+            (group) => group.value === params.data.wGroup?.value
+          );
+          return found ? found.label : params.data.wGroup?.wGroupName;
+        },
+        valueSetter: (params) => {
+          const found = groupOptions.find(
+            (group) => group.label === params.newValue
+          );
+          if (found) {
+            params.data.wGroup = {
+              wGroupName: found.label,
+              groupCD: found.value,
+            };
+            return true;
+          }
+          return false;
+        },
+      },
+      {
+        field: "startDate",
+        headerName: t("startDate"),
+        editable: true,
+        width: 220,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "fdate",
+        headerName: t("endDate"),
+        editable: true,
+        width: 220,
+        cellEditor: DatepickerCellEditor,
+        cellEditorParams: {
+          format: "DD/MM/YYYY HH:mm:ss",
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : "";
+        },
+      },
       { field: "cMaLoaiPT1", headerName: t("equipment"), editable: true },
       { field: "cMaLoaiPT2", headerName: t("tractor"), editable: true },
       { field: "rs", headerName: t("forklift"), editable: true },
@@ -198,7 +356,7 @@ const GateOperationChange: React.FC = () => {
       {
         field: "position",
         headerName: t("position"),
-        editable: false,
+        editable: true,
         valueGetter: (params: any) => {
           const { cVBay, cVRow, cVTier } = params.data;
           return [cVBay, cVRow, cVTier].filter(Boolean).join("-");
@@ -219,27 +377,145 @@ const GateOperationChange: React.FC = () => {
       {
         field: "deliveryMode.cjModeName",
         headerName: t("plan"),
-        editable: false,
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: modeOptions.map((mode) => mode.label), // Sử dụng danh sách label
+        },
+        valueFormatter: (params) => {
+          const found = modeOptions.find((mode) => mode.value === params.value);
+          return found ? found.label : params.value; // Hiển thị label dựa trên value
+        },
+        valueGetter: (params) => {
+          // Lấy `cjModeName` từ `params.data`
+          const found = modeOptions.find(
+            (mode) => mode.value === params.data.deliveryMode?.value
+          );
+          return found ? found.label : params.data.deliveryMode?.cjModeName;
+        },
+        valueSetter: (params) => {
+          // Khi chỉnh sửa, lưu lại `cjModeName` và `cjModeCD`
+          const found = modeOptions.find(
+            (mode) => mode.label === params.newValue
+          );
+          if (found) {
+            params.data.deliveryMode = {
+              cjModeName: found.label,
+              cjModeCD: found.value,
+            };
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "deliveryMethod.dMethodName",
         headerName: t("deliveryMethod"),
-        editable: false,
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: methodOptions.map((method) => method.label),
+        },
+        valueFormatter: (params) => {
+          const found = methodOptions.find(
+            (method) => method.value === params.value
+          );
+          return found ? found.label : params.value; // Hiển thị tên nếu có
+        },
+        valueGetter: (params) => {
+          const found = methodOptions.find(
+            (method) => method.value === params.data.deliveryMethod?.value
+          );
+          return found ? found.value : params.data.deliveryMethod?.dMethodName; // Trả về dMethodCD
+        },
+        valueSetter: (params) => {
+          const found = methodOptions.find(
+            (method) => method.label === params.newValue
+          );
+          if (found) {
+            params.data.deliveryMethod = {
+              dMethodName: found.label,
+              dMethodCD: found.value,
+            };
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "deliveryModeOut.cjModeName",
         headerName: t("exitPlan"),
-        editable: false,
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: modeOptions.map((mode) => mode.label), // Sử dụng danh sách label
+        },
+        valueFormatter: (params) => {
+          const found = modeOptions.find((mode) => mode.value === params.value);
+          return found ? found.label : params.value; // Hiển thị label dựa trên value
+        },
+        valueGetter: (params) => {
+          const found = modeOptions.find(
+            (mode) => mode.value === params.data.deliveryModeOut?.value
+          );
+          return found ? found.label : params.data.deliveryModeOut?.cjModeName;
+        },
+        valueSetter: (params) => {
+          // Khi chỉnh sửa, lưu lại `cjModeName` và `cjModeCD`
+          const found = modeOptions.find(
+            (mode) => mode.label === params.newValue
+          );
+          if (found) {
+            params.data.deliveryModeOut = {
+              cjModeName: found.label,
+              cjModeCD: found.value,
+            };
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "deliveryMethodOut.dMethodName",
         headerName: t("exitMethod"),
-        editable: false,
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: methodOptions.map((method) => method.label),
+        },
+        valueFormatter: (params) => {
+          const found = methodOptions.find(
+            (method) => method.value === params.value
+          );
+          return found ? found.label : params.value; // Hiển thị tên nếu có
+        },
+        valueGetter: (params) => {
+          const found = methodOptions.find(
+            (method) =>
+              method.label === params.data.deliveryMethodOut?.dMethodName
+          );
+          return found
+            ? found.value
+            : params.data.deliveryMethodOut?.dMethodName; // Trả về dMethodCD
+        },
+        valueSetter: (params) => {
+          const found = methodOptions.find(
+            (method) => method.label === params.newValue
+          );
+          if (found) {
+            params.data.deliveryMethodOut = {
+              dMethodName: found.label,
+              dMethodCD: found.value,
+            };
+            return true;
+          }
+          return false;
+        },
       },
       { field: "workerCD", headerName: t("workerTeam"), editable: true },
       { field: "updatedBy", headerName: t("employee"), editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, statusOptions, modeOptions, methodOptions, cargoOptions, groupOptions] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -253,24 +529,165 @@ const GateOperationChange: React.FC = () => {
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.cntrNo === event.data.cntrNo);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.cntrNo === event.data.cntrNo ? { ...event.data } : row
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      const updatedRow = { ...event.data };
+
+      // Nếu thay đổi `deliveryMethod.dMethodName`, cập nhật `dMethodCD`
+      if (event.colDef.field === "deliveryMethod.dMethodName") {
+        const found = methodOptions.find(
+          (method) => method.label === event.newValue
         );
+        if (found) {
+          updatedRow.dMethodCD = found.value; // Lưu `dMethodCD` thay vì `dMethodName`
+        }
       }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+      if (event.colDef.field === "deliveryMethodOut.dMethodName") {
+        const found = methodOptions.find(
+          (methodOut) => methodOut.label === event.newValue
+        );
+        if (found) {
+          updatedRow.dMethodOutCD = found.value; // Lưu `dMethodCD` thay vì `dMethodName`
+        }
+      }
+      if (event.colDef.field === "cargoType.description") {
+        const found = cargoOptions.find(
+          (cargo) => cargo.label === event.newValue
+        );
+        if (found) {
+          updatedRow.cargoTypeCD = found.value;
+        }
+      }
+      if (event.colDef.field === "deliveryMode.cjModeName") {
+        const found = modeOptions.find((mode) => mode.label === event.newValue);
+        if (found) {
+          updatedRow.cjModeCD = found.value;
+        }
+      }
+      if (event.colDef.field === "deliveryModeOut.cjModeName") {
+        const found = modeOptions.find(
+          (modeOut) => modeOut.label === event.newValue
+        );
+        if (found) {
+          updatedRow.cjModeOutCD = found.value;
+        }
+      }
+      if (event.colDef.field === "wGroup.wGroupName") {
+        const found = groupOptions.find(
+          (group) => group.label === event.newValue
+        );
+        if (found) {
+          updatedRow.groupCD = found.value;
+        }
+      }
+
+      if (event.colDef.field === "startDate") {
+        updatedRow[event.colDef.field] = new Date(event.newValue).toISOString();
+      }
+      if (event.colDef.field === "fdate") {
+        updatedRow[event.colDef.field] = new Date(event.newValue).toISOString();
+      }
+
+      setEditedRows((prev) => {
+        const existingRow = prev.find((row) => row.id === updatedRow.id);
+        if (existingRow) {
+          return prev.map((row) =>
+            row.id === updatedRow.id ? updatedRow : row
+          );
+        }
+        return [...prev, updatedRow];
+      });
+    },
+    [methodOptions, cargoOptions, modeOptions, groupOptions]
+  );
 
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
+  const onSave = useCallback(async () => {
+    if (editedRows.length === 0) {
+      toast.warning(t("noChangesToSave"));
+      return;
+    }
+
+    try {
+      // Lặp qua các dòng đã chỉnh sửa
+      for (const row of editedRows) {
+        const {
+          id,
+          deliveryMethod,
+          cargoType,
+          deliveryMode,
+          wGroup,
+          deliveryMethodOut,
+          deliveryModeOut,
+          ...data
+        } = row;
+        if (!id) {
+          console.error("Row ID is missing or invalid:", row);
+          continue;
+        }
+
+        // Nếu có thay đổi về deliveryMethod, đảm bảo cập nhật dMethodCD
+        if (deliveryMethod) {
+          const foundMethodOut = methodOptions.find(
+            (method) => method.label === deliveryMethod.dMethodName
+          );
+          if (foundMethodOut) {
+            data.dMethodCD = foundMethodOut.value; // Cập nhật dMethodCD
+          }
+        }
+        if (deliveryMethodOut) {
+          const foundMethod = methodOptions.find(
+            (method) => method.label === deliveryMethodOut.dMethodName
+          );
+          if (foundMethod) {
+            data.dMethodOutCD = foundMethod.value;
+          }
+        }
+        if (cargoType) {
+          const foundCargo = cargoOptions.find(
+            (cargo) => cargo.label === cargoType.description
+          );
+          if (foundCargo) {
+            data.cargoTypeCD = foundCargo.value; // Cập nhật dMethodCD
+          }
+        }
+        if (deliveryMode) {
+          const foundMode = modeOptions.find(
+            (mode) => mode.label === deliveryMode.cjModeName
+          );
+          if (foundMode) {
+            data.cjModeCD = foundMode.value; // Cập nhật dMethodCD
+          }
+        }
+        if (deliveryModeOut) {
+          const foundMode = modeOptions.find(
+            (modeOut) => modeOut.label === deliveryModeOut.cjModeName
+          );
+          if (foundMode) {
+            data.cjModeOutCD = foundMode.value; // Cập nhật dMethodCD
+          }
+        }
+        if (wGroup) {
+          const foundGroup = groupOptions.find(
+            (mode) => mode.label === wGroup.wGroupName
+          );
+          if (foundGroup) {
+            data.groupCD = foundGroup.value; // Cập nhật dMethodCD
+          }
+        }
+
+        // Thực hiện cập nhật dòng
+        await updateVesselOperation(id, data);
+      }
+
+      // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
+      toast.success(t("datasave"));
+      setEditedRows([]);
+    } catch (error) {
+      console.error("Error updating rows: ", error);
+      toast.error(t("errorUpdate"));
+    }
+  }, [editedRows, methodOptions, cargoOptions, modeOptions, groupOptions, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -420,12 +837,7 @@ const GateOperationChange: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <ActionButtons
-                isHideDivider={false}
-                isAddDelete
-                isDeleteDelete
-                onSave={onSave}
-              />
+              <ActionButtons onSave={onSave} />
             </div>
 
             <AgGridComponent

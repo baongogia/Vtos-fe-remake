@@ -1,207 +1,164 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { dtoOperatorOperation } from "@/model/cd/thay_doi/operatorOperation";
+import {
+  getOperatorOperation,
+  updateOperatorOperation,
+} from "@/services/cd/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, InputNumber, message, Modal, Row } from "antd";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Form, Row } from "antd";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
-interface Operator {
-  shipNo: string;
-  year: Date;
-  trip: string;
-  containerNo: string;
-  operator: string;
-  size: string;
-  isoSize: string;
-  fe: string;
-  yardPosition: string;
-  newOperator: string;
-  tripDate: Date;
+interface FormValues {
+  oprCD?: string;
+  cntrClassCD?: string;
+  isoSZTP?: string;
+  status?: string;
+  cntrNo?: string;
 }
 
 function OperatorChange() {
   const t = useTranslations("OperatorChange");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Operator[]>([]);
-  const formatYear = (date: Date): string => {
-    return date.getFullYear().toString();
-  };
-  const [rowData, setRowData] = useState<Operator[]>([
-    {
-      shipNo: "Ship001",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship002",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship003",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship004",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship005",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship006",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship007",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship008",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship009",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship010",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-    {
-      shipNo: "Ship011",
-      year: new Date(),
-      trip: "Trip1",
-      containerNo: "ABC123",
-      operator: "OperatorA",
-      size: "20",
-      isoSize: "ISO20",
-      fe: "Export",
-      yardPosition: "Position1",
-      newOperator: "OperatorX",
-      tripDate: new Date(),
-    },
-  ]);
-
-  const [newRowsCount, setNewRowsCount] = useState<number>(1);
-  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
+  const [editedRows, setEditedRows] = useState<dtoOperatorOperation[]>([]);
+  const [rowData, setRowData] = useState<dtoOperatorOperation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
+  const [form] = Form.useForm();
+
+  const fetchOperatorOperation = useCallback(
+    async (
+      searchTerm: string = "",
+      oprCD?: string,
+      cntrClassCD?: string,
+      isoSZTP?: string,
+      status?: string,
+      cntrNo?: string
+    ) => {
+      try {
+        const searchFilter: any = searchTerm
+          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
+          : [];
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        if (cntrClassCD)
+          searchFilter.push({
+            key: "cntrClassCD",
+            type: FilterOperationType.IContains,
+            value: cntrClassCD,
+          });
+        if (status)
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        if (isoSZTP)
+          searchFilter.push({
+            key: "isoSZTP",
+            type: FilterOperationType.IContains,
+            value: isoSZTP,
+          });
+        if (cntrNo)
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.IContains,
+            value: cntrNo,
+          });
+        const res = await getOperatorOperation(searchFilter);
+        setRowData(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    fetchOperatorOperation();
+  }, []);
+
+  const onFinish = (values: FormValues) => {
+    fetchOperatorOperation(
+      searchTerm,
+      values.oprCD,
+      values.cntrClassCD,
+      values.isoSZTP,
+      values.status,
+      values.cntrNo
+    );
+  };
+
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "shipNo", headerName: t("shipNo"), editable: true },
+      { field: "shipCD", headerName: t("shipNo"), editable: false },
       {
-        field: "year",
+        field: "shipYear",
         headerName: t("year"),
-        editable: true,
-        valueFormatter: ({ value }) => formatYear(value),
+        editable: false,
       },
-      { field: "trip", headerName: t("trip"), editable: true },
-      { field: "containerNo", headerName: t("containerNo"), editable: true },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "fe", headerName: t("fe"), editable: true },
-      { field: "yardPosition", headerName: t("yardPosition"), editable: true },
-      { field: "newOperator", headerName: t("newOperator"), editable: true },
-      { field: "tripDate", headerName: t("tripDate"), editable: true },
+      { field: "shipVoy", headerName: t("trip"), editable: false },
+      { field: "cntrNo", headerName: t("containerNo"), editable: false },
+      { field: "oprCD", headerName: t("operator"), editable: true },
+      { field: "localSZPT", headerName: t("size"), editable: false },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "status", headerName: t("fe"), editable: false },
+      {
+        field: "yardPosition",
+        headerName: t("yardPosition"),
+        editable: false,
+        valueGetter: (params: any) => {
+          const { cBlock, cBay, cRow, cTier, cArea } = params.data;
+          if (![cBlock, cBay, cRow, cTier].some(Boolean)) {
+            return cArea || "";
+          }
+          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
+        },
+      },
+      {
+        field: "oprCD1",
+        headerName: t("newOperator"),
+        editable: true,
+        width: 210,
+      },
+      {
+        field: "changeDate",
+        headerName: t("tripDate"),
+        width: 210,
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
     ],
     [t]
   );
@@ -218,72 +175,57 @@ function OperatorChange() {
 
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.containerNo === event.data.containerNo
+      const existingRow = prev.find((row) => row.id === event.data.id);
+      const updatedFields: Partial<dtoOperatorOperation> = {};
+      (Object.keys(event.data) as Array<keyof dtoOperatorOperation>).forEach(
+        (key) => {
+          // chuyển đổi changeDate thành ISOString (nếu có)
+          if (
+            key === "changeDate" &&
+            event.data[key] !== event.oldValue?.[key]
+          ) {
+            updatedFields[key] = event.data[key]
+              ? new Date(event.data[key]).toISOString()
+              : null;
+          } else if (event.data[key] !== event.oldValue?.[key]) {
+            updatedFields[key] = event.data[key];
+          }
+        }
       );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.containerNo === event.data.containerNo ? { ...event.data } : row
-        );
+      if (Object.keys(updatedFields).length > 0) {
+        if (existingRow) {
+          return prev.map((row) =>
+            row.id === event.data.id ? { ...row, ...updatedFields } : row
+          );
+        } else {
+          return [...prev, { id: event.data.id, ...updatedFields }];
+        }
       }
-      return [...prev, { ...event.data }];
+      return prev;
     });
   }, []);
 
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
-
-  const addRow = useCallback(() => {
-    setIsModalVisible(true);
-  }, []);
-
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: Operator[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          shipNo: `Ship${currentRowCount + i + 1}`,
-          year: new Date(),
-          trip: `Trip${currentRowCount + i + 1}`,
-          containerNo: `C00${currentRowCount + i + 1}`,
-          operator: "",
-          size: "",
-          isoSize: "",
-          fe: "",
-          yardPosition: "",
-          newOperator: "",
-          tripDate: new Date(),
-        });
+  const onSave = useCallback(async () => {
+    if (editedRows.length === 0) {
+      toast.warning(t("noChangesToSave"));
+      return;
+    }
+    try {
+      for (const row of editedRows) {
+        const { id, ...data } = row; // Tách id truyền API
+        if (!id) {
+          console.error("Row ID is missing or invalid:", row);
+          continue;
+        }
+        await updateOperatorOperation(id, data);
       }
-      setRowData((prev) => [...prev, ...newRows]);
-      setIsModalVisible(false);
-      message.success(t("rowsAdded", { count: newRowsCount }));
-    } else {
-      message.error(t("invalidRowCount"));
+      toast.success(t("datasave"));
+      setEditedRows([]);
+    } catch (error) {
+      console.error("Error updating rows: ", error);
+      toast.error(t("errorUpdate"));
     }
-  }, [newRowsCount, rowData, t]);
-
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false);
-  }, []);
-
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
-    } else {
-      message.warning(t("noRowsSelected"));
-    }
-  }, [rowData, t]);
+  }, [editedRows, t]);
 
   if (!isClient) {
     return null;
@@ -291,55 +233,57 @@ function OperatorChange() {
 
   return (
     <div>
-      <Modal
-        title={t("addRows")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("enterRowsCount")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
-          <div>
+          <Form
+            form={form}
+            onFinish={onFinish}
+            className="from-quey"
+            layout="vertical"
+          >
             <Row gutter={12}>
               <Col className="gutter-row" span={5}>
-                <Cselect
-                  placeholder={t("operator")}
-                  style={{ width: "100%", height: "36px" }}
-                />
+                <Form.Item name="oprCD" style={{ margin: 0 }}>
+                  <CoperatorSelect
+                    isOpr
+                    placeholder={t("operator")}
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={5}>
-                <Cselect
-                  placeholder={t("direction")}
-                  style={{ width: "100%", height: "36px" }}
-                />
+                <Form.Item name="cntrClassCD" style={{ margin: 0 }}>
+                  <CntrClassSelect
+                    placeholder={t("direction")}
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={5}>
-                <Cselect
-                  placeholder={t("size")}
-                  style={{ width: "100%", height: "36px" }}
-                />
+                <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                  <CInputLabel label={t("inputContainer")} />
+                </Form.Item>
+              </Col>
+              <Col className="gutter-row" span={5}>
+                <Form.Item name="isoSZTP" style={{ margin: 0 }}>
+                  <Cselect
+                    placeholder={t("size")}
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={2}>
-                <Cselect
-                  placeholder="F/E"
-                  style={{ width: "100%", height: "36px" }}
-                />
-              </Col>
-              <Col className="gutter-row" span={5}>
-                <CInputLabel label={t("inputContainer")} />
+                <Form.Item name="status" style={{ margin: 0 }}>
+                  <Cselect
+                    placeholder="F/E"
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={2}>
                 <Button
+                  htmlType="submit"
                   className="query-button"
                   icon={<AiOutlineLoading3Quarters />}
                   style={{
@@ -355,17 +299,13 @@ function OperatorChange() {
                 </Button>
               </Col>
             </Row>
-          </div>
+          </Form>
         }
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
+              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <ActionButtons onSave={onSave} />
             </div>
             <AgGridComponent
               rowData={rowData}
@@ -373,7 +313,7 @@ function OperatorChange() {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }
