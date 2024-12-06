@@ -80,4 +80,5 @@ export interface dtoVesselOperation {
   cjModeOutCD?: string | null;
   dMethodCD?: string | null;
   dMethodOutCD?: string | null;
+  myUser?: string | null;
 }

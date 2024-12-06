@@ -31,7 +31,7 @@ type MySelectProps = Pick<
 
 type OperatorData = {
   id: number;
-  cusID: string;
+  cusCD: string;
   cusName: string;
   vatCD?: string;
   isOpr?: boolean;
@@ -161,15 +161,15 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
         options={[
           { key: "0", value: null, label: "*" },
           ...operators.map((operator, index) => {
-            let label = operator.cusID;
+            let label = operator.cusCD;
             if (isAll && vatFormat) {
               label = `${operator.vatCD || ""} - ${operator.cusName}`;
             } else if (isOwner && nameFormat) {
               label = `${operator.cusName}`;
             }
             return {
-              key: `${operator.cusID}-${index}`,
-              value: operator.cusID,
+              key: `${operator.cusCD}-${index}`,
+              value: operator.cusCD,
               label,
             };
           }),

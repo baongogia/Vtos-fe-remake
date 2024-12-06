@@ -70,7 +70,7 @@ export const getPermission = (
 // Quản lý người dùng - Phân quyền PUT
 export const updatePermission = (
   roleName: string,
-  resources: { resourceId: string; scopeIds: string[]; roleName: string }[]
+  resources: { resourceId?: string; scopeIds: string[]; roleName: string }[]
 ) => {
   return api.put(`/v1/sa/permission/${roleName}`, { resources });
 };

@@ -7,7 +7,7 @@ export class DatepickerCellEditor implements ICellEditorComp {
   constructor() {
     this.eInput = document.createElement("input");
     this.eInput.type = "datetime-local"; // Sử dụng datetime-local cho giờ, phút, giây
-    this.eInput.value = "2024-10-28T08:13:19.436Z";
+    // this.eInput.value = "2024-10-28T08:13:19.436Z";
     this.eInput.style.width = "100%";
     this.eInput.style.height = "100%";
     this.eInput.style.padding = "12px";
@@ -57,9 +57,11 @@ export class DatepickerCellEditor implements ICellEditorComp {
     const value = this.eInput.value;
     // Nếu giá trị không hợp lệ, trả về ngày hiện tại
     if (!value) {
-      return new Date().toISOString().slice(0, 19); // Trả về ngày hiện tại nếu không có giá trị
+      return new Date().toISOString(); // Trả về ngày hiện tại nếu không có giá trị
     }
-    return value; // Trả về giá trị hợp lệ (ISO 8601)
+    // return value; // Trả về giá trị hợp lệ (ISO 8601)
+    const date = new Date(value);
+    return date.toISOString();
   }
 
   // Hàm xác nhận khi người dùng rời khỏi cell editor

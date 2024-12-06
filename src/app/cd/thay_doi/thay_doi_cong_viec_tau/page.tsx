@@ -34,7 +34,6 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
-
 interface FormValues {
   searchTerm: string;
   shipKeyFromForm?: string;
@@ -323,10 +322,6 @@ const GateOperationChange: React.FC = () => {
         editable: true,
         width: 220,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
-        cellEditorParams: {
-          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-        },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
@@ -338,9 +333,6 @@ const GateOperationChange: React.FC = () => {
         editable: true,
         width: 220,
         cellEditor: DatepickerCellEditor,
-        cellEditorParams: {
-          format: "DD/MM/YYYY HH:mm:ss",
-        },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : "";
@@ -360,6 +352,14 @@ const GateOperationChange: React.FC = () => {
         valueGetter: (params: any) => {
           const { cVBay, cVRow, cVTier } = params.data;
           return [cVBay, cVRow, cVTier].filter(Boolean).join("-");
+        },
+        valueSetter: (params: any) => {
+          const value = params.newValue;
+          const [cVBay, cVRow, cVTier] = value.split("-");
+          params.data.cVBay = cVBay;
+          params.data.cVRow = cVRow;
+          params.data.cVTier = cVTier;
+          return true;
         },
       },
       { field: "jobStatus", headerName: t("jobStatus"), editable: true },
@@ -513,7 +513,11 @@ const GateOperationChange: React.FC = () => {
         },
       },
       { field: "workerCD", headerName: t("workerTeam"), editable: true },
-      { field: "updatedBy", headerName: t("employee"), editable: true },
+      {
+        field: "updatedBy",
+        headerName: t("employee"),
+        editable: true,
+      },
     ],
     [t, statusOptions, modeOptions, methodOptions, cargoOptions, groupOptions] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -581,13 +585,6 @@ const GateOperationChange: React.FC = () => {
         }
       }
 
-      if (event.colDef.field === "startDate") {
-        updatedRow[event.colDef.field] = new Date(event.newValue).toISOString();
-      }
-      if (event.colDef.field === "fdate") {
-        updatedRow[event.colDef.field] = new Date(event.newValue).toISOString();
-      }
-
       setEditedRows((prev) => {
         const existingRow = prev.find((row) => row.id === updatedRow.id);
         if (existingRow) {
@@ -619,13 +616,14 @@ const GateOperationChange: React.FC = () => {
           wGroup,
           deliveryMethodOut,
           deliveryModeOut,
+          updatedBy,
           ...data
         } = row;
         if (!id) {
           console.error("Row ID is missing or invalid:", row);
           continue;
         }
-
+        data.myUser = updatedBy;
         // Nếu có thay đổi về deliveryMethod, đảm bảo cập nhật dMethodCD
         if (deliveryMethod) {
           const foundMethodOut = methodOptions.find(

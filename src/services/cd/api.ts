@@ -5,6 +5,7 @@ import { dtoVesselOperation } from "@/model/cd/thay_doi/vesselOperation";
 import { dtoYardOperation } from "@/model/cd/thay_doi/yardOperation";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
+import { dtoManageEmpty } from "@/model/cd/thay_doi/manageEmpty";
 
 //Loại công việc
 export const getAllJobType = () => {
@@ -107,4 +108,14 @@ export const updateOperatorOperation = (
 export const getMscStatus = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/changeData/quan-ly-tinh-trang-msc?${queryString}`);
+};
+
+// Quản lý rỗng
+export const getEmptyManagement = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/changeData/manage-empty?${queryString}`);
+};
+
+export const updateEmptyManagement = (id: string, data: dtoManageEmpty) => {
+  return api.put(`/v1/changeData/manage-empty/${id}`, data);
 };

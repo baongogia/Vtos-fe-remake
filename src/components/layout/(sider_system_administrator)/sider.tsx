@@ -2,6 +2,7 @@
 "use client";
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
+import { setPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
@@ -15,6 +16,7 @@ import {
   AiOutlineUser,
   AiOutlineUsergroupAdd,
 } from "react-icons/ai";
+import { useDispatch } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -89,7 +91,11 @@ const SiderSA: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderSystemAdmin");
-
+  const dispatch = useDispatch();
+  useEffect(() => {
+    // Dispatch setPermissions action to update the state
+    dispatch(setPermissions(jsonData.permission));
+  }, [dispatch]);
   const menuMapping: MenuMapping = {
     // khach_hang: { icon: <AiOutlineTeam />, title: t("customer") },
     // chassis: { icon: <IoCarOutline />, title: t("chassis") },

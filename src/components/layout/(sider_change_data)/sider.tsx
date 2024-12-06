@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
+import { setPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
@@ -26,6 +27,7 @@ import {
   IoRocketOutline,
   IoWarningOutline,
 } from "react-icons/io5";
+import { useDispatch } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -158,7 +160,11 @@ const SiderCD: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderCD");
-
+  const dispatch = useDispatch();
+  useEffect(() => {
+    // Dispatch setPermissions action to update the state
+    dispatch(setPermissions(jsonData.permission));
+  }, [dispatch]);
   const menuMapping: MenuMapping = {
     //thay doi
     thay_doi_cong_viec_cong: {

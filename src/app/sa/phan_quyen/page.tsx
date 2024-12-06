@@ -36,11 +36,12 @@ export interface dtoPermission {
   function: string;
   all: boolean;
   view: boolean;
-  add: boolean;
-  edit: boolean;
+  create: boolean;
+  update: boolean;
   delete: boolean;
   children?: dtoPermission[];
   type?: string;
+  id?: string;
   isExpanded?: boolean;
   [key: string]: any;
 }
@@ -124,7 +125,7 @@ function Permission() {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [gridData]
   );
 
   const handleSelectRole = (selectedRole: any) => {
@@ -226,7 +227,7 @@ function Permission() {
     },
     {
       headerName: t("add"),
-      field: "add",
+      field: "create",
       flex: 1,
 
       cellStyle: {
@@ -235,11 +236,11 @@ function Permission() {
         alignItems: "center",
       },
       onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "add", params.newValue),
+        handleCheckboxChange(params.data, "create", params.newValue),
     },
     {
       headerName: t("edit"),
-      field: "edit",
+      field: "update",
       flex: 1,
 
       cellStyle: {
@@ -248,7 +249,7 @@ function Permission() {
         alignItems: "center",
       },
       onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "edit", params.newValue),
+        handleCheckboxChange(params.data, "update", params.newValue),
     },
     {
       headerName: t("delete"),
@@ -267,8 +268,8 @@ function Permission() {
   const scopeKeyMapping: Record<string, string> = {
     View: "view",
     Delete: "delete",
-    create: "add",
-    update: "edit",
+    create: "create",
+    update: "update",
   };
 
   function transformPermissions(data: any[]) {
@@ -293,26 +294,31 @@ function Permission() {
             }
             return acc;
           },
-          { view: false, add: false, edit: false, delete: false }
+          { view: false, create: false, update: false, delete: false }
         );
+        const id = item._id;
 
         return {
           type: "child",
           menu: item.name,
           function: item.displayName,
+          id: id,
+          resourceID: id, // Set resourceID to id
           all: Object.values(scopes).every((perm) => perm),
           ...scopes,
         };
       });
-
+      const parentId = items[0]?._id || "Unknown Parent ID";
       return {
         type: "parent",
         menu: parentName,
         function: "",
+        id: parentId,
+        resourceID: parentId, // Set resourceID to id
         all: false,
         view: false,
-        add: false,
-        edit: false,
+        create: false,
+        update: false,
         delete: false,
         isExpanded: false,
         children,
@@ -329,6 +335,8 @@ function Permission() {
           ? { ...item, isExpanded: !item.isExpanded }
           : item
       );
+      console.log(gridData);
+
       if (JSON.stringify(updatedData) !== JSON.stringify(gridData)) {
         const flattenedData = updatedData.reduce((acc, item) => {
           if (item.type === "parent") {
@@ -345,6 +353,7 @@ function Permission() {
                     ...child,
                     type: "child",
                     isExpanded: false,
+                    resourceId: child.id,
                   }))
                 );
               }
@@ -381,8 +390,8 @@ function Permission() {
               ? {
                   all: newValue,
                   view: newValue,
-                  add: newValue,
-                  edit: newValue,
+                  create: newValue,
+                  update: newValue,
                   delete: newValue,
                 }
               : { [field]: newValue };
@@ -405,8 +414,8 @@ function Permission() {
               ? {
                   all: newValue,
                   view: newValue,
-                  add: newValue,
-                  edit: newValue,
+                  create: newValue,
+                  update: newValue,
                   delete: newValue,
                 }
               : { [field]: newValue };
@@ -428,8 +437,8 @@ function Permission() {
         const updatedFields = {
           all: !isAllPermissions,
           view: !isAllPermissions,
-          add: !isAllPermissions,
-          edit: !isAllPermissions,
+          create: !isAllPermissions,
+          update: !isAllPermissions,
           delete: !isAllPermissions,
         };
         // Cập nhật tất cả các menu con của menu cha
@@ -447,8 +456,8 @@ function Permission() {
       const updatedFields = {
         all: !isAllPermissions,
         view: !isAllPermissions,
-        add: !isAllPermissions,
-        edit: !isAllPermissions,
+        create: !isAllPermissions,
+        update: !isAllPermissions,
         delete: !isAllPermissions,
       };
       return {
@@ -470,7 +479,6 @@ function Permission() {
 
   const onSave = (roleNameString: string = "{roleName}") => {
     // Xử lý và tạo payload cần thiết
-
     const resourcesToUpdate = gridData
       .filter(
         (item) => item.type === "child" && Object.values(item).includes(true)
@@ -493,7 +501,7 @@ function Permission() {
         // Nếu có ít nhất 1 quyền được chọn, tạo đối tượng payload
         if (selectedScopes.length > 0) {
           return {
-            resourceId: item._id,
+            resourceId: item.id,
             scopeIds: selectedScopes,
             roleName: form.getFieldValue("roleName"),
           };
@@ -501,21 +509,26 @@ function Permission() {
         return null; // Nếu không có quyền nào được chọn, trả về null
       })
       .filter((item) => item !== null); // Loại bỏ các item null (nếu không có quyền nào được chọn)
-
+      
     // Gọi hàm updatePermission và truyền resourcesToUpdate vào
     if (resourcesToUpdate.length > 0) {
       updatePermission(roleNameString, resourcesToUpdate)
         .then((response) => {
-          // Xử lý kết quả trả về từ API (ví dụ: thông báo thành công)
+          toast.success(t("updateOk"));
           console.log("Update success:", response);
         })
         .catch((error) => {
-          // Xử lý lỗi nếu có
+          toast.error(t("updateFailed"));
           console.error("Update failed:", error);
         });
     } else {
       console.log("No changes to save.");
     }
+  };
+
+  const toggleAllPermissions = () => {
+    setIsAllPermissions((prev) => !prev);
+    handlePermissionForAll();
   };
 
   useEffect(() => {
@@ -626,7 +639,7 @@ function Permission() {
                     border: "1px solid #5DC9EF",
                   }}
                   style={{ marginRight: "12px" }}
-                  onClick={handlePermissionForAll}
+                  onClick={toggleAllPermissions}
                 >
                   {isAllPermissions ? t("notPermitAll") : t("permitAll")}
                 </Cbutton>
