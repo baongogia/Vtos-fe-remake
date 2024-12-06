@@ -495,9 +495,6 @@ function ReeferContainerMonitor() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
-                isAddDelete
-                isDeleteDelete
-                isSaveHidden
               />
             </div>
             <AgGridComponent

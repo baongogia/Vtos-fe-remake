@@ -264,7 +264,7 @@ const DirectDelivery: React.FC = () => {
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} onSearch={onSearch} />
-              <ActionButtons isAddDelete isDeleteDelete />
+              <ActionButtons />
             </div>
 
             <AgGridComponent

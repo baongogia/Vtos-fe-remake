@@ -13,7 +13,7 @@ import {
   AiOutlineLock,
   AiOutlineSetting,
   AiOutlineUser,
-  AiOutlineUsergroupAdd
+  AiOutlineUsergroupAdd,
 } from "react-icons/ai";
 const { Sider } = Layout;
 interface ModuleData {
@@ -53,48 +53,28 @@ const jsonData = {
   permission: [
     //Quản trị hệ thống
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "sa/nguoi_dung",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "sa/nguoi_dung",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "sa/nhom_nguoi_dung",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "sa/nhom_nguoi_dung",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "sa/phan_quyen",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "sa/phan_quyen",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "sa/cau_hinh_menu",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "sa/cau_hinh_menu",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
   ],
 };
@@ -118,7 +98,6 @@ const SiderSA: React.FC<SiderMainProps> = ({
     //   icon: <AiOutlineInfoCircle />,
     //   title: t("terminalInformation"),
     // },
-
     // phuong_tien: { icon: <IoCarOutline />, title: t("transport") },
     // phuong_thuc: { icon: <AiOutlineBuild />, title: t("method") },
     // phuong_an: { icon: <AiOutlineSolution />, title: t("plan") },
@@ -127,7 +106,6 @@ const SiderSA: React.FC<SiderMainProps> = ({
     //   icon: <AiOutlineProduct />,
     //   title: t("shared_directory"),
     // },
-
     // loai_hang: { icon: <AiOutlineProfile />, title: t("commodity_type") },
     // hang_hoa: { icon: <AiOutlineProduct />, title: t("commodity") },
     // to_doi: { icon: <AiOutlineTeam />, title: t("worker_team") },
@@ -169,18 +147,18 @@ const SiderSA: React.FC<SiderMainProps> = ({
     moduleData: { [key: string]: ModuleData };
   };
 
-  const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-    (key) => groupMapping[key].order === 1
-  );
+  // const defaultSelectedMenuItem = Object.keys(groupMapping).find(
+  //   (key) => groupMapping[key].order === 1
+  // );
 
-  // Lấy title từ groupMapping nếu tìm thấy
-  const defaultTitle = defaultSelectedMenuItem
-    ? groupMapping[defaultSelectedMenuItem].title
-    : "";
+  // // Lấy title từ groupMapping nếu tìm thấy
+  // const defaultTitle = defaultSelectedMenuItem
+  //   ? groupMapping[defaultSelectedMenuItem].title
+  //   : "";
 
   // Sử dụng giá trị từ localStorage hoặc defaultTitle
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
-    () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
+    "" // () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 

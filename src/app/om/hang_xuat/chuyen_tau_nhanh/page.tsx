@@ -258,7 +258,7 @@ const FastVesselTransfer: React.FC = () => {
                 onSearch={onSearch}
                 onPressEnter={() => form.submit()}
               />
-              <ActionButtons isAddDelete onDelete={deleteRow} isSaveHidden />
+              <ActionButtons onDelete={deleteRow} />
             </div>
 
             <AgGridComponent

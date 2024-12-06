@@ -2,6 +2,7 @@
 "use client";
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
+import { setPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
@@ -23,6 +24,7 @@ import {
   AiOutlineTruck,
 } from "react-icons/ai";
 import { IoCarOutline } from "react-icons/io5";
+import { useDispatch } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -61,138 +63,78 @@ const jsonData = {
   permission: [
     //Danh mục chung
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/danh_muc_chung/khach_hang",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/danh_muc_chung/khach_hang",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/danh_muc_chung/chassis",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/danh_muc_chung/chassis",
+        scopes: ["View", "update"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/danh_muc_chung/cang",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/danh_muc_chung/cang",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/danh_muc_chung/thong_tin_cang",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/danh_muc_chung/thong_tin_cang",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     //Container
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/container/phuong_tien",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/container/phuong_tien",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/container/phuong_thuc",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/container/phuong_thuc",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/container/phuong_an",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/container/phuong_an",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/container/kich_co",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/container/kich_co",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/container/danh_muc_dung_chung",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/container/danh_muc_dung_chung",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     //Hàng hóa
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/hang_hoa/loai_hang",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/hang_hoa/loai_hang",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/hang_hoa/hang_hoa",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/hang_hoa/hang_hoa",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ca/hang_hoa/to_doi",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ca/hang_hoa/to_doi",
+        scopes: ["View", "update", "create", "Delete"],
+      },
     },
   ],
 };
@@ -207,7 +149,11 @@ const SiderCate: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderCategory");
-
+  const dispatch = useDispatch();
+  useEffect(() => {
+    // Dispatch setPermissions action to update the state
+    dispatch(setPermissions(jsonData.permission));
+  }, [dispatch]);
   const menuMapping: MenuMapping = {
     khach_hang: { icon: <AiOutlineTeam />, title: t("customer") },
     chassis: { icon: <IoCarOutline />, title: t("chassis") },
@@ -261,18 +207,19 @@ const SiderCate: React.FC<SiderMainProps> = ({
     moduleData: { [key: string]: ModuleData };
   };
 
-  const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-    (key) => groupMapping[key].order === 1
-  );
+  // const defaultSelectedMenuItem = Object.keys(groupMapping).find(
+  //   (key) => groupMapping[key].order === 1
+  // );
 
-  // Lấy title từ groupMapping nếu tìm thấy
-  const defaultTitle = defaultSelectedMenuItem
-    ? groupMapping[defaultSelectedMenuItem].title
-    : "";
+  // // Lấy title từ groupMapping nếu tìm thấy
+  // const defaultTitle = defaultSelectedMenuItem
+  //   ? groupMapping[defaultSelectedMenuItem].title
+  //   : "";
 
   // Sử dụng giá trị từ localStorage hoặc defaultTitle
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
-    () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
+    ""
+    // () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 

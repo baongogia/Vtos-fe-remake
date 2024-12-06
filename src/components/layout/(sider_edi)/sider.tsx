@@ -9,10 +9,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import {
-    AiOutlineApi,
-  AiOutlineTool,
-} from "react-icons/ai";
+import { AiOutlineApi, AiOutlineTool } from "react-icons/ai";
 import { GrCatalogOption, GrPlan, GrSystem } from "react-icons/gr";
 import { FiAnchor } from "react-icons/fi";
 import { MdCallToAction, MdHistory } from "react-icons/md";
@@ -60,117 +57,67 @@ const jsonData = {
   permission: [
     //Hệ thống
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/he_thong/cau_hinh_edi",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/he_thong/cau_hinh_edi",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     //Danh mục
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/danh_muc/chuyen_doi_ma",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/danh_muc/chuyen_doi_ma",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/danh_muc/callsign_by_opr",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/danh_muc/callsign_by_opr",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     //Thiết lập EDI
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/thiet_lap_edi/danh_sach_doi_tac",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/thiet_lap_edi/danh_sach_doi_tac",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/thiet_lap_edi/thiet_lap_gui_edi",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/thiet_lap_edi/thiet_lap_gui_edi",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     //Công cụ
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/cong_cu/dinh_dang_file_edi",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/cong_cu/dinh_dang_file_edi",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/cong_cu/xuat_edi_theo_container",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/cong_cu/xuat_edi_theo_container",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/cong_cu/import_edi_bapplie",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/cong_cu/import_edi_bapplie",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/cong_cu/lich_su_gui_edi",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/cong_cu/lich_su_gui_edi",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "edi/cong_cu/xuat_edi_preplan",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "edi/cong_cu/xuat_edi_preplan",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
   ],
 };
@@ -195,10 +142,22 @@ const SiderEDI: React.FC<SiderMainProps> = ({
     danh_sach_doi_tac: { icon: <CiViewList />, title: t("partners_list") },
     thiet_lap_gui_edi: { icon: <BsSend />, title: t("edi_submission_setup") },
 
-    dinh_dang_file_edi: { icon: <ImPaintFormat />, title: t("edi_file_format") },
-    xuat_edi_theo_container: { icon: <TbPackageExport />, title: t("export_edi_by_container"), },
-    import_edi_bapplie: { icon: <FaFileImport />, title: t("import_edi_bapplie"), },
-    lich_su_gui_edi: { icon: <MdHistory />, title: t("edi_submission_history"), },
+    dinh_dang_file_edi: {
+      icon: <ImPaintFormat />,
+      title: t("edi_file_format"),
+    },
+    xuat_edi_theo_container: {
+      icon: <TbPackageExport />,
+      title: t("export_edi_by_container"),
+    },
+    import_edi_bapplie: {
+      icon: <FaFileImport />,
+      title: t("import_edi_bapplie"),
+    },
+    lich_su_gui_edi: {
+      icon: <MdHistory />,
+      title: t("edi_submission_history"),
+    },
     xuat_edi_preplan: { icon: <GrPlan />, title: t("export_edi_preplan") },
   };
 
@@ -222,10 +181,10 @@ const SiderEDI: React.FC<SiderMainProps> = ({
     },
 
     cong_cu: {
-        title: t("title_group_4"),
-        icon: <AiOutlineTool />,
-        order: 3,
-      },
+      title: t("title_group_4"),
+      icon: <AiOutlineTool />,
+      order: 3,
+    },
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
@@ -238,18 +197,18 @@ const SiderEDI: React.FC<SiderMainProps> = ({
     moduleData: { [key: string]: ModuleData };
   };
 
-  const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-    (key) => groupMapping[key].order === 1
-  );
+  // const defaultSelectedMenuItem = Object.keys(groupMapping).find(
+  //   (key) => groupMapping[key].order === 1
+  // );
 
-  // Lấy title từ groupMapping nếu tìm thấy
-  const defaultTitle = defaultSelectedMenuItem
-    ? groupMapping[defaultSelectedMenuItem].title
-    : "";
+  // // Lấy title từ groupMapping nếu tìm thấy
+  // const defaultTitle = defaultSelectedMenuItem
+  //   ? groupMapping[defaultSelectedMenuItem].title
+  //   : "";
 
   // Sử dụng giá trị từ localStorage hoặc defaultTitle
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
-    () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
+    "" // () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 

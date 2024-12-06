@@ -531,9 +531,6 @@ function ReportReeferContOutput() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
-                isAddDelete
-                isDeleteDelete
-                isSaveHidden
               />
             </div>
             <AgGridComponent

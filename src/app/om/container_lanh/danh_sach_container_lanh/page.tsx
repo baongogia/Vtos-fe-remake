@@ -156,7 +156,11 @@ function ReeferList() {
         editable: true,
       },
       { field: "rfOnOff.outTemp", headerName: t("temUnplug"), editable: true },
-      { field: "rfOnOff.cntrRfDtl.checkDate", headerName: t("testDate"), editable: true },
+      {
+        field: "rfOnOff.cntrRfDtl.checkDate",
+        headerName: t("testDate"),
+        editable: true,
+      },
       {
         field: "rfOnOff.temperature",
         headerName: t("testTem"),
@@ -335,9 +339,6 @@ function ReeferList() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
-                isAddDelete
-                isDeleteDelete
-                isSaveHidden
               />
             </div>
             <AgGridComponent

@@ -385,14 +385,14 @@ const Operator: React.FC = () => {
                 : row
             )
           );
+          setEditedRows([]);
+          setDuplicateCusIDs([]);
         } catch (error: any) {
           const errorMessage =
             error.response?.data?.message || error.message || "Unknown error";
           toast.error(t("error.processingRows", { error: errorMessage }));
         }
 
-        setEditedRows([]);
-        setDuplicateCusIDs([]);
         fetchDataCus();
       } else {
         toast.info(t("info.noChanges"));

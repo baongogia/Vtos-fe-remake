@@ -34,16 +34,20 @@ const SiderComponents: React.FC<SiderComponentsProps> = ({
       setActiveIndex(null); // Nếu chưa có thì set mặc định là 0
     }
   }, [selectedMenuItem]);
-  const handleClick = (index: number) => {
+  const handleClick = (index: number, category: Category) => {
     Object.keys(localStorage).forEach((key) => {
       if (key.startsWith("activeIndex_")) {
         localStorage.removeItem(key);
       }
     });
     setActiveIndex(index);
+    // Loại bỏ dấu gạch đầu tiên nếu có
+    // const url = category.link.toString().replace(/^\/+/, "");
+    // Lưu URL vào localStorage
+    document.cookie = `_url=${category.link}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
     localStorage.setItem(`activeIndex_${selectedMenuItem}`, index.toString());
     const storageEvent = new Event("localStorageUpdate");
-      window.dispatchEvent(storageEvent);
+    window.dispatchEvent(storageEvent);
     onCategoryClick(selectedMenuItem); // Gọi hàm onCategoryClick
   };
 
@@ -60,7 +64,7 @@ const SiderComponents: React.FC<SiderComponentsProps> = ({
               prefetch={false}
               href={category.link}
               className={`category ${activeIndex === index ? "active" : ""}`}
-              onClick={() => handleClick(index)}
+              onClick={() => handleClick(index, category)}
               style={{
                 display: "flex",
                 flexDirection: "column",
