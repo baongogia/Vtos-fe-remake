@@ -121,6 +121,7 @@ const MscStatusManagement: React.FC = () => {
         field: "completedDate",
         headerName: t("postRepairCompletionTime"),
         editable: true,
+        width: 210,
       },
       {
         field: "noteAfter",

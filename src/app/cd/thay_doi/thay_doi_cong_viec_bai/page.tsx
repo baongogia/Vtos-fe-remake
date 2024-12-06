@@ -18,6 +18,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Row } from "antd";
 import dayjs, { Dayjs } from "dayjs";
+import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -28,6 +29,7 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+dayjs.extend(utc);
 
 interface FormValues {
   searchTerm: string;
@@ -162,12 +164,8 @@ const YardOperationChange: React.FC = () => {
         headerName: t("completionDate"),
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
-        cellEditorParams: {
-          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-        },
         valueFormatter: (params) => {
-          const date = dayjs(params.value);
+          const date = dayjs(params.value).utc();
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },

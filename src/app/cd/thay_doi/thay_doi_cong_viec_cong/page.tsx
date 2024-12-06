@@ -139,10 +139,6 @@ const VesselOperationChange: React.FC = () => {
         headerName: t("timeIn"),
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
-        cellEditorParams: {
-          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-        },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
@@ -153,10 +149,6 @@ const VesselOperationChange: React.FC = () => {
         headerName: t("timeOut"),
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
-        cellEditorParams: {
-          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-        },
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
@@ -195,15 +187,7 @@ const VesselOperationChange: React.FC = () => {
       const updatedFields: Partial<dtoGateOperation> = {};
       (Object.keys(event.data) as Array<keyof dtoGateOperation>).forEach(
         (key) => {
-          // Nếu giá trị `fdate` thay đổi, chuyển đổi thành ISOString
-          if (
-            key === "timeIn" ||
-            (key === "timeOut" && event.data[key] !== event.oldValue[key])
-          ) {
-            updatedFields[key] = event.data[key]
-              ? new Date(event.data[key]).toISOString()
-              : null;
-          } else if (event.data[key] !== event.oldValue[key]) {
+          if (event.data[key] !== event.oldValue[key]) {
             updatedFields[key] = event.data[key];
           }
         }
