@@ -1,87 +1,336 @@
 .tableHT {
-    .ant-table {
-      .ant-table-thead > tr > th,
-      .ant-table-tbody > tr > td {
-        border: 1px solid #b9e7f8 !important;
-      }
-    }
-    // Custom header background color
-    .ant-table-thead > tr > th {
-      background-color: #e6f7ff !important;
-      color: #000 !important; // Optional: Change header text color to black for contrast
-    }
-  
-    // Apply a background color for the first column (index)
-    .ant-table-thead > tr > th:nth-child(1),
-    .ant-table-tbody > tr > td:nth-child(1) {
-      background-color: #e6f7ff; // Background color for the index column
-      color: #000; // Text color for the index column
-    }
-  
-    // Styling for selected row
-    .selected-row {
-      background-color: #f9f8ec !important;
-    }
-  
-    .selected-row td,
-    .selected-row th {
-      background-color: #f9f8ec !important; // Apply color to all cells, including headers
-    }
-    .selected-row td:nth-child(2),
-    .selected-row th:nth-child(2) {
-      background-color: #f9f8ec !important; // Ensure the "Name" column changes color
-    }
-  
-    // Alternate row background (white/gray)
-    .ant-table-tbody > tr:nth-child(odd) {
-      background-color: #ffffff !important; // White for odd rows
-    }
-  
-    .ant-table-tbody > tr:nth-child(even) {
-      background-color: #f6f8fc !important; // Light gray for even rows
-    }
-  
-    // Specific styling for the "Name" column
-    .ant-table-tbody > tr:nth-child(odd) > td:nth-child(2),
-    .ant-table-tbody > tr:nth-child(even) > td:nth-child(2) {
-      background-color: #f6f8fc; // Light gray for even rows in "Name" column
-    }
-  
-    .ant-table-tbody > tr:nth-child(odd) > td:nth-child(2) {
-      background-color: #ffffff; // White for odd rows in "Name" column
+  .ant-table {
+    .ant-table-thead > tr > th,
+    .ant-table-tbody > tr > td {
+      border: 1px solid #b9e7f8 !important;
     }
   }
-  .antd-form {
-    &__item {
-      margin-bottom: 21px !important;
-      label {
-        color: #4f575e !important;
-      }
-      input {
-        padding: 12px;
-        border-radius: 10px;
-      }
-      .ant-select-selector {
-        padding: 22px !important;
-        border-radius: 10px !important;
-        -webkit-border-radius: 10px !important;
-        -moz-border-radius: 10px !important;
-        -ms-border-radius: 10px !important;
-        -o-border-radius: 10px !important;
-      }
-      .ant-select-arrow {
-        padding: 15px !important;
-        border-radius: 10px !important;
-        -webkit-border-radius: 10px !important;
-        -moz-border-radius: 10px !important;
-        -ms-border-radius: 10px !important;
-        -o-border-radius: 10px !important;
-      }
+  // Custom header background color
+  .ant-table-thead > tr > th {
+    background-color: #e6f7ff !important;
+    color: #000 !important; // Optional: Change header text color to black for contrast
+  }
+
+  // Apply a background color for the first column (index)
+  .ant-table-thead > tr > th:nth-child(1),
+  .ant-table-tbody > tr > td:nth-child(1) {
+    background-color: #e6f7ff; // Background color for the index column
+    color: #000; // Text color for the index column
+  }
+
+  // Styling for selected row
+  .selected-row {
+    background-color: #f9f8ec !important;
+  }
+
+  .selected-row td,
+  .selected-row th {
+    background-color: #f9f8ec !important; // Apply color to all cells, including headers
+  }
+  .selected-row td:nth-child(2),
+  .selected-row th:nth-child(2) {
+    background-color: #f9f8ec !important; // Ensure the "Name" column changes color
+  }
+
+  // Alternate row background (white/gray)
+  .ant-table-tbody > tr:nth-child(odd) {
+    background-color: #ffffff !important; // White for odd rows
+  }
+
+  .ant-table-tbody > tr:nth-child(even) {
+    background-color: #f6f8fc !important; // Light gray for even rows
+  }
+
+  // Specific styling for the "Name" column
+  .ant-table-tbody > tr:nth-child(odd) > td:nth-child(2),
+  .ant-table-tbody > tr:nth-child(even) > td:nth-child(2) {
+    background-color: #f6f8fc; // Light gray for even rows in "Name" column
+  }
+
+  .ant-table-tbody > tr:nth-child(odd) > td:nth-child(2) {
+    background-color: #ffffff; // White for odd rows in "Name" column
+  }
+}
+.antd-form {
+  &__item {
+    margin-bottom: 21px !important;
+    label {
+      color: #4f575e !important;
+    }
+    input {
+      padding: 12px;
+      border-radius: 10px;
+    }
+    .ant-select-selector {
+      padding: 22px !important;
+      border-radius: 10px !important;
+      -webkit-border-radius: 10px !important;
+      -moz-border-radius: 10px !important;
+      -ms-border-radius: 10px !important;
+      -o-border-radius: 10px !important;
+    }
+    .ant-select-arrow {
+      padding: 15px !important;
+      border-radius: 10px !important;
+      -webkit-border-radius: 10px !important;
+      -moz-border-radius: 10px !important;
+      -ms-border-radius: 10px !important;
+      -o-border-radius: 10px !important;
     }
   }
-  .header-with-asterisk .ag-header-cell-label::after {
-    content: " *";
-    color: red;
-    margin-left: 4px;
+}
+.header-with-asterisk .ag-header-cell-label::after {
+  content: " *";
+  color: red;
+  margin-left: 4px;
+}
+
+// Container 3D block animation
+@-webkit-keyframes animateBubble {
+  0% {
+    margin-top: 1000px;
   }
-  
+  100% {
+    margin-top: -100%;
+  }
+}
+
+@-moz-keyframes animateBubble {
+  0% {
+    margin-top: 1000px;
+  }
+  100% {
+    margin-top: -100%;
+  }
+}
+
+@keyframes animateBubble {
+  0% {
+    margin-top: 1000px;
+  }
+  100% {
+    margin-top: -100%;
+  }
+}
+
+// @-webkit-keyframes sideWays {
+//   0% {
+//     margin-left: 0px;
+//   }
+//   100% {
+//     margin-left: 50px;
+//   }
+// }
+
+// @-moz-keyframes sideWays {
+//   0% {
+//     margin-left: 0px;
+//   }
+//   100% {
+//     margin-left: 50px;
+//   }
+// }
+
+// @keyframes sideWays {
+//   0% {
+//     margin-left: 0px;
+//   }
+//   100% {
+//     margin-left: 50px;
+//   }
+// }
+
+@keyframes around {
+  from {
+    transform: rotateX(360deg) rotateY(360deg);
+  }
+}
+
+.container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  perspective: 1000px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(0, 212, 254, 0.1)
+  );
+}
+
+.title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 8em;
+  color: black;
+  font-weight: 600;
+  text-shadow: 4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2);
+}
+
+/* ANIMATIONS */
+
+.x1 {
+  -webkit-animation: animateBubble 25s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 25s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  animation: animateBubble 25s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+
+  left: -5%;
+  top: 5%;
+
+  -webkit-transform: scale(0.4);
+  -moz-transform: scale(0.4);
+  transform: scale(0.4);
+}
+
+.x3 {
+  -webkit-animation: animateBubble 28s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 28s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  animation: animateBubble 28s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+
+  left: 10%;
+  top: 40%;
+
+  -webkit-transform: scale(0.5);
+  -moz-transform: scale(0.5);
+  transform: scale(0.5);
+}
+
+.x5 {
+  -webkit-animation: animateBubble 29s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 29s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+  animation: animateBubble 29s linear infinite,
+    sideWays 4s ease-in-out infinite alternate;
+
+  left: 30%;
+  top: 50%;
+
+  -webkit-transform: scale(0.3);
+  -moz-transform: scale(0.3);
+  transform: scale(0.3);
+}
+
+.x6 {
+  -webkit-animation: animateBubble 21s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 21s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+  animation: animateBubble 21s linear infinite,
+    sideWays 2s ease-in-out infinite alternate;
+
+  left: 50%;
+  top: 0;
+
+  -webkit-transform: scale(0.5);
+  -moz-transform: scale(0.5);
+  transform: scale(0.5);
+}
+
+.x8 {
+  -webkit-animation: animateBubble 22s linear infinite,
+    sideWays 3s ease-in-out infinite alternate;
+  -moz-animation: animateBubble 22s linear infinite,
+    sideWays 3s ease-in-out infinite alternate;
+  animation: animateBubble 22s linear infinite,
+    sideWays 3s ease-in-out infinite alternate;
+
+  left: 80%;
+  top: 10%;
+
+  -webkit-transform: scale(0.4);
+  -moz-transform: scale(0.4);
+  transform: scale(0.4);
+}
+
+/* OBJECTS */
+
+.bubble {
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  border-radius: 50%;
+  position: absolute;
+  height: 200px;
+  width: 200px;
+}
+
+.wrapper {
+  width: 300px;
+  height: 300px;
+  position: relative;
+  margin: 0 auto;
+  margin-top: 150px;
+  transform-style: preserve-3d;
+  transform-origin: center center -200px;
+  animation: around 10s linear infinite;
+}
+
+.face {
+  width: 170%;
+  height: 100%;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(172, 244, 255, 0.201) 0%,
+    rgba(172, 246, 255, 0.2) 10%,
+    rgba(172, 246, 255, 0.1) 10%,
+    rgba(172, 246, 255, 0.1) 20%,
+    rgba(172, 246, 255, 0.2) 20%,
+    rgba(172, 246, 255, 0.2) 30%,
+    rgba(172, 246, 255, 0.1) 30%,
+    rgba(172, 246, 255, 0.1) 40%,
+    rgba(172, 246, 255, 0.2) 40%,
+    rgba(172, 246, 255, 0.2) 50%,
+    rgba(172, 246, 255, 0.1) 50%,
+    rgba(172, 246, 255, 0.1) 60%,
+    rgba(172, 246, 255, 0.2) 60%,
+    rgba(172, 246, 255, 0.2) 70%,
+    rgba(172, 246, 255, 0.1) 70%,
+    rgba(172, 246, 255, 0.1) 80%,
+    rgba(172, 246, 255, 0.2) 80%,
+    rgba(172, 246, 255, 0.2) 90%,
+    rgba(172, 246, 255, 0.1) 90%,
+    rgba(172, 246, 255, 0.1) 100%
+  );
+  -webkit-box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
+  -moz-box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3);
+
+  border: 3px solid rgba(255, 255, 255, 0.7);
+
+  position: absolute;
+  transform-origin: center;
+  font-size: 104px;
+  text-align: center;
+  line-height: 3;
+}
+
+.back {
+  transform: translateZ(-300px);
+}
+
+.left {
+  width: 100%;
+  transform: rotateY(-90deg) translateX(-150px) translateZ(150px);
+}
+
+.right {
+  width: 100%;
+  transform: rotateY(90deg) translateX(150px) translateZ(360px);
+}
+
+.top {
+  transform: rotateX(-90deg) translateY(150px) translateZ(150px);
+}
+
+.bottom {
+  transform: rotateX(90deg) translateY(-150px) translateZ(150px);
+}
