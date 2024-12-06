@@ -1,8 +1,9 @@
 interface PermissionItem {
-  menu: string;
-  status: string;
-  scopes: { id: string; name: string }[];
-  scope: string[];
+  props: {
+    rsname: string;
+    rsid?: string;
+    scopes: string[];
+  };
 }
 
 interface JsonData {
@@ -57,11 +58,16 @@ export const createCategoriesData = (
   const moduleData: SortedModuleData = {}; // Sử dụng SortedModuleData với chữ ký chỉ mục
 
   jsonData.permission.forEach((permissionItem) => {
-    const menu = permissionItem.menu;
-    const status = permissionItem.status;
+    const menu = permissionItem.props.rsname;
+    const status = permissionItem.props.scopes;
 
     // Kiểm tra nếu menu bắt đầu bằng tiền tố được truyền vào (prefix)
-    if (status === "PERMIT" && menu.startsWith(prefix)) {
+    if (
+      status.some((item) =>
+        item.toLowerCase().includes("view".toLowerCase())
+      ) &&
+      menu.startsWith(prefix)
+    ) {
       const splitMenu = menu.split("/");
       const groupKey = splitMenu[1]; // Lấy key của nhóm (vd: dinh_dang)
       const key = splitMenu[2]; // Lấy key của phân mục (vd: thietketau)

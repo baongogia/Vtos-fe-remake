@@ -1,119 +1,133 @@
+import {
+  checkPermissionByRsname,
+  selectPermissions,
+} from "@/lib/store/slices/permissions";
 import { Button, Popconfirm } from "antd";
-import React from "react";
+import { useTranslations } from "next-intl";
+import React, { useEffect } from "react";
 import { FaRegSave } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
 import { RiDeleteBin6Line } from "react-icons/ri";
+import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
-import { useTranslations } from "next-intl";
+import { getCookie } from "@/utils/client/getCookie";
 
 type ActionButtonsProps = {
   onAdd?: () => void;
   onSave?: () => void;
   onDelete?: () => void;
   // onQuery: () => void; // Thêm hàm cho nút Truy vấn
-  isAddHidden?: boolean;
-  isSaveHidden?: boolean;
-  isDeleteHidden?: boolean;
-  // isQueryHidden?: boolean; // Ẩn hoặc hiện nút Truy vấn
-  isAddDelete?: boolean;
-  isDeleteDelete?: boolean;
   rowSelected?: number;
-  isHideDivider?: boolean;
 };
 
-const ActionButtons: React.FC<ActionButtonsProps> = ({
-  onAdd,
-  onSave,
-  onDelete,
-  // onQuery,
-  isAddHidden = false,
-  isSaveHidden = false,
-  isDeleteHidden = false,
-  // isQueryHidden = false, // Mặc định là không ẩn
-  isAddDelete = false,
-  isDeleteDelete = false,
-  rowSelected,
-  isHideDivider = true,
-}) => {
-  const t = useTranslations("ActionButtons");
-  return (
-    <div
-      style={{
-        display: "flex",
-        gap: "12px",
-        justifyContent: "flex-end",
-        marginBottom: "12px ",
-      }}
-    >
-      <>
-        {/* Button Add */}
-        <Button
-          className="btn-add"
-          type="primary"
-          onClick={onAdd}
-          disabled={isAddHidden}
-          style={{
-            padding: "18px",
-            border: "1px solid #5DC9EF",
-            borderRadius: "4px",
-            fontWeight: "bold",
-            backgroundColor: "white",
-            color: "#5DC9EF",
-            opacity: isAddHidden ? 0.3 : 1,
-            display: isAddDelete ? "none" : "",
-          }}
-        >
-          <IoIosAddCircle size={20} /> {t("add")}
-        </Button>
+const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
+  ({ onAdd, onSave, onDelete, rowSelected }) => {
+    const t = useTranslations("ActionButtons");
+    const dispatch = useDispatch();
+    const url = getCookie("_url");
+    const urlMain = url?.toString().replace(/^\/+/, "");
+    // Get selectedPermission from Redux store
+    const { selectedPermission } = useSelector(selectPermissions);
+    useEffect(() => {
+      if (urlMain) {
+        // Dispatch the action to find the permission by rsname
+        dispatch(checkPermissionByRsname(urlMain));
+      }
+    }, [dispatch, urlMain]);
+    console.log({ selectedPermission });
+    const normalizedScopes = selectedPermission?.props?.scopes.map((scope) =>
+      scope.toLowerCase()
+    );
 
-        {/* Button Delete */}
-        <Popconfirm
-          title={`${t("confirmDelete")} ${rowSelected} ${t("item")}`}
-          onConfirm={onDelete}
-          okText="Yes"
-          cancelText="No"
-          placement="bottom"
-        >
+    const canAdd = normalizedScopes?.includes("create");
+    const canSave = normalizedScopes?.includes("update");
+    const canDelete = normalizedScopes?.includes("delete");
+
+    console.log(canAdd);
+
+    // // Update scopes when selectedPermission changes
+    // useEffect(() => {
+    //   if (selectedPermission) {
+    //     setScopes(selectedPermission.props.scopes); // Set scopes from selected permission
+    //   }
+    // }, [selectedPermission]);
+    return (
+      <div
+        style={{
+          display: "flex",
+          gap: "12px",
+          justifyContent: "flex-end",
+          marginBottom: "12px ",
+        }}
+      >
+        <>
+          {/* Button Add */}
           <Button
-            className="btn-delete"
-            danger
-            disabled={isDeleteHidden}
+            className="btn-add"
+            type="primary"
+            onClick={onAdd}
+            disabled={!canAdd}
             style={{
               padding: "18px",
-              border: "1px solid #D83232",
-              backgroundColor: "white",
+              border: "1px solid #5DC9EF",
               borderRadius: "4px",
               fontWeight: "bold",
-              opacity: isDeleteHidden ? 0.3 : 1,
-              display: isDeleteDelete ? "none" : "",
+              backgroundColor: "white",
+              color: "#5DC9EF",
+              opacity: !canAdd ? 0.3 : 1,
             }}
           >
-            <RiDeleteBin6Line size={20} /> {t("delete")}
+            <IoIosAddCircle size={20} /> {t("add")}
           </Button>
-        </Popconfirm>
-        {isHideDivider && <div className="vertical-divider"></div>}
 
-        {/* Button Save */}
-        <Button
-          className="btn-save"
-          type="primary"
-          onClick={onSave}
-          disabled={isSaveHidden}
-          style={{
-            padding: "18px",
-            border: "1px solid #12825F",
-            borderRadius: "4px",
-            backgroundColor: "white",
-            color: "#12825F",
-            fontWeight: "bold",
-            opacity: isSaveHidden ? 0.3 : 1,
-          }}
-        >
-          <FaRegSave size={20} /> {t("save")}
-        </Button>
-      </>
-    </div>
-  );
-};
+          {/* Button Delete */}
+          <Popconfirm
+            title={`${t("confirmDelete")} ${rowSelected} ${t("item")}`}
+            onConfirm={onDelete}
+            okText="Yes"
+            cancelText="No"
+            placement="bottom"
+          >
+            <Button
+              className="btn-delete"
+              danger
+              disabled={!canDelete}
+              style={{
+                padding: "18px",
+                border: "1px solid #D83232",
+                backgroundColor: "white",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                opacity: !canDelete ? 0.3 : 1,
+              }}
+            >
+              <RiDeleteBin6Line size={20} /> {t("delete")}
+            </Button>
+          </Popconfirm>
+          <div className="vertical-divider"></div>
+
+          {/* Button Save */}
+          <Button
+            className="btn-save"
+            type="primary"
+            onClick={onSave}
+            disabled={!canSave}
+            style={{
+              padding: "18px",
+              border: "1px solid #12825F",
+              borderRadius: "4px",
+              backgroundColor: "white",
+              color: "#12825F",
+              fontWeight: "bold",
+              opacity: !canSave ? 0.3 : 1,
+            }}
+          >
+            <FaRegSave size={20} /> {t("save")}
+          </Button>
+        </>
+      </div>
+    );
+  }
+);
 
 export default ActionButtons;

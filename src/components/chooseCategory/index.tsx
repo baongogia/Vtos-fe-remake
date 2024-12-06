@@ -40,36 +40,47 @@ const ChooseCategory = () => {
     window.dispatchEvent(storageEvent);
     switch (module) {
       case "SHIP":
-        window.location.href = "/ship/thiet_lap_quy_luat";
+        document.cookie = "_url=/ship; path=/;";
+        window.location.href = "/ship";
         break;
       case "CA":
-        window.location.href = "/ca/danh_muc_chung/khach_hang";
+        document.cookie = "_url=/ca; path=/;";
+        window.location.href = "/ca";
         break;
       case "OM":
-        window.location.href = "/om/hang_nhap/luoc_khai_hang_hoa";
+        document.cookie = "_url=/om; path=/;";
+        window.location.href = "/om";
         break;
       case "MC":
-        window.location.href = "/mc/bai/cong_viec_tai_bai";
+        document.cookie = "_url=/mc; path=/;";
+        window.location.href = "/mc";
         break;
       case "YARD":
-        window.location.href = "/yard/dinh_nghia/dinh_nghia_bai";
+        document.cookie = "_url=/yard; path=/;";
+        window.location.href = "/yard";
         break;
       case "CD":
-        window.location.href = "/cd/thay_doi/thay_doi_cong_viec_cong";
+        document.cookie = "_url=/cd; path=/;";
+        window.location.href = "/cd";
         break;
       case "BERTH":
-        window.location.href = "/berth/dinh_nghia/danh_sach_ben";
+        document.cookie = "_url=/berth; path=/;";
+        window.location.href = "/berth";
         break;
       case "HIS":
-        window.location.href = "/his/hien_thi_lich_su/cong";
+        document.cookie = "_url=/his; path=/;";
+        window.location.href = "/his";
         break;
       case "RP":
-        window.location.href = "/rp/bai/thong_ke_ton_bai";
+        document.cookie = "_url=/rp; path=/;";
+        window.location.href = "/rp";
         break;
       case "EDI":
-        window.location.href = "/edi/he_thong/cau_hinh_edi";
+        document.cookie = "_url=/edi; path=/;";
+        window.location.href = "/edi";
         break;
       case "SA":
+        document.cookie = "_url=/sa/nguoi_dung; path=/;";
         window.location.href = "/sa/nguoi_dung";
         break;
       default:

@@ -308,7 +308,6 @@ const EmptyContTransVesselExport: React.FC = () => {
                 className=""
               >
                 <ActionButtons
-                  isAddDelete
                   onDelete={deleteRow}
                   onSave={updateSelectedRows}
                 />

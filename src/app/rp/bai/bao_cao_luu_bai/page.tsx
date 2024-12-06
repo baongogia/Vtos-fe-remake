@@ -593,7 +593,7 @@ function YardStorageReport() {
                 gap: "12px",
               }}
             >
-              <ActionButtons isAddDelete onDelete={deleteRow} onSave={onSave} />
+              <ActionButtons onDelete={deleteRow} onSave={onSave} />
             </div>
           </div>
           <AgGridComponent

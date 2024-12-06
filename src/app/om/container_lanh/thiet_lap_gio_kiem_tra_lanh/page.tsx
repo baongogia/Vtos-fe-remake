@@ -137,8 +137,6 @@ function SettingContInspectionTime() {
                 onAdd={() => {}}
                 onDelete={() => {}}
                 onSave={onSave}
-                isAddDelete
-                isDeleteDelete
               />
             </div>
             <AgGridComponent

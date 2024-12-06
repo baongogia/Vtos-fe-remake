@@ -73,274 +73,155 @@ const jsonData = {
   permission: [
     //Hàng nhập
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_nhap/luoc_khai_hang_hoa",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_nhap/luoc_khai_hang_hoa",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_nhap/so_do_ham_hang",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_nhap/so_do_ham_hang",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_nhap/doi_chieu",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_nhap/doi_chieu",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_nhap/container_qua_canh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_nhap/container_qua_canh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
 
     //Hàng xuất
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_xuat/danh_sach_container_xuat_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_xuat/danh_sach_container_xuat_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_xuat/doi_chieu",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_xuat/doi_chieu",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_xuat/chuyen_tau_nhanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_xuat/chuyen_tau_nhanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_xuat/chuyen_rong_sang_xuat_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_xuat/chuyen_rong_sang_xuat_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_xuat/chuyen_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_xuat/chuyen_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_xuat/xuat_giao_thang",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_xuat/xuat_giao_thang",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/hang_xuat/cap_nhat_to_khai_HQ",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/hang_xuat/cap_nhat_to_khai_HQ",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
 
     //Container
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container/truy_van_thong_tin_container",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container/truy_van_thong_tin_container",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container/truy_van_container_theo_danh_sach",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container/truy_van_container_theo_danh_sach",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container/truy_van_danh_sach_container",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container/truy_van_danh_sach_container",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container/cap_nhat_thong_tin_vgm",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container/cap_nhat_thong_tin_vgm",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
 
     //Container lạnh
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/cam_rut_container_lanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container_lanh/cam_rut_container_lanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/giam_sat_container_lanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container_lanh/giam_sat_container_lanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/PTI",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container_lanh/PTI",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/thiet_lap_gio_kiem_tra_lanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container_lanh/thiet_lap_gio_kiem_tra_lanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/danh_sach_container_lanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container_lanh/danh_sach_container_lanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/lich_su_giam_sat_container_lanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container_lanh/lich_su_giam_sat_container_lanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/xac_nhan_so_gio_su_dung_dien_cua_container_lanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname:
+          "om/container_lanh/xac_nhan_so_gio_su_dung_dien_cua_container_lanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/ket_toan_san_luong_dien_lanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container_lanh/ket_toan_san_luong_dien_lanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "om/container_lanh/san_luong_cam_rut_container_lanh",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "om/container_lanh/san_luong_cam_rut_container_lanh",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
   ],
 };
@@ -489,18 +370,18 @@ const SiderOM: React.FC<SiderMainProps> = ({
     categoriesData: { [key: string]: CategoryData[] };
     moduleData: { [key: string]: ModuleData };
   };
-  const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-    (key) => groupMapping[key].order === 1
-  );
+  // const defaultSelectedMenuItem = Object.keys(groupMapping).find(
+  //   (key) => groupMapping[key].order === 1
+  // );
 
-  // Lấy title từ groupMapping nếu tìm thấy
-  const defaultTitle = defaultSelectedMenuItem
-    ? groupMapping[defaultSelectedMenuItem].title
-    : "";
+  // // Lấy title từ groupMapping nếu tìm thấy
+  // const defaultTitle = defaultSelectedMenuItem
+  //   ? groupMapping[defaultSelectedMenuItem].title
+  //   : "";
 
   // Sử dụng giá trị từ localStorage hoặc defaultTitle
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
-    () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
+    "" // () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 

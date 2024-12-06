@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 // Define all the submodules (e.g., ship, om, yard, etc.)
 const submodules = [
   "/ship",
@@ -18,8 +18,10 @@ const submodules = [
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const url = req.cookies.get("_url")?.value;
+  console.log(pathname);
+  console.log(url);
 
-  // Kiểm tra token có hay không
   const token = req.cookies.get("token")?.value;
   if (!token) {
     return NextResponse.redirect(new URL("/", req.url));
@@ -43,7 +45,10 @@ export function middleware(req: NextRequest) {
   const currentSubmodule = submodules.find((submodule) =>
     pathname.startsWith(submodule)
   );
-
+  // Check if the current pathname matches the stored URL
+  if (url && !pathname.includes(url)) {
+    return NextResponse.redirect(new URL("/403", req.url));
+  }
   // Lấy submodule được lưu trữ từ cookie (nếu có)
   const savedSubmodule = req.cookies.get("submodule")?.value;
 

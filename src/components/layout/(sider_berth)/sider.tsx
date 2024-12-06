@@ -9,15 +9,17 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import {
-  AiOutlineHome,
-  AiOutlineSchedule,
-} from "react-icons/ai";
+import { AiOutlineHome, AiOutlineSchedule } from "react-icons/ai";
 import { GrPlan } from "react-icons/gr";
 import { BsJournalBookmark } from "react-icons/bs";
 import { IoIosFiling, IoIosList } from "react-icons/io";
 import { FiAnchor } from "react-icons/fi";
-import { MdOutlineConfirmationNumber, MdOutlineHomeRepairService, MdOutlinePreview, MdTrolley } from "react-icons/md";
+import {
+  MdOutlineConfirmationNumber,
+  MdOutlineHomeRepairService,
+  MdOutlinePreview,
+  MdTrolley,
+} from "react-icons/md";
 import { RiShipLine } from "react-icons/ri";
 import { GiCargoCrane } from "react-icons/gi";
 import { TbBrandGoogleBigQuery } from "react-icons/tb";
@@ -60,127 +62,72 @@ const jsonData = {
   permission: [
     //Định nghĩa
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/dinh_nghia/danh_sach_ben",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/dinh_nghia/danh_sach_ben",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/dinh_nghia/danh_sach_bitt",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/dinh_nghia/danh_sach_bitt",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/dinh_nghia/lich_trinh_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/dinh_nghia/lich_trinh_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/ke_hoach/dang_ky_cau_ben",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/ke_hoach/dang_ky_cau_ben",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     //Container
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/ke_hoach/thong_tin_tau_cap_ben",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/ke_hoach/thong_tin_tau_cap_ben",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/ke_hoach/xac_nhan_thong_tin_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/ke_hoach/xac_nhan_thong_tin_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/ke_hoach/khai_bao_tau_cap_cang_khac",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/ke_hoach/khai_bao_tau_cap_cang_khac",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/ke_hoach/dich_vu_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/ke_hoach/dich_vu_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/ke_hoach/danh_sach_thong_tin_tau_salan",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/ke_hoach/danh_sach_thong_tin_tau_salan",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     //Hàng hóa
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/truy_van/xem_ke_hoach_ben",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/truy_van/xem_ke_hoach_ben",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "berth/truy_van/nhat_ky_theo_doi_sau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "berth/truy_van/nhat_ky_theo_doi_sau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
   ],
 };
@@ -202,14 +149,35 @@ const SiderBerth: React.FC<SiderMainProps> = ({
     lich_trinh_tau: { icon: <AiOutlineSchedule />, title: t("train_schedule") },
 
     dang_ky_cau_ben: { icon: <GiCargoCrane />, title: t("berth_register") },
-    thong_tin_tau_cap_ben: { icon: <RiShipLine />, title: t("ship_arrival_information") },
-    xac_nhan_thong_tin_tau: { icon: <MdOutlineConfirmationNumber />, title: t("confirm_ship_information") },
-    khai_bao_tau_cap_cang_khac: { icon: <IoIosFiling />, title: t("declare_ship_another_port"), },
-    dich_vu_tau: { icon: <MdOutlineHomeRepairService />, title: t("train_service"), },
-    danh_sach_thong_tin_tau_salan: { icon: <IoIosList />, title: t("ship_barge_information_list"), },
+    thong_tin_tau_cap_ben: {
+      icon: <RiShipLine />,
+      title: t("ship_arrival_information"),
+    },
+    xac_nhan_thong_tin_tau: {
+      icon: <MdOutlineConfirmationNumber />,
+      title: t("confirm_ship_information"),
+    },
+    khai_bao_tau_cap_cang_khac: {
+      icon: <IoIosFiling />,
+      title: t("declare_ship_another_port"),
+    },
+    dich_vu_tau: {
+      icon: <MdOutlineHomeRepairService />,
+      title: t("train_service"),
+    },
+    danh_sach_thong_tin_tau_salan: {
+      icon: <IoIosList />,
+      title: t("ship_barge_information_list"),
+    },
 
-    xem_ke_hoach_ben: { icon: <MdOutlinePreview />, title: t("view_dock_plan") },
-    nhat_ky_theo_doi_sau: { icon: <BsJournalBookmark />, title: t("log_follow_up") },
+    xem_ke_hoach_ben: {
+      icon: <MdOutlinePreview />,
+      title: t("view_dock_plan"),
+    },
+    nhat_ky_theo_doi_sau: {
+      icon: <BsJournalBookmark />,
+      title: t("log_follow_up"),
+    },
   };
 
   const groupMapping: GroupMapping = {
@@ -242,18 +210,19 @@ const SiderBerth: React.FC<SiderMainProps> = ({
     moduleData: { [key: string]: ModuleData };
   };
 
-  const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-    (key) => groupMapping[key].order === 1
-  );
+  // const defaultSelectedMenuItem = Object.keys(groupMapping).find(
+  //   (key) => groupMapping[key].order === 1
+  // );
 
-  // Lấy title từ groupMapping nếu tìm thấy
-  const defaultTitle = defaultSelectedMenuItem
-    ? groupMapping[defaultSelectedMenuItem].title
-    : "";
+  // // Lấy title từ groupMapping nếu tìm thấy
+  // const defaultTitle = defaultSelectedMenuItem
+  //   ? groupMapping[defaultSelectedMenuItem].title
+  //   : "";
 
   // Sử dụng giá trị từ localStorage hoặc defaultTitle
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
-    () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
+    ""
+    // () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 

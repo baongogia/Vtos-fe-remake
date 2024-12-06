@@ -843,7 +843,7 @@ function PlugUnPlugReeferContainer() {
                 onSearch={onSearch}
                 onPressEnter={() => form.submit()}
               />
-              <ActionButtons isAddDelete onDelete={deleteRow} onSave={onSave} />
+              <ActionButtons onDelete={deleteRow} onSave={onSave} />
             </div>
             <AgGridComponent
               rowData={rowData}

@@ -676,7 +676,6 @@ function HandlingReconciliation() {
                   className=""
                 >
                   <ActionButtons
-                    isAddDelete
                     onDelete={deleteRow}
                     onSave={onSave}
                   />

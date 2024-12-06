@@ -176,236 +176,129 @@ interface SiderMainProps {
 const jsonData = {
   permission: [
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/thiet_lap_quy_luat",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/thiet_lap_quy_luat",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     // {
-    //   scopes: [
-    //     { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-    //     { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-    //     { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-    //     { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-    //   ],
-    //   status: "PERMIT",
-    //   menu: "ship/dinh_dang/thong_tin_so_do",
-    //   scope: ["view", "update", "create", "delete"],
-    // },
+    //   props:{rsname: "ship/dinh_dang/thong_tin_so_do",
+    //   scopes: ["view", "update", "create", "delete"],
+    // }},
 
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/dinh_dang/thiet_ke_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/dinh_dang/thiet_ke_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/dinh_dang/trong_luong_toi_da",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/dinh_dang/trong_luong_toi_da",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/dinh_dang/in_so_do_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/dinh_dang/in_so_do_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/thong_tin_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/thong_tin_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/ke_hoach_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/ke_hoach/ke_hoach_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/ke_hoach_do_container",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/ke_hoach/ke_hoach_do_container",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/ke_hoach_xep_container",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/ke_hoach/ke_hoach_xep_container",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/thong_ke_ke_hoach_xep_do",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/ke_hoach/thong_ke_ke_hoach_xep_do",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/gan_cau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/ke_hoach/gan_cau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/cap_nhat_danh_sach_container_xuat_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/ke_hoach/cap_nhat_danh_sach_container_xuat_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/in_ke_hoach",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/ke_hoach/in_ke_hoach",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/ke_hoach/CMC",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/ke_hoach/CMC",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/pre_planning/so_do_pre_plan",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/pre_planning/so_do_pre_plan",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/pre_planning/danh_sach_pre_plan",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/pre_planning/danh_sach_pre_plan",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/pre_planning/group_container_xuat_tau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/pre_planning/group_container_xuat_tau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "ship/pre_planning/ke_hoach_pre_plan",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "ship/pre_planning/ke_hoach_pre_plan",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "OM/dinh_dang/thietketau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "OM/dinh_dang/thietketau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "YAD/dinh_dang/thietketau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "YAD/dinh_dang/thietketau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     {
-      scopes: [
-        { id: "560c50e4-c513-42d0-99cd-76e460ee55fd", name: "update" },
-        { id: "e15f07fc-a6a3-406e-8057-56eb280375a0", name: "create" },
-        { id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e", name: "view" },
-        { id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f", name: "delete" },
-      ],
-      status: "PERMIT",
-      menu: "CT/dinh_dang/thietketau",
-      scope: ["view", "update", "create", "delete"],
+      props: {
+        rsname: "CT/dinh_dang/thietketau",
+        scopes: ["view", "update", "create", "delete"],
+      },
     },
     // Các phân hệ khác có thể tiếp tục thêm ở đây...
   ],
@@ -527,18 +420,18 @@ const SiderMain: React.FC<SiderMainProps> = ({
     categoriesData: { [key: string]: CategoryData[] };
     moduleData: { [key: string]: ModuleData };
   };
-  const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-    (key) => groupMapping[key].order === 1
-  );
+  // const defaultSelectedMenuItem = Object.keys(groupMapping).find(
+  //   (key) => groupMapping[key].order === 1
+  // );
 
-  // Lấy title từ groupMapping nếu tìm thấy
-  const defaultTitle = defaultSelectedMenuItem
-    ? groupMapping[defaultSelectedMenuItem].title
-    : "";
+  // // Lấy title từ groupMapping nếu tìm thấy
+  // const defaultTitle = defaultSelectedMenuItem
+  //   ? groupMapping[defaultSelectedMenuItem].title
+  //   : "";
 
   // Sử dụng giá trị từ localStorage hoặc defaultTitle
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
-    () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
+    "" // () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 

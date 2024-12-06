@@ -593,11 +593,7 @@ const CancelVesselTransfer: React.FC = () => {
                       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
 
-                    <ActionButtons
-                      isAddDelete
-                      onDelete={deleteRow}
-                      onSave={onSave}
-                    />
+                    <ActionButtons onDelete={deleteRow} onSave={onSave} />
                   </div>
                 </div>
               </Form>

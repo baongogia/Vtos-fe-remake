@@ -630,7 +630,7 @@ function Permission() {
                 >
                   {isAllPermissions ? t("notPermitAll") : t("permitAll")}
                 </Cbutton>
-                <ActionButtons onSave={onSave} isAddDelete isDeleteDelete />
+                <ActionButtons onSave={onSave} />
               </div>
             </div>
             <AgGridComponent

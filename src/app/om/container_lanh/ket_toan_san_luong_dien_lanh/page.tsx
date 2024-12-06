@@ -506,9 +506,6 @@ function ReportElectricalOutput() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
-                isDeleteDelete
-                isSaveHidden
-                isAddDelete
               />
             </div>
             <AgGridComponent

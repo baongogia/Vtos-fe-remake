@@ -517,12 +517,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch placeholder={t("search")} onSearch={onSearch} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                isAddDelete
-                isDeleteDelete
-              />
+              <ActionButtons onAdd={addRow} onDelete={deleteRow} />
             </div>
 
             <AgGridComponent
