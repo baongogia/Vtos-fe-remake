@@ -159,7 +159,9 @@ section#nav {
   .slide-wrapper {
     background-color: #fff;
     border-radius: 16px;
-    transform: translateY(-16px);
+    height: 91vh;
+    width: 94.7vw;
+    transform: translateY(-50px) translateX(-88px);
   }
 }
 #home-content {
@@ -236,7 +238,7 @@ section#nav {
   z-index: -2;
   width: 100%;
   height: 100%;
-  animation: infinite-rotation 150s infinite;
+  animation: infinite-rotation 160s infinite;
 }
 .small-circle {
   position: inherit;
@@ -287,60 +289,6 @@ section#nav {
   left: 96%;
 }
 
-.big-circles {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  animation: infinite-rotation 125s infinite;
-}
-.big-circle {
-  position: inherit;
-  display: block;
-  width: 500px;
-  height: 500px;
-  background: #70c2f5;
-  margin-top: -250px;
-  margin-left: -250px;
-  border-radius: 250px;
-  -webkit-animation: bigcircle 1.6s ease-in-out alternate;
-  -moz-animation: bigcircle 1.6s ease-in-out alternatee;
-  animation: bigcircle 1.6s ease-in-out alternate;
-}
-
-.big-circle:nth-child(1) {
-  top: 12%;
-  left: 4%;
-}
-.big-circle:nth-child(2) {
-  display: block;
-  top: 98%;
-  left: 84%;
-}
-.big-circle:nth-child(3) {
-  display: block;
-  top: 78%;
-  left: 0%;
-}
-.big-circle:nth-child(4) {
-  display: block;
-  top: 78%;
-  left: 56%;
-}
-.big-circle:nth-child(4) {
-  display: block;
-  top: 78%;
-  left: 56%;
-}
-.big-circle:nth-child(5) {
-  display: block;
-  top: 38%;
-  left: 86%;
-}
-.big-circle:nth-child(6) {
-  display: block;
-  top: 86%;
-  left: 96%;
-}
 // animations
 
 @keyframes smallcircle {

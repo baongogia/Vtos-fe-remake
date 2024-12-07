@@ -4,11 +4,6 @@ import "./index.scss";
 export default function Page() {
   return (
     <>
-      <div className="big-circles">
-        <div className="big-circle"></div>
-        <div className="big-circle"></div>
-        <div className="big-circle"></div>
-      </div>
       <section id="home">
         <div className="slide-wrapper">
           <div className="smallcircles">

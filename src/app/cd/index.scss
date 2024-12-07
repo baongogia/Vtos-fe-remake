@@ -101,3 +101,48 @@
     color: white !important;
   }
 }
+
+.title {
+  --v-pad: 100px;
+  --slice-size: 25px;
+  font-size: 7.2rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: var(--v-pad) 20px;
+  scale: 1.5;
+  background: linear-gradient(
+    #ff0 calc(0.16em + var(--v-pad) + var(--slice-size)),
+    #f00 0,
+    #f00 calc(100% - 0.12em - var(--v-pad) - var(--slice-size)),
+    #f0f 0
+  );
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+  filter: url(#split);
+
+  &::before {
+    content: "";
+    background: black;
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: lighten;
+    pointer-events: none;
+  }
+}
+
+:focus {
+  outline: 2px solid red;
+  outline-offset: -2px;
+}
+::-moz-selection {
+  background: red;
+  color: black;
+  -webkit-text-fill-color: black;
+}
+::selection {
+  background: red;
+  color: black;
+  -webkit-text-fill-color: black;
+}
