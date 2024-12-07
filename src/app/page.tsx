@@ -11,11 +11,13 @@ import { IoPersonSharp } from "react-icons/io5";
 import { RiLockPasswordFill } from "react-icons/ri";
 
 import { setAuthData } from "@/lib/store/slices/loginSlice";
+import { setPermissions } from "@/lib/store/slices/permissions";
+import { setCookieOBJ } from "@/utils/client/getCookie";
+
 import { useTranslations } from "next-intl";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
-
 interface LoginFormValues {
   username: string;
   password: string;
@@ -56,8 +58,11 @@ const Login = () => {
       document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
       document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
       toast.success(t("success"));
+      // console.log(res.data.permissions);
       dispatch(setAuthData(res.data));
       setOpenCategory(true);
+      setCookieOBJ("permission", res.data.permissions);
+      dispatch(setPermissions(res.data.permissions));
     } catch (error: any) {
       setLoginError(error.response?.data?.message);
       toast.error(t("failed"));

@@ -119,3 +119,11 @@ export const getEmptyManagement = (searchFilter: SearchFilter[] = []) => {
 export const updateEmptyManagement = (id: string, data: dtoManageEmpty) => {
   return api.put(`/v1/changeData/manage-empty/${id}`, data);
 };
+// Ghi chú nội nộ
+export const getGhiChuNoiBo = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/changeData/ghi-chu-noi-bo?${queryString}`);
+};
+export const updateGhiChuNoiBo = (id: string, data: dtoOperatorOperation) => {
+  return api.put(`/v1/changeData/ghi-chu-noi-bo/${id}`, data);
+};

@@ -45,7 +45,7 @@ const permissionsSlice = createSlice({
 export const { setPermissions, checkPermissionByRsname } =
   permissionsSlice.actions;
 export const selectPermissions = (state: RootState) => ({
-  permissions: state.permissions.permission, // Array of all permissions
+  permissions: state.permissions, // Array of all permissions
   selectedPermission: state.permissions.selectedPermission, // Currently selected permission
 });
 export default permissionsSlice.reducer;

@@ -149,7 +149,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         className={"ag-theme-quartz"}
       >
         <AgGridReact
-          debug={true}
           ref={gridRef}
           rowData={rowData}
           columnDefs={extendedColumnDefs} // Use extended column definitions

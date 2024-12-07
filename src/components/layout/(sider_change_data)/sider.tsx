@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
-import { setPermissions } from "@/lib/store/slices/permissions";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
@@ -27,7 +27,7 @@ import {
   IoRocketOutline,
   IoWarningOutline,
 } from "react-icons/io5";
-import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -62,91 +62,91 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Thay đổi
-    {
-      props: {
-        rsname: "cd/thay_doi/thay_doi_cong_viec_cong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/thay_doi/thay_doi_cong_viec_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/thay_doi/thay_doi_cong_viec_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/thay_doi/thay_doi_hang_khai_thac",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/thay_doi/quan_ly_tinh_trang_msc",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/thay_doi/quan_ly_rong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/thay_doi/ghi_chu_noi_bo",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+// const jsonData = {
+//   permission: [
+//     //Thay đổi
+//     {
+//       props: {
+//         rsname: "cd/thay_doi/thay_doi_cong_viec_cong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/thay_doi/thay_doi_cong_viec_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/thay_doi/thay_doi_cong_viec_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/thay_doi/thay_doi_hang_khai_thac",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/thay_doi/quan_ly_tinh_trang_msc",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/thay_doi/quan_ly_rong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/thay_doi/ghi_chu_noi_bo",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //container
-    {
-      props: {
-        rsname: "cd/container/thay_doi_danh_sach_container",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/container/thay_doi_du_lieu_container",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/container/thay_doi_container_cap_rong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/container/giu_container_tai_cang",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/container/canh_bao_container",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "cd/container/thay_doi_container_trong_lenh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+//     //container
+//     {
+//       props: {
+//         rsname: "cd/container/thay_doi_danh_sach_container",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/container/thay_doi_du_lieu_container",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/container/thay_doi_container_cap_rong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/container/giu_container_tai_cang",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/container/canh_bao_container",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "cd/container/thay_doi_container_trong_lenh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 // Danh sách các mục với icon và title thay thế
 
@@ -160,11 +160,8 @@ const SiderCD: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderCD");
-  const dispatch = useDispatch();
-  useEffect(() => {
-    // Dispatch setPermissions action to update the state
-    dispatch(setPermissions(jsonData.permission));
-  }, [dispatch]);
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     //thay doi
     thay_doi_cong_viec_cong: {
@@ -238,7 +235,7 @@ const SiderCD: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "cd"

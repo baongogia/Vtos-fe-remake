@@ -2,7 +2,7 @@
 "use client";
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
-import { setPermissions } from "@/lib/store/slices/permissions";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
@@ -16,7 +16,7 @@ import {
   AiOutlineUser,
   AiOutlineUsergroupAdd,
 } from "react-icons/ai";
-import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -51,35 +51,35 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Quản trị hệ thống
-    {
-      props: {
-        rsname: "sa/nguoi_dung",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "sa/nhom_nguoi_dung",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "sa/phan_quyen",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "sa/cau_hinh_menu",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+// const jsonData = {
+//   permission: [
+//     //Quản trị hệ thống
+//     {
+//       props: {
+//         rsname: "sa/nguoi_dung",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "sa/nhom_nguoi_dung",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "sa/phan_quyen",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "sa/cau_hinh_menu",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 const SiderSA: React.FC<SiderMainProps> = ({
   collapsed,
@@ -91,11 +91,8 @@ const SiderSA: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderSystemAdmin");
-  const dispatch = useDispatch();
-  useEffect(() => {
-    // Dispatch setPermissions action to update the state
-    dispatch(setPermissions(jsonData.permission));
-  }, [dispatch]);
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     // khach_hang: { icon: <AiOutlineTeam />, title: t("customer") },
     // chassis: { icon: <IoCarOutline />, title: t("chassis") },
@@ -144,7 +141,7 @@ const SiderSA: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "sa"

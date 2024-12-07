@@ -36,7 +36,6 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
     }
     setReady(true); // Sau khi kiểm tra trạng thái, đánh dấu ready là true
   }, []);
-
   useEffect(() => {
     if (ready) {
       localStorage.setItem("siderCollapsed", JSON.stringify(collapsed));

@@ -23,6 +23,8 @@ import {
 import { RiShipLine } from "react-icons/ri";
 import { GiCargoCrane } from "react-icons/gi";
 import { TbBrandGoogleBigQuery } from "react-icons/tb";
+import { useSelector } from "react-redux";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 
 const { Sider } = Layout;
 interface ModuleData {
@@ -58,79 +60,79 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Định nghĩa
-    {
-      props: {
-        rsname: "berth/dinh_nghia/danh_sach_ben",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "berth/dinh_nghia/danh_sach_bitt",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "berth/dinh_nghia/lich_trinh_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "berth/ke_hoach/dang_ky_cau_ben",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Container
-    {
-      props: {
-        rsname: "berth/ke_hoach/thong_tin_tau_cap_ben",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "berth/ke_hoach/xac_nhan_thong_tin_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "berth/ke_hoach/khai_bao_tau_cap_cang_khac",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "berth/ke_hoach/dich_vu_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "berth/ke_hoach/danh_sach_thong_tin_tau_salan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Hàng hóa
-    {
-      props: {
-        rsname: "berth/truy_van/xem_ke_hoach_ben",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "berth/truy_van/nhat_ky_theo_doi_sau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+// const jsonData = {
+//   permission: [
+//     //Định nghĩa
+//     {
+//       props: {
+//         rsname: "berth/dinh_nghia/danh_sach_ben",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "berth/dinh_nghia/danh_sach_bitt",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "berth/dinh_nghia/lich_trinh_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "berth/ke_hoach/dang_ky_cau_ben",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Container
+//     {
+//       props: {
+//         rsname: "berth/ke_hoach/thong_tin_tau_cap_ben",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "berth/ke_hoach/xac_nhan_thong_tin_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "berth/ke_hoach/khai_bao_tau_cap_cang_khac",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "berth/ke_hoach/dich_vu_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "berth/ke_hoach/danh_sach_thong_tin_tau_salan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Hàng hóa
+//     {
+//       props: {
+//         rsname: "berth/truy_van/xem_ke_hoach_ben",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "berth/truy_van/nhat_ky_theo_doi_sau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 const SiderBerth: React.FC<SiderMainProps> = ({
   collapsed,
@@ -142,7 +144,8 @@ const SiderBerth: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderBerth");
-
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     danh_sach_ben: { icon: <FiAnchor />, title: t("terminals_list") },
     danh_sach_bitt: { icon: <MdTrolley />, title: t("bitt_list") },
@@ -201,7 +204,7 @@ const SiderBerth: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "berth"

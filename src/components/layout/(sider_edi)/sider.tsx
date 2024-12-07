@@ -18,6 +18,8 @@ import { BsSend } from "react-icons/bs";
 import { TbExchange, TbPackageExport } from "react-icons/tb";
 import { ImPaintFormat } from "react-icons/im";
 import { FaFileImport } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 
 const { Sider } = Layout;
 interface ModuleData {
@@ -53,74 +55,74 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Hệ thống
-    {
-      props: {
-        rsname: "edi/he_thong/cau_hinh_edi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Danh mục
-    {
-      props: {
-        rsname: "edi/danh_muc/chuyen_doi_ma",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "edi/danh_muc/callsign_by_opr",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Thiết lập EDI
-    {
-      props: {
-        rsname: "edi/thiet_lap_edi/danh_sach_doi_tac",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "edi/thiet_lap_edi/thiet_lap_gui_edi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Công cụ
-    {
-      props: {
-        rsname: "edi/cong_cu/dinh_dang_file_edi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "edi/cong_cu/xuat_edi_theo_container",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "edi/cong_cu/import_edi_bapplie",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "edi/cong_cu/lich_su_gui_edi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "edi/cong_cu/xuat_edi_preplan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+// const jsonData = {
+//   permission: [
+//     //Hệ thống
+//     {
+//       props: {
+//         rsname: "edi/he_thong/cau_hinh_edi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Danh mục
+//     {
+//       props: {
+//         rsname: "edi/danh_muc/chuyen_doi_ma",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "edi/danh_muc/callsign_by_opr",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Thiết lập EDI
+//     {
+//       props: {
+//         rsname: "edi/thiet_lap_edi/danh_sach_doi_tac",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "edi/thiet_lap_edi/thiet_lap_gui_edi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Công cụ
+//     {
+//       props: {
+//         rsname: "edi/cong_cu/dinh_dang_file_edi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "edi/cong_cu/xuat_edi_theo_container",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "edi/cong_cu/import_edi_bapplie",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "edi/cong_cu/lich_su_gui_edi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "edi/cong_cu/xuat_edi_preplan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 const SiderEDI: React.FC<SiderMainProps> = ({
   collapsed,
@@ -132,7 +134,8 @@ const SiderEDI: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderEDI");
-
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     cau_hinh_edi: { icon: <FiAnchor />, title: t("edi_configuration") },
 
@@ -188,7 +191,7 @@ const SiderEDI: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "edi"
