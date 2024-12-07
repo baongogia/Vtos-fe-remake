@@ -216,6 +216,14 @@ function Detail() {
     }
   };
 
+  const handleCheckboxChange = (checkedValues: any) => {
+    if (checkedValues.includes("all")) {
+      setSelectedValues(["all", "good", "normal", "minorDamage", "severeDamage"]);
+    } else {
+      setSelectedValues(checkedValues.filter((value: any) => value !== "all"));
+    }
+  };
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -251,39 +259,49 @@ function Detail() {
                     }}
                     gutter={12}
                   >
-                    <div style={{ display: "flex", width: "100%" }}>
-                      <div style={{ width: "18%" }}>
-                        <Col span={4} style={{ width: "fit-content" }}>
+                    <div style={{ display: "flex", width: "100%", gap: "6px" }}>
+                      <div style={{ width: "17.7%" }}>
+                        {/* <Col span={4} 
+                        style={{
+                          border: "1px solid #d9d9d9",
+                          padding: "5px 12px 12px 12px",
+                          height: "80%",
+                          borderRadius: "4px",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "6px",
+                          width: "100%"
+                        }}> */}
                           <div
-                            style={{
-                              border: "1px solid #d9d9d9",
-                              padding: "5px 12px 12px 12px",
-                              height: "80%",
-                              borderRadius: "4px",
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: "6px",
-                              width: "max-content"
-                            }}
+                          style={{
+                            border: "1px solid #d9d9d9",
+                            padding: "5px 12px 12px 12px",
+                            height: "100%",
+                            borderRadius: "8px",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "6px",
+                            width: "100%"
+                          }}
                           >
                             {/* <h4>{t("time")}</h4> */}
-                            <Form.Item name="time" style={{ display: "flex", gap: "12px" }}>
-                              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                            <Form.Item name="time" style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
+                              <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
                                 <Radio.Group
-                                  style={{ display: "flex", gap: "12px" }}
+                                  style={{ display: "flex", gap: "12px", width: "100%" }}
                                 >
-                                  <Radio value="nowDate">
+                                  <Radio value="nowDate" style={{ width: "100%" }}>
                                     {t("nowDate")}
                                   </Radio>
-                                  <Radio value="reportDate">
+                                  <Radio value="reportDate" style={{ width: "100%" }}>
                                     {t("reportDate")}
                                   </Radio>
                                 </Radio.Group>
                                 <CdatePicker defaultValue={dayjs()} style={{ width: "100%" }} />
                               </div>
                             </Form.Item>
-                          </div>
-                        </Col>
+                            </div>
+                        {/* </Col> */}
                       </div>
                       <div style={{ width: "82%", display: "flex", gap: "12px", flexDirection: "column", justifyContent: "end" }}>
                         <div style={{ width: "auto", display: "flex" }}>
@@ -302,7 +320,7 @@ function Detail() {
                                   height: "36px",
                                 }}
                                 options={[
-                                  { value: "all", label: "All" },
+                                  { value: "allSize", label: "All" },
                                   { value: "20", label: "20'" },
                                   { value: "20HC", label: "20' HC" },
                                   { value: "40", label: "40'" },
@@ -580,6 +598,8 @@ function Detail() {
                               <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                                 <Checkbox.Group
                                   style={{ display: "flex", gap: "12px" }}
+                                  value={selectedValues} 
+                                  onChange={handleCheckboxChange}
                                 >
                                   <CcheckBox value="all">
                                     {t("all")}
@@ -604,7 +624,9 @@ function Detail() {
                     <Col
                       span={2}
                       style={{
-                        marginTop: "16.5px",
+                        // marginTop: ".16.5px",
+                        display: "flex",
+                        justifyContent: "flex-end"
                       }}
                     >
                       <Button
@@ -619,6 +641,7 @@ function Detail() {
                           color: "#EFB008",
                           whiteSpace: "nowrap",
                           flexShrink: 0,
+                          // width: "100%"
                         }}
                       >
                         <AiOutlineLoading3Quarters size={20} /> {t("query")}
