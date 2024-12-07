@@ -188,6 +188,5 @@
       "menu": "CT/dinh_dang/thietketau",
       "scope": ["view", "update", "create", "delete"]
     }
-    // Các phân hệ khác có thể tiếp tục thêm ở đây...
   ]
 }

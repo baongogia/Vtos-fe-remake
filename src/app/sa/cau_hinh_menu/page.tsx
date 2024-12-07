@@ -390,6 +390,7 @@ function MenuConfiguration() {
     setGridData(updatedGridData);
     setIsAllPermissions(!isAllPermissions);
   };
+  console.log(handlePermissionForAll);
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();

@@ -100,7 +100,9 @@ const ContainerHoldAtPort: React.FC = () => {
           terHoldCHK !== undefined ? terHoldCHK : "all"
         );
         setRowData(res.data.data);
-      } catch (error) {}
+      } catch (error) {
+        console.log(error);
+      }
     },
     []
   );
