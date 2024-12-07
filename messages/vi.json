@@ -2630,6 +2630,7 @@
   "ContainerHoldAtPort": {
     "search": "Tìm kiếm container...",
     "operator": "Hãng khai thác",
+    "ctnClass": "Hướng container",
     "jobChange": {
       "all": "Tất cả",
       "hold": "Giữ",

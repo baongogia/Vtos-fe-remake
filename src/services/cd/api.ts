@@ -127,3 +127,16 @@ export const getGhiChuNoiBo = (searchFilter: SearchFilter[] = []) => {
 export const updateGhiChuNoiBo = (id: string, data: dtoOperatorOperation) => {
   return api.put(`/v1/changeData/ghi-chu-noi-bo/${id}`, data);
 };
+
+// Giữ cont tại cảng
+export const getTerminalHoldCont = (
+  searchFilter: SearchFilter[] = [],
+  terHoldCHK: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/changeData/terminal-hold-cont?${queryString}`;
+  if (terHoldCHK !== undefined) {
+    url += `&terHoldCHK=${terHoldCHK}`;
+  }
+  return api.get(url);
+};

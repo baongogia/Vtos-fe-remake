@@ -39,7 +39,7 @@ function User() {
   >(new Map());
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [roleOption, setRoleOption] = useState<dtoRole[]>([]);
-  const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const [selectedRole] = useState<string | null>(null);
 
   const fetchRole = useCallback(async () => {
     try {
@@ -98,6 +98,19 @@ function User() {
           }
           return ""; // Trả về chuỗi rỗng nếu không có nhóm
         },
+        valueSetter: (params) => {
+          if (params.data.groups && params.data.groups[0]) {
+            const selectedRole = roleOption.find(
+              (role) => role.roleName === params.newValue
+            );
+            if (selectedRole) {
+              params.data.groups[0].id = selectedRole.id;
+              params.data.groups[0].name = selectedRole.roleName;
+              return true;
+            }
+          }
+          return false;
+        },
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
@@ -105,24 +118,6 @@ function User() {
             roleOption.length > 0
               ? roleOption.map((role) => role.roleName)
               : [],
-        },
-        onCellValueChanged: (event) => {
-          const selectedRoleName = event.newValue;
-          const selectedRole = roleOption.find(
-            (role) => role.roleName === selectedRoleName
-          );
-          if (selectedRole) {
-            setSelectedRole(selectedRole.roleName);
-            const updatedRow = {
-              ...event.data,
-              groups: [{ id: selectedRole.id, name: selectedRole.roleName }],
-            };
-            setRowData((prevRowData) =>
-              prevRowData.map((row) =>
-                row.username === event.data.username ? updatedRow : row
-              )
-            );
-          }
         },
       },
       {
