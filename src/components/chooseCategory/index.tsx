@@ -40,47 +40,36 @@ const ChooseCategory = () => {
     window.dispatchEvent(storageEvent);
     switch (module) {
       case "SHIP":
-        document.cookie = "_url=/ship; path=/;";
         window.location.href = "/ship";
         break;
       case "CA":
-        document.cookie = "_url=/ca; path=/;";
         window.location.href = "/ca";
         break;
       case "OM":
-        document.cookie = "_url=/om; path=/;";
         window.location.href = "/om";
         break;
       case "MC":
-        document.cookie = "_url=/mc; path=/;";
         window.location.href = "/mc";
         break;
       case "YARD":
-        document.cookie = "_url=/yard; path=/;";
         window.location.href = "/yard";
         break;
       case "CD":
-        document.cookie = "_url=/cd; path=/;";
         window.location.href = "/cd";
         break;
       case "BERTH":
-        document.cookie = "_url=/berth; path=/;";
         window.location.href = "/berth";
         break;
       case "HIS":
-        document.cookie = "_url=/his; path=/;";
         window.location.href = "/his";
         break;
       case "RP":
-        document.cookie = "_url=/rp; path=/;";
         window.location.href = "/rp";
         break;
       case "EDI":
-        document.cookie = "_url=/edi; path=/;";
         window.location.href = "/edi";
         break;
       case "SA":
-        document.cookie = "_url=/sa/nguoi_dung; path=/;";
         window.location.href = "/sa/nguoi_dung";
         break;
       default:

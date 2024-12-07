@@ -2488,7 +2488,9 @@
     "entryDate": "Entry Date",
     "exitDate": "Exit Date",
     "blNo": "BL No",
-    "damageStatus": "Damage Status"
+    "damageStatus": "Damage Status",
+    "specialWarnCHK": "specialWarnCHK",
+    "searchCont": "Input Container"
   },
   "ContainerInternalNote": {
     "orderInfo": "Order Information",

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
@@ -35,6 +36,7 @@ import {
   AiOutlineUngroup,
   AiOutlineUnorderedList,
 } from "react-icons/ai";
+import { useSelector } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -69,162 +71,162 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Hàng nhập
-    {
-      props: {
-        rsname: "om/hang_nhap/luoc_khai_hang_hoa",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_nhap/so_do_ham_hang",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_nhap/doi_chieu",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_nhap/container_qua_canh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+// const jsonData = {
+//   permission: [
+//     //Hàng nhập
+//     {
+//       props: {
+//         rsname: "om/hang_nhap/luoc_khai_hang_hoa",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_nhap/so_do_ham_hang",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_nhap/doi_chieu",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_nhap/container_qua_canh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //Hàng xuất
-    {
-      props: {
-        rsname: "om/hang_xuat/danh_sach_container_xuat_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_xuat/doi_chieu",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_xuat/chuyen_tau_nhanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_xuat/chuyen_rong_sang_xuat_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_xuat/chuyen_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_xuat/xuat_giao_thang",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/hang_xuat/cap_nhat_to_khai_HQ",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+//     //Hàng xuất
+//     {
+//       props: {
+//         rsname: "om/hang_xuat/danh_sach_container_xuat_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_xuat/doi_chieu",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_xuat/chuyen_tau_nhanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_xuat/chuyen_rong_sang_xuat_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_xuat/chuyen_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_xuat/xuat_giao_thang",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/hang_xuat/cap_nhat_to_khai_HQ",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //Container
-    {
-      props: {
-        rsname: "om/container/truy_van_thong_tin_container",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container/truy_van_container_theo_danh_sach",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container/truy_van_danh_sach_container",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container/cap_nhat_thong_tin_vgm",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+//     //Container
+//     {
+//       props: {
+//         rsname: "om/container/truy_van_thong_tin_container",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container/truy_van_container_theo_danh_sach",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container/truy_van_danh_sach_container",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container/cap_nhat_thong_tin_vgm",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //Container lạnh
-    {
-      props: {
-        rsname: "om/container_lanh/cam_rut_container_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container_lanh/giam_sat_container_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container_lanh/PTI",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container_lanh/thiet_lap_gio_kiem_tra_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container_lanh/danh_sach_container_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container_lanh/lich_su_giam_sat_container_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname:
-          "om/container_lanh/xac_nhan_so_gio_su_dung_dien_cua_container_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container_lanh/ket_toan_san_luong_dien_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "om/container_lanh/san_luong_cam_rut_container_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+//     //Container lạnh
+//     {
+//       props: {
+//         rsname: "om/container_lanh/cam_rut_container_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container_lanh/giam_sat_container_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container_lanh/PTI",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container_lanh/thiet_lap_gio_kiem_tra_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container_lanh/danh_sach_container_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container_lanh/lich_su_giam_sat_container_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname:
+//           "om/container_lanh/xac_nhan_so_gio_su_dung_dien_cua_container_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container_lanh/ket_toan_san_luong_dien_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "om/container_lanh/san_luong_cam_rut_container_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 // Danh sách các mục với icon và title thay thế
 
@@ -238,7 +240,8 @@ const SiderOM: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderOM");
-
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     doi_chieu: { icon: <AiOutlineSwap />, title: t("reconcile") },
 
@@ -362,7 +365,7 @@ const SiderOM: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "om"

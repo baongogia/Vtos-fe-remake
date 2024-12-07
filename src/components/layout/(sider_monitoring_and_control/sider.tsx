@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
@@ -30,6 +31,7 @@ import {
   AiOutlineUpload,
   AiOutlineVideoCamera,
 } from "react-icons/ai";
+import { useSelector } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -64,113 +66,113 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //BÃI
-    {
-      props: {
-        rsname: "mc/bai/cong_viec_tai_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "mc/bai/dao_chuyen_tai_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "mc/bai/giam_sat_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "mc/bai/cau_hinh_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "mc/bai/phan_bo_thiet_bi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+// const jsonData = {
+//   permission: [
+//     //BÃI
+//     {
+//       props: {
+//         rsname: "mc/bai/cong_viec_tai_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "mc/bai/dao_chuyen_tai_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "mc/bai/giam_sat_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "mc/bai/cau_hinh_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "mc/bai/phan_bo_thiet_bi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //Sà lan
-    {
-      props: {
-        rsname: "mc/sa_lan/nhap_sa_lan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "mc/sa_lan/xuat_sa_lan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+//     //Sà lan
+//     {
+//       props: {
+//         rsname: "mc/sa_lan/nhap_sa_lan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "mc/sa_lan/xuat_sa_lan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //Tàu
-    {
-      props: {
-        rsname: "mc/tau/cong_viec_cau_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "mc/tau/giam_sat_container_tren_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+//     //Tàu
+//     {
+//       props: {
+//         rsname: "mc/tau/cong_viec_cau_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "mc/tau/giam_sat_container_tren_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //CFS
-    {
-      props: {
-        rsname: "mc/cfs/dong_rut_hang",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "mc/cfs/xac_nhan_lenh_dich_vu",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+//     //CFS
+//     {
+//       props: {
+//         rsname: "mc/cfs/dong_rut_hang",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "mc/cfs/xac_nhan_lenh_dich_vu",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //Truy vấn
-    {
-      props: {
-        rsname: "mc/truy_van",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+//     //Truy vấn
+//     {
+//       props: {
+//         rsname: "mc/truy_van",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //Cổng
-    {
-      props: {
-        rsname: "mc/cong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+//     //Cổng
+//     {
+//       props: {
+//         rsname: "mc/cong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    //Thiết bị
-    {
-      props: {
-        rsname: "mc/thiet_bi/quan_li_thiet_bi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "mc/thiet_bi/gan_dau_keo",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+//     //Thiết bị
+//     {
+//       props: {
+//         rsname: "mc/thiet_bi/quan_li_thiet_bi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "mc/thiet_bi/gan_dau_keo",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 // Danh sách các mục với icon và title thay thế
 
@@ -184,7 +186,8 @@ const SiderMC: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderMC");
-
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     //Bãi
     cong_viec_tai_bai: { icon: <AiOutlineFileDone />, title: t("yardJob") },
@@ -291,7 +294,7 @@ const SiderMC: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "mc"

@@ -23,6 +23,8 @@ import { RiMapPin2Line, RiWeightFill } from "react-icons/ri";
 import { GiFactory } from "react-icons/gi";
 import { FaBoxes, FaDumbbell } from "react-icons/fa";
 import { BsMap } from "react-icons/bs";
+import { useSelector } from "react-redux";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 
 const { Sider } = Layout;
 interface ModuleData {
@@ -58,90 +60,90 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Định nghĩa
-    {
-      props: {
-        rsname: "yard/dinh_nghia/dinh_nghia_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/dinh_nghia/dinh_nghia_mau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/dinh_nghia/dinh_nghia_thiet_bi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/dinh_nghia/dinh_nghia_vung_phu",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/dinh_nghia/nhom_trong_luong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/dinh_nghia/tieu_chi_gom_nhom",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/dinh_nghia/trinh_tu_nang_ha",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
+// const jsonData = {
+//   permission: [
+//     //Định nghĩa
+//     {
+//       props: {
+//         rsname: "yard/dinh_nghia/dinh_nghia_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/dinh_nghia/dinh_nghia_mau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/dinh_nghia/dinh_nghia_thiet_bi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/dinh_nghia/dinh_nghia_vung_phu",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/dinh_nghia/nhom_trong_luong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/dinh_nghia/tieu_chi_gom_nhom",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/dinh_nghia/trinh_tu_nang_ha",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
 
-    {
-      props: {
-        rsname: "yard/ke_hoach/chon_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/ke_hoach/danh_sach_container_theo_vung",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/ke_hoach/hien_thi_toan_block",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/ke_hoach/ke_hoach_vung",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/ke_hoach/lap_pre_planning",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "yard/ke_hoach/xoa_plan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+//     {
+//       props: {
+//         rsname: "yard/ke_hoach/chon_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/ke_hoach/danh_sach_container_theo_vung",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/ke_hoach/hien_thi_toan_block",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/ke_hoach/ke_hoach_vung",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/ke_hoach/lap_pre_planning",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "yard/ke_hoach/xoa_plan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 const SiderYard: React.FC<SiderMainProps> = ({
   collapsed,
@@ -153,7 +155,8 @@ const SiderYard: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderYard");
-
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     dinh_nghia_bai: { icon: <FiMap />, title: t("yard_define") },
     dinh_nghia_mau: { icon: <AiOutlineBgColors />, title: t("color_define") },
@@ -216,7 +219,7 @@ const SiderYard: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "yard"

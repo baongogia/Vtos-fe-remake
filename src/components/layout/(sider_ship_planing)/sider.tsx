@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import {
   DesktopOutlined,
@@ -33,6 +34,7 @@ import {
   AiOutlineTruck,
 } from "react-icons/ai";
 import { FiInfo } from "react-icons/fi";
+import { useSelector } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -173,136 +175,136 @@ interface SiderMainProps {
 //     link: null,
 //   },
 // };
-const jsonData = {
-  permission: [
-    {
-      props: {
-        rsname: "ship/thiet_lap_quy_luat",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    // {
-    //   props:{rsname: "ship/dinh_dang/thong_tin_so_do",
-    //   scopes: ["view", "update", "create", "delete"],
-    // }},
+// const jsonData = {
+//   permission: [
+//     {
+//       props: {
+//         rsname: "ship/thiet_lap_quy_luat",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     // {
+//     //   props:{rsname: "ship/dinh_dang/thong_tin_so_do",
+//     //   scopes: ["view", "update", "create", "delete"],
+//     // }},
 
-    {
-      props: {
-        rsname: "ship/dinh_dang/thiet_ke_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/dinh_dang/trong_luong_toi_da",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/dinh_dang/in_so_do_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/thong_tin_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/ke_hoach/ke_hoach_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/ke_hoach/ke_hoach_do_container",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/ke_hoach/ke_hoach_xep_container",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/ke_hoach/thong_ke_ke_hoach_xep_do",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/ke_hoach/gan_cau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/ke_hoach/cap_nhat_danh_sach_container_xuat_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/ke_hoach/in_ke_hoach",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/ke_hoach/CMC",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/pre_planning/so_do_pre_plan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/pre_planning/danh_sach_pre_plan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/pre_planning/group_container_xuat_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ship/pre_planning/ke_hoach_pre_plan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "OM/dinh_dang/thietketau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "YAD/dinh_dang/thietketau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "CT/dinh_dang/thietketau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    // Các phân hệ khác có thể tiếp tục thêm ở đây...
-  ],
-};
+//     {
+//       props: {
+//         rsname: "ship/dinh_dang/thiet_ke_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/dinh_dang/trong_luong_toi_da",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/dinh_dang/in_so_do_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/thong_tin_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/ke_hoach/ke_hoach_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/ke_hoach/ke_hoach_do_container",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/ke_hoach/ke_hoach_xep_container",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/ke_hoach/thong_ke_ke_hoach_xep_do",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/ke_hoach/gan_cau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/ke_hoach/cap_nhat_danh_sach_container_xuat_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/ke_hoach/in_ke_hoach",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/ke_hoach/CMC",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/pre_planning/so_do_pre_plan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/pre_planning/danh_sach_pre_plan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/pre_planning/group_container_xuat_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ship/pre_planning/ke_hoach_pre_plan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "OM/dinh_dang/thietketau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "YAD/dinh_dang/thietketau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "CT/dinh_dang/thietketau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     // Các phân hệ khác có thể tiếp tục thêm ở đây...
+//   ],
+// };
 
 // Danh sách các mục với icon và title thay thế
 
@@ -316,6 +318,8 @@ const SiderMain: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderShip");
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     thiet_lap_quy_luat: {
       icon: <AiOutlineHome />,
@@ -412,7 +416,7 @@ const SiderMain: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "ship"

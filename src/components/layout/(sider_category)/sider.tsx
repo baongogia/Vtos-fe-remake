@@ -2,13 +2,14 @@
 "use client";
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
-import { setPermissions } from "@/lib/store/slices/permissions";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
   AiOutlineBuild,
@@ -24,7 +25,7 @@ import {
   AiOutlineTruck,
 } from "react-icons/ai";
 import { IoCarOutline } from "react-icons/io5";
-import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -59,85 +60,85 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Danh mục chung
-    {
-      props: {
-        rsname: "ca/danh_muc_chung/khach_hang",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/danh_muc_chung/chassis",
-        scopes: ["View", "update"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/danh_muc_chung/cang",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/danh_muc_chung/thong_tin_cang",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    //Container
-    {
-      props: {
-        rsname: "ca/container/phuong_tien",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/container/phuong_thuc",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/container/phuong_an",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/container/kich_co",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/container/danh_muc_dung_chung",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    //Hàng hóa
-    {
-      props: {
-        rsname: "ca/hang_hoa/loai_hang",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/hang_hoa/hang_hoa",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "ca/hang_hoa/to_doi",
-        scopes: ["View", "update", "create", "Delete"],
-      },
-    },
-  ],
-};
+// const jsonData = {
+//   permission: [
+//     //Danh mục chung
+//     {
+//       props: {
+//         rsname: "ca/danh_muc_chung/khach_hang",
+//         scopes: ["update", "create", "Delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/danh_muc_chung/chassis",
+//         scopes: ["View", "update"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/danh_muc_chung/cang",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/danh_muc_chung/thong_tin_cang",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     //Container
+//     {
+//       props: {
+//         rsname: "ca/container/phuong_tien",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/container/phuong_thuc",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/container/phuong_an",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/container/kich_co",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/container/danh_muc_dung_chung",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     //Hàng hóa
+//     {
+//       props: {
+//         rsname: "ca/hang_hoa/loai_hang",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/hang_hoa/hang_hoa",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "ca/hang_hoa/to_doi",
+//         scopes: ["View", "update", "create", "Delete"],
+//       },
+//     },
+//   ],
+// };
 
 const SiderCate: React.FC<SiderMainProps> = ({
   collapsed,
@@ -148,12 +149,21 @@ const SiderCate: React.FC<SiderMainProps> = ({
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   clearShipInfo: () => void;
 }) => {
+  const router = useRouter();
   const t = useTranslations("SiderCategory");
-  const dispatch = useDispatch();
-  useEffect(() => {
-    // Dispatch setPermissions action to update the state
-    dispatch(setPermissions(jsonData.permission));
-  }, [dispatch]);
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
+  if (!permissions) {
+    console.log("Permission cookie is missing.");
+    router.push("/");
+  }
+  // const dispatch = useDispatch();
+  // useEffect(() => {
+  //   // Dispatch setPermissions action to update the state
+  //   // setCookieOBJ("permission", jsonData.permission);
+  //   dispatch(setPermissions(jsonData.permission));
+  // }, [dispatch]);
+
   const menuMapping: MenuMapping = {
     khach_hang: { icon: <AiOutlineTeam />, title: t("customer") },
     chassis: { icon: <IoCarOutline />, title: t("chassis") },
@@ -198,7 +208,7 @@ const SiderCate: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "ca"

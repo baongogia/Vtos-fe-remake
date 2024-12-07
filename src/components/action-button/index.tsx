@@ -1,3 +1,4 @@
+/* eslint-disable react/display-name */
 import {
   checkPermissionByRsname,
   selectPermissions,
@@ -33,8 +34,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
         // Dispatch the action to find the permission by rsname
         dispatch(checkPermissionByRsname(urlMain));
       }
-    }, [dispatch, urlMain]);
-    console.log({ selectedPermission });
+    }, [dispatch, urlMain]);;
     const normalizedScopes = selectedPermission?.props?.scopes.map((scope) =>
       scope.toLowerCase()
     );

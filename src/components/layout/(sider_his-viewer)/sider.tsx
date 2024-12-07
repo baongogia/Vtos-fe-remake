@@ -17,6 +17,8 @@ import { PiShippingContainerLight } from "react-icons/pi";
 import { SiPolywork } from "react-icons/si";
 import { BiSlideshow } from "react-icons/bi";
 import { IoWarningOutline } from "react-icons/io5";
+import { useSelector } from "react-redux";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 
 const { Sider } = Layout;
 interface ModuleData {
@@ -52,65 +54,65 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Hiển thị lịch sử
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/cong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/cong_viec_cau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/cong_viec_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/cong_viec_cong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/canh_bao_cong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/lich_su_hien_thi_va_tai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/lich_su_thay_doi_cont_trong_lenh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/lich_su_trong_luong_can_tram",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "his/hien_thi_lich_su/lich_su_lenh_dich_vu",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+// const jsonData = {
+//   permission: [
+//     //Hiển thị lịch sử
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/cong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/cong_viec_cau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/cong_viec_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/cong_viec_cong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/canh_bao_cong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/lich_su_hien_thi_va_tai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/lich_su_thay_doi_cont_trong_lenh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/lich_su_trong_luong_can_tram",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "his/hien_thi_lich_su/lich_su_lenh_dich_vu",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 const SiderHisViewer: React.FC<SiderMainProps> = ({
   collapsed,
@@ -122,7 +124,8 @@ const SiderHisViewer: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderHisViewer");
-
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     cong: { icon: <PiShippingContainerLight />, title: t("container") },
     cong_viec_cau: { icon: <GiCrane />, title: t("crane_work") },
@@ -159,7 +162,7 @@ const SiderHisViewer: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "his"

@@ -2,6 +2,7 @@
 "use client";
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Menu } from "antd";
@@ -49,6 +50,7 @@ import {
   RiSnowyLine,
 } from "react-icons/ri";
 import { TbShip } from "react-icons/tb";
+import { useSelector } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -83,189 +85,189 @@ interface SiderMainProps {
   clearShipInfo: () => void;
 }
 
-const jsonData = {
-  permission: [
-    //Bãi
-    {
-      props: {
-        rsname: "rp/bai/thong_ke_ton_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/dich_vu_cont",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/dao_chuyen_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/dao_chuyen_noi_bo",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/bien_dong_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/thong_ke_ha_bai_lay_nguyen",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/bao_cao_dong_rut",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/phat_hanh_lenh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/bao_cao_luu_bai",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/bai/ket_toan_nang_ha",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Thiết bị
-    {
-      props: {
-        rsname: "rp/thiet_bi/san_luong_co_gioi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/thiet_bi/san_luong_de",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Cổng
-    {
-      props: {
-        rsname: "rp/cong/cong_vao_ra",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Tàu
-    {
-      props: {
-        rsname: "rp/tau/danh_sach_nhap_xuat_cont",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/bien_ban_ket_toan_giao_nhan_hang",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/ket_toan_xep_do_cont",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/bao_cao_xep_do_tau_theo_chuyen",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/bien_ban_giao_nhan_cont_lanh",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/bien_ban_giao_nhan_cont_nguy_hiem",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/bien_ban_giao_nhan_cont_oog",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/san_luong_cont_thong_qua_cang",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/san_luong_cont_thong_qua_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/san_luong_cont_theo_chu_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/bao_cao_cont_restow",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/bao_cao_sai_mat_chi",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/bien_ban_giao_nhan_cont_hu_hong",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/tau/cont_lanh_xep_do_tau",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    //Sà lan
-    {
-      props: {
-        rsname: "rp/sa_lan/bao_cao_cont_nhap_xuat_sa_lan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-    {
-      props: {
-        rsname: "rp/sa_lan/bao_cao_san_luong_xep_do_cont_theo_sa_lan",
-        scopes: ["view", "update", "create", "delete"],
-      },
-    },
-  ],
-};
+// const jsonData = {
+//   permission: [
+//     //Bãi
+//     {
+//       props: {
+//         rsname: "rp/bai/thong_ke_ton_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/dich_vu_cont",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/dao_chuyen_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/dao_chuyen_noi_bo",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/bien_dong_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/thong_ke_ha_bai_lay_nguyen",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/bao_cao_dong_rut",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/phat_hanh_lenh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/bao_cao_luu_bai",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/bai/ket_toan_nang_ha",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Thiết bị
+//     {
+//       props: {
+//         rsname: "rp/thiet_bi/san_luong_co_gioi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/thiet_bi/san_luong_de",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Cổng
+//     {
+//       props: {
+//         rsname: "rp/cong/cong_vao_ra",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Tàu
+//     {
+//       props: {
+//         rsname: "rp/tau/danh_sach_nhap_xuat_cont",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/bien_ban_ket_toan_giao_nhan_hang",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/ket_toan_xep_do_cont",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/bao_cao_xep_do_tau_theo_chuyen",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/bien_ban_giao_nhan_cont_lanh",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/bien_ban_giao_nhan_cont_nguy_hiem",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/bien_ban_giao_nhan_cont_oog",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/san_luong_cont_thong_qua_cang",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/san_luong_cont_thong_qua_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/san_luong_cont_theo_chu_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/bao_cao_cont_restow",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/bao_cao_sai_mat_chi",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/bien_ban_giao_nhan_cont_hu_hong",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/tau/cont_lanh_xep_do_tau",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     //Sà lan
+//     {
+//       props: {
+//         rsname: "rp/sa_lan/bao_cao_cont_nhap_xuat_sa_lan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//     {
+//       props: {
+//         rsname: "rp/sa_lan/bao_cao_san_luong_xep_do_cont_theo_sa_lan",
+//         scopes: ["view", "update", "create", "delete"],
+//       },
+//     },
+//   ],
+// };
 
 const SiderReport: React.FC<SiderMainProps> = ({
   collapsed,
@@ -277,7 +279,8 @@ const SiderReport: React.FC<SiderMainProps> = ({
   clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderReport");
-
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     thong_ke_ton_bai: {
       icon: <AiOutlineDatabase />,
@@ -422,7 +425,7 @@ const SiderReport: React.FC<SiderMainProps> = ({
   };
 
   const { categoriesData, moduleData } = createCategoriesData(
-    jsonData,
+    permissions,
     groupMapping,
     menuMapping,
     "rp"

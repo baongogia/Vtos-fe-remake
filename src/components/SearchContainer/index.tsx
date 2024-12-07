@@ -14,12 +14,14 @@ interface SearchContainerProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (containers: string[]) => void; // Prop mới
+  label?: string;
 }
 
 const SearchContainer: React.FC<SearchContainerProps> = ({
   isOpen,
   onClose,
   onSubmit,
+  label = "Tìm kiếm container",
 }) => {
   const [rowData, setRowData] = useState<any[]>([]);
   const [inputValue, setInputValue] = useState<string>("");
@@ -126,7 +128,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
             <IoIosCloseCircleOutline size={22} />
           </div>
           <div style={{ textAlign: "center", cursor: "pointer" }}>
-            <h2>{t("searchForCont")}</h2>
+            <h2>{label}</h2>
           </div>
           <Row gutter={12}>
             <Col span={24}>
