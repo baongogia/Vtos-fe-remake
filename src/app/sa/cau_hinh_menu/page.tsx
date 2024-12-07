@@ -3,7 +3,7 @@
 import ActionButtons from "@/components/action-button";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { deleteMenu, getMenu, getMenuSearch } from "@/services/sa/api";
+import { deleteMenu, getMenu } from "@/services/sa/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col } from "antd";
@@ -20,12 +20,13 @@ export interface dtoMenuConfiguration {
   function: string;
   all: boolean;
   view: boolean;
-  add: boolean;
-  edit: boolean;
+  create: boolean;
+  update: boolean;
   delete: boolean;
   isExpanded?: boolean;
   children?: dtoMenuConfiguration[];
   type?: string;
+  [key: string]: any;
 }
 
 interface CellRendererParams {
@@ -43,29 +44,21 @@ function MenuConfiguration() {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
+  const [isAllPermissions, setIsAllPermissions] = useState(false);
   const [gridData, setGridData] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
-  const fetchData = useCallback(async (searchTerm = "") => {
-    let res;
+  const fetchData = useCallback(async () => {
     try {
-      if (searchTerm) {
-        const resObject = await getMenuSearch(searchTerm);
-        res = [resObject.data];
-        // Chuyển đổi dữ liệu
-        const transformedData = transformPermissions(res);
-        setGridData(transformedData);
-      } else {
-        const res = await getMenu();
-        const data = res.data;
-        // Chuyển đổi dữ liệu
-        const transformedData = transformPermissions(data);
-        setGridData(transformedData);
-      }
+      const res = await getMenu();
+      const data = res.data;
+      // Chuyển đổi dữ liệu
+      const transformedData = transformPermissions(data);
+      setGridData(transformedData);
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
-  }, []);
+  }, [gridData]);
 
   const columnDefs: ColumnDef[] = [
     {
@@ -116,13 +109,13 @@ function MenuConfiguration() {
       headerName: t("screenName"),
       field: "screenName",
       flex: 2,
-      editable: false,
+      editable: true,
     },
     {
       headerName: t("function"),
       field: "function",
       flex: 2,
-      editable: false,
+      editable: true,
     },
     {
       headerName: t("all"),
@@ -150,7 +143,7 @@ function MenuConfiguration() {
     },
     {
       headerName: t("add"),
-      field: "add",
+      field: "create",
       flex: 1,
 
       cellStyle: {
@@ -159,11 +152,11 @@ function MenuConfiguration() {
         alignItems: "center",
       },
       onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "add", params.newValue),
+        handleCheckboxChange(params.data, "create", params.newValue),
     },
     {
       headerName: t("edit"),
-      field: "edit",
+      field: "update",
       flex: 1,
 
       cellStyle: {
@@ -172,7 +165,7 @@ function MenuConfiguration() {
         alignItems: "center",
       },
       onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "edit", params.newValue),
+        handleCheckboxChange(params.data, "update", params.newValue),
     },
     {
       headerName: t("delete"),
@@ -191,8 +184,8 @@ function MenuConfiguration() {
   const scopeKeyMapping: Record<string, string> = {
     View: "view",
     Delete: "delete",
-    create: "add",
-    update: "edit",
+    create: "create",
+    update: "update",
   };
 
   function transformPermissions(data: any[]) {
@@ -219,27 +212,35 @@ function MenuConfiguration() {
           },
           { view: false, add: false, edit: false, delete: false }
         );
+        const id = item.id;
 
         return {
           type: "child",
           menu: item.name,
           screenName: item.name,
+          id: id,
           function: item.displayName,
           all: Object.values(scopes).every((perm) => perm),
           ...scopes,
         };
       });
-
+      const parentId = items[0]?._id || "Unknown Parent ID";
+      const parentAll = children.every((child) => child.all);
+      const parentView = children.every((child) => child.view);
+      const parentCreate = children.every((child) => child.create);
+      const parentUpdate = children.every((child) => child.update);
+      const parentDelete = children.every((child) => child.delete);
       return {
         type: "parent",
         menu: parentName,
         screenName: "",
         function: "",
-        all: false,
-        view: false,
-        add: false,
-        edit: false,
-        delete: false,
+        id: parentId,
+        all: parentAll,
+        view: parentView,
+        create: parentCreate,
+        update: parentUpdate,
+        delete: parentDelete,
         isExpanded: false,
         children,
       };
@@ -306,12 +307,12 @@ function MenuConfiguration() {
         // Update parent menu
         if (item.type === "parent" && item.menu === row.menu) {
           const updatedFields =
-            field === "all"
+            field === "create"
               ? {
                   all: newValue,
                   view: newValue,
-                  add: newValue,
-                  edit: newValue,
+                  create: newValue,
+                  update: newValue,
                   delete: newValue,
                 }
               : { [field]: newValue };
@@ -334,8 +335,8 @@ function MenuConfiguration() {
               ? {
                   all: newValue,
                   view: newValue,
-                  add: newValue,
-                  edit: newValue,
+                  create: newValue,
+                  update: newValue,
                   delete: newValue,
                 }
               : { [field]: newValue };
@@ -351,9 +352,44 @@ function MenuConfiguration() {
     [gridData]
   );
 
-  const onSearch = useCallback((value: string) => {
-    fetchData(value);
-  }, []);
+  const handlePermissionForAll = () => {
+    const updatedGridData = gridData.map((item) => {
+      if (item.type === "parent") {
+        const updatedFields = {
+          all: !isAllPermissions,
+          view: !isAllPermissions,
+          create: !isAllPermissions,
+          update: !isAllPermissions,
+          delete: !isAllPermissions,
+        };
+        // Cập nhật tất cả các menu con của menu cha
+        const updatedChildren = item.children?.map((child) => ({
+          ...child,
+          ...updatedFields,
+        }));
+        return {
+          ...item,
+          ...updatedFields,
+          children: updatedChildren || [],
+        };
+      }
+      // Cập nhật các menu con nếu có
+      const updatedFields = {
+        all: !isAllPermissions,
+        view: !isAllPermissions,
+        create: !isAllPermissions,
+        update: !isAllPermissions,
+        delete: !isAllPermissions,
+      };
+      return {
+        ...item,
+        ...updatedFields,
+      };
+    });
+    // Cập nhật trạng thái gridData và trạng thái của button
+    setGridData(updatedGridData);
+    setIsAllPermissions(!isAllPermissions);
+  };
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -405,7 +441,7 @@ function MenuConfiguration() {
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <Col>
-                <InputSearch placeholder={"Tìm kiếm..."} onSearch={onSearch} />
+                <InputSearch placeholder={"Tìm kiếm..."} />
               </Col>
               <div
                 style={{

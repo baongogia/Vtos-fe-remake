@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CcategorySelect from "@/components/basicUI/CapiSelect/CategorySelect";
 import CRoleSelect from "@/components/basicUI/CapiSelect/RoleSelect";
+import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
@@ -21,8 +23,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
 import "./index.scss";
-import Cbutton from "@/components/basicUI/Cbutton";
-import CcategorySelect from "@/components/basicUI/CapiSelect/CategorySelect";
 
 interface FormValues {
   searchTerm2: string;
@@ -115,8 +115,6 @@ function Permission() {
           ? [{ key: "roleName", type: "ilike", value: searchTerm }]
           : [];
         const res = await getPermission(roleName, searchFilter, moduleName);
-        console.log(res);
-
         const data = res.data;
         // Chuyển đổi dữ liệu
         const transformedData = transformPermissions(data);
@@ -139,16 +137,6 @@ function Permission() {
     fetchData(roleName, searchTerm, moduleName);
     fetchDataUser(roleName, searchTerm2);
   };
-
-  // const onSearch = useCallback(
-  //   (value: string) => {
-  //     setSearchTerm(value);
-  //     const roleName = form.getFieldValue("roleName");
-  //     const moduleName = form.getFieldValue("moduleName");
-  //     fetchData(roleName, value, moduleName);
-  //   },
-  //   [fetchData, form]
-  // );
 
   const columnDefs: ColumnDef[] = [
     {
@@ -309,17 +297,22 @@ function Permission() {
         };
       });
       const parentId = items[0]?._id || "Unknown Parent ID";
+      const parentAll = children.every((child) => child.all);
+      const parentView = children.every((child) => child.view);
+      const parentCreate = children.every((child) => child.create);
+      const parentUpdate = children.every((child) => child.update);
+      const parentDelete = children.every((child) => child.delete);
       return {
         type: "parent",
         menu: parentName,
         function: "",
         id: parentId,
         resourceID: parentId, // Set resourceID to id
-        all: false,
-        view: false,
-        create: false,
-        update: false,
-        delete: false,
+        all: parentAll,
+        view: parentView,
+        create: parentCreate,
+        update: parentUpdate,
+        delete: parentDelete,
         isExpanded: false,
         children,
       };
@@ -335,8 +328,6 @@ function Permission() {
           ? { ...item, isExpanded: !item.isExpanded }
           : item
       );
-      console.log(gridData);
-
       if (JSON.stringify(updatedData) !== JSON.stringify(gridData)) {
         const flattenedData = updatedData.reduce((acc, item) => {
           if (item.type === "parent") {
@@ -426,7 +417,7 @@ function Permission() {
         }
         return item;
       });
-      setGridData(updatedGridData); // Update gridData state
+      setGridData(updatedGridData);
     },
     [gridData]
   );
@@ -509,7 +500,7 @@ function Permission() {
         return null; // Nếu không có quyền nào được chọn, trả về null
       })
       .filter((item) => item !== null); // Loại bỏ các item null (nếu không có quyền nào được chọn)
-      
+
     // Gọi hàm updatePermission và truyền resourcesToUpdate vào
     if (resourcesToUpdate.length > 0) {
       updatePermission(roleNameString, resourcesToUpdate)
@@ -617,13 +608,7 @@ function Permission() {
         layoutType={2}
         content1={
           <>
-            <div
-            // style={{
-            //   display: "flex",
-            //   justifyContent: "space-between",
-            // }}
-            >
-              {/* <InputSearch placeholder={t("search")} onSearch={onSearch} /> */}
+            <div>
               <div
                 style={{
                   display: "flex",
