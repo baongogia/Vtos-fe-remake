@@ -86,3 +86,120 @@
     color: white !important;
   }
 }
+
+.container {
+  width: 92vw;
+  height: 88vh;
+  margin: 0.3vh auto 0vh 0.3vh;
+  display: grid;
+  position: relative;
+  grid-template-rows: 25% 25% 25% 25%;
+  grid-template-columns: 25% 25% 25% 25%;
+  grid-gap: 1rem;
+  grid-template-areas:
+    "box1 box1 box2 box3"
+    "box1 box1 box4 box3"
+    "box5 box6 box7 box7"
+    "box8 box8 box9 box10";
+}
+
+.container .grid-element {
+  background: #ccffff81;
+  transition: all 250ms;
+  font-size: 5rem;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: sans-serif;
+  box-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  animation: fadein 1.5s ease-out normal backwards;
+}
+
+.container .grid-element:hover {
+  z-index: 2;
+  position: relative;
+  box-shadow: 0 1.5rem 2.8rem rgba(0, 0, 0, 0.15),
+    0 1rem 1rem rgba(0, 0, 0, 0.15);
+  transform: translate(0, -0.5rem) scale(1.01);
+}
+
+.container .el1 {
+  grid-area: box1;
+  animation-delay: 0;
+}
+.container .el2 {
+  grid-area: box2;
+  animation-delay: 100ms;
+}
+.container .el3 {
+  grid-area: box3;
+  animation-delay: 200ms;
+}
+.container .el4 {
+  grid-area: box4;
+  animation-delay: 200ms;
+}
+.container .el5 {
+  grid-area: box5;
+  animation-delay: 100ms;
+}
+.container .el6 {
+  grid-area: box6;
+  animation-delay: 200ms;
+}
+.container .el7 {
+  grid-area: box7;
+  animation-delay: 300ms;
+}
+.container .el8 {
+  grid-area: box8;
+  animation-delay: 200ms;
+}
+.container .el9 {
+  grid-area: box9;
+  animation-delay: 400ms;
+}
+.container .el0 {
+  grid-area: box10;
+  animation-delay: 500ms;
+}
+
+@keyframes fadein {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 7em;
+  text-wrap: nowrap;
+  transform: translate(-50%, -50%);
+  font-weight: 600;
+  text-transform: uppercase;
+  z-index: 10;
+  animation: popup 1s ease-out forwards;
+  animation-delay: 1.2s;
+  text-shadow: 4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2);
+  visibility: hidden;
+}
+
+@keyframes popup {
+  0% {
+    visibility: hidden;
+    opacity: 0;
+  }
+  100% {
+    visibility: visible;
+    opacity: 0.8;
+  }
+}

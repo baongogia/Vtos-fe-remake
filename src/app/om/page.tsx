@@ -4,7 +4,16 @@ import React from "react";
 function Page() {
   return (
     <>
-      <div className="container">
+      <div
+        style={{
+          background: `linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.2),
+          rgba(0, 212, 254, 0.01)
+        )`,
+        }}
+        className="container-om"
+      >
         <div className="scene" style={{ "--total": 25 } as React.CSSProperties}>
           <div className="move">
             <i style={{ "--i": 0 } as React.CSSProperties}></i>
