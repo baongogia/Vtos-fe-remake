@@ -121,7 +121,6 @@
   -webkit-text-fill-color: transparent;
   white-space: nowrap;
   filter: url(#split);
-
   &::before {
     content: "";
     background: black;
@@ -130,19 +129,4 @@
     mix-blend-mode: lighten;
     pointer-events: none;
   }
-}
-
-:focus {
-  outline: 2px solid red;
-  outline-offset: -2px;
-}
-::-moz-selection {
-  background: red;
-  color: black;
-  -webkit-text-fill-color: black;
-}
-::selection {
-  background: red;
-  color: black;
-  -webkit-text-fill-color: black;
 }

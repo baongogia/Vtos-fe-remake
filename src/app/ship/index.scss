@@ -95,15 +95,13 @@
   display: block;
   border: none;
   overflow: hidden;
-  width: 94.8vw;
-  height: 94vh;
+  width: 94.9vw;
+  height: 93vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  transform: translateY(-12px);
   text-transform: uppercase;
   transition: color 0.6s ease;
-  border-radius: 12px;
   &-title {
     font-size: 45px;
     font-weight: 300;

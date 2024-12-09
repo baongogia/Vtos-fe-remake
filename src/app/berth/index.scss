@@ -1,87 +1,225 @@
 .tableHT {
-    .ant-table {
-      .ant-table-thead > tr > th,
-      .ant-table-tbody > tr > td {
-        border: 1px solid #b9e7f8 !important;
-      }
-    }
-    // Custom header background color
-    .ant-table-thead > tr > th {
-      background-color: #e6f7ff !important;
-      color: #000 !important; // Optional: Change header text color to black for contrast
-    }
-  
-    // Apply a background color for the first column (index)
-    .ant-table-thead > tr > th:nth-child(1),
-    .ant-table-tbody > tr > td:nth-child(1) {
-      background-color: #e6f7ff; // Background color for the index column
-      color: #000; // Text color for the index column
-    }
-  
-    // Styling for selected row
-    .selected-row {
-      background-color: #f9f8ec !important;
-    }
-  
-    .selected-row td,
-    .selected-row th {
-      background-color: #f9f8ec !important; // Apply color to all cells, including headers
-    }
-    .selected-row td:nth-child(2),
-    .selected-row th:nth-child(2) {
-      background-color: #f9f8ec !important; // Ensure the "Name" column changes color
-    }
-  
-    // Alternate row background (white/gray)
-    .ant-table-tbody > tr:nth-child(odd) {
-      background-color: #ffffff !important; // White for odd rows
-    }
-  
-    .ant-table-tbody > tr:nth-child(even) {
-      background-color: #f6f8fc !important; // Light gray for even rows
-    }
-  
-    // Specific styling for the "Name" column
-    .ant-table-tbody > tr:nth-child(odd) > td:nth-child(2),
-    .ant-table-tbody > tr:nth-child(even) > td:nth-child(2) {
-      background-color: #f6f8fc; // Light gray for even rows in "Name" column
-    }
-  
-    .ant-table-tbody > tr:nth-child(odd) > td:nth-child(2) {
-      background-color: #ffffff; // White for odd rows in "Name" column
+  .ant-table {
+    .ant-table-thead > tr > th,
+    .ant-table-tbody > tr > td {
+      border: 1px solid #b9e7f8 !important;
     }
   }
-  .antd-form {
-    &__item {
-      margin-bottom: 21px !important;
-      label {
-        color: #4f575e !important;
-      }
-      input {
-        padding: 12px;
-        border-radius: 10px;
-      }
-      .ant-select-selector {
-        padding: 22px !important;
-        border-radius: 10px !important;
-        -webkit-border-radius: 10px !important;
-        -moz-border-radius: 10px !important;
-        -ms-border-radius: 10px !important;
-        -o-border-radius: 10px !important;
-      }
-      .ant-select-arrow {
-        padding: 15px !important;
-        border-radius: 10px !important;
-        -webkit-border-radius: 10px !important;
-        -moz-border-radius: 10px !important;
-        -ms-border-radius: 10px !important;
-        -o-border-radius: 10px !important;
-      }
+  // Custom header background color
+  .ant-table-thead > tr > th {
+    background-color: #e6f7ff !important;
+    color: #000 !important; // Optional: Change header text color to black for contrast
+  }
+
+  // Apply a background color for the first column (index)
+  .ant-table-thead > tr > th:nth-child(1),
+  .ant-table-tbody > tr > td:nth-child(1) {
+    background-color: #e6f7ff; // Background color for the index column
+    color: #000; // Text color for the index column
+  }
+
+  // Styling for selected row
+  .selected-row {
+    background-color: #f9f8ec !important;
+  }
+
+  .selected-row td,
+  .selected-row th {
+    background-color: #f9f8ec !important; // Apply color to all cells, including headers
+  }
+  .selected-row td:nth-child(2),
+  .selected-row th:nth-child(2) {
+    background-color: #f9f8ec !important; // Ensure the "Name" column changes color
+  }
+
+  // Alternate row background (white/gray)
+  .ant-table-tbody > tr:nth-child(odd) {
+    background-color: #ffffff !important; // White for odd rows
+  }
+
+  .ant-table-tbody > tr:nth-child(even) {
+    background-color: #f6f8fc !important; // Light gray for even rows
+  }
+
+  // Specific styling for the "Name" column
+  .ant-table-tbody > tr:nth-child(odd) > td:nth-child(2),
+  .ant-table-tbody > tr:nth-child(even) > td:nth-child(2) {
+    background-color: #f6f8fc; // Light gray for even rows in "Name" column
+  }
+
+  .ant-table-tbody > tr:nth-child(odd) > td:nth-child(2) {
+    background-color: #ffffff; // White for odd rows in "Name" column
+  }
+}
+.antd-form {
+  &__item {
+    margin-bottom: 21px !important;
+    label {
+      color: #4f575e !important;
+    }
+    input {
+      padding: 12px;
+      border-radius: 10px;
+    }
+    .ant-select-selector {
+      padding: 22px !important;
+      border-radius: 10px !important;
+      -webkit-border-radius: 10px !important;
+      -moz-border-radius: 10px !important;
+      -ms-border-radius: 10px !important;
+      -o-border-radius: 10px !important;
+    }
+    .ant-select-arrow {
+      padding: 15px !important;
+      border-radius: 10px !important;
+      -webkit-border-radius: 10px !important;
+      -moz-border-radius: 10px !important;
+      -ms-border-radius: 10px !important;
+      -o-border-radius: 10px !important;
     }
   }
-  .header-with-asterisk .ag-header-cell-label::after {
-    content: " *";
-    color: red;
-    margin-left: 4px;
+}
+.header-with-asterisk .ag-header-cell-label::after {
+  content: " *";
+  color: red;
+  margin-left: 4px;
+}
+.wave-container {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-12px);
+  z-index: 100;
+  text-align: center;
+  color: white;
+  .wave-flex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
   }
-  
+
+  .waves {
+    position: relative;
+    width: 100vw;
+    height: 15vh;
+    margin-bottom: -7px;
+    min-height: 100px;
+    max-height: 150px;
+  }
+
+  .content {
+    position: relative;
+    height: 20vh;
+    text-align: center;
+    background-color: white;
+  }
+
+  /* Animation */
+  .parallax > use {
+    animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+  }
+  .parallax > use:nth-child(1) {
+    animation-delay: -2s;
+    animation-duration: 7s;
+  }
+  .parallax > use:nth-child(2) {
+    animation-delay: -3s;
+    animation-duration: 10s;
+  }
+  .parallax > use:nth-child(3) {
+    animation-delay: -4s;
+    animation-duration: 13s;
+  }
+  .parallax > use:nth-child(4) {
+    animation-delay: -5s;
+    animation-duration: 20s;
+  }
+  @keyframes move-forever {
+    0% {
+      transform: translate3d(-90px, 0, 0);
+    }
+    100% {
+      transform: translate3d(85px, 0, 0);
+    }
+  }
+  /*Shrinking for mobile*/
+  @media (max-width: 768px) {
+    .waves {
+      height: 40px;
+      min-height: 40px;
+    }
+    .content {
+      height: 30vh;
+    }
+  }
+}
+.berth_title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-transform: uppercase;
+  text-wrap: nowrap;
+  z-index: 10;
+  font-size: 10em;
+  font-weight: 600;
+  text-shadow: 4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2);
+}
+
+.wrapper {
+  width: 100%;
+  font-family: "Roboto", sans-serif;
+  margin: 0 auto;
+  height: 100%;
+  .berth_title {
+    color: #39c3e5;
+    //Middle
+    &:before {
+      content: attr(data-heading);
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: hidden;
+      width: 100%;
+      height: 60%;
+      color: #82e2fa;
+      animation: ocean 3.5s ease-in-out forwards infinite;
+    }
+    // Top - sand
+    &:after {
+      content: attr(data-heading);
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      overflow: hidden;
+      height: 53%;
+      color: #84f1ff;
+      animation: sand 3.5s ease-in-out forwards infinite;
+    }
+  }
+}
+
+@keyframes ocean {
+  0% {
+    height: 60%;
+  }
+  50% {
+    height: 50%;
+  }
+  100% {
+    height: 60%;
+  }
+}
+
+@keyframes sand {
+  0% {
+    height: 53%;
+  }
+  50% {
+    height: 50%;
+  }
+  100% {
+    height: 53%;
+  }
+}

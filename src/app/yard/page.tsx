@@ -88,7 +88,7 @@ export default function page() {
 
   return (
     <>
-      <div className="container">
+      <div className="container-yard">
         <div id="background-wrap">
           <div className="bubble x1">{containerBlock()}</div>
           <div className="bubble x2">{containerBlock()}</div>

@@ -86,14 +86,13 @@
 }
 
 // Background
-
-section {
+#home {
   opacity: 1;
   height: 95vh;
   width: 100%;
   border-radius: 12px;
 }
-.active section {
+.active #home {
   opacity: 1;
   transition: opacity 0.5s;
 }
