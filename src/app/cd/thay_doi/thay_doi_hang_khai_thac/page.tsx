@@ -247,7 +247,7 @@ function OperatorChange() {
                 <Form.Item name="oprCD" style={{ margin: 0 }}>
                   <CoperatorSelect
                     isOpr
-                    placeholder={t("operator")}
+                    label={t("operator")}
                     style={{ width: "100%", height: "36px" }}
                   />
                 </Form.Item>
@@ -255,7 +255,7 @@ function OperatorChange() {
               <Col className="gutter-row" span={5}>
                 <Form.Item name="cntrClassCD" style={{ margin: 0 }}>
                   <CntrClassSelect
-                    placeholder={t("direction")}
+                    label={t("direction")}
                     style={{ width: "100%", height: "36px" }}
                   />
                 </Form.Item>
@@ -268,16 +268,27 @@ function OperatorChange() {
               <Col className="gutter-row" span={5}>
                 <Form.Item name="isoSZTP" style={{ margin: 0 }}>
                   <Cselect
-                    placeholder={t("size")}
+                    label={t("size")}
                     style={{ width: "100%", height: "36px" }}
+                    options={[
+                      { label: "*", value: "" },
+                      { label: "20", value: "20" },
+                      { label: "40", value: "40" },
+                      { label: "45", value: "45" },
+                    ]}
                   />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={2}>
                 <Form.Item name="status" style={{ margin: 0 }}>
                   <Cselect
-                    placeholder="F/E"
+                    label="F/E"
                     style={{ width: "100%", height: "36px" }}
+                    options={[
+                      { label: "*", value: "" },
+                      { label: "F", value: "F" },
+                      { label: "E", value: "E" },
+                    ]}
                   />
                 </Form.Item>
               </Col>

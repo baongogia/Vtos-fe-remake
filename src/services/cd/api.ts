@@ -92,9 +92,32 @@ export const updateVesselOperation = (id: string, data: dtoVesselOperation) => {
 };
 
 // Thay đổi hãng khai thác
-export const getOperatorOperation = (searchFilter: SearchFilter[] = []) => {
+export const getOperatorOperation = (
+  searchFilter: SearchFilter[] = [],
+  oprCD?: string,
+  cntrClassCD?: string,
+  isoSZTP?: string,
+  cntrNo?: string,
+  status?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/changeData/change-opr?${queryString}`);
+  let url = `/v1/changeData/change-opr?${queryString}`;
+  if (oprCD !== undefined) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (cntrClassCD !== undefined) {
+    url += `&cntrClassCD=${cntrClassCD}`;
+  }
+  if (isoSZTP !== undefined) {
+    url += `&isoSZTP=${isoSZTP}`;
+  }
+  if (cntrNo !== undefined) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (status !== undefined) {
+    url += `&status=${status}`;
+  }
+  return api.get(url);
 };
 
 export const updateOperatorOperation = (
@@ -105,9 +128,28 @@ export const updateOperatorOperation = (
 };
 
 // Quản lý tình trạng msc
-export const getMscStatus = (searchFilter: SearchFilter[] = []) => {
+export const getMscStatus = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string,
+  ngayHoanTat: boolean,
+  tinhTrangCont?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/changeData/quan-ly-tinh-trang-msc?${queryString}`);
+  let url = `/v1/changeData/quan-ly-tinh-trang-msc?${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  if (ngayHoanTat !== undefined) {
+    url += `&ngayHoanTat=${ngayHoanTat}`;
+  }
+  if (tinhTrangCont !== undefined) {
+    url += `&tinhTrangCont=${tinhTrangCont}`;
+  }
+  return api.get(url);
 };
 
 // Quản lý rỗng
@@ -137,6 +179,23 @@ export const getTerminalHoldCont = (
   let url = `/v1/changeData/terminal-hold-cont?${queryString}`;
   if (terHoldCHK !== undefined) {
     url += `&terHoldCHK=${terHoldCHK}`;
+  }
+  return api.get(url);
+};
+
+// thay đôi danh sách container
+export const getContainerList = (
+  searchFilter: SearchFilter[] = [],
+  contSize?: [],
+  contProperty?: []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/changeData/data-container-list-change?${queryString}`;
+  if (contSize !== undefined) {
+    url += `&contSize=${contSize}`;
+  }
+  if (contProperty !== undefined) {
+    url += `&contProperty=${contProperty}`;
   }
   return api.get(url);
 };

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
@@ -13,7 +14,9 @@ import { dtoMscStatus } from "@/model/cd/thay_doi/mscStatus";
 import { getMscStatus } from "@/services/cd/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, message, Row } from "antd";
+import { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -24,6 +27,17 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+
+interface FormValues {
+  searchTerm: string;
+  date?: any;
+  fromDate: string | Dayjs;
+  toDate: string | Dayjs;
+  ngayHoanTat: boolean;
+  tinhTrangCont?: string;
+  cntrNo?: string;
+  oprCD?: string;
+}
 
 const MscStatusManagement: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -48,22 +62,69 @@ const MscStatusManagement: React.FC = () => {
     }
   };
 
-  const fetchData = async (searchText = "") => {
-    try {
-      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-      const searchFilter: any = searchText
-        ? [{ key: "oprCD", type: "ilike", value: searchText }]
-        : [];
-      const res = await getMscStatus(searchFilter);
-      setRowData(res.data.data);
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching worker data");
-    }
-  };
+  const fetchData = useCallback(
+    async (
+      searchTerm: string = "",
+      fromDate: string,
+      toDate: string,
+      ngayHoanTat: boolean = false,
+      tinhTrangCont?: string,
+      cntrNo?: string,
+      oprCD?: string
+    ) => {
+      try {
+        // Tạo bộ lọc tìm kiếm dựa trên từ khóa
+        const searchFilter: any = searchTerm
+          ? [{ key: "oprCD", type: "ilike", value: searchTerm }]
+          : [];
+        if (tinhTrangCont) {
+          searchFilter.push({
+            key: "tinhTrangCont",
+            type: FilterOperationType.IContains,
+            value: tinhTrangCont,
+          });
+        }
+        if (cntrNo) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.IContains,
+            value: cntrNo,
+          });
+        }
+        if (oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        }
+        const res = await getMscStatus(
+          searchFilter,
+          fromDate,
+          toDate,
+          ngayHoanTat
+        );
+        setRowData(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching worker data");
+      }
+    },
+    []
+  );
 
-  useEffect(() => {
-    fetchData(searchTerm);
-  }, [searchTerm]);
+  const onFinish = (values: FormValues) => {
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
+    fetchData(
+      searchTerm,
+      fromDate,
+      toDate,
+      values.ngayHoanTat,
+      values.tinhTrangCont,
+      values.cntrNo,
+      values.oprCD
+    );
+  };
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
@@ -185,140 +246,167 @@ const MscStatusManagement: React.FC = () => {
             style={{ display: "flex", flexDirection: "column", gap: "12px" }}
             className=""
           >
-            <Row gutter={12} align="middle">
-              <Col className="gutter-row" span={10}>
-                <CRangePicker
-                  style={{ width: "100%", height: "36px" }}
-                  onChange={(dates) => {
-                    if (dates && dates[0] && dates[1]) {
-                      // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                      const fromDate = dates[0].toISOString();
-                      const toDate = dates[1].toISOString();
-                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                      form.setFieldsValue({
-                        fromDate,
-                        toDate,
-                      });
-                    }
-                  }}
-                />
-              </Col>
+            <Form
+              form={form}
+              onFinish={onFinish}
+              className="from-quey"
+              layout="vertical"
+            >
+              <Row gutter={12}>
+                <Col className="gutter-row" span={10}>
+                  <Form.Item name="date" style={{ margin: 0 }}>
+                    <CRangePicker
+                      style={{ width: "100%", height: "36px" }}
+                      onChange={(dates) => {
+                        if (dates && dates[0] && dates[1]) {
+                          // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                          const fromDate = dates[0].toISOString();
+                          const toDate = dates[1].toISOString();
+                          // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                          form.setFieldsValue({
+                            fromDate,
+                            toDate,
+                          });
+                        }
+                      }}
+                    />
+                  </Form.Item>
+                </Col>
 
-              <Col className="gutter-row" span={7}>
-                <CcheckBox
-                  checked={postRepairChecked}
-                  onChange={handlePostRepairChange}
-                >
-                  {t("postRepairCompletionTime")}
-                </CcheckBox>
-              </Col>
-
-              <Col className="gutter-row" span={6}>
-                <div className="">{t("size")}</div>
-                <Row gutter={12} align="middle">
-                  <Col className="gutter-row" span={6}>
-                    <CcheckBox checked={checkedAll} onChange={handleAllChange}>
-                      {t("all")}
-                    </CcheckBox>
-                  </Col>
-                  <Col className="gutter-row" span={6}>
+                <Col className="gutter-row" span={7}>
+                  <Form.Item name="ngayHoanTat" style={{ margin: 0 }}>
                     <CcheckBox
-                      checked={checked20}
-                      onChange={() => handleIndividualChange("20")}
+                      checked={postRepairChecked}
+                      onChange={handlePostRepairChange}
                     >
-                      {"20'"}
+                      {t("postRepairCompletionTime")}
                     </CcheckBox>
-                  </Col>
-                  <Col className="gutter-row" span={6}>
-                    <CcheckBox
-                      checked={checked40}
-                      onChange={() => handleIndividualChange("40")}
-                    >
-                      {"40'"}
-                    </CcheckBox>
-                  </Col>
-                  <Col className="gutter-row" span={6}>
-                    <CcheckBox
-                      checked={checked45}
-                      onChange={() => handleIndividualChange("45")}
-                    >
-                      {"45'"}
-                    </CcheckBox>
-                  </Col>
-                </Row>
-              </Col>
-            </Row>
+                  </Form.Item>
+                </Col>
 
-            <Row gutter={12} align="middle">
-              <Col className="gutter-row" span={5}>
-                <CInputLabel label={t("contnumber")} />
-              </Col>
-              <Col className="gutter-row" span={5}>
-                <CInputLabel label={t("contstatus")} />
-              </Col>
-              <Col className="gutter-row" span={7}>
-                <CInputLabel label={t("operator")} />
-              </Col>
+                <Col className="gutter-row" span={6}>
+                  <Form.Item name="isoSZTP" style={{ margin: 0 }}>
+                    <div className="">{t("size")}</div>
+                    <Row gutter={12} align="middle">
+                      <Col className="gutter-row" span={6}>
+                        <CcheckBox
+                          checked={checkedAll}
+                          onChange={handleAllChange}
+                        >
+                          {t("all")}
+                        </CcheckBox>
+                      </Col>
+                      <Col className="gutter-row" span={6}>
+                        <CcheckBox
+                          checked={checked20}
+                          onChange={() => handleIndividualChange("20")}
+                        >
+                          {"20'"}
+                        </CcheckBox>
+                      </Col>
+                      <Col className="gutter-row" span={6}>
+                        <CcheckBox
+                          checked={checked40}
+                          onChange={() => handleIndividualChange("40")}
+                        >
+                          {"40'"}
+                        </CcheckBox>
+                      </Col>
+                      <Col className="gutter-row" span={6}>
+                        <CcheckBox
+                          checked={checked45}
+                          onChange={() => handleIndividualChange("45")}
+                        >
+                          {"45'"}
+                        </CcheckBox>
+                      </Col>
+                    </Row>
+                  </Form.Item>
+                </Col>
+              </Row>
 
-              <Col className="gutter-row" span={3}>
-                <Cbutton
-                  origin={{
-                    bgcolor: "#FFF",
-                    color: "#5DC9EF",
-                    hoverBgColor: "#5DC9EF",
-                    hoverColor: "#fff",
-                    border: "1px solid gray",
-                  }}
-                  onClick={toggleModal}
-                >
-                  {t("searchCont")}
-                </Cbutton>
-                <SearchContainer
-                  isOpen={isSearchContainerOpen}
-                  onClose={() => setIsSearchContainerOpen(false)}
-                  onSubmit={(data) => {
-                    setCntrNo(data);
-                    setIsSearchContainerOpen(false);
-                    form.submit();
-                  }}
-                />
-                <span
-                  style={{
-                    paddingTop: "7px",
-                    paddingLeft: "4px",
-                    paddingRight: "12px",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "black",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  ({cntrNo.length} cont)
-                </span>
-              </Col>
+              <Row gutter={12} align="middle">
+                <Col className="gutter-row" span={5}>
+                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                    <CInputLabel label={t("contnumber")} />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" span={5}>
+                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                    <CInputLabel label={t("contstatus")} />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" span={7}>
+                  <Form.Item name="oprCD" style={{ margin: 0 }}>
+                    <CoperatorSelect
+                      isOpr
+                      label={t("operator")}
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                    {/* <CPodSelect label="asjdaskdjakj" /> */}
+                  </Form.Item>
+                </Col>
 
-              <Col className="gutter-row" span={1}>
-                <Button
-                  className="btn-query"
-                  type="default"
-                  style={{
-                    padding: "17px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    textAlign: "center",
-                    color: "#EFB008",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                </Button>
-              </Col>
-            </Row>
+                <Col className="gutter-row" span={3}>
+                  <Cbutton
+                    origin={{
+                      bgcolor: "#FFF",
+                      color: "#5DC9EF",
+                      hoverBgColor: "#5DC9EF",
+                      hoverColor: "#fff",
+                      border: "1px solid gray",
+                    }}
+                    onClick={toggleModal}
+                  >
+                    {t("searchCont")}
+                  </Cbutton>
+                  <SearchContainer
+                    isOpen={isSearchContainerOpen}
+                    onClose={() => setIsSearchContainerOpen(false)}
+                    onSubmit={(data) => {
+                      setCntrNo(data);
+                      setIsSearchContainerOpen(false);
+                      form.submit();
+                    }}
+                  />
+                  <span
+                    style={{
+                      paddingTop: "7px",
+                      paddingLeft: "4px",
+                      paddingRight: "12px",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "black",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    ({cntrNo.length} cont)
+                  </span>
+                </Col>
+
+                <Col className="gutter-row" span={1}>
+                  <Button
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "17px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      textAlign: "center",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                  </Button>
+                </Col>
+              </Row>
+            </Form>
           </div>
         }
         content2={

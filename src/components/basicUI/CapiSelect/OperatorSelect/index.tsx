@@ -3,6 +3,7 @@ import { getCustomer } from "@/services/ca/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+import "@/components/styles/CustomSelect.scss";
 interface CustomSelectProps extends MySelectProps {
   isOpr?: boolean;
   isOwner?: boolean;
@@ -25,6 +26,8 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
+  | "maxTagCount"
+  | "maxTagPlaceholder"
 > & {
   cusType?: string;
 };
@@ -59,6 +62,8 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
   isAll,
   label,
   cusType,
+  maxTagCount,
+  maxTagPlaceholder,
 }) => {
   const [operators, setOperators] = useState<OperatorData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -174,6 +179,8 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
             };
           }),
         ]}
+        maxTagCount={maxTagCount} // Thêm maxTagCount
+        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
       />
     </div>
   );

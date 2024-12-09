@@ -2276,7 +2276,7 @@
     "norowdel": "Không có dòng nào được chọn để xóa."
   },
   "YardOperationChange": {
-    "searchCont": "Tìm kiếm cont",
+    "searchCont": "Tìm cont",
     "vesselYearVoyage": "Tàu / Năm / Chuyến",
     "containerNumber": "Số Container",
     "operator": "Hãng khai thác",
@@ -2425,7 +2425,8 @@
     "contfilter": "Lọc container",
     "delete": "Xóa dòng",
     "save": "Lưu",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "searchCont": "Tìm kiếm cont"
   },
   "EmptyManagement": {
     "add": "Thêm dòng mới",
@@ -2467,7 +2468,10 @@
     "area": "Khu vực",
     "YardDate": "Ngày vào bãi",
     "outYardDate": "Ngày ra bãi",
-    "blNumber": "Số BL"
+    "blNumber": "Số BL",
+    "noChangesToSave": "Không có thay đổi nào",
+    "errorUpdate": "Cập nhật thất bại!",
+    "searchCont": "Nạp dữ liệu cont"
   },
   "InternalNote": {
     "add": "Thêm dòng mới",
@@ -3625,7 +3629,12 @@
     "success": "Cập nhật thành công!",
     "failed": "Cập nhật thất bại!",
     "permitAll": "Phân quyền tất cả",
-    "notPermitAll": "Hủy phân quyền tất cả"
+    "notPermitAll": "Hủy phân quyền tất cả",
+    "pickCategory": "Chọn phân hệ",
+    "updateOk": "Cập nhật dữ liệu thành công",
+    "updateFailed": "Cập nhật dữ liệu thất bại!",
+    "noChange": "Không có thay đổi nào",
+    "selectRole": "Vui lòng chọn nhóm tài khoản!"
   },
   "SiderBerth": {
     "terminals_list": "Danh sách bến",
@@ -5755,5 +5764,24 @@
     "customsStatus": "Trạng Thái Hải Quan",
     "transferPort": "Cảng Chuyển",
     "deliveryPort": "Cảng Giao Nhận"
+  },
+  "CTransferPortSelect": {
+    "TO": "TO: Đầu - cuối xuất",
+    "TI": "TI: Đầu - cuối nhập",
+    "TS": "TS: Trung chuyển",
+    "DT": "DT: Vận tải nội địa",
+    "CFS": "CFS"
+  },
+  "CSolutionSelect": {
+    "pickUpFull": "Lấy nguyên",
+    "directImport": "Nhập giao thẳng",
+    "dropAtYard": "Hạ bãi",
+    "directExport": "Xuất giao thẳng",
+    "supplyEmpty": "Cấp rỗng",
+    "returnEmpty": "Trả rỗng",
+    "shipTransfer": "Chuyển tàu",
+    "storeEmpty": "Lưu rỗng",
+    "shipImport": "Nhập tàu",
+    "shipExport": "Xuất tàu"
   }
 }

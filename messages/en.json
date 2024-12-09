@@ -2406,7 +2406,8 @@
     "contfilter": "Container Filter",
     "delete": "Delete row",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "searchCont": "Search Cont"
   },
   "EmptyManagement": {
     "add": "Add new row",
@@ -2448,7 +2449,10 @@
     "YardDate": "Yard Date",
     "outYardDate": "Out Yard Date",
     "blNumber": "BL Number",
-    "sealNumber": "Seal Number"
+    "sealNumber": "Seal Number",
+    "noChangesToSave": "No changes to save",
+    "errorUpdate": "Error updated data!",
+    "searchCont": "Cont"
   },
   "InternalNote": {
     "add": "Add new row",
@@ -3604,7 +3608,11 @@
     "success": "Update successfully!",
     "failed": "Update failed!",
     "permitAll": "Apply permission for all",
-    "notPermitAll": "Not apply permission for all"
+    "notPermitAll": "Not apply permission for all",
+    "updateOk": "Data updated successfully",
+    "updateFailed": "Data updated failed!",
+    "noChange": "No changes to save",
+    "selectRole": "Please select role group"
   },
   "SiderBerth": {
     "terminals_list": "Terminals List",
@@ -5723,5 +5731,24 @@
     "customsStatus": "Customs Status",
     "transferPort": "Transfer Port",
     "deliveryPort": "Delivery Port"
+  },
+  "CTransferPortSelect": {
+    "TO": "TO:Trans-Terminal Out",
+    "TI": "TI:Trans-Terminal In",
+    "TS": "TS:Transhipment",
+    "DT": "DT:Domestic Transist",
+    "CFS": "CFS"
+  },
+  "CSolutionSelect": {
+    "pickUpFull": "Pick Up Full",
+    "directImport": "Direct Import",
+    "dropAtYard": "Drop at Yard",
+    "directExport": "Direct Export",
+    "supplyEmpty": "Supply Empty",
+    "returnEmpty": "Return Empty",
+    "shipTransfer": "Ship Transfer",
+    "storeEmpty": "Store Empty",
+    "shipImport": "Ship Import",
+    "shipExport": "Ship Export"
   }
 }
