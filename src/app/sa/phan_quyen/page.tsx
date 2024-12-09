@@ -110,6 +110,10 @@ function Permission() {
   const gridRefPermission = useRef<AgGridReact>(null);
   const fetchData = useCallback(
     async (roleName: string, searchTerm: string = "", moduleName: string) => {
+      if (!roleName) {
+        toast.warning(t("selectRole"));
+        return;
+      }
       try {
         const searchFilter: any = searchTerm
           ? [{ key: "roleName", type: "ilike", value: searchTerm }]
@@ -513,6 +517,7 @@ function Permission() {
           console.error("Update failed:", error);
         });
     } else {
+      toast.info(t("noChange"));
       console.log("No changes to save.");
     }
   };

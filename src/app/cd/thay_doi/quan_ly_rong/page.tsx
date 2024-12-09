@@ -215,7 +215,7 @@ const EmptyManagement: React.FC = () => {
                 {t("searchCont")}
               </Cbutton>
               <SearchContainer
-                isOpen={isSearchContainerOpen}
+                isOpen={isSearchContainerOpen}  
                 onClose={() => setIsSearchContainerOpen(false)}
                 onSubmit={(data) => {
                   setCntrNo(data);

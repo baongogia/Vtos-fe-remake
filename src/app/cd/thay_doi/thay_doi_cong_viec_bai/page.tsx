@@ -319,10 +319,14 @@ const YardOperationChange: React.FC = () => {
                           // Lấy giá trị fromDate và toDate dưới dạng ISO string
                           const fromDate = dates[0].toISOString();
                           const toDate = dates[1].toISOString();
-                          // Cập nhật lại giá trị form với ngày đã chuyển đổi
                           form.setFieldsValue({
                             fromDate,
                             toDate,
+                          });
+                        } else {
+                          form.setFieldsValue({
+                            fromDate: undefined,
+                            toDate: undefined,
                           });
                         }
                       }}

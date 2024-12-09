@@ -13,7 +13,7 @@ import { getGateOperation, updateGateOperation } from "@/services/cd/api";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Divider, Form, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -250,32 +250,13 @@ const VesselOperationChange: React.FC = () => {
             >
               {/* Input */}
               <Row gutter={12} align="middle" style={{ height: "50px" }}>
-                <Col className="gutter-row" span={1.2}>
-                  <div
-                    className=""
-                    style={{
-                      marginBottom: "20px",
-                    }}
-                  >
-                    {t("filterData")}
-                  </div>
-                </Col>
-                <Col className="gutter-row" span={5}>
-                  <Form.Item name="shipKey">
+                <Col className="gutter-row" span={6}>
+                  <Form.Item name="shipKey" style={{ margin: 0 }}>
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={0.4}>
-                  <Divider
-                    type="vertical"
-                    style={{
-                      marginBottom: "20px",
-                      height: "30px",
-                    }}
-                  />
-                </Col>
-                <Col className="gutter-row" span={12}>
-                  <Form.Item name="date">
+                <Col className="gutter-row" span={6}>
+                  <Form.Item name="date" style={{ margin: 0 }}>
                     <CRangePicker
                       style={{ width: "100%", height: "36px" }}
                       onChange={(dates) => {
@@ -283,44 +264,27 @@ const VesselOperationChange: React.FC = () => {
                           // Lấy giá trị fromDate và toDate dưới dạng ISO string
                           const fromDate = dates[0].toISOString();
                           const toDate = dates[1].toISOString();
-                          // Cập nhật lại giá trị form với ngày đã chuyển đổi
                           form.setFieldsValue({
                             fromDate,
                             toDate,
+                          });
+                        } else {
+                          form.setFieldsValue({
+                            fromDate: undefined,
+                            toDate: undefined,
                           });
                         }
                       }}
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={0.4}>
-                  <Divider
-                    type="vertical"
-                    style={{
-                      marginBottom: "20px",
-                      height: "36px",
-                    }}
-                  />
-                </Col>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="cntrNo">
+                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
                     <CInputLabel label={t("contnumber")} />
                   </Form.Item>
                 </Col>
-              </Row>
-
-              <Row gutter={12} style={{ display: "flex", height: "50px" }}>
-                <Col className="gutter-row" span={1}>
-                  <div
-                    style={{
-                      marginTop: "7px",
-                    }}
-                  >
-                    {t("job")}
-                  </div>
-                </Col>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="gateJob">
+                  <Form.Item name="gateJob" style={{ margin: 0 }}>
                     <CjobTypeSelect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("job")}`}
@@ -328,11 +292,7 @@ const VesselOperationChange: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col
-                  className="gutter-row"
-                  span={2}
-                  style={{ display: "flex", justifyContent: " flex-end" }}
-                >
+                <Col className="gutter-row" span={2}>
                   <Button
                     htmlType="submit"
                     className="btn-query"

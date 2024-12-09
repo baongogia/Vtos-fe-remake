@@ -726,10 +726,14 @@ const GateOperationChange: React.FC = () => {
                           // Lấy giá trị fromDate và toDate dưới dạng ISO string
                           const fromDate = dates[0].toISOString();
                           const toDate = dates[1].toISOString();
-                          // Cập nhật lại giá trị form với ngày đã chuyển đổi
                           form.setFieldsValue({
                             fromDate,
                             toDate,
+                          });
+                        } else {
+                          form.setFieldsValue({
+                            fromDate: undefined,
+                            toDate: undefined,
                           });
                         }
                       }}
@@ -750,7 +754,7 @@ const GateOperationChange: React.FC = () => {
                     <CoperatorSelect
                       isOpr
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("operator")}`}
+                      label={`${t("operator")}`}
                     />
                   </Form.Item>
                 </Col>
@@ -758,7 +762,7 @@ const GateOperationChange: React.FC = () => {
                   <Form.Item name="status" style={{ margin: 0 }}>
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={"F/E"}
+                      label={"F/E"}
                       options={[
                         { label: "F", value: "F" },
                         { label: "E", value: "E" },
@@ -772,7 +776,7 @@ const GateOperationChange: React.FC = () => {
                   <Form.Item name="isoSZTP" style={{ margin: 0 }}>
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("size")}`}
+                      label={`${t("size")}`}
                       options={[
                         { label: "*", value: "" },
                         { label: "20", value: "20" },
@@ -786,7 +790,7 @@ const GateOperationChange: React.FC = () => {
                   <Form.Item name="jobStatus" style={{ margin: 0 }}>
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={t("jobStatus")}
+                      label={t("jobStatus")}
                       options={[
                         { label: "A", value: "A" },
                         { label: "B", value: "B" },
@@ -799,7 +803,7 @@ const GateOperationChange: React.FC = () => {
                   <Form.Item name="groupCD" style={{ margin: 0 }}>
                     <CwGroupSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={t("group")}
+                      label={t("group")}
                     />
                   </Form.Item>
                 </Col>
