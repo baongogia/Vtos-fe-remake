@@ -1,18 +1,20 @@
 import { Col, Row, Spin } from "antd";
 import "./index.scss";
 import { useState } from "react";
+import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
+import { useSelector } from "react-redux";
 
 interface Module {
-  module_code: string;
-  module_name: string;
+  moduleCode: string;
+  moduleName: string;
 }
-const listModule: Module[] = JSON.parse(
-  `[{\"module_code\": \"CA\", \"module_name\": \"Category\"},{\"module_code\": \"OM\", \"module_name\": \"Operation Management\"},
-  {\"module_code\": \"MC\", \"module_name\": \"Monitoring and Control\"},{\"module_code\": \"YARD\", \"module_name\": \"Yard Planning\"},
-   {\"module_code\": \"SHIP\", \"module_name\": \"Ship Planning\"},{\"module_code\": \"CD\", \"module_name\": \"Change Data\"},{\"module_code\": \"BERTH\",
-    \"module_name\": \"Berth Planning\"}, {\"module_code\": \"HIS\", \"module_name\": \"His Viewer\"},{\"module_code\": \"RP\", \"module_name\": \"Statistical Report\"},
-    {\"module_code\": \"EDI\", \"module_name\": \"Electronic Data Interchange\"}, {\"module_code\": \"SA\", \"module_name\": \"System Administrators\"}]`
-);
+// const listModule: Module[] = JSON.parse(
+//   `[{\"module_code\": \"CA\", \"module_name\": \"Category\"},{\"module_code\": \"OM\", \"module_name\": \"Operation Management\"},
+//   {\"module_code\": \"MC\", \"module_name\": \"Monitoring and Control\"},{\"module_code\": \"YARD\", \"module_name\": \"Yard Planning\"},
+//    {\"module_code\": \"SHIP\", \"module_name\": \"Ship Planning\"},{\"module_code\": \"CD\", \"module_name\": \"Change Data\"},{\"module_code\": \"BERTH\",
+//     \"module_name\": \"Berth Planning\"}, {\"module_code\": \"HIS\", \"module_name\": \"His Viewer\"},{\"module_code\": \"RP\", \"module_name\": \"Statistical Report\"},
+//     {\"module_code\": \"EDI\", \"module_name\": \"Electronic Data Interchange\"}, {\"module_code\": \"SA\", \"module_name\": \"System Administrators\"}]`
+// );
 
 // Hàm xóa cookie
 const deleteCookie = (cookieName: string) => {
@@ -22,6 +24,7 @@ const deleteCookie = (cookieName: string) => {
 const ChooseCategory = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
   // Hàm điều hướng và xử lý loading
+  const { listModule } = useSelector(selectAuthLogin);
   const handleClick = async (module: string) => {
     setLoadingModule(module);
     const category = localStorage.getItem("selectedMenuItem");
@@ -81,17 +84,17 @@ const ChooseCategory = () => {
   return (
     <div className="category">
       <Row gutter={20}>
-        {listModule.map((module, index: number) => (
+        {listModule.map((module: Module, index: number) => (
           <Col
             key={index}
             span={index === listModule.length - 1 ? 24 : 12}
-            onClick={() => handleClick(module.module_code)}
+            onClick={() => handleClick(module.moduleCode)}
           >
             <div className="category__name">
-              {loadingModule === module.module_code ? (
+              {loadingModule === module.moduleCode ? (
                 <Spin />
               ) : (
-                module.module_name
+                module.moduleName
               )}
             </div>
           </Col>

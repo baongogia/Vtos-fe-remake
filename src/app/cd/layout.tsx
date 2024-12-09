@@ -7,6 +7,10 @@ import React, { useEffect, useState } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./index.scss";
+import { useRouter } from "next/navigation";
+import { getCookieDECODE } from "@/utils/client/getCookie";
+import { useSelector } from "react-redux";
+import { selectPermissions } from "@/lib/store/slices/permissions";
 const { Content } = Layout;
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
@@ -15,7 +19,49 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   const {
     token: { borderRadiusLG },
   } = theme.useToken();
+  const router = useRouter();
+  const [url, setUrl] = useState<string>(window.location.pathname); // Khởi tạo state để lưu URL hiện tại
+  const savedSubmodule = getCookieDECODE("submodule");
+  useEffect(() => {
+    const handleLocationChange = () => {
+      setUrl(window.location.pathname); // Cập nhật URL khi có sự thay đổi
+    };
 
+    // Lắng nghe sự kiện popstate khi URL thay đổi
+    window.addEventListener("popstate", handleLocationChange);
+
+    // Thêm sự kiện pushState và replaceState để bắt tất cả các thay đổi URL
+    const originalPushState = history.pushState;
+    history.pushState = (...args) => {
+      originalPushState.apply(history, args);
+      handleLocationChange(); // Cập nhật URL khi pushState được gọi
+    };
+
+    const originalReplaceState = history.replaceState;
+    history.replaceState = (...args) => {
+      originalReplaceState.apply(history, args);
+      handleLocationChange(); // Cập nhật URL khi replaceState được gọi
+    };
+
+    // Cleanup sự kiện khi component bị unmount
+    return () => {
+      window.removeEventListener("popstate", handleLocationChange);
+    };
+  }, []);
+  const selectSider = useSelector(selectPermissions);
+  const { permissions } = selectSider;
+  if (!permissions.permission) {
+    console.log("Permission cookie is missing.");
+    router.push("/");
+  }
+  const rsnames = permissions.permission.map((perm) => perm.props.rsname);
+  // Kiểm tra nếu URL có tồn tại trong permissions không
+  const hasPermission =
+    rsnames.some((rsname) => url.startsWith(`/${rsname}`)) ||
+    (savedSubmodule && url === savedSubmodule);
+  if (!hasPermission) {
+    router.push("/403");
+  }
   const [shipInfo, setShipInfo] = useState<{
     shipId: string;
     trip?: number;
