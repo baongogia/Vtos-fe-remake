@@ -42,9 +42,6 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const canAdd = normalizedScopes?.includes("create");
     const canSave = normalizedScopes?.includes("update");
     const canDelete = normalizedScopes?.includes("delete");
-
-    console.log(canAdd);
-
     // // Update scopes when selectedPermission changes
     // useEffect(() => {
     //   if (selectedPermission) {

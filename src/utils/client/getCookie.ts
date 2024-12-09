@@ -3,6 +3,15 @@ export function getCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
   return match ? match[2] : null;
 }
+export function getCookieDECODE(name: string): string | null {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) {
+    // Giải mã giá trị của cookie trước khi trả về
+    return decodeURIComponent(parts.pop()!.split(';').shift()!); // Giải mã giá trị
+  }
+  return null;
+}
 export function setCookie(name: string, value: any, days?: number): void {
   let expires = "";
   if (days !== undefined) {
