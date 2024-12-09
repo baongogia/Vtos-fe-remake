@@ -113,7 +113,7 @@ const ConfirmShipInformation: React.FC = () => {
   }
 
   return (
-    <div className="confirmShipInfor">
+    <div className="confirmShipInfor-area">
       <Modal
         title="Add Rows"
       >
