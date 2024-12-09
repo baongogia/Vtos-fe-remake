@@ -36,7 +36,7 @@ const permissionsSlice = createSlice({
         (item) => item.props.rsname === action.payload
       );
       // Gán kết quả tìm được vào selectedPermission
-      state.selectedPermission = foundPermission || undefined;
+      state.selectedPermission = foundPermission ?? undefined;
     },
   },
 });

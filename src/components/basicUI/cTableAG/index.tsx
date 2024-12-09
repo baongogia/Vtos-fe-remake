@@ -43,7 +43,7 @@ interface AgGridComponentProps {
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
-  rowData,
+  rowData = [],
   columnDefs,
   onCellValueChanged,
   onRowDoubleClicked,

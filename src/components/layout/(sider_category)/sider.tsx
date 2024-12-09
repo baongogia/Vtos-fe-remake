@@ -277,6 +277,7 @@ const SiderCate: React.FC<SiderMainProps> = ({
     setHoveredItem(null);
   };
   const handleClick = (key: string) => {
+    document.cookie = `_url=${moduleData[key].link}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
     setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
     // localStorage.removeItem(`activeIndex_${key}`); // Xóa activeIndex liên quan
     Object.keys(localStorage).forEach((key) => {

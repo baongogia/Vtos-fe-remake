@@ -73,6 +73,7 @@ const ChooseCategory = () => {
         window.location.href = "/edi";
         break;
       case "SA":
+        document.cookie = `_url=/sa/nguoi_dung; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
         window.location.href = "/sa/nguoi_dung";
         break;
       default:

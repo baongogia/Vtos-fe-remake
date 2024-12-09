@@ -26,15 +26,17 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const t = useTranslations("ActionButtons");
     const dispatch = useDispatch();
     const url = getCookie("_url");
+
     const urlMain = url?.toString().replace(/^\/+/, "");
     // Get selectedPermission from Redux store
     const { selectedPermission } = useSelector(selectPermissions);
+
     useEffect(() => {
       if (urlMain) {
         // Dispatch the action to find the permission by rsname
         dispatch(checkPermissionByRsname(urlMain));
       }
-    }, [dispatch, urlMain]);;
+    }, [dispatch, urlMain]);
     const normalizedScopes = selectedPermission?.props?.scopes.map((scope) =>
       scope.toLowerCase()
     );
@@ -42,6 +44,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const canAdd = normalizedScopes?.includes("create");
     const canSave = normalizedScopes?.includes("update");
     const canDelete = normalizedScopes?.includes("delete");
+
     // // Update scopes when selectedPermission changes
     // useEffect(() => {
     //   if (selectedPermission) {
