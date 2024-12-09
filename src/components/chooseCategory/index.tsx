@@ -91,10 +91,10 @@ const ChooseCategory = () => {
             onClick={() => handleClick(module.moduleCode)}
           >
             <div className="category__name">
-              {loadingModule === module.moduleCode ? (
+              {loadingModule === module?.moduleCode ? (
                 <Spin />
               ) : (
-                module.moduleName
+                module?.moduleName
               )}
             </div>
           </Col>

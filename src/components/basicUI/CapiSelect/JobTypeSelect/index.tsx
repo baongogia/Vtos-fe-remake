@@ -23,6 +23,8 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
+  | "maxTagCount"
+  | "maxTagPlaceholder"
 >;
 
 type JobTypeData = {
@@ -47,6 +49,8 @@ const CjobTypeSelect: React.FC<CustomSelectProps> = ({
   isNameYard,
   isNameQuay,
   label,
+  maxTagCount,
+  maxTagPlaceholder,
 }) => {
   const [jobTypes, setjobTypes] = useState<JobTypeData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -109,6 +113,8 @@ const CjobTypeSelect: React.FC<CustomSelectProps> = ({
             };
           }),
         ]}
+        maxTagCount={maxTagCount} // Thêm maxTagCount
+        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
       />
     </div>
   );

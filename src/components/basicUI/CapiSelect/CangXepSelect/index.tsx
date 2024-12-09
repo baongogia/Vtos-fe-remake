@@ -15,6 +15,8 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
+  | "maxTagCount"
+  | "maxTagPlaceholder"
 > & {
   label?: string;
 };
@@ -34,6 +36,8 @@ const CPortSelect: React.FC<MySelectProps> = ({
   className,
   mode,
   label,
+  maxTagCount,
+  maxTagPlaceholder,
 }) => {
   const [pod, setPod] = useState<podData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -91,6 +95,8 @@ const CPortSelect: React.FC<MySelectProps> = ({
             label: port.portCD,
           })),
         ]}
+        maxTagCount={maxTagCount} // Thêm maxTagCount
+        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
       />
     </div>
   );

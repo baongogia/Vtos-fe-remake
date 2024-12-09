@@ -336,7 +336,7 @@ function General() {
   }
 
   return (
-    <div className="yardInventoryStatistics_General">
+    <div className="yardInventoryStatistics_General-area">
       <LayoutContent
         layoutType={1}
         content1={

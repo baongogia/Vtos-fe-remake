@@ -52,7 +52,7 @@ function BargeExport() {
       <LayoutContent
         layoutType={3}
         content1={
-          <div className="bargeExport-component">
+          <div className="bargeExport-area">
             <div className="ship-input">
             <InputShip />
             </div>

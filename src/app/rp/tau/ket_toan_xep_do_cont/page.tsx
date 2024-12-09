@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Button, Col, Divider, Form, Row } from "antd";
+import { Button, Col, Divider, Form, Row, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
 import LayoutContent from "@/components/layoutContent";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -10,11 +10,12 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import { useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import Cselect from "@/components/basicUI/Cselect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import { IoPrint } from "react-icons/io5";
+import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
+import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
 
 function ContainerLoadingUnloadingReconciliation() {
   const t = useTranslations("ContainerLoadingUnloadingReconciliation");
@@ -190,6 +191,16 @@ function ContainerLoadingUnloadingReconciliation() {
                           style={{ width: "100%", height: "36px" }}
                           label={`${t("operator")}`}
                           mode="multiple"
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues.map(({ label }) => label).join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
                         />
                       </Form.Item>
                     </Col>
@@ -197,21 +208,23 @@ function ContainerLoadingUnloadingReconciliation() {
                       <Form.Item
                         name="job"
                       >
-                        <Cselect
+                        <CjobTypeSelect
                           mode="multiple"
                           label={t("job")}
                           style={{
                             width: "100%",
                             height: "36px",
                           }}
-                          options={[
-                            { value: "*", label: "*" },
-                            { value: "1", label: t("ds") },
-                            { value: "2", label: t("ld") },
-                            { value: "3", label: t("ss") },
-                            { value: "4", label: t("sd") },
-                            { value: "5", label: t("sl") },
-                          ]}
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues.map(({ label }) => label).join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
                         />
                       </Form.Item>
                     </Col>
@@ -225,6 +238,16 @@ function ContainerLoadingUnloadingReconciliation() {
                           style={{ width: "100%", height: "36px" }}
                           label={`${t("loadingPort")}`}
                           mode="multiple"
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues.map(({ label }) => label).join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
                         />
                       </Form.Item>
                     </Col>
@@ -236,6 +259,16 @@ function ContainerLoadingUnloadingReconciliation() {
                           style={{ width: "100%", height: "36px" }}
                           label={`${t("dischargePort")}`}
                           mode="multiple"
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues.map(({ label }) => label).join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
                         />
                       </Form.Item>
                     </Col>
@@ -245,7 +278,7 @@ function ContainerLoadingUnloadingReconciliation() {
                       <Form.Item
                         name="solutionList"
                       >
-                        <Cselect
+                        {/* <Cselect
                           mode="multiple"
                           label={t("solutionList")}
                           style={{
@@ -259,6 +292,21 @@ function ContainerLoadingUnloadingReconciliation() {
                             { value: "3", label: t("shipExport") },
                             { value: "4", label: t("xgth") },
                           ]}
+                        /> */}
+                        <CSolutionSelect
+                          mode="multiple"
+                          style={{ width: "100%", height: "36px" }}
+                          label={t("solutionList")}
+                          maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                          maxTagPlaceholder={(omittedValues) => (
+                            <Tooltip
+                              overlayStyle={{ pointerEvents: "none" }}
+                              title={omittedValues.map(({ label }) => label).join(", ")}
+                            >
+                              <span>+{omittedValues.length} more</span>
+                            </Tooltip>
+                          )}
+                          allowClear
                         />
                       </Form.Item>
                     </Col>

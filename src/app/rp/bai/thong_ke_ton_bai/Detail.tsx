@@ -5,7 +5,6 @@ import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
@@ -39,6 +38,10 @@ import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CYardSelect from "@/components/basicUI/CapiSelect/YardSelect";
+import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSelect";
+import CDeliveryPortSelect from "@/components/basicUI/CapiSelect/DeliveryPortSelect";
+import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
+import CSizeSelect from "@/components/basicUI/CapiSelect/SizeSelect";
 
 export interface Detail {
   oprCD: string; // Hãng khai thác
@@ -140,7 +143,7 @@ function Detail() {
       declarationNum: `DECL${index + 1}`, // Số tờ khai
     }))
   );
-  
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cntrNo", headerName: t("cntrNo"), editable: true },
@@ -190,31 +193,13 @@ function Detail() {
     ],
     [t]
   );
-  
+
 
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-
-  const allOptions = ["20", "20HC", "40", "40HC", "45", "48"];
-
-  const handleChange = (values: string[]) => {
-    if (values.includes("all")) {
-      // Nếu chọn "All", chọn tất cả các option còn lại
-      setSelectedValues(["all", ...allOptions]);
-    } else {
-      // Nếu không chọn "All", loại bỏ "All" khỏi các giá trị đã chọn
-      const filteredValues = values.filter(val => val !== "all");
-      setSelectedValues(filteredValues);
-
-      // Kiểm tra nếu tất cả các option còn lại đều được chọn, thì tự động tick "All"
-      if (allOptions.every(option => filteredValues.includes(option))) {
-        setSelectedValues(["all", ...filteredValues]);
-      }
-    }
-  };
 
   const handleCheckboxChange = (checkedValues: any) => {
     if (checkedValues.includes("all")) {
@@ -232,7 +217,7 @@ function Detail() {
     return null; // Tránh render trên server
   }
   return (
-    <div className="yardInventoryStatistics_Detail">
+    <div className="yardInventoryStatistics_Detail-area">
       <LayoutContent
         layoutType={4}
         content1={
@@ -272,7 +257,7 @@ function Detail() {
                           gap: "6px",
                           width: "100%"
                         }}> */}
-                          <div
+                        <div
                           style={{
                             border: "1px solid #d9d9d9",
                             padding: "5px 12px 12px 12px",
@@ -283,24 +268,24 @@ function Detail() {
                             gap: "6px",
                             width: "100%"
                           }}
-                          >
-                            {/* <h4>{t("time")}</h4> */}
-                            <Form.Item name="time" style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
-                              <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
-                                <Radio.Group
-                                  style={{ display: "flex", gap: "12px", width: "100%" }}
-                                >
-                                  <Radio value="nowDate" style={{ width: "100%" }}>
-                                    {t("nowDate")}
-                                  </Radio>
-                                  <Radio value="reportDate" style={{ width: "100%" }}>
-                                    {t("reportDate")}
-                                  </Radio>
-                                </Radio.Group>
-                                <CdatePicker defaultValue={dayjs()} style={{ width: "100%" }} />
-                              </div>
-                            </Form.Item>
+                        >
+                          {/* <h4>{t("time")}</h4> */}
+                          <Form.Item name="time" style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
+                              <Radio.Group
+                                style={{ display: "flex", gap: "12px", width: "100%" }}
+                              >
+                                <Radio value="nowDate" style={{ width: "100%" }}>
+                                  {t("nowDate")}
+                                </Radio>
+                                <Radio value="reportDate" style={{ width: "100%" }}>
+                                  {t("reportDate")}
+                                </Radio>
+                              </Radio.Group>
+                              <CdatePicker defaultValue={dayjs()} style={{ width: "100%" }} />
                             </div>
+                          </Form.Item>
+                        </div>
                         {/* </Col> */}
                       </div>
                       <div style={{ width: "82%", display: "flex", gap: "12px", flexDirection: "column", justifyContent: "end" }}>
@@ -312,24 +297,13 @@ function Detail() {
                           </Col>
                           <Col style={{ width: "20%" }}>
                             <Form.Item name="size">
-                              <Cselect
+                              <CSizeSelect
                                 mode="multiple"
                                 label={t("size")}
                                 style={{
                                   width: "100%",
                                   height: "36px",
                                 }}
-                                options={[
-                                  { value: "allSize", label: "All" },
-                                  { value: "20", label: "20'" },
-                                  { value: "20HC", label: "20' HC" },
-                                  { value: "40", label: "40'" },
-                                  { value: "40HC", label: "40' HC" },
-                                  { value: "45", label: "45'" },
-                                  { value: "48", label: "48'" },
-                                ]}
-                                value={selectedValues}
-                                onChange={handleChange}
                                 maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
                                 maxTagPlaceholder={(omittedValues) => (
                                   <Tooltip
@@ -339,6 +313,7 @@ function Detail() {
                                     <span>+{omittedValues.length} more</span>
                                   </Tooltip>
                                 )}
+                                allowClear
                               />
                             </Form.Item>
                           </Col>
@@ -478,7 +453,7 @@ function Detail() {
                         <Form.Item
                           name="daysOfYardStorage"
                         >
-                          <CInputLabel label={t("daysOfYardStorage")} type="number" /> 
+                          <CInputLabel label={t("daysOfYardStorage")} type="number" />
                           {/* >=  */}
                         </Form.Item>
                       </Col>
@@ -487,28 +462,9 @@ function Detail() {
                         <Form.Item
                           name="solution"
                         >
-                          <Cselect
-                            mode="multiple"
+                          <CSolutionSelect
+                            style={{ width: "100%", height: "36px" }}
                             label={t("solution")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                            options={[
-                              { value: "*", label: t("all") },
-                              { value: "1", label: t("pickUpFull") },
-                              { value: "2", label: t("directImport") },
-                              { value: "3", label: t("dropAtYard") },
-                              { value: "4", label: t("directExport") },
-                              { value: "5", label: t("supplyEmpty") },
-                              { value: "6", label: t("returnEmpty") },
-                              { value: "7", label: t("shipTransfer") },
-                              { value: "8", label: t("storeEmpty") },
-                              { value: "9", label: t("shipImport") },
-                              { value: "10", label: t("shipExport") },
-                            ]}
-                            value={selectedValues}
-                            onChange={handleChange}
                           />
                         </Form.Item>
                       </Col>
@@ -517,22 +473,9 @@ function Detail() {
                         <Form.Item
                           name="transferPort"
                         >
-                          <Cselect
-                            mode="multiple"
-                            label={t("transferPort")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                            options={[
-                              { value: "1", label: t("TO:Trans-Terminal Out") },
-                              { value: "2", label: t("TI:Trans-Terminal In") },
-                              { value: "3", label: t("TS:Transhipment") },
-                              { value: "4", label: t("DT:Domestic Transist") },
-                              { value: "5", label: t("CFS:CFS") },
-                            ]}
-                            value={selectedValues}
-                            onChange={handleChange}
+                          <CTransferPortSelect
+                            style={{ width: "100%", height: "36px" }}
+                            label={`${t("transferPort")}`}
                           />
                         </Form.Item>
                       </Col>
@@ -540,22 +483,9 @@ function Detail() {
                         <Form.Item
                           name="deliveryPort"
                         >
-                          <Cselect
-                            mode="multiple"
-                            label={t("deliveryPort")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                            options={[
-                              { value: "1", label: t("DVU") },
-                              { value: "2", label: t("GFT") },
-                              { value: "3", label: t("GIC") },
-                              { value: "4", label: t("GLC") },
-                              { value: "5", label: t("GRP") },
-                            ]}
-                            value={selectedValues}
-                            onChange={handleChange}
+                          <CDeliveryPortSelect
+                            style={{ width: "100%", height: "36px" }}
+                            label={`${t("transferPort")}`}
                           />
                         </Form.Item>
                       </Col>
@@ -564,8 +494,8 @@ function Detail() {
                           name="pod"
                         >
                           <CPodSelect
-                          style={{ width: "100%", height: "36px" }}
-                          label={`${t("loadingPort")}`}
+                            style={{ width: "100%", height: "36px" }}
+                            label={`${t("loadingPort")}`}
                           />
                         </Form.Item>
                       </Col>
@@ -574,53 +504,53 @@ function Detail() {
                           name="fpod"
                         >
                           <CportFpodSelect
-                          style={{ width: "100%", height: "36px" }}
-                          label={`${t("destinationPort")}`}
+                            style={{ width: "100%", height: "36px" }}
+                            label={`${t("destinationPort")}`}
                           />
                         </Form.Item>
                       </Col>
                     </div>
                     <Col style={{ width: "fit-content" }}>
-                          <div
-                            style={{
-                              border: "1px solid #d9d9d9",
-                              padding: "6px 12px",
-                              height: "auto",
-                              borderRadius: "4px",
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: "6px",
-                              width: "fit-content"
-                            }}
-                          >
-                            <h4>{t("shellStatus")}</h4>
-                            <Form.Item name="time" style={{ display: "flex", gap: "12px" }}>
-                              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                                <Checkbox.Group
-                                  style={{ display: "flex", gap: "12px" }}
-                                  value={selectedValues} 
-                                  onChange={handleCheckboxChange}
-                                >
-                                  <CcheckBox value="all">
-                                    {t("all")}
-                                  </CcheckBox>
-                                  <CcheckBox value="good">
-                                    {t("good")}
-                                  </CcheckBox>
-                                  <CcheckBox value="normal">
-                                    {t("normal")}
-                                  </CcheckBox>
-                                  <CcheckBox value="minorDamage">
-                                    {t("minorDamage")}
-                                  </CcheckBox>
-                                  <CcheckBox value="severeDamage">
-                                    {t("severeDamage")}
-                                  </CcheckBox>
-                                </Checkbox.Group>
-                              </div>
-                            </Form.Item>
+                      <div
+                        style={{
+                          border: "1px solid #d9d9d9",
+                          padding: "6px 12px",
+                          height: "auto",
+                          borderRadius: "4px",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "6px",
+                          width: "fit-content"
+                        }}
+                      >
+                        <h4>{t("shellStatus")}</h4>
+                        <Form.Item name="time" style={{ display: "flex", gap: "12px" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                            <Checkbox.Group
+                              style={{ display: "flex", gap: "12px" }}
+                              value={selectedValues}
+                              onChange={handleCheckboxChange}
+                            >
+                              <CcheckBox value="all">
+                                {t("all")}
+                              </CcheckBox>
+                              <CcheckBox value="good">
+                                {t("good")}
+                              </CcheckBox>
+                              <CcheckBox value="normal">
+                                {t("normal")}
+                              </CcheckBox>
+                              <CcheckBox value="minorDamage">
+                                {t("minorDamage")}
+                              </CcheckBox>
+                              <CcheckBox value="severeDamage">
+                                {t("severeDamage")}
+                              </CcheckBox>
+                            </Checkbox.Group>
                           </div>
-                        </Col>
+                        </Form.Item>
+                      </div>
+                    </Col>
                     <Col
                       span={2}
                       style={{

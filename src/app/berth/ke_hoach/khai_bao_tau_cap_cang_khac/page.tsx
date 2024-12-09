@@ -23,7 +23,7 @@ const DeclareShipAnotherPort: React.FC = () => {
   };
 
   return (
-    <div className="declareShipAnotherPort">
+    <div className="declareShipAnotherPort-area">
       <div style={{ display: "flex", gap: "12px" }}>
         <div style={{ width: "100%" }}>
           <LayoutContent
