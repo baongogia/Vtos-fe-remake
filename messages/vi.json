@@ -2516,11 +2516,11 @@
     "searchCont": "Nạp dữ liệu container"
   },
   "ContainerInternalNote": {
+    "orderNumber": "Số lệnh",
+    "inspectionGoods": "Hãng khai thác",
     "orderInfo": "Thông tin đơn hàng",
     "emptyOrder": "Lệnh cấp rỗng",
     "cargoOrder": "Lệnh đóng hàng",
-    "orderNumber": "Số đơn hàng",
-    "inspectionGoods": "Hãng kiểm tra",
     "bookingNumber": "Số đặt hàng",
     "status": "Trạng thái",
     "seal": "Số niêm chì",
@@ -2539,7 +2539,14 @@
     "newYardPosition": "Vị trí bãi mới",
     "newShellCondition": "Tình trạng vỏ mới",
     "newPlan": "Phương án mới",
-    "newBookingNumber": "Số đặt hàng mới"
+    "newBookingNumber": "Số đặt hàng mới",
+    "query": "Truy vấn",
+    "missingCntrNo": "Vui lòng nhập số container",
+    "missingEirNo": "Vui lòng nhập số lệnh",
+    "error": "Tải dữ liệu thất bại",
+    "ssOrderNo": "Số lệnh",
+    "check": "Kiểm tra",
+    "iso": "Kích cỡ ISO"
   },
   "EmptyContainerReleaseChange": {
     "commandNo": "Số lệnh",
@@ -2629,7 +2636,22 @@
     "ctnClass": "Hướng container",
     "search": "Tìm kiếm container...",
     "query": "Truy vấn",
-    "ctnInfor": "Thông tin container"
+    "ctnInfor": "Thông tin container",
+    "cmdCD": "Mã CMD",
+    "sealNo": "Số niêm phong",
+    "sealNo1": "Số niêm phong 1",
+    "sealNo2": "Số niêm phong 2",
+    "eirNo": "Số EIR",
+    "IsLocal": "Là hàng nội địa",
+    "dMode": "Phương án giao nhận",
+    "dMethod": "Phương thức giao nhận",
+    "dModeOut": "Phương án xuất",
+    "dMethodOut": "Phương thức xuất",
+    "cTLHQ": "C TLHQ",
+    "cXBay": "C XBay",
+    "cXRow": "C XRow",
+    "cXTier": "C XTier",
+    "datasave": "Update thành công"
   },
   "ContainerHoldAtPort": {
     "search": "Tìm kiếm container...",
@@ -3614,6 +3636,8 @@
     "pre_planning": "Pre Planning"
   },
   "Permission": {
+    "selectRole": "Vui lòng chọn nhóm tài khoản!",
+    "noChangesToSave": "Không có thay đổi nào!",
     "userID": "Mã Người Dùng",
     "userName": "Tên Người Dùng",
     "pickAccountGroup": "Chọn Nhóm Tài Khoản",
@@ -3633,8 +3657,7 @@
     "pickCategory": "Chọn phân hệ",
     "updateOk": "Cập nhật dữ liệu thành công",
     "updateFailed": "Cập nhật dữ liệu thất bại!",
-    "noChange": "Không có thay đổi nào",
-    "selectRole": "Vui lòng chọn nhóm tài khoản!"
+    "noChange": "Không có thay đổi nào"
   },
   "SiderBerth": {
     "terminals_list": "Danh sách bến",
