@@ -13,7 +13,7 @@ import {
   getUserGroup,
   updatePermission,
 } from "@/services/sa/api";
-import { ColDef } from "@ag-grid-community/core";
+import { ColDef, CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Row } from "antd";
 import { useForm } from "antd/es/form/Form";
@@ -107,6 +107,7 @@ function Permission() {
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
   const [searchTerm] = useState("");
+  const [editedRows, setEditedRows] = useState<dtoPermission[]>([]);
   const gridRefPermission = useRef<AgGridReact>(null);
   const fetchData = useCallback(
     async (roleName: string, searchTerm: string = "", moduleName: string) => {
@@ -142,120 +143,123 @@ function Permission() {
     fetchDataUser(roleName, searchTerm2);
   };
 
-  const columnDefs: ColumnDef[] = [
-    {
-      headerName: t("menu"),
-      field: "menu",
-      editable: false,
-      flex: 2,
-      cellStyle: (params) => {
-        if (params.data.type === "child") {
-          return { display: "none" };
-        }
-        return { display: "block" };
-      },
-      cellRenderer: (params: CellRendererParams) => {
-        if (params.data.type === "parent") {
-          return (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                cursor: "pointer",
-              }}
-              onClick={() => handleRowClick(params.data)}
-            >
-              {params.value}
-              <span
-                className={`${params.data.isExpanded ? "open" : "closed"}`}
+  const columnDefs: ColumnDef[] = useMemo(
+    () => [
+      {
+        headerName: t("menu"),
+        field: "menu",
+        editable: false,
+        flex: 2,
+        cellStyle: (params) => {
+          if (params.data.type === "child") {
+            return { display: "none" };
+          }
+          return { display: "block" };
+        },
+        cellRenderer: (params: CellRendererParams) => {
+          if (params.data.type === "parent") {
+            return (
+              <div
                 style={{
-                  marginLeft: "4px",
-                  marginBottom: "2px",
                   display: "flex",
-                  justifyContent: "center",
                   alignItems: "center",
-                  transition: "all 1s",
+                  cursor: "pointer",
                 }}
+                onClick={() => handleRowClick(params.data)}
               >
-                <IoChevronUp size={20} />
-              </span>
-            </div>
-          );
-        } else if (params.data.type === "child") {
-          return <div style={{ paddingLeft: "20px" }}>{params.value}</div>;
-        }
-        return <span>{params.value}</span>;
+                {params.value}
+                <span
+                  className={`${params.data.isExpanded ? "open" : "closed"}`}
+                  style={{
+                    marginLeft: "4px",
+                    marginBottom: "2px",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    transition: "all 1s",
+                  }}
+                >
+                  <IoChevronUp size={20} />
+                </span>
+              </div>
+            );
+          } else if (params.data.type === "child") {
+            return <div style={{ paddingLeft: "20px" }}>{params.value}</div>;
+          }
+          return <span>{params.value}</span>;
+        },
       },
-    },
-    {
-      headerName: t("function"),
-      field: "function",
-      flex: 2,
-      editable: false,
-    },
-    {
-      headerName: t("all"),
-      field: "all",
-      flex: 1,
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+      {
+        headerName: t("function"),
+        field: "function",
+        flex: 2,
+        editable: false,
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "all", params.newValue),
-    },
-    {
-      headerName: t("view"),
-      field: "view",
-      flex: 1,
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+      {
+        headerName: t("all"),
+        field: "all",
+        flex: 1,
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+        onCellValueChanged: (params) =>
+          handleCheckboxChange(params.data, "all", params.newValue),
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "view", params.newValue),
-    },
-    {
-      headerName: t("add"),
-      field: "create",
-      flex: 1,
+      {
+        headerName: t("view"),
+        field: "view",
+        flex: 1,
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+        onCellValueChanged: (params) =>
+          handleCheckboxChange(params.data, "view", params.newValue),
+      },
+      {
+        headerName: t("add"),
+        field: "create",
+        flex: 1,
 
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+        onCellValueChanged: (params) =>
+          handleCheckboxChange(params.data, "create", params.newValue),
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "create", params.newValue),
-    },
-    {
-      headerName: t("edit"),
-      field: "update",
-      flex: 1,
+      {
+        headerName: t("edit"),
+        field: "update",
+        flex: 1,
 
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+        onCellValueChanged: (params) =>
+          handleCheckboxChange(params.data, "update", params.newValue),
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "update", params.newValue),
-    },
-    {
-      headerName: t("delete"),
-      field: "delete",
-      flex: 1,
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+      {
+        headerName: t("delete"),
+        field: "delete",
+        flex: 1,
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+        onCellValueChanged: (params) =>
+          handleCheckboxChange(params.data, "delete", params.newValue),
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "delete", params.newValue),
-    },
-  ];
+    ],
+    [t, gridData]
+  );
 
   const scopeKeyMapping: Record<string, string> = {
     View: "view",
@@ -367,10 +371,28 @@ function Permission() {
           }
           return acc;
         }, [] as (dtoPermission & { type: string; isExpanded: boolean })[]);
-        setGridData(flattenedData); // Cập nhật danh sách hiển thị
+        setGridData((prevData) => {
+          if (JSON.stringify(prevData) !== JSON.stringify(flattenedData)) {
+            return flattenedData;
+          }
+          return prevData;
+        });
       }
     }
   };
+
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.id === event.data.id);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.id === event.data.id ? { ...event.data } : row
+        );
+      }
+      return [...prev, { ...event.data }];
+    });
+  }, []);
+
   const handleCheckboxChange = useCallback(
     (
       row: dtoPermission & { type: string; isExpanded: boolean },
@@ -426,7 +448,7 @@ function Permission() {
     [gridData]
   );
 
-  const handlePermissionForAll = () => {
+  const handlePermissionForAll = async () => {
     const updatedGridData = gridData.map((item) => {
       if (item.type === "parent") {
         const updatedFields = {
@@ -472,60 +494,66 @@ function Permission() {
     create: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
   };
 
-  const onSave = (roleNameString: string = "{roleName}") => {
-    // Xử lý và tạo payload cần thiết
-    const resourcesToUpdate = gridData
-      .filter(
-        (item) => item.type === "child" && Object.values(item).includes(true)
-      ) // Lọc các item có ít nhất 1 checkbox ticked
-      .map((item) => {
-        // Lọc các checkbox đã ticked và tạo array scopeIds tương ứng
-        const selectedScopes = Object.keys(item)
-          .filter(
-            (key) => key !== "menu" && key !== "function" && item[key] === true
-          ) // Lọc các checkbox được tick
-          .map((key) => {
-            if (key === "view") return scopeMapping["view"];
-            if (key === "create") return scopeMapping["create"];
-            if (key === "delete") return scopeMapping["delete"];
-            if (key === "update") return scopeMapping["update"];
-            return null; // Trả về null nếu quyền không hợp lệ
-          })
-          .filter((scope) => scope !== null); // Loại bỏ các giá trị null khỏi mảng
+  const onSave = useCallback(
+    async (roleNameString: string = "{roleName}") => {
+      if (editedRows.length === 0) {
+        toast.warning(t("noChangesToSave"));
+        return;
+      }
+      const resourcesToUpdate = editedRows
+        .filter(
+          (item) => item.type === "child" && Object.values(item).includes(true)
+        )
+        .map((item) => {
+          const selectedScopes = Object.keys(item)
+            .filter(
+              (key) =>
+                key !== "menu" && key !== "function" && item[key] === true
+            ) // Filter by checked boxes
+            .map((key) => {
+              if (key === "view") return scopeMapping["view"];
+              if (key === "create") return scopeMapping["create"];
+              if (key === "delete") return scopeMapping["delete"];
+              if (key === "update") return scopeMapping["update"];
+              return null;
+            })
+            .filter((scope) => scope !== null); // Remove invalid values
 
-        // Nếu có ít nhất 1 quyền được chọn, tạo đối tượng payload
-        if (selectedScopes.length > 0) {
-          return {
-            resourceId: item.id,
-            scopeIds: selectedScopes,
-            roleName: form.getFieldValue("roleName"),
-          };
-        }
-        return null; // Nếu không có quyền nào được chọn, trả về null
-      })
-      .filter((item) => item !== null); // Loại bỏ các item null (nếu không có quyền nào được chọn)
-
-    // Gọi hàm updatePermission và truyền resourcesToUpdate vào
-    if (resourcesToUpdate.length > 0) {
-      updatePermission(roleNameString, resourcesToUpdate)
-        .then((response) => {
-          toast.success(t("updateOk"));
-          console.log("Update success:", response);
+          if (selectedScopes.length > 0) {
+            return {
+              resourceId: item.id,
+              scopeIds: selectedScopes,
+              roleName: form.getFieldValue("roleName"),
+            };
+          }
+          return null;
         })
-        .catch((error) => {
-          toast.error(t("updateFailed"));
-          console.error("Update failed:", error);
-        });
-    } else {
-      toast.info(t("noChange"));
-      console.log("No changes to save.");
-    }
-  };
+        .filter((item) => item !== null); // Remove null items
 
-  const toggleAllPermissions = () => {
+      try {
+        // Perform the update request
+        await updatePermission(roleNameString, resourcesToUpdate);
+        toast.success(t("updateOk"));
+
+        // Cập nhật gridData với dữ liệu đã chỉnh sửa
+        setGridData((prevGridData) =>
+          prevGridData.map((item) => {
+            const updatedRow = editedRows.find((row) => row.id === item.id);
+            return updatedRow ? { ...item, ...updatedRow } : item;
+          })
+        );
+        setEditedRows([]);
+      } catch (error) {
+        toast.error(t("updateFailed" + error));
+      }
+    },
+    [editedRows, t]
+  );
+
+  const toggleAllPermissions = useCallback(() => {
     setIsAllPermissions((prev) => !prev);
     handlePermissionForAll();
-  };
+  }, [handlePermissionForAll]);
 
   useEffect(() => {
     if (gridRefPermission.current) {
@@ -640,6 +668,7 @@ function Permission() {
               rowData={gridData}
               columnDefs={columnDefs}
               gridRef={gridRefPermission}
+              onCellValueChanged={onCellValueChanged}
               maxRowsVisible={12}
               columnFlex={0}
             />
