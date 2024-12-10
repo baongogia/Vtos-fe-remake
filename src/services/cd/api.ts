@@ -6,6 +6,7 @@ import { dtoYardOperation } from "@/model/cd/thay_doi/yardOperation";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoManageEmpty } from "@/model/cd/thay_doi/manageEmpty";
+import { dtoUpdateContainerListChange } from "@/model/cd/container/containerListChange";
 
 //Loại công việc
 export const getAllJobType = () => {
@@ -186,16 +187,51 @@ export const getTerminalHoldCont = (
 // thay đôi danh sách container
 export const getContainerList = (
   searchFilter: SearchFilter[] = [],
-  contSize?: [],
-  contProperty?: []
+  contSize?: string[],
+  contProperty?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/changeData/data-container-list-change?${queryString}`;
-  if (contSize !== undefined) {
+  if (contSize !== undefined || contSize !== null) {
     url += `&contSize=${contSize}`;
   }
-  if (contProperty !== undefined) {
+  if (contProperty !== undefined || contProperty !== null) {
     url += `&contProperty=${contProperty}`;
   }
+  return api.get(url);
+};
+export const updateContainerLisstChage = (
+  id: string,
+  data: dtoUpdateContainerListChange
+) => {
+  return api.put(`/v1/changeData/data-container-list-change/${id}`, data);
+};
+export const getChangeContInEir = (cntrNo: string, eirNo: string) => {
+  const url = `/v1/changeData/change-cont-in-eir?cntrNo=${cntrNo}&eirNo=${eirNo}`;
+  return api.get(url);
+};
+
+export const getLenhDongHang = (cntrNo: string, ssOrderNo: string) => {
+  const url = `/v1/changeData/lenh-dong-hang?cntrNo=${cntrNo}&ssOrderNo=${ssOrderNo}`;
+  return api.get(url);
+};
+// Cảnh báo container
+export const getWarningContainer = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string
+  // createdAt: boolean,
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/changeData/warning-container?${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  // if (createdAt !== undefined) {
+  //   url += `&createdAt=${true}`;
+  // }
   return api.get(url);
 };

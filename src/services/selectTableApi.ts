@@ -1,0 +1,56 @@
+import api from "@/config/axios";
+import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { SearchFilter } from "./search";
+
+//Hãng khai thác
+export const getOPR = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/customer?${queryString}`);
+};
+// Hướng (cntr class)
+export const getCntrClass = () => {
+  return api.get(`/v1/category/class-mode`);
+};
+//Trạng thái container
+export const getContainerStatus = () => {
+  return api.get(`/v1/category/state-mode`);
+};
+//Trạng thái Block
+export const getBlockBayRowTier = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/block?${queryString}`);
+};
+
+//Trạng thái Vùng
+export const getAreaTable = () => {
+  return api.get(`/v1/om/area`);
+};
+
+//Cáng xếp
+export const getPORTCDTable = () => {
+  return api.get(`/v1/category/cang-xep`);
+};
+//Cảng dỡ
+export const getPODTable = () => {
+  return api.get(`/v1/om/pod`);
+};
+//Cảng đích
+export const getFPODTable = () => {
+  return api.get(`/v1/om/fpod`);
+};
+//Loại hàng hóa
+export const getCargoTypeTable = () => {
+  return api.get(`/v1/category/cargo-type`);
+};
+//Phương án  (xài chung với phương án xuất)
+export const getModeTable = () => {
+  return api.get(`/v1/category/delivery-mode`);
+};
+//Phương án giao nhận (xài chung với phương án ra)
+export const getMethodTable = () => {
+  return api.get(`/v1/category/method-mode`);
+};
+//TLHQ
+export const getTLHQTable = () => {
+  return api.get(`/v1/om/tlhq-mode`);
+};

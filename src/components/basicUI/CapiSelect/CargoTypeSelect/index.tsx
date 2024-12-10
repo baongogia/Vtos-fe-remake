@@ -76,12 +76,15 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
   const handleChange = (selected: (string | null)[]) => {
     if (selected.includes(null)) {
       // Nếu "ALL" được chọn, đánh dấu tất cả các options
-      const allValues = [null, ...cargoTypes.map((cargoType) => cargoType.cargoTypeName)];
+      const allValues = [
+        null,
+        ...cargoTypes.map((cargoType) => cargoType.cargoTypeName),
+      ];
       setSelectedValues(allValues);
       onChange?.(allValues, null);
     } else if (!selected.includes(null)) {
       // Nếu "ALL" bị bỏ chọn
-      const filteredValues = selected.filter((val) => val !== null);
+      const filteredValues = selected?.filter((val) => val !== null);
       setSelectedValues(filteredValues);
       onChange?.(filteredValues, null);
     } else {
@@ -100,8 +103,9 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
 
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""
-        }  ${disabled ? "disabled" : ""}`}
+      className={`custom-select-container ${
+        isLabelFloating ? "focused" : ""
+      }  ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select

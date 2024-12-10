@@ -2497,6 +2497,7 @@
     "searchCont": "Input Container"
   },
   "ContainerInternalNote": {
+    "inspectionGoods": "Operator",
     "orderInfo": "Order Information",
     "emptyOrder": "Empty Order",
     "cargoOrder": "Cargo Order",
@@ -2504,7 +2505,6 @@
     "bookingnumber": "Booking Number",
     "size": "Size",
     "orderNumber": "Order Number",
-    "inspectionGoods": "Inspection Goods",
     "bookingNumber": "Booking Number",
     "status": "Status",
     "seal": "Seal Number",
@@ -2521,7 +2521,14 @@
     "newYardPosition": "New yard position",
     "newShellCondition": "New shell condition",
     "newPlan": "New plan",
-    "newBookingNumber": "New booking number"
+    "newBookingNumber": "New booking number",
+    "query": "Query",
+    "missingCntrNo": "Missing Container No",
+    "missingEirNo": "Missing Eir No",
+    "error": "Load data failed",
+    "ssOrderNo": "Order Number",
+    "check": "Check",
+    "iso": "ISO Size"
   },
   "EmptyContainerReleaseChange": {
     "commandNo": "Command No.",
@@ -2597,7 +2604,6 @@
     "shipBay": "Ship Bay",
     "shipRow": "Ship Row",
     "shipTier": "Ship Tier",
-    "note": "Note",
     "characteristic": "Characteristic",
     "characteristics": {
       "all": "All",
@@ -2611,7 +2617,23 @@
     "ctnClass": "Container Class",
     "search": "Search container...",
     "query": "Query",
-    "ctnInfor": "Container Information"
+    "ctnInfor": "Container Information",
+    "cmdCD": "CMD CD",
+    "sealNo": "Seal No",
+    "sealNo1": "Seal No 1",
+    "sealNo2": "Seal No 2",
+    "eirNo": "EIR No",
+    "IsLocal": "Is Local",
+    "dMode": "D Mode",
+    "dMethod": "D Method",
+    "dModeOut": "D Mode Out",
+    "dMethodOut": "D Method Out",
+    "cTLHQ": "C TLHQ",
+    "cXBay": "C XBay",
+    "cXRow": "C XRow",
+    "cXTier": "C XTier",
+    "note": "Note",
+    "datasave": "Update success"
   },
   "ContainerAlert": {
     "search": "Search container...",
@@ -3592,6 +3614,8 @@
     "pre_planning": "Pre Planning"
   },
   "Permission": {
+    "selectRole": "Please select role group",
+    "noChangesToSave": "No changes to save",
     "userID": "User ID",
     "pickCategory": "Choose category",
     "userName": "User Name",
@@ -3611,8 +3635,7 @@
     "notPermitAll": "Not apply permission for all",
     "updateOk": "Data updated successfully",
     "updateFailed": "Data updated failed!",
-    "noChange": "No changes to save",
-    "selectRole": "Please select role group"
+    "noChange": "No changes to save"
   },
   "SiderBerth": {
     "terminals_list": "Terminals List",
