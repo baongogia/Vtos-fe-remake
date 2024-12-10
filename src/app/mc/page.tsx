@@ -16,8 +16,12 @@ import {
 function Page() {
   return (
     <>
-      <div className="container">
-        <div className="title">monitoring and control</div>
+      <div className="container-mc">
+        <div className="title">
+          <h2>Monitoring and Control</h2>
+          <h2>Monitoring and Control</h2>
+        </div>
+
         <div className="el1 grid-element">
           <AiOutlineTool size={60} color="#ccc" opacity={0.5} />
         </div>

@@ -102,31 +102,70 @@
   }
 }
 
-.title {
-  --v-pad: 100px;
-  --slice-size: 25px;
-  font-size: 7.2rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  line-height: 1;
-  padding: var(--v-pad) 20px;
-  scale: 1.5;
+// Page SCSS
+@import url(https://fonts.googleapis.com/css?family=Montserrat);
+
+.container-cd {
+  display: flex;
+  height: 101%;
+  position: relative;
   background: linear-gradient(
-    #ff0 calc(0.16em + var(--v-pad) + var(--slice-size)),
-    #f00 0,
-    #f00 calc(100% - 0.12em - var(--v-pad) - var(--slice-size)),
-    #f0f 0
+    135deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(0, 212, 254, 0.2)
   );
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  white-space: nowrap;
-  filter: url(#split);
-  &::before {
-    content: "";
-    background: black;
-    position: absolute;
-    inset: 0;
-    mix-blend-mode: lighten;
-    pointer-events: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.cd-svg {
+  display: block;
+  font: 9em "Montserrat";
+  width: 94vw;
+  height: 100%;
+}
+
+.text-title {
+  text-transform: uppercase;
+  background-color: #0058bd;
+}
+
+.text-cd {
+  fill: none;
+  stroke: white;
+  stroke-dasharray: 6% 29%;
+  stroke-width: 5px;
+  stroke-dashoffset: 0%;
+  animation: stroke-offset 5.5s infinite linear;
+}
+
+.text-cd:nth-child(1) {
+  stroke: #1c0397;
+  animation-delay: -1;
+}
+
+.text-cd:nth-child(2) {
+  stroke: #0099ff;
+  animation-delay: -2s;
+}
+
+.text-cd:nth-child(3) {
+  stroke: #49cbff;
+  animation-delay: -3s;
+}
+
+.text-cd:nth-child(4) {
+  stroke: #0058bd;
+  animation-delay: -4s;
+}
+
+.text-cd:nth-child(5) {
+  stroke: #31d1fd;
+  animation-delay: -5s;
+}
+
+@keyframes stroke-offset {
+  100% {
+    stroke-dashoffset: -35%;
   }
 }
