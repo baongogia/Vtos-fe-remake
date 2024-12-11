@@ -16,7 +16,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import Detail from "./Detail";
 import "./style.scss";
 import Total from "./Total";
-import TotalComponent from "@/components/basicUI/Ctotal";
 dayjs.extend(utc);
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -330,11 +329,11 @@ function ContainerThroughputReportVessel() {
             />
           </div>
         }
-        content3={
-          <>
-            <TotalComponent />
-          </>
-        }
+        // content3={
+        //   <>
+        //     <TotalComponent />
+        //   </>
+        // }
       />
     </>
   );

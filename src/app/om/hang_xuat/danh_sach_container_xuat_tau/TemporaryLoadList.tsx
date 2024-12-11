@@ -7,6 +7,7 @@ import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
@@ -19,7 +20,6 @@ import {
 import {
   addListContainerExport,
   deleteListContainerExport,
-  getListContainerExport2,
   getListContainerExportParams,
   updateListContainerExport,
 } from "@/services/om/api";
@@ -47,6 +47,22 @@ interface TemporaryLoadListProps {
   shipKey: string;
   activeTabKey: string;
 }
+
+interface FormValues {
+  searchTerm: string;
+  shipKey?: string;
+  contType?: string;
+  contSize?: string;
+  statusSelected?: number;
+  cjMode?: string;
+  cntrNo?: string;
+  pod?: string;
+  cargoTypeCD?: string;
+  oprCD?: string;
+  isLocal?: string;
+  status?: string;
+}
+
 const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   shipKey,
   activeTabKey,
@@ -72,17 +88,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
-  const [totalContainers, setTotalContainers] = useState(0);
-  const [totalWeight, setTotalWeight] = useState(0);
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
-  const [contCount, setContCount] = useState({
-    "20E": 0,
-    "20F": 0,
-    "40E": 0,
-    "40F": 0,
-    "45E": 0,
-    "45F": 0,
-  });
+  const [contCount, setContCount] = useState<dataTotal | undefined>();
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
   const [modeOptions, setModeOptions] = useState<string[]>([]);
@@ -104,117 +111,119 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     }
   }, []);
 
-  // Search function
-  const fetchDataCus = useCallback(
-    async (searchText = "") => {
+  const fetchData = useCallback(
+    async (
+      searchTerm: string = "",
+      shipKey?: string,
+      contType?: string,
+      contSize?: string,
+      statusSelected?: number,
+      cjMode?: string,
+      cntrNo?: string,
+      pod?: string,
+      cargoTypeCD?: string,
+      oprCD?: string,
+      isLocal?: string,
+      status?: string
+    ) => {
+      if (!shipKey) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
+      }
       try {
-        const res = await getListContainerExport2();
-        const allData = res.data.data; // Retrieve all data
-        const filteredByShipKey = shipKey
-          ? allData.filter((item: dtoMnfLd) => item.shipKey === shipKey)
+        const searchFilter: any = searchTerm
+          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
           : [];
-        const filteredData = searchText
-          ? filteredByShipKey.filter(
-              (item: dtoMnfLd) =>
-                item?.cntrNo &&
-                item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
-            )
-          : filteredByShipKey;
-        setrowDataTemp(allData);
-        setRowData(filteredData);
-        fetchAllOptions();
+        if (shipKey)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKey,
+          });
+        if (cntrNo) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.IContains,
+            value: cntrNo,
+          });
+        }
+        if (pod) {
+          searchFilter.push({
+            key: "pod",
+            type: FilterOperationType.IContains,
+            value: pod,
+          });
+        }
+        if (cargoTypeCD) {
+          searchFilter.push({
+            key: "cargoTypeCD",
+            type: FilterOperationType.IContains,
+            value: cargoTypeCD,
+          });
+        }
+        if (oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        }
+        if (isLocal) {
+          searchFilter.push({
+            key: "isLocal",
+            type: FilterOperationType.IContains,
+            value: isLocal,
+          });
+        }
+        if (status) {
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        }
+        const res = await getListContainerExportParams(
+          searchFilter,
+          contType,
+          contSize,
+          statusSelected,
+          cjMode
+        );
+        const data = res.data.data.data;
+        console.log(res);
+
+        setRowData(data);
+        setrowDataTemp(data);
+        setContCount(res.data.sumCont);
       } catch (error: any) {
-        toast.error(error.response.data);
+        toast.error(error.response?.data || "Error fetching data");
       }
     },
-    [shipKey, fetchAllOptions]
+    [mes]
   );
-
-  const handleQuery = async () => {
-    try {
-      // Validate the form fields to get user input
-      const values = await form.validateFields();
-      const contType = values.contType;
-      const contSize = values.contSize;
-      const statusSelected = values.statusSelected;
-      const cjMode = values.cjMode;
-      const searchFilter = Object.keys(values)
-        .filter(
-          (key) =>
-            values[key] !== undefined &&
-            values[key] !== null &&
-            values[key] !== "" &&
-            key !== "statusSelected" &&
-            key !== "contSize" &&
-            key !== "cjMode"
-        )
-        .map((key) => ({
-          key,
-          type: FilterOperationType.IContains,
-          value: values[key],
-        }));
-      const res = await getListContainerExportParams(
-        searchFilter,
-        contType,
-        contSize,
-        statusSelected,
-        cjMode
-      );
-      const fetchedData = res.data.data;
-      setTotalContainers(fetchedData.length);
-      const totalWeightSum = fetchedData.reduce(
-        (sum: number, item: any) => sum + (parseFloat(item.cmdWeight) || 0),
-        0
-      );
-      setTotalWeight(totalWeightSum);
-      if (fetchedData.some((item: dtoMnfLd) => item.shipKey === shipKey)) {
-        const filteredData = fetchedData.filter(
-          (item: dtoMnfLd) => item.shipKey === shipKey
-        );
-        setrowDataTemp(filteredData);
-        setRowData(filteredData);
-        const newCount = {
-          "20E": 0,
-          "20F": 0,
-          "40E": 0,
-          "40F": 0,
-          "45E": 0,
-          "45F": 0,
-        };
-
-        filteredData.forEach((item: any) => {
-          const isoSizeType = item.isoSZTP;
-          const status = item.status;
-          if (isoSizeType.startsWith("20") && status === "F") {
-            newCount["20F"] += 1;
-          } else if (isoSizeType.startsWith("20") && status === "E") {
-            newCount["20E"] += 1;
-          } else if (isoSizeType.startsWith("40") && status === "F") {
-            newCount["40F"] += 1;
-          } else if (isoSizeType.startsWith("40") && status === "E") {
-            newCount["40E"] += 1;
-          } else if (isoSizeType.startsWith("45") && status === "F") {
-            newCount["45F"] += 1;
-          } else if (isoSizeType.startsWith("45") && status === "E") {
-            newCount["45E"] += 1;
-          }
-        });
-        setContCount(newCount);
-      } else {
-        console.log("No data matches the current shipKey in localStorage.");
-        setRowData([]);
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = shipKey;
+    fetchData(
+      searchTerm,
+      shipKeyFromForm,
+      values.contType,
+      values.contSize,
+      values.statusSelected,
+      values.cjMode,
+      values.cntrNo,
+      values.pod,
+      values.cargoTypeCD,
+      values.oprCD,
+      values.isLocal,
+      values.status
+    );
+    fetchAllOptions();
+  };
 
   const validateRowData = useCallback(
     (data: dtoMnfLd): boolean => {
@@ -829,7 +838,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         );
         setEditedRows([]);
         setDuplicateCusIDs([]);
-        fetchDataCus();
+        fetchData();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -838,7 +847,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchData]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -947,7 +956,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
+        fetchData();
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -956,7 +965,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, fetchDataCus]);
+  }, [rowData, mes, fetchData]);
 
   if (!isClient) {
     return null;
@@ -992,233 +1001,191 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               className=""
             >
               {/* Select */}
-              <Form form={form}>
-                <div style={{ marginBottom: "-12px" }} className="">
-                  {/* Select */}
-                  <Row
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      height: "65px",
-                    }}
-                    gutter={12}
-                  >
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item
-                        name="statusSelected"
+              <Form
+                form={form}
+                onFinish={onFinish}
+                className="from-quey"
+                layout="vertical"
+              >
+                {/* Select */}
+                <Row
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginTop: "12px",
+                  }}
+                  gutter={12}
+                >
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="statusSelected" style={{ margin: 0 }}>
+                      <Cselect
+                        label={t("status")}
                         style={{
-                          marginTop: "16.5px",
+                          width: "100%",
+                          height: "36px",
                         }}
-                      >
-                        <Cselect
-                          label={t("status")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                          options={[
-                            { value: "1", label: t("all") },
-                            { value: "2", label: t("inYard") },
-                            { value: "3", label: t("notReturn") },
-                            { value: "4", label: t("notRegister") },
-                            { value: "5", label: t("exported") },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
+                        options={[
+                          { value: "1", label: t("all") },
+                          { value: "2", label: t("inYard") },
+                          { value: "3", label: t("notReturn") },
+                          { value: "4", label: t("notRegister") },
+                          { value: "5", label: t("exported") },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
 
-                    <Col
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                        marginTop: "16.5px",
-                      }}
-                      className="gutter-row"
-                      span={5}
-                    >
-                      <Form.Item name="cntrNo">
-                        <CInputLabel
-                          label={t("containernumber")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item
-                        name="pod"
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                      <CInputLabel
+                        label={t("containernumber")}
                         style={{
-                          marginTop: "16.5px",
+                          width: "100%",
+                          height: "36px",
                         }}
-                      >
-                        <CPodSelect
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                          label={t("dischargePort")}
-                        />
-                      </Form.Item>
-                    </Col>
+                      />
+                    </Form.Item>
+                  </Col>
 
-                    <Col className="gutter-row" span={4}>
-                      <Form.Item
-                        name="cargoTypeCD"
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="pod" style={{ margin: 0 }}>
+                      <CPodSelect
                         style={{
-                          marginTop: "16.5px",
+                          width: "100%",
+                          height: "36px",
                         }}
-                      >
-                        <CcargoTypeSelect
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                          label={t("protype")}
-                        />
-                      </Form.Item>
-                    </Col>
+                        label={t("dischargePort")}
+                      />
+                    </Form.Item>
+                  </Col>
 
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item
-                        name="oprCD"
+                  <Col className="gutter-row" span={4}>
+                    <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
+                      <CcargoTypeSelect
                         style={{
-                          marginTop: "16.5px",
+                          width: "100%",
+                          height: "36px",
                         }}
-                      >
-                        <CoperatorSelect
-                          isOpr
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                          label={t("operator")}
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
+                        label={t("protype")}
+                      />
+                    </Form.Item>
+                  </Col>
 
-                  {/* Radio checkbox */}
-                  <Row
-                    // style={{
-                    //   display: "flex",
-                    //   justifyContent: "space-between",
-                    // }}
-                    gutter={12}
-                  >
-                    {[
-                      {
-                        span: 5,
-                        title: t("size"),
-                        name: "contSize",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "20", label: "20" },
-                          { value: "40", label: "40" },
-                          { value: "45", label: "45" },
-                        ],
-                      },
-                      {
-                        span: 6,
-                        title: t("method"),
-                        name: "cjMode",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "XTAU", label: t("exportport") },
-                          {
-                            value: "XGTH",
-                            label: t("exportstraight"),
-                          },
-                        ],
-                      },
-                      {
-                        span: 5,
-                        title: t("domesticForeign"),
-                        name: "isLocal",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "L", label: t("domestic") },
-                          { value: "F", label: t("foreign") },
-                        ],
-                      },
-                      {
-                        span: 5,
-                        title: t("full/empty"),
-                        name: "status",
-                        options: [
-                          { defaultValue: null, label: "*" },
-                          { value: "F", label: "F" },
-                          { value: "E", label: "E" },
-                        ],
-                      },
-                      // {
-                      //   span: 5,
-                      //   title: t("direction"),
-                      //   name: "classMode.className",
-                      //   options: [
-                      //     { defaultValue: "all", label: "*" },
-                      //     { value: "NHẬP", label: t("import") },
-                      //     { value: "XUẤT", label: t("export") },
-                      //   ],
-                      // },
-                    ].map((item, index) => (
-                      <Col key={index} className="gutter-row" span={item.span}>
-                        <div
-                          style={{
-                            border: "1px solid #d9d9d9",
-                            padding: "10px",
-                            height: "70%",
-                            borderRadius: "4px",
-                          }}
-                        >
-                          <h4>{item.title}</h4>
-                          <Form.Item name={item.name}>
-                            <Radio.Group
-                              style={{ display: "flex", gap: "12px" }}
-                            >
-                              {item.options.map((option, idx) => (
-                                <Radio key={idx} value={option.value}>
-                                  {option.label}
-                                </Radio>
-                              ))}
-                            </Radio.Group>
-                          </Form.Item>
-                        </div>
-                      </Col>
-                    ))}
-                    <Col className="gutter-row" span={3}>
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="oprCD" style={{ margin: 0 }}>
+                      <CoperatorSelect
+                        isOpr
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                        label={t("operator")}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+
+                {/* Radio checkbox */}
+                <Row gutter={12} style={{ marginTop: "12px" }}>
+                  {[
+                    {
+                      span: 5,
+                      title: t("size"),
+                      name: "contSize",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "20", label: "20" },
+                        { value: "40", label: "40" },
+                        { value: "45", label: "45" },
+                      ],
+                    },
+                    {
+                      span: 6,
+                      title: t("method"),
+                      name: "cjMode",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "XTAU", label: t("exportport") },
+                        {
+                          value: "XGTH",
+                          label: t("exportstraight"),
+                        },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("domesticForeign"),
+                      name: "isLocal",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "L", label: t("domestic") },
+                        { value: "F", label: t("foreign") },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("full/empty"),
+                      name: "status",
+                      options: [
+                        { defaultValue: null, label: "*" },
+                        { value: "F", label: "F" },
+                        { value: "E", label: "E" },
+                      ],
+                    },
+                  ].map((item, index) => (
+                    <Col key={index} className="gutter-row" span={item.span}>
                       <div
                         style={{
-                          display: "flex",
-                          justifyContent: "flex-end",
-                          marginBottom: "12px",
-                          marginTop: "35px",
+                          border: "1px solid #d9d9d9",
+                          padding: "10px",
+                          height: "85%",
+                          borderRadius: "4px",
                         }}
-                        className=""
                       >
-                        <Button
-                          className="btn-query"
-                          type="default"
-                          style={{
-                            padding: "18px",
-                            border: "1px solid #EFB008",
-                            borderRadius: "4px",
-                            fontWeight: "bold",
-                            backgroundColor: "white",
-                            color: "#EFB008",
-                            whiteSpace: "nowrap",
-                            flexShrink: 0,
-                          }}
-                          onClick={handleQuery}
-                        >
-                          <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                        </Button>
+                        <h4>{item.title}</h4>
+                        <Form.Item name={item.name} style={{ margin: 0 }}>
+                          <Radio.Group style={{ display: "flex", gap: "12px" }}>
+                            {item.options.map((option, idx) => (
+                              <Radio key={idx} value={option.value}>
+                                {option.label}
+                              </Radio>
+                            ))}
+                          </Radio.Group>
+                        </Form.Item>
                       </div>
                     </Col>
-                  </Row>
-                </div>
+                  ))}
+                  <Col className="gutter-row" span={3}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        marginBottom: "12px",
+                        marginTop: "35px",
+                      }}
+                      className=""
+                    >
+                      <Button
+                        htmlType="submit"
+                        className="btn-query"
+                        type="default"
+                        style={{
+                          padding: "18px",
+                          border: "1px solid #EFB008",
+                          borderRadius: "4px",
+                          fontWeight: "bold",
+                          backgroundColor: "white",
+                          color: "#EFB008",
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                      </Button>
+                    </div>
+                  </Col>
+                </Row>
+
                 {/* Query */}
               </Form>
 
@@ -1307,106 +1274,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             </div>
           </>
         }
-        content2={
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-            className=""
-          >
-            <div
-              className=""
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "16px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>20F: </b>
-                  {contCount["20F"]}
-                </span>
-                <span>
-                  <b>20E: </b>
-                  {contCount["20E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>40F: </b>
-                  {contCount["40F"]}
-                </span>
-                <span>
-                  <b>40E: </b>
-                  {contCount["40E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>45F: </b>
-                  {contCount["45F"]}
-                </span>
-                <span>
-                  <b>45E: </b>
-                  {contCount["45E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
-                  textAlign: "left",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>{t("totalcont")}: </b>
-                  {totalContainers}
-                </span>
-                <span
-                  style={{
-                    textAlign: "left",
-                  }}
-                >
-                  <b>{t("totalteu")}: </b>0.0000
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: "2px",
-              }}
-              className=""
-            >
-              <b> {t("totalweight")}: </b>
-              {totalWeight}
-            </div>
-          </div>
-        }
+        content2={<TotalComponent data={contCount || {}} />}
       />
     </div>
   );

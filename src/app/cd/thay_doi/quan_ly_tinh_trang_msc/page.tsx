@@ -72,8 +72,15 @@ const MscStatusManagement: React.FC = () => {
       cntrNo?: string,
       oprCD?: string
     ) => {
+      if (!fromDate) {
+        toast.warning(t("pleaseSelectFromDate"));
+        return;
+      }
+      if (!toDate) {
+        toast.warning(t("pleaseSelectToDate"));
+        return;
+      }
       try {
-        // Tạo bộ lọc tìm kiếm dựa trên từ khóa
         const searchFilter: any = searchTerm
           ? [{ key: "oprCD", type: "ilike", value: searchTerm }]
           : [];
@@ -343,7 +350,6 @@ const MscStatusManagement: React.FC = () => {
                       label={t("operator")}
                       style={{ width: "100%", height: "36px" }}
                     />
-                    {/* <CPodSelect label="asjdaskdjakj" /> */}
                   </Form.Item>
                 </Col>
 
@@ -388,6 +394,7 @@ const MscStatusManagement: React.FC = () => {
 
                 <Col className="gutter-row" span={1}>
                   <Button
+                    htmlType="submit"
                     className="btn-query"
                     type="default"
                     style={{

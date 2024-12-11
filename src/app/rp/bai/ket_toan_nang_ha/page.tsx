@@ -4,7 +4,6 @@ import ActionButtons from "@/components/action-button";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import TotalComponent from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -675,10 +674,7 @@ function HandlingReconciliation() {
                   }}
                   className=""
                 >
-                  <ActionButtons
-                    onDelete={deleteRow}
-                    onSave={onSave}
-                  />
+                  <ActionButtons onDelete={deleteRow} onSave={onSave} />
                 </div>
               </div>
 
@@ -693,7 +689,7 @@ function HandlingReconciliation() {
             </div>
           </>
         }
-        content2={<TotalComponent />}
+        // content2={<TotalComponent />}
       />
     </div>
   );
