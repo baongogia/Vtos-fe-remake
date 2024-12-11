@@ -52,9 +52,9 @@ const CblockSelect: React.FC<MySelectProps> = ({
       const res = await getBlock();
       const allData = res.data.data;
       const formattedData: blockData[] = allData.map(
-        (block: { block: string; staffCd: string }): blockData => ({
+        (block: { block: string;}): blockData => ({
           blockName: block.block || "",
-          blockCode: block.staffCd || "",
+          blockCode: block.block || "",
         })
       );
       setblocks(formattedData);

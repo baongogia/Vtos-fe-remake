@@ -6,18 +6,28 @@ import LayoutContent from "@/components/layoutContent";
 import { SaveOutlined } from "@ant-design/icons";
 import { Button, Col, Form, Row } from "antd";
 // import { CheckboxProps } from "antd/lib";
+import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
+import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
 import "./index.scss";
-
 const ContainerDataChange = () => {
   const t = useTranslations("ContainerDataChange");
   const [form] = Form.useForm();
   const [isFormValid, setIsFormValid] = useState(false);
+  const [isChecked, setIsChecked] = useState(false); // State to track checkbox status
+  const handleCheckboxChange = () => {
+    setIsChecked(!isChecked); // Toggle checkbox state
+  };
   // const [checkState, setCheckState] = useState({
   //   reconcile: false,
   //   loadCargo: false,
@@ -68,7 +78,6 @@ const ContainerDataChange = () => {
                     id="containerNo"
                     // label="Tên tàu"
                     name="containerNo"
-                    rules={[{ required: true, message: t("errorEnterCtnNo") }]}
                   >
                     <CInputLabel label="Số Container" />
                   </Form.Item>
@@ -107,7 +116,14 @@ const ContainerDataChange = () => {
                       marginBottom: "12px",
                     }}
                   >
-                    <CcheckBox>{t("changeContainerNum")}</CcheckBox>
+                    <Form.Item name="changeData">
+                      <CcheckBox
+                        checked={isChecked}
+                        onChange={handleCheckboxChange}
+                      >
+                        {t("changeContainerNum")}
+                      </CcheckBox>
+                    </Form.Item>
                   </div>
 
                   <Form.Item
@@ -116,9 +132,8 @@ const ContainerDataChange = () => {
                     id="containerNo"
                     // label="Tên tàu"
                     name="containerNo"
-                    rules={[{ required: true, message: t("errorEnterCtnNo") }]}
                   >
-                    <CInputLabel label="Số Container" />
+                    <CInputLabel disabled={!isChecked} label="Số Container" />
                   </Form.Item>
                 </Col>
                 <Col span={8}>
@@ -173,14 +188,7 @@ const ContainerDataChange = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="size"
-                        name="size"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("operator"),
-                          },
-                        ]}
+                        name="shipCD"
                       >
                         <CInputLabel label="Tên tàu" disabled />
                       </Form.Item>
@@ -189,14 +197,7 @@ const ContainerDataChange = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="size"
-                        name="size"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("operator"),
-                          },
-                        ]}
+                        name="shipYear"
                       >
                         <CInputLabel label="Năm" disabled />
                       </Form.Item>
@@ -205,14 +206,7 @@ const ContainerDataChange = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="size"
-                        name="size"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("operator"),
-                          },
-                        ]}
+                        name="shipVoy"
                       >
                         <CInputLabel label="Chuyến" disabled />
                       </Form.Item>
@@ -221,14 +215,7 @@ const ContainerDataChange = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="size"
-                        name="size"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("operator"),
-                          },
-                        ]}
+                        name="imVoy"
                       >
                         <CInputLabel label="Chuyến nhận" disabled />
                       </Form.Item>
@@ -237,39 +224,12 @@ const ContainerDataChange = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="size"
-                        name="size"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("operator"),
-                          },
-                        ]}
+                        name="exVoy"
                       >
                         <CInputLabel label="Chuyến xuất" disabled />
                       </Form.Item>
                     </Col>
                   </Row>
-                </Col>
-                <Col
-                  span={8}
-                  style={{ display: "flex", justifyContent: "flex-end" }}
-                >
-                  <Button
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      opacity: "0.3 : 1",
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> Truy vấn
-                  </Button>
                 </Col>
               </Row>
             </section>
@@ -282,63 +242,85 @@ const ContainerDataChange = () => {
                     {/* First row */}
                     <Col span={8}>
                       <Form.Item
-                        className="antd-form__item"
+                        // className="antd-form__item"
                         required={false}
-                        id="size"
-                        name="size"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("ctnClass"),
-                          },
-                        ]}
+                        name="cntrClass"
                       >
-                        <CInputLabel label={t("ctnClass")} />
+                        <CntrClassSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 8,
+                          }}
+                          label={t("ctnClass")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
                       <Form.Item
-                        className="antd-form__item"
+                        // className="antd-form__item"
                         required={false}
-                        id="size"
-                        name="size"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("status"),
-                          },
-                        ]}
+                        name="contStatus"
                       >
-                        <CInputLabel label={t("status")} />
+                        <CStateModeSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 8,
+                          }}
+                          label={t("status")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
                       <Form.Item
+                        // className="antd-form__item"
+                        required={false}
+                        name="status"
+                      >
+                        <CFESelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 8,
+                          }}
+                          label={t("fullEmpty")}
+                        />
+                      </Form.Item>
+                    </Col>
+
+                    <Col span={12}>
+                      <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="size"
-                        name="size"
-                        rules={[
-                          { required: true, message: t("fillIn") + t("size") },
-                        ]}
+                        name="localSZPT"
                       >
                         <CInputLabel label={t("size")} />
                       </Form.Item>
                     </Col>
-                    <Col span={24}>
+                    <Col span={12}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("fullEmpty"),
-                          },
-                        ]}
+                        name="isoSZTP"
                       >
-                        <CInputLabel label={t("fullEmpty")} />
+                        <CInputLabel disabled label={t("size")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        // className="antd-form__item"
+                        required={false}
+                        name="oprCD"
+                      >
+                        <CoperatorSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("operator")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
@@ -346,29 +328,7 @@ const ContainerDataChange = () => {
                         className="antd-form__item"
                         required={false}
                         id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("operator"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("operator")} />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("deliveryMethod"),
-                          },
-                        ]}
+                        name="dMethod"
                       >
                         <CInputLabel label={t("deliveryMethod")} />
                       </Form.Item>
@@ -378,15 +338,9 @@ const ContainerDataChange = () => {
                         className="antd-form__item"
                         required={false}
                         id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("solution"),
-                          },
-                        ]}
+                        name="cjMode"
                       >
-                        <CInputLabel label={t("solution")} />
+                        <CSolutionSelect label={t("solution")} />
                       </Form.Item>
                     </Col>
 
@@ -394,16 +348,27 @@ const ContainerDataChange = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("loadingPort"),
-                          },
-                        ]}
+                        name="portCD"
                       >
-                        <CInputLabel label={t("loadingPort")} />
+                        <CPortSelect label={t("loadingPort")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        name="pod"
+                      >
+                        <CPodSelect label={t("dischargePort")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        name="fPod"
+                      >
+                        <CportFpodSelect label={t("destinationPort")} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
@@ -412,44 +377,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("dischargePort"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("dischargePort")} />
-                      </Form.Item>
-                    </Col>
-                    <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("destinationPort"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("destinationPort")} />
-                      </Form.Item>
-                    </Col>
-                    <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("domesticOrForeign"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("domesticOrForeign")} />
                       </Form.Item>
@@ -460,9 +387,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + t("cargo") },
-                        ]}
                       >
                         <CInputLabel label={t("cargo")} />
                       </Form.Item>
@@ -473,12 +397,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("cargoOwner"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("cargoOwner")} />
                       </Form.Item>
@@ -489,9 +407,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + t("seal") },
-                        ]}
                       >
                         <CInputLabel label={t("seal")} />
                       </Form.Item>
@@ -502,9 +417,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + t("seal1") },
-                        ]}
                       >
                         <CInputLabel label={t("seal1")} />
                       </Form.Item>
@@ -515,9 +427,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + t("seal2") },
-                        ]}
                       >
                         <CInputLabel label={t("seal2")} />
                       </Form.Item>
@@ -528,76 +437,17 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("transitMode"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("transitMode")} />
                       </Form.Item>
                     </Col>
-                    <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("terminalCode"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("terminalCode")} />
-                      </Form.Item>
-                    </Col>
-                    <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("dangerousCode"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("dangerousCode")} />
-                      </Form.Item>
-                    </Col>
-                    <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("shipmentMode"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("shipmentMode")} />
-                      </Form.Item>
-                    </Col>
+
                     <Col span={12}>
                       <Form.Item
                         className="antd-form__item"
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("enteredYardDate"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("enteredYardDate")} />
                       </Form.Item>
@@ -608,46 +458,8 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("exitedYardDate"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("exitedYardDate")} />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("orderDate"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("orderDate")} />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("expirationDate"),
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("expirationDate")} />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -661,9 +473,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + "Bay" },
-                        ]}
                       >
                         <CInputLabel label="Bay" />
                       </Form.Item>
@@ -674,9 +483,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + "Row" },
-                        ]}
                       >
                         <CInputLabel label="Row" />
                       </Form.Item>
@@ -687,9 +493,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + "Tier" },
-                        ]}
                       >
                         <CInputLabel label="Tier" />
                       </Form.Item>
@@ -700,12 +503,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("region"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("region")} />
                       </Form.Item>
@@ -726,9 +523,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + "GW" },
-                        ]}
                       >
                         <CInputLabel label="GW" />
                       </Form.Item>
@@ -739,9 +533,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + t("class") },
-                        ]}
                       >
                         <CInputLabel label={t("class")} />
                       </Form.Item>
@@ -752,9 +543,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          { required: true, message: t("fillIn") + t("unNo") },
-                        ]}
                       >
                         <CInputLabel label={t("unNo")} />
                       </Form.Item>
@@ -765,12 +553,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("oogTop"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("oogTop")} />
                       </Form.Item>
@@ -781,12 +563,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("oogLeft"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("oogLeft")} />
                       </Form.Item>
@@ -797,12 +573,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("oogRight"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("oogRight")} />
                       </Form.Item>
@@ -813,12 +583,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("oogBack"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("oogBack")} />
                       </Form.Item>
@@ -829,12 +593,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("oogFront"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("oogFront")} />
                       </Form.Item>
@@ -845,12 +603,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("outboundSolution"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("outboundSolution")} />
                       </Form.Item>
@@ -861,12 +613,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("outboundMethod"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("outboundMethod")} />
                       </Form.Item>
@@ -877,12 +623,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("ventilation"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("ventilation")} />
                       </Form.Item>
@@ -893,12 +633,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("ventilationUnit"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("ventilationUnit")} />
                       </Form.Item>
@@ -909,17 +643,31 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("ctnCargoNo"),
-                          },
-                        ]}
                       >
                         <CInputLabel
                           label={t("ctnCargoNo")}
                           style={{ width: "100%" }}
                         />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="weight"
+                        name="weight"
+                      >
+                        <CInputLabel label={t("orderDate")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="weight"
+                        name="weight"
+                      >
+                        <CInputLabel label={t("expirationDate")} />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -933,12 +681,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("deliveryReceivingOrder"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("deliveryReceivingOrder")} />
                       </Form.Item>
@@ -949,12 +691,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("serviceOrder"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("serviceOrder")} />
                       </Form.Item>
@@ -965,12 +701,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("liquidationCustomDutiy"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("liquidationCustomDutiy")} />
                       </Form.Item>
@@ -981,12 +711,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("temperature"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("temperature")} />
                       </Form.Item>
@@ -997,12 +721,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("bookingNumber"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("bookingNumber")} />
                       </Form.Item>
@@ -1013,12 +731,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("billOfLading"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("billOfLading")} />
                       </Form.Item>
@@ -1029,12 +741,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("shipOnPosition"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("shipOnPosition")} />
                       </Form.Item>
@@ -1045,12 +751,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("shipOnPosition"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("shipOnPosition")} />
                       </Form.Item>
@@ -1061,12 +761,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("shipOnPosition"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("shipOnPosition")} />
                       </Form.Item>
@@ -1077,12 +771,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("shellStatus"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("shellStatus")} />
                       </Form.Item>
@@ -1093,12 +781,6 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("manufactureYear"),
-                          },
-                        ]}
                       >
                         <CInputLabel label={t("manufactureYear")} />
                       </Form.Item>
@@ -1109,35 +791,61 @@ const ContainerDataChange = () => {
                         required={false}
                         id="weight"
                         name="weight"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("manufactureYear"),
-                          },
-                        ]}
+                      >
+                        <CInputLabel label={t("terminalCode")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="weight"
+                        name="weight"
+                      >
+                        <CInputLabel label={t("dangerousCode")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="weight"
+                        name="weight"
+                      >
+                        <CInputLabel label={t("shipmentMode")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="weight"
+                        name="weight"
                       >
                         <TextArea placeholder={t("manufactureYear")} />
                       </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      {" "}
+                      <div className="antd-form__save">
+                        <Button
+                          // className="!border-none !w-[103px] !h[40px] !text-white !font-semibold !text-lg"
+                          onClick={() => {
+                            form.submit();
+                          }}
+                          disabled={!isFormValid}
+                        >
+                          <span>
+                            <SaveOutlined />
+                          </span>
+                          Lưu
+                        </Button>
+                      </div>
                     </Col>
                   </Row>
                 </Col>
               </Row>
             </section>
-
-            <div className="antd-form__save">
-              <Button
-                // className="!border-none !w-[103px] !h[40px] !text-white !font-semibold !text-lg"
-                onClick={() => {
-                  form.submit();
-                }}
-                disabled={!isFormValid}
-              >
-                <span>
-                  <SaveOutlined />
-                </span>
-                Lưu
-              </Button>
-            </div>
           </Form>
         }
       />

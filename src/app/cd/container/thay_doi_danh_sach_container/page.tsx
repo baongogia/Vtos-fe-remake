@@ -18,9 +18,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import {
-  dtoContainerListChange
-} from "@/model/cd/container/containerListChange";
+import { dtoContainerListChange } from "@/model/cd/container/containerListChange";
 import { getContainerList, updateContainerLisstChage } from "@/services/cd/api";
 import {
   getAreaTable,
@@ -53,6 +51,8 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
+import Cbutton from "@/components/basicUI/Cbutton";
+import SearchContainer from "@/components/SearchContainer";
 interface FormValues {
   searchTerm?: string;
   shipKeyFromForm?: string;
@@ -68,6 +68,9 @@ interface FormValues {
   hangnoingoai?: string;
   oprCD?: string;
   cntrType?: string;
+  cntrNoList?: string[];
+  status?: string;
+  cBlock?: string;
 }
 interface ChangedValue {
   id: string; // id là kiểu number
@@ -147,6 +150,18 @@ const ContainerListChange: React.FC = () => {
   const [cTLHQOptions, setCTLHQOutOptions] = useState<
     { label: string; value: string }[]
   >([]); //TLHQ
+  const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const [cntrNoList, setCntrNoList] = useState<string[]>([]);
+  const toggleModal = () => {
+    if (isSearchContainerOpen) {
+      setIsSearchContainerOpen(true);
+      setTimeout(() => {
+        setIsSearchContainerOpen(false);
+      }, 500);
+    } else {
+      setIsSearchContainerOpen(true);
+    }
+  };
   const fetchAllOptions = useCallback(async () => {
     try {
       const oprCd = await getOPR();
@@ -233,7 +248,10 @@ const ContainerListChange: React.FC = () => {
       cargoType?: string,
       hangnoingoai?: string,
       oprCD?: string,
-      cntrType?: string
+      cntrType?: string,
+      cntrNoList?: string[],
+      status?: string,
+      cBlock?: string
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -249,12 +267,21 @@ const ContainerListChange: React.FC = () => {
             type: "ilike",
             value: shipKeyFromForm,
           });
+        if (cntrNoList && cntrNoList.length > 0) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.InStrings, // Thay bằng kiểu phù hợp nếu `FilterOperationType` tồn tại
+            value: cntrNoList,
+          });
+        }
+
         if (port_cd)
           searchFilter.push({
             key: "portCD",
             type: FilterOperationType.IContains,
             value: port_cd,
           });
+
         if (pod)
           searchFilter.push({
             key: "pod",
@@ -266,6 +293,18 @@ const ContainerListChange: React.FC = () => {
             key: "fPod",
             type: FilterOperationType.IContains,
             value: fpod,
+          });
+        if (status)
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        if (cBlock)
+          searchFilter.push({
+            key: "cBlock",
+            type: FilterOperationType.IContains,
+            value: cBlock,
           });
         if (cntrNo)
           searchFilter.push({
@@ -334,7 +373,6 @@ const ContainerListChange: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
   const onFinish = (values: FormValues) => {
-
     const contSize = Object.keys(sizeChecks)
       .filter(
         (size) =>
@@ -363,7 +401,10 @@ const ContainerListChange: React.FC = () => {
       values.cargoType,
       values.hangnoingoai,
       values.oprCD,
-      values.cntrType
+      values.cntrType,
+      cntrNoList,
+      values.status,
+      values.cBlock
     );
   };
   // Handle search input
@@ -945,6 +986,8 @@ const ContainerListChange: React.FC = () => {
       modeOptions,
       methodOptions,
       cTLHQOptions,
+      cTierOptions,
+      cargoOptions,
     ]
   );
 
@@ -965,6 +1008,7 @@ const ContainerListChange: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
+      console.log(event);
 
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
@@ -1080,66 +1124,79 @@ const ContainerListChange: React.FC = () => {
     };
 
     try {
-      changedValues.map(async (row) => {
-        // Giả sử row là đối tượng có thuộc tính 'id' và 'data' có cấu trúc đúng
-        const updateData: any = {
-          ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
-        };
-        // Duyệt qua các trường cần xử lý và chuyển đổi
-        Object.keys(fieldOptionsMap).forEach((fieldName) => {
-          const fieldOptions = fieldOptionsMap[fieldName];
+      await Promise.all(
+        changedValues.map(async (row) => {
+          // Giả sử row là đối tượng có thuộc tính 'id' và 'data' có cấu trúc đúng
+          const updateData: any = {
+            ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+          };
+          // Duyệt qua các trường cần xử lý và chuyển đổi
+          Object.keys(fieldOptionsMap).forEach((fieldName) => {
+            const fieldOptions = fieldOptionsMap[fieldName];
 
-          // Kiểm tra xem trường có trong updateData không và nếu có thì chuyển đổi
-          if (updateData[fieldName]) {
-            const foundOption = fieldOptions.find(
-              (option: any) => option.label === updateData[fieldName]
-            );
-            if (foundOption) {
-              // Chuyển đổi theo các trường yêu cầu
-              switch (fieldName) {
-                case "stateMode.stateName":
-                  updateData.cmStatus = foundOption.value; // Chuyển thành cmStatus
-                  break;
-                case "classMode.className":
-                  updateData.cntrClassCD = foundOption.value; // Chuyển thành cntrClassCD
-                  break;
-                case "cargoType.description":
-                  updateData.cargoTypeCD = foundOption.value; // Chuyển thành cargoTypeCD
-                  break;
-                case "dMethod.dMethodName":
-                  updateData.dMethodCD = foundOption.value; // Chuyển thành dMethodCD
-                  break;
-                case "dMethodOut.dMethodName":
-                  updateData.dMethodOutCD = foundOption.value; // Chuyển thành dMethodOutCD
-                  break;
-                case "dMode.cjModeName":
-                  updateData.cjModeCD = foundOption.value; // Chuyển thành cjModeCD
-                  break;
-                case "dModeOut.cjModeName":
-                  updateData.cjModeOutCD = foundOption.value; // Chuyển thành cjModeOutCD
-                  break;
-                case "hangngoaiMode.hangngoaiName":
-                  updateData.isLocal = foundOption.value; // Chuyển thành isLocal
-                  break;
+            // Kiểm tra xem trường có trong updateData không và nếu có thì chuyển đổi
+            if (updateData[fieldName]) {
+              const foundOption = fieldOptions.find(
+                (option: any) => option.label === updateData[fieldName]
+              );
+              if (foundOption) {
+                // Chuyển đổi theo các trường yêu cầu
+                switch (fieldName) {
+                  case "stateMode.stateName":
+                    updateData.cmStatus = foundOption.value; // Chuyển thành cmStatus
+                    break;
+                  case "classMode.className":
+                    updateData.cntrClassCD = foundOption.value; // Chuyển thành cntrClassCD
+                    break;
+                  case "cargoType.description":
+                    updateData.cargoTypeCD = foundOption.value; // Chuyển thành cargoTypeCD
+                    break;
+                  case "dMethod.dMethodName":
+                    updateData.dMethodCD = foundOption.value; // Chuyển thành dMethodCD
+                    break;
+                  case "dMethodOut.dMethodName":
+                    updateData.dMethodOutCD = foundOption.value; // Chuyển thành dMethodOutCD
+                    break;
+                  case "dMode.cjModeName":
+                    updateData.cjModeCD = foundOption.value; // Chuyển thành cjModeCD
+                    break;
+                  case "dModeOut.cjModeName":
+                    updateData.cjModeOutCD = foundOption.value; // Chuyển thành cjModeOutCD
+                    break;
+                  case "hangngoaiMode.hangngoaiName":
+                    updateData.isLocal = foundOption.value; // Chuyển thành isLocal
+                    break;
+                }
+                // Xóa trường đã lồng nhau trong đối tượng (nếu cần thiết)
+                delete updateData[fieldName];
               }
-              // Xóa trường đã lồng nhau trong đối tượng (nếu cần thiết)
-              delete updateData[fieldName];
             }
-          }
-        });
-        updateData.shipKey = shipKey || null;
-        await updateContainerLisstChage(row.id, updateData);
-        // console.log("id", row.id);
-        // console.log("updateData", updateData);
-      });
-      // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
-      toast.success(t("datasave"));
-      setEditedRows([]);
+          });
+          updateData.shipKey = shipKey || null;
+          await updateContainerLisstChage(row.id, updateData);
+          setEditedRows([]);
+          // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
+          toast.success(t("datasave"));
+          // console.log("id", row.id);
+          // console.log("updateData", updateData);
+        })
+      );
     } catch (error) {
       console.error("Error updating rows: ", error);
       toast.error(t("errorUpdate"));
     }
-  }, [editedRows]);
+  }, [
+    cargoOptions,
+    changedValues,
+    cntrClassOptions,
+    editedRows.length,
+    hangNoiNgoaiOptions,
+    methodOptions,
+    modeOptions,
+    shipKey,
+    stateModeOptions,
+    t,
+  ]);
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
@@ -1379,6 +1436,50 @@ const ContainerListChange: React.FC = () => {
               </div>
             </Form>
 
+            <div
+              style={{
+                borderRadius: "4px",
+                fontWeight: "bold",
+                float: "left",
+                backgroundColor: "white",
+              }}
+            >
+              <Cbutton
+                origin={{
+                  bgcolor: "#FFF",
+                  color: "#5DC9EF",
+                  hoverBgColor: "#5DC9EF",
+                  hoverColor: "#fff",
+                  border: "1px solid #5DC9EF",
+                }}
+                onClick={toggleModal}
+              >
+                {t("searchCont")}
+              </Cbutton>
+              <SearchContainer
+                isOpen={shipKey ? isSearchContainerOpen : false}
+                onClose={() => setIsSearchContainerOpen(false)}
+                onSubmit={(data) => {
+                  setCntrNoList(data);
+                  setIsSearchContainerOpen(false);
+                  form.submit();
+                }}
+              />
+              <span
+                style={{
+                  paddingLeft: "4px",
+                  paddingRight: "12px",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "black",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                ({cntrNoList.length} cont)
+              </span>
+            </div>
             <Button
               className="btn-query"
               onClick={() => {

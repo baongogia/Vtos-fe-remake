@@ -17,6 +17,7 @@ type MySelectProps = Pick<
   | "allowClear"
 > & {
   label?: string;
+  defaultValue?: string;
 };
 
 type StateData = {
@@ -67,7 +68,7 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
+        isLabelFloating || defaultValue ? "focused" : ""
       }  ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
