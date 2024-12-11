@@ -151,7 +151,7 @@ const ContainerListQuery: React.FC = () => {
         if (cBlock)
           searchFilter.push({
             key: "cBlock",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.InStrings,
             value: cBlock,
           });
         if (blNo)
@@ -169,7 +169,7 @@ const ContainerListQuery: React.FC = () => {
         if (cArea)
           searchFilter.push({
             key: "cArea",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.InStrings,
             value: cArea,
           });
         if (classMode)
@@ -199,7 +199,7 @@ const ContainerListQuery: React.FC = () => {
         if (cargoTypeCD)
           searchFilter.push({
             key: "cargoTypeCD",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.InStrings,
             value: cargoTypeCD,
           });
         const queryParams: any[] = [searchFilter];

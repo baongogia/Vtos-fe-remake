@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 import "@/components/styles/CustomSelect.scss";
@@ -18,6 +19,9 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
+  value?: (string | null)[]; // Hỗ trợ null
+  defaultValue?: (string | null)[]; // Hỗ trợ null
+  onChange?: (value: (string | null)[], event?: any) => void; // Hỗ trợ null
 };
 
 const getCustomOptions = () => {
@@ -43,10 +47,31 @@ const CYardSelect: React.FC<MySelectProps> = ({
 }) => {
   const options = getCustomOptions();
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
 
   useEffect(() => {
-    setIsLabelFloating(!!value);
+    setIsLabelFloating(!!value || value === null);
   }, [value]);
+
+  const handleChange = (selected: string | null | (string | null)[]) => {
+    if (Array.isArray(selected)) {
+      // Chế độ multiple
+      if (selected.includes(null)) {
+        // Nếu chọn '*', chỉ trả về null
+        setSelectedValues([null]);
+        onChange?.([null], null);
+      } else {
+        // Nếu không chọn '*', xử lý các giá trị còn lại
+        const filteredValues = selected.filter((val) => val !== null);
+        setSelectedValues(filteredValues);
+        onChange?.(filteredValues, null);
+      }
+    } else {
+      // Chế độ single
+      setSelectedValues([selected]);
+      onChange?.([selected], null);
+    }
+  };
 
   return (
     <div
@@ -59,11 +84,10 @@ const CYardSelect: React.FC<MySelectProps> = ({
         allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
-        onChange={(val, option) => {
-          onChange?.(val, option);
-          setIsLabelFloating(!!val || val === null);
-        }}
+        value={mode === "multiple" ? selectedValues : selectedValues[0]} // Xử lý giá trị theo mode
+        onChange={(val) =>
+          handleChange(mode === "multiple" ? (val as (string | null)[]) : (val as string | null))
+        }
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}
