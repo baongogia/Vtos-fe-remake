@@ -69,10 +69,10 @@ export default function page() {
         </div>
         {/* Anchor */}
         <div
-          style={{ position: "absolute", top: "38%", left: "25%", zIndex: 1 }}
+          style={{ position: "absolute", top: "35%", left: "20%", zIndex: 1 }}
           className="berth_icon"
         >
-          <GiAnchor size={240} />
+          <GiAnchor size={280} />
         </div>
       </div>
     </>

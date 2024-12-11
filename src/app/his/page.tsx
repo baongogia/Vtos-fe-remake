@@ -5,17 +5,44 @@ function Page() {
   return (
     <>
       <div className="container-his">
-        <div className="timeline-wrap">
-          <span className="timeline">
-            <span className="item-1"></span>
-            <span className="item-2 right"></span>
-            <span className="item-3"></span>
-            <span className="item-4 right"></span>
-          </span>
+        {/* Book */}
+        <div className="container-book">
+          <div className="book">
+            <div className="gap"></div>
+            <div className="pages">
+              <div className="page"></div>
+              <div className="page"></div>
+              <div className="page"></div>
+              <div className="page"></div>
+              <div className="page"></div>
+              <div className="page"></div>
+              <div className="page"></div>
+              <div className="page"></div>
+              <div className="page"></div>
+              <div className="page"></div>
+            </div>
+
+            <div className="flips">
+              <div className="flip flip1">
+                <div className="flip flip2">
+                  <div className="flip flip3">
+                    <div className="flip flip4">
+                      <div className="flip flip5">
+                        <div className="flip flip6">
+                          <div className="flip flip7"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+
         <h1
           style={{ textWrap: "nowrap" }}
-          className="title"
+          className="title-his"
           data-heading="His Viewer"
         >
           His Viewer
