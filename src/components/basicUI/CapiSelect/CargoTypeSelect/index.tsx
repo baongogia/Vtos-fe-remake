@@ -73,33 +73,26 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
     setIsLabelFloating(!!value || value === null);
   }, [value]);
 
-  const handleChange = (selected: (string | null)[]) => {
-    if (selected.includes(null)) {
-      // Nếu "ALL" được chọn, đánh dấu tất cả các options
-      const allValues = [
-        null,
-        ...cargoTypes.map((cargoType) => cargoType.cargoTypeName),
-      ];
-      setSelectedValues(allValues);
-      onChange?.(allValues, null);
-    } else if (!selected.includes(null)) {
-      // Nếu "ALL" bị bỏ chọn
-      const filteredValues = selected?.filter((val) => val !== null);
-      setSelectedValues(filteredValues);
-      onChange?.(filteredValues, null);
-    } else {
-      // Xử lý các lựa chọn còn lại
-      const allValues = cargoTypes.map((cargoType) => cargoType.cargoTypeName);
-      if (selected.length === allValues.length) {
-        setSelectedValues([null, ...allValues]);
-        onChange?.([null, ...allValues], null);
+  const handleChange = (selected: string | null | (string | null)[]) => {
+    if (Array.isArray(selected)) {
+      // Chế độ multiple
+      if (selected.includes(null)) {
+        // Nếu chọn '*', chỉ trả về null
+        setSelectedValues([null]);
+        onChange?.([null], null);
       } else {
-        // Nếu bỏ tick một lựa chọn, bỏ tick "ALL"
-        setSelectedValues(selected);
-        onChange?.(selected, null);
+        // Nếu không chọn '*', xử lý các giá trị còn lại
+        const filteredValues = selected.filter((val) => val !== null);
+        setSelectedValues(filteredValues);
+        onChange?.(filteredValues, null);
       }
+    } else {
+      // Chế độ single
+      setSelectedValues([selected]);
+      onChange?.([selected], null);
     }
   };
+  
 
   return (
     <div
@@ -112,8 +105,10 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
         allowClear={allowClear}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={selectedValues}
-        onChange={(val) => handleChange(val as (string | null)[])}
+        value={mode === "multiple" ? selectedValues : selectedValues[0]} // Xử lý giá trị theo mode
+        onChange={(val) =>
+          handleChange(mode === "multiple" ? (val as (string | null)[]) : (val as string | null))
+        }
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}

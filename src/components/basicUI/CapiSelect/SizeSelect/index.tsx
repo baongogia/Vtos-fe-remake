@@ -39,6 +39,7 @@ const CSizeSelect: React.FC<MySelectProps> = ({
     maxTagPlaceholder,
 }) => {
     const [isLabelFloating, setIsLabelFloating] = useState(false);
+    const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
 
     // Memoized options to avoid recalculating on every render
     const options = useMemo(
@@ -55,8 +56,28 @@ const CSizeSelect: React.FC<MySelectProps> = ({
     );
 
     useEffect(() => {
-        setIsLabelFloating(!!value);
+        setIsLabelFloating(!!value || value === null);
     }, [value]);
+
+    const handleChange = (selected: string | null | (string | null)[]) => {
+        if (Array.isArray(selected)) {
+            // Chế độ multiple
+            if (selected.includes(null)) {
+                // Nếu chọn '*', chỉ trả về null
+                setSelectedValues([null]);
+                onChange?.([null], null);
+            } else {
+                // Nếu không chọn '*', xử lý các giá trị còn lại
+                const filteredValues = selected.filter((val) => val !== null);
+                setSelectedValues(filteredValues);
+                onChange?.(filteredValues, null);
+            }
+        } else {
+            // Chế độ single
+            setSelectedValues([selected]);
+            onChange?.([selected], null);
+        }
+    };
 
     return (
         <div
@@ -68,11 +89,10 @@ const CSizeSelect: React.FC<MySelectProps> = ({
                 allowClear
                 defaultValue={defaultValue}
                 className={`custom-select ${className || ""}`}
-                value={value === null ? "*" : value}
-                onChange={(val, option) => {
-                    onChange?.(val, option);
-                    setIsLabelFloating(!!val || val === null);
-                }}
+                value={mode === "multiple" ? selectedValues : selectedValues[0]} // Xử lý giá trị theo mode
+                onChange={(val) =>
+                    handleChange(mode === "multiple" ? (val as (string | null)[]) : (val as string | null))
+                }
                 placeholder={placeholder}
                 disabled={disabled}
                 style={{ height: 36, ...style }}
