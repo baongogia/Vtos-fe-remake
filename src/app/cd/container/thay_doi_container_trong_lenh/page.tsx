@@ -5,7 +5,12 @@ import CRadio from "@/components/basicUI/Cradio";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import LayoutContent from "@/components/layoutContent";
 import { dtoChangeContInEir } from "@/model/cd/container/changeContInEir";
-import { getChangeContInEir, getLenhDongHang } from "@/services/cd/api";
+import {
+  getChangeContInEir,
+  getCheckValidCont,
+  getLenhDongHang,
+  updateChangeContInEir,
+} from "@/services/cd/api";
 import { Button, Col, Form, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { RadioChangeEvent } from "antd/lib";
@@ -17,10 +22,16 @@ import { toast } from "react-toastify";
 const ContainerInternalNote: React.FC = () => {
   const t = useTranslations("ContainerInternalNote");
   const [rowData, setRowData] = useState<dtoChangeContInEir>();
+  const [rowValidCont, setRowValidCont] = useState<dtoChangeContInEir>();
+  const [editForm, setEditForm] = useState(false);
+  const [tmpCont, setTmpCont] = useState("");
   const [form] = Form.useForm();
+  const [formValid] = Form.useForm();
   const [selectedOrderType, setSelectedOrderType] = useState<"empty" | "cargo">(
     "empty"
   );
+
+  // API get dựa trên radio
   const fetchCntInEir = useCallback(
     async (cntrNo: string, eirNo: string) => {
       if (!cntrNo) {
@@ -33,21 +44,21 @@ const ContainerInternalNote: React.FC = () => {
       }
       try {
         const res = await getChangeContInEir(cntrNo, eirNo);
-        console.log(res);
-
         setRowData(res.data);
         if (res.data) {
           setRowData(res.data);
           form.setFieldsValue({
+            idEir: res.data?.id,
+            idCont: res.data?.cntrDetail?.id,
             oprCD: res.data?.oprCD,
             bookingNumber: res.data?.bookingNo,
             size: res.data?.localSZPT,
             iso: res.data?.isoSZPT,
             plan: res.data?.cjModeCD,
-            status: res.data?.eirStatus,
+            status: res.data?.cntrDetail?.status,
             seal: res.data?.sealNo,
             fe: res.data?.eirStatus === "F" ? "Full" : "Empty",
-            yardPosition: `${res.data?.cntrDetail?.cBlock}-${res.data?.cntrDetail?.cBay}-${res.data?.cntrDetail?.cRow}`,
+            yardPosition: `${res.data?.cntrDetail?.cBlock}-${res.data?.cntrDetail?.cBay}-${res.data?.cntrDetail?.cRow}-${res.data?.cntrDetail?.cTier}`,
             shellCondition: res.data?.cntrDetail?.contCondition,
             orderExpiration: res.data?.expDate,
             note: res.data?.note,
@@ -80,10 +91,10 @@ const ContainerInternalNote: React.FC = () => {
             size: res.data?.localSZPT,
             iso: res.data?.isoSZPT,
             plan: res.data?.cjModeCD,
-            status: res.data?.eirStatus,
+            status: res.data?.cntrDetail?.status,
             seal: res.data?.sealNo,
             fe: res.data?.eirStatus === "F" ? "Full" : "Empty",
-            yardPosition: `${res.data?.cntrDetail?.cBlock}-${res.data?.cntrDetail?.cBay}-${res.data?.cntrDetail?.cRow}`,
+            yardPosition: `${res.data?.cntrDetail?.cBlock}-${res.data?.cntrDetail?.cBay}-${res.data?.cntrDetail?.cRow}-${res.data?.cntrDetail?.cTier}`,
             shellCondition: res.data?.cntrDetail?.contCondition,
             orderExpiration: res.data?.expDate,
             note: res.data?.note,
@@ -96,6 +107,43 @@ const ContainerInternalNote: React.FC = () => {
     [form]
   );
 
+  // check cont hợp lệ
+  const fetchValidCont = useCallback(
+    async (cntrNo: string, localSZPT: string, oprCD: string) => {
+      if (!cntrNo) {
+        toast.warning(t("missingCntrNo"));
+        return;
+      }
+      try {
+        const res = await getCheckValidCont(cntrNo, localSZPT, oprCD);
+        setRowValidCont(res.data);
+        setEditForm(true);
+        setTmpCont(cntrNo);
+        toast.success(t("validCont"));
+        if (res.data) {
+          setRowValidCont(res.data);
+          formValid.setFieldsValue({
+            idCont: res.data?.id,
+            validOprCD: res.data?.oprCD,
+            validBookingNumber: res.data?.bookingNo,
+            validSize: res.data?.localSZPT,
+            validIso: res.data?.isoSZTP,
+            validPlan: res.data?.cjModeCD,
+            validStatus: res.data?.status === "F" ? "Full" : "Empty",
+            validSeal: res.data?.sealNo,
+            validYardPosition: `${res.data?.cBlock}-${res.data?.cBay}-${res.data?.cRow}-${res.data?.cTier}`,
+            validShellCondition: res.data?.contCondition,
+            validNote: res.data?.note,
+          });
+        }
+      } catch (error: any) {
+        toast.error(error.response.data.message);
+      }
+    },
+    [formValid]
+  );
+
+  // Hàm onFinish cho get 2 cont trong lệnh
   const onFinish = () => {
     const cntrNo = form.getFieldValue("cntrNo");
     const eirNo = form.getFieldValue("eirNo");
@@ -108,6 +156,25 @@ const ContainerInternalNote: React.FC = () => {
     }
   };
 
+  // Hàm onFinish cho check cont hợp lệ
+  const onFinishValidCont = () => {
+    const cntrNo = formValid.getFieldValue("cntrNo");
+    const iso = dataSize;
+    const opr = dataOpr;
+    if (cntrNo !== tmpCont) {
+      setEditForm(false);
+    }
+    if (!editForm) {
+      fetchValidCont(cntrNo, iso, opr);
+    } else {
+      if (selectedOrderType === "empty") {
+        onSaveContInEir();
+      } else if (selectedOrderType === "cargo") {
+        console.log("ABC");
+      }
+    }
+  };
+
   useEffect(() => {
     if (rowData) {
       form.setFieldsValue({
@@ -116,12 +183,44 @@ const ContainerInternalNote: React.FC = () => {
     }
   }, [rowData, form]);
   const data = form.getFieldsValue();
+  // Lấy iso và opr từ form bên trái
+  const dataSize = form.getFieldValue("size");
+  const dataOpr = form.getFieldValue("oprCD");
+
+  useEffect(() => {
+    if (rowValidCont) {
+      formValid.setFieldsValue({
+        ...rowValidCont,
+      });
+    }
+  }, [rowValidCont, formValid]);
+  const dataValidCont = formValid.getFieldsValue();
 
   const handleRadioChange = (e: RadioChangeEvent) => {
     const value = e.target.value as "empty" | "cargo";
     setSelectedOrderType(value);
     form.resetFields();
   };
+
+  const dataUpdateContInEir = {
+    id: form.getFieldValue("idEir"),
+    cntrDetailIdOld: form.getFieldValue("idCont"),
+    cntrDetailIdNew: formValid.getFieldValue("idCont"),
+    cntrNo: formValid.getFieldValue("cntrNo"),
+    ssOderNo: form.getFieldValue("eirNo"),
+    bookingNo: form.getFieldValue("bookingNumber"),
+    cjModeCD: form.getFieldValue("plan"),
+    // 1 trường invNo chưa biết
+  };
+  const onSaveContInEir = useCallback(async () => {
+    const { id, ...data } = dataUpdateContInEir;
+    try {
+      await updateChangeContInEir(id, data);
+      toast.success(t("updateSuccess"));
+    } catch (error) {
+      console.log("error:" + error);
+    }
+  }, [dataUpdateContInEir]);
 
   return (
     <div style={{ width: "100%", height: "100%", backgroundColor: "white" }}>
@@ -352,101 +451,159 @@ const ContainerInternalNote: React.FC = () => {
                 }}
                 className=""
               >
-                <Row gutter={12} align="middle">
-                  <Col className="gutter-row" span={14}>
-                    <CInputLabel label={t("newcont")} />
-                  </Col>
-                  <Col className="gutter-row" span={5}>
-                    <Button
-                      htmlType="submit"
-                      className="btn-check"
-                      type="default"
-                      style={{
-                        padding: "17px",
-                        border: "1px solid #D83232",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        textAlign: "center",
-                        color: "#D83232",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                        width: "100%",
-                      }}
-                    >
-                      {t("check")}
-                    </Button>
-                  </Col>
-                  <Col className="gutter-row" span={5}>
-                    <Button
-                      htmlType="submit"
-                      className="btn-update"
-                      type="default"
-                      style={{
-                        padding: "17px",
-                        border: "1px solid #12825F",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        textAlign: "center",
-                        color: "#12825F",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                        width: "100%",
-                      }}
-                    >
-                      {t("update")}
-                    </Button>
-                  </Col>
-                </Row>
-                <Row gutter={12}>
-                  <Col className="gutter-row">
-                    <p
-                      style={{
-                        fontWeight: "500",
-                        fontSize: "30px",
-                      }}
-                    >
-                      {t("continfo")}
-                    </p>
-                  </Col>
-                </Row>
-                <Row gutter={[12, 12]}>
-                  <Col className="gutter-row" span={24}>
-                    <CInputLabel label={t("newInspectionGoods")} />
-                  </Col>
-                  <Col className="gutter-row" span={12}>
-                    <CInputLabel label={t("size")} />
-                  </Col>
-                  <Col className="gutter-row" span={12}>
-                    <CInputLabel label={t("iso")} />
-                  </Col>
-                  <Col className="gutter-row" span={24}>
-                    <CInputLabel label={"F/E"} />
-                  </Col>
-                  <Col className="gutter-row" span={24}>
-                    <CInputLabel label={t("newYardPosition")} />
-                  </Col>
-                  <Col className="gutter-row" span={24}>
-                    <CInputLabel label={t("newShellCondition")} />
-                  </Col>
-                  <Col className="gutter-row" span={24}>
-                    <CInputLabel label={t("newPlan")} />
-                  </Col>
-                  <Col className="gutter-row" span={24}>
-                    <CInputLabel label={t("newBookingNumber")} />
-                  </Col>
-                </Row>
-                <Row>
-                  <Col className="gutter-row" span={24}>
-                    <TextArea
-                      showCount
-                      placeholder={t("note")}
-                      maxLength={100}
-                      style={{ height: "11vh" }}
-                    />
-                  </Col>
-                </Row>
+                <Form
+                  form={formValid}
+                  onFinish={onFinishValidCont}
+                  className="from-quey"
+                  layout="vertical"
+                >
+                  <Row gutter={12} align="middle">
+                    <Col className="gutter-row" span={14}>
+                      <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                        <CInputLabel label={t("newcont")} />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={5}>
+                      <Button
+                        htmlType="submit"
+                        className="btn-check"
+                        type="default"
+                        style={{
+                          padding: "17px",
+                          border: "1px solid #D83232",
+                          borderRadius: "4px",
+                          fontWeight: "bold",
+                          backgroundColor: "white",
+                          textAlign: "center",
+                          color: "#D83232",
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                          width: "100%",
+                        }}
+                      >
+                        {t("check")}
+                      </Button>
+                    </Col>
+                    <Col className="gutter-row" span={5}>
+                      <Button
+                        disabled={editForm ? false : true}
+                        htmlType="submit"
+                        className="btn-update"
+                        type="default"
+                        style={{
+                          padding: "17px",
+                          border: "1px solid #12825F",
+                          borderRadius: "4px",
+                          fontWeight: "bold",
+                          backgroundColor: "white",
+                          textAlign: "center",
+                          color: "#12825F",
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                          width: "100%",
+                          opacity: editForm ? 1 : 0.5,
+                        }}
+                      >
+                        {t("update")}
+                      </Button>
+                    </Col>
+                  </Row>
+                  <Row gutter={12}>
+                    <Col className="gutter-row">
+                      <p
+                        style={{
+                          fontWeight: "500",
+                          fontSize: "30px",
+                        }}
+                      >
+                        {t("continfo")}
+                      </p>
+                    </Col>
+                  </Row>
+                  <Row gutter={[12, 12]}>
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item name="validOprCD" style={{ margin: 0 }}>
+                        <CInputLabel
+                          label={t("newInspectionGoods")}
+                          defaultValue={dataValidCont?.validOprCD}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={12}>
+                      <Form.Item name="validSize" style={{ margin: 0 }}>
+                        <CInputLabel
+                          label={t("size")}
+                          defaultValue={dataValidCont?.validSize}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={12}>
+                      <Form.Item name="validIso" style={{ margin: 0 }}>
+                        <CInputLabel
+                          label={t("iso")}
+                          defaultValue={dataValidCont?.validIso}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item name="validStatus" style={{ margin: 0 }}>
+                        <CInputLabel
+                          label={"F/E"}
+                          defaultValue={dataValidCont?.validStatus}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item name="validYardPosition" style={{ margin: 0 }}>
+                        <CInputLabel
+                          label={t("newYardPosition")}
+                          defaultValue={dataValidCont?.validYardPosition}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item
+                        name="validShellCondition"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("newShellCondition")}
+                          defaultValue={dataValidCont?.validShellCondition}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item name="validPlan" style={{ margin: 0 }}>
+                        <CInputLabel
+                          label={t("newPlan")}
+                          defaultValue={dataValidCont?.validPlan}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item
+                        name="validBookingNumber"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("newBookingNumber")}
+                          defaultValue={dataValidCont?.validBookingNumber}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item name="validNote" style={{ margin: 0 }}>
+                        <TextArea
+                          showCount
+                          placeholder={t("note")}
+                          maxLength={100}
+                          style={{ height: "11vh" }}
+                          defaultValue={dataValidCont?.validNote}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Form>
               </div>
             </div>
           </>

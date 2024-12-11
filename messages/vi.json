@@ -2210,7 +2210,10 @@
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
     "selectStatus": "Hàng nội/Ngoại",
-    "selectDeliveryPerson": "Chủ Hàng"
+    "selectDeliveryPerson": "Chủ Hàng",
+    "noChangesToSave": "Không có thay đổi nào",
+    "errorUpdate": "Cập nhật thất bại",
+    "successUpdate": "Cập nhật thành công"
   },
   "VesselOperationChange": {
     "containerNumber": "Số container",
@@ -2426,7 +2429,9 @@
     "delete": "Xóa dòng",
     "save": "Lưu",
     "cancel": "Hủy",
-    "searchCont": "Tìm kiếm cont"
+    "searchCont": "Tìm kiếm cont",
+    "pleaseSelectFromDate": "Vui lòng chọn ngày bắt đầu",
+    "pleaseSelectToDate": "Vui lòng chọn ngày kết thúc"
   },
   "EmptyManagement": {
     "add": "Thêm dòng mới",
@@ -2518,7 +2523,7 @@
   "ContainerInternalNote": {
     "orderNumber": "Số lệnh",
     "inspectionGoods": "Hãng khai thác",
-    "orderInfo": "Thông tin đơn hàng",
+    "orderInfo": "Thông tin lệnh",
     "emptyOrder": "Lệnh cấp rỗng",
     "cargoOrder": "Lệnh đóng hàng",
     "bookingNumber": "Số đặt hàng",
@@ -2546,7 +2551,10 @@
     "error": "Tải dữ liệu thất bại",
     "ssOrderNo": "Số lệnh",
     "check": "Kiểm tra",
-    "iso": "Kích cỡ ISO"
+    "iso": "Kích cỡ ISO",
+    "validCont": "Container hợp lệ",
+    "invalidCont": "Container không hợp lệ!",
+    "updateSuccess": "Cập nhật thành công"
   },
   "EmptyContainerReleaseChange": {
     "commandNo": "Số lệnh",

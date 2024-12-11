@@ -10,12 +10,14 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoHoldCont } from "@/model/cd/container/holdCont";
-import { getTerminalHoldCont } from "@/services/cd/api";
+import { getTerminalHoldCont, updateTerminalHoldCont } from "@/services/cd/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, message, Radio, Row } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Button, Col, Form, Radio, Row } from "antd"; // Import Modal và InputNumber từ Ant Design
 import { RadioChangeEvent } from "antd/lib";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -35,6 +37,11 @@ interface FormValues {
   cntrNo?: string;
   cntrClassCD?: string;
   oprCD?: string;
+}
+
+interface ChangedValue {
+  id: string; // id là kiểu number
+  data: { [key: string]: string }; // data là đối tượng chứa các trường với giá trị string
 }
 
 const ContainerHoldAtPort: React.FC = () => {
@@ -133,8 +140,19 @@ const ContainerHoldAtPort: React.FC = () => {
       { field: "classMode.className", headerName: t("class"), editable: false },
       { field: "isoSZTP", headerName: t("sizeISO"), editable: false },
       { field: "terHoldCHK", headerName: t("hold"), editable: true },
-      { field: "terHoldDate", headerName: t("holdDate"), editable: false },
-      { field: "terHoldReason", headerName: t("holdReason"), editable: false },
+      {
+        field: "terHoldDate",
+        headerName: t("holdDate"),
+        editable: true,
+        cellEditor: DatepickerCellEditor,
+        valueFormatter: (params: {
+          value: string | number | Date | dayjs.Dayjs | null | undefined;
+        }) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : "";
+        },
+      },
+      { field: "terHoldReason", headerName: t("holdReason"), editable: true },
     ],
     [t]
   );
@@ -149,8 +167,35 @@ const ContainerHoldAtPort: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    const id = event.data.id; // Lấy id của dòng
+    const fieldName: any = event.colDef.field; // Tên trường
+    const newValue = event.newValue; // Giá trị mới
+
+    // Cập nhật mảng changedValues
+    setChangedValues((prevChangedValues) => {
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+
+      if (existingItemIndex !== -1) {
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
+
     setEditedRows((prev) => {
       const existingRow = prev.find((row) => row.id === event.data.id);
       if (existingRow) {
@@ -163,10 +208,24 @@ const ContainerHoldAtPort: React.FC = () => {
   }, []);
 
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
+  const onSave = useCallback(async () => {
+    if (editedRows.length === 0) {
+      toast.warning(t("noChangesToSave"));
+      return;
+    }
+    try {
+      changedValues.map(async (row) => {
+        // Giả sử row là đối tượng có thuộc tính 'id' và 'data' có cấu trúc đúng
+        const updateData: any = {
+          ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+        };
+        await updateTerminalHoldCont(row.id, updateData);
+        toast.success(t("successUpdate"));
+      });
+    } catch (error) {
+      console.error("Error updating rows: ", error);
+      toast.error(t("errorUpdate"));
+    }
   }, [editedRows]);
 
   if (!isClient) {

@@ -7,6 +7,11 @@ import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoManageEmpty } from "@/model/cd/thay_doi/manageEmpty";
 import { dtoUpdateContainerListChange } from "@/model/cd/container/containerListChange";
+import { dtoHoldCont } from "@/model/cd/container/holdCont";
+import {
+  dtoUpdateChangeContInEir,
+  dtoUpdateLenhDongHang,
+} from "@/model/cd/container/updateChangeContInEir";
 
 //Loại công việc
 export const getAllJobType = () => {
@@ -184,6 +189,10 @@ export const getTerminalHoldCont = (
   return api.get(url);
 };
 
+export const updateTerminalHoldCont = (id: string, data: dtoHoldCont) => {
+  return api.put(`/v1/changeData/terminal-hold-cont/${id}`, data);
+};
+
 // thay đôi danh sách container
 export const getContainerList = (
   searchFilter: SearchFilter[] = [],
@@ -200,12 +209,15 @@ export const getContainerList = (
   }
   return api.get(url);
 };
+
 export const updateContainerLisstChage = (
   id: string,
   data: dtoUpdateContainerListChange
 ) => {
   return api.put(`/v1/changeData/data-container-list-change/${id}`, data);
 };
+
+// Thay đổi cont trong lệnh
 export const getChangeContInEir = (cntrNo: string, eirNo: string) => {
   const url = `/v1/changeData/change-cont-in-eir?cntrNo=${cntrNo}&eirNo=${eirNo}`;
   return api.get(url);
@@ -215,6 +227,31 @@ export const getLenhDongHang = (cntrNo: string, ssOrderNo: string) => {
   const url = `/v1/changeData/lenh-dong-hang?cntrNo=${cntrNo}&ssOrderNo=${ssOrderNo}`;
   return api.get(url);
 };
+
+// Kiểm tra cont hợp lệ
+export const getCheckValidCont = (
+  cntrNo: string,
+  localSZPT: string,
+  oprCD: string
+) => {
+  return api.get(
+    `/v1/changeData/valid-cont?cntrNo=${cntrNo}&localSZPT=${localSZPT}&oprCD=${oprCD}`
+  );
+};
+
+// update thay đổi cont trong lệnh (lệnh cấp rỗng)
+export const updateChangeContInEir = (
+  id: string,
+  data: dtoUpdateChangeContInEir
+) => {
+  return api.put(`/v1/changeData/change-cont-in-eir/${id}`, data);
+};
+
+// update thay đổi cont trong lệnh (lệnh đóng hàng)
+export const updateLenhDongHang = (id: string, data: dtoUpdateLenhDongHang) => {
+  return api.put(`/v1/changeData/lenh-dong-hang/${id}`, data);
+};
+
 // Cảnh báo container
 export const getWarningContainer = (
   searchFilter: SearchFilter[] = [],

@@ -2,7 +2,6 @@
 "use client";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import TotalComponent from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
@@ -359,7 +358,7 @@ function OOGContainerHandoverRecord() {
           />
         </>
       }
-      content3={<TotalComponent />}
+      // content3={<TotalComponent />}
     />
   );
 }

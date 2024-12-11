@@ -17,7 +17,6 @@ dayjs.extend(utc);
 import "./style.scss";
 import TotalStaff from "./TotalStaff";
 import TotalWork from "./TotalWork";
-import TotalComponent from "@/components/basicUI/Ctotal";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Define the SharedDirectory interface
@@ -414,9 +413,9 @@ function MechanicalEquipmentProductivity() {
             />
           </div>
         }
-        content3={
-          <><TotalComponent/></>
-        }
+        // content3={
+        //   <><TotalComponent/></>
+        // }
       />
     </>
   );

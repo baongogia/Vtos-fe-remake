@@ -2186,7 +2186,10 @@
       "noRowsSelect": "No rows selected !"
     },
     "addRowsTitle": "Add Rows",
-    "addRowsPrompt": "Number of rows to add:"
+    "addRowsPrompt": "Number of rows to add:",
+    "noChangesToSave": "No changes to save",
+    "errorUpdate": "Data updated failed!",
+    "successUpdate": "Data updated successfully"
   },
   "VesselOperationChange": {
     "containerNumber": "Container Number",
@@ -2407,7 +2410,9 @@
     "delete": "Delete row",
     "save": "Save",
     "cancel": "Cancel",
-    "searchCont": "Search Cont"
+    "searchCont": "Search Cont",
+    "pleaseSelectFromDate": "Please select from date",
+    "pleaseSelectToDate": "Please select to date"
   },
   "EmptyManagement": {
     "add": "Add new row",
@@ -2498,7 +2503,7 @@
   },
   "ContainerInternalNote": {
     "inspectionGoods": "Operator",
-    "orderInfo": "Order Information",
+    "orderInfo": "Command Information",
     "emptyOrder": "Empty Order",
     "cargoOrder": "Cargo Order",
     "containerNumber": "Container Number",
@@ -2528,7 +2533,10 @@
     "error": "Load data failed",
     "ssOrderNo": "Order Number",
     "check": "Check",
-    "iso": "ISO Size"
+    "iso": "ISO Size",
+    "validCont": "Container is valid",
+    "invalidCont": "Container is invalid!",
+    "updateSuccess": "Data updated successfully"
   },
   "EmptyContainerReleaseChange": {
     "commandNo": "Command No.",
