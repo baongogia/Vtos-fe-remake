@@ -29,7 +29,7 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
     if (value !== undefined) {
       setInputValue(value);
     }
-  }, [defaultValue]);
+  }, [defaultValue, value]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;

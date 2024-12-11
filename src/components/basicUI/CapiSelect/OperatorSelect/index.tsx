@@ -30,6 +30,7 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   cusType?: string;
+  defaultValue?: string;
 };
 
 type OperatorData = {
@@ -143,9 +144,9 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
 
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select

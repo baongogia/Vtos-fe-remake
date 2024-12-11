@@ -23,7 +23,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
 import "./index.scss";
-
 interface FormValues {
   searchTerm2: string;
   searchTerm: string;

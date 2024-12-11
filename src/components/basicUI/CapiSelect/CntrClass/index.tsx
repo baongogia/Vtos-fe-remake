@@ -1,7 +1,7 @@
 import { getCntrClass } from "@/services/ca/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
-
+import "@/components/styles/CustomSelect.scss";
 type MySelectProps = Pick<
   SelectProps,
   | "value"
@@ -16,6 +16,7 @@ type MySelectProps = Pick<
   | "allowClear"
 > & {
   label?: string;
+  defaultValue?: string;
 };
 
 type CntrClassData = {
@@ -65,9 +66,9 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
 
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
