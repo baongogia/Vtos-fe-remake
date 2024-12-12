@@ -2659,7 +2659,8 @@
     "cXBay": "C XBay",
     "cXRow": "C XRow",
     "cXTier": "C XTier",
-    "datasave": "Update thành công"
+    "datasave": "Update thành công",
+    "searchCont": "Tìm kiếm cont"
   },
   "ContainerHoldAtPort": {
     "search": "Tìm kiếm container...",
@@ -3612,7 +3613,12 @@
     },
     "info": {
       "noChanges": "Không có thay đổi nào cần lưu."
-    }
+    },
+    "noChangesToSave": "Không có thay đổi nào",
+    "changePass": "Thay đổi mật khẩu",
+    "choose": "Xác nhận",
+    "cancel": "Hủy",
+    "newPass": "Mật khẩu mới"
   },
   "UserGroup": {
     "search": "Tìm kiếm tên nhóm...",

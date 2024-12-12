@@ -16,6 +16,7 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, message, Row } from "antd";
+import { CheckboxChangeEvent } from "antd/es/checkbox";
 import { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -151,8 +152,10 @@ const MscStatusManagement: React.FC = () => {
     if (size === "45") setChecked45((prev) => !prev);
     setCheckedAll(checked20 && checked40 && checked45);
   };
-  const handlePostRepairChange = () => {
-    setPostRepairChecked(!postRepairChecked); // Toggle postRepair checkbox
+  const handlePostRepairChange = (e: CheckboxChangeEvent) => {
+    // setPostRepairChecked(true); // Toggle postRepair checkbox
+    setPostRepairChecked(e.target.checked);
+    form.setFieldsValue({ ngayHoanTat: e.target.checked });
   };
   const [rowData, setRowData] = useState<dtoMscStatus[]>([]);
   const gridRef = useRef<AgGridReact>(null);
@@ -259,7 +262,7 @@ const MscStatusManagement: React.FC = () => {
               className="from-quey"
               layout="vertical"
             >
-              <Row gutter={12}>
+              <Row gutter={[12, 12]} style={{ marginBottom: "12px" }}>
                 <Col className="gutter-row" span={10}>
                   <Form.Item name="date" style={{ margin: 0 }}>
                     <CRangePicker

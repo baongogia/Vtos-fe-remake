@@ -33,7 +33,7 @@ api.interceptors.request.use(
       if (timeLeftInMinutes > 0 && timeLeftInMinutes < 8) {
         try {
           const res = await axios.post(
-            `${process.env.NEXT_PUBLIC_HOST_API}v1/auth/refresh-token`,
+            `${process.env.NEXT_PUBLIC_HOST_API}/v1/auth/refresh-token`,
             { refreshToken: refreshToken }
           );
           // store.dispatch(setAuthData(res.data));
