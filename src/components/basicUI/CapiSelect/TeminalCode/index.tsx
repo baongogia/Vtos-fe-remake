@@ -1,0 +1,102 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { getDmgCode } from "@/services/ca/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Select, SelectProps } from "antd";
+import React, { useEffect, useState } from "react";
+
+type MySelectProps = Pick<
+  SelectProps,
+  | "value"
+  | "onChange"
+  | "placeholder"
+  | "disabled"
+  | "style"
+  | "showSearch"
+  | "mode"
+  | "className"
+  | "defaultValue"
+  | "allowClear"
+> & {
+  label?: string;
+};
+
+type dtoTeminalCodeSelect = {
+  gnrlNm: string;
+  gnrlCode: string;
+};
+
+const TeminalCodeSelect: React.FC<MySelectProps> = ({
+  value,
+  defaultValue,
+  onChange,
+  placeholder,
+  disabled,
+  style,
+  showSearch = true,
+  className,
+  mode,
+  label,
+}) => {
+  const [condition, setCondition] = useState<dtoTeminalCodeSelect[]>([]);
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
+  const fetchCondition = async () => {
+    try {
+      const searchFilter: any = [
+        {
+          key: "gnrlType",
+          type: FilterOperationType.Contains,
+          value: "REP",
+        },
+      ];
+
+      const res = await getDmgCode(searchFilter);
+      const allData = res.data.data;
+      setCondition(allData);
+    } catch (error) {
+      console.error("Error fetching operator data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchCondition();
+  }, []);
+
+  return (
+    <div
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
+        disabled ? "disabled" : ""
+      }`}
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value}
+        onChange={(val, option) => {
+          onChange?.(val, option);
+          setIsLabelFloating(!!val || val === null);
+        }}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={style}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={[
+          { key: "0", value: null, label: "*" }, // Add a null option with an empty label
+          ...condition.map((Condition, index) => ({
+            key: `${Condition.gnrlNm}-${index}`,
+            value: Condition.gnrlNm,
+            label: Condition.gnrlNm,
+          })),
+        ]}
+      />
+    </div>
+  );
+};
+
+export default TeminalCodeSelect;

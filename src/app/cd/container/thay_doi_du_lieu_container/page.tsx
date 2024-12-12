@@ -6,55 +6,83 @@ import LayoutContent from "@/components/layoutContent";
 import { SaveOutlined } from "@ant-design/icons";
 import { Button, Col, Form, Row } from "antd";
 // import { CheckboxProps } from "antd/lib";
+import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
+import CBayRowTierSelect from "@/components/basicUI/CapiSelect/BayRowTier";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import DeliveryMethodSelect from "@/components/basicUI/CapiSelect/DeliveryMethod";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CPhuongAnRaSelect from "@/components/basicUI/CapiSelect/PhuongAnGiaoNhan";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
+import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSelect";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import Cselect from "@/components/basicUI/Cselect";
+import { ChangeListDataContainer } from "@/model/cd/container/changeDataCntr";
+import { getChangeDataCntr } from "@/services/cd/api";
 import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
+import { toast } from "react-toastify";
 import "./index.scss";
+import TLHQSelect from "@/components/basicUI/CapiSelect/TLHQSELECT";
+import LoadConditionSelect from "@/components/basicUI/CapiSelect/LoadConditionSelect";
+import TeminalCodeSelect from "@/components/basicUI/CapiSelect/TeminalCode";
 const ContainerDataChange = () => {
   const t = useTranslations("ContainerDataChange");
   const [form] = Form.useForm();
-  const [isFormValid, setIsFormValid] = useState(false);
+  const [rowData, setRowData] = useState<ChangeListDataContainer[]>([]);
+  const [blockValueChange, setBlockValueChange] = useState("");
+  const [maxIndex, setMaxIndex] = useState<number>(0);
+  const [cntrNo, setCntrNo] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0); // Trạng thái để lưu index hiện tại
   const [isChecked, setIsChecked] = useState(false); // State to track checkbox status
   const handleCheckboxChange = () => {
     setIsChecked(!isChecked); // Toggle checkbox state
   };
-  // const [checkState, setCheckState] = useState({
-  //   reconcile: false,
-  //   loadCargo: false,
-  //   unloadCargo: false,
-  //   return: false,
-  //   cancel: false,
-  // });
+  let count = 0;
+  // API get dựa trên radio
+  const fetchCntr = useCallback(
+    async (cntrNo: string, currentIndexx: number) => {
+      if (!cntrNo) {
+        toast.warning(t("missingCntrNo"));
+        return;
+      }
+      setCntrNo(cntrNo);
+      try {
+        const res = await getChangeDataCntr(cntrNo);
+        const maxIndex = res.data.data.length - 1;
+        console.log(maxIndex);
+        let data;
+        if (count === 0) {
+          data = res.data.data[maxIndex];
+          count++;
+          setCurrentIndex(maxIndex);
+        } else {
+          data = res.data.data[currentIndexx];
+        }
+        setRowData(res.data.data);
+        form.setFieldsValue(data);
 
-  // const handleCheck = (field: string, checked: boolean) => {
-  //   const newCheckState = { ...checkState, [field]: checked };
-  //   newCheckState.reconcile &&
-  //     newCheckState.loadCargo &&
-  //     newCheckState.unloadCargo &&
-  //     newCheckState.return &&
-  //     newCheckState.cancel;
-  //   setCheckState(newCheckState);
-  // };
-
-  const handleFormChange = () => {
-    const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
-    const isTouched = form.isFieldsTouched(true);
-    setIsFormValid(!hasErrors && isTouched);
+        setMaxIndex(maxIndex);
+      } catch (error) {
+        toast.error(t("error" + error));
+      }
+    },
+    [form, t]
+  );
+  // Hàm onFinish cho get 2 cont trong lệnh
+  const onFinish = (value: any) => {
+    fetchCntr(value.cntrNo, currentIndex);
   };
-
-  // const onChange: CheckboxProps['onChange'] = (e) => {
-  //     console.log(`checked = ${e.target.checked}`);
-  // };
+  console.log(currentIndex);
 
   return (
     <div className="containerDataChange-container">
@@ -66,43 +94,88 @@ const ContainerDataChange = () => {
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-            onValuesChange={handleFormChange}
+            onFinish={onFinish}
           >
             <section style={{ marginBottom: "24px" }}>
               {/* <div className="filter-container"> */}
               <Row gutter={24}>
                 <Col span={8}>
-                  <Form.Item
-                    className="antd-form__item"
-                    required={false}
-                    id="containerNo"
-                    // label="Tên tàu"
-                    name="containerNo"
-                  >
-                    <CInputLabel label="Số Container" />
+                  <Form.Item required={false} name="cntrNo">
+                    <CInputLabel
+                      onPressEnter={(e) => {
+                        if (e.key === "Enter") {
+                          form.submit();
+                        }
+                      }}
+                      label="Số Container"
+                    />
                   </Form.Item>
                   {/* <Pagination defaultCurrent={1} total={2} /> */}
-                  <div style={{ display: "flex", justifyContent: "center" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
                     <div style={{ display: "flex" }}>
                       <div className="changeBtn">
                         <BiSkipNext
+                          color={currentIndex > 0 ? "black" : "gray"}
                           size="25"
+                          onClick={() => {
+                            setCurrentIndex(0);
+                            fetchCntr(cntrNo, 0);
+                          }}
                           style={{ transform: "rotate(180deg)" }}
                         />
                       </div>
                       <div className="changeBtn">
                         <FaCaretRight
+                          color={currentIndex > 0 ? "black" : "gray"}
+                          onClick={() => {
+                            if (currentIndex > 0) {
+                              setCurrentIndex(currentIndex - 1); // Move to the previous index
+                              fetchCntr(cntrNo, currentIndex - 1); // Fetch data for the previous index
+                            }
+                          }}
                           size="20"
                           style={{ transform: "rotate(180deg)" }}
                         />
                       </div>
                     </div>
+                    <div
+                      style={{
+                        marginRight: "12px",
+                        fontSize: "20px ",
+                        fontWeight: "bold",
+                        color: "red",
+                      }}
+                    >
+                      {currentIndex}/{maxIndex}
+                    </div>
                     <div style={{ display: "flex" }}>
                       <div className="changeBtn">
-                        <FaCaretRight size="20" />
+                        <FaCaretRight
+                          size="20"
+                          color={currentIndex < maxIndex ? "black" : "gray"}
+                          onClick={() => {
+                            if (currentIndex < maxIndex) {
+                              setCurrentIndex(currentIndex + 1); // Move to the next index
+                              fetchCntr(cntrNo, currentIndex + 1); // Fetch data for the next index
+                            }
+                          }}
+                        />
                       </div>
                       <div className="changeBtn">
-                        <BiSkipNext size="25" />
+                        <BiSkipNext
+                          size="25"
+                          color={currentIndex < maxIndex ? "black" : "gray"}
+                          onClick={() => {
+                            setCurrentIndex(maxIndex);
+                            fetchCntr(cntrNo, maxIndex);
+                          }}
+                        />
                       </div>
                     </div>
                   </div>
@@ -127,11 +200,10 @@ const ContainerDataChange = () => {
                   </div>
 
                   <Form.Item
-                    className="antd-form__item"
                     required={false}
                     id="containerNo"
                     // label="Tên tàu"
-                    name="containerNo"
+                    name="cntrNo"
                   >
                     <CInputLabel disabled={!isChecked} label="Số Container" />
                   </Form.Item>
@@ -147,15 +219,21 @@ const ContainerDataChange = () => {
                       justifyContent: "space-between",
                     }}
                   >
-                    <CcheckBox className="checkboxField">
-                      {t("contrast")}
-                    </CcheckBox>
-                    <CcheckBox className="checkboxField">
-                      {t("stuff")}
-                    </CcheckBox>
-                    <CcheckBox className="checkboxField">
-                      {t("unStuff")}
-                    </CcheckBox>
+                    <Form.Item name="hasCompared" valuePropName="checked">
+                      <CcheckBox className="checkboxField">
+                        {t("contrast")}
+                      </CcheckBox>
+                    </Form.Item>
+                    <Form.Item name="stuffCHK" valuePropName="checked">
+                      <CcheckBox className="checkboxField">
+                        {t("stuff")}
+                      </CcheckBox>
+                    </Form.Item>
+                    <Form.Item name="unStuffCHK" valuePropName="checked">
+                      <CcheckBox className="checkboxField">
+                        {t("unStuff")}
+                      </CcheckBox>
+                    </Form.Item>
                   </div>
                   <div
                     style={{
@@ -166,10 +244,17 @@ const ContainerDataChange = () => {
                       justifyContent: "space-between",
                     }}
                   >
-                    <CcheckBox className="checkboxField">{t("back")}</CcheckBox>
-                    <CcheckBox className="checkboxField">
-                      {t("cancel")}
-                    </CcheckBox>
+                    <Form.Item name="isCancelLKH" valuePropName="checked">
+                      <CcheckBox className="checkboxField">
+                        {t("back")}
+                      </CcheckBox>
+                    </Form.Item>
+                    <Form.Item name="bTraLai" valuePropName="checked">
+                      <CcheckBox className="checkboxField">
+                        {t("cancel")}
+                      </CcheckBox>
+                    </Form.Item>
+
                     <div></div>
                     <div></div>
                   </div>
@@ -185,47 +270,27 @@ const ContainerDataChange = () => {
                 <Col className="px-3" span={16}>
                   <Row gutter={25}>
                     <Col span={4}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="shipCD"
-                      >
+                      <Form.Item required={false} name="shipCD">
                         <CInputLabel label="Tên tàu" disabled />
                       </Form.Item>
                     </Col>
                     <Col span={4}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="shipYear"
-                      >
+                      <Form.Item required={false} name="shipYear">
                         <CInputLabel label="Năm" disabled />
                       </Form.Item>
                     </Col>
                     <Col span={4}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="shipVoy"
-                      >
+                      <Form.Item required={false} name="shipVoy">
                         <CInputLabel label="Chuyến" disabled />
                       </Form.Item>
                     </Col>
                     <Col span={6}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="imVoy"
-                      >
+                      <Form.Item required={false} name="imVoy">
                         <CInputLabel label="Chuyến nhận" disabled />
                       </Form.Item>
                     </Col>
                     <Col span={6}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="exVoy"
-                      >
+                      <Form.Item required={false} name="exVoy">
                         <CInputLabel label="Chuyến xuất" disabled />
                       </Form.Item>
                     </Col>
@@ -242,9 +307,9 @@ const ContainerDataChange = () => {
                     {/* First row */}
                     <Col span={8}>
                       <Form.Item
-                        // className="antd-form__item"
+                        //
                         required={false}
-                        name="cntrClass"
+                        name="cntrClassCD"
                       >
                         <CntrClassSelect
                           style={{
@@ -258,9 +323,9 @@ const ContainerDataChange = () => {
                     </Col>
                     <Col span={8}>
                       <Form.Item
-                        // className="antd-form__item"
+                        //
                         required={false}
-                        name="contStatus"
+                        name="cmStatus"
                       >
                         <CStateModeSelect
                           style={{
@@ -274,7 +339,7 @@ const ContainerDataChange = () => {
                     </Col>
                     <Col span={8}>
                       <Form.Item
-                        // className="antd-form__item"
+                        //
                         required={false}
                         name="status"
                       >
@@ -290,26 +355,18 @@ const ContainerDataChange = () => {
                     </Col>
 
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="localSZPT"
-                      >
+                      <Form.Item required={false} name="localSZPT">
                         <CInputLabel label={t("size")} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="isoSZTP"
-                      >
+                      <Form.Item required={false} name="isoSZTP">
                         <CInputLabel disabled label={t("size")} />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
                       <Form.Item
-                        // className="antd-form__item"
+                        //
                         required={false}
                         name="oprCD"
                       >
@@ -317,7 +374,7 @@ const ContainerDataChange = () => {
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 8,
                           }}
                           label={t("operator")}
                         />
@@ -325,141 +382,176 @@ const ContainerDataChange = () => {
                     </Col>
                     <Col span={8}>
                       <Form.Item
-                        className="antd-form__item"
+                        //
                         required={false}
                         id="weight"
-                        name="dMethod"
+                        name="dMethodCD"
                       >
-                        <CInputLabel label={t("deliveryMethod")} />
+                        <DeliveryMethodSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("deliveryMethod")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
                       <Form.Item
-                        className="antd-form__item"
+                        //
                         required={false}
                         id="weight"
-                        name="cjMode"
+                        name="cjModeCD"
                       >
-                        <CSolutionSelect label={t("solution")} />
+                        <CSolutionSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("solution")}
+                        />
                       </Form.Item>
                     </Col>
 
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="portCD"
-                      >
-                        <CPortSelect label={t("loadingPort")} />
+                      <Form.Item required={false} name="portCD">
+                        <CPortSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 8,
+                          }}
+                          label={t("loadingPort")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="pod"
-                      >
-                        <CPodSelect label={t("dischargePort")} />
+                      <Form.Item required={false} name="pod">
+                        <CPodSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 8,
+                          }}
+                          label={t("dischargePort")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        name="fPod"
-                      >
-                        <CportFpodSelect label={t("destinationPort")} />
+                      <Form.Item required={false} name="fPod">
+                        <CportFpodSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 8,
+                          }}
+                          label={t("destinationPort")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("domesticOrForeign")} />
+                      <Form.Item required={false} name="isLocal">
+                        <Cselect
+                          label={t("domesticOrForeign")}
+                          options={[
+                            { value: null, label: "*" },
+                            { value: "L", label: "Hàng nội" },
+                            { value: "F", label: "Hàng ngoại" },
+                          ]}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
-                        className="antd-form__item"
+                        //
                         required={false}
-                        id="weight"
-                        name="weight"
+                        name="cargoTypeCD"
                       >
-                        <CInputLabel label={t("cargo")} />
+                        <CcargoTypeSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("cargo")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
-                        className="antd-form__item"
+                        //
                         required={false}
-                        id="weight"
-                        name="weight"
+                        name="cusCD"
                       >
-                        <CInputLabel label={t("cargoOwner")} />
+                        <CoperatorSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          isOwner
+                          label={t("cargoOwner")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="sealNo">
                         <CInputLabel label={t("seal")} />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="sealNo1">
                         <CInputLabel label={t("seal1")} />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="sealNo2">
                         <CInputLabel label={t("seal2")} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
                       <Form.Item
-                        className="antd-form__item"
+                        //
                         required={false}
-                        id="weight"
-                        name="weight"
+                        name="transistCD"
                       >
-                        <CInputLabel label={t("transitMode")} />
+                        <CTransferPortSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("transitMode")}
+                        />
                       </Form.Item>
                     </Col>
 
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("enteredYardDate")} />
+                      <Form.Item required={false} name="dateIn">
+                        <CdatePicker
+                          format="YYYY-MM-DD HH:mm:ss"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("enteredYardDate")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("exitedYardDate")} />
+                      <Form.Item required={false} name="dateOut">
+                        <CdatePicker
+                          format="YYYY-MM-DD HH:mm:ss"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("exitedYardDate")}
+                        />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -468,43 +560,85 @@ const ContainerDataChange = () => {
                 <Col className="px-3" span={8}>
                   <Row gutter={25}>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label="Bay" />
+                      <Form.Item required={false} name="cBlock">
+                        <CblockSelect
+                          onChange={(value) => {
+                            console.log(value);
+                            setBlockValueChange(value[0]);
+                          }}
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("Block")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
-                        className="antd-form__item"
+                        //
                         required={false}
-                        id="weight"
-                        name="weight"
+                        name="cBay"
                       >
-                        <CInputLabel label="Row" />
+                        <CBayRowTierSelect
+                          blockProp={blockValueChange}
+                          type="bay"
+                          label="Bay"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
-                        className="antd-form__item"
+                        //
                         required={false}
-                        id="weight"
-                        name="weight"
+                        name="cRow"
                       >
-                        <CInputLabel label="Tier" />
+                        <CBayRowTierSelect
+                          blockProp={blockValueChange}
+                          type="row"
+                          label="Row"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
+                      <Form.Item required={false} name="cTier">
+                        <CBayRowTierSelect
+                          blockProp={blockValueChange}
+                          type="tier"
+                          label="Tier"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
                       <Form.Item
-                        className="antd-form__item"
+                        //
                         required={false}
-                        id="weight"
-                        name="weight"
+                        name="cArea"
                       >
-                        <CInputLabel label={t("region")} />
+                        <CareaSelect
+                          style={{
+                            height: "36px",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                          label={t("region")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col
@@ -515,159 +649,128 @@ const ContainerDataChange = () => {
                         alignItems: "center",
                       }}
                     >
-                      <CcheckBox>VGM</CcheckBox>
+                      <Form.Item name="vgm" valuePropName="checked">
+                        <CcheckBox>VGM</CcheckBox>
+                      </Form.Item>
                     </Col>
+
                     <Col span={20}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="cmdWeight">
                         <CInputLabel label="GW" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="class">
                         <CInputLabel label={t("class")} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="UNNO">
                         <CInputLabel label={t("unNo")} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="oogTop">
                         <CInputLabel label={t("oogTop")} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="oogLeft">
                         <CInputLabel label={t("oogLeft")} />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="oogRight">
                         <CInputLabel label={t("oogRight")} />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="oogBack">
                         <CInputLabel label={t("oogBack")} />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="oogFront">
                         <CInputLabel label={t("oogFront")} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("outboundSolution")} />
+                      <Form.Item required={false} name="dMethodOutCD">
+                        <CPhuongAnRaSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("outboundSolution")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("outboundMethod")} />
+                      <Form.Item required={false} id="weight" name="weight">
+                        <DeliveryMethodSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("outboundMethod")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="vent">
                         <CInputLabel label={t("ventilation")} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("ventilationUnit")} />
+                      <Form.Item required={false} name="ventUnit">
+                        <Cselect
+                          label={t("ventilationUnit")}
+                          options={[
+                            { value: null, label: "*" },
+                            { value: "M3/H", label: "M3/H" },
+                            { value: "%", label: "%" },
+                          ]}
+                        />
                       </Form.Item>
                     </Col>
-                    <Col span={24}>
+                    {/* <Col span={24}>
                       <Form.Item
-                        className="antd-form__item"
+                        
                         required={false}
-                        id="weight"
-                        name="weight"
+                        name="cargoCntrNo"
                       >
                         <CInputLabel
                           label={t("ctnCargoNo")}
                           style={{ width: "100%" }}
                         />
                       </Form.Item>
-                    </Col>
+                    </Col> */}
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("orderDate")} />
+                      <Form.Item required={false} name="issueDate">
+                        <CdatePicker
+                          format="YYYY-MM-DD HH:mm:ss"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("orderDate")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("expirationDate")} />
+                      <Form.Item required={false} name="expDate">
+                        <CdatePicker
+                          format="YYYY-MM-DD HH:mm:ss"
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("expirationDate")}
+                        />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -676,152 +779,110 @@ const ContainerDataChange = () => {
                 <Col className="px-3" span={8}>
                   <Row gutter={25}>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="ssOderNo">
                         <CInputLabel label={t("deliveryReceivingOrder")} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="eirNo">
                         <CInputLabel label={t("serviceOrder")} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("liquidationCustomDutiy")} />
+                      <Form.Item required={false} name="cTLHQ">
+                        <TLHQSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("liquidationCustomDutiy")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="temperature">
                         <CInputLabel label={t("temperature")} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="bookingNo">
                         <CInputLabel label={t("bookingNumber")} />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="blNo">
                         <CInputLabel label={t("billOfLading")} />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("shipOnPosition")} />
+                      <Form.Item required={false} name="cXBay">
+                        <CInputLabel label="Bay" />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("shipOnPosition")} />
+                      <Form.Item required={false} name="cXRow">
+                        <CInputLabel label="Row" />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("shipOnPosition")} />
+                      <Form.Item required={false} name="cXTier">
+                        <CInputLabel label="Tier" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("shellStatus")} />
+                      <Form.Item required={false} name="contCondition">
+                        <LoadConditionSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("shellStatus")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} id="weight" name="weight">
                         <CInputLabel label={t("manufactureYear")} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("terminalCode")} />
+                      <Form.Item required={false} name="terminalCD">
+                        <TeminalCodeSelect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("terminalCode")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="dgCD">
                         <CInputLabel label={t("dangerousCode")} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
-                        <CInputLabel label={t("shipmentMode")} />
+                      <Form.Item required={false} name="shipmentMode">
+                        <Cselect
+                          style={{
+                            width: "100%",
+                            height: 36,
+                            borderRadius: 12,
+                          }}
+                          label={t("shipmentMode")}
+                          options={[
+                            { value: null, label: "*" },
+                            { value: "LCL", label: "LCL" },
+                            { value: "FCL", label: "FCL" },
+                          ]}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weight"
-                        name="weight"
-                      >
+                      <Form.Item required={false} name="note">
                         <TextArea placeholder={t("manufactureYear")} />
                       </Form.Item>
                     </Col>
@@ -833,7 +894,7 @@ const ContainerDataChange = () => {
                           onClick={() => {
                             form.submit();
                           }}
-                          disabled={!isFormValid}
+                          // disabled={}
                         >
                           <span>
                             <SaveOutlined />

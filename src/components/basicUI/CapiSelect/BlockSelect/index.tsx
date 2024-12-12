@@ -57,7 +57,7 @@ const CblockSelect: React.FC<MySelectProps> = ({
       const res = await getBlock();
       const allData = res.data.data;
       const formattedData: blockData[] = allData.map(
-        (block: { block: string;}): blockData => ({
+        (block: { block: string }): blockData => ({
           blockName: block.block || "",
           blockCode: block.block || "",
         })
@@ -95,20 +95,25 @@ const CblockSelect: React.FC<MySelectProps> = ({
       onChange?.([selected], null);
     }
   };
-  
+
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${disabled ? "disabled" : ""
-        }`}
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
+        disabled ? "disabled" : ""
+      }`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={mode === "multiple" ? selectedValues : selectedValues[0]} // Xử lý giá trị theo mode
+        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
         onChange={(val) =>
-          handleChange(mode === "multiple" ? (val as (string | null)[]) : (val as string | null))
+          handleChange(
+            mode === "multiple"
+              ? (val as (string | null)[])
+              : (val as string | null)
+          )
         }
         placeholder={placeholder}
         disabled={disabled}
