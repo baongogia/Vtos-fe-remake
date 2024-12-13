@@ -277,3 +277,23 @@ export const getChangeDataCntr = (cntrNo: string) => {
   const url = `/v1/changeData/data-container-change?cntrNo=${cntrNo}`;
   return api.get(url);
 };
+
+//Thay đổi container cấp rỗng
+export const getEmptyContainer = (soCont: string, soLenh?: string) => {
+  let url = `/v1/changeData/empty-container?soCont=${soCont}`;
+  if (soLenh !== undefined) {
+    url += `&soLenh=${soLenh}`;
+  }
+  return api.get(url);
+};
+
+//Check cont mới cấp rỗng hợp lệ
+export const getCheckValidContEmpty = (
+  cntrNo: string,
+  oprCD: string,
+  localSZTP: string
+) => {
+  return api.get(
+    `/v1/changeData/valid-cont?cntrNo=${cntrNo}&oprCD=${oprCD}&localSZTP=${localSZTP}`
+  );
+};

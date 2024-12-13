@@ -7,6 +7,7 @@ import CntrTypeSelect from "@/components/basicUI/CapiSelect/ContTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
@@ -47,6 +48,20 @@ interface PreBookedProps {
   activeTabKey: string;
 }
 
+interface FormValues {
+  searchTerm: string;
+  shipKey?: string;
+  bookingNo?: string;
+  oprCD?: string;
+  contType?: string;
+  cargoTypeCD?: string;
+  fpod?: string;
+  contSize?: string;
+  cjMode?: string;
+  isLocal?: string;
+  status?: string;
+}
+
 const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   console.log(activeTabKey);
   const t = useTranslations("PreBooked");
@@ -73,16 +88,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
   const [modeOptions, setModeOptions] = useState<string[]>([]);
-  const [totalContainers, setTotalContainers] = useState(0);
-  const [totalWeight, setTotalWeight] = useState(0);
-  const [contCount, setContCount] = useState({
-    "20E": 0,
-    "20F": 0,
-    "40E": 0,
-    "40F": 0,
-    "45E": 0,
-    "45F": 0,
-  });
+  const [contCount, setContCount] = useState<dataTotal | undefined>();
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -102,111 +108,116 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   }, []);
 
   // Search function
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getListContainerExportParams();
-      const allData = res.data.data; // Retrieve all data
-      const filteredByShipKey = shipKey
-        ? allData.filter((item: dtoMnfLd) => item.shipKey === shipKey)
-        : [];
-      const filteredData = searchText
-        ? filteredByShipKey.filter(
-            (item: dtoMnfLd) =>
-              item?.cntrNo &&
-              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
-          )
-        : filteredByShipKey;
-      setrowDataTemp(allData);
-      setRowData(filteredData);
-      fetchAllOptions();
-    } catch (error: any) {
-      toast.error(error.response.data);
-    }
-  };
-
-  const handleQuery = async () => {
-    try {
-      const values = await form.validateFields();
-      const contType = values.contType;
-      const contSize = values.contSize;
-      const statusSelected = values.statusSelected;
-      const cjMode = values.cjMode;
-      const searchFilter = Object.keys(values)
-        .filter(
-          (key) =>
-            values[key] !== undefined &&
-            values[key] !== null &&
-            values[key] !== "" &&
-            key !== "contType" &&
-            key !== "contSize" &&
-            key !== "cjMode"
-        )
-        .map((key) => ({
-          key,
-          type: FilterOperationType.IContains,
-          value: values[key],
-        }));
-      const res = await getListContainerExportParams(
-        searchFilter,
-        contType,
-        contSize,
-        statusSelected,
-        cjMode
-      );
-      const fetchedData = res.data.data;
-      setTotalContainers(fetchedData.length);
-      const totalWeightSum = fetchedData.reduce(
-        (sum: number, item: any) => sum + (parseFloat(item.cmdWeight) || 0),
-        0
-      );
-      setTotalWeight(totalWeightSum);
-      if (fetchedData.some((item: dtoMnfLd) => item.shipKey === shipKey)) {
-        const filteredData = fetchedData.filter(
-          (item: dtoMnfLd) => item.shipKey === shipKey
-        );
-        setrowDataTemp(filteredData);
-        setRowData(filteredData);
-        const newCount = {
-          "20E": 0,
-          "20F": 0,
-          "40E": 0,
-          "40F": 0,
-          "45E": 0,
-          "45F": 0,
-        };
-        filteredData.forEach((item: any) => {
-          const isoSizeType = item.isoSZTP;
-          const status = item.status;
-          if (isoSizeType.startsWith("20") && status === "F") {
-            newCount["20F"] += 1;
-          } else if (isoSizeType.startsWith("20") && status === "E") {
-            newCount["20E"] += 1;
-          } else if (isoSizeType.startsWith("40") && status === "F") {
-            newCount["40F"] += 1;
-          } else if (isoSizeType.startsWith("40") && status === "E") {
-            newCount["40E"] += 1;
-          } else if (isoSizeType.startsWith("45") && status === "F") {
-            newCount["45F"] += 1;
-          } else if (isoSizeType.startsWith("45") && status === "E") {
-            newCount["45E"] += 1;
-          }
-        });
-        setContCount(newCount);
-      } else {
-        console.log("No data matches the current shipKey.");
-        setRowData([]);
+  const fetchData = useCallback(
+    async (
+      searchTerm: string = "",
+      shipKey?: string,
+      bookingNo?: string,
+      oprCD?: string,
+      contType?: string,
+      cargoTypeCD?: string,
+      fpod?: string,
+      contSize?: string,
+      cjMode?: string,
+      isLocal?: string,
+      status?: string,
+      statusSelected?: number
+    ) => {
+      if (!shipKey) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
       }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+      try {
+        const searchFilter: any = searchTerm
+          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
+          : [];
+        if (shipKey)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKey,
+          });
+        if (bookingNo) {
+          searchFilter.push({
+            key: "bookingNo",
+            type: FilterOperationType.IContains,
+            value: bookingNo,
+          });
+        }
+        if (fpod) {
+          searchFilter.push({
+            key: "fpod",
+            type: FilterOperationType.IContains,
+            value: fpod,
+          });
+        }
+        if (cargoTypeCD) {
+          searchFilter.push({
+            key: "cargoTypeCD",
+            type: FilterOperationType.IContains,
+            value: cargoTypeCD,
+          });
+        }
+        if (oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        }
+        if (isLocal) {
+          searchFilter.push({
+            key: "isLocal",
+            type: FilterOperationType.IContains,
+            value: isLocal,
+          });
+        }
+        if (status) {
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        }
+        const res = await getListContainerExportParams(
+          searchFilter,
+          contType,
+          contSize,
+          statusSelected,
+          cjMode
+        );
+        const data = res.data.data.data;
+        setRowData(data);
+        setrowDataTemp(data);
+        setContCount(res.data.sumCont);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    [mes]
+  );
 
   const onSearch = useCallback((value: string) => {
     setSearchTerm(value);
   }, []);
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = shipKey;
+    fetchData(
+      searchTerm,
+      shipKeyFromForm,
+      values.bookingNo,
+      values.oprCD,
+      values.contType,
+      values.cargoTypeCD,
+      values.fpod,
+      values.contSize,
+      values.cjMode,
+      values.isLocal,
+      values.status
+    );
+    fetchAllOptions();
+  };
 
   const validateRowData = useCallback(
     (data: dtoMnfLd): boolean => {
@@ -561,7 +572,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         );
         setEditedRows([]);
         setDuplicateCusIDs([]);
-        fetchDataCus();
+        fetchData();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -678,7 +689,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
+        fetchData();
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -722,10 +733,14 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
               className=""
             >
               {/* Select */}
-              <Form form={form}>
+              <Form
+                form={form}
+                onFinish={onFinish}
+                className="from-quey"
+                layout="vertical"
+              >
                 <div
                   style={{
-                    marginBottom: "-12px",
                     display: "flex",
                     gap: "22px",
                   }}
@@ -737,11 +752,12 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       display: "flex",
                       justifyContent: "space-between",
                       width: "50%",
+                      marginTop: "12px",
                     }}
                     gutter={12}
                   >
                     <Col className="gutter-row" span={12}>
-                      <Form.Item name="bookingNo" style={{ marginTop: "12px" }}>
+                      <Form.Item name="bookingNo" style={{ margin: 0 }}>
                         <BookingNoSelect
                           label={t("bookingNumber")}
                           style={{
@@ -752,7 +768,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={12}>
-                      <Form.Item name="oprCD" style={{ marginTop: "12px" }}>
+                      <Form.Item name="oprCD" style={{ margin: 0 }}>
                         <CoperatorSelect
                           isOpr
                           label={t("kt")}
@@ -764,8 +780,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={8}>
-                      {/* chưa biết trường loại container */}
-                      <Form.Item name="contType">
+                      <Form.Item name="contType" style={{ margin: 0 }}>
                         <CntrTypeSelect
                           label={t("contype")}
                           style={{
@@ -776,7 +791,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={8}>
-                      <Form.Item name="cargoTypeCD">
+                      <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
                         <CcargoTypeSelect
                           label={t("protype")}
                           style={{
@@ -787,7 +802,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={8}>
-                      <Form.Item name="fpod">
+                      <Form.Item name="fpod" style={{ margin: 0 }}>
                         <CportFpodSelect
                           label={t("target")}
                           style={{
@@ -866,7 +881,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                           style={{
                             border: "1px solid #d9d9d9",
                             padding: "10px",
-                            height: "85%",
+                            height: "95%",
                             borderRadius: "4px",
                           }}
                         >
@@ -960,6 +975,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                     ></div>
 
                     <Button
+                      htmlType="submit"
                       className="btn-query"
                       type="default"
                       style={{
@@ -972,7 +988,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                         whiteSpace: "nowrap",
                         flexShrink: 0,
                       }}
-                      onClick={handleQuery}
                     >
                       <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                     </Button>
@@ -996,103 +1011,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
             </div>
           </>
         }
-        content2={
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-            className=""
-          >
-            <div
-              className=""
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "16px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>20F: </b> {contCount["20F"]}
-                </span>
-                <span>
-                  <b>20E: </b>
-                  {contCount["20E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>40F: </b>
-                  {contCount["40F"]}
-                </span>
-                <span>
-                  <b>40E: </b>
-                  {contCount["40E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>45F: </b>
-                  {contCount["45F"]}
-                </span>
-                <span>
-                  <b>45E: </b>
-                  {contCount["45E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
-                  textAlign: "left",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>{t("totalcont")}: </b> {totalContainers}
-                </span>
-                <span
-                  style={{
-                    textAlign: "left",
-                  }}
-                >
-                  <b>{t("totalteu")}: </b>0.0000
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: "2px",
-              }}
-              className=""
-            >
-              <b> {t("totalweight")}</b>: {totalWeight}
-            </div>
-          </div>
-        }
+        content2={<TotalComponent data={contCount || {}} />}
       />
     </div>
   );

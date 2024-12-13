@@ -1,5 +1,33 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import DeliveryMethodSelect from "@/components/basicUI/CapiSelect/DeliveryMethod";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import {
+  getCargoType,
+  getDeliveryMethod,
+  getMethodDelivery,
+  getTransit,
+} from "@/services/ca/api";
+import {
+  addListCntrDetailsExport,
+  deleteListCntrDetailsExport,
+  getCntrDetails,
+  updateCntrDetailsExport,
+} from "@/services/om/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,39 +35,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, Button, Col, Row, Form } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import Cselect from "@/components/basicUI/Cselect";
-import InputShip from "@/components/chooseShip";
 import {
   AiOutlineExport,
   AiOutlineImport,
   AiOutlineLoading3Quarters,
 } from "react-icons/ai";
-import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import {
-  addListCntrDetailsExport,
-  deleteListCntrDetailsExport,
-  getCntrDetails,
-  updateCntrDetailsExport,
-} from "@/services/om/api";
 import { toast } from "react-toastify";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import {
-  getCargoType,
-  getDeliveryMethod,
-  getMethodDelivery,
-} from "@/services/ca/api";
 
 interface FormValues {
   searchTerm: string;
@@ -71,6 +72,9 @@ const StowageBayPlan: React.FC = () => {
   const [form] = Form.useForm();
   const [cargoType, setCargoType] = useState([{ code: "", value: "" }]);
   const [dMethodCD, setDMethodCD] = useState([{ dMethodCD: "", value: "" }]);
+  const [transitOptions, setTransitOptions] = useState([
+    { transitCD: "", value: "" },
+  ]);
   const [cjModeCD, setCjModeCD] = useState([{ cjModeCD: "", value: "" }]);
   const [fe] = useState([
     { code: "F", value: "Full" },
@@ -91,7 +95,7 @@ const StowageBayPlan: React.FC = () => {
       try {
         // Filter data based on search term if provided
         const searchFilter: any = searchTerm
-          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
+          ? [{ key: "oprCD", type: "ilike", value: searchTerm }]
           : [];
         if (cargoTypeCD)
           searchFilter.push({
@@ -121,7 +125,10 @@ const StowageBayPlan: React.FC = () => {
 
         const cMethodCDRes = await getMethodDelivery();
         setCjModeCD(cMethodCDRes.data.data);
-        // Calculate occurrences of each blNo and set quantity accordingly
+
+        const transitMode = await getTransit();
+        setTransitOptions(transitMode.data.data);
+
         const blNoCounts: Record<string, number> = {};
         allData.forEach((item: dtoCntrDetails) => {
           if (item.blNo) {
@@ -147,6 +154,11 @@ const StowageBayPlan: React.FC = () => {
   const onFinish = (values: FormValues) => {
     fetchDataCus(searchTerm, values.cargoTypeCD, values.oprCD, values.fPod);
   };
+  useEffect(() => {
+    if (searchTerm) {
+      fetchDataCus(searchTerm);
+    }
+  }, [searchTerm]);
 
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
@@ -249,7 +261,11 @@ const StowageBayPlan: React.FC = () => {
         headerName: t("isShipside"),
         valueGetter: (params) => {
           const { cXBay, cXRow, cXTier } = params.data;
-          return `${cXBay || ""} - ${cXRow || ""} - ${cXTier || ""}`.trim();
+          if (cXBay && cXRow && cXTier) {
+            return `${cXBay} - ${cXRow} - ${cXTier}`.trim();
+          } else {
+            return "";
+          }
         },
         editable: true,
       },
@@ -327,7 +343,21 @@ const StowageBayPlan: React.FC = () => {
       { field: "oogFront", headerName: t("oogFront"), editable: true },
       { field: "cusCD", headerName: t("cusCD"), editable: true },
       { field: "isLocal", headerName: t("isLocal"), editable: true },
-      { field: "transistCD", headerName: t("transistCD"), editable: true },
+      {
+        field: "transistCD",
+        headerName: t("transistCD"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: transitOptions.map((item) => item.transitCD),
+        },
+        valueFormatter: (params) => {
+          const found = transitOptions.find(
+            (item) => item.transitCD === params.value
+          );
+          return found ? found.value : params.value;
+        },
+      },
       // { field: "transistCD", headerName: t("transistCD"), editable: true },
     ],
     [t, duplicateCusIDs, cargoType, cjModeCD, dMethodCD, fe] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
@@ -497,70 +527,51 @@ const StowageBayPlan: React.FC = () => {
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(async () => {
     if (newRowsCount > 0) {
-      try {
-        const response = await getCntrDetails();
-        const existingCodes = new Set(
-          response.data.data.map((item: any) => item.code)
-        );
-
-        const newRows: dtoCntrDetails[] = [];
-        let newCode = 1;
-
-        for (let i = 0; i < newRowsCount; i++) {
-          while (existingCodes.has(newCode)) {
-            newCode++;
-          }
-
-          newRows.push({
-            code: newCode,
-            shipKey: selectedShipKey,
-            quantity: null,
-            blNo: null,
-            cntrNo: null,
-            oprCD: null,
-            localSZPT: null,
-            isoSZTP: null,
-            cmStatus: null,
-            status: null,
-            cmdWeight: null,
-            vgm: false,
-            sealNo: null,
-            sealNo1: null,
-            portCD: null,
-            pod: null,
-            fPod: null,
-            note: null,
-            cjModeCD: null,
-            dMethodCD: null,
-            cargoTypeCD: null,
-            unno: null,
-            temperature: null,
-            oogTop: null,
-            oogLeft: null,
-            oogRight: null,
-            oogBack: null,
-            oogFront: null,
-            cusCD: null,
-            isLocal: null,
-            terminalCD: "nah",
-            cntrClassCD: "1",
-            dMethodOutCD: "BAI-SALAN",
-            transistCD: "TO",
-            cjModeOutCD: "22R1",
-            cXBay: "01",
-            cXRow: "01",
-            cXTier: "01",
-          });
-
-          existingCodes.add(newCode);
-        }
+      const newRows: dtoCntrDetails[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          shipKey: selectedShipKey,
+          quantity: null,
+          blNo: null,
+          cntrNo: null,
+          oprCD: null,
+          localSZPT: null,
+          isoSZTP: null,
+          cmStatus: null,
+          status: null,
+          cmdWeight: null,
+          vgm: false,
+          sealNo: null,
+          sealNo1: null,
+          portCD: null,
+          pod: null,
+          fPod: null,
+          note: null,
+          cjModeCD: null,
+          dMethodCD: null,
+          cargoTypeCD: null,
+          unno: null,
+          temperature: null,
+          oogTop: null,
+          oogLeft: null,
+          oogRight: null,
+          oogBack: null,
+          oogFront: null,
+          cusCD: null,
+          isLocal: null,
+          terminalCD: "nah",
+          cntrClassCD: "1",
+          dMethodOutCD: "BAI-SALAN",
+          transistCD: "",
+          cjModeOutCD: "22R1",
+          cXBay: "",
+          cXRow: "",
+          cXTier: "",
+        });
 
         setRowData((prev) => [...newRows, ...prev]);
         setIsModalVisible(false);
         toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-      } catch (error) {
-        console.error("Error fetching existing codes:", error);
-        toast.error("Failed to fetch existing codes");
       }
     } else {
       toast.error(mes("error.invalidRowCount"));
@@ -577,15 +588,13 @@ const StowageBayPlan: React.FC = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
-      // Lọc chỉ các hàng có id hợp lệ (các hàng đã lưu trong cơ sở dữ liệu)
-      const selectedData = selectedNodes
-        .map((node) => node.data)
-        .filter((data) => data.id);
-
+      const selectedData = selectedNodes.map((node) => node.data);
       if (selectedData.length > 0) {
         try {
           for (const data of selectedData) {
-            await deleteListCntrDetailsExport(data.id); // Xóa từng hàng dựa trên id
+            if (data.id) {
+              await deleteListCntrDetailsExport(data.id); // Xóa từng hàng dựa trên id
+            }
           }
           // Cập nhật lại rowData để chỉ giữ lại các hàng chưa xóa
           const remainingRows = rowData.filter(
@@ -638,34 +647,36 @@ const StowageBayPlan: React.FC = () => {
                 <InputShip onSelectShip={handleSelectShip} />
               </Col>
               <Col className="gutter-row" span={5}>
-                <Form.Item style={{ height: 0 }} name={"oprCD"}>
+                <Form.Item style={{ height: 0 }} name="oprCD">
                   <CoperatorSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("kt")}`}
+                    label={`${t("kt")}`}
                   />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <Form.Item style={{ height: 0 }} name={"cargoType"}>
+                <Form.Item style={{ height: 0 }} name="cargoTypeCD">
                   <CcargoTypeSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("protype")}`}
+                    label={`${t("protype")}`}
                   />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <Form.Item style={{ height: 0 }} name={"fPod"}>
+                <Form.Item style={{ height: 0 }} name="fPod">
                   <CportFpodSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("target")}`}
+                    label={`${t("target")}`}
                   />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <Cselect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder={`${t("method")}`}
-                />
+                <Form.Item style={{ height: 0 }} name="dMethodCD">
+                  <DeliveryMethodSelect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("method")}`}
+                  />
+                </Form.Item>
               </Col>
               <Col className="gutter-row" span={2}>
                 <Button
@@ -683,7 +694,6 @@ const StowageBayPlan: React.FC = () => {
                     whiteSpace: "nowrap",
                     flexShrink: 0,
                   }}
-                  onClick={() => fetchDataCus(searchTerm)}
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>

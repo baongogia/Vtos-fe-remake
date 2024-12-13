@@ -347,7 +347,9 @@ const Method = () => {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
         for (const data of selectedData) {
-          await deteleDeliveryMethod(data.id); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            await deteleDeliveryMethod(data.id); // Xóa từng khách hàng dựa trên cusID
+          }
         }
         const remainingRows = rowData.filter(
           (row) =>

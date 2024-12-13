@@ -453,28 +453,8 @@ function Permission() {
     []
   );
 
-  const handlePermissionForAll = async () => {
+  const handlePermissionForAll = () => {
     const updatedGridData = gridData.map((item) => {
-      if (item.type === "parent") {
-        const updatedFields = {
-          all: !isAllPermissions,
-          view: !isAllPermissions,
-          create: !isAllPermissions,
-          update: !isAllPermissions,
-          delete: !isAllPermissions,
-        };
-        // Cập nhật tất cả các menu con của menu cha
-        const updatedChildren = item.children?.map((child) => ({
-          ...child,
-          ...updatedFields,
-        }));
-        return {
-          ...item,
-          ...updatedFields,
-          children: updatedChildren || [],
-        };
-      }
-      // Cập nhật các menu con nếu có
       const updatedFields = {
         all: !isAllPermissions,
         view: !isAllPermissions,
@@ -482,14 +462,25 @@ function Permission() {
         update: !isAllPermissions,
         delete: !isAllPermissions,
       };
+      const updatedChildren = item.children?.map((child) => ({
+        ...child,
+        ...updatedFields,
+      }));
       return {
         ...item,
         ...updatedFields,
+        children: updatedChildren || [],
       };
     });
-    // Cập nhật trạng thái gridData và trạng thái của button
+
     setGridData(updatedGridData);
     setIsAllPermissions(!isAllPermissions);
+
+    // Cập nhật editedRows
+    const allEditedRows = updatedGridData
+      .flatMap((item) => [item, ...(item.children || [])])
+      .filter((row) => row.type === "child");
+    setEditedRows(allEditedRows);
   };
 
   const scopeMapping = {

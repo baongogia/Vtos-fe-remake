@@ -48,7 +48,7 @@ function InfoMethod() {
       const filteredData = searchText
         ? allData.filter(
             (item: dtoMethodDelivery) =>
-              item.cjModeCD.toLowerCase().includes(searchText.toLowerCase()) ||
+              item.cjModeCD?.toLowerCase().includes(searchText.toLowerCase()) ||
               item.cjModeName
                 ?.toLowerCase()
                 .includes(searchText.toLowerCase()) ||
@@ -77,7 +77,7 @@ function InfoMethod() {
   const validateRowData = useCallback(
     (data: dtoMethodDelivery): boolean => {
       // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.cjModeCD) || {
+      const currentStatus = rowStatus.get(data.cjModeCD || "") || {
         isSaved: false,
         isError: false,
       };
@@ -104,7 +104,7 @@ function InfoMethod() {
 
       // Update rowStatus with the current validation outcome
       setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cjModeCD, {
+        new Map(prevStatus).set(data.cjModeCD || "", {
           isSaved: isValid,
           isError: !isValid,
         })
@@ -143,7 +143,11 @@ function InfoMethod() {
         );
 
         // Update duplicateCusIDs with only duplicate IDs
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+        setDuplicateCusIDs(
+          Array.from(
+            new Set(duplicates.filter((id): id is string => id !== undefined))
+          )
+        );
 
         if (gridRef.current) {
           gridRef.current.api.refreshCells({ force: true });
@@ -267,8 +271,8 @@ function InfoMethod() {
         const isUpdated = rowDataTemp.some(
           (existing) => existing.cjModeCD === row.cjModeCD
         );
-        if (isUpdated && !updatedRowIds.has(row.cjModeCD)) {
-          updatedRowIds.add(row.cjModeCD);
+        if (isUpdated && !updatedRowIds.has(row.cjModeCD || "")) {
+          updatedRowIds.add(row.cjModeCD || "");
           return true;
         }
         return false;
@@ -412,7 +416,9 @@ function InfoMethod() {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
         for (const data of selectedData) {
-          await deteleMethodDelivery(data.id); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            await deteleMethodDelivery(data.id); // Xóa từng khách hàng dựa trên cusID
+          }
         }
         const remainingRows = rowData.filter(
           (row) => !selectedData.some((data) => data.cjModeCD === row.cjModeCD)
