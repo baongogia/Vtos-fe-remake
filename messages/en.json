@@ -2641,7 +2641,8 @@
     "cXRow": "C XRow",
     "cXTier": "C XTier",
     "note": "Note",
-    "datasave": "Update success"
+    "datasave": "Update success",
+    "searchCont": "Search for container"
   },
   "ContainerAlert": {
     "search": "Search container...",
@@ -3590,7 +3591,12 @@
     },
     "info": {
       "noChanges": "No changes to save."
-    }
+    },
+    "noChangesToSave": "No changes to save",
+    "changePass": "Change password",
+    "choose": "Confirm",
+    "cancel": "Cancel",
+    "newPass": "New password"
   },
   "UserGroup": {
     "search": "Search for group name...",

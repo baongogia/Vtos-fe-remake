@@ -11,6 +11,7 @@ import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import Cbutton from "@/components/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
@@ -18,6 +19,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import SearchContainer from "@/components/SearchContainer";
 import { dtoContainerListChange } from "@/model/cd/container/containerListChange";
 import { getContainerList, updateContainerLisstChage } from "@/services/cd/api";
 import {
@@ -51,8 +53,6 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
-import Cbutton from "@/components/basicUI/Cbutton";
-import SearchContainer from "@/components/SearchContainer";
 interface FormValues {
   searchTerm?: string;
   shipKeyFromForm?: string;
@@ -85,6 +85,7 @@ const ContainerListChange: React.FC = () => {
   const [rowData, setRowData] = useState<dtoContainerListChange[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [shipYear, setShipYear] = useState("");
   const [sizeChecks, setSizeChecks] = useState<{
     all: boolean;
     size20: boolean;
@@ -1008,6 +1009,7 @@ const ContainerListChange: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
+      setShipYear(event.data.shipYear);
       console.log(event);
 
       // Cập nhật mảng changedValues
@@ -1173,6 +1175,7 @@ const ContainerListChange: React.FC = () => {
             }
           });
           updateData.shipKey = shipKey || null;
+          updateData.shipYear = shipYear || null;
           await updateContainerLisstChage(row.id, updateData);
           setEditedRows([]);
           // Thông báo thành công và xóa dữ liệu đã chỉnh sửa

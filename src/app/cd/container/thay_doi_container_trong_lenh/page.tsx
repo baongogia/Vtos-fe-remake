@@ -10,6 +10,7 @@ import {
   getCheckValidCont,
   getLenhDongHang,
   updateChangeContInEir,
+  updateLenhDongHang,
 } from "@/services/cd/api";
 import { Button, Col, Form, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
@@ -86,11 +87,14 @@ const ContainerInternalNote: React.FC = () => {
         if (res.data) {
           setRowData(res.data);
           form.setFieldsValue({
+            idSorder: res.data?.id,
+            idCont: res.data?.cntrDetail?.id,
             oprCD: res.data?.oprCD,
             bookingNumber: res.data?.bookingNo,
             size: res.data?.localSZPT,
             iso: res.data?.isoSZPT,
             plan: res.data?.cjModeCD,
+            dMethodCD: res.data?.dMethodCD,
             status: res.data?.cntrDetail?.status,
             seal: res.data?.sealNo,
             fe: res.data?.eirStatus === "F" ? "Full" : "Empty",
@@ -167,10 +171,10 @@ const ContainerInternalNote: React.FC = () => {
     if (!editForm) {
       fetchValidCont(cntrNo, iso, opr);
     } else {
-      if (selectedOrderType === "empty") {
+      if (selectedOrderType === "empty" && cntrNo === tmpCont) {
         onSaveContInEir();
-      } else if (selectedOrderType === "cargo") {
-        console.log("ABC");
+      } else if (selectedOrderType === "cargo" && cntrNo === tmpCont) {
+        onSaveLenhDongHang();
       }
     }
   };
@@ -202,6 +206,7 @@ const ContainerInternalNote: React.FC = () => {
     form.resetFields();
   };
 
+  //update lenh cap rong
   const dataUpdateContInEir = {
     id: form.getFieldValue("idEir"),
     cntrDetailIdOld: form.getFieldValue("idCont"),
@@ -221,6 +226,28 @@ const ContainerInternalNote: React.FC = () => {
       console.log("error:" + error);
     }
   }, [dataUpdateContInEir]);
+
+  //update lenh dong hang
+  const dataUpdateLenhDongHang = {
+    id: form.getFieldValue("idSorder"),
+    cntrDetailIdOld: form.getFieldValue("idCont"),
+    cntrDetailIdNew: formValid.getFieldValue("idCont"),
+    cntrNo: formValid.getFieldValue("cntrNo"),
+    ssOderNo: form.getFieldValue("ssOrderNo"),
+    bookingNo: form.getFieldValue("bookingNumber"),
+    cjModeCD: form.getFieldValue("plan"),
+    dMethodCD: form.getFieldValue("dMethodCD"),
+    // 1 trường invNo chưa biết
+  };
+  const onSaveLenhDongHang = useCallback(async () => {
+    const { id, ...data } = dataUpdateLenhDongHang;
+    try {
+      await updateLenhDongHang(id, data);
+      toast.success(t("updateSuccess"));
+    } catch (error) {
+      console.log("error:" + error);
+    }
+  }, [dataUpdateLenhDongHang]);
 
   return (
     <div style={{ width: "100%", height: "100%", backgroundColor: "white" }}>

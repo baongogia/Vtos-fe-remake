@@ -332,7 +332,7 @@ function Permission() {
     if (row.type === "parent") {
       const updatedData = gridData.map((item) =>
         item.menu === row.menu && item.type === "parent"
-          ? { ...item, isExpanded: !item.isExpanded }
+          ? { ...item, isExpanded: !item.isExpanded } // Thay đổi trạng thái isExpanded của dòng cha
           : item
       );
       if (JSON.stringify(updatedData) !== JSON.stringify(gridData)) {
@@ -398,53 +398,59 @@ function Permission() {
       field: string,
       newValue: boolean
     ) => {
-      const updatedGridData = gridData.map((item) => {
-        // Update parent menu
-        if (item.type === "parent" && item.menu === row.menu) {
-          const updatedFields =
-            field === "all"
-              ? {
-                  all: newValue,
-                  view: newValue,
-                  create: newValue,
-                  update: newValue,
-                  delete: newValue,
-                }
-              : { [field]: newValue };
-          // Update child menus
-          const updatedChildren = item.children?.map((child) => ({
-            ...child,
-            ...updatedFields,
-          }));
-
-          return {
-            ...item,
-            ...updatedFields,
-            children: updatedChildren || [],
-          };
+      // Cập nhật lại gridData
+      setGridData((prevGridData) => {
+        const updatedGridData = prevGridData.map((item) => {
+          // Nếu item là loại 'parent' và có menu giống row => 'parent' đang được thay đổi
+          if (item.type === "parent" && item.menu === row.menu) {
+            // Đối tượng `updatedFields` chứa các quyền cập nhật
+            const updatedFields =
+              field === "all"
+                ? {
+                    all: newValue,
+                    view: newValue,
+                    create: newValue,
+                    update: newValue,
+                    delete: newValue,
+                  }
+                : { [field]: newValue };
+            // Cập nhật tất cả các children của row với các quyền mới
+            const updatedChildren = item.children?.map((child) => ({
+              ...child,
+              ...updatedFields,
+            }));
+            // Trả về dòng 'parent' với các quyền đã cập nhật
+            return {
+              ...item,
+              ...updatedFields,
+              children: updatedChildren || [],
+            };
+          }
+          // Nếu item là loại 'child' và có menu giống item => 'child' đang được thay đổi
+          if (item.type === "child" && row.menu === item.menu) {
+            const updatedFields =
+              field === "all"
+                ? {
+                    all: newValue,
+                    view: newValue,
+                    create: newValue,
+                    update: newValue,
+                    delete: newValue,
+                  }
+                : { [field]: newValue };
+            // Trả về dòng 'child' đã được cập nhật các quyền
+            return { ...item, ...updatedFields };
+          }
+          return item;
+        });
+        // Kiểm tra dữ liệu mới và dữ liệu cũ không thay đổi, thì không cần cập nhật lại state
+        if (JSON.stringify(prevGridData) !== JSON.stringify(updatedGridData)) {
+          return updatedGridData;
         }
-        // Update child menu if it matches
-        if (item.type === "child" && row.menu === item.menu) {
-          const updatedFields =
-            field === "all"
-              ? {
-                  all: newValue,
-                  view: newValue,
-                  create: newValue,
-                  update: newValue,
-                  delete: newValue,
-                }
-              : { [field]: newValue };
-          return {
-            ...item,
-            ...updatedFields,
-          };
-        }
-        return item;
+        return prevGridData;
       });
-      setGridData(updatedGridData);
     },
-    [gridData]
+    []
   );
 
   const handlePermissionForAll = async () => {

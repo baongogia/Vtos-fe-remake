@@ -210,7 +210,7 @@ const ContainerHoldAtPort: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      toast.warning(mes("noChangesToSave"));
       return;
     }
     try {
@@ -220,11 +220,11 @@ const ContainerHoldAtPort: React.FC = () => {
           ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
         };
         await updateTerminalHoldCont(row.id, updateData);
-        toast.success(t("successUpdate"));
+        toast.success(mes("successUpdate"));
       });
     } catch (error) {
       console.error("Error updating rows: ", error);
-      toast.error(t("errorUpdate"));
+      toast.error(mes("errorUpdate"));
     }
   }, [editedRows]);
 

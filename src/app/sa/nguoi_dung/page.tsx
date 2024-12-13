@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import Cbutton from "@/components/basicUI/Cbutton";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { dtoPassword } from "@/model/sa/credential";
 import { dtoRole } from "@/model/sa/role";
 import { dtoUser } from "@/model/sa/user";
 import {
@@ -19,7 +20,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, Modal } from "antd";
+import { Form, InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -34,12 +35,14 @@ function User() {
   const [rowData, setRowData] = useState<dtoUser[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoUser[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [roleOption, setRoleOption] = useState<dtoRole[]>([]);
   const [selectedRole] = useState<string | null>(null);
+  const [form] = Form.useForm();
 
   const fetchRole = useCallback(async () => {
     try {
@@ -49,6 +52,37 @@ function User() {
       console.log("Error when fetching role" + error);
     }
   }, []);
+
+  const showModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleOk = async () => {
+    const newPass = form.getFieldValue("newPass");
+    const selectedNode = gridRef.current?.api.getSelectedNodes()[0];
+    const id = selectedNode?.data.id;
+    if (id && newPass) {
+      const data = {
+        credentials: [
+          {
+            value: newPass,
+          },
+        ],
+      };
+      try {
+        await updateUserPassword(id, data);
+        setIsModalOpen(false);
+      } catch (error) {
+        console.log("Error when updating password: " + error);
+      }
+    } else {
+      console.log("No row selected or password is empty");
+    }
+  };
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -133,6 +167,7 @@ function User() {
         headerName: t("password"),
         editable: true,
         valueFormatter: () => "*****",
+        onCellDoubleClicked: () => showModal(),
       },
       {
         field: "defaultPassword",
@@ -299,33 +334,23 @@ function User() {
         if (updatedRows.length > 0) {
           await Promise.all(
             updatedRows.map(async (row: any) => {
-              const rowDataForProfileUpdate: dtoUser = {
-                ...row,
-                username: row.username || null,
-                firstName: row.firstName || null,
-                lastName: row.lastName || null,
-                email: row.email || null,
-                emailVerified: row.emailVerified || null,
-                attributes: row.attributes || {
-                  phone: [""],
-                  birthday: [""],
-                },
-                enabled: row.enabled || null,
-                groups: row.groups || [],
-              };
-
-              const rowDataForPasswordUpdate: dtoPassword | null =
-                row.credentials && row.credentials[0]?.value
-                  ? { credentials: row.credentials }
-                  : null;
-
+              const { credentials, id, username, ...rowDataForProfileUpdate } =
+                {
+                  ...row,
+                  firstName: row.firstName,
+                  lastName: row.lastName,
+                  email: row.email,
+                  emailVerified: row.emailVerified,
+                  attributes: row.attributes || {
+                    phone: [""],
+                    birthday: [""],
+                  },
+                  enabled: row.enabled,
+                  groups: row.groups,
+                };
+              console.log(credentials);
               // Gửi yêu cầu cập nhật thông tin người dùng
               await updateUserProfile(row.id, rowDataForProfileUpdate);
-
-              // Gửi yêu cầu cập nhật mật khẩu
-              if (rowDataForPasswordUpdate) {
-                await updateUserPassword(row.id, rowDataForPasswordUpdate);
-              }
             })
           );
           toast.success(
@@ -447,6 +472,31 @@ function User() {
           style={{ marginLeft: "5px" }}
         />
       </Modal>
+      <Form form={form}>
+        <Modal
+          title={t("changePass")}
+          visible={isModalOpen}
+          onOk={handleOk}
+          onCancel={handleCancel}
+          className="modal-container"
+          footer={[
+            <Cbutton key="submit" onClick={handleOk}>
+              {t("choose")}
+            </Cbutton>,
+            <Cbutton
+              onClick={handleCancel}
+              origin={{ color: "white", bgcolor: "#D83232" }}
+              key="back"
+            >
+              {t("cancel")}
+            </Cbutton>,
+          ]}
+        >
+          <Form.Item name="newPass">
+            <CInputLabel label={t("newPass")} />
+          </Form.Item>
+        </Modal>
+      </Form>
       <LayoutContent
         layoutType={1}
         content1={
