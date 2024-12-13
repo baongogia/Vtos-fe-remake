@@ -50,7 +50,15 @@ export const getModeTable = () => {
 export const getMethodTable = () => {
   return api.get(`/v1/category/method-mode`);
 };
+//Phương thức giao nhận
+export const getDeliveryMethod = () => {
+  return api.get(`/v1/category/delivery-method`);
+};
 //TLHQ
 export const getTLHQTable = () => {
   return api.get(`/v1/om/tlhq-mode`);
+};
+//Quá cảnh
+export const getTransitMode = () => {
+  return api.get(`/v1/category/transit-mode`);
 };

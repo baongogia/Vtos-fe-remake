@@ -1,7 +1,7 @@
-import { Select, SelectProps } from "antd";
-import React, { useEffect, useState, useMemo } from "react";
 import "@/components/styles/CustomSelect.scss";
-import { useTranslations } from "next-intl";
+import { getTransitMode } from "@/services/selectTableApi";
+import { Select, SelectProps } from "antd";
+import React, { useEffect, useState } from "react";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -18,6 +18,10 @@ type MySelectProps = Pick<
 > & {
   label?: string;
 };
+type TransitModeData = {
+  transitCD: string;
+  transitName: string;
+};
 
 const CTransferPortSelect: React.FC<MySelectProps> = ({
   value,
@@ -31,20 +35,30 @@ const CTransferPortSelect: React.FC<MySelectProps> = ({
   mode,
   label,
 }) => {
-  const t = useTranslations("CTransferPortSelect");
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [transitMode, setTransitMode] = useState<TransitModeData[]>([]);
+  const fetchtransitMode = async () => {
+    try {
+      const res = await getTransitMode();
+      const allData = res.data.data;
+      const formattedData: TransitModeData[] = allData.map(
+        (transitMode: {
+          transitCD: string;
+          transitName: string;
+        }): TransitModeData => ({
+          transitName: transitMode.transitName || "",
+          transitCD: transitMode.transitCD || "",
+        })
+      );
+      setTransitMode(formattedData);
+    } catch (error) {
+      console.error("Error fetching operator data:", error);
+    }
+  };
 
-  // Memoized options to avoid recalculating on every render
-  const options = useMemo(
-    () => [
-      { value: "1", label: t("TO") },
-      { value: "2", label: t("TI") },
-      { value: "3", label: t("TS") },
-      { value: "4", label: t("DT") },
-      { value: "5", label: t("CFS") },
-    ],
-    [t]
-  );
+  useEffect(() => {
+    fetchtransitMode();
+  }, []);
 
   useEffect(() => {
     setIsLabelFloating(!!value);
@@ -72,7 +86,13 @@ const CTransferPortSelect: React.FC<MySelectProps> = ({
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"
-        options={options}
+        options={[
+          ...transitMode.map((transitMode, index) => ({
+            key: `${transitMode.transitCD}-${index}`,
+            value: transitMode.transitCD,
+            label: transitMode.transitName,
+          })),
+        ]}
       />
     </div>
   );

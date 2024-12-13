@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { DatePicker } from "antd";
 import type { DatePickerProps } from "antd";
 import "@/components/styles/CustomSelect.scss";
+import dayjs from "dayjs";
 
 type MyDatePickerProps = Pick<
   DatePickerProps,
@@ -36,6 +37,7 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
+
   return (
     <div
       className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
@@ -44,10 +46,10 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
     >
       {label && <label className="floating-label">{label}</label>}
       <DatePicker
-        defaultValue={defaultValue}
+        defaultValue={defaultValue ? dayjs(defaultValue) : null}
         picker={picker}
         className={`custom-select ${className || ""}`}
-        value={value}
+        value={value ? dayjs(value) : null}
         onChange={(val, option) => {
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);

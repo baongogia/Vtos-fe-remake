@@ -272,3 +272,8 @@ export const getWarningContainer = (
   // }
   return api.get(url);
 };
+// Thay đổi dữ liệu danh sách container
+export const getChangeDataCntr = (cntrNo: string) => {
+  const url = `/v1/changeData/data-container-change?cntrNo=${cntrNo}`;
+  return api.get(url);
+};
