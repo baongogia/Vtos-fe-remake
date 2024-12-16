@@ -30,6 +30,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const urlMain = url?.toString().replace(/^\/+/, "");
     // Get selectedPermission from Redux store
     const { selectedPermission } = useSelector(selectPermissions);
+    console.log(selectedPermission);
 
     useEffect(() => {
       if (urlMain) {
@@ -40,10 +41,16 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const normalizedScopes = selectedPermission?.props?.scopes.map((scope) =>
       scope.toLowerCase()
     );
+    const normalizedMenuScopes = selectedPermission?.props?.menuScopes.map(
+      (menuScope) => menuScope.toLowerCase()
+    );
 
     const canAdd = normalizedScopes?.includes("create");
     const canSave = normalizedScopes?.includes("update");
     const canDelete = normalizedScopes?.includes("delete");
+    const hiddenAdd = normalizedMenuScopes?.includes("create");
+    const hiddenSave = normalizedMenuScopes?.includes("update");
+    const hiddenDelete = normalizedMenuScopes?.includes("delete");
 
     // // Update scopes when selectedPermission changes
     // useEffect(() => {
@@ -75,6 +82,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               backgroundColor: "white",
               color: "#5DC9EF",
               opacity: !canAdd ? 0.3 : 1,
+              display: !hiddenAdd ? "none" : "",
             }}
           >
             <IoIosAddCircle size={20} /> {t("add")}
@@ -99,6 +107,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
                 borderRadius: "4px",
                 fontWeight: "bold",
                 opacity: !canDelete ? 0.3 : 1,
+                display: !hiddenDelete ? "none" : "",
               }}
             >
               <RiDeleteBin6Line size={20} /> {t("delete")}
@@ -120,6 +129,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               color: "#12825F",
               fontWeight: "bold",
               opacity: !canSave ? 0.3 : 1,
+              display: !hiddenSave ? "none" : "",
             }}
           >
             <FaRegSave size={20} /> {t("save")}

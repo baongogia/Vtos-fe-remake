@@ -20,9 +20,9 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
-  value?: (string | null)[]; // Hỗ trợ null
-  defaultValue?: (string | null)[]; // Hỗ trợ null
-  onChange?: (value: (string | null)[], event?: any) => void; // Hỗ trợ null
+  value?: (string | null) | (string | null)[]; // Conditional support for single or array value
+  defaultValue?: (string | null) | (string | null)[]; // Conditional support for single or array defaultValue
+  onChange?: (value: (string | null) | (string | null)[], event?: any) => void; // Conditional support for single or array onChange
 };
 
 type blockData = {
@@ -46,7 +46,9 @@ const CblockSelect: React.FC<MySelectProps> = ({
 }) => {
   const [blocks, setblocks] = useState<blockData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
+  const [selectedValue, setSelectedValue] = useState<
+    (string | null) | (string | null)[]
+  >(mode === "multiple" ? [] : "");
 
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
@@ -77,24 +79,21 @@ const CblockSelect: React.FC<MySelectProps> = ({
   }, [value]);
 
   const handleChange = (selected: string | null | (string | null)[]) => {
+    let finalValue: (string | null) | (string | null)[] = null;
     if (Array.isArray(selected)) {
-      // Chế độ multiple
-      if (selected.includes(null)) {
-        // Nếu chọn '*', chỉ trả về null
-        setSelectedValues([null]);
-        onChange?.([null], null);
-      } else {
-        // Nếu không chọn '*', xử lý các giá trị còn lại
-        const filteredValues = selected.filter((val) => val !== null);
-        setSelectedValues(filteredValues);
-        onChange?.(filteredValues, null);
-      }
+      // For multiple mode, handle as array
+      finalValue = selected.filter(Boolean); // Filter out null/empty values
     } else {
-      // Chế độ single
-      setSelectedValues([selected]);
-      onChange?.([selected], null);
+      // For single mode, just take the selected value
+      finalValue = selected || null; // Handle null case for single value
     }
+    setSelectedValue(finalValue);
+    onChange?.(finalValue, null); // Trigger the parent's onChange
   };
+
+  // Set correct value based on mode
+  const valueToUse =
+    mode === "multiple" ? (Array.isArray(value) ? value : []) : value || null;
 
   return (
     <div
@@ -107,7 +106,7 @@ const CblockSelect: React.FC<MySelectProps> = ({
         allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
+        value={mode === "multiple" ? selectedValue : valueToUse} // Xử lý giá trị theo mode
         onChange={(val) =>
           handleChange(
             mode === "multiple"
