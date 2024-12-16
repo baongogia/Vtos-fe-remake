@@ -26,6 +26,7 @@ import React, {
 } from "react";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 const Shipper: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -47,32 +48,18 @@ const Shipper: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
-  const fetchDataCus = async (searchText = "") => {
+  const fetchDataCus = async () => {
     try {
-      const res = await getCustomer();
+      const searchFilter: any = [];
+      searchFilter.push({
+        key: "isOwner",
+        type: FilterOperationType.Eq,
+        value: true,
+      });
+      const res = await getCustomer(searchFilter);
       const allData = res.data.data; // Retrieve all data
-
-      // If a search term is provided, filter data based on multiple fields
-      const filteredData = searchText
-        ? allData.filter(
-            (item: dtoCustomer) =>
-              item.isOwner === true && // Only include items where isOwner is true
-              (item.cusID.toLowerCase().includes(searchText.toLowerCase()) ||
-                item.cusName
-                  ?.toLowerCase()
-                  .includes(searchText.toLowerCase()) ||
-                item.vatCD?.toLowerCase().includes(searchText.toLowerCase()) ||
-                item.paymentType?.toString().includes(searchText) ||
-                item.tel?.toString().includes(searchText) ||
-                item.fax?.toString().includes(searchText) ||
-                item.address?.toString().includes(searchText) ||
-                item.email?.toString().includes(searchText) ||
-                item.isActive?.toString().includes(searchText))
-          )
-        : allData.filter((item: dtoCustomer) => item.isOwner === true); // If no search text, only show items where isOwner is true
-
       setrowDataTemp(allData);
-      setRowData(filteredData);
+      setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -86,12 +73,12 @@ const Shipper: React.FC = () => {
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+    fetchDataCus();
+  }, []);
   const validateRowData = useCallback(
     (data: dtoCustomer): boolean => {
       // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.cusID) || {
+      const currentStatus = rowStatus.get(data.cusCD) || {
         isSaved: false,
         isError: false,
       };
@@ -105,8 +92,8 @@ const Shipper: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noID"), data.cusID, true)) {
-        newErrors.push("cusID");
+      if (!validateField(t("noID"), data.cusCD, true)) {
+        newErrors.push("cusCD");
         isValid = false;
       }
       if (!validateField(t("Customer Name"), data.cusName, true)) {
@@ -118,7 +105,7 @@ const Shipper: React.FC = () => {
 
       // Update rowStatus with the current validation outcome
       setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cusID, {
+        new Map(prevStatus).set(data.cusCD, {
           isSaved: isValid,
           isError: !isValid,
         })
@@ -127,7 +114,7 @@ const Shipper: React.FC = () => {
       // Update rowData with validation result
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.cusID === data.cusID
+          row.cusCD === data.cusCD
             ? { ...row, isError: !isValid, isSaved: isValid }
             : row
         )
@@ -147,12 +134,12 @@ const Shipper: React.FC = () => {
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
         const updatedRows = prev.filter(
-          (row) => row.cusID !== event.data.cusID
+          (row) => row.cusCD !== event.data.cusCD
         );
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusID across all rows
-        const allCusIDs = rowData.map((row) => row.cusID);
+        // Detect duplicates by cusCDacross all rows
+        const allCusIDs = rowData.map((row) => row.cusCD);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
@@ -173,13 +160,13 @@ const Shipper: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "cusID",
+        field: "cusCD",
         headerName:
-          t("noID") + (validationErrors.includes("cusID") ? " ⚠️" : ""),
+          t("noID") + (validationErrors.includes("cusCD") ? " ⚠️" : ""),
         headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -265,38 +252,38 @@ const Shipper: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.cusID === row.cusID);
+        const exists = acc.some((r) => r.cusCD === row.cusCD);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoCustomer[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      // Check if there are any duplicate cusCDentries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.cusID === row.cusID && existingRow !== row
+            existingRow.cusCD === row.cusCD && existingRow !== row
         )
       );
 
       if (duplicateRows.length > 0) {
         setValidationErrors(
-          duplicateRows.map((row) => t("duplicateID", { id: row.cusID }))
+          duplicateRows.map((row) => t("duplicateID", { id: row.cusCD }))
         );
         toast.error(t("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.cusID === row.cusID)
+        (row) => !rowDataTemp.some((existing) => existing.cusCD === row.cusCD)
       );
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
-          (existing) => existing.cusID === row.cusID
+          (existing) => existing.cusCD === row.cusCD
         );
-        if (isUpdated && !updatedRowIds.has(row.cusID)) {
-          updatedRowIds.add(row.cusID);
+        if (isUpdated && !updatedRowIds.has(row.cusCD)) {
+          updatedRowIds.add(row.cusCD);
           return true;
         }
         return false;
@@ -312,7 +299,7 @@ const Shipper: React.FC = () => {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cusID === row.cusID)
+              invalidRows.some((invalidRow) => invalidRow.cusCD === row.cusCD)
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
@@ -341,7 +328,7 @@ const Shipper: React.FC = () => {
             updatedRows.map(async (row: any) => {
               // Define `row` with the required fields for update
               const updatedRow = {
-                cusID: row.cusID,
+                cusCD: row.cusCD,
                 cusName: row.cusName || null,
                 vatCD: row.vatCD || null,
                 tel: row.tel || null,
@@ -371,7 +358,7 @@ const Shipper: React.FC = () => {
         // Sau khi lưu thành công, đặt lại cờ cho các dòng
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.cusID === row.cusID)
+            editedRows.some((editedRow) => editedRow.cusCD === row.cusCD)
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -400,7 +387,7 @@ const Shipper: React.FC = () => {
       const newRows: dtoCustomer[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          cusID: "",
+          cusCD: "",
           cusName: "",
           vatCD: "",
           tel: "",
@@ -440,11 +427,11 @@ const Shipper: React.FC = () => {
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deteleCustomer(data.id); // Xóa từng khách hàng dựa trên cusID
+            await deteleCustomer(data.id); // Xóa từng khách hàng dựa trên cusCD
           }
         }
         const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.cusID === row.cusID)
+          (row) => !selectedData.some((data) => data.cusCD === row.cusCD)
         );
         setRowData(remainingRows);
         toast.success(t("success.rowsDeleted"));
@@ -458,7 +445,13 @@ const Shipper: React.FC = () => {
       toast.warning(t("warning.noRowsSelected"));
     }
   }, [rowData, t]);
-
+  //tìm kiếm all col
+  const onFilterTextBoxChangedd = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box-O") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -485,7 +478,11 @@ const Shipper: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box-O"
+                onInput={onFilterTextBoxChangedd}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

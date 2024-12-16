@@ -42,7 +42,7 @@ function UserGroup() {
     try {
       if (searchTerm) {
         const response = await getRoleSearch(searchTerm);
-        res = [response.data]
+        res = [response.data];
         setrowDataTemp(res);
         setRowData(res);
       } else {
@@ -181,14 +181,14 @@ function UserGroup() {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.roleName === row.roleName);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoRole[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      // Check if there are any duplicate cusCDentries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>

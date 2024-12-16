@@ -32,7 +32,6 @@ const WorkerTeam: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoWGroup[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoWGroup[]>([]);
-  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [editedRows, setEditedRows] = useState<dtoWGroup[]>([]); // Track các dòng đã được chỉnh sửa
@@ -50,13 +49,9 @@ const WorkerTeam: React.FC = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
-  const fetchDataCus = async (searchText = "") => {
+  const fetchDataCus = async () => {
     try {
-      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-      const searchFilter: any = searchText
-        ? [{ key: "wGroupCD", type: "ilike", value: searchText }]
-        : [];
-      const res = await getWGroup(searchFilter);
+      const res = await getWGroup();
       setrowDataTemp(res.data.data);
       setRowData(res.data.data);
     } catch (error: any) {
@@ -65,11 +60,7 @@ const WorkerTeam: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
-
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+    fetchDataCus();
   }, []);
 
   useEffect(() => {
@@ -135,7 +126,7 @@ const WorkerTeam: React.FC = () => {
         );
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusID across all rows
+        // Detect duplicates by cusCDacross all rows
         const allWGroupCodes = rowData.map((row) => row.wGroupCD);
         const duplicates = allWGroupCodes.filter(
           (id, index) => allWGroupCodes.indexOf(id) !== index
@@ -162,7 +153,7 @@ const WorkerTeam: React.FC = () => {
           (validationErrors.includes("wGroupCD") ? " ⚠️" : ""),
         editable: (params) => !params.data.id,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateWGroupCodes.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -222,14 +213,14 @@ const WorkerTeam: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.wGroupCD === row.wGroupCD);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoWGroup[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      // Check if there are any duplicate cusCDentries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
@@ -393,7 +384,13 @@ const WorkerTeam: React.FC = () => {
       toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
-
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -421,7 +418,11 @@ const WorkerTeam: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

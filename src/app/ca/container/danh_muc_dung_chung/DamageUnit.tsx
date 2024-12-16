@@ -13,6 +13,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { InputNumber, Modal } from "antd"; // Import Modal and InputNumber from Ant Design
 import { useTranslations } from "next-intl";
 import React, {
@@ -40,21 +41,22 @@ const DamageUnit: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const fetchDataCus = async (searchText = "") => {
+
+  const fetchDataCus = async () => {
     try {
-      const res = await getDmgCode();
-      const filteredData = res.data.data.filter(
-        (item: dtoDmgCode) => item.gnrlType === "DMU"
-      );
-      const searchData = filteredData.filter((item: dtoDmgCode) => {
-        return (
-          item.gnrlCode?.toLowerCase().includes(searchText.toLowerCase()) ||
-          item.gnrlNm?.toLowerCase().includes(searchText.toLowerCase())
-        );
+      const searchFilter: any = [];
+      searchFilter.push({
+        key: "gnrlType",
+        type: FilterOperationType.Eq,
+        value: "DMU",
       });
-      setrowDataTemp(searchData);
-      setRowData(searchData);
+      const res = await getDmgCode(searchFilter);
+      // const filteredData = res.data.data.filter(
+      //   (item: dtoDmgCode) => item.gnrlType === "DMU"
+      // );
+      const allData = res.data.data; // Retrieve all data
+      setrowDataTemp(allData);
+      setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -67,11 +69,9 @@ const DamageUnit: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+    fetchDataCus();
   }, []);
+
   useEffect(() => {
     fetchDataCus();
   }, []);
@@ -137,7 +137,7 @@ const DamageUnit: React.FC = () => {
         );
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusID across all rows
+        // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.gnrlCode);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
@@ -163,7 +163,7 @@ const DamageUnit: React.FC = () => {
           t("code") + (validationErrors.includes("gnrlCode") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -198,14 +198,14 @@ const DamageUnit: React.FC = () => {
   }, []);
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.gnrlCode === row.gnrlCode);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoDmgCode[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      // Check if there are any duplicate cusCDentries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
@@ -371,7 +371,13 @@ const DamageUnit: React.FC = () => {
       toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
-
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box-DMU") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Prevent server-side rendering
   }
@@ -395,7 +401,11 @@ const DamageUnit: React.FC = () => {
       </Modal>
       <>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <InputSearch placeholder={t("search")} onSearch={onSearch} />
+          <InputSearch
+            placeholder={t("search")}
+            id="filter-text-box-DMU"
+            onInput={onFilterTextBoxChanged}
+          />
           <ActionButtons
             onAdd={addRow}
             onDelete={deleteRow}

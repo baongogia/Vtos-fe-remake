@@ -303,7 +303,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         );
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusID across all rows
+        // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.cntrNo);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
@@ -353,7 +353,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -377,7 +377,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -410,7 +410,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -423,7 +423,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -459,7 +459,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -473,7 +473,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -593,7 +593,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -624,7 +624,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           (validationErrors.includes("cntrClass") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -667,7 +667,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           (validationErrors.includes("terminalCD") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -700,14 +700,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   //handle Save
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.cntrNo === row.cntrNo);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoMnfLd[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      // Check if there are any duplicate cusCDentries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>

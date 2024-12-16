@@ -30,8 +30,6 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const urlMain = url?.toString().replace(/^\/+/, "");
     // Get selectedPermission from Redux store
     const { selectedPermission } = useSelector(selectPermissions);
-    console.log(selectedPermission);
-
     useEffect(() => {
       if (urlMain) {
         // Dispatch the action to find the permission by rsname
@@ -41,7 +39,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     const normalizedScopes = selectedPermission?.props?.scopes.map((scope) =>
       scope.toLowerCase()
     );
-    const normalizedMenuScopes = selectedPermission?.props?.menuScopes.map(
+    const normalizedMenuScopes = selectedPermission?.props?.menuScopes?.map(
       (menuScope) => menuScope.toLowerCase()
     );
 

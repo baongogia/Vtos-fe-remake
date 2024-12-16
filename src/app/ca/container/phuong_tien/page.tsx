@@ -35,33 +35,13 @@ const Transportation = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  // Search function
-  const fetchDataCus = async (searchText = "") => {
+
+  const fetchDataCus = async () => {
     try {
       const res = await getWeightCategory();
       const allData = res.data.data; // Retrieve all data
-
-      // If a search term is provided, filter data based on multiple fields
-      const filteredData = searchText
-        ? allData.filter(
-            (item: dtoWeightCategory) =>
-              item.licensePlate
-                .toLowerCase()
-                .includes(searchText.toLowerCase()) ||
-              item.rmNo?.toLowerCase().includes(searchText.toLowerCase()) ||
-              item.phoneNumber
-                ?.toLowerCase()
-                .includes(searchText.toLowerCase()) ||
-              item.romoocWeight?.toString().includes(searchText) ||
-              item.allowedRoomocWeight?.toString().includes(searchText) ||
-              item.allowedTrailerWeight?.toString().includes(searchText) ||
-              item.trailerWeight?.toString().includes(searchText)
-          )
-        : allData;
-
       setrowDataTemp(allData);
-      setRowData(filteredData);
+      setRowData(allData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -71,16 +51,11 @@ const Transportation = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
 
   useEffect(() => {
     fetchDataCus();
   }, []);
+
   const validateRowData = useCallback(
     (data: dtoWeightCategory): boolean => {
       // Retrieve or set default status
@@ -143,7 +118,7 @@ const Transportation = () => {
         );
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusID across all rows
+        // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.licensePlate);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
@@ -170,7 +145,7 @@ const Transportation = () => {
           (validationErrors.includes("licensePlate") ? " ⚠️" : ""),
         editable: (params) => !params.data.id,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -242,14 +217,14 @@ const Transportation = () => {
   }, []);
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusID within editedRows (keep the latest entry)
+      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.licensePlate === row.licensePlate);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoWeightCategory[]);
 
-      // Check if there are any duplicate cusID entries compared to rowDataTemp
+      // Check if there are any duplicate cusCDentries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
@@ -433,7 +408,13 @@ const Transportation = () => {
       toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
-
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -461,7 +442,11 @@ const Transportation = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
@@ -475,7 +460,7 @@ const Transportation = () => {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={12}
+              maxRowsVisible={14}
               columnFlex={1}
             />
           </>
