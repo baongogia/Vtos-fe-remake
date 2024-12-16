@@ -420,7 +420,9 @@ function MapSize() {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
         for (const data of selectedData) {
-          await deteleCntrSztpMap(data.id); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            await deteleCntrSztpMap(data.id); // Xóa từng khách hàng dựa trên cusID
+          }
         }
         const remainingRows = rowData.filter(
           (row) => !selectedData.some((data) => data.id === row.id)

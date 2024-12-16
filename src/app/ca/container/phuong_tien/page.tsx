@@ -413,7 +413,9 @@ const Transportation = () => {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
         for (const data of selectedData) {
-          await deteleWeightCategory(data.id); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            await deteleWeightCategory(data.id); // Xóa từng khách hàng dựa trên cusID
+          }
         }
         const remainingRows = rowData.filter(
           (row) =>

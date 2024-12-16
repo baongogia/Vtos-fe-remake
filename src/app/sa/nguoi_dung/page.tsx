@@ -349,6 +349,8 @@ function User() {
                   groups: row.groups,
                 };
               console.log(credentials);
+              console.log(id);
+              console.log(username);
               // Gửi yêu cầu cập nhật thông tin người dùng
               await updateUserProfile(row.id, rowDataForProfileUpdate);
             })

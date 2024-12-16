@@ -190,8 +190,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           cjMode
         );
         const data = res.data.data.data;
-        console.log(res);
-
         setRowData(data);
         setrowDataTemp(data);
         setContCount(res.data.sumCont);

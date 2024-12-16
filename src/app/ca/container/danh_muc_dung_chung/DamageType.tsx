@@ -351,7 +351,9 @@ const DamageType: React.FC = () => {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
         for (const data of selectedData) {
-          await deleteDmgCode(data.id); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            await deleteDmgCode(data.id); // Xóa từng khách hàng dựa trên cusID
+          }
         }
         const remainingRows = rowData.filter(
           (row) => !selectedData.some((data) => data.gnrlCode === row.gnrlCode)
