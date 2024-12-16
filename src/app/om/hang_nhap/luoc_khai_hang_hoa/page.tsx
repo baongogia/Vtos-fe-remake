@@ -73,7 +73,11 @@ const ProductManifest: React.FC = () => {
   const fetchDataCus = useCallback(
     async (searchTerm: string = "", blNo?: string, cCangXD?: string) => {
       if (!selectedShipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
+        if (!toast.isActive("selectShipFirst")) {
+          toast.warning(mes("warning.selectShipFirst"), {
+            toastId: "selectShipFirst",
+          });
+        }
         return;
       }
       try {
@@ -511,7 +515,8 @@ const ProductManifest: React.FC = () => {
     if (newRowsCount > 0) {
       try {
         const response = await getListContainerExport();
-        const apiCodes = response.data.data.map((item: any) => item.code);
+        console.log("response", response);
+        const apiCodes = response.data.data.data.map((item: any) => item.code);
         const existingCodes = new Set([
           ...apiCodes,
           ...rowDataTemp.map((row) => row.code),

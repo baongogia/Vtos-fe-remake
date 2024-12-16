@@ -164,7 +164,11 @@ const HeaderMain = ({
           {t("category")}
         </a>
       ),
-      key: "0",
+      key: "1",
+    },
+    {
+      label: <a href="/profile">{t("profile")}</a>,
+      key: "2",
     },
   ];
 
@@ -201,7 +205,11 @@ const HeaderMain = ({
         <div className="headerS__title-left">
           <p>VIETNAM TERMINAL OPERATION SYSTEM</p>
           <span>
-            <Breadcrumb items={breadcrumbItems as any[]} />
+            {window.location.pathname !== "/profile" ? (
+              <Breadcrumb items={breadcrumbItems as any[]} />
+            ) : (
+              <Breadcrumb items={[{ title: "User Profile" }]} />
+            )}
           </span>
         </div>
         <div className="headerS__title-right">
