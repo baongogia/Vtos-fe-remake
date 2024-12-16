@@ -1,5 +1,5 @@
 export interface dtoCustomer {
-  cusID: string;
+  cusCD: string;
   cusName?: string | null;
   staffCD?: string | null;
   vatCD?: string | null;
@@ -29,7 +29,7 @@ export interface dtoCustomer {
   isOther: boolean;
   cHttChk?: string | null;
   isActive: boolean;
-  cusID2?: string | null;
+  cusCD2?: string | null;
   shortName?: string | null;
   discountCategory?: string | null;
   cmStatus?: string | null;

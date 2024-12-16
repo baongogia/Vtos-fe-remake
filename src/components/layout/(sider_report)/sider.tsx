@@ -434,18 +434,18 @@ const SiderReport: React.FC<SiderMainProps> = ({
     moduleData: { [key: string]: ModuleData };
   };
 
-  //   const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-  //     (key) => groupMapping[key].order === 1
-  //   );
+    const defaultSelectedMenuItem = Object.keys(groupMapping).find(
+      (key) => groupMapping[key].order === 0
+    );
 
-  //   // Lấy title từ groupMapping nếu tìm thấy
-  //   const defaultTitle = defaultSelectedMenuItem
-  //     ? groupMapping[defaultSelectedMenuItem].title
-  //     : "";
+    // Lấy title từ groupMapping nếu tìm thấy
+    const defaultTitle = defaultSelectedMenuItem
+      ? groupMapping[defaultSelectedMenuItem].title
+      : "";
 
   // Sử dụng giá trị từ localStorage hoặc defaultTitle
   const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
-    "" // () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
+     () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 

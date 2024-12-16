@@ -229,7 +229,7 @@ const SiderYard: React.FC<SiderMainProps> = ({
   };
 
   const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-    (key) => groupMapping[key].order === 1
+    (key) => groupMapping[key].order === 0
   );
 
   // Lấy title từ groupMapping nếu tìm thấy

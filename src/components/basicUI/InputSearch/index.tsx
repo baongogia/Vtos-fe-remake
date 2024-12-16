@@ -3,15 +3,19 @@ import { CiSearch } from "react-icons/ci";
 import "./index.scss";
 
 interface InputSearchProps {
+  id?: string;
   placeholder?: string;
+  onInput?: () => void;
   onSearch?: (value: string) => void;
   onPressEnter?: () => void; // Thêm thuộc tính onPressEnter
 }
 
 const InputSearch: React.FC<InputSearchProps> = ({
+  id,
   placeholder = "Search...",
   onSearch,
   onPressEnter,
+  onInput,
 }) => {
   const [inputValue, setInputValue] = useState<string>("");
 
@@ -35,6 +39,8 @@ const InputSearch: React.FC<InputSearchProps> = ({
   return (
     <div className="search">
       <input
+        id={id}
+        onInput={onInput}
         type="text"
         placeholder={placeholder}
         value={inputValue}

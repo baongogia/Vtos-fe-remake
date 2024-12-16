@@ -43,9 +43,9 @@ const ContainerDataChange = () => {
   const [rowData, setRowData] = useState<ChangeListDataContainer>();
   const [blockValueChange, setBlockValueChange] = useState("");
   const [localSZTPValueChange, setlocalSZTPValueChange] = useState<string>("");
-  const [maxIndex, setMaxIndex] = useState<number>(0);
+  const [maxIndex, setMaxIndex] = useState<number>(-1);
   const [cntrNo, setCntrNo] = useState("");
-  const [currentIndex, setCurrentIndex] = useState(0); // Trạng thái để lưu index hiện tại
+  const [currentIndex, setCurrentIndex] = useState(-1); // Trạng thái để lưu index hiện tại
   const [isChecked, setIsChecked] = useState(false); // State to track checkbox status
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleCheckboxChange = () => {
@@ -109,6 +109,15 @@ const ContainerDataChange = () => {
       setCntrNo(cntrNo);
       try {
         const res = await getChangeDataCntr(cntrNo);
+        console.log(res.data.data.length === 0);
+        if (res.data.data.length === 0) {
+          if (count === 1) {
+            count--;
+          }
+          setMaxIndex(-1);
+          setCurrentIndex(-1);
+          return;
+        }
         const maxIndex = res.data.data.length - 1;
         let data;
         if (count === 0) {
@@ -136,7 +145,6 @@ const ContainerDataChange = () => {
     }
   };
   const handleSubmit = (value: ChangeListDataContainer) => {
-    console.log(value);
     if (value.cBlock === null) {
       toast.warning("Block không được bỏ trống");
       return;
@@ -276,7 +284,7 @@ const ContainerDataChange = () => {
                         color: "red",
                       }}
                     >
-                      {currentIndex}/{maxIndex}
+                      {currentIndex + 1}/{maxIndex + 1}
                     </div>
                     <div style={{ display: "flex" }}>
                       <div className="changeBtn">

@@ -145,7 +145,7 @@ const TransitContainer: React.FC = () => {
         const updatedRows = prev.filter((row) => row.code !== event.data.code);
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusID across all rows
+        // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.code);
         const duplicates = allCusIDs
           .filter((id, index) => allCusIDs.indexOf(id) !== index)

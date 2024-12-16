@@ -29,7 +29,6 @@ const CommodityType: React.FC = () => {
   const t = useTranslations("CommodityType");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [editedRows, setEditedRows] = useState<dtoCargoType[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
@@ -42,22 +41,9 @@ const CommodityType: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const fetchDataCus = async (searchText = "", searchText2 = "") => {
+  const fetchDataCus = async () => {
     try {
-      // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-      const searchFilter: any = [];
-      if (searchText) {
-        searchFilter.push({ key: "code", type: "ilike", value: searchText });
-      }
-      if (searchText2) {
-        searchFilter.push({
-          key: "description",
-          type: "ilike",
-          value: searchText2,
-        });
-      }
-
-      const res = await getCargoType(searchFilter);
+      const res = await getCargoType();
       setrowDataTemp(res.data.data);
       setRowData(res.data.data);
     } catch (error: any) {
@@ -71,11 +57,7 @@ const CommodityType: React.FC = () => {
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
-
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+    fetchDataCus();
   }, []);
 
   const validateRowData = useCallback(
@@ -135,7 +117,7 @@ const CommodityType: React.FC = () => {
         const updatedRows = prev.filter((row) => row.code !== event.data.code);
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusID across all rows
+        // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.code);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
@@ -162,7 +144,7 @@ const CommodityType: React.FC = () => {
           (validationErrors.includes("code") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) => {
-          // Check if the current cusID is in the duplicateCusIDs array and apply red border if so
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
@@ -362,7 +344,13 @@ const CommodityType: React.FC = () => {
       toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
-
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -390,7 +378,11 @@ const CommodityType: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

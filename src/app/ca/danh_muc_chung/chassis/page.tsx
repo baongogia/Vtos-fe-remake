@@ -11,6 +11,7 @@ import {
   getChassis,
   updateChassis,
 } from "@/services/ca/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 // import { validateField } from "@/utils/client/validateTable/validateField ";
 import { ColDef, CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -34,27 +35,20 @@ const Chassis: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoChassis[]>([]);
-  const [rowDataTemp] = useState<dtoChassis[]>([]);
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [rowDataTemp, setRowDataTmp] = useState<dtoChassis[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [rowSelected, setRowSelected] = useState<number>(0);
   // Fetch data
-  const fetchDataCus = async (searchText = "") => {
+  const fetchDataCus = async () => {
     try {
       const res = await getChassis();
       const allData = res.data.data;
-      const filteredData = allData.filter((item: dtoChassis) => {
-        return (
-          item.chzGroup?.toLowerCase().includes(searchText.toLowerCase()) ||
-          item.groupDESC?.toLowerCase().includes(searchText.toLowerCase()) ||
-          item.tareWGT?.toString().includes(searchText.toLowerCase())
-        );
-      });
-      // setRowData(res.data.data);
-      setRowData(filteredData);
+      setRowDataTmp(res.data.data);
+      setRowData(allData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -67,13 +61,94 @@ const Chassis: React.FC = () => {
   }, []);
   // Search data
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
-
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+    fetchDataCus();
   }, []);
 
+  // Validate row data
+  const validateRowData = useCallback(
+    (data: dtoChassis): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.chzGroup) || {
+        isSaved: false,
+        isError: false,
+      };
+
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("group"), data.chzGroup, true)) {
+        newErrors.push("chzGroup");
+        isValid = false;
+      }
+      if (!validateField(t("description"), data.groupDESC, true)) {
+        newErrors.push("groupDESC");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus outside of the validation to avoid triggering a state update while rendering
+      setTimeout(() => {
+        setRowStatus((prevStatus) =>
+          new Map(prevStatus).set(data.chzGroup, {
+            isSaved: isValid,
+            isError: !isValid,
+          })
+        );
+      }, 0);
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.chzGroup === data.chzGroup
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [rowStatus, t]
+  );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.chzGroup !== event.data.chzGroup
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by chzGroup all rows
+        const allCusIDs = rowData.map((row) => row.chzGroup);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
   // Filter rowData based on searchTerm
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -82,10 +157,12 @@ const Chassis: React.FC = () => {
         headerName: t("group"),
         editable: true,
         headerClass: "header-with-asterisk",
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("chzGroup")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
       },
       {
         field: "groupDESC",
@@ -113,7 +190,7 @@ const Chassis: React.FC = () => {
             : null,
       },
     ],
-    [t, validationErrors] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -121,92 +198,15 @@ const Chassis: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-
-  // Validate row data
-  const validateRowData = useCallback(
-    (data: dtoChassis): boolean => {
-      // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.chzGroup) || {
-        isSaved: false,
-        isError: false,
-      };
-
-      // Skip validation if the row is already saved
-      if (currentStatus.isSaved) {
-        return true;
-      }
-
-      let isValid = true;
-      const newErrors: string[] = [];
-
-      // Apply validation checks
-      if (!data.chzGroup || data.chzGroup.trim() === "") {
-        newErrors.push("chzGroup");
-        isValid = false;
-      }
-      if (!data.groupDESC || data.groupDESC.trim() === "") {
-        newErrors.push("groupDESC");
-        isValid = false;
-      }
-      if (
-        data.tareWGT === undefined ||
-        data.tareWGT === null ||
-        data.tareWGT === 0
-      ) {
-        // Chỉ kiểm tra nếu weight (tareWGT) không có giá trị
-        newErrors.push("tareWGT");
-        isValid = false;
-      }
-
-      setValidationErrors(newErrors);
-
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.chzGroup, {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
-
-      // Update rowData with validation result
-      setRowData((prevRowData) =>
-        prevRowData.map((row) =>
-          row.chzGroup === data.chzGroup
-            ? { ...row, isError: !isValid, isSaved: isValid }
-            : row
-        )
-      );
-
-      return isValid;
-    },
-    [rowStatus]
-  );
-
   useEffect(() => {
     if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+      gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
-  }, [validationErrors]);
+  }, [duplicateCusIDs]);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.chzGroup === event.data.chzGroup
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.chzGroup === event.data.chzGroup ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
-
   // Save data
   const onSave = useCallback(async () => {
     if (gridRef.current) {
@@ -224,7 +224,7 @@ const Chassis: React.FC = () => {
         const duplicateRows = uniqueEditedRows.filter((row) =>
           rowDataTemp.some(
             (existingRow) =>
-              existingRow.groupDESC === row.groupDESC && existingRow !== row
+              existingRow.chzGroup === row.chzGroup && existingRow !== row
           )
         );
 
@@ -322,14 +322,14 @@ const Chassis: React.FC = () => {
                 : row
             )
           );
-
           setEditedRows([]);
-          fetchDataCus();
+          setDuplicateCusIDs([]);
         } catch (error: any) {
           const errorMessage =
             error.response?.data?.message || error.message || "Unknown error";
           toast.error(t("error.processingRows", { error: errorMessage }));
         }
+        fetchDataCus();
       } else {
         toast.info(t("info.noChanges"));
       }
@@ -403,7 +403,13 @@ const Chassis: React.FC = () => {
       );
     }
   }, [rowData, mes]);
-
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -435,7 +441,11 @@ const Chassis: React.FC = () => {
                 justifyContent: "space-between",
               }}
             >
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

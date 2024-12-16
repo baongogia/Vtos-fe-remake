@@ -12,6 +12,7 @@ import {
   dtoUpdateChangeContInEir,
   dtoUpdateLenhDongHang,
 } from "@/model/cd/container/updateChangeContInEir";
+import { ChangeListDataContainer } from "@/model/cd/container/changeDataCntr";
 
 //Loại công việc
 export const getAllJobType = () => {
@@ -296,4 +297,10 @@ export const getCheckValidContEmpty = (
   return api.get(
     `/v1/changeData/valid-cont?cntrNo=${cntrNo}&oprCD=${oprCD}&localSZTP=${localSZTP}`
   );
+};
+export const updateChangeDataCntr = (
+  id?: string,
+  data?: ChangeListDataContainer
+) => {
+  return api.put(`/v1/changeData/data-container-change/${id}`, data);
 };
