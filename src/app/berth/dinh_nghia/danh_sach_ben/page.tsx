@@ -9,6 +9,9 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
+import { dtoListBerth } from "@/model/berth/dinh_nghia/listBerth";
+import { toast } from "react-toastify";
+import { getListBerth } from "@/services/berth/api";
 
 // Định nghĩa interface TerminalsList
 export interface TerminalsList {
@@ -28,36 +31,35 @@ const TerminalsList: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<TerminalsList[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<TerminalsList[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      dockCode: `DockCode ${index + 1}`,
-      depth: `${10 + index}m`,
-      weight: `${1000 + index * 100}kg`,
-      meterFrom: `${index * 10}`,
-      meterTo: `${index * 10 + 10}`,
-      equipment: `Equipment ${index + 1}`,
-      order: `${index + 1}`,
-      group: `Group ${index + 1}`,
-      note: `Note for row ${index + 1}`,
-    }))
-  );
-
+  const [rowData, setRowData] = useState<dtoListBerth[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
 
+  const fetchData = async () => {
+    try {
+      const res = await getListBerth();
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
   const [columnDefs] = useState<ColDef[]>([
-    { field: "dockCode", headerName: t("dockCode"), editable: true },
-    { field: "depth", headerName: t("depth"), editable: true },
-    { field: "weight", headerName: t("weight"), editable: true },
-    { field: "meterFrom", headerName: t("meterFrom"), editable: true },
-    { field: "meterTo", headerName: t("meterTo"), editable: true },
+    { field: "berthCD", headerName: t("dockCode"), editable: true },
+    { field: "deepHeight", headerName: t("depth"), editable: true },
+    { field: "capacity", headerName: t("weight"), editable: true },
+    { field: "posFrom", headerName: t("meterFrom"), editable: true },
+    { field: "posTo", headerName: t("meterTo"), editable: true },
     { field: "equipment", headerName: t("equipment"), editable: true },
-    { field: "order", headerName: t("order"), editable: true },
-    { field: "group", headerName: t("group"), editable: true },
+    { field: "orderBy", headerName: t("order"), editable: true },
+    { field: "groupBerth", headerName: t("group"), editable: true },
     { field: "note", headerName: t("note"), editable: true },
   ]);
-
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -115,7 +117,6 @@ const TerminalsList: React.FC = () => {
       message.error(mes("error.enterValidRowsCount"));
     }
   }, [newRowsCount, rowData]);
-
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {

@@ -32,7 +32,6 @@ import { toast } from "react-toastify";
 dayjs.extend(utc);
 
 interface FormValues {
-  searchTerm: string;
   shipKeyFromForm?: string;
   date?: any;
   fromDate?: string | Dayjs;
@@ -45,7 +44,6 @@ const YardOperationChange: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoYardOperation[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoYardOperation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
@@ -64,7 +62,6 @@ const YardOperationChange: React.FC = () => {
 
   const fetchYardOperation = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       fromDate?: string,
       toDate?: string,
@@ -76,9 +73,7 @@ const YardOperationChange: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -110,16 +105,11 @@ const YardOperationChange: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
     fetchYardOperation(
-      searchTerm,
       shipKeyFromForm,
       fromDate,
       toDate,
@@ -281,6 +271,13 @@ const YardOperationChange: React.FC = () => {
     }
   }, [editedRows, t]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -415,7 +412,11 @@ const YardOperationChange: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons onSave={onSave} />
             </div>
 

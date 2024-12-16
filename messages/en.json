@@ -2189,7 +2189,11 @@
     "addRowsPrompt": "Number of rows to add:",
     "noChangesToSave": "No changes to save",
     "errorUpdate": "Data updated failed!",
-    "successUpdate": "Data updated successfully"
+    "successUpdate": "Data updated successfully",
+    "rowadded": "Row added successfully",
+    "plsvalid": "Please enter valid number of row",
+    "rowadd": "Add new row",
+    "rownumber": "Number of rows"
   },
   "VesselOperationChange": {
     "containerNumber": "Container Number",
@@ -2562,7 +2566,10 @@
     "check": "Check",
     "newContainerInfo": "New Container Information",
     "cancelChanges": "Cancel Changes",
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "missingCntrNo": "Missing container no",
+    "missingCommandNo": "Missing command no",
+    "noDataFound": "No data found"
   },
   "ContainerListChange": {
     "shipKey": "Ship Key",
