@@ -41,7 +41,6 @@ import {
   AiOutlineLoading3Quarters,
 } from "react-icons/ai";
 import { toast } from "react-toastify";
-
 interface FormValues {
   searchTerm: string;
   cargoTypeCD?: string;
@@ -66,7 +65,7 @@ const StowageBayPlan: React.FC = () => {
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const gridRef = useRef<AgGridReact>(null);
+  const gridRef = useRef<AgGridReact<any>>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
@@ -89,7 +88,11 @@ const StowageBayPlan: React.FC = () => {
       fPod?: string
     ) => {
       if (!selectedShipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
+        if (!toast.isActive("selectShipFirst")) {
+          toast.warning(mes("warning.selectShipFirst"), {
+            toastId: "selectShipFirst",
+          });
+        }
         return;
       }
       try {
@@ -154,11 +157,6 @@ const StowageBayPlan: React.FC = () => {
   const onFinish = (values: FormValues) => {
     fetchDataCus(searchTerm, values.cargoTypeCD, values.oprCD, values.fPod);
   };
-  useEffect(() => {
-    if (searchTerm) {
-      fetchDataCus(searchTerm);
-    }
-  }, [searchTerm]);
 
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
@@ -171,10 +169,17 @@ const StowageBayPlan: React.FC = () => {
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
-  // Search
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
+  // On Search
+  const onSearch = (searchValue: any) => {
+    const filteredData = rowDataTemp.filter((row) =>
+      Object.values(row).some((value) => {
+        if (value == null) return false;
+        return value.toString().includes(searchValue);
+      })
+    );
+    setSearchTerm(searchValue);
+    setRowData(filteredData);
+  };
 
   // Validate row data
   const validateRowData = useCallback(
@@ -268,6 +273,7 @@ const StowageBayPlan: React.FC = () => {
           }
         },
         editable: true,
+        filter: true,
       },
       {
         field: "quantity",
@@ -278,13 +284,34 @@ const StowageBayPlan: React.FC = () => {
             : null;
         },
         editable: true,
+        filter: true,
       },
-      { field: "blNo", headerName: t("blNo"), editable: true },
-      { field: "cntrNo", headerName: t("cntrNo"), editable: true },
-      { field: "oprCD", headerName: t("oprCD"), editable: true },
-      { field: "localSZPT", headerName: t("localSZPT"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
-      { field: "cmStatus", headerName: t("cmStatus"), editable: true },
+      { field: "blNo", headerName: t("blNo"), editable: true, filter: true },
+      {
+        field: "cntrNo",
+        headerName: t("cntrNo"),
+        editable: true,
+        filter: true,
+      },
+      { field: "oprCD", headerName: t("oprCD"), editable: true, filter: true },
+      {
+        field: "localSZPT",
+        headerName: t("localSZPT"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "isoSZTP",
+        headerName: t("isoSZTP"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "cmStatus",
+        headerName: t("cmStatus"),
+        editable: true,
+        filter: true,
+      },
       {
         field: "status",
         headerName: t("status"),
@@ -297,15 +324,36 @@ const StowageBayPlan: React.FC = () => {
           const found = fe.find((item) => item.code === params.value);
           return found ? found.value : params.value;
         },
+        filter: true,
       },
-      { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
-      { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "sealNo", headerName: t("sealNo"), editable: true },
-      { field: "sealNo1", headerName: t("sealNo1"), editable: true },
-      { field: "portCD", headerName: t("portCD"), editable: true },
-      { field: "pod", headerName: t("pod"), editable: true },
-      { field: "fPod", headerName: t("fPod"), editable: true },
-      { field: "note", headerName: t("note"), editable: true },
+      {
+        field: "cmdWeight",
+        headerName: t("cmdWeight"),
+        editable: true,
+        filter: true,
+      },
+      { field: "vgm", headerName: t("vgm"), editable: true, filter: true },
+      {
+        field: "sealNo",
+        headerName: t("sealNo"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "sealNo1",
+        headerName: t("sealNo1"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "portCD",
+        headerName: t("portCD"),
+        editable: true,
+        filter: true,
+      },
+      { field: "pod", headerName: t("pod"), editable: true, filter: true },
+      { field: "fPod", headerName: t("fPod"), editable: true, filter: true },
+      { field: "note", headerName: t("note"), editable: true, filter: true },
       {
         field: "cjModeCD",
         headerName: t("cjModeCD"),
@@ -314,6 +362,7 @@ const StowageBayPlan: React.FC = () => {
         cellEditorParams: {
           values: cjModeCD.map((item) => item.cjModeCD),
         },
+        filter: true,
       },
       {
         field: "dMethodCD",
@@ -323,8 +372,9 @@ const StowageBayPlan: React.FC = () => {
         cellEditorParams: {
           values: dMethodCD.map((item) => item.dMethodCD),
         },
+        filter: true,
       },
-      { field: "cusCD", headerName: t("CusID"), editable: true },
+      { field: "cusCD", headerName: t("CusID"), editable: true, filter: true },
       {
         field: "cargoTypeCD",
         headerName: t("cargoTypeCD"),
@@ -333,16 +383,52 @@ const StowageBayPlan: React.FC = () => {
         cellEditorParams: {
           values: cargoType.map((item) => item.code),
         },
+        filter: true,
       },
-      { field: "unno", headerName: t("unno"), editable: true },
-      { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "oogTop", headerName: t("oogTop"), editable: true },
-      { field: "oogLeft", headerName: t("oogLeft"), editable: true },
-      { field: "oogRight", headerName: t("oogRight"), editable: true },
-      { field: "oogBack", headerName: t("oogBack"), editable: true },
-      { field: "oogFront", headerName: t("oogFront"), editable: true },
-      { field: "cusCD", headerName: t("cusCD"), editable: true },
-      { field: "isLocal", headerName: t("isLocal"), editable: true },
+      { field: "unno", headerName: t("unno"), editable: true, filter: true },
+      {
+        field: "temperature",
+        headerName: t("temperature"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "oogTop",
+        headerName: t("oogTop"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "oogLeft",
+        headerName: t("oogLeft"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "oogRight",
+        headerName: t("oogRight"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "oogBack",
+        headerName: t("oogBack"),
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "oogFront",
+        headerName: t("oogFront"),
+        editable: true,
+        filter: true,
+      },
+      { field: "cusCD", headerName: t("cusCD"), editable: true, filter: true },
+      {
+        field: "isLocal",
+        headerName: t("isLocal"),
+        editable: true,
+        filter: true,
+      },
       {
         field: "transistCD",
         headerName: t("transistCD"),
@@ -357,10 +443,10 @@ const StowageBayPlan: React.FC = () => {
           );
           return found ? found.value : params.value;
         },
+        filter: true,
       },
-      // { field: "transistCD", headerName: t("transistCD"), editable: true },
     ],
-    [t, duplicateCusIDs, cargoType, cjModeCD, dMethodCD, fe] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, duplicateCusIDs, cargoType, cjModeCD, dMethodCD, fe, transitOptions] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -563,7 +649,7 @@ const StowageBayPlan: React.FC = () => {
           cntrClassCD: "1",
           dMethodOutCD: "BAI-SALAN",
           transistCD: "",
-          cjModeOutCD: "22R1",
+          cjModeOutCD: "XGTH",
           cXBay: "",
           cXRow: "",
           cXTier: "",

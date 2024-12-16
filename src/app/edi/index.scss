@@ -85,91 +85,20 @@
     color: white !important;
   }
 }
-$top-color: #40e0fc;
-$bottom-color: #1a134e;
-
-.top {
-  background: $top-color;
-  height: 720px;
-  width: 100%;
-  position: relative;
-}
-.bottom {
-  background: $bottom-color;
-  height: 340px;
-  width: 100%;
-  position: relative;
-}
-
-.boat img {
-  width: 100%;
-}
-.boat {
-  width: 70%;
-  margin: 0 auto;
-  position: absolute;
-  bottom: -10px;
-  left: 15%;
-}
-
-.waves {
-  width: 100%;
-  position: absolute;
-  bottom: -5px;
-  height: 50px;
-  background: url(https://i.imgur.com/7CAWN1e.png);
-  background-size: cover;
-}
-.waves img {
-  width: 100%;
-}
-
-.float {
-  display: table;
-  margin: 0px auto;
-  padding-top: 40px;
-  width: 30%;
-}
-.float img {
-  width: 100%;
-}
-
-// Animations
-.waves {
-  animation: bgscroll 60s infinite linear;
-}
-
-@keyframes bgscroll {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: -3390px 0px;
-  }
-}
-
-.boat {
-  animation: bob 3s infinite; /* IE 10+ */
-}
-
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(10px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
 .container-edi {
-  position: relative;
+  width: 94.7vw;
+  height: 94vh;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(0, 212, 254, 0.15)
+  );
 }
-
+/*Title*/
 .title {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 55%;
+  left: 51%;
   transform: translate(-50%, -50%);
   text-wrap: nowrap;
   font-size: 6.5em;
@@ -177,57 +106,220 @@ $bottom-color: #1a134e;
   font-weight: 600;
   text-shadow: 4px 4px 0px #ffffff, 7px 7px 0px rgba(0, 0, 0, 0.2);
 }
-
-/*Title*/
-.waves-title {
-  color: transparent;
-  -webkit-text-stroke: 1px #2e00fb;
-  position: relative;
+// Animation
+canvas {
+  width: 94.7vw;
+  height: 92vh;
+  border-radius: 8px;
 }
-.waves-title:after {
-  content: attr(data-word);
+
+:root {
+  --sqrt3: 1.73205080757; /* Square root of 3 */
+  --time: 11; /* Duration of animation  */
+  --gap: 1; /* Horizontal gap between hexagons */
+  --radius: 3; /* Radius of inscribed circle */
+  --Gap: var(--gap) / 2 * var(--sqrt3); /* Vertical gap between hexagons */
+  --Radius: 2 / var(--sqrt3) * var(--radius); /* Radius of circumcircle */
+}
+
+@keyframes odd-animation {
+  0% {
+    transform: translate(
+        calc(0.5 * var(--offset-x)),
+        calc(0.5 * var(--offset-y))
+      )
+      scale(0);
+  }
+  33% {
+    transform: translate(calc(1 * var(--offset-x)), calc(1 * var(--offset-y)))
+      scale(1);
+  }
+  66% {
+    transform: translate(calc(2 * var(--offset-x)), calc(2 * var(--offset-y)))
+      scale(1);
+  }
+  100% {
+    transform: translate(calc(3 * var(--offset-x)), calc(3 * var(--offset-y)))
+      scale(0);
+  }
+}
+
+@keyframes even-animation {
+  50% {
+    transform: translate(calc(1 * var(--offset-x)), calc(1 * var(--offset-y)))
+      scale(1);
+  }
+  100% {
+    transform: translate(calc(2 * var(--offset-x)), calc(2 * var(--offset-y)))
+      scale(0);
+  }
+}
+
+.hex {
+  color: rgba(0, 255, 247, 0.25);
+  display: flex;
+  font-size: 3vmin;
+  height: calc(2em * var(--Radius));
+  width: calc(2em * var(--radius));
+}
+
+.hex::before {
+  border: calc(0.5em * var(--Radius)) solid transparent;
+  border-left: 0;
+  border-right: calc(1em * var(--radius)) solid currentColor;
+  content: "";
+  height: var(--Radius);
+}
+
+.hex::after {
+  border: calc(0.5em * var(--Radius)) solid transparent;
+  border-left: calc(1em * var(--radius)) solid currentColor;
+  border-right: 0;
+  content: "";
+  height: var(--Radius);
+}
+
+.center {
   position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.odd,
+.even {
+  --global-offset-x: calc(0.5em * var(--gap) + var(--radius) * 1em);
+  --global-offset-y: calc(1.5em * var(--Radius) + var(--Gap) * 1em);
+  animation: infinite cubic-bezier(0.21, 0.61, 0.01, 0.89);
+  position: absolute;
+  transform: translate(0, 0) scale(0);
+}
+
+.odd {
+  animation-duration: 11s;
+}
+.even {
+  animation-duration: 7.333333333s;
+}
+
+.hex.first {
+  animation-delay: -6.2857142857s;
+}
+.hex.second {
+  animation-delay: -2.619047619s;
+}
+.hex.third {
+  animation-delay: 1.0476190476s;
+}
+
+@supports (animation-delay: calc(1 * 1s)) and (animation-duration: calc(1 * 1s)) {
+  .odd {
+    animation-duration: calc(var(--time) * 1s);
+  }
+  .even {
+    animation-duration: calc(var(--time) * 2 / 3 * 1s);
+  }
+
+  .hex.first {
+    animation-delay: calc(var(--time) / -1.75 * 1s);
+  }
+  .hex.second {
+    animation-delay: calc(var(--time) * 1.25 / -5.25 * 1s);
+  }
+  .hex.third {
+    animation-delay: calc(var(--time) * -0.25 / -2.625 * 1s);
+  }
+}
+
+.hex.one {
+  --offset-x: calc(var(--global-offset-x) * 1);
+  --offset-y: calc(var(--global-offset-y) * -1);
+  animation-name: odd-animation;
+  bottom: 0;
+  left: 0;
+}
+.hex.two {
+  --offset-x: calc(var(--global-offset-x) * 1.5);
+  --offset-y: calc(var(--global-offset-y) * -0.5);
+  animation-name: even-animation;
+  bottom: calc(var(--global-offset-y) * 0.5);
+  left: calc(var(--global-offset-x) * 1.5);
+}
+.hex.three {
+  --offset-x: calc(var(--global-offset-x) * 2);
+  --offset-y: calc(var(--global-offset-y) * 0);
+  animation-name: odd-animation;
+  bottom: 0;
+  right: 0;
+}
+.hex.four {
+  --offset-x: calc(var(--global-offset-x) * 1.5);
+  --offset-y: calc(var(--global-offset-y) * 0.5);
+  animation-name: even-animation;
+  top: calc(var(--global-offset-y) * 0.5);
+  left: calc(var(--global-offset-x) * 1.5);
+}
+.hex.five {
+  --offset-x: calc(var(--global-offset-x) * 1);
+  --offset-y: calc(var(--global-offset-y) * 1);
+  animation-name: odd-animation;
   top: 0;
   left: 0;
-  color: #1e4994;
-  animation: waves 2s ease-in-out infinite forwards;
 }
-@keyframes waves {
-  0%,
-  100% {
-    clip-path: polygon(
-      0 66%,
-      11% 59%,
-      18% 51%,
-      26% 46%,
-      35% 41%,
-      48% 44%,
-      55% 54%,
-      63% 63%,
-      76% 60%,
-      82% 50%,
-      92% 48%,
-      100% 53%,
-      100% 100%,
-      0% 100%
-    );
+.hex.six {
+  --offset-x: calc(var(--global-offset-x) * 0);
+  --offset-y: calc(var(--global-offset-y) * 1);
+  animation-name: even-animation;
+  top: calc(var(--global-offset-y) * 1);
+  left: 0;
+}
+.hex.seven {
+  --offset-x: calc(var(--global-offset-x) * -1);
+  --offset-y: calc(var(--global-offset-y) * 1);
+  animation-name: odd-animation;
+  top: 0;
+  right: 0;
+}
+.hex.eight {
+  --offset-x: calc(var(--global-offset-x) * -1.5);
+  --offset-y: calc(var(--global-offset-y) * 0.5);
+  animation-name: even-animation;
+  top: calc(var(--global-offset-y) * 0.5);
+  right: calc(var(--global-offset-x) * 1.5);
+}
+.hex.nine {
+  --offset-x: calc(var(--global-offset-x) * -2);
+  --offset-y: calc(var(--global-offset-y) * 0);
+  animation-name: odd-animation;
+  top: 0;
+  right: 0;
+}
+.hex.ten {
+  --offset-x: calc(var(--global-offset-x) * -1.5);
+  --offset-y: calc(var(--global-offset-y) * -0.5);
+  animation-name: even-animation;
+  bottom: calc(var(--global-offset-y) * 0.5);
+  right: calc(var(--global-offset-x) * 1.5);
+}
+.hex.eleven {
+  --offset-x: calc(var(--global-offset-x) * -1);
+  --offset-y: calc(var(--global-offset-y) * -1);
+  animation-name: odd-animation;
+  bottom: 0;
+  right: 0;
+}
+.hex.twelve {
+  --offset-x: calc(var(--global-offset-x) * 0);
+  --offset-y: calc(var(--global-offset-y) * -1);
+  animation-name: even-animation;
+  bottom: calc(var(--global-offset-y) * 1);
+  left: 0;
+}
+@keyframes rotate-anim {
+  0% {
+    transform: rotate(0deg);
   }
-  50% {
-    clip-path: polygon(
-      0 66%,
-      8% 74%,
-      17% 77%,
-      28% 70%,
-      35% 57%,
-      48% 44%,
-      56% 39%,
-      69% 41%,
-      75% 47%,
-      84% 60%,
-      92% 61%,
-      100% 53%,
-      100% 100%,
-      0% 100%
-    );
+  100% {
+    transform: rotate(360deg);
   }
 }
