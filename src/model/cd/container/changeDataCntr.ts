@@ -1,5 +1,5 @@
 export interface ChangeListDataContainer {
-  id: number;
+  id?: string;
   cntrClassCD: string | null;
   localSZPT?: string | null;
   isoSZTP?: string | null;
@@ -14,9 +14,11 @@ export interface ChangeListDataContainer {
   oprCD?: string | null;
   status?: string | null;
   cmdCD?: string | null;
+  unno?: string | null;
   cmdWeight?: number | null;
   class?: string | null;
   oogLeft?: number | null;
+  oogTop?: number | null;
   oogRight?: number | null;
   oogBack?: number | null;
   oogFront?: number | null;

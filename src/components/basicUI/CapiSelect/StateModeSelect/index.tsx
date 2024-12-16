@@ -46,7 +46,6 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
   const fetchData = async () => {
     try {
       const res = await getStateMode();
-      console.log("Fetched data:", res.data.data); // Log the fetched data
       const allData = res.data.data; // Access the data array in the response
       const formattedData: StateData[] = allData.map(
         (state: { stateCode: string; stateName: string }): StateData => ({
@@ -54,7 +53,6 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
           stateName: state.stateName || "",
         })
       );
-
       setStates(formattedData);
     } catch (error) {
       console.error("Error fetching state data:", error);

@@ -3,11 +3,11 @@
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
-import { SaveOutlined } from "@ant-design/icons";
-import { Button, Col, Form, Row } from "antd";
+import { ExclamationCircleFilled, SaveOutlined } from "@ant-design/icons";
+import { Button, Col, Form, Modal, Row } from "antd";
 // import { CheckboxProps } from "antd/lib";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
-import CBayRowTierSelect from "@/components/basicUI/CapiSelect/BayRowTier";
+import CBayRowTierSelect from "@/components/basicUI/CapiSelect/TierByBlockSelect";
 import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
@@ -24,7 +24,7 @@ import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSel
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import { ChangeListDataContainer } from "@/model/cd/container/changeDataCntr";
-import { getChangeDataCntr } from "@/services/cd/api";
+import { getChangeDataCntr, updateChangeDataCntr } from "@/services/cd/api";
 import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
@@ -35,18 +35,69 @@ import "./index.scss";
 import TLHQSelect from "@/components/basicUI/CapiSelect/TLHQSELECT";
 import LoadConditionSelect from "@/components/basicUI/CapiSelect/LoadConditionSelect";
 import TeminalCodeSelect from "@/components/basicUI/CapiSelect/TeminalCode";
+import BayWithBlockSelect from "@/components/basicUI/CapiSelect/BayWithBlockSelect";
+import RowByBlockSelect from "@/components/basicUI/CapiSelect/RowbyBlockSelect";
 const ContainerDataChange = () => {
   const t = useTranslations("ContainerDataChange");
   const [form] = Form.useForm();
-  const [rowData, setRowData] = useState<ChangeListDataContainer[]>([]);
+  const [rowData, setRowData] = useState<ChangeListDataContainer>();
   const [blockValueChange, setBlockValueChange] = useState("");
+  const [localSZTPValueChange, setlocalSZTPValueChange] = useState<string>("");
   const [maxIndex, setMaxIndex] = useState<number>(0);
   const [cntrNo, setCntrNo] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0); // Trạng thái để lưu index hiện tại
   const [isChecked, setIsChecked] = useState(false); // State to track checkbox status
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const handleCheckboxChange = () => {
     setIsChecked(!isChecked); // Toggle checkbox state
   };
+  const { confirm } = Modal;
+
+  const showConfirm = (
+    value: ChangeListDataContainer,
+    rowData?: ChangeListDataContainer
+  ) => {
+    // Default confirmation message
+    let contentMessage = "Bạn có chắc chắn muốn thực hiện thay đổi này?";
+    const changes = [];
+    // Dynamic messages based on different conditions
+    if (value.oprCD !== rowData?.oprCD) {
+      changes.push(
+        "- OprID cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List, Dữ liệu container lạnh"
+      );
+    }
+    if (value.bookingNo !== rowData?.bookingNo) {
+      changes.push(
+        "- Booking cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List"
+      );
+    }
+    if (value.isoSZTP !== rowData?.isoSZTP) {
+      changes.push(
+        "- Kích cỡ cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List"
+      );
+    }
+    if (value.note !== rowData?.note) {
+      changes.push("- Ghi chú cho công việc Cầu tàu");
+    }
+    if (changes.length > 0) {
+      contentMessage = contentMessage = `
+      ${changes.join("<br />")}
+    `;
+    }
+    confirm({
+      title: "Bạn có muốn thay đổi?",
+      centered: true,
+      icon: <ExclamationCircleFilled />,
+      content: <div dangerouslySetInnerHTML={{ __html: contentMessage }} />,
+      onOk() {
+        handleUpdate(value);
+      },
+      onCancel() {
+        console.log("Cancel");
+      },
+    });
+  };
+
   let count = 0;
   // API get dựa trên radio
   const fetchCntr = useCallback(
@@ -59,7 +110,6 @@ const ContainerDataChange = () => {
       try {
         const res = await getChangeDataCntr(cntrNo);
         const maxIndex = res.data.data.length - 1;
-        console.log(maxIndex);
         let data;
         if (count === 0) {
           data = res.data.data[maxIndex];
@@ -68,22 +118,92 @@ const ContainerDataChange = () => {
         } else {
           data = res.data.data[currentIndexx];
         }
-        setRowData(res.data.data);
+        setRowData(data);
         form.setFieldsValue(data);
-
         setMaxIndex(maxIndex);
       } catch (error) {
         toast.error(t("error" + error));
       }
     },
-    [form, t]
+    [form, t, count]
   );
   // Hàm onFinish cho get 2 cont trong lệnh
   const onFinish = (value: any) => {
-    fetchCntr(value.cntrNo, currentIndex);
+    if (isSubmitting) {
+      handleSubmit(value);
+    } else {
+      fetchCntr(value.cntrNo, currentIndex);
+    }
   };
-  console.log(currentIndex);
+  const handleSubmit = (value: ChangeListDataContainer) => {
+    console.log(value);
+    if (value.cBlock === null) {
+      toast.warning("Block không được bỏ trống");
+      return;
+    }
+    console.log(value.cmStatus);
+    if (value.cmStatus === "B" || value.cmStatus === "R") {
+      if (value.dateIn !== null) {
+        toast.warning("Vui lòng xóa ngày vào bãi trước khi ghi nhận");
+        return;
+      }
+      if (value.dateOut !== null) {
+        toast.warning("Vui lòng xóa ngày ra bãi trước khi ghi nhận");
+        return;
+      }
+    }
 
+    if (
+      value.cmStatus === "S" ||
+      value.cmStatus === "I" ||
+      value.cmStatus === "O"
+    ) {
+      if (value.dateIn === null) {
+        toast.warning("Vui lòng chọn ngày vào bãi trước khi ghi nhận");
+        return;
+      }
+      if (value.dateOut !== null) {
+        toast.warning("Vui lòng xóa ngày ra bãi trước khi ghi nhận");
+        return;
+      }
+      if (value.cmStatus === "S" && currentIndex !== maxIndex) {
+        toast.warning("Không được để trạng thái Stacking ở vòng đời cũ");
+        return;
+      }
+    }
+
+    if (value.cmStatus === "D") {
+      if (value.dateIn === null) {
+        toast.warning("Vui lòng chọn ngày vào bãi trước khi ghi nhận");
+        return;
+      }
+      if (value.dateOut === null) {
+        toast.warning("Vui lòng chọn ngày ra bãi trước khi ghi nhận");
+        return;
+      }
+    }
+    // Trigger confirmation dialog if there are changes
+    if (
+      value.oprCD !== rowData?.oprCD ||
+      value.bookingNo !== rowData?.bookingNo ||
+      value.isoSZTP !== rowData?.isoSZTP ||
+      value.note !== rowData?.note
+    ) {
+      showConfirm(value, rowData);
+    } else {
+      // If no changes, directly update
+      handleUpdate(value);
+    }
+  };
+  const handleUpdate = async (value: ChangeListDataContainer) => {
+    try {
+      const { id, ...rest } = value;
+      await updateChangeDataCntr(id, rest);
+      toast.success("Update successfu");
+    } catch (error: any) {
+      toast.error(error.response.data.message);
+    }
+  };
   return (
     <div className="containerDataChange-container">
       <LayoutContent
@@ -99,12 +219,16 @@ const ContainerDataChange = () => {
             <section style={{ marginBottom: "24px" }}>
               {/* <div className="filter-container"> */}
               <Row gutter={24}>
+                <Form.Item required={false} name="id" hidden>
+                  <CInputLabel label="*****" />
+                </Form.Item>
                 <Col span={8}>
                   <Form.Item required={false} name="cntrNo">
                     <CInputLabel
                       onPressEnter={(e) => {
                         if (e.key === "Enter") {
                           form.submit();
+                          setIsSubmitting(false);
                         }
                       }}
                       label="Số Container"
@@ -356,7 +480,12 @@ const ContainerDataChange = () => {
 
                     <Col span={12}>
                       <Form.Item required={false} name="localSZPT">
-                        <CInputLabel label={t("size")} />
+                        <CInputLabel
+                          onChange={(value) => {
+                            setlocalSZTPValueChange(value.target.value);
+                          }}
+                          label={t("size")}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -564,14 +693,14 @@ const ContainerDataChange = () => {
                         <CblockSelect
                           onChange={(value) => {
                             console.log(value);
-                            setBlockValueChange(value[0]);
+                            setBlockValueChange(value);
                           }}
                           style={{
                             width: "100%",
                             height: 36,
                             borderRadius: 12,
                           }}
-                          label={t("Block")}
+                          label="Block"
                         />
                       </Form.Item>
                     </Col>
@@ -581,9 +710,9 @@ const ContainerDataChange = () => {
                         required={false}
                         name="cBay"
                       >
-                        <CBayRowTierSelect
-                          blockProp={blockValueChange}
-                          type="bay"
+                        <BayWithBlockSelect
+                          block={blockValueChange}
+                          localSZTP={localSZTPValueChange}
                           label="Bay"
                           style={{
                             width: "100%",
@@ -599,9 +728,8 @@ const ContainerDataChange = () => {
                         required={false}
                         name="cRow"
                       >
-                        <CBayRowTierSelect
-                          blockProp={blockValueChange}
-                          type="row"
+                        <RowByBlockSelect
+                          block={blockValueChange}
                           label="Row"
                           style={{
                             width: "100%",
@@ -665,7 +793,7 @@ const ContainerDataChange = () => {
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="UNNO">
+                      <Form.Item required={false} name="unno">
                         <CInputLabel label={t("unNo")} />
                       </Form.Item>
                     </Col>
@@ -695,7 +823,7 @@ const ContainerDataChange = () => {
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="dMethodOutCD">
+                      <Form.Item required={false} name="cjModeOutCD">
                         <CPhuongAnRaSelect
                           style={{
                             width: "100%",
@@ -707,7 +835,7 @@ const ContainerDataChange = () => {
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} id="weight" name="weight">
+                      <Form.Item required={false} name="dMethodOutCD">
                         <DeliveryMethodSelect
                           style={{
                             width: "100%",
@@ -893,6 +1021,7 @@ const ContainerDataChange = () => {
                           // className="!border-none !w-[103px] !h[40px] !text-white !font-semibold !text-lg"
                           onClick={() => {
                             form.submit();
+                            setIsSubmitting(true);
                           }}
                           // disabled={}
                         >

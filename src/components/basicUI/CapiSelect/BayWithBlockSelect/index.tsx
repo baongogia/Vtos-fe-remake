@@ -1,0 +1,89 @@
+import "@/components/styles/CustomSelect.scss";
+import { getBay } from "@/services/selectTableApi";
+import { Select, SelectProps } from "antd";
+import React, { useEffect, useState } from "react";
+type MySelectProps = Pick<
+  SelectProps,
+  | "value"
+  | "onChange"
+  | "placeholder"
+  | "disabled"
+  | "style"
+  | "showSearch"
+  | "mode"
+  | "className"
+  | "defaultValue"
+  | "allowClear"
+> & {
+  label?: string;
+  block: string;
+  localSZTP: string;
+  defaultValue?: string;
+};
+
+const BayWithBlockSelect: React.FC<MySelectProps> = ({
+  value,
+  block,
+  localSZTP,
+  defaultValue,
+  onChange,
+  placeholder,
+  disabled,
+  style,
+  showSearch = true,
+  className,
+  mode,
+  label,
+}) => {
+  const [bay, setBay] = useState<string[]>([]);
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
+  const fetchBay = async () => {
+    try {
+      const res = await getBay(block, localSZTP); // Use props dynamically
+      const allData = res.data || [];
+      setBay(allData);
+    } catch (error) {
+      console.error("Error fetching bay data:", error);
+      setBay([]); // Clear options on error
+    }
+  };
+
+  useEffect(() => {
+    fetchBay();
+  }, [block]);
+  return (
+    <div
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
+    >
+      {label && <label className="floating-label">{label}</label>}
+      <Select
+        allowClear
+        defaultValue={defaultValue}
+        className={`custom-select ${className || ""}`}
+        value={value}
+        onChange={(val, option) => {
+          onChange?.(val, option);
+          setIsLabelFloating(!!val || val === null);
+        }}
+        placeholder={placeholder}
+        disabled={disabled}
+        style={style}
+        showSearch={showSearch}
+        mode={mode}
+        optionFilterProp="label"
+        options={(bay || []).map((row, index) => ({
+          key: `${row}-${index}`,
+          value: row,
+          label: row,
+        }))}
+      />
+    </div>
+  );
+};
+
+export default BayWithBlockSelect;

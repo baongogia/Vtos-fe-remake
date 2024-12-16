@@ -33,8 +33,6 @@ type blockData = {
 };
 interface DataItem {
   block: string;
-  mxbay: string;
-  mxrow: string;
   mxtier: string;
   // Thêm các thuộc tính khác mà bạn cần từ `allData`
 }
@@ -83,17 +81,7 @@ const CBayRowTierSelect: React.FC<MySelectProps> = ({
 
   // Dựa vào type, lấy giá trị từ đúng thuộc tính (block, row)
   const formattedData: blockData[] = filteredData.map((item: DataItem) => {
-    if (type === "row") {
-      return {
-        blockName: item.mxrow || "", // Sử dụng `row` khi type là 'row'
-        blockCode: item.mxrow || "", // Sử dụng `row` khi type là 'row'
-      };
-    } else if (type === "bay")
-      return {
-        blockName: item.mxbay || "", // Sử dụng `row` khi type là 'row'
-        blockCode: item.mxbay || "", // Sử dụng `row` khi type là 'row'
-      };
-    else if (type === "tier")
+    if (type === "tier")
       return {
         blockName: item.mxtier || "", // Sử dụng `row` khi type là 'row'
         blockCode: item.mxtier || "", // Sử dụng `row` khi type là 'row'

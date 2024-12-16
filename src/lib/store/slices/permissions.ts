@@ -6,6 +6,7 @@ interface PermissionItem {
     rsname: string;
     rsid?: string;
     scopes: string[];
+    menuScopes: string[];
   };
 }
 

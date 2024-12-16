@@ -166,7 +166,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           gridOptions={gridOptions}
           pinnedBottomRowData={pinnedBottomRowData}
           animateRows={true}
+          // pagination={true}
+          // paginationPageSize={2}
           getRowStyle={getRowStyle}
+          // paginationPageSizeSelector={false}
           sideBar={sideBar}
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"

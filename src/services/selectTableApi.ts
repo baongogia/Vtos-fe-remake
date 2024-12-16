@@ -62,3 +62,15 @@ export const getTLHQTable = () => {
 export const getTransitMode = () => {
   return api.get(`/v1/category/transit-mode`);
 };
+
+//Bay theo Block
+export const getBay = (block: string, localSZTP: string) => {
+  return api.get(
+    `/v1/category/bay-by-block?block=${block}&localSZTP=${localSZTP}`
+  );
+};
+//Row theo Block
+export const getRow = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/yp-vno?${queryString}`);
+};
