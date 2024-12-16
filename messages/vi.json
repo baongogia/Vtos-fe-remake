@@ -2213,7 +2213,11 @@
     "selectDeliveryPerson": "Chủ Hàng",
     "noChangesToSave": "Không có thay đổi nào",
     "errorUpdate": "Cập nhật thất bại",
-    "successUpdate": "Cập nhật thành công"
+    "successUpdate": "Cập nhật thành công",
+    "rowadded": "Thêm dòng thành công",
+    "plsvalid": "Hãy điền số dòng phù hợp",
+    "rowadd": "Thêm dòng",
+    "rownumber": "Số dòng"
   },
   "VesselOperationChange": {
     "containerNumber": "Số container",
@@ -2560,7 +2564,7 @@
     "commandNo": "Số lệnh",
     "containerNo": "Số container",
     "orderInfo": "Thông tin lệnh",
-    "inspectionCompany": "Hãng kiểm tra",
+    "inspectionCompany": "Hãng khai thác",
     "bookingNo": "Số booking",
     "size": "Kích cỡ",
     "iso": "ISO",
@@ -2580,7 +2584,10 @@
     "check": "Kiểm tra",
     "newContainerInfo": "Thông tin container mới",
     "cancelChanges": "Hủy thay đổi",
-    "saveChanges": "Lưu thay đổi"
+    "saveChanges": "Cập nhật",
+    "missingCntrNo": "Thiếu số container",
+    "missingCommandNo": "Thiếu số lệnh",
+    "noDataFound": "Không có dữ liệu"
   },
   "ContainerListChange": {
     "shipKey": "Mã tàu",

@@ -3,7 +3,7 @@
 import ActionButtons from "@/components/action-button";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import { deleteMenu, getMenu } from "@/services/sa/api";
+import { deleteMenu, getMenu, updateMenu } from "@/services/sa/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col } from "antd";
@@ -14,7 +14,7 @@ import { toast } from "react-toastify";
 import AgGridComponent2 from "./AgGrid";
 import "./index.scss";
 export interface dtoMenuConfiguration {
-  id?: string;
+  id: string;
   menu: string;
   screenName: string;
   function: string;
@@ -44,7 +44,6 @@ function MenuConfiguration() {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
-  const [isAllPermissions, setIsAllPermissions] = useState(false);
   const [gridData, setGridData] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
@@ -64,7 +63,7 @@ function MenuConfiguration() {
     {
       headerName: t("menu"),
       field: "menu",
-      editable: false,
+      editable: true,
       flex: 2,
       cellStyle: (params) => {
         if (params.data.type === "child") {
@@ -126,8 +125,6 @@ function MenuConfiguration() {
         justifyContent: "center",
         alignItems: "center",
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "all", params.newValue),
     },
     {
       headerName: t("view"),
@@ -138,8 +135,6 @@ function MenuConfiguration() {
         justifyContent: "center",
         alignItems: "center",
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "view", params.newValue),
     },
     {
       headerName: t("add"),
@@ -151,8 +146,6 @@ function MenuConfiguration() {
         justifyContent: "center",
         alignItems: "center",
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "create", params.newValue),
     },
     {
       headerName: t("edit"),
@@ -164,8 +157,6 @@ function MenuConfiguration() {
         justifyContent: "center",
         alignItems: "center",
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "update", params.newValue),
     },
     {
       headerName: t("delete"),
@@ -176,8 +167,6 @@ function MenuConfiguration() {
         justifyContent: "center",
         alignItems: "center",
       },
-      onCellValueChanged: (params) =>
-        handleCheckboxChange(params.data, "delete", params.newValue),
     },
   ];
 
@@ -206,7 +195,7 @@ function MenuConfiguration() {
           (acc: any, scope: any) => {
             const key = scopeKeyMapping[scope.name]; // Đưa tới đúng name từng scope
             if (key) {
-              acc[key] = scope.enabled;
+              acc[key] = true;
             }
             return acc;
           },
@@ -297,100 +286,52 @@ function MenuConfiguration() {
     }
   };
 
-  const handleCheckboxChange = useCallback(
-    (
-      row: dtoMenuConfiguration & { type: string; isExpanded: boolean },
-      field: string,
-      newValue: boolean
-    ) => {
-      const updatedGridData = gridData.map((item) => {
-        // Update parent menu
-        if (item.type === "parent" && item.menu === row.menu) {
-          const updatedFields =
-            field === "create"
-              ? {
-                  all: newValue,
-                  view: newValue,
-                  create: newValue,
-                  update: newValue,
-                  delete: newValue,
-                }
-              : { [field]: newValue };
-          // Update child menus
-          const updatedChildren = item.children?.map((child) => ({
-            ...child,
-            ...updatedFields,
-          }));
-
-          return {
-            ...item,
-            ...updatedFields,
-            children: updatedChildren || [],
-          };
+  const onSave = async () => {
+    try {
+      for (const row of gridData) {
+        if (row.type === "child") {
+          // Chuẩn bị dữ liệu scopes từ trạng thái checkbox
+          const scopes = [];
+          if (row.view) {
+            scopes.push({
+              id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e",
+              name: "view",
+            });
+          }
+          if (row.update) {
+            scopes.push({
+              id: "560c50e4-c513-42d0-99cd-76e460ee55fd",
+              name: "update",
+            });
+          }
+          if (row.delete) {
+            scopes.push({
+              id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f",
+              name: "delete",
+            });
+          }
+          if (row.create) {
+            scopes.push({
+              id: "e15f07fc-a6a3-406e-8057-56eb280375a0",
+              name: "create",
+            });
+          }
+          await updateMenu(row.id, {
+            name: row.screenName,
+            displayName: row.function,
+            attributes: {
+              parent: [row.menu],
+            },
+            scopes, // Truyền scopes đã xử lý
+          });
         }
-        // Update child menu if it matches
-        if (item.type === "child" && row.menu === item.menu) {
-          const updatedFields =
-            field === "all"
-              ? {
-                  all: newValue,
-                  view: newValue,
-                  create: newValue,
-                  update: newValue,
-                  delete: newValue,
-                }
-              : { [field]: newValue };
-          return {
-            ...item,
-            ...updatedFields,
-          };
-        }
-        return item;
-      });
-      setGridData(updatedGridData); // Update gridData state
-    },
-    [gridData]
-  );
-
-  const handlePermissionForAll = () => {
-    const updatedGridData = gridData.map((item) => {
-      if (item.type === "parent") {
-        const updatedFields = {
-          all: !isAllPermissions,
-          view: !isAllPermissions,
-          create: !isAllPermissions,
-          update: !isAllPermissions,
-          delete: !isAllPermissions,
-        };
-        // Cập nhật tất cả các menu con của menu cha
-        const updatedChildren = item.children?.map((child) => ({
-          ...child,
-          ...updatedFields,
-        }));
-        return {
-          ...item,
-          ...updatedFields,
-          children: updatedChildren || [],
-        };
       }
-      // Cập nhật các menu con nếu có
-      const updatedFields = {
-        all: !isAllPermissions,
-        view: !isAllPermissions,
-        create: !isAllPermissions,
-        update: !isAllPermissions,
-        delete: !isAllPermissions,
-      };
-      return {
-        ...item,
-        ...updatedFields,
-      };
-    });
-    // Cập nhật trạng thái gridData và trạng thái của button
-    setGridData(updatedGridData);
-    setIsAllPermissions(!isAllPermissions);
+      toast.success("Lưu thành công!");
+    } catch (error: any) {
+      console.error("Error updating menu:", error);
+      toast.error("Đã xảy ra lỗi khi lưu dữ liệu!");
+    }
   };
-  console.log(handlePermissionForAll);
 
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -398,7 +339,9 @@ function MenuConfiguration() {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
         for (const data of selectedData) {
-          await deleteMenu(data.id); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            await deleteMenu(data.id); // Xóa từng khách hàng dựa trên cusID
+          }
         }
         const remainingRows = gridData.filter(
           (row) => !selectedData.some((data) => data.id === row.id)
@@ -415,6 +358,43 @@ function MenuConfiguration() {
       toast.warning(mes("warning.noRowsSelected"));
     }
   }, [gridData, mes]);
+
+  // const handleModalOk = useCallback(() => {
+  //   if (newRowsCount > 0) {
+  //     const newRows: any[] = [];
+  //     for (let i = 0; i < newRowsCount; i++) {
+  //       newRows.push({
+  //         name: "",
+  //         displayName: "",
+  //         attributes: {
+  //           parent: [""],
+  //         },
+  //         scopes: [
+  //           {
+  //             id: "3f2c6a69-806a-4395-9511-37c81362dd51",
+  //             name: "Delete",
+  //           },
+  //           {
+  //             id: "2f60209e-aafe-42f6-b6ef-0836011ff99f",
+  //             name: "View",
+  //           },
+  //           {
+  //             id: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
+  //             name: "create",
+  //           },
+  //           {
+  //             id: "b9c18f89-d49c-457a-a474-bf89971ce391",
+  //             name: "update",
+  //           },
+  //         ],
+  //       });
+  //     }
+  //     setGridData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
+  //     toast.success(t("rowadded"));
+  //   } else {
+  //     toast.error(t("plsvalid"));
+  //   }
+  // }, [newRowsCount, gridData, t]);
 
   useEffect(() => {
     fetchData();
@@ -452,9 +432,9 @@ function MenuConfiguration() {
                 }}
               >
                 <ActionButtons
-                  onAdd={() => console.log("Add")}
+                  // onAdd={handleModalOk}
                   onDelete={deleteRow}
-                  onSave={() => console.log("Save")}
+                  onSave={onSave}
                   rowSelected={0}
                 />
               </div>

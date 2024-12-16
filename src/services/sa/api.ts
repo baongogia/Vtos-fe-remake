@@ -97,6 +97,14 @@ export const deleteMenu = (id?: string) => {
   return api.delete(`/v1/sa/resource/${id}`);
 };
 
+export const addMenu = (data: any) => {
+  return api.post("/v1/sa/resource", data);
+};
+
+export const updateMenu = (id: string, data: any) => {
+  return api.put(`/v1/sa/resource/${id}`, data);
+};
+
 // Login
 export const login = (username: string, password: string) => {
   return api.post("/v1/auth/login", {
