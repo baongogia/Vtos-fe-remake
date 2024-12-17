@@ -1,6 +1,6 @@
 import { Col, Row, Spin } from "antd";
 import "./index.scss";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useSelector } from "react-redux";
 
@@ -23,6 +23,7 @@ const deleteCookie = (cookieName: string) => {
 
 const ChooseCategory = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
+
   // Hàm điều hướng và xử lý loading
   const { listModule } = useSelector(selectAuthLogin);
   const handleClick = async (module: string) => {
@@ -82,6 +83,11 @@ const ChooseCategory = () => {
         return;
     }
   };
+
+  useEffect(() => {
+    setLoadingModule(null);
+  }, []);
+
   return (
     <div className="category">
       <Row gutter={20}>

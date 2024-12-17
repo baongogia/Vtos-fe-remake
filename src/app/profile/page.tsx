@@ -3,9 +3,35 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./index.scss";
 import { getUser } from "@/services/sa/api";
 import { toast } from "react-toastify";
+import { Col, Modal, Row } from "antd";
 import { MdOutlineMailOutline } from "react-icons/md";
-import { FaBirthdayCake, FaPhoneAlt } from "react-icons/fa";
+import {
+  FaBirthdayCake,
+  FaIdCardAlt,
+  FaPhoneAlt,
+  FaUserAlt,
+} from "react-icons/fa";
+import LoadingTruck from "@/components/loading";
+import { IoMdArrowRoundBack } from "react-icons/io";
+import { FaUserGroup } from "react-icons/fa6";
+import { FiEdit } from "react-icons/fi";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+
+interface User {
+  id: number;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  groups: { name: string }[];
+  attributes?: {
+    birthday?: string;
+    phone?: string;
+  };
+}
+
 export default function Profile() {
+  // Animation
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particles = useRef<Particle[]>([]);
   const speed = 5;
@@ -117,22 +143,26 @@ export default function Profile() {
       }
     }
   }, []);
-
-  interface User {
-    id: number;
-    username: string;
-    email: string;
-    // Add other user properties here
-  }
-
+  // Get user data
   const [userData, setUserData] = useState<User[]>([]);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
+  const showModal = () => {
+    setIsModalVisible(true);
+  };
+
+  const handleOk = () => {
+    setIsModalVisible(false);
+  };
+
+  const handleCancel = () => {
+    setIsModalVisible(false);
+  };
   console.log({ userData });
 
-  const fetchDataCus = useCallback(async () => {
+  const fetchUserData = useCallback(async () => {
     try {
       const res = await getUser();
-      console.log({ res });
-
       const allData = res.data;
       setUserData(allData);
     } catch (error) {
@@ -148,74 +178,151 @@ export default function Profile() {
   }, []);
 
   useEffect(() => {
-    fetchDataCus();
-  }, [fetchDataCus]);
+    fetchUserData();
+  }, [fetchUserData]);
+
+  const infor = ({
+    title,
+    icon,
+    isEmail = false,
+  }: {
+    title: string;
+    isEmail?: boolean;
+    icon: React.ElementType;
+  }) => {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: "#195190FF",
+          padding: "8px",
+          borderRadius: "12px",
+          minWidth: "300px",
+          color: "white",
+          gap: "12px",
+          opacity: 0.9,
+          boxShadow: "0px 5px 2px 0px #A2A2A1FF",
+        }}
+      >
+        {React.createElement(icon, { size: 28 })}
+        <span
+          style={{
+            fontSize: "24px",
+            width: "60%",
+            textAlign: "left",
+            textTransform: isEmail ? "none" : "capitalize",
+          }}
+        >
+          {title}
+        </span>
+      </div>
+    );
+  };
 
   return (
-    <div style={{ padding: 12 }}>
-      <canvas ref={canvasRef} style={{ display: "block" }} />
-      <div className="profile">
-        <div className="profile__header">
-          <div className="profile__header-avt"></div>
-          <div className="profile__header-img"></div>
-          <div
-            style={{
-              marginTop: 120,
-              display: "flex",
-              fontSize: 35,
-              textTransform: "uppercase",
-              fontWeight: 600,
-              justifyContent: "center",
-              letterSpacing: 3,
-            }}
-            className=""
-          >
-            {userData[2]?.username}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-around",
-              marginTop: 44,
-            }}
-            className=""
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: 12,
-              }}
-            >
-              <MdOutlineMailOutline size={24} />
-              <span style={{ fontSize: 24 }}>{userData[2]?.email}</span>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: 12,
-              }}
-            >
-              <FaPhoneAlt size={24} />
-              <span style={{ fontSize: 24 }}>0901 922 022</span>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: 12,
-              }}
-            >
-              <FaBirthdayCake size={24} />
-              <span style={{ fontSize: 24 }}>9/11/2000</span>
+    <div style={{ position: "relative", width: "100vw", height: "50vh" }}>
+      {/* Canvas Background Animation */}
+      <canvas
+        ref={canvasRef}
+        style={{
+          display: "block",
+          position: "absolute",
+          zIndex: 0,
+        }}
+      />
+      {/* Loading when fetch user data */}
+      {userData.length === 0 ? (
+        <LoadingTruck />
+      ) : (
+        <div className="profile card">
+          <div className="profile__container">
+            <div className="profile__header">
+              <div className="profile__header-cover"></div>
+              <div className="profile__header-avt"></div>
+              {/* Go back */}
+              <div
+                className="profile__header-back"
+                onClick={() => window.history.back()}
+              >
+                <IoMdArrowRoundBack size={40} color="#4e00c2" />
+              </div>
+              {/* Edit  */}
+              <div className="profile__header-edit" onClick={showModal}>
+                <FiEdit size={40} color="#4e00c2" />
+              </div>
+
+              <Modal
+                title="Change Password"
+                visible={isModalVisible}
+                onOk={handleOk}
+                onCancel={handleCancel}
+                centered
+              >
+                <div className="">
+                  <Row gutter={[12, 16]}>
+                    <Col span={24}>
+                      <CInputLabel
+                        style={{ width: "100%", height: 36 }}
+                        label="Old password"
+                      />
+                    </Col>
+                    <Col span={24}>
+                      <CInputLabel
+                        style={{ width: "100%", height: 36 }}
+                        label="New password"
+                      />
+                    </Col>
+                    <Col span={24}>
+                      <CInputLabel
+                        style={{ width: "100%", height: 36 }}
+                        label="Confirm new password"
+                      />
+                    </Col>
+                  </Row>
+                </div>
+              </Modal>
+              {/* User Information */}
+              <div className="profile__header-username">
+                {userData[2]?.username}
+              </div>
+              <div className="profile__header-infor">
+                {infor({
+                  title: userData[2]?.email,
+                  isEmail: true,
+                  icon: MdOutlineMailOutline,
+                })}
+
+                {infor({
+                  title: userData[4]?.firstName + " " + userData[4]?.lastName,
+                  icon: FaIdCardAlt,
+                })}
+
+                {infor({
+                  title: userData[2].attributes?.phone || "+84 688668686",
+                  icon: FaPhoneAlt,
+                })}
+
+                {infor({
+                  title: userData[2]?.groups[0].name,
+                  icon: FaUserGroup,
+                })}
+
+                {infor({
+                  title: userData[2].attributes?.birthday || "9/11/2000",
+                  icon: FaBirthdayCake,
+                })}
+
+                {infor({
+                  title: userData[2]?.username,
+                  icon: FaUserAlt,
+                })}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

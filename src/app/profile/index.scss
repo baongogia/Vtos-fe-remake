@@ -1,50 +1,145 @@
-canvas {
-  position: absolute;
+// Var & Props
+@property --rotate {
+  syntax: "<angle>";
+  initial-value: 132deg;
+  inherits: false;
 }
-
+.testcolor {
+  color: #0071c2;
+}
+:root {
+  --card-height: 65vh;
+  --card-width: calc(var(--card-height) / 1.5);
+}
+// Profile
 .profile {
-  background-color: rgb(255, 255, 255);
-  // height: 97.8vh;
-  // width: 98.7%;
-  top: 50%;
+  top: 100%;
   left: 50%;
   transform: translate(-50%, -50%);
   height: 60vh;
   width: 60%;
-  border-radius: 16px;
-  // padding: 12px;
   position: absolute;
   z-index: 10;
-  // box-shadow: 0px 8px 60px -10px rgba(0, 195, 255, 0.6);
-  box-shadow: 0px 5px 30px 0px rgb(68, 221, 252),
-    0px 0px 0px 4px rgba(74, 207, 255, 0.5);
-}
-
-.profile__header {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  &-avt {
+  &__container {
     width: 100%;
-    height: 50%;
-    background-image: url("https://www.porttechnology.org/wp-content/uploads/2023/08/iStock-1477430841-2.jpg");
-    filter: blur(10px);
-  }
-  &-img {
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
+    height: 100%;
     background-color: white;
-    box-shadow: 0px 5px 30px 0px rgb(68, 221, 252),
-      0px 0px 0px 4px rgba(74, 207, 255, 0.5);
+    border-radius: 12px;
+    opacity: 0.95;
+  }
+  &__header {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    &-cover {
+      width: 100%;
+      height: 50%;
+      background-image: url("https://www.porttechnology.org/wp-content/uploads/2023/08/iStock-1477430841-2.jpg");
+      filter: blur(10px);
+    }
+    &-avt {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background-color: white;
+      box-shadow: 0px 5px 30px 0px rgb(68, 221, 252),
+        0px 0px 0px 6px rgba(0, 110, 255, 0.7);
+      position: absolute;
+      z-index: 10;
+      background-image: url("https://cdn-icons-png.flaticon.com/512/2639/2639365.png");
+      background-size: cover;
+      background-position: center;
+      filter: blur(0px);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    &-back {
+      position: absolute;
+      top: 12px;
+      left: 8px;
+      cursor: pointer;
+    }
+    &-edit {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      cursor: pointer;
+    }
+    &-username {
+      margin-top: 120px;
+      display: flex;
+      font-size: 35px;
+      text-transform: uppercase;
+      font-weight: 600;
+      justify-content: center;
+      letter-spacing: 3px;
+    }
+    &-infor {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, auto);
+      gap: 45px;
+      padding: 12px;
+      margin: 12px 0 12px 0;
+    }
+  }
+}
+// Card
+.card {
+  padding: 3px;
+  border-radius: 6px;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+
+  &::before {
+    content: "";
+    width: 101%;
+    height: 102%;
+    border-radius: 12px;
+    background-image: linear-gradient(
+      var(--rotate),
+      #5ddcff,
+      #3c67e3 43%,
+      #4e00c2
+    );
     position: absolute;
-    z-index: 10;
-    background-image: url("https://cehsoft.com/wp-content/uploads/2024/10/vtos.jpg");
-    background-size: cover;
-    background-position: center;
-    filter: blur(0px);
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    z-index: -1;
+    top: -1%;
+    left: -0.5%;
+    animation: spin 2.5s linear infinite;
+  }
+
+  &::after {
+    position: absolute;
+    content: "";
+    top: calc(var(--card-height) / 6);
+    left: 0;
+    right: 0;
+    z-index: -1;
+    height: 100%;
+    width: 100%;
+    margin: 0 auto;
+    transform: scale(0.8);
+    filter: blur(calc(var(--card-height) / 6));
+    background-image: linear-gradient(
+      var(--rotate),
+      #5ddcff,
+      #3c67e3 43%,
+      #4e00c2
+    );
+    opacity: 1;
+    transition: opacity 0.5s;
+    animation: spin 2.5s linear infinite;
+  }
+}
+// Keyframes
+@keyframes spin {
+  0% {
+    --rotate: 0deg;
+  }
+  100% {
+    --rotate: 360deg;
   }
 }

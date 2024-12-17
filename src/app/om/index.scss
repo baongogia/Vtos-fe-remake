@@ -215,12 +215,13 @@
   top: 48%;
   left: 50%;
   text-wrap: nowrap;
-  font-size: 4.5em;
+  font-size: 3.5em;
   text-transform: uppercase;
   font-weight: 600;
   transform: translate(-50%, -50%);
   text-shadow: 4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2);
 }
+
 .scene {
   position: relative;
   width: var(--w);
@@ -228,7 +229,7 @@
   border-radius: 50%;
   background-image: var(--wave);
   background-repeat: repeat-x;
-  scale: 3.5;
+  aspect-ratio: 1;
   background-position: bottom;
   background-size: 740px;
   animation: wave 6s linear infinite;
