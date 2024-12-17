@@ -4,7 +4,7 @@ export interface classMode {
 }
 
 export interface dtoMnfLd {
-  code: number;
+  code?: number;
   quantity: number;
   shipKey: string;
   cntrClass: string;

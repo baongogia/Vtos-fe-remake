@@ -25,7 +25,6 @@ import { toast } from "react-toastify";
 import utc from "dayjs/plugin/utc";
 dayjs.extend(utc);
 interface FormValues {
-  searchTerm: string;
   fromDate?: string;
   toDate?: string;
   oprCode?: string;
@@ -39,7 +38,6 @@ interface FormValues {
 function ReportReeferContOutput() {
   const t = useTranslations("ReportReeferContOutput");
   const [isClient, setIsClient] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
   const [cusType, setCusType] = useState("");
   const [rowData, setRowData] = useState<dtoReportReeferInYard[]>([]);
   const [form] = Form.useForm();
@@ -63,7 +61,6 @@ function ReportReeferContOutput() {
 
   const fetchReeferContMonitor = useCallback(
     async (
-      searchTerm: string = "",
       fromDate?: string,
       toDate?: string,
       oprCode?: string,
@@ -81,15 +78,7 @@ function ReportReeferContOutput() {
         );
         console.log(filteredCheckedValues);
 
-        const searchFilter: any = searchTerm
-          ? [
-              {
-                key: "cntrNo",
-                type: FilterOperationType.IContains,
-                value: searchTerm,
-              },
-            ]
-          : [];
+        const searchFilter: any = [];
 
         if (oprCode)
           searchFilter.push({
@@ -147,7 +136,6 @@ function ReportReeferContOutput() {
     const calculatedFromDate: Dayjs | undefined = dayjs(values.fromDate).utc();
     const calculatedToDate: Dayjs | undefined = dayjs(values.toDate).utc();
     fetchReeferContMonitor(
-      searchTerm,
       calculatedFromDate?.toISOString(), // Chuyển đổi giá trị
       calculatedToDate?.toISOString(), // Chuyển đổi giá trị
       values.oprCode,
@@ -219,10 +207,6 @@ function ReportReeferContOutput() {
     ],
     [t]
   );
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader();
@@ -248,7 +232,12 @@ function ReportReeferContOutput() {
   }, []);
 
   const deleteRow = useCallback(() => {}, []);
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null;
   }
@@ -521,11 +510,17 @@ function ReportReeferContOutput() {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
                 onAdd={addRow}

@@ -33,7 +33,6 @@ import { toast } from "react-toastify";
 import "./index.scss";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 interface FormValues {
-  searchTerm: string;
   cntrClassCD?: string;
   fromDate?: string;
   toDate?: string;
@@ -61,7 +60,6 @@ function PlugUnPlugReeferContainer() {
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
-  const [searchTerm, setSearchTerm] = useState("");
   const [isChecked, setIsChecked] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
@@ -72,7 +70,6 @@ function PlugUnPlugReeferContainer() {
   // Fetch data based on shipKey and search criteria
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       cntrClassCD?: string,
       fromDate?: string,
@@ -86,9 +83,7 @@ function PlugUnPlugReeferContainer() {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -194,17 +189,11 @@ function PlugUnPlugReeferContainer() {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
   // Handle form submission
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
-      searchTerm,
       shipKeyFromForm,
       values.cntrClassCD,
       values.fromDate,
@@ -661,7 +650,12 @@ function PlugUnPlugReeferContainer() {
       toast.warning(mes("warning.noRowsSelected"));
     }
   }, [fetchData, mes, rowData]);
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -840,8 +834,8 @@ function PlugUnPlugReeferContainer() {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
               <ActionButtons onDelete={deleteRow} onSave={onSave} />
             </div>

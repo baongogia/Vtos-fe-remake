@@ -22,7 +22,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 interface FormValues {
-  searchTerm: string;
   shipKeyFromForm?: string;
   cntrNo?: string;
   oprCode?: string;
@@ -39,12 +38,10 @@ function ReeferMonitorHistory() {
   const [isClient, setIsClient] = useState(false);
   const [valueRadio, setValueRadio] = useState();
   const [form] = Form.useForm();
-  const [searchTerm, setSearchTerm] = useState("");
   const [rowData, setRowData] = useState<dtoReeferMonitorDetail[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const fetchReeferContMonitor = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       cntrNo?: string,
       oprCode?: string,
@@ -60,9 +57,7 @@ function ReeferMonitorHistory() {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -222,7 +217,6 @@ function ReeferMonitorHistory() {
     console.log(values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchReeferContMonitor(
-      searchTerm,
       shipKeyFromForm,
       values.cntrNo,
       values.oprCode,
@@ -238,9 +232,6 @@ function ReeferMonitorHistory() {
     console.log("radio checked", e.target.value);
     setValueRadio(e.target.value);
   };
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
 
   const coldReeferColumnDefs: ColDef[] = useMemo(
     () => [
@@ -354,6 +345,12 @@ function ReeferMonitorHistory() {
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   useEffect(() => {
     setIsClient(true);
   }, []);
@@ -505,8 +502,8 @@ function ReeferMonitorHistory() {
             >
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
             </div>
             <>

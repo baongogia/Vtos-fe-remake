@@ -33,7 +33,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 interface FormValues {
-  searchTerm: string;
   oprCD?: string;
   cYard?: string;
   cBlock?: string;
@@ -52,21 +51,10 @@ function ReeferContainerMonitor() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
-  const fetchRFConfig = useCallback(async (searchTerm: string = "") => {
+  const fetchRFConfig = useCallback(async () => {
     try {
-      const searchFilter: any = searchTerm
-        ? [
-            {
-              key: "dailyCheckTime",
-              type: FilterOperationType.Eq,
-              value: searchTerm,
-            },
-          ]
-        : [];
-
-      const res = await getRFConfig(searchFilter);
+      const res = await getRFConfig();
 
       const sortedData = res.data.data.sort(
         (a: dtoRFConfig, b: dtoRFConfig) => {
@@ -86,7 +74,6 @@ function ReeferContainerMonitor() {
   }, []);
   const fetchReeferContMonitor = useCallback(
     async (
-      searchTerm: string = "",
       oprCD: string = "",
       cYard: string = "",
       cBlock: string = "",
@@ -97,15 +84,7 @@ function ReeferContainerMonitor() {
       delivery: string = ""
     ) => {
       try {
-        const searchFilter: any = searchTerm
-          ? [
-              {
-                key: "cntrDetailMaster.cntrNo",
-                type: "ilike",
-                value: searchTerm,
-              },
-            ]
-          : [];
+        const searchFilter: any = [];
 
         if (oprCD)
           searchFilter.push({
@@ -240,15 +219,9 @@ function ReeferContainerMonitor() {
     ],
     [t]
   );
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
 
   const onFinish = (values: FormValues) => {
-    console.log(values);
     fetchReeferContMonitor(
-      searchTerm,
       values.oprCD,
       values.cYard,
       values.cBlock,
@@ -349,7 +322,12 @@ function ReeferContainerMonitor() {
       message.warning(t("noRowsSelected"));
     }
   }, [rowData, t]);
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null;
   }
@@ -379,6 +357,9 @@ function ReeferContainerMonitor() {
             onFinish={onFinish}
             className="from-quey"
             layout="vertical"
+            initialValues={{
+              checkDate: dayjs(),
+            }}
           >
             <div className="monitor-container">
               <div className="monitor-container__section1">
@@ -386,10 +367,9 @@ function ReeferContainerMonitor() {
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="checkDate">
                       <CdatePicker
-                        showTime
-                        format="YYYY-MM-DD HH:mm:ss"
+                        format="YYYY-MM-DD"
                         defaultValue={dayjs()}
-                        placeholder={t("selectDate")}
+                        label={t("selectDate")}
                         style={{ width: "100%", height: "36px" }}
                       />
                     </Form.Item>
@@ -397,7 +377,7 @@ function ReeferContainerMonitor() {
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="dailyCheckHour">
                       <Cselect
-                        placeholder={t("selectTime")}
+                        label={t("selectTime")}
                         style={{ width: "97%", height: "36px" }}
                         options={hour
                           .filter((item) => item.dailyCheckTime !== undefined) // Loại bỏ các phần tử không có dailyCheckTime
@@ -412,7 +392,7 @@ function ReeferContainerMonitor() {
                     <Form.Item name="oprCD">
                       <CoperatorSelect
                         isOpr
-                        placeholder={t("administrator")}
+                        label={t("administrator")}
                         style={{ width: "100%", height: "36px" }}
                       />
                     </Form.Item>
@@ -432,7 +412,7 @@ function ReeferContainerMonitor() {
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="cBlock">
                       <CblockSelect
-                        placeholder="Block"
+                        label="Block"
                         style={{ width: "100%", height: "36px" }}
                       />
                     </Form.Item>
@@ -440,7 +420,7 @@ function ReeferContainerMonitor() {
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="cArea">
                       <CareaSelect
-                        placeholder="cArea"
+                        label="cArea"
                         style={{ width: "100%", height: "36px" }}
                       />
                     </Form.Item>
@@ -485,11 +465,17 @@ function ReeferContainerMonitor() {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
                 onAdd={addRow}

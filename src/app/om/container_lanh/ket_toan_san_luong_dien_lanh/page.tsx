@@ -22,7 +22,6 @@ import { toast } from "react-toastify";
 import utc from "dayjs/plugin/utc";
 dayjs.extend(utc);
 interface FormValues {
-  searchTerm: string;
   datePlugIn?: string;
   datePlugOut?: string;
   oprCode?: string;
@@ -45,10 +44,8 @@ function ReportElectricalOutput() {
   const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
   const gridRef = useRef<AgGridReact>(null);
   const [selectedRadio, setSelectedRadio] = useState("dateRange");
-  const [searchTerm, setSearchTerm] = useState("");
   const fetchReeferContMonitor = useCallback(
     async (
-      searchTerm: string = "",
       oprCode: string = "",
       cntrClass: string = "",
       status: string = "",
@@ -58,15 +55,7 @@ function ReportElectricalOutput() {
       cntrSize?: number
     ) => {
       try {
-        const searchFilter: any = searchTerm
-          ? [
-              {
-                key: "cntrNo",
-                type: "ilike",
-                value: searchTerm,
-              },
-            ]
-          : [];
+        const searchFilter: any = [];
         if (oprCode)
           searchFilter.push({
             key: "oprCode",
@@ -150,7 +139,6 @@ function ReportElectricalOutput() {
     }
 
     fetchReeferContMonitor(
-      searchTerm,
       values.oprCode,
       values.cntrClass,
       values.status,
@@ -161,26 +149,22 @@ function ReportElectricalOutput() {
     );
   };
 
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "select", headerName: t("select") },
-      { field: "shipCode", headerName: t("shipNo"), editable: true },
-      { field: "shipVoy", headerName: t("trip"), editable: true },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
-      { field: "oprCode", headerName: t("operator"), editable: true },
-      { field: "haiMuoi", headerName: "20", editable: true },
-      { field: "bonMuoi", headerName: "40", editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("status"), editable: true },
-      { field: "huong", headerName: t("direction"), editable: true },
+      { field: "shipCode", headerName: t("shipNo"), editable: false },
+      { field: "shipVoy", headerName: t("trip"), editable: false },
+      { field: "cntrNo", headerName: t("containerNo"), editable: false },
+      { field: "oprCode", headerName: t("operator"), editable: false },
+      { field: "haiMuoi", headerName: "20", editable: false },
+      { field: "bonMuoi", headerName: "40", editable: false },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "status", headerName: t("status"), editable: false },
+      { field: "huong", headerName: t("direction"), editable: false },
       {
         field: "datePlugIn",
         headerName: t("plugDate"),
-        editable: true,
+        editable: false,
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY  HH:mm:ss") : "";
@@ -189,13 +173,13 @@ function ReportElectricalOutput() {
       {
         field: "datePlugOut",
         headerName: t("unplugDate"),
-        editable: true,
+        editable: false,
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : "";
         },
       },
-      { field: "soGioThucTe", headerName: t("realTimePlug"), editable: true },
+      { field: "soGioThucTe", headerName: t("realTimePlug"), editable: false },
     ],
     [t]
   );
@@ -232,6 +216,12 @@ function ReportElectricalOutput() {
   useEffect(() => {
     console.log(form.getFieldsValue());
   }, [form]);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null;
   }
@@ -496,11 +486,17 @@ function ReportElectricalOutput() {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
                 onAdd={addRow}

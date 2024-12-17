@@ -23,7 +23,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 interface FormValues {
-  searchTerm: string;
   shipKeyFromForm?: string;
   isoSZTP?: string;
   cntrClass?: string;
@@ -36,7 +35,6 @@ function ReeferElectricityUsageHours() {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoReportReeferConfirm[]>([]);
   const [rowData, setRowData] = useState<dtoReportReeferConfirm[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Rows to add
   const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
   const gridRef = useRef<AgGridReact>(null);
@@ -44,7 +42,6 @@ function ReeferElectricityUsageHours() {
   // Fetch data based on shipKey and search criteria
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       isoSZTP?: string,
       cntrClass?: string,
@@ -57,15 +54,7 @@ function ReeferElectricityUsageHours() {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [
-              {
-                key: "cntrNo",
-                type: FilterOperationType.IContains,
-                value: searchTerm,
-              },
-            ]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -125,7 +114,6 @@ function ReeferElectricityUsageHours() {
       : moment().year(); // Trả về undefined nếu không có giá trị
 
     fetchData(
-      searchTerm,
       shipKeyFromForm,
       values.isoSZTP,
       values.cntrClass,
@@ -137,10 +125,6 @@ function ReeferElectricityUsageHours() {
 
   // const [shipKey, setShipKey] = useState("");
   const [form] = Form.useForm();
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
@@ -218,7 +202,12 @@ function ReeferElectricityUsageHours() {
   }, []);
 
   const deleteRow = useCallback(() => {}, []);
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null;
   }
@@ -349,11 +338,17 @@ function ReeferElectricityUsageHours() {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
                 onAdd={addRow}

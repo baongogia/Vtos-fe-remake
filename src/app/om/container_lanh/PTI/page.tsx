@@ -32,7 +32,6 @@ import LoadConditionSelect from "@/components/basicUI/CapiSelect/LoadConditionSe
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 interface FormValues {
-  searchTerm?: string;
   searchTermRF?: string;
   plugCondition?: string | undefined;
   contCondition?: string;
@@ -49,15 +48,12 @@ const PTI: React.FC = () => {
   const [value, setValue] = useState();
   const [rowData, setRowData] = useState<dtoPTI[]>([]);
   const [rowDataRF, setRowDataRF] = useState<dtoPTIRF[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [searchTermRF, setSearchTermRF] = useState("");
   const [form] = Form.useForm();
   const onChange = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       contCondition?: string,
       oprCD?: string,
       cBlock?: string,
@@ -66,9 +62,7 @@ const PTI: React.FC = () => {
       contSize?: string
     ) => {
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
 
         if (contCondition)
           searchFilter.push({
@@ -111,7 +105,6 @@ const PTI: React.FC = () => {
   );
   const fetchDataRF = useCallback(
     async (
-      searchTermRF: string = "",
       plugCondition: string = "allOrder",
       oprCD: string,
       cBlock?: string,
@@ -119,9 +112,7 @@ const PTI: React.FC = () => {
       contSize?: string
     ) => {
       try {
-        const searchFilter: any = searchTermRF
-          ? [{ key: "cntrNo", type: "ilike", value: searchTermRF }]
-          : [];
+        const searchFilter: any = [];
         if (oprCD)
           searchFilter.push({
             key: "oprCode",
@@ -157,7 +148,6 @@ const PTI: React.FC = () => {
     console.log(values);
 
     fetchData(
-      searchTerm,
       values.contCondition || "",
       values.oprCD || "",
       values.cBlock,
@@ -166,7 +156,6 @@ const PTI: React.FC = () => {
       values.contSize
     );
     fetchDataRF(
-      searchTermRF,
       values.plugCondition || "",
       values.oprCD || "",
       values.cBlock,
@@ -177,13 +166,6 @@ const PTI: React.FC = () => {
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-  const onSearchRF = useCallback((value: string) => {
-    setSearchTermRF(value);
-  }, []);
 
   const columnDefs1: ColDef[] = useMemo(
     () => [
@@ -255,7 +237,18 @@ const PTI: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+  const onFilterTextBoxChangedRF = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box-RF") as HTMLInputElement).value
+    );
+  }, []);
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -456,8 +449,8 @@ const PTI: React.FC = () => {
               >
                 <InputSearch
                   placeholder={t("search")}
-                  onSearch={onSearch}
-                  onPressEnter={() => form.submit()}
+                  id="filter-text-box"
+                  onInput={onFilterTextBoxChanged}
                 />
                 {/* <ActionButtons
                   onAdd={addRow}
@@ -485,8 +478,8 @@ const PTI: React.FC = () => {
               >
                 <InputSearch
                   placeholder={t("search")}
-                  onSearch={onSearchRF}
-                  onPressEnter={() => form.submit()}
+                  id="filter-text-box-RF"
+                  onInput={onFilterTextBoxChangedRF}
                 />
                 {/* <ActionButtons
                   onAdd={addRow}

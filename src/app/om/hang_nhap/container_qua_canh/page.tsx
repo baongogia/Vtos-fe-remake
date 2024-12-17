@@ -9,7 +9,6 @@ import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import {
   addCntrThru,
   deleteCntrThru,
-  getCntrDetails,
   getCntrThru,
   updateCntrThru,
 } from "@/services/om/api";
@@ -35,13 +34,10 @@ const TransitContainer: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoCntrThru[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoCntrThru[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [rowDataTemp, setrowDataTemp] = useState<dtoCntrThru[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const [cntrDetailID, setCntrDetailID] = useState([{ id: "" }]);
-
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -49,44 +45,41 @@ const TransitContainer: React.FC = () => {
   const [shipKey, setShipKey] = useState<string>("");
   const [form] = Form.useForm();
   // Fetch data with search term
-  const fetchDataCus = useCallback(
-    async (searchText = "") => {
-      try {
-        const res = await getCntrThru();
-        const allData = res.data.data;
-        const cntrDetail = await getCntrDetails();
-        setCntrDetailID(cntrDetail.data.data);
-        // Filter data based on search term if provided
-        const filteredData = searchText
-          ? allData.filter(
-              (item: dtoCntrThru) =>
-                item.shipKey === shipKey &&
-                item.cntrNo?.toString().includes(searchText)
-            )
-          : allData.filter((item: dtoCntrThru) => item.shipKey === shipKey);
-
-        setrowDataTemp(filteredData);
-        setRowData(filteredData);
-      } catch (error: any) {
-        toast.error(error.response.data);
+  const fetchDataCus = useCallback(async () => {
+    if (!shipKey) {
+      if (!toast.isActive("selectShipFirst")) {
+        toast.warning(mes("warning.selectShipFirst"), {
+          toastId: "selectShipFirst",
+        });
       }
-    },
-    [shipKey]
-  );
+      return;
+    }
+    try {
+      const searchFilter: any = [];
+      if (shipKey)
+        searchFilter.push({
+          key: "shipKey",
+          type: "ilike",
+          value: shipKey,
+        });
+      const res = await getCntrThru(searchFilter);
+      const allData = res.data.data;
+      setrowDataTemp(allData);
+      setRowData(allData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  }, [shipKey]);
 
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setShipKey(selectedShip.shipKey);
   };
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
   const validateRowData = useCallback(
     (data: dtoCntrThru): boolean => {
       // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.cntrNo) || {
+      const currentStatus = rowStatus.get(data.cntrNo || "") || {
         isSaved: false,
         isError: false,
       };
@@ -109,7 +102,7 @@ const TransitContainer: React.FC = () => {
 
       // Update rowStatus with the current validation outcome
       setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cntrNo, {
+        new Map(prevStatus).set(data.cntrNo || "", {
           isSaved: isValid,
           isError: !isValid,
         })
@@ -222,8 +215,8 @@ const TransitContainer: React.FC = () => {
       { field: "term", headerName: t("tag"), editable: true },
       { field: "note", headerName: t("notes"), editable: true },
       {
-        field: "cntrDetailID",
-        headerName: "Container Detail ID",
+        field: "cntrDetailCD",
+        headerName: "Container Detail CD",
         hide: true,
         editable: false,
       },
@@ -277,8 +270,8 @@ const TransitContainer: React.FC = () => {
         const isUpdated = rowDataTemp.some(
           (existing) => existing.code === row.code
         );
-        if (isUpdated && !updatedRowIds.has(row.cntrNo)) {
-          updatedRowIds.add(row.cntrNo);
+        if (isUpdated && !updatedRowIds.has(row.cntrNo || "")) {
+          updatedRowIds.add(row.cntrNo || "");
           return true;
         }
         return false;
@@ -323,39 +316,6 @@ const TransitContainer: React.FC = () => {
               // Define `row` with the required fields for update
               const updatedRow = {
                 ...row,
-                code: row.code,
-                shipKey: shipKey,
-                cntrDetailID: cntrDetailID[0].id,
-                cntrClass: row.cntrClass,
-                cntrNo: row.cntrNo,
-                oprCD: row.oprCD,
-                localSzpt: row.localSzpt,
-                isoSztp: row.isoSztp,
-                status: row.status,
-                sealNo: row.sealNo,
-                portCD: row.portCD,
-                pod: row.pod,
-                fpod: row.fpod,
-                cusCD: row.cusCD,
-                cjModeCD: row.cjModeCD,
-                dMethodCD: row.dMethodCD,
-                cWeight: row.cWeight,
-                cargoType: row.cargoType,
-                oogTop: row.oogTop,
-                oogLeft: row.oogLeft,
-                oogRight: row.oogRight,
-                oogBack: row.oogBack,
-                oogFront: row.oogFront,
-                shiftTime: row.shiftTime,
-                cVBayNext: row.cVBayNext,
-                tractor: row.tractor,
-                cBlock: row.cBlock,
-                cBay: row.cBay,
-                cRow: row.cRow,
-                cTier: row.cTier,
-                cArea: row.cArea,
-                term: row.term,
-                note: row.note,
               };
               await updateCntrThru(row.id, updatedRow);
             })
@@ -384,15 +344,7 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [
-    editedRows,
-    rowDataTemp,
-    validateRowData,
-    mes,
-    fetchDataCus,
-    shipKey,
-    cntrDetailID,
-  ]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus, shipKey]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -400,75 +352,54 @@ const TransitContainer: React.FC = () => {
   }, []);
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(async () => {
-    const cntrDetail = await getCntrDetails();
-    setCntrDetailID(cntrDetail.data.data);
-    console.log({ cntrDetailID });
+  const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      try {
-        const response = await getCntrThru();
-        const existingCodes = new Set(
-          response.data.data.map((item: any) => item.code)
-        );
-
-        const newRows: dtoCntrThru[] = [];
-        let newCode = 1;
-
-        for (let i = 0; i < newRowsCount; i++) {
-          while (existingCodes.has(newCode)) {
-            newCode++;
-          }
-
-          newRows.push({
-            code: newCode,
-            shipKey: shipKey,
-            cntrDetailID: cntrDetailID[0].id,
-            shipCD: "BDMR",
-            cmdCD: "HH01",
-            cntrClass: "",
-            cntrNo: "",
-            oprCD: "",
-            localSzpt: "",
-            isoSztp: "",
-            status: "",
-            sealNo: "",
-            portCD: "",
-            pod: "",
-            fpod: "",
-            cusCD: "",
-            cjModeCD: "",
-            dMethodCD: "",
-            cargoType: "",
-            cWeight: "",
-            oogTop: "1",
-            oogLeft: "1",
-            oogRight: "1",
-            oogBack: "1",
-            oogFront: "1",
-            shiftTime: "",
-            cVBayNext: "",
-            tractor: "",
-            cBlock: "",
-            cBay: "",
-            cRow: "",
-            cTier: "",
-            cArea: "",
-            term: "",
-            note: "",
-          });
-          existingCodes.add(newCode);
-        }
-        setRowData((prev) => [...newRows, ...prev]);
-        setIsModalVisible(false);
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
-      } catch (error) {
-        console.error("Error fetching existing codes:", error);
-        toast.error("Failed to fetch existing codes");
+      const newRows: dtoCntrThru[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          shipKey: shipKey,
+          cntrDetailCD: "",
+          shipCD: "BDMR",
+          cmdCD: "HH01",
+          cntrClass: "",
+          cntrNo: "",
+          oprCD: "",
+          localSzpt: "",
+          isoSztp: "",
+          status: "",
+          sealNo: "",
+          portCD: "",
+          pod: "",
+          fpod: "",
+          cusCD: "",
+          cjModeCD: "",
+          dMethodCD: "",
+          cargoType: "",
+          cWeight: "",
+          oogTop: "1",
+          oogLeft: "1",
+          oogRight: "1",
+          oogBack: "1",
+          oogFront: "1",
+          shiftTime: "",
+          cVBayNext: "",
+          tractor: "",
+          cBlock: "",
+          cBay: "",
+          cRow: "",
+          cTier: "",
+          cArea: "",
+          term: "",
+          note: "",
+        });
       }
+      setRowData((prev) => [...newRows, ...prev]);
+      setIsModalVisible(false);
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, shipKey, cntrDetailID]);
+  }, [newRowsCount, mes, shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -500,7 +431,12 @@ const TransitContainer: React.FC = () => {
       toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes, fetchDataCus]);
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -535,6 +471,7 @@ const TransitContainer: React.FC = () => {
 
             <Button
               className="btn-query"
+              htmlType="submit"
               type="default"
               style={{
                 padding: "17px",
@@ -546,7 +483,9 @@ const TransitContainer: React.FC = () => {
                 whiteSpace: "nowrap",
                 flexShrink: 0,
               }}
-              onClick={() => fetchDataCus(searchTerm)}
+              onClick={() => {
+                fetchDataCus();
+              }}
             >
               <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
             </Button>
@@ -560,7 +499,11 @@ const TransitContainer: React.FC = () => {
                 justifyContent: "space-between",
               }}
             >
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <div
                 style={{
                   display: "flex",

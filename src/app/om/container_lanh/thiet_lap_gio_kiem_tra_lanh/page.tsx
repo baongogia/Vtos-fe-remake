@@ -20,21 +20,12 @@ function SettingContInspectionTime() {
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoRFConfig[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [updatedRows, setUpdatedRows] = useState<
     { id: string; usage: boolean }[]
   >([]);
-  const fetchRFConfig = useCallback(async (searchTerm: string = "") => {
+  const fetchRFConfig = useCallback(async () => {
     try {
-      const searchFilter: any = searchTerm
-        ? [
-            {
-              key: "dailyCheckTime",
-              type: FilterOperationType.Eq,
-              value: searchTerm,
-            },
-          ]
-        : [];
+      const searchFilter: any = [];
 
       const res = await getRFConfig(searchFilter);
 
@@ -50,10 +41,6 @@ function SettingContInspectionTime() {
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
-  }, []);
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
   }, []);
   // Capture cell value changes for "usage" field
   const onCellValueChanged = useCallback((event: any) => {
@@ -95,8 +82,8 @@ function SettingContInspectionTime() {
   };
 
   useEffect(() => {
-    fetchRFConfig(searchTerm);
-  }, [searchTerm, fetchRFConfig]);
+    fetchRFConfig();
+  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -120,7 +107,12 @@ function SettingContInspectionTime() {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Prevent server-side rendering
   }
@@ -132,7 +124,11 @@ function SettingContInspectionTime() {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={() => {}}
                 onDelete={() => {}}

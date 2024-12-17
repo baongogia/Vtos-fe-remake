@@ -85,7 +85,7 @@ const ChooseCategory = () => {
   return (
     <div className="category">
       <Row gutter={20}>
-        {listModule.map((module: Module, index: number) => (
+        {listModule?.map((module: Module, index: number) => (
           <Col
             key={index}
             span={index === listModule.length - 1 ? 24 : 12}
