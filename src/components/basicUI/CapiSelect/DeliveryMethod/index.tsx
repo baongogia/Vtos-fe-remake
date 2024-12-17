@@ -1,4 +1,3 @@
-
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 import "@/components/styles/CustomSelect.scss";
@@ -90,6 +89,7 @@ const DeliveryMethodSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
+          { key: "0", value: null, label: "*" },
           ...deliveryMethod.map((deliveryMethod, index) => ({
             key: `${deliveryMethod.dMethodCD}-${index}`,
             value: deliveryMethod.dMethodCD,

@@ -54,11 +54,22 @@ export const getMethodTable = () => {
 export const getDeliveryMethod = () => {
   return api.get(`/v1/category/delivery-method`);
 };
+//Hàng Hóa
+export const getCMD = () => {
+  return api.get(`/v1/category/commodity`);
+};
 //TLHQ
 export const getTLHQTable = () => {
   return api.get(`/v1/om/tlhq-mode`);
 };
-//Quá cảnh
+
+//Cảng giao nhận
+export const getDMGTable = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/dmg-code?${queryString}`);
+};
+
+//Quá cảnh ===> Cảng chuyển
 export const getTransitMode = () => {
   return api.get(`/v1/category/transit-mode`);
 };

@@ -21,7 +21,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 interface FormValues {
-  searchTerm?: string;
   shipKeyFromForm?: string;
   cntrClassCD?: string;
   oprCD?: string;
@@ -36,7 +35,6 @@ function ReeferList() {
   const [editedRows, setEditedRows] = useState<dtoReeferList[]>([]);
   const [isChecked, setIsChecked] = useState(false);
   const [form] = Form.useForm();
-  const [searchTerm, setSearchTerm] = useState("");
   const onChange: CheckboxProps["onChange"] = (e) => {
     setIsChecked(e.target.checked);
   };
@@ -49,7 +47,6 @@ function ReeferList() {
 
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       cntrClassCD?: string,
       oprCD?: string,
@@ -61,9 +58,7 @@ function ReeferList() {
         shipKeyFromForm = "";
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -114,7 +109,6 @@ function ReeferList() {
     console.log(values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
-      searchTerm,
       shipKeyFromForm,
       values.cntrClassCD,
       values.oprCD,
@@ -123,10 +117,6 @@ function ReeferList() {
       values.huongCam
     );
   };
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "shipCD", headerName: t("shipNo"), editable: true },
@@ -211,7 +201,12 @@ function ReeferList() {
   }, []);
 
   const deleteRow = useCallback(() => {}, []);
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null; // Prevent server-side rendering
   }
@@ -329,11 +324,17 @@ function ReeferList() {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
                 onAdd={addRow}

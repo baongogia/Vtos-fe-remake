@@ -166,11 +166,12 @@ const ContainerListChange: React.FC = () => {
   const fetchAllOptions = useCallback(async () => {
     try {
       const oprCd = await getOPR();
-      setOprOptions(
-        oprCd.data.data
-          .filter((item: any) => item.isOpr === true)
-          .map((item: any) => item.cusCD)
-      );
+      const options = oprCd.data.data
+        .filter((item: any) => item.isOpr === true)
+        .map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...options];
+      setOprOptions(enhancedOptions);
       const cntrClass = await getCntrClass();
       setCntrClassOptions(
         cntrClass.data.data.map((item: any) => ({
@@ -1178,6 +1179,7 @@ const ContainerListChange: React.FC = () => {
           updateData.shipYear = shipYear || null;
           await updateContainerLisstChage(row.id, updateData);
           setEditedRows([]);
+          setChangedValues([]);
           // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
           toast.success(t("datasave"));
           // console.log("id", row.id);
@@ -1189,6 +1191,7 @@ const ContainerListChange: React.FC = () => {
       toast.error(t("errorUpdate"));
     }
   }, [
+    shipYear,
     cargoOptions,
     changedValues,
     cntrClassOptions,

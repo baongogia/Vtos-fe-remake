@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
@@ -9,19 +10,24 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import {
-  getCargoType,
-  getDeliveryMethod,
-  getMethodDelivery,
-  getTransit,
-} from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
   deleteListCntrDetailsExport,
   getCntrDetails,
   updateCntrDetailsExport,
 } from "@/services/om/api";
+import {
+  getCargoTypeTable,
+  getFPODTable,
+  getMethodTable,
+  getModeTable,
+  getOPR,
+  getPODTable,
+  getPORTCDTable,
+  getTransitMode,
+} from "@/services/selectTableApi";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -42,7 +48,6 @@ import {
 } from "react-icons/ai";
 import { toast } from "react-toastify";
 interface FormValues {
-  searchTerm: string;
   cargoTypeCD?: string;
   oprCD?: string;
   fPod?: string;
@@ -64,29 +69,96 @@ const StowageBayPlan: React.FC = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact<any>>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
-  const [cargoType, setCargoType] = useState([{ code: "", value: "" }]);
-  const [dMethodCD, setDMethodCD] = useState([{ dMethodCD: "", value: "" }]);
-  const [transitOptions, setTransitOptions] = useState([
-    { transitCD: "", value: "" },
-  ]);
-  const [cjModeCD, setCjModeCD] = useState([{ cjModeCD: "", value: "" }]);
   const [fe] = useState([
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
+  const [hangNoiNgoaiOptions] = useState([
+    { value: "L", label: "Hàng nội" },
+    { value: "F", label: "Hàng ngoại" },
+  ]);
+  const [stateMode] = useState([{ code: "B", value: "Baplie Reserved" }]);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
+  const [podOptions, setPodOptions] = useState<string[]>([]);
+  const [fPodOptions, setFPodOptions] = useState<string[]>([]);
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [modeOptions, setModeOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án
+  const [methodOptions, setMethodOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án giao nhận
+  const [transitMode, setTransitModes] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án giao nhận
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const oprCd = await getOPR();
+      const options = oprCd.data.data
+        .filter((item: any) => item.isOpr === true)
+        .map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...options];
+      setOprOptions(enhancedOptions);
+
+      const portCd = await getPORTCDTable();
+      const ports = portCd.data.map((item: any) => item.portCD);
+      const enhancedPort = ["", ...ports];
+      setPortCDOptions(enhancedPort);
+
+      const pod = await getPODTable();
+      const pods = pod.data.map((item: any) => item.portCD);
+      const enhancedPod = ["", ...pods];
+      setPodOptions(enhancedPod);
+
+      const fPod = await getFPODTable();
+      const fPods = fPod.data.map((item: any) => item.portCD);
+      const enhancedfPod = ["", ...fPods];
+      setFPodOptions(enhancedfPod);
+
+      const cargoType = await getCargoTypeTable();
+      const cargoTypes = cargoType.data.data.map((item: any) => ({
+        label: item.description, // Hiển thị tên
+        value: item.code, // Lưu mã
+      }));
+      const enhancedCargoTypess = [{ value: null, lable: "" }, ...cargoTypes];
+      setCargoOptions(enhancedCargoTypess);
+      const mode = await getModeTable();
+      const modes = mode.data.data.map((item: any) => ({
+        label: item.cjModeName, // Hiển thị tên
+        value: item.cjModeCD, // Lưu mã
+      }));
+      const enhancedModes = [{ value: null, lable: "" }, ...modes];
+      setModeOptions(enhancedModes);
+      const method = await getMethodTable();
+      const methods = method.data.data.map((item: any) => ({
+        label: item.mapaName, // Hiển thị tên
+        value: item.mapaCode, // Lưu mã
+      }));
+      const enhancedMethods = [{ value: null, lable: "" }, ...methods];
+      setMethodOptions(enhancedMethods);
+
+      const transitMode = await getTransitMode();
+      setTransitModes(
+        transitMode.data.data.map((item: any) => ({
+          label: item.transitName, // Hiển thị tên
+          value: item.transitCD, // Lưu mã
+        }))
+      );
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
   // Fetch data
   const fetchDataCus = useCallback(
-    async (
-      searchTerm: string = "",
-      cargoTypeCD?: string,
-      oprCD?: string,
-      fPod?: string
-    ) => {
+    async (cargoTypeCD?: string, oprCD?: string, fPod?: string) => {
       if (!selectedShipKey) {
         if (!toast.isActive("selectShipFirst")) {
           toast.warning(mes("warning.selectShipFirst"), {
@@ -97,9 +169,13 @@ const StowageBayPlan: React.FC = () => {
       }
       try {
         // Filter data based on search term if provided
-        const searchFilter: any = searchTerm
-          ? [{ key: "oprCD", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
+        if (selectedShipKey)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: selectedShipKey,
+          });
         if (cargoTypeCD)
           searchFilter.push({
             key: "cargoTypeCD",
@@ -120,18 +196,6 @@ const StowageBayPlan: React.FC = () => {
           });
         const res = await getCntrDetails(searchFilter);
         const allData = res.data.data;
-        const cargoTypeRes = await getCargoType();
-        setCargoType(cargoTypeRes.data.data);
-
-        const dMethodCDRes = await getDeliveryMethod();
-        setDMethodCD(dMethodCDRes.data.data);
-
-        const cMethodCDRes = await getMethodDelivery();
-        setCjModeCD(cMethodCDRes.data.data);
-
-        const transitMode = await getTransit();
-        setTransitOptions(transitMode.data.data);
-
         const blNoCounts: Record<string, number> = {};
         allData.forEach((item: dtoCntrDetails) => {
           if (item.blNo) {
@@ -147,6 +211,7 @@ const StowageBayPlan: React.FC = () => {
 
         setrowDataTemp(dataWithQuantity);
         setRowData(dataWithQuantity);
+        fetchAllOptions();
       } catch (error: any) {
         toast.error(error.response.data);
       }
@@ -155,7 +220,7 @@ const StowageBayPlan: React.FC = () => {
   );
 
   const onFinish = (values: FormValues) => {
-    fetchDataCus(searchTerm, values.cargoTypeCD, values.oprCD, values.fPod);
+    fetchDataCus(values.cargoTypeCD, values.oprCD, values.fPod);
   };
 
   const handleSelectShip = (selectedShip: any) => {
@@ -168,18 +233,6 @@ const StowageBayPlan: React.FC = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
-
-  // On Search
-  const onSearch = (searchValue: any) => {
-    const filteredData = rowDataTemp.filter((row) =>
-      Object.values(row).some((value) => {
-        if (value == null) return false;
-        return value.toString().includes(searchValue);
-      })
-    );
-    setSearchTerm(searchValue);
-    setRowData(filteredData);
-  };
 
   // Validate row data
   const validateRowData = useCallback(
@@ -232,10 +285,38 @@ const StowageBayPlan: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
   // Track value changes
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      const id = event.data.id; // Lấy id của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      const newValue = event.newValue; // Giá trị mới
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => row.code !== event.data.code);
         updatedRows.push(event.data);
@@ -293,7 +374,16 @@ const StowageBayPlan: React.FC = () => {
         editable: true,
         filter: true,
       },
-      { field: "oprCD", headerName: t("oprCD"), editable: true, filter: true },
+      {
+        field: "oprCD",
+        headerName: t("oprCD"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: oprOptions,
+        },
+        filter: true,
+      },
       {
         field: "localSZPT",
         headerName: t("localSZPT"),
@@ -310,6 +400,14 @@ const StowageBayPlan: React.FC = () => {
         field: "cmStatus",
         headerName: t("cmStatus"),
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: stateMode.map((item) => item.code),
+        },
+        valueFormatter: (params) => {
+          const found = stateMode.find((item) => item.code === params.value);
+          return found ? found.value : params.value;
+        },
         filter: true,
       },
       {
@@ -349,10 +447,32 @@ const StowageBayPlan: React.FC = () => {
         field: "portCD",
         headerName: t("portCD"),
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: portCDOptions,
+        },
         filter: true,
       },
-      { field: "pod", headerName: t("pod"), editable: true, filter: true },
-      { field: "fPod", headerName: t("fPod"), editable: true, filter: true },
+      {
+        field: "pod",
+        headerName: t("pod"),
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: podOptions,
+        },
+        editable: true,
+        filter: true,
+      },
+      {
+        field: "fPod",
+        headerName: t("fPod"),
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: fPodOptions,
+        },
+        editable: true,
+        filter: true,
+      },
       { field: "note", headerName: t("note"), editable: true, filter: true },
       {
         field: "cjModeCD",
@@ -360,7 +480,11 @@ const StowageBayPlan: React.FC = () => {
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: cjModeCD.map((item) => item.cjModeCD),
+          values: modeOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = modeOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
         filter: true,
       },
@@ -370,7 +494,13 @@ const StowageBayPlan: React.FC = () => {
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: dMethodCD.map((item) => item.dMethodCD),
+          values: methodOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = methodOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
         filter: true,
       },
@@ -381,7 +511,13 @@ const StowageBayPlan: React.FC = () => {
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: cargoType.map((item) => item.code),
+          values: cargoOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
         filter: true,
       },
@@ -428,6 +564,16 @@ const StowageBayPlan: React.FC = () => {
         headerName: t("isLocal"),
         editable: true,
         filter: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: hangNoiNgoaiOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = hangNoiNgoaiOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
         field: "transistCD",
@@ -435,18 +581,30 @@ const StowageBayPlan: React.FC = () => {
         editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: transitOptions.map((item) => item.transitCD),
+          values: transitMode.map((item) => item.value),
         },
         valueFormatter: (params) => {
-          const found = transitOptions.find(
-            (item) => item.transitCD === params.value
-          );
-          return found ? found.value : params.value;
+          const found = transitMode.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
         filter: true,
       },
     ],
-    [t, duplicateCusIDs, cargoType, cjModeCD, dMethodCD, fe, transitOptions] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [
+      t,
+      hangNoiNgoaiOptions,
+      podOptions,
+      portCDOptions,
+      fPodOptions,
+      duplicateCusIDs,
+      cargoOptions,
+      transitMode,
+      modeOptions,
+      methodOptions,
+      fe,
+      oprOptions,
+      stateMode,
+    ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -518,8 +676,10 @@ const StowageBayPlan: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addListCntrDetailsExport(row);
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(([_, value]) => value !== "")
+              ) as dtoCntrDetails;
+              await addListCntrDetailsExport(filteredRow);
             })
           );
           toast.success(
@@ -530,47 +690,17 @@ const StowageBayPlan: React.FC = () => {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow: dtoCntrDetails = {
-                ...row,
-                code: row.code,
-                shipKey: selectedShipKey,
-                blNo: row.blNo,
-                cntrNo: row.cntrNo,
-                oprCD: row.oprCD,
-                localSZPT: row.localSZPT,
-                isoSZTP: row.isoSZTP,
-                cmStatus: row.cmStatus,
-                status: row.status,
-                cmdWeight: row.cmdWeight,
-                vgm: row.vgm,
-                sealNo: row.sealNo,
-                sealNo1: row.sealNo1,
-                portCD: row.portCD,
-                pod: row.pod,
-                fpod: row.fPod,
-                note: row.note,
-                cjModeCD: row.cjModeCD,
-                dMethodCD: row.dMethodCD,
-                cargoTypeCD: row.cargoTypeCD,
-                unno: row.unno,
-                temperature: row.temperature,
-                oogTop: row.oogTop,
-                oogLeft: row.oogLeft,
-                oogRight: row.oogRight,
-                oogBack: row.oogBack,
-                oogFront: row.oogFront,
-                cusCD: row.cusCD,
-                isLocal: row.isLocal,
-                transistCD: row.transistCD,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
               await updateCntrDetailsExport(
                 row.id,
-                updatedRow as dtoCntrDetails
+                updateData as dtoCntrDetails
               );
             })
           );
+          setChangedValues([]);
           toast.success(
             mes("success.customersUpdated", { count: updatedRows.length })
           );
@@ -584,15 +714,14 @@ const StowageBayPlan: React.FC = () => {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }
@@ -601,8 +730,8 @@ const StowageBayPlan: React.FC = () => {
     rowDataTemp,
     validateRowData,
     mes,
+    changedValues,
     fetchDataCus,
-    selectedShipKey,
   ]);
 
   // Thêm Modal để nhập số dòng mới
@@ -611,7 +740,7 @@ const StowageBayPlan: React.FC = () => {
   }, []);
 
   // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(async () => {
+  const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
       const newRows: dtoCntrDetails[] = [];
       for (let i = 0; i < newRowsCount; i++) {
@@ -623,7 +752,7 @@ const StowageBayPlan: React.FC = () => {
           oprCD: null,
           localSZPT: null,
           isoSZTP: null,
-          cmStatus: null,
+          cmStatus: "B",
           status: null,
           cmdWeight: null,
           vgm: false,
@@ -645,20 +774,19 @@ const StowageBayPlan: React.FC = () => {
           oogFront: null,
           cusCD: null,
           isLocal: null,
-          terminalCD: "nah",
-          cntrClassCD: "1",
-          dMethodOutCD: "BAI-SALAN",
+          terminalCD: "",
+          cntrClassCD: "",
+          dMethodOutCD: "",
           transistCD: "",
-          cjModeOutCD: "XGTH",
+          cjModeOutCD: "",
           cXBay: "",
           cXRow: "",
           cXTier: "",
         });
-
-        setRowData((prev) => [...newRows, ...prev]);
-        setIsModalVisible(false);
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
       }
+      setRowData((prev) => [...newRows, ...prev]);
+      setIsModalVisible(false);
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
@@ -700,8 +828,13 @@ const StowageBayPlan: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, fetchDataCus]);
-
+  }, [rowData, mes]);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   if (!isClient) {
     return null;
   }
@@ -735,6 +868,7 @@ const StowageBayPlan: React.FC = () => {
               <Col className="gutter-row" span={5}>
                 <Form.Item style={{ height: 0 }} name="oprCD">
                   <CoperatorSelect
+                    isOpr
                     style={{ width: "100%", height: "36px" }}
                     label={`${t("kt")}`}
                   />
@@ -790,7 +924,11 @@ const StowageBayPlan: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <div
                 style={{
                   display: "flex",
@@ -868,7 +1006,7 @@ const StowageBayPlan: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={10}
+              maxRowsVisible={14}
             />
           </>
         }
