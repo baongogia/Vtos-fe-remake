@@ -2205,7 +2205,8 @@
     "warning": {
       "noRowsSelected": "Không có dòng nào được chọn để xóa.",
       "selectShipFirst": "Vui lòng chọn tàu !!",
-      "noRowsSelect": "Không có dòng nào được chọn !"
+      "noRowsSelect": "Không có dòng nào được chọn !",
+      "selectOpr": "Vui lòng chọn hãng khai thác !"
     },
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
@@ -2217,7 +2218,8 @@
     "rowadded": "Thêm dòng thành công",
     "plsvalid": "Hãy điền số dòng phù hợp",
     "rowadd": "Thêm dòng",
-    "rownumber": "Số dòng"
+    "rownumber": "Số dòng",
+    "searchCont": "Tìm kiếm cont"
   },
   "VesselOperationChange": {
     "containerNumber": "Số container",

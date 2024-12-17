@@ -2183,7 +2183,9 @@
     },
     "warning": {
       "noRowsSelected": "No rows selected to delete.",
-      "noRowsSelect": "No rows selected !"
+      "selectShipFirst": "Please select a ship first !",
+      "noRowsSelect": "No rows selected !",
+      "selectOpr": "Please select operation !"
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:",
@@ -2193,7 +2195,8 @@
     "rowadded": "Row added successfully",
     "plsvalid": "Please enter valid number of row",
     "rowadd": "Add new row",
-    "rownumber": "Number of rows"
+    "rownumber": "Number of rows",
+    "searchCont": "Search containers"
   },
   "VesselOperationChange": {
     "containerNumber": "Container Number",

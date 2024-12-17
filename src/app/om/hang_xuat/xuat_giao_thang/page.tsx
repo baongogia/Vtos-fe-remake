@@ -25,7 +25,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 interface FormValues {
-  searchTerm: string;
   shipKeyFromForm: string;
   cntrNo?: string;
   oprCD?: string;
@@ -37,7 +36,6 @@ const DirectDelivery: React.FC = () => {
   const [rowData, setRowData] = useState<dtoContShipside[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const t = useTranslations("DirectDelivery");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
@@ -45,7 +43,6 @@ const DirectDelivery: React.FC = () => {
   // Fetch data based on shipKey and search criteria
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       containerNo?: string,
       oprCD?: string,
@@ -56,9 +53,7 @@ const DirectDelivery: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -94,20 +89,16 @@ const DirectDelivery: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
-    fetchData(
-      searchTerm,
-      shipKeyFromForm,
-      values.cntrNo,
-      values.oprCD,
-      values.contSize
-    );
+    fetchData(shipKeyFromForm, values.cntrNo, values.oprCD, values.contSize);
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -116,8 +107,7 @@ const DirectDelivery: React.FC = () => {
         field: "isShipside",
         headerName: t("select"),
         editable: false,
-        maxWidth: 100,
-        cellStyle: { display: "flex", justifyContent: "center" },
+        maxWidth: 150,
       },
       {
         field: "cntrClass",
@@ -262,8 +252,18 @@ const DirectDelivery: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons />
             </div>
 

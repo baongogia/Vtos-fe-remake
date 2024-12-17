@@ -21,7 +21,7 @@ import { getTKHQ } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Checkbox, Form, InputNumber, message, Modal } from "antd";
+import { Button, Checkbox, Form } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -33,16 +33,30 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
+interface FormValues {
+  shipKeyFromForm?: string;
+  cntrSize?: string[];
+  cntrProperty?: string[];
+  portCD?: string;
+  pod?: string;
+  fPod?: string;
+  cntrNo?: string;
+  cBlock?: string;
+  class?: string;
+  oprCD?: string;
+  isLocal?: string;
+  cmStatus?: string;
+  status?: string;
+  cArea?: string;
+  cargoTypeCD?: string;
+}
+
 const CustomsDeclarationUpdate: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoTkhq[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("CustomsDeclarationUpdate");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [shipKey, setShipKey] = useState("");
   const options = ["20", "40", "45"];
   const options2 = ["dry", "reefer", "other"];
   const defaultCheckedValues = ["All", ...options];
@@ -68,90 +82,152 @@ const CustomsDeclarationUpdate: React.FC = () => {
     }
   };
 
-  const handleSelectShip = (selectedShip: any) => {
-    form.setFieldsValue({ shipKey: selectedShip.shipKey });
-    setShipKey(selectedShip.shipKey);
-  };
-
-  const fetchData = async (searchText = "") => {
-    if (!shipKey) {
-      toast.warning(mes("warning.selectShipFirst"));
-      return;
-    }
-    try {
-      const res = await getTKHQ();
-      const allData = res.data.data; // Retrieve all data
-      const storedShipKey = localStorage.getItem("shipKey");
-
-      const filteredByShipKey = storedShipKey
-        ? allData.filter((item: dtoTkhq) => item.shipKey === storedShipKey)
-        : [];
-
-      const filteredData = searchText
-        ? filteredByShipKey.filter(
-            (item: dtoTkhq) =>
-              item?.cntrNo &&
-              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
-          )
-        : filteredByShipKey;
-
-      setRowData(filteredData);
-    } catch (error: any) {
-      toast.error(error.response.data);
-    }
-  };
-
-  const handleQuery = async () => {
-    try {
-      const values = await form.validateFields();
-      const storedShipKey = localStorage.getItem("shipKey");
-      const filteredCheckedValues = checkedValues?.filter(
-        (value) => value !== "All"
-      );
-      const filteredCheckedValues2 = checkedValues2?.filter(
-        (value) => value !== "All"
-      );
-      const searchFilter = Object.keys(values)
-        .filter(
-          (key) =>
-            values[key] !== undefined &&
-            values[key] !== null &&
-            values[key] !== "" &&
-            key !== "cntrSize" &&
-            key !== "cntrProperty"
-        )
-        .map((key) => ({
-          key,
-          type: FilterOperationType.IContains,
-          value: values[key],
-        }));
-      const res = await getTKHQ(
-        searchFilter,
-        filteredCheckedValues,
-        filteredCheckedValues2
-      );
-      const fetchedData = res.data.data;
-      if (fetchedData.some((item: dtoTkhq) => item.shipKey === storedShipKey)) {
-        const filteredData = fetchedData.filter(
-          (item: dtoTkhq) => item.shipKey === storedShipKey
-        );
-        setRowData(filteredData);
-      } else {
-        console.log("No data matches the current shipKey");
-        setRowData([]);
+  const fetchData = useCallback(
+    async (
+      shipKeyFromForm?: string,
+      cntrSize?: string[],
+      cntrProperty?: string[],
+      portCD?: string,
+      pod?: string,
+      fPod?: string,
+      cntrNo?: string,
+      cBlock?: string,
+      direction?: string,
+      oprCD?: string,
+      isLocal?: string,
+      cmStatus?: string,
+      status?: string,
+      cArea?: string,
+      cargoTypeCD?: string
+    ) => {
+      if (!shipKeyFromForm) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
       }
-    } catch (error) {
-      console.error("Error querying data:", error);
-    }
+      try {
+        const searchFilter: any = [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKeyFromForm,
+          });
+        if (portCD)
+          searchFilter.push({
+            key: "portCD",
+            type: FilterOperationType.IContains,
+            value: portCD,
+          });
+        if (pod)
+          searchFilter.push({
+            key: "pod",
+            type: FilterOperationType.IContains,
+            value: pod,
+          });
+        if (fPod)
+          searchFilter.push({
+            key: "fPod",
+            type: FilterOperationType.IContains,
+            value: fPod,
+          });
+        if (cntrNo) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.IContains,
+            value: cntrNo,
+          });
+        }
+        if (cBlock)
+          searchFilter.push({
+            key: "cBlock",
+            type: FilterOperationType.IContains,
+            value: cBlock,
+          });
+        if (direction)
+          searchFilter.push({
+            key: "class",
+            type: FilterOperationType.IContains,
+            value: direction,
+          });
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        if (isLocal)
+          searchFilter.push({
+            key: "isLocal",
+            type: FilterOperationType.IContains,
+            value: isLocal,
+          });
+        if (cmStatus)
+          searchFilter.push({
+            key: "cmStatus",
+            type: FilterOperationType.IContains,
+            value: cmStatus,
+          });
+        if (status)
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        if (cArea)
+          searchFilter.push({
+            key: "cArea",
+            type: FilterOperationType.IContains,
+            value: cArea,
+          });
+        if (cargoTypeCD)
+          searchFilter.push({
+            key: "cargoTypeCD",
+            type: FilterOperationType.IContains,
+            value: cargoTypeCD,
+          });
+
+        const res = await getTKHQ(searchFilter, cntrSize, cntrProperty);
+        const data = res.data.data;
+        setRowData(data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    const cntrSize = form.getFieldValue("cntrSize");
+    fetchData(
+      shipKeyFromForm,
+      cntrSize,
+      values.cntrProperty,
+      values.portCD,
+      values.pod,
+      values.fPod,
+      values.cntrNo,
+      values.cBlock,
+      values.class,
+      values.oprCD,
+      values.isLocal,
+      values.cmStatus,
+      values.status,
+      values.cArea,
+      values.cargoTypeCD
+    );
   };
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
-  useEffect(() => {
-    fetchData(searchTerm);
-  }, [searchTerm]);
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -244,52 +320,12 @@ const CustomsDeclarationUpdate: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
-    }
-  }, [rowData, t]);
-
   if (!isClient) {
     return null; // Tránh render trên server
   }
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
@@ -300,12 +336,13 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 justifyContent: "space-between",
                 gap: "12px",
               }}
-              layout="inline"
               form={form}
+              onFinish={onFinish}
+              className="from-quey"
+              layout="vertical"
             >
               <div style={{ flexGrow: 0.4 }} className="">
-                {/* Choose vessel */}
-                <Form.Item style={{ width: "100%" }}>
+                <Form.Item style={{ width: "100%" }} name="shipKey">
                   <InputShip onSelectShip={handleSelectShip} />
                 </Form.Item>
                 <div
@@ -493,6 +530,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
               </div>
 
               <Button
+                htmlType="submit"
                 className="btn-query"
                 type="default"
                 style={{
@@ -506,7 +544,6 @@ const CustomsDeclarationUpdate: React.FC = () => {
                   marginTop: "12px",
                   marginRight: "14px",
                 }}
-                onClick={handleQuery}
               >
                 <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
               </Button>
@@ -516,15 +553,19 @@ const CustomsDeclarationUpdate: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
-              <ActionButtons onAdd={addRow} onDelete={deleteRow} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
+              <ActionButtons />
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
-              maxRowsVisible={12}
+              maxRowsVisible={8.5}
               columnFlex={0}
             />
           </>

@@ -32,7 +32,6 @@ type CargoTypeData = {
 
 const CcargoTypeSelect: React.FC<MySelectProps> = ({
   value,
-  allowClear = true,
   defaultValue,
   onChange,
   placeholder,
@@ -47,7 +46,7 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
 }) => {
   const [cargoTypes, setCargoTypes] = useState<CargoTypeData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
+  const [selectedValues] = useState<(string | null)[]>([]);
 
   const fetchCargoTypes = async () => {
     try {
@@ -73,26 +72,6 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
     setIsLabelFloating(!!value || value === null);
   }, [value]);
 
-  const handleChange = (selected: string | null | (string | null)[]) => {
-    if (Array.isArray(selected)) {
-      // Chế độ multiple
-      if (selected.includes(null)) {
-        // Nếu chọn '*', chỉ trả về null
-        setSelectedValues([null]);
-        onChange?.([null], null);
-      } else {
-        // Nếu không chọn '*', xử lý các giá trị còn lại
-        const filteredValues = selected.filter((val) => val !== null);
-        setSelectedValues(filteredValues);
-        onChange?.(filteredValues, null);
-      }
-    } else {
-      // Chế độ single
-      setSelectedValues([selected]);
-      onChange?.([selected], null);
-    }
-  };
-
   return (
     <div
       className={`custom-select-container ${
@@ -101,17 +80,14 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
-        allowClear={allowClear}
+        allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
         value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
-        onChange={(val) =>
-          handleChange(
-            mode === "multiple"
-              ? (val as (string | null)[])
-              : (val as string | null)
-          )
-        }
+        onChange={(val, option) => {
+          onChange?.(val, option);
+          setIsLabelFloating(!!val || val === null);
+        }}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}

@@ -24,17 +24,11 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
-interface FormValues {
-  searchTerm: string;
-  shipKeyFromForm?: string;
-}
-
 const EmptyContTransVesselExport: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoEmptyToExport[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("EmptyContTransVesselExport");
@@ -55,19 +49,13 @@ const EmptyContTransVesselExport: React.FC = () => {
   };
 
   const fetchData = useCallback(
-    async (
-      searchTerm: string = "",
-      shipKeyFromForm?: string,
-      cntrNo?: string[]
-    ) => {
+    async (shipKeyFromForm?: string, cntrNo?: string[]) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -132,19 +120,9 @@ const EmptyContTransVesselExport: React.FC = () => {
     [t]
   );
 
-  const onSearch = useCallback(
-    (value: string) => {
-      setSearchTerm(value);
-      const shipKeyFromForm = form.getFieldValue("shipKey");
-      fetchData(value, shipKeyFromForm);
-    },
-    [fetchData, form]
-  );
-
-  const onFinish = (values: FormValues) => {
-    console.log(values);
+  const onFinish = () => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
-    fetchData(searchTerm, shipKeyFromForm, cntrNo);
+    fetchData(shipKeyFromForm, cntrNo);
   };
 
   useEffect(() => {
@@ -197,6 +175,13 @@ const EmptyContTransVesselExport: React.FC = () => {
       const selectedData = selectedNodes.map((node) => node.data);
       setSelectedRows(selectedData);
     }
+  }, []);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -298,7 +283,11 @@ const EmptyContTransVesselExport: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <div
                 style={{
                   display: "flex",

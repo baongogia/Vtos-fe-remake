@@ -29,9 +29,10 @@ import { reconcileExport } from "@/services/om/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import SearchContainer from "@/components/SearchContainer";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import Cbutton from "@/components/basicUI/Cbutton";
 
 interface FormValues {
-  searchTerm: string;
+  shipKey?: string;
   opr?: string;
   status?: string;
   cntrNo?: string[];
@@ -44,42 +45,33 @@ const OMReconcile: React.FC = () => {
   const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
 
   const fetchDataCus = useCallback(
     async (
-      searchTerm: string = "",
+      shipKey?: string,
       opr?: string,
       status?: string,
       cntrNo?: string[]
     ) => {
-      if (!selectedShipKey) {
+      if (!shipKey) {
         toast.warning(mes("warning.selectShipFirst"));
         return;
       }
-      console.log({ cntrNo });
-      console.log(cntrNo && cntrNo.length > 0);
+      if (!opr) {
+        toast.warning(mes("warning.selectOpr"));
+        return;
+      }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
-          : [];
-        if (opr)
-          searchFilter.push({
-            key: "opr",
-            type: FilterOperationType.IContains,
-            value: opr,
-          });
+        const searchFilter: any = [];
         if (status)
           searchFilter.push({
             key: "status",
             type: FilterOperationType.IContains,
             value: status,
           });
-        console.log({ cntrNo });
         if (cntrNo && cntrNo.length > 0) {
           searchFilter.push({
             key: "cntrNo",
@@ -87,32 +79,25 @@ const OMReconcile: React.FC = () => {
             value: cntrNo,
           });
         }
-        const res = await reconcileExport(
-          selectedShipKey,
-          "OPR001",
-          searchFilter
-        );
+        const res = await reconcileExport(shipKey, opr, searchFilter);
         const allData = res.data.data;
         setRowData(allData);
       } catch (error: any) {
         toast.error(error.response?.data || "Failed to fetch data");
       }
     },
-    [mes, selectedShipKey]
+    [mes]
   );
-
-  const onFinish = (values: FormValues) => {
-    fetchDataCus(searchTerm, values.opr, values.status, cntrNo);
-  };
 
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
-    setSelectedShipKey(selectedShip.shipKey);
   };
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    const oprFromForm = form.getFieldValue("oprCD");
+    fetchDataCus(shipKeyFromForm, oprFromForm, values.status, cntrNo);
+  };
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -152,92 +137,99 @@ const OMReconcile: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cboMCntrClass", headerName: t("direction"), editable: true },
-      { field: "mCJModeCD", headerName: t("planCode"), editable: true },
-      { field: "mDMethodCD", headerName: t("gnMethod"), editable: true },
-      { field: "mCARGOType", headerName: t("cargoType"), editable: true },
+      { field: "cboMCntrClass", headerName: t("direction"), editable: false },
+      { field: "mCJModeCD", headerName: t("planCode"), editable: false },
+      { field: "mDMethodCD", headerName: t("gnMethod"), editable: false },
+      { field: "mCARGOType", headerName: t("cargoType"), editable: false },
       {
         field: "mIsLocal",
         headerName: t("domesticOrForeign"),
-        editable: true,
+        editable: false,
       },
-      { field: "mCLASS", headerName: t("class"), editable: true },
-      { field: "mUNNO", headerName: t("unno"), editable: true },
-      { field: "mTemperature", headerName: t("temperature"), editable: true },
+      { field: "mCLASS", headerName: t("class"), editable: false },
+      { field: "mUNNO", headerName: t("unno"), editable: false },
+      { field: "mTemperature", headerName: t("temperature"), editable: false },
       {
         field: "mTerminalCD",
         headerName: t("deliveryPort"),
-        editable: true,
+        editable: false,
       },
-      { field: "mTransist", headerName: t("transitPort"), editable: true },
+      { field: "mTransist", headerName: t("transitPort"), editable: false },
       {
         field: "mCntrNo",
         headerName: t("containerNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "mShipID", headerName: t("vesselCode"), editable: true },
-      { field: "mShipYear", headerName: t("year"), editable: true },
-      { field: "mCJModeCD", headerName: t("voyage"), editable: true },
+      { field: "mShipID", headerName: t("vesselCode"), editable: false },
+      { field: "mShipYear", headerName: t("year"), editable: false },
+      { field: "mCJModeCD", headerName: t("voyage"), editable: false },
 
-      { field: "mOprID", headerName: t("operator"), editable: true },
-      { field: "mLocalSZPT", headerName: t("size"), editable: true },
-      { field: "mISOSZTP", headerName: t("isoSize"), editable: true },
+      { field: "mOprID", headerName: t("operator"), editable: false },
+      { field: "mLocalSZPT", headerName: t("size"), editable: false },
+      { field: "mISOSZTP", headerName: t("isoSize"), editable: false },
       {
         field: "mStatus",
         headerName: t("containerStatus"),
-        editable: true,
+        editable: false,
       },
-      { field: "mCMDWeight", headerName: t("cargoWeight"), editable: true },
-      { field: "mVGM", headerName: t("vgm"), editable: true },
+      { field: "mCMDWeight", headerName: t("cargoWeight"), editable: false },
+      { field: "mVGM", headerName: t("vgm"), editable: false },
       {
         field: "mcCangXD",
         headerName: t("portOfLoading"),
-        editable: true,
+        editable: false,
       },
       {
         field: "mPOD",
         headerName: t("dischargePort"),
-        editable: true,
+        editable: false,
       },
       {
         field: "mFPOD",
         headerName: t("destinationPort"),
-        editable: true,
+        editable: false,
       },
       // Part 2
-      { field: "cboCCntrClass", headerName: t("direction"), editable: true },
-      { field: "cCJModeCD", headerName: t("planCode"), editable: true },
-      { field: "cboMCJModeCD", headerName: t("gnMethod"), editable: true },
-      { field: "cCARGOType", headerName: t("cargoType"), editable: true },
+      { field: "cboCCntrClass", headerName: t("direction"), editable: false },
+      { field: "cCJModeCD", headerName: t("planCode"), editable: false },
+      { field: "cboMCJModeCD", headerName: t("gnMethod"), editable: false },
+      { field: "cCARGOType", headerName: t("cargoType"), editable: false },
       {
         field: "cIsLocal",
         headerName: t("domesticOrForeign"),
-        editable: true,
+        editable: false,
       },
-      { field: "cCLASS", headerName: t("class"), editable: true },
-      { field: "cUNNO", headerName: t("unno"), editable: true },
-      { field: "cTemperature", headerName: t("temperature"), editable: true },
-      { field: "cTerminalCD", headerName: t("deliveryPort"), editable: true },
-      { field: "cTransist", headerName: t("transitPort"), editable: true },
+      { field: "cCLASS", headerName: t("class"), editable: false },
+      { field: "cUNNO", headerName: t("unno"), editable: false },
+      { field: "cTemperature", headerName: t("temperature"), editable: false },
+      { field: "cTerminalCD", headerName: t("deliveryPort"), editable: false },
+      { field: "cTransist", headerName: t("transitPort"), editable: false },
       {
         field: "cStatus",
         headerName: t("containerStatus"),
-        editable: true,
+        editable: false,
       },
       {
         field: "ccTLHQ",
         headerName: t("customsDeclaration"),
-        editable: true,
+        editable: false,
       },
-      { field: "cSealNo", headerName: t("sealNumber"), editable: true },
+      { field: "cSealNo", headerName: t("sealNumber"), editable: false },
       {
         field: "cBooking",
         headerName: t("bookingNumber"),
-        editable: true,
+        editable: false,
       },
     ],
     [t]
   );
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -248,13 +240,6 @@ const OMReconcile: React.FC = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ");
-    message.success(t("datasave"));
-  }, [t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -274,19 +259,25 @@ const OMReconcile: React.FC = () => {
             >
               <Row gutter={12}>
                 <Col className="gutter-row" span={8}>
-                  <InputShip onSelectShip={handleSelectShip} />
-                </Col>
-                <Col className="gutter-row" span={8}>
-                  <Form.Item style={{ height: 0 }} name="opr">
-                    <CoperatorSelect label={t("kt")} />
+                  <Form.Item name="shipKey" style={{ margin: 0 }}>
+                    <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={8}>
-                  <Form.Item style={{ height: 0 }} name="status">
+                  <Form.Item style={{ margin: 0 }} name="oprCD">
+                    <CoperatorSelect
+                      label={t("kt")}
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" span={8}>
+                  <Form.Item style={{ margin: 0 }} name="status">
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("full/empty")}`}
                       options={[
+                        { label: "*", value: null },
                         { label: "Full", value: "F" },
                         { label: "Empty", value: "E" },
                       ]}
@@ -326,25 +317,18 @@ const OMReconcile: React.FC = () => {
               >
                 {/* Search cont button */}
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <Button
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      paddingLeft: "24px",
-                      paddingRight: "24px",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "#5DC9EF",
-                      color: "white",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
+                  <Cbutton
+                    origin={{
+                      bgcolor: "#FFF",
+                      color: "#5DC9EF",
+                      hoverBgColor: "#5DC9EF",
+                      hoverColor: "#fff",
+                      border: "1px solid gray",
                     }}
                     onClick={toggleModal}
                   >
-                    <IoIosSave size={20} />
-                    {t("searchcont")}
-                  </Button>
-                  {/* Search cont modal */}
+                    {mes("searchCont")}
+                  </Cbutton>
                   <SearchContainer
                     isOpen={isSearchContainerOpen}
                     onClose={() => setIsSearchContainerOpen(false)}
@@ -354,26 +338,24 @@ const OMReconcile: React.FC = () => {
                       form.submit();
                     }}
                   />
-                  {/* Cont button */}
-                  <Button
-                    className="btn-query"
-                    type="default"
+                  <span
                     style={{
-                      paddingLeft: "24px",
-                      paddingRight: "24px",
+                      paddingTop: "7px",
+                      paddingLeft: "4px",
+                      paddingRight: "12px",
                       borderRadius: "4px",
+                      fontWeight: "bold",
                       backgroundColor: "white",
-                      color: "#4F575E",
+                      color: "black",
                       whiteSpace: "nowrap",
                       flexShrink: 0,
-                      marginRight: "12px",
                     }}
                   >
-                    0 cont
-                  </Button>
+                    ({cntrNo.length} cont)
+                  </span>
                 </div>
                 {/* Query & check all button */}
-                <div style={{ display: "flex", gap: "12px" }} className="">
+                <div style={{ display: "flex", gap: "12px" }}>
                   <Button
                     className="btn-query"
                     type="default"
@@ -388,7 +370,6 @@ const OMReconcile: React.FC = () => {
                       whiteSpace: "nowrap",
                       flexShrink: 0,
                     }}
-                    onClick={() => fetchDataCus(searchTerm)}
                   >
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
@@ -436,7 +417,11 @@ const OMReconcile: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <div
                 style={{
                   display: "flex",
@@ -491,7 +476,7 @@ const OMReconcile: React.FC = () => {
                     if (icon) icon.style.color = "#39BF2D";
                   }}
                 >
-                  <AiOutlineImport color="#39BF2D" size={20} />{" "}
+                  <AiOutlineImport color="#39BF2D" size={20} />
                   {t("importExcel")}
                 </Button>
                 <div
@@ -499,12 +484,7 @@ const OMReconcile: React.FC = () => {
                   className="vertical-divider"
                 ></div>
 
-                <ActionButtons
-                  onAdd={() => console.log("Add new row")}
-                  onDelete={() => console.log("Delete")}
-                  onSave={onSave}
-                  rowSelected={rowSelected}
-                />
+                <ActionButtons rowSelected={rowSelected} />
               </div>
             </div>
 

@@ -8,6 +8,7 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoVesselOperation } from "@/model/cd/thay_doi/vesselOperation";
@@ -35,7 +36,6 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 interface FormValues {
-  searchTerm: string;
   shipKeyFromForm?: string;
   date?: any;
   fromDate?: string | Dayjs;
@@ -54,7 +54,6 @@ const GateOperationChange: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoVesselOperation[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoVesselOperation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm] = useState("");
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("GateOperationChange");
   const [statusOptions] = useState([
@@ -111,7 +110,6 @@ const GateOperationChange: React.FC = () => {
 
   const fetchVesselOperation = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       fromDate?: string,
       toDate?: string,
@@ -128,9 +126,7 @@ const GateOperationChange: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -197,7 +193,6 @@ const GateOperationChange: React.FC = () => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
     fetchVesselOperation(
-      searchTerm,
       shipKeyFromForm,
       fromDate,
       toDate,
@@ -687,6 +682,13 @@ const GateOperationChange: React.FC = () => {
     }
   }, [editedRows, methodOptions, cargoOptions, modeOptions, groupOptions, t]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -838,7 +840,12 @@ const GateOperationChange: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons onSave={onSave} />
             </div>
 

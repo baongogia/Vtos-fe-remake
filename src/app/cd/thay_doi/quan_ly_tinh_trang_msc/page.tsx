@@ -30,7 +30,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 interface FormValues {
-  searchTerm: string;
   date?: any;
   fromDate: string | Dayjs;
   toDate: string | Dayjs;
@@ -48,7 +47,6 @@ const MscStatusManagement: React.FC = () => {
   const [checked40, setChecked40] = useState(false);
   const [checked45, setChecked45] = useState(false);
   const [form] = Form.useForm();
-  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiế
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [postRepairChecked, setPostRepairChecked] = useState(false);
@@ -65,7 +63,6 @@ const MscStatusManagement: React.FC = () => {
 
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       fromDate: string,
       toDate: string,
       ngayHoanTat: boolean = false,
@@ -82,9 +79,7 @@ const MscStatusManagement: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "oprCD", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (tinhTrangCont) {
           searchFilter.push({
             key: "tinhTrangCont",
@@ -124,7 +119,6 @@ const MscStatusManagement: React.FC = () => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
     fetchData(
-      searchTerm,
       fromDate,
       toDate,
       values.ngayHoanTat,
@@ -133,10 +127,6 @@ const MscStatusManagement: React.FC = () => {
       values.oprCD
     );
   };
-
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
 
   const handleAllChange = () => {
     const newValue = !checkedAll;
@@ -242,6 +232,13 @@ const MscStatusManagement: React.FC = () => {
     console.log("All Edited Rows: ", editedRows);
     message.success(t("datasave"));
   }, [editedRows, t]);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -422,7 +419,11 @@ const MscStatusManagement: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons onSave={onSave} />
             </div>
 
