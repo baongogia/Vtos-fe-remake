@@ -35,7 +35,6 @@ interface FormValues {
 function OperatorChange() {
   const t = useTranslations("OperatorChange");
   const [isClient, setIsClient] = useState(false);
-  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiếm
   const [editedRows, setEditedRows] = useState<dtoOperatorOperation[]>([]);
   const [rowData, setRowData] = useState<dtoOperatorOperation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
@@ -43,7 +42,6 @@ function OperatorChange() {
 
   const fetchOperatorOperation = useCallback(
     async (
-      searchTerm: string = "",
       oprCD?: string,
       cntrClassCD?: string,
       isoSZTP?: string,
@@ -51,9 +49,7 @@ function OperatorChange() {
       cntrNo?: string
     ) => {
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (oprCD)
           searchFilter.push({
             key: "oprCD",
@@ -99,7 +95,6 @@ function OperatorChange() {
 
   const onFinish = (values: FormValues) => {
     fetchOperatorOperation(
-      searchTerm,
       values.oprCD,
       values.cntrClassCD,
       values.isoSZTP,
@@ -107,10 +102,6 @@ function OperatorChange() {
       values.cntrNo
     );
   };
-
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -227,6 +218,13 @@ function OperatorChange() {
     }
   }, [editedRows, t]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null;
   }
@@ -315,7 +313,11 @@ function OperatorChange() {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons onSave={onSave} />
             </div>
             <AgGridComponent

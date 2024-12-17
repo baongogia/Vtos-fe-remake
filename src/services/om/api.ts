@@ -292,10 +292,10 @@ export const getTKHQ = (
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/find-to-khai-hq?${queryString}`;
   if (cntrSize !== undefined) {
-    url += `&cntrSize=${encodeURIComponent(JSON.stringify(cntrSize))}`;
+    url += `&cntrSize=${cntrSize}`;
   }
   if (cntrProperty !== undefined) {
-    url += `&cntrProperty=${encodeURIComponent(JSON.stringify(cntrProperty))}`;
+    url += `&cntrProperty=${cntrProperty}`;
   }
   return api.get(url);
 };
@@ -445,7 +445,7 @@ export const updateEmpty = (data: dtoCntrDetails) => {
 
 export const reconcileExport = (
   shipKey: string,
-  oprCD: string,
+  oprCD?: string,
   searchFilter: SearchFilter[] = []
 ) => {
   const queryString = filterQueryString(searchFilter);

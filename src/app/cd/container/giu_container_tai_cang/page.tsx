@@ -32,7 +32,6 @@ import "./index.scss";
 
 interface FormValues {
   terHoldCHK: string;
-  searchTerm: string;
   shipKey?: string;
   cntrNo?: string;
   cntrClassCD?: string;
@@ -50,7 +49,6 @@ const ContainerHoldAtPort: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoHoldCont[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoHoldCont[]>([]);
   const mes = useTranslations("HandleNotion");
-  const [searchTerm] = useState("");
   const [value, setValue] = useState("");
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
@@ -61,7 +59,6 @@ const ContainerHoldAtPort: React.FC = () => {
   const fetchData = useCallback(
     async (
       terHoldCHK: string = "all",
-      searchTerm: string = "",
       shipKey?: string,
       cntrNo?: string,
       cntrClassCD?: string,
@@ -72,9 +69,7 @@ const ContainerHoldAtPort: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKey)
           searchFilter.push({
             key: "shipKey",
@@ -122,7 +117,6 @@ const ContainerHoldAtPort: React.FC = () => {
     const shipKey = form.getFieldValue("shipKey");
     fetchData(
       values.terHoldCHK,
-      searchTerm,
       shipKey,
       values.cntrNo,
       values.cntrClassCD,
@@ -228,6 +222,13 @@ const ContainerHoldAtPort: React.FC = () => {
     }
   }, [editedRows]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -315,7 +316,11 @@ const ContainerHoldAtPort: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons onSave={onSave} />
             </div>
 

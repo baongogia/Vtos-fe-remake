@@ -54,7 +54,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
 interface FormValues {
-  searchTerm?: string;
   shipKeyFromForm?: string;
   contSize?: string[];
   contProperty?: string[];
@@ -84,7 +83,6 @@ const ContainerListChange: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoContainerListChange[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoContainerListChange[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [shipYear, setShipYear] = useState("");
   const [sizeChecks, setSizeChecks] = useState<{
     all: boolean;
@@ -237,7 +235,6 @@ const ContainerListChange: React.FC = () => {
   }, []);
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       contSize?: string[],
       contProperty?: string[],
@@ -260,9 +257,7 @@ const ContainerListChange: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -390,7 +385,6 @@ const ContainerListChange: React.FC = () => {
       .map((size) => contPropertyMapping[size]);
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
-      searchTerm,
       shipKeyFromForm,
       contSize,
       contProperty,
@@ -409,10 +403,6 @@ const ContainerListChange: React.FC = () => {
       values.cBlock
     );
   };
-  // Handle search input
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
 
   const handleSizeChange = (key: keyof typeof sizeChecks) => {
     if (key === "all") {
@@ -993,6 +983,13 @@ const ContainerListChange: React.FC = () => {
     ]
   );
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -1512,8 +1509,8 @@ const ContainerListChange: React.FC = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
                 onAdd={() => {}}

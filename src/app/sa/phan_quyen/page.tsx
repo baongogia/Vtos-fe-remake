@@ -261,8 +261,8 @@ function Permission() {
   );
 
   const scopeKeyMapping: Record<string, string> = {
-    View: "view",
-    Delete: "delete",
+    view: "view",
+    delete: "delete",
     create: "create",
     update: "update",
   };
@@ -283,7 +283,7 @@ function Permission() {
       const children = items.map((item) => {
         const scopes = item.scopes.reduce(
           (acc: any, scope: any) => {
-            const key = scopeKeyMapping[scope.name]; // Đưa tới đúng name từng scope
+            const key = scopeKeyMapping[scope.name.toLowerCase()]; // Đưa tới đúng name từng scope
             if (key) {
               acc[key] = scope.enabled;
             }

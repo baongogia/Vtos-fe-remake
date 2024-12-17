@@ -34,11 +34,11 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 interface FormValues {
-  searchTerm: string;
   shipKeyFromForm?: string;
   contSize?: string;
   cjMode?: string;
   contType?: string;
+  cmStatus?: string;
   cargoTypeCD?: string;
   oprCD?: string;
   status?: string;
@@ -49,7 +49,6 @@ const CancelVesselTransfer: React.FC = () => {
   const t = useTranslations("CancelVesselTransfer");
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
@@ -71,13 +70,13 @@ const CancelVesselTransfer: React.FC = () => {
 
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       contSize?: string,
       cjMode?: string,
       contType?: string,
       cargoTypeCD?: string,
       oprCD?: string,
+      cmStatus?: string,
       status?: string,
       isoSZTP?: string,
       cntrNo?: string[]
@@ -87,15 +86,7 @@ const CancelVesselTransfer: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [
-              {
-                key: "cntrNo",
-                type: FilterOperationType.IContains,
-                value: searchTerm,
-              },
-            ]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -122,6 +113,13 @@ const CancelVesselTransfer: React.FC = () => {
             value: status,
           });
         }
+        if (cmStatus) {
+          searchFilter.push({
+            key: "cmStatus",
+            type: FilterOperationType.IContains,
+            value: cmStatus,
+          });
+        }
         if (oprCD) {
           searchFilter.push({
             key: "oprCD",
@@ -146,6 +144,9 @@ const CancelVesselTransfer: React.FC = () => {
           cjMode,
           contType
         );
+        if (res.data.data.length === 0) {
+          toast.info("No data found");
+        }
         const modifiedData = res.data.data.map((row: any) => ({
           ...row,
           totalWeight:
@@ -159,10 +160,6 @@ const CancelVesselTransfer: React.FC = () => {
     },
     [mes]
   );
-
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
 
   const handleRowSelection = async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -240,13 +237,13 @@ const CancelVesselTransfer: React.FC = () => {
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
-      searchTerm,
       shipKeyFromForm,
       values.contSize,
       values.cjMode,
       values.contType,
       values.cargoTypeCD,
       values.oprCD,
+      values.cmStatus,
       values.status,
       values.isoSZTP,
       cntrNo
@@ -356,6 +353,13 @@ const CancelVesselTransfer: React.FC = () => {
     }
   }, [rowData, t]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -363,7 +367,7 @@ const CancelVesselTransfer: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <LayoutContent
-        layoutType={3}
+        layoutType={1}
         content1={
           <>
             <div
@@ -430,7 +434,6 @@ const CancelVesselTransfer: React.FC = () => {
                   </Col>
                 </Row>
                 {/* Select */}
-
                 <div style={{ marginBottom: "12px" }} className="">
                   <Row
                     style={{
@@ -440,10 +443,7 @@ const CancelVesselTransfer: React.FC = () => {
                     gutter={12}
                   >
                     <Col className="gutter-row" span={4}>
-                      <Form.Item
-                        name="contType"
-                        style={{ marginTop: "16.5px" }}
-                      >
+                      <Form.Item name="contType" style={{ margin: 0 }}>
                         <CntrTypeSelect
                           label={t("containertype")}
                           style={{
@@ -454,10 +454,7 @@ const CancelVesselTransfer: React.FC = () => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item
-                        name="cargoTypeCD"
-                        style={{ marginTop: "16.5px" }}
-                      >
+                      <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
                         <CcargoTypeSelect
                           label={t("protype")}
                           style={{
@@ -468,10 +465,7 @@ const CancelVesselTransfer: React.FC = () => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={3}>
-                      <Form.Item
-                        name="cmStatus"
-                        style={{ marginTop: "16.5px" }}
-                      >
+                      <Form.Item name="cmStatus" style={{ margin: 0 }}>
                         <CStateModeSelect
                           label={`${t("status")}`}
                           style={{
@@ -482,7 +476,7 @@ const CancelVesselTransfer: React.FC = () => {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={3}>
-                      <Form.Item name="oprCD" style={{ marginTop: "16.5px" }}>
+                      <Form.Item name="oprCD" style={{ margin: 0 }}>
                         <CoperatorSelect
                           isOpr
                           label={t("operator")}
@@ -536,7 +530,7 @@ const CancelVesselTransfer: React.FC = () => {
                           }}
                         >
                           <h4>{item.title}</h4>
-                          <Form.Item name={item.name}>
+                          <Form.Item name={item.name} style={{ margin: 0 }}>
                             <Radio.Group
                               style={{ display: "flex", gap: "12px" }}
                             >
@@ -566,7 +560,11 @@ const CancelVesselTransfer: React.FC = () => {
                     justifyContent: "space-between",
                   }}
                 >
-                  <InputSearch placeholder={t("search")} onSearch={onSearch} />
+                  <InputSearch
+                    placeholder={t("search")}
+                    id="filter-text-box"
+                    onInput={onFilterTextBoxChanged}
+                  />
                   <div
                     style={{
                       display: "flex",
@@ -602,7 +600,7 @@ const CancelVesselTransfer: React.FC = () => {
                 rowData={rowData}
                 columnDefs={columnDefs}
                 gridRef={gridRef}
-                maxRowsVisible={11}
+                maxRowsVisible={9}
                 onSelectionChanged={handleRowSelection}
                 columnFlex={0}
               />

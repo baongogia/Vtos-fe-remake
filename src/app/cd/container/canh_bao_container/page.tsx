@@ -1,36 +1,35 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent } from "@ag-grid-community/core";
-import {
-  Modal,
-  InputNumber,
-  message,
-  Button, Form,
-} from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import "./index.scss";
 import CRangePicker from "@/components/basicUI/CrangePicker";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import { getWarningContainer } from "@/services/cd/api";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Dayjs } from "dayjs";
-import { toast } from "react-toastify";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
 import { dtoHoldCont_OM } from "@/model/om/holdCont/holdCont";
-import moment from "moment";
-import { ColDef } from "@ag-grid-community/core";
+import { getWarningContainer } from "@/services/cd/api";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Form, message } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Dayjs } from "dayjs";
+import moment from "moment";
+import { useTranslations } from "next-intl";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
+import "./index.scss";
 
 interface FormValues {
-  searchTerm: string;
   fromDate: string | Dayjs;
   toDate: string | Dayjs;
   cntrNo?: string;
@@ -43,30 +42,18 @@ const ContainerAlert: React.FC = () => {
   const [form] = Form.useForm();
   const [editedRows, setEditedRows] = useState<dtoHoldCont_OM[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoHoldCont_OM[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm, setSearchTerm] = useState(""); // State cho từ khóa tìm kiế
 
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       fromDate: string,
       toDate: string,
       cargoTypeCD?: string,
       cntrNo?: string,
-      oprCD?: string,
+      oprCD?: string
     ) => {
       try {
-        const searchFilter: any = searchTerm
-          ? [
-            {
-              key: "cntrNo",
-              type: FilterOperationType.IContains,
-              value: searchTerm,
-            },
-          ]
-          : [];
+        const searchFilter: any = [];
         if (cntrNo)
           searchFilter.push({
             key: "cntrNo",
@@ -85,10 +72,7 @@ const ContainerAlert: React.FC = () => {
             type: FilterOperationType.IContains,
             value: cargoTypeCD,
           });
-        const res = await getWarningContainer(
-          searchFilter,
-          fromDate,
-          toDate);
+        const res = await getWarningContainer(searchFilter, fromDate, toDate);
         setRowData(res.data.data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
@@ -100,24 +84,18 @@ const ContainerAlert: React.FC = () => {
   const onFinish = (values: FormValues) => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
-    fetchData(
-      searchTerm,
-      fromDate,
-      toDate,
-      values.cntrNo,
-      values.oprCD,
-    );
+    fetchData(fromDate, toDate, values.cntrNo, values.oprCD);
   };
 
   const [createdAtCheck, setDateChecks] = useState({
-    createdAt: false
+    createdAt: false,
   });
 
   const handleDateChange = (key: keyof typeof createdAtCheck) => {
     if (key === "createdAt") {
       const allSelected = !createdAtCheck.createdAt;
       setDateChecks({
-        createdAt: allSelected
+        createdAt: allSelected,
       });
     }
   };
@@ -176,7 +154,6 @@ const ContainerAlert: React.FC = () => {
     [t]
   );
 
-
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -207,66 +184,11 @@ const ContainerAlert: React.FC = () => {
     message.success("Data saved successfully!");
   }, [editedRows]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoHoldCont_OM[] = [];
-      const currentRowCount = rowData.length;
-
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          id: currentRowCount + i + 1,
-          createdAt: new Date(),
-          updatedAt: undefined, // Không có giá trị ban đầu
-          cntrNo: null, // Giá trị mặc định là null
-          oprID: null, // Giá trị mặc định là null
-          isoSZTP: null, // Giá trị mặc định là null
-          localSZPT: null, // Giá trị mặc định là null
-          expDate: null, // Giá trị mặc định là null
-          holdReason: null, // Giá trị mặc định là null
-          status: null, // Giá trị mặc định là null
-          createdBy: "current_user", // Thay thế bằng ID hoặc tên người dùng hiện tại
-          updatedBy: null, // Không có giá trị ban đầu
-          inUseCount: 0, // Giá trị mặc định là 0
-        });
-      }
-
-      setRowData((prev) => [...prev, ...newRows]);
-      setIsModalVisible(false);
-    } else {
-      message.warning("Please enter a valid number of rows.");
-    }
-  }, [newRowsCount, rowData]);
-
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
-    } else {
-      message.warning("No rows selected to delete.");
-    }
-  }, [rowData]);
-
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   if (!isClient) {
@@ -275,25 +197,15 @@ const ContainerAlert: React.FC = () => {
 
   return (
     <div className="containerAlert-container">
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={3}
         content1={
-          <Form form={form} onFinish={onFinish} className="from-quey" layout="vertical">
+          <Form
+            form={form}
+            onFinish={onFinish}
+            className="from-quey"
+            layout="vertical"
+          >
             <div className="filter-container">
               <div style={{ width: "6%", alignContent: "center" }}>
                 <CcheckBox
@@ -363,12 +275,12 @@ const ContainerAlert: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
+              <ActionButtons onSave={onSave} />
             </div>
 
             <AgGridComponent
@@ -385,6 +297,5 @@ const ContainerAlert: React.FC = () => {
     </div>
   );
 };
-
 
 export default ContainerAlert;

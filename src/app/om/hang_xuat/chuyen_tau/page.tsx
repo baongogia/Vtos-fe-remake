@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import LayoutContent from "@/components/layoutContent";
 import { Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
@@ -33,12 +32,13 @@ const VesselTransfer: React.FC = () => {
     },
   ];
   return (
-    <>
-      <LayoutContent
-        layoutType={1}
-        content1={<Tabs defaultActiveKey="1" items={items} />}
+    <div style={{ backgroundColor: "white", height: 150 }} className="">
+      <Tabs
+        defaultActiveKey="1"
+        items={items}
+        tabBarStyle={{ paddingLeft: 12 }}
       />
-    </>
+    </div>
   );
 };
 

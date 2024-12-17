@@ -27,7 +27,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 interface FormValues {
-  searchTerm: string;
   shipKeyFromForm?: string;
   date?: any;
   fromDate?: string | Dayjs;
@@ -40,11 +39,9 @@ const VesselOperationChange: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoGateOperation[]>([]); // Track các dòng đã được chỉnh sửa
   const mes = useTranslations("HandleNotion");
-  const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const fetchGateOperation = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       fromDate?: string,
       toDate?: string,
@@ -56,9 +53,7 @@ const VesselOperationChange: React.FC = () => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -85,16 +80,11 @@ const VesselOperationChange: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
     fetchGateOperation(
-      searchTerm,
       shipKeyFromForm,
       fromDate,
       toDate,
@@ -170,6 +160,13 @@ const VesselOperationChange: React.FC = () => {
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -223,8 +220,7 @@ const VesselOperationChange: React.FC = () => {
       toast.success(t("datasave"));
       setEditedRows([]);
     } catch (error) {
-      console.error("Error updating rows: ", error);
-      toast.error(t("errorUpdate"));
+      toast.error(t("errorUpdate" + error));
     }
   }, [editedRows, t]);
 
@@ -319,7 +315,11 @@ const VesselOperationChange: React.FC = () => {
         content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons onSave={onSave} />
             </div>
 

@@ -171,8 +171,8 @@ function MenuConfiguration() {
   ];
 
   const scopeKeyMapping: Record<string, string> = {
-    View: "view",
-    Delete: "delete",
+    view: "view",
+    delete: "delete",
     create: "create",
     update: "update",
   };
@@ -190,16 +190,17 @@ function MenuConfiguration() {
 
     // Tạo dữ liệu theo dạng menu cha và menu con
     return Object.entries(groupedByParent).map(([parentName, items]) => {
+      const parentId = items[0]?._id || "Unknown Parent ID";
       const children = items.map((item) => {
         const scopes = item.scopes.reduce(
           (acc: any, scope: any) => {
-            const key = scopeKeyMapping[scope.name]; // Đưa tới đúng name từng scope
+            const key = scopeKeyMapping[scope.name.toLowerCase()];
             if (key) {
               acc[key] = true;
             }
             return acc;
           },
-          { view: false, add: false, edit: false, delete: false }
+          { view: false, create: false, update: false, delete: false }
         );
         const id = item.id;
 
@@ -210,15 +211,17 @@ function MenuConfiguration() {
           id: id,
           function: item.displayName,
           all: Object.values(scopes).every((perm) => perm),
+          parent: parentName, // Gán parent name vào menu con
           ...scopes,
         };
       });
-      const parentId = items[0]?._id || "Unknown Parent ID";
+
       const parentAll = children.every((child) => child.all);
       const parentView = children.every((child) => child.view);
       const parentCreate = children.every((child) => child.create);
       const parentUpdate = children.every((child) => child.update);
       const parentDelete = children.every((child) => child.delete);
+
       return {
         type: "parent",
         menu: parentName,
@@ -294,33 +297,33 @@ function MenuConfiguration() {
           const scopes = [];
           if (row.view) {
             scopes.push({
-              id: "17215afb-cc9f-4293-9a6c-1c642dbdb74e",
-              name: "view",
+              id: "2f60209e-aafe-42f6-b6ef-0836011ff99f",
+              name: "View",
             });
           }
           if (row.update) {
             scopes.push({
-              id: "560c50e4-c513-42d0-99cd-76e460ee55fd",
-              name: "update",
+              id: "b9c18f89-d49c-457a-a474-bf89971ce391",
+              name: "Update",
             });
           }
           if (row.delete) {
             scopes.push({
-              id: "39b7d4d1-ba2a-49a9-93cf-73bd53088f9f",
-              name: "delete",
+              id: "3f2c6a69-806a-4395-9511-37c81362dd51",
+              name: "Delete",
             });
           }
           if (row.create) {
             scopes.push({
-              id: "e15f07fc-a6a3-406e-8057-56eb280375a0",
-              name: "create",
+              id: "bb1b436e-2127-4c18-b74d-b55e9786a6a4",
+              name: "Create",
             });
           }
           await updateMenu(row.id, {
             name: row.screenName,
             displayName: row.function,
             attributes: {
-              parent: [row.menu],
+              parent: [row.parent],
             },
             scopes, // Truyền scopes đã xử lý
           });
@@ -427,10 +430,11 @@ function MenuConfiguration() {
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "flex-end",
+                  justifyContent: "space-between",
                   gap: "12px",
                 }}
               >
+                <InputSearch />
                 <ActionButtons
                   // onAdd={handleModalOk}
                   onDelete={deleteRow}

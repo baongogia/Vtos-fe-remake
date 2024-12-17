@@ -9,7 +9,7 @@ import { dtoGateMonitor } from "@/model/om/hang_xuat/gateMonitor";
 import { getGateMonitor } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, InputNumber, message, Modal, Row } from "antd";
+import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -21,33 +21,24 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
-interface FormValues {
-  searchTerm: string;
-  shipKeyFromForm?: string;
-}
-
 const FastVesselTransfer: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoGateMonitor[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible] = useState(false); // Hiển thị Modal
-  const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("FastVesselTransfer");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
 
-  // Fetch data based on shipKey and search criteria
   const fetchData = useCallback(
-    async (searchTerm: string = "", shipKeyFromForm?: string) => {
+    async (shipKeyFromForm?: string) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -71,19 +62,9 @@ const FastVesselTransfer: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
-  const onSearch = useCallback(
-    (value: string) => {
-      setSearchTerm(value);
-      const shipKeyFromForm = form.getFieldValue("shipKey");
-      console.log({ value });
-      fetchData(value, shipKeyFromForm);
-    },
-    [fetchData, form]
-  );
-  const onFinish = (values: FormValues) => {
-    console.log(values);
+  const onFinish = () => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
-    fetchData(searchTerm, shipKeyFromForm);
+    fetchData(shipKeyFromForm);
   };
 
   useEffect(() => {
@@ -158,25 +139,16 @@ const FastVesselTransfer: React.FC = () => {
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
-    }
-  }, [rowData, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -230,21 +202,6 @@ const FastVesselTransfer: React.FC = () => {
                   >
                     {t("truyvan")}
                   </Button>
-                  {/* <Button
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "17px",
-                      borderRadius: "4px",
-                      backgroundColor: "white",
-                      color: "#4F575E",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                      marginRight: "6px",
-                    }}
-                  >
-                    0 cont
-                  </Button> */}
                 </div>
               </Row>
             </div>
@@ -255,10 +212,10 @@ const FastVesselTransfer: React.FC = () => {
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch
                 placeholder={t("search")}
-                onSearch={onSearch}
-                onPressEnter={() => form.submit()}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
               />
-              <ActionButtons onDelete={deleteRow} />
+              <ActionButtons />
             </div>
 
             <AgGridComponent
