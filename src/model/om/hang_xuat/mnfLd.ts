@@ -4,6 +4,7 @@ export interface classMode {
 }
 
 export interface dtoMnfLd {
+  id?: number | null;
   code?: number;
   quantity: number;
   shipKey: string;

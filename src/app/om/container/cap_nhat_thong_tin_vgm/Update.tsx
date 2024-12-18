@@ -11,7 +11,11 @@ import { useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { dtoVermassInfoCommand } from "@/model/om/container/vermassInfoCommand";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrDetails, getVermassInfo, updateVermassInfo } from "@/services/om/api";
+import {
+  getCntrDetails,
+  getVermassInfo,
+  updateVermassInfo,
+} from "@/services/om/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import TextArea from "antd/es/input/TextArea";
 import { toast } from "react-toastify";
@@ -29,7 +33,6 @@ const UpdateVGMInfor = () => {
   const [vermassID, setVermassID] = useState("");
   const [vgm, setVGM] = useState(false);
 
-
   const fetchDataCus = async (cntrNo: string) => {
     try {
       const searchFilter: any = cntrNo
@@ -41,73 +44,87 @@ const UpdateVGMInfor = () => {
         return;
       }
       const responseContainer = await getCntrDetails(searchFilter);
-      if (responseContainer.data && responseContainer.data.data) {
-        const { data } = responseContainer.data;
+      if (responseContainer.data.data.data) {
+        const data = responseContainer.data.data.data;
         if (data.length > 0) {
           const formattedContainer = data
-          .filter((ctn: any) => ctn.cmStatus === "S")
-          .map((ctn: any) => ({
-            cntrNo: ctn.cntrNo,
-            localSZPT: ctn.localSZPT,
-            isoSZTP: ctn.isoSZTP,
-            cWeight: ctn.cWeight,
-            vgm: ctn.vgm,
-            sealNo: ctn.sealNo,
-            sealNo1: ctn.sealNo1,
-            cntrClassCD: ctn.cntrClassCD,
-            cmStatus: ctn.cmStatus,
-            oprCD: ctn.oprCD,
-            shipKey: ctn.shipKey,
-            shipCD: ctn.shipCD,
-            shipYear: ctn.shipYear,
-            shipVoy: ctn.shipVoy,
-            imVoy: ctn.imVoy,
-            exVoy: ctn.exVoy,
-            etb: ctn.vesselSchedule.etb ? moment(ctn.vesselSchedule.etb) : null,
-            etd: ctn.vesselSchedule.etd ? moment(ctn.vesselSchedule.etd) : null,
-            atw: ctn.vesselSchedule.atw ? moment(ctn.vesselSchedule.atw) : null,
-            atc: ctn.vesselSchedule.atc ? moment(ctn.vesselSchedule.atc) : null,
-          }));
+            .filter((ctn: any) => ctn.cmStatus === "S")
+            .map((ctn: any) => ({
+              cntrNo: ctn.cntrNo,
+              localSZPT: ctn.localSZPT,
+              isoSZTP: ctn.isoSZTP,
+              cWeight: ctn.cWeight,
+              vgm: ctn.vgm,
+              sealNo: ctn.sealNo,
+              sealNo1: ctn.sealNo1,
+              cntrClassCD: ctn.cntrClassCD,
+              cmStatus: ctn.cmStatus,
+              oprCD: ctn.oprCD,
+              shipKey: ctn.shipKey,
+              shipCD: ctn.shipCD,
+              shipYear: ctn.shipYear,
+              shipVoy: ctn.shipVoy,
+              imVoy: ctn.imVoy,
+              exVoy: ctn.exVoy,
+              etb: ctn.vesselSchedule.etb
+                ? moment(ctn.vesselSchedule.etb)
+                : null,
+              etd: ctn.vesselSchedule.etd
+                ? moment(ctn.vesselSchedule.etd)
+                : null,
+              atw: ctn.vesselSchedule.atw
+                ? moment(ctn.vesselSchedule.atw)
+                : null,
+              atc: ctn.vesselSchedule.atc
+                ? moment(ctn.vesselSchedule.atc)
+                : null,
+            }));
 
           const containerNumbers = formattedContainer.map(
             (ctn: any) => ctn.cntrNo
           );
 
-          const shipKey = formattedContainer.map(
-            (ctn: any) => ctn.shipKey
-          );
+          const shipKey = formattedContainer.map((ctn: any) => ctn.shipKey);
 
           const cntrClass = formattedContainer.map(
             (ctn: any) => ctn.cntrClassCD
           );
 
           const responseVermass = await getVermassInfo([
-            { key: "cntrNo", type: FilterOperationType.IContains, value: containerNumbers, },
-            { key: "shipKey", type: FilterOperationType.IContains, value: shipKey, },
-            { key: "cntrClass", type: FilterOperationType.IContains, value: cntrClass, },
+            {
+              key: "cntrNo",
+              type: FilterOperationType.InStrings,
+              value: containerNumbers,
+            },
+            {
+              key: "shipKey",
+              type: FilterOperationType.InStrings,
+              value: shipKey,
+            },
+            {
+              key: "cntrClass",
+              type: FilterOperationType.InStrings,
+              value: cntrClass,
+            },
           ]);
 
           console.log(containerNumbers);
           console.log(shipKey);
           console.log(cntrClass);
-          
 
           const { data: vermassData } = responseVermass.data;
 
-          const formattedVermass = vermassData
-          .map((vermass: any) => ({
+          const formattedVermass = vermassData.map((vermass: any) => ({
             ...vermass,
             weighDate: vermass.weighDate ? moment(vermass.weighDate) : null,
           }));
-          const vermassID = formattedVermass.map(
-            (vermass: any) => vermass.id
-          );
+          const vermassID = formattedVermass.map((vermass: any) => vermass.id);
 
           setContainer(formattedContainer);
           form.setFieldsValue(formattedContainer[0]);
           setVermass(formattedVermass);
           setVermassID(vermassID);
-          setVGM(formattedContainer[0].vgm)
+          setVGM(formattedContainer[0].vgm);
         } else {
           toast.error(mes("error.undefineCtn"));
         }
@@ -175,10 +192,11 @@ const UpdateVGMInfor = () => {
         toast.error(mes("error.undefineUpdateID"));
       }
     } catch (error: any) {
-      toast.error(mes("error.updateInfor") + (error.response?.data || error.message));
+      toast.error(
+        mes("error.updateInfor") + (error.response?.data || error.message)
+      );
     }
   };
-
 
   return (
     <>
@@ -228,7 +246,6 @@ const UpdateVGMInfor = () => {
             </Button>
           </div>
         </section>
-
 
         {/* Fields section */}
         <section>
@@ -336,7 +353,6 @@ const UpdateVGMInfor = () => {
                         </Col>
                       </Col>
 
-
                       {/* Second row */}
                       <Col span={8}>
                         <Form.Item
@@ -402,7 +418,6 @@ const UpdateVGMInfor = () => {
                           <CInputLabel label={t("exportVoyage")} disabled />
                         </Form.Item>
                       </Col>
-
 
                       {/* Third row */}
                       <Col span={8}>
@@ -478,7 +493,6 @@ const UpdateVGMInfor = () => {
                         </Form.Item>
                       </Col>
 
-
                       {/* Four row */}
                       <Col
                         span={8}
@@ -525,8 +539,13 @@ const UpdateVGMInfor = () => {
                             ]}
                             style={{ width: "100%" }}
                           >
-                            <CcheckBox onChange={onChange} checked={vgm === true}>VGM</CcheckBox>
-                            </Form.Item>
+                            <CcheckBox
+                              onChange={onChange}
+                              checked={vgm === true}
+                            >
+                              VGM
+                            </CcheckBox>
+                          </Form.Item>
                           {/* </div> */}
                         </Col>
                       </Col>
@@ -589,7 +608,6 @@ const UpdateVGMInfor = () => {
                     </Row>
                   </Col>
 
-
                   <Col className="px-3" span={24}>
                     <Divider
                       style={{ borderColor: "#808080" }}
@@ -616,9 +634,7 @@ const UpdateVGMInfor = () => {
                                   },
                                 ]}
                               >
-                                <CInputLabel
-                                  label={t("documentNum")}
-                                />
+                                <CInputLabel label={t("documentNum")} />
                               </Form.Item>
                             </Col>
                             <Col span={8}>
@@ -654,7 +670,6 @@ const UpdateVGMInfor = () => {
                                 <CInputLabel label={t("company")} />
                               </Form.Item>
                             </Col>
-
 
                             {/* Second row */}
                             <Col span={8}>
@@ -750,7 +765,6 @@ const UpdateVGMInfor = () => {
                               </Form.Item>
                             </Col>
 
-
                             {/* Third row */}
                             <Col span={24}>
                               <Form.Item
@@ -783,7 +797,6 @@ const UpdateVGMInfor = () => {
           )}
         </section>
 
-
         <div className="antd-form__save">
           <Button
             // className="!border-none !w-[103px] !h[40px] !text-white !font-semibold !text-lg"
@@ -801,6 +814,5 @@ const UpdateVGMInfor = () => {
     </>
   );
 };
-
 
 export default UpdateVGMInfor;

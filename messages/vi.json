@@ -1032,7 +1032,7 @@
   "TransitContainer": {
     "stt": "Số thứ tự",
     "position": "Vị trí",
-    "sealNumber": "Số niêm chỉ",
+    "sealNumber": "Số Seal",
     "status": "Trạng thái",
     "print": "In báo cáo",
     "containerNumber": "Số container",
