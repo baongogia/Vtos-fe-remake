@@ -10,6 +10,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import {
   getCargoType,
@@ -23,6 +24,7 @@ import {
   getListContainerExportParams,
   updateListContainerExport,
 } from "@/services/om/api";
+import { getDMGTable } from "@/services/selectTableApi";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -64,26 +66,33 @@ interface FormValues {
 
 const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   console.log(activeTabKey);
-  const t = useTranslations("PreBooked");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("PreBooked");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [data] = useState([
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
+  const [hangNoiNgoaiOptions] = useState([
+    { value: "L", label: "Hàng nội" },
+    { value: "F", label: "Hàng ngoại" },
+  ]);
+  const [dmgOptions, setDmgOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Cảng giao nhận
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
@@ -102,6 +111,19 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
       setTransitOptions(
         transitRes.data.data.map((item: any) => item.transitCD)
       );
+      const searchFilter: any = [];
+      searchFilter.push({
+        key: "gnrlType",
+        type: "ilike",
+        value: "REP",
+      });
+      const dmg = await getDMGTable(searchFilter);
+      const dmgs = dmg.data.data.map((item: any) => ({
+        label: item.gnrlNm, // Hiển thị tên
+        value: item.gnrlCode, // Lưu mã
+      }));
+      const enhancedDmgs = [{ value: null, lable: "" }, ...dmgs];
+      setDmgOptions(enhancedDmgs);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -110,7 +132,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   // Search function
   const fetchData = useCallback(
     async (
-      searchTerm: string = "",
       shipKey?: string,
       bookingNo?: string,
       oprCD?: string,
@@ -128,9 +149,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "cntrNo", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         if (shipKey)
           searchFilter.push({
             key: "shipKey",
@@ -197,14 +216,9 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
     [mes]
   );
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = shipKey;
     fetchData(
-      searchTerm,
       shipKeyFromForm,
       values.bookingNo,
       values.oprCD,
@@ -270,19 +284,45 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
     }
   }, [validationErrors]);
 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.cntrNo !== event.data.cntrNo
+      const id = event.data.id; // Lấy id của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      const newValue = event.newValue; // Giá trị mới
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
         );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.code !== event.data.code);
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.cntrNo);
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
-        );
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.code);
+        const duplicates = allCusIDs
+          .filter((id, index) => allCusIDs.indexOf(id) !== index)
+          .map(String);
 
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
@@ -396,12 +436,22 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
       {
         headerName: t("containerClass"),
         field: "cntrClass",
-        editable: true,
+        editable: false,
       },
       {
         headerName: t("domesticForeign"),
         field: "isLocal",
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: hangNoiNgoaiOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = hangNoiNgoaiOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       { headerName: t("notes"), field: "note", editable: true },
       { headerName: t("oogTop"), field: "oogTop", editable: true },
@@ -425,10 +475,30 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
           values: transitOptions,
         },
       },
-      { headerName: t("deliveryPort"), field: "terminalCD", editable: true },
+      {
+        headerName: t("deliveryPort"),
+        field: "terminalCD",
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: dmgOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = dmgOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
+      },
     ],
     [t, methodOptions, modeOptions, transitOptions, cargoType] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -501,8 +571,14 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addListContainerExport(row);
+              // Filter out empty or undefined values from the row
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== undefined && value !== ""
+                )
+              ) as dtoMnfLd;
+              filteredRow.shipKey = shipKey;
+              await addListContainerExport(filteredRow);
             })
           );
           toast.success(
@@ -513,50 +589,14 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow: dtoMnfLd = {
-                ...row,
-                code: row.code,
-                shipKey: row.shipKey,
-                cntrNo: row.cntrNo,
-                oprCD: row.oprCD,
-                bookNo: row.bookNo,
-                localSZPT: row.localSZPT,
-                isoSZTP: row.isoSZTP,
-                status: row.status,
-                cCangXD: row.cCangXD,
-                pod: row.pod,
-                fpod: row.fpod,
-                cmdWeight: row.cmdWeight,
-                vgm: row.vgm,
-                temperature: row.temperature,
-                vent: row.vent,
-                ventUnit: row.ventUnit,
-                sealNo: row.sealNo,
-                sealNo2: row.sealNo2,
-                cjModeCD: row.cjModeCD,
-                dMethodCD: row.dMethodCD,
-                cusCD: row.cusCD,
-                cargoTypeCD: row.cargoTypeCD,
-                class: row.class,
-                unno: row.unno,
-                cntrClass: 1,
-                hInsCD: row.hInsCD,
-                isLocal: row.isLocal,
-                note: row.note,
-                oogTop: row.oogTop,
-                oogLeft: row.oogLeft,
-                oogRight: row.oogRight,
-                oogBack: row.oogBack,
-                oogFront: row.oogFront,
-                staffCD: row.staffCD,
-                transistCD: row.transistCD,
-                terminalCD: row.terminalCD,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data,
               };
-              await updateListContainerExport(row.id, updatedRow);
+              await updateListContainerExport(row.id, updateData);
             })
           );
+          setChangedValues([]);
           toast.success(
             mes("success.customersUpdated", { count: updatedRows.length })
           );
@@ -572,7 +612,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
         );
         setEditedRows([]);
         setDuplicateCusIDs([]);
-        fetchData();
+        fetchData(shipKey);
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -581,7 +621,13 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchData]);
+
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -606,8 +652,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
             newCode++;
           }
           const newRow: dtoMnfLd = {
-            code: newCode,
-            shipKey: shipKey,
             quantity: 0,
             blNo: "",
             cntrNo: "",
@@ -911,7 +955,11 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                 <div
                   style={{ display: "flex", justifyContent: "space-between" }}
                 >
-                  <InputSearch placeholder={t("search")} onSearch={onSearch} />
+                  <InputSearch
+                    placeholder={t("search")}
+                    id="filter-text-box"
+                    onInput={onFilterTextBoxChanged}
+                  />
                   <div
                     style={{
                       display: "flex",
@@ -995,6 +1043,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                       onAdd={addRow}
                       onDelete={deleteRow}
                       onSave={onSave}
+                      rowSelected={rowSelected}
                     />
                   </div>
                 </div>
@@ -1004,6 +1053,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                 rowData={rowData}
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
+                onSelectionChanged={onSelectionChanged}
                 gridRef={gridRef}
                 maxRowsVisible={6}
                 columnFlex={0}

@@ -21,13 +21,13 @@ import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { toast } from "react-toastify";
 import { getListContainerExport } from "@/services/om/api";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 // Định nghĩa interface Reconcile
 interface FormValues {
-  searchTerm: string;
-  oprCD?: string;
   shipKeyFromForm?: string;
+  matchOption?: string;
+  option?: string;
+  oprCD?: string;
   status?: string;
 }
 const Reconcile: React.FC = () => {
@@ -36,57 +36,33 @@ const Reconcile: React.FC = () => {
   const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
 
   // Fetch data
   const fetchDataCus = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
-      operatorCode?: string,
-      status?: string,
       matchOption?: string,
-      option?: string
+      option?: string,
+      oprCD?: string,
+      status?: string
     ) => {
       if (!shipKeyFromForm) {
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "shipCode", type: "ilike", value: searchTerm }]
-          : [];
-        if (shipKeyFromForm)
-          searchFilter.push({
-            key: "shipKey",
-            type: "ilike",
-            value: shipKeyFromForm,
-          });
-        if (operatorCode)
-          searchFilter.push({
-            key: "oprCD",
-            type: FilterOperationType.Eq,
-            value: operatorCode,
-          });
-        if (status)
-          searchFilter.push({
-            key: "status",
-            type: FilterOperationType.IContains,
-            value: status,
-          });
-        if (matchOption)
-          searchFilter.push({
-            key: "matchOption",
-            type: FilterOperationType.Eq,
-            value: matchOption,
-          });
-        if (option)
-          searchFilter.push({
-            key: "option",
-            type: FilterOperationType.Eq,
-            value: option,
-          });
-        const res = await getListContainerExport(searchFilter);
+        const searchFilter: any = [];
+
+        const res = await getListContainerExport(
+          searchFilter,
+          matchOption || "all_match",
+          option || "all_list",
+          shipKeyFromForm,
+          oprCD || "",
+          status || ""
+        );
+
+        console.log("searchFilter", searchFilter);
         setRowData(res.data.data);
       } catch (error: any) {
         toast.error(error.response.data || "Lỗi khi tải dữ liệu.");
@@ -96,6 +72,7 @@ const Reconcile: React.FC = () => {
   );
 
   const onFinish = (values: FormValues) => {
+    console.log("values", values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const matchOption = form.getFieldValue("matchOption");
     const option = form.getFieldValue("option");
@@ -104,14 +81,16 @@ const Reconcile: React.FC = () => {
       return;
     }
     fetchDataCus(
-      searchTerm,
       shipKeyFromForm,
-      values.oprCD,
-      values.status,
       matchOption,
-      option
+      option,
+      values.oprCD,
+      values.status
     );
   };
+
+  const matchOption = form.getFieldValue("matchOption");
+  const option = form.getFieldValue("option");
 
   const handleSelectShip = (selectedShip: any) => {
     if (selectedShip && selectedShip.shipKey) {
@@ -120,7 +99,59 @@ const Reconcile: React.FC = () => {
       toast.warning(mes("warning.selectShipFirst"));
     }
   };
-  // Col
+
+  const checkFieldEquality = (
+    rowData: any,
+    field1: string,
+    field2: string
+  ): boolean => {
+    // So sánh hai trường trong dòng
+    const value1 = rowData[field1];
+    const value2 = rowData[field2];
+
+    return value1 === value2; // Kiểm tra nếu giá trị của hai trường giống nhau
+  };
+
+  const applyTextColor = (
+    params: any,
+    field1: string,
+    field2: string,
+    matchOption: string,
+    option: string
+  ) => {
+    const rowData = params.node.data; // Lấy dữ liệu dòng hiện tại
+    const isMatched = checkFieldEquality(rowData, field1, field2); // Kiểm tra nếu hai trường khớp
+
+    // Dựa trên matchOption và option, quyết định màu sắc chữ cho ô
+    if (matchOption === "all_match" && option === "all_list") {
+      return { color: isMatched ? "green" : "red" }; // Màu xanh nếu khớp, màu đỏ nếu không khớp
+    } else if (matchOption === "matched" && option === "all_list") {
+      return isMatched ? { color: "green" } : null; // Tô màu xanh nếu khớp
+    } else if (matchOption === "unmatched" && option === "all_list") {
+      return !isMatched ? { color: "red" } : null; // Tô màu đỏ nếu không khớp
+    } else if (
+      matchOption === "all_match" &&
+      (option === "manifest" || option === "spb")
+    ) {
+      const hasValidCntrNo = rowData.mCntrNo || rowData.cCntrNo; // Kiểm tra giá trị mCntrNo hoặc cCntrNo
+      if (hasValidCntrNo) {
+        return { color: isMatched ? "green" : "red" }; // Áp dụng màu sắc nếu có giá trị cntrNo
+      }
+      return null; // Nếu không có giá trị, không đổi màu
+    } else if (
+      (matchOption === "matched" || matchOption === "unmatched") &&
+      (option === "manifest" || option === "spb")
+    ) {
+      const hasValidCntrNo = rowData.mCntrNo || rowData.cCntrNo;
+      if (hasValidCntrNo) {
+        return { color: isMatched ? "green" : "red" };
+      }
+      return null;
+    }
+
+    return null;
+  };
+  // ColumnDefs
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -128,65 +159,279 @@ const Reconcile: React.FC = () => {
         headerName: t("reconcile"),
         cellStyle: { display: "flex", justifyContent: "center" },
       },
-      { field: "cntrNo", headerName: t("cntrNo") },
       {
-        field: "oprCD",
+        field: "mCntrNo",
+        headerName: t("cntrNo"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCntrNo",
+            "cCntrNo",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mOprID",
         headerName: t("oprCD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mOprID",
+            "cOprID",
+            matchOption,
+            option
+          );
+        },
       },
-      { field: "localSZPT", headerName: t("localSZPT") },
-      { field: "isoSZTP", headerName: t("isoSZTP") },
-      { field: "status", headerName: t("status") },
-      { field: "cmdWeight", headerName: t("cmdWeight") },
-      { field: "cCangXD", headerName: t("cCangXD") },
-      { field: "pod", headerName: t("pod") },
-      { field: "fpod", headerName: t("fpod") },
       {
-        field: "cntrClass",
+        field: "mLocalSZPT",
+        headerName: t("size"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mLocalSZPT",
+            "cLocalSZPT",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mISO_SZTP",
+        headerName: t("isoSize"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mISO_SZTP",
+            "cISO_SZTP",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mStatus",
+        headerName: t("status"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mStatus",
+            "cStatus",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mCMDWeight",
+        headerName: t("cmdWeight"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCMDWeight",
+            "cCMDWeight",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mcCangXD",
+        headerName: t("cCangXD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mcCangXD",
+            "cPort_CD",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mPOD",
+        headerName: t("pod"),
+        cellStyle: (params) => {
+          return applyTextColor(params, "mPOD", "cPOD", matchOption, option);
+        },
+      },
+      {
+        field: "mFPOD",
+        headerName: t("fpod"),
+        cellStyle: (params) => {
+          return applyTextColor(params, "mFPOD", "cFPOD", matchOption, option);
+        },
+      },
+      {
+        field: "mCntrClass",
         headerName: t("cntrClass"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCntrClass",
+            "cCntrClass",
+            matchOption,
+            option
+          );
+        },
       },
       {
-        field: "dMethodCD",
+        field: "mDMethod_CD",
         headerName: t("dMethodCD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mDMethod_CD",
+            "cDMethod_CD",
+            matchOption,
+            option
+          );
+        },
       },
       {
-        field: "cjModeCD",
+        field: "mCJMode_CD",
         headerName: t("cjModeCD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCJMode_CD",
+            "cCJMode_CD",
+            matchOption,
+            option
+          );
+        },
       },
       {
-        field: "cargoTypeCD",
+        field: "mCARGO_TYPE",
         headerName: t("cargoTypeCD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCARGO_TYPE",
+            "cCARGO_TYPE",
+            matchOption,
+            option
+          );
+        },
       },
-      { field: "isLocal", headerName: t("isLocal") },
-      { field: "class", headerName: t("class") },
-      { field: "unno", headerName: t("unno") },
-      { field: "temperature", headerName: t("temperature") },
       {
-        field: "transistCD",
+        field: "mIsLocal",
+        headerName: t("isLocal"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mIsLocal",
+            "cIsLocal",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mCLASS",
+        headerName: "CLASS",
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCLASS",
+            "cCLASS",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mUNNO",
+        headerName: "UNNO",
+        cellStyle: (params) => {
+          return applyTextColor(params, "mUNNO", "cUNNO", matchOption, option);
+        },
+      },
+      {
+        field: "mTemperature",
+        headerName: t("temperature"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mTemperature",
+            "cTemperature",
+            matchOption,
+            option
+          );
+        },
+      },
+      {
+        field: "mTransist",
+        headerName: t("transistCD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mTransist",
+            "cTransist",
+            matchOption,
+            option
+          );
+        },
+      },
+      { field: "cCntrNo", headerName: t("cntrNo") },
+      { field: "cOprID", headerName: t("oprCD") },
+      { field: "cLocalSZPT", headerName: t("size") },
+      { field: "cISO_SZTP", headerName: t("isoSize") },
+      { field: "cStatus", headerName: t("status") },
+      { field: "cCMDWeight", headerName: t("cmdWeight") },
+      { field: "cPort_CD", headerName: t("cCangXD") },
+      { field: "cPOD", headerName: t("pod") },
+      { field: "cFPOD", headerName: t("fpod") },
+      { field: "cCntrClass", headerName: t("cntrClass") },
+      { field: "cDMethod_CD", headerName: t("dMethodCD") },
+      { field: "cCJMode_CD", headerName: t("cjModeCD") },
+      { field: "cCARGO_TYPE", headerName: t("cargoTypeCD") },
+      { field: "cIsLocal", headerName: t("isLocal") },
+      { field: "cCLASS", headerName: "CLASS" },
+      { field: "cUNNO", headerName: "UNNO" },
+      {
+        field: "cTemperature",
+        headerName: t("temperature"),
+      },
+      {
+        field: "cTransist",
         headerName: t("transistCD"),
       },
-      { field: "cntrNo", headerName: t("cntrNo") },
-      { field: "oprCD", headerName: t("oprCD") },
-      { field: "localSZPT", headerName: t("localSZPT") },
-      { field: "isoSZTP", headerName: t("isoSZTP") },
-      { field: "status", headerName: t("status") },
-      { field: "cmdWeight", headerName: t("cmdWeight") },
-      { field: "cCangXD", headerName: t("cCangXD") },
-      { field: "pod", headerName: t("pod") },
-      { field: "fpod", headerName: t("fpod") },
-      {
-        field: "classMode.className",
-        headerName: t("cntrClass"),
-      },
-      { field: "cjModeCD", headerName: t("cjModeCD") },
-      { field: "cargoTypeCD", headerName: t("cargoTypeCD") },
-      { field: "isLocal", headerName: t("isLocal") },
-      { field: "class", headerName: t("class") },
-      { field: "unno", headerName: t("unno") },
-      { field: "temperature", headerName: t("temperature") },
-      { field: "transistCD", headerName: t("transistCD") },
+      // Another fields
+      // { field: "cTerm", headerName: t("cTerm") },
+      // { field: "cbo_cIsLocal", headerName: t("cbo_cIsLocal") },
+      // { field: "cbo_cCARGO_TYPE", headerName: t("cbo_cCARGO_TYPE") },
+      // { field: "cbo_cCJMode_CD", headerName: t("cbo_cCJMode_CD") },
+      // { field: "cbo_cDMethod_CD", headerName: t("cbo_cDMethod_CD") },
+      // { field: "cbo_cCntrClass", headerName: t("cbo_cCntrClass") },
+      // { field: "cbo_mTransist", headerName: t("cbo_mTransist") },
+      // { field: "cbo_mIsLocal", headerName: t("cbo_mIsLocal") },
+      // { field: "cbo_mCARGO_TYPE", headerName: t("cbo_mCARGO_TYPE") },
+      // { field: "mTerm", headerName: t("term") },
+      // { field: "cbo_mCntrClass", headerName: t("cbo_mCntrClass") },
+      // { field: "cbo_mDMethod_CD", headerName: t("cbo_mDMethod_CD") },
+      // { field: "cbo_mCJMode_CD", headerName: t("cbo_mCJMode_CD") },
+      // { field: "cbo_cTransist", headerName: t("cbo_cTransist") },
+      // { field: "mrowguid", headerName: t("mrowguid") },
+      // { field: "crowguid", headerName: t("crowguid") },
+      // { field: "mSealNo", headerName: t("mSealNo") },
+      // { field: "mSealNo1", headerName: t("mSealNo1") },
+      // { field: "mSealNo2", headerName: t("mSealNo2") },
+      // { field: "mHIns_CD", headerName: t("mHIns_CD") },
+      // { field: "mBLNo", headerName: t("mBLNo") },
+      // { field: "cCMStatus", headerName: t("cCMStatus") },
     ],
-    [t]
+    [t, matchOption, option, applyTextColor]
   );
+  // Search
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -196,11 +441,6 @@ const Reconcile: React.FC = () => {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
-  }, []);
-
-  // Search
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
   }, []);
 
   if (!isClient) {
@@ -231,7 +471,7 @@ const Reconcile: React.FC = () => {
               }}
             >
               <Col span={24}>
-                <Form.Item name="matchOption">
+                <Form.Item name="matchOption" initialValue="all_match">
                   <Radio.Group>
                     <Radio value="all_match">{t("all")}</Radio>
                     <Radio value="matched">{t("fit")}</Radio>
@@ -240,7 +480,7 @@ const Reconcile: React.FC = () => {
                 </Form.Item>
               </Col>
               <Col span={24}>
-                <Form.Item name="option">
+                <Form.Item name="option" initialValue="all_list">
                   <Radio.Group>
                     <Radio value="all_list">{t("all")}</Radio>
                     <Radio value="spb">SBP</Radio>
@@ -252,18 +492,18 @@ const Reconcile: React.FC = () => {
               </Col>
             </Form.Item>
 
-            <Form.Item name="oprCD" style={{ flexGrow: 1 }}>
+            <Form.Item name="oprCD" style={{ flexGrow: 1, flexShrink: 0 }}>
               <CoperatorSelect
                 isOpr
-                style={{ width: "100%", height: "36px" }}
-                placeholder={`${t("operator")}`}
+                style={{ minWidth: "100px", height: "36px" }}
+                label={`${t("operator")}`}
               />
             </Form.Item>
 
-            <Form.Item name="status" style={{ flexGrow: 1 }}>
+            <Form.Item name="status" style={{ flexGrow: 1, flexShrink: 0 }}>
               <Cselect
-                style={{ width: "100%", height: "36px" }}
-                placeholder={`${t("full/empty")}`}
+                style={{ minWidth: "100px", height: "36px" }}
+                label={`${t("full/empty")}`}
                 options={[
                   { value: "F", label: "Full" },
                   { value: "E", label: "Empty" },
@@ -286,7 +526,6 @@ const Reconcile: React.FC = () => {
                 whiteSpace: "nowrap",
                 flexShrink: 0,
               }}
-              onClick={() => fetchDataCus(searchTerm)}
             >
               <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
             </Button>
@@ -304,6 +543,13 @@ const Reconcile: React.FC = () => {
                 whiteSpace: "nowrap",
                 flexShrink: 0,
               }}
+              onClick={() => {
+                const updatedData = rowData.map((row) => ({
+                  ...row,
+                  hasCompared: true,
+                }));
+                setRowData(updatedData);
+              }}
             >
               {t("checkall")}
             </Button>
@@ -316,7 +562,11 @@ const Reconcile: React.FC = () => {
                 marginBottom: 12,
               }}
             >
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
             </div>
 
             <AgGridComponent

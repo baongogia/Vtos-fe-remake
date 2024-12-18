@@ -1997,6 +1997,11 @@
     "norowdel": "Không có dòng nào được chọn để xóa."
   },
   "FinalLoadList": {
+    "all": "Tất cả",
+    "inYard": "Đã có trong bãi",
+    "notReturn": "Đã có lệnh và chưa về",
+    "notRegister": "Chưa đăng ký lệnh",
+    "exported": "Đã xuất",
     "searchCont": "Tìm kiếm cont",
     "totalcont": "Tổng số container",
     "totalteu": "Tổng số TEU",

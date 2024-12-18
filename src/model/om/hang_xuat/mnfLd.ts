@@ -7,7 +7,7 @@ export interface dtoMnfLd {
   id?: number | null;
   code?: number;
   quantity: number;
-  shipKey: string;
+  shipKey?: string | null;
   cntrClass: string;
   cntrNo: string;
   isIE?: string | null;

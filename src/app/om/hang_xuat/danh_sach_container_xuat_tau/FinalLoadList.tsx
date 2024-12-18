@@ -7,8 +7,10 @@ import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCargoType, getStateMode, getTransit } from "@/services/ca/api";
 import {
@@ -42,13 +44,27 @@ interface FinalLoadListProps {
   activeTabKey: string;
 }
 
+interface FormValues {
+  shipKey?: string;
+  contType?: string;
+  contSize?: string;
+  statusSelected?: number;
+  cjMode?: string;
+  cntrNo?: string;
+  pod?: string;
+  cargoTypeCD?: string;
+  oprCD?: string;
+  isLocal?: string;
+  status?: string;
+}
+
 const FinalLoadList: React.FC<FinalLoadListProps> = ({
   shipKey,
   activeTabKey,
 }) => {
   console.log(activeTabKey);
-  const t = useTranslations("FinalLoadList");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("FinalLoadList");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCntrDetails[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
@@ -60,38 +76,23 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   const [data] = useState([
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
-  const [totalContainers, setTotalContainers] = useState(0);
-  const [totalWeight, setTotalWeight] = useState(0);
-  const [contCount, setContCount] = useState({
-    "20E": 0,
-    "20F": 0,
-    "40E": 0,
-    "40F": 0,
-    "45E": 0,
-    "45F": 0,
-  });
+  const [contCount, setContCount] = useState<dataTotal | undefined>();
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
   const [stateMode, setStateMode] = useState<string[]>([]);
-  // const [cntrNo, setCntrNo] = useState<string[]>([]);
-  // const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
-  // const toggleModal = () => {
-  //   if (isSearchContainerOpen) {
-  //     setIsSearchContainerOpen(true);
-  //     setTimeout(() => {
-  //       setIsSearchContainerOpen(false);
-  //     }, 500);
-  //   } else {
-  //     setIsSearchContainerOpen(true);
-  //   }
-  // };
+  const [rowSelected, setRowSelected] = useState<number>(0);
+
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -101,129 +102,127 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
       setTransitOptions(
         transitRes.data.data.map((item: any) => item.transitCD)
       );
-      const stateModes = await getStateMode();
-      setStateMode(stateModes.data.data.map((item: any) => item.stateCode));
+      const stateRes = await getStateMode();
+      setStateMode(stateRes.data.data.map((item: any) => item.stateCode));
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   }, []);
 
   // Search function
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getCntrDetails();
-      const allData = res.data.data; // Retrieve all data
-      const filteredByShipKey = shipKey
-        ? allData.filter((item: dtoCntrDetails) => item.shipKey === shipKey)
-        : [];
-      const filteredData = searchText
-        ? filteredByShipKey.filter(
-            (item: dtoCntrDetails) =>
-              item?.cntrNo &&
-              item.cntrNo.toLowerCase().includes(searchText.toLowerCase())
-          )
-        : filteredByShipKey;
-      setrowDataTemp(allData);
-      setRowData(filteredData);
-      fetchAllOptions();
-    } catch (error: any) {
-      toast.error(error.response.data);
+  const fetchData = async (
+    shipKey?: string,
+    contType?: string,
+    contSize?: string,
+    statusSelected?: number,
+    cjMode?: string,
+    cntrNo?: string,
+    pod?: string,
+    cargoTypeCD?: string,
+    oprCD?: string,
+    isLocal?: string,
+    status?: string
+  ) => {
+    if (!shipKey) {
+      toast.warning(mes("warning.selectShipFirst"));
+      return;
     }
-  };
-
-  const handleQuery = async () => {
     try {
-      const values = await form.validateFields();
-      const contSize = values.contSize;
-      const cjMode = values.cjMode;
-      const searchFilter = Object.keys(values)
-        .filter(
-          (key) =>
-            values[key] !== undefined &&
-            values[key] !== null &&
-            values[key] !== "" &&
-            key !== "contSize" &&
-            key !== "cjMode"
-        )
-        .map((key) => ({
-          key,
-          type: FilterOperationType.IContains,
-          value: values[key],
-        }));
-
-      const res = await getCntrDetails(searchFilter, contSize, cjMode);
-      const fetchedData = res.data.data;
-      setTotalContainers(fetchedData.length);
-      const totalWeightSum = fetchedData.reduce(
-        (sum: number, item: any) => sum + (parseFloat(item.cmdWeight) || 0),
-        0
-      );
-      setTotalWeight(totalWeightSum);
-      if (
-        fetchedData.some((item: dtoCntrDetails) => item.shipKey === shipKey)
-      ) {
-        const filteredData = fetchedData.filter(
-          (item: dtoCntrDetails) => item.shipKey === shipKey
-        );
-        setrowDataTemp(filteredData);
-        setRowData(filteredData);
-        const newCount = {
-          "20E": 0,
-          "20F": 0,
-          "40E": 0,
-          "40F": 0,
-          "45E": 0,
-          "45F": 0,
-        };
-
-        filteredData.forEach((item: any) => {
-          const isoSizeType = item.isoSZTP;
-          const status = item.status;
-          if (isoSizeType.startsWith("2") && status === "F") {
-            newCount["20F"] += 1;
-          } else if (isoSizeType.startsWith("2") && status === "E") {
-            newCount["20E"] += 1;
-          } else if (isoSizeType.startsWith("40") && status === "F") {
-            newCount["40F"] += 1;
-          } else if (isoSizeType.startsWith("40") && status === "E") {
-            newCount["40E"] += 1;
-          } else if (isoSizeType.startsWith("45") && status === "F") {
-            newCount["45F"] += 1;
-          } else if (isoSizeType.startsWith("45") && status === "E") {
-            newCount["45E"] += 1;
-          }
+      const searchFilter: any = [];
+      if (shipKey)
+        searchFilter.push({
+          key: "shipKey",
+          type: "ilike",
+          value: shipKey,
         });
-        setContCount(newCount);
-      } else {
-        console.log("No data matches the current shipKey in localStorage.");
-        setRowData([]);
+      if (cntrNo) {
+        searchFilter.push({
+          key: "cntrNo",
+          type: FilterOperationType.IContains,
+          value: cntrNo,
+        });
       }
-    } catch (error) {
-      console.log(error);
+      if (pod) {
+        searchFilter.push({
+          key: "pod",
+          type: FilterOperationType.IContains,
+          value: pod,
+        });
+      }
+      if (cargoTypeCD) {
+        searchFilter.push({
+          key: "cargoTypeCD",
+          type: FilterOperationType.IContains,
+          value: cargoTypeCD,
+        });
+      }
+      if (oprCD) {
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.IContains,
+          value: oprCD,
+        });
+      }
+      if (isLocal) {
+        searchFilter.push({
+          key: "isLocal",
+          type: FilterOperationType.IContains,
+          value: isLocal,
+        });
+      }
+      if (status) {
+        searchFilter.push({
+          key: "status",
+          type: FilterOperationType.IContains,
+          value: status,
+        });
+      }
+      if (statusSelected) {
+        searchFilter.push({
+          key: "statusSelected",
+          type: FilterOperationType.IContains,
+          value: statusSelected,
+        });
+      }
+      const res = await getCntrDetails(
+        searchFilter,
+        contSize,
+        cjMode,
+        contType
+      );
+      const data = res.data.data.data;
+      setRowData(data);
+      setrowDataTemp(data);
+      setContCount(res.data.sumCont);
+    } catch (error: any) {
+      toast.error("Error fetching data" + error);
     }
   };
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-  useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
 
-  //Tách ra từng phần của cPosition
-  // function parseYardPosition(yardPosition: string): {
-  //   cBlock: string | null;
-  //   cBay: string | null;
-  //   cRow: string | null;
-  //   cTier: string | null;
-  // } {
-  //   const parts = yardPosition.split("-");
-  //   return {
-  //     cBlock: parts[0] || null,
-  //     cBay: parts[1] || null,
-  //     cRow: parts[2] || null,
-  //     cTier: parts[3] || null,
-  //   };
-  // }
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = shipKey;
+    fetchData(
+      shipKeyFromForm,
+      values.contType,
+      values.contSize,
+      values.statusSelected,
+      values.cjMode,
+      values.cntrNo,
+      values.pod,
+      values.cargoTypeCD,
+      values.oprCD,
+      values.isLocal,
+      values.status
+    );
+    fetchAllOptions();
+  };
 
   const validateRowData = useCallback(
     (data: dtoCntrDetails): boolean => {
@@ -276,30 +275,50 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
     }
   }, [validationErrors]);
 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
+  // Track value changes
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.cntrNo !== event.data.cntrNo
+      const id = event.data.id; // Lấy id của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      const newValue = event.newValue; // Giá trị mới
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
         );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.code !== event.data.code);
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.cntrNo);
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
-        );
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.code);
+        const duplicates = allCusIDs
+          .filter((id, index) => allCusIDs.indexOf(id) !== index)
+          .map(String);
 
         // Update duplicateCusIDs with only duplicate IDs
-        setDuplicateCusIDs(
-          Array.from(
-            new Set(
-              duplicates.filter(
-                (id): id is string => id !== null && id !== undefined
-              )
-            )
-          )
-        );
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         if (gridRef.current) {
           gridRef.current.api.refreshCells({ force: true });
@@ -360,6 +379,15 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
         },
         editable: true,
+        valueSetter: (params: any) => {
+          const value = params.newValue;
+          const [cBlock, cBay, cRow, cTier] = value.split("-");
+          params.data.cBlock = cBlock;
+          params.data.cBay = cBay;
+          params.data.cRow = cRow;
+          params.data.cTier = cTier;
+          return true;
+        },
       },
       { headerName: t("returnStatus"), field: "bTraLai", editable: true },
       {
@@ -437,7 +465,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
       },
       { headerName: t("deliveryPort"), field: "terminalCD", editable: true },
     ],
-    [t, cargoType, transitOptions]
+    [t, cargoType, transitOptions, stateMode]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -482,8 +510,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         const isUpdated = rowDataTemp.some(
           (existing) => existing.cntrNo === row.cntrNo
         );
-        if (isUpdated && !updatedRowIds.has(row.cntrNo ?? "")) {
-          updatedRowIds.add(row.cntrNo ?? "");
+        if (isUpdated && !updatedRowIds.has(row.cntrNo || "")) {
+          updatedRowIds.add(row.cntrNo || "");
           return true;
         }
         return false;
@@ -511,8 +539,14 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
-              await addListCntrDetailsExport(row);
+              // Filter out empty or undefined values from the row
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== undefined && value !== ""
+                )
+              ) as dtoCntrDetails;
+              filteredRow.shipKey = shipKey;
+              await addListCntrDetailsExport(filteredRow);
             })
           );
           toast.success(
@@ -523,161 +557,14 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow: dtoCntrDetails = {
-                ...row,
-                code: row.code,
-                cntrNo: row.cntrNo,
-                status: row.status,
-                blNo: row.blNo,
-                sealNo: row.sealNo,
-                sealNo1: row.sealNo1,
-                sealNo2: row.sealNo2,
-                portCD: row.portCD,
-                oprCD1: row.oprCD1,
-                oprCD: row.oprCD,
-                cmdCD: row.cmdCD,
-                cBlock: row.cBlock,
-                cBay: row.cBay,
-                cRow: row.cRow,
-                cTier: row.cTier,
-                bayIdx: row.bayIdx,
-                rowIdx: row.rowIdx,
-                cArea: row.cArea,
-                invNo: row.invNo,
-                note: row.note,
-                oldShipKey: row.oldShipKey,
-                imVoy: row.imVoy,
-                exVoy: row.exVoy,
-                pod: row.pod,
-                fPod: row.fPod,
-                isImLocal: row.isImLocal,
-                isExLocal: row.isExLocal,
-                cmStatus: row.cmStatus,
-                cXBay: row.cXBay,
-                cXRow: row.cXRow,
-                cXTier: row.cXTier,
-                shipCD: row.shipCD,
-                shipYear: row.shipYear,
-                shipVoy: row.shipVoy,
-                isOnBoard: row.isOnBoard,
-                localSZPT: row.localSZPT,
-                isoSZTP: row.isoSZTP,
-                temperature: row.temperature,
-                dgCD: row.dgCD,
-                cWeight: row.cWeight,
-                cmdWeight: row.cmdWeight,
-                source: row.source,
-                eirNo: row.eirNo,
-                isIE: row.isIE,
-                bTLHQHN: row.bTLHQHN,
-                tkhnNo: row.tkhnNo,
-                bTLHQHX: row.bTLHQHX,
-                tkhxNo: row.tkhxNo,
-                hInCD: row.hInCD,
-                bookingNo: row.bookingNo,
-                retLocation: row.retLocation,
-                truckNo: row.truckNo,
-                isCompXT: row.isCompXT,
-                lEquipment: row.lEquipment,
-                dEquipment: row.dEquipment,
-                tractor: row.tractor,
-                cKhungXe: row.cKhungXe,
-                wgtGrp: row.wgtGrp,
-                fireCD: row.fireCD,
-                shiftTime: row.shiftTime,
-                shiftType: row.shiftType,
-                isTruckBarge: row.isTruckBarge,
-                equNo: row.equNo,
-                cTLHQ: row.cTLHQ,
-                ssOderNo: row.ssOderNo,
-                stuffCHK: row.stuffCHK,
-                unStuffCHK: row.unStuffCHK,
-                unno: row.unno,
-                class: row.class,
-                dgCHK: row.dgCHK,
-                cmplCHK: row.cmplCHK,
-                bargeCD: row.bargeCD,
-                bargeYear: row.bargeYear,
-                bargeCallSeq: row.bargeCallSeq,
-                oogTop: row.oogTop,
-                oogLeft: row.oogLeft,
-                oogRight: row.oogRight,
-                oogBack: row.oogBack,
-                oogFront: row.oogFront,
-                ssrMORE: row.ssrMORE,
-                eirSeq: row.eirSeq,
-                fl1: row.fl1,
-                fl2: row.fl2,
-                fl3: row.fl3,
-                workerCD: row.workerCD,
-                term: row.term,
-                gatePlate: row.gatePlate,
-                batch: row.batch,
-                emptyOrder: row.emptyOrder,
-                sttMNF: row.sttMNF,
-                terminalCD: row.terminalCD,
-                specialWarnMsg: row.specialWarnMsg,
-                truckGW: row.truckGW,
-                trailerNumber: row.trailerNumber,
-                repaireStatus: row.repaireStatus,
-                contCondition: row.contCondition,
-                vent: row.vent,
-                ventUnit: row.ventUnit,
-                terHoldReason: row.terHoldReason,
-                engineStatus: row.engineStatus,
-                cableStatus: row.cableStatus,
-                currentTemperature: row.currentTemperature,
-                vgm: row.vgm,
-                shipmentMode: row.shipmentMode,
-                cntrSeq: row.cntrSeq,
-                billCHK: row.billCHK,
-                isXuatTau: row.isXuatTau,
-                sessionOcrIn: row.sessionOcrIn,
-                sessionOcrOut: row.sessionOcrOut,
-                sessionOcr: row.sessionOcr,
-                gnrlCD: row.gnrlCD,
-                ageDate: row.ageDate,
-                contClassifyCD: row.contClassifyCD,
-                specialWarnCHK: row.specialWarnCHK,
-                hasCompared: row.hasCompared,
-                isCancelLKH: row.isCancelLKH,
-                bTraLai: row.bTraLai,
-                terHoldCHK: row.terHoldCHK,
-                isRepair: row.isRepair,
-                isScreening: row.isScreening,
-                isClean: row.isClean,
-                dateIn: row.dateIn,
-                dateOut: row.dateOut,
-                dNgMienLuu: row.dNgMienLuu,
-                berthDate: row.berthDate,
-                atd: row.atd,
-                issueDate: row.issueDate,
-                expDate: row.expDate,
-                dateOnBoard: row.dateOnBoard,
-                weightDate: row.weightDate,
-                tkhnDate: row.tkhnDate,
-                tkhxDate: row.tkhxDate,
-                terHoldDate: row.terHoldDate,
-                shipKey: row.shipKey,
-                cargoTypeCD: row.cargoTypeCD,
-                dMethodCD: row.dMethodCD,
-                dMethodOutCD: row.dMethodOutCD,
-                cjModeCD: row.cjModeCD,
-                cjModeOutCD: row.cjModeOutCD,
-                cusCD: row.cusCD,
-                cntrClassCD: row.cntrClassCD,
-                transistCD: row.transistCD,
-                isLocal: row.isLocal,
-                createdBy: row.createdBy,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data,
               };
-              await updateCntrDetailsExport(
-                row.id,
-                updatedRow as dtoCntrDetails
-              );
+              await updateCntrDetailsExport(row.id, updateData);
             })
           );
+          setChangedValues([]);
           toast.success(
             mes("success.customersUpdated", { count: updatedRows.length })
           );
@@ -693,7 +580,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         );
         setEditedRows([]);
         setDuplicateCusIDs([]);
-        fetchDataCus();
+        fetchData(shipKey);
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -702,7 +589,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchData]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -712,150 +599,42 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const currentRowCount = rowData.length;
       const newRows: dtoCntrDetails[] = [];
       for (let i = 0; i < newRowsCount; i++) {
-        // if (rowData.yardPosition) {
-        //   const parsedFields = parseYardPosition(yardPosition);
-        // }
+        const yardPosition = ""; // Initialize yardPosition as an empty string or any default value
+        const [cBlock, cBay, cRow, cTier] = yardPosition.split("-");
         newRows.push({
-          code: currentRowCount + i + 1,
-          cntrNo: null,
-          status: null,
-          blNo: null,
-          sealNo: null,
-          portCD: null,
-          oprCD1: null,
-          oprCD: null,
-          cmdCD: null,
-          cBlock: null,
-          cBay: null,
-          cRow: null,
-          cTier: null,
-          bayIdx: null,
-          rowIdx: null,
-          cArea: null,
-          invNo: null,
-          note: null,
-          oldShipKey: null,
-          imVoy: null,
-          exVoy: null,
-          pod: null,
-          fPod: null,
-          isImLocal: null,
-          isExLocal: null,
-          cmStatus: null,
-          cXBay: null,
-          cXRow: null,
-          cXTier: null,
-          shipCD: null,
-          shipYear: null,
-          shipVoy: null,
-          isOnBoard: null,
-          localSZPT: null,
-          isoSZTP: null,
-          temperature: null,
-          dgCD: null,
-          cWeight: null,
-          cmdWeight: null,
-          source: null,
-          eirNo: null,
-          isIE: null,
-          bTLHQHN: null,
-          tkhnNo: null,
-          bTLHQHX: null,
-          tkhxNo: null,
-          hInCD: null,
-          bookingNo: null,
-          retLocation: null,
-          truckNo: null,
-          isCompXT: null,
-          lEquipment: null,
-          dEquipment: null,
-          tractor: null,
-          cKhungXe: null,
-          wgtGrp: null,
-          fireCD: null,
-          shiftTime: null,
-          shiftType: null,
-          isTruckBarge: null,
-          equNo: null,
-          cTLHQ: null,
-          ssOderNo: null,
-          stuffCHK: null,
-          unStuffCHK: null,
-          unno: null,
-          class: null,
-          dgCHK: null,
-          cmplCHK: null,
-          bargeCD: null,
-          bargeYear: null,
-          bargeCallSeq: null,
-          oogTop: null,
-          oogLeft: null,
-          oogRight: null,
-          oogBack: null,
-          oogFront: null,
-          ssrMORE: null,
-          eirSeq: null,
-          fl1: null,
-          fl2: null,
-          fl3: null,
-          workerCD: null,
-          term: null,
-          gatePlate: null,
-          batch: null,
-          emptyOrder: null,
-          sttMNF: null,
-          terminalCD: "",
-          specialWarnMsg: null,
-          truckGW: null,
-          trailerNumber: null,
-          repaireStatus: null,
-          contCondition: null,
-          vent: null,
-          ventUnit: null,
-          terHoldReason: null,
-          engineStatus: null,
-          cableStatus: null,
-          currentTemperature: null,
-          vgm: false,
-          shipKey: shipKey,
-          shipmentMode: null,
-          cntrSeq: null,
-          billCHK: null,
-          isXuatTau: null,
-          sessionOcrIn: null,
-          sessionOcrOut: null,
-          sessionOcr: null,
-          gnrlCD: null,
-          ageDate: null,
-          contClassifyCD: null,
-          specialWarnCHK: false,
-          hasCompared: false,
           isCancelLKH: false,
+          cntrNo: "",
+          cmStatus: "",
+          oprCD: "",
+          localSZPT: "",
+          isoSZTP: "",
+          status: "",
+          cBlock: cBlock || "",
+          cBay: cBay || "",
+          cRow: cRow || "",
+          cTier: cTier || "",
           bTraLai: false,
-          terHoldCHK: false,
-          isRepair: false,
-          isScreening: false,
-          isClean: false,
-          dateIn: null,
-          dateOut: null,
-          dNgMienLuu: null,
-          berthDate: null,
-          atd: null,
-          issueDate: null,
-          expDate: null,
-          dateOnBoard: null,
-          weightDate: null,
-          tkhnDate: null,
-          tkhxDate: null,
-          terHoldDate: null,
-          cargoTypeCD: null,
-          cusCD: null,
+          bookingNo: "",
+          cjModeOutCD: "",
+          portCD: "",
+          pod: "",
+          fPod: "",
+          cWeight: "",
+          vgm: false,
           cntrClassCD: "",
-          transistCD: null,
-          isLocal: null,
+          unno: "",
+          currentTemperature: "",
+          sealNo: "",
+          sealNo1: "",
+          cusCD: "",
+          cargoTypeCD: "",
+          isLocal: "",
+          note: "",
+          cTLHQ: "",
+          transistCD: "",
+          terminalCD: "",
         });
       }
       // Use unshift to add new rows to the top
@@ -887,7 +666,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
         );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
+        fetchData();
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -932,204 +711,197 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
               className=""
             >
               {/* Select */}
-              <Form style={{ marginTop: "16px" }} form={form}>
-                <div style={{ marginBottom: "-12px" }} className="">
-                  {/* Select */}
-                  <Row
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      height: "37px",
-                    }}
-                    gutter={12}
-                  >
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item name="status">
-                        <Cselect
-                          label={t("status")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                          options={[
-                            { value: "F", label: "Full" },
-                            { value: "E", label: "Empty" },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item name="cntrNo">
-                        <CInputLabel
-                          label={t("containernumber")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item name="pod">
-                        <CPodSelect
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                          label={t("dischargePort")}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={4}>
-                      <Form.Item name="cargoTypeCD">
-                        <CcargoTypeSelect
-                          label={t("protype")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col className="gutter-row" span={5}>
-                      <Form.Item name="oprCD">
-                        <CoperatorSelect
-                          isOpr
-                          label={t("operator")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                  {/* Radio checkbox */}
-                  <Row
-                    style={{
-                      marginTop: "12px",
-                    }}
-                    gutter={12}
-                  >
-                    {[
-                      {
-                        span: 5,
-                        title: t("size"),
-                        name: "contSize",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "20", label: "20" },
-                          { value: "40", label: "40" },
-                          { value: "45", label: "45" },
-                        ],
-                      },
-                      {
-                        span: 6,
-                        title: t("method"),
-                        name: "cjMode",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "XTAU", label: t("exportport") },
-                          { value: "XGTH", label: t("exportstraight") },
-                        ],
-                      },
-                      {
-                        span: 5,
-                        title: t("domesticForeign"),
-                        name: "isLocal",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "L", label: t("domestic") },
-                          { value: "F", label: t("foreign") },
-                        ],
-                      },
-                      {
-                        span: 5,
-                        title: t("full/empty"),
-                        name: "status",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "F", label: "F" },
-                          { value: "E", label: "E" },
-                        ],
-                      },
-                    ].map((item, index) => (
-                      <Col key={index} className="gutter-row" span={item.span}>
-                        <div
-                          style={{
-                            border: "1px solid #d9d9d9",
-                            padding: "10px",
-                            height: "70%",
-                            borderRadius: "4px",
-                          }}
-                        >
-                          <h4>{item.title}</h4>
-                          <Form.Item name={item.name}>
-                            <Radio.Group
-                              style={{ display: "flex", gap: "12px" }}
-                            >
-                              {item.options.map((option, idx) => (
-                                <Radio key={idx} value={option.value}>
-                                  {option.label}
-                                </Radio>
-                              ))}
-                            </Radio.Group>
-                          </Form.Item>
-                        </div>
-                      </Col>
-                    ))}
-                    {/* <Col
-                      className="gutter-row"
-                      span={3}
-                      style={{
-                        paddingTop: "34px",
-                      }}
-                    >
-                      <Cbutton
-                        origin={{
-                          bgcolor: "#FFF",
-                          color: "#5DC9EF",
-                          hoverBgColor: "#5DC9EF",
-                          hoverColor: "#fff",
-                          border: "1px solid #5DC9EF",
+              <Form
+                form={form}
+                onFinish={onFinish}
+                className="from-quey"
+                layout="vertical"
+              >
+                {/* Select */}
+                <Row
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginTop: "12px",
+                  }}
+                  gutter={12}
+                >
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="statusSelected" style={{ margin: 0 }}>
+                      <Cselect
+                        label={t("status")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
                         }}
-                        onClick={toggleModal}
-                      >
-                        {t("searchCont")}
-                      </Cbutton>
-                      <SearchContainer
-                        isOpen={isSearchContainerOpen}
-                        onClose={() => setIsSearchContainerOpen(false)}
-                        onSubmit={(data) => {
-                          setCntrNo(data);
-                          setIsSearchContainerOpen(false);
-                          form.submit();
+                        options={[
+                          { value: "1", label: t("all") },
+                          { value: "2", label: t("inYard") },
+                          { value: "3", label: t("notReturn") },
+                          { value: "4", label: t("notRegister") },
+                          { value: "5", label: t("exported") },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                      <CInputLabel
+                        label={t("containernumber")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
                         }}
                       />
-                      <span
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="pod" style={{ margin: 0 }}>
+                      <CPodSelect
                         style={{
-                          paddingLeft: "4px",
-                          paddingRight: "12px",
+                          width: "100%",
+                          height: "36px",
+                        }}
+                        label={t("dischargePort")}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={4}>
+                    <Form.Item name="cargoTypeCD" style={{ margin: 0 }}>
+                      <CcargoTypeSelect
+                        label={t("protype")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="oprCD" style={{ margin: 0 }}>
+                      <CoperatorSelect
+                        isOpr
+                        label={t("operator")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                {/* Radio checkbox */}
+                <Row
+                  style={{
+                    marginTop: "12px",
+                  }}
+                  gutter={12}
+                >
+                  {[
+                    {
+                      span: 5,
+                      title: t("size"),
+                      name: "contSize",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "20", label: "20" },
+                        { value: "40", label: "40" },
+                        { value: "45", label: "45" },
+                      ],
+                    },
+                    {
+                      span: 6,
+                      title: t("method"),
+                      name: "cjMode",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "XTAU", label: t("exportport") },
+                        { value: "XGTH", label: t("exportstraight") },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("domesticForeign"),
+                      name: "isLocal",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "L", label: t("domestic") },
+                        { value: "F", label: t("foreign") },
+                      ],
+                    },
+                    {
+                      span: 5,
+                      title: t("full/empty"),
+                      name: "status",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "F", label: "F" },
+                        { value: "E", label: "E" },
+                      ],
+                    },
+                  ].map((item, index) => (
+                    <Col key={index} className="gutter-row" span={item.span}>
+                      <div
+                        style={{
+                          border: "1px solid #d9d9d9",
+                          padding: "10px",
+                          height: "85%",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <h4>{item.title}</h4>
+                        <Form.Item name={item.name} style={{ margin: 0 }}>
+                          <Radio.Group style={{ display: "flex", gap: "12px" }}>
+                            {item.options.map((option, idx) => (
+                              <Radio key={idx} value={option.value}>
+                                {option.label}
+                              </Radio>
+                            ))}
+                          </Radio.Group>
+                        </Form.Item>
+                      </div>
+                    </Col>
+                  ))}
+                  <Col className="gutter-row" span={3}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        marginBottom: "12px",
+                        marginTop: "35px",
+                      }}
+                      className=""
+                    >
+                      <Button
+                        htmlType="submit"
+                        className="btn-query"
+                        type="default"
+                        style={{
+                          padding: "18px",
+                          border: "1px solid #EFB008",
                           borderRadius: "4px",
                           fontWeight: "bold",
                           backgroundColor: "white",
-                          color: "black",
+                          color: "#EFB008",
                           whiteSpace: "nowrap",
                           flexShrink: 0,
-                          marginLeft: "3px",
                         }}
                       >
-                        ({cntrNo.length} cont)
-                      </span>
-                    </Col> */}
-                  </Row>
-                </div>
+                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                      </Button>
+                    </div>
+                  </Col>
+                </Row>
                 {/* Query */}
               </Form>
 
               {/* Button */}
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch placeholder={t("search")} onSearch={onSearch} />
+                <InputSearch
+                  placeholder={t("search")}
+                  id="filter-text-box"
+                  onInput={onFilterTextBoxChanged}
+                />
                 <div
                   style={{
                     display: "flex",
@@ -1193,33 +965,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                     className="vertical-divider"
                   ></div>
 
-                  <Button
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                    onClick={handleQuery}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
-
-                  <div
-                    style={{ height: "37px" }}
-                    className="vertical-divider"
-                  ></div>
-
                   <ActionButtons
                     onAdd={addRow}
                     onDelete={deleteRow}
                     onSave={onSave}
+                    rowSelected={rowSelected}
                   />
                 </div>
               </div>
@@ -1229,6 +979,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                 rowData={rowData}
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
+                onSelectionChanged={onSelectionChanged}
                 gridRef={gridRef}
                 maxRowsVisible={6}
                 columnFlex={0}
@@ -1236,106 +987,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
             </div>
           </>
         }
-        content2={
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-            className=""
-          >
-            <div
-              className=""
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "16px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>20F: </b>
-                  {contCount["20F"]}
-                </span>
-                <span>
-                  <b>20E: </b>
-                  {contCount["20E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>40F: </b>
-                  {contCount["40F"]}
-                </span>
-                <span>
-                  <b>40E: </b>
-                  {contCount["40E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>45F: </b>
-                  {contCount["45F"]}
-                </span>
-                <span>
-                  <b>45E: </b>
-                  {contCount["45E"]}
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
-                  textAlign: "left",
-                  gap: "16px",
-                }}
-              >
-                <span>
-                  <b>{t("totalcont")}: </b>
-                  {totalContainers}
-                </span>
-                <span
-                  style={{
-                    textAlign: "left",
-                  }}
-                >
-                  <b>{t("totalteu")}: </b>0.0000
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: "2px",
-              }}
-              className=""
-            >
-              <b> {t("totalweight")}: </b>
-              {totalWeight}
-            </div>
-          </div>
-        }
+        content2={<TotalComponent data={contCount || {}} />}
       />
     </div>
   );
