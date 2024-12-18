@@ -33,7 +33,8 @@ export interface dtoCntrThru {
   equNo?: string | null;
   equSeq?: string | null;
   onYard?: string | null;
-  cargoType?: string | null;
+  cargoTypeCD?: string | null;
+  class?: string | null;
   term?: string | null;
   oogTop?: string | null;
   oogLeft?: string | null;

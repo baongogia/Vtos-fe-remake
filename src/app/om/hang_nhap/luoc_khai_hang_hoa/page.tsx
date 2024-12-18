@@ -1,5 +1,40 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
+import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
+import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import {
+  addListContainerExport,
+  deleteListContainerExport,
+  getLkhh,
+  getMNF,
+  updateListContainerExport,
+} from "@/services/om/api";
+import {
+  getCargoTypeTable,
+  getCMD,
+  getCntrClass,
+  getDeliveryMethod,
+  getDMGTable,
+  getFPODTable,
+  getModeTable,
+  getOPR,
+  getPODTable,
+  getPORTCDTable,
+  getTransitMode,
+} from "@/services/selectTableApi";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,42 +42,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, Form, Button, Row, Col } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import {
-  addListContainerExport,
-  deleteListContainerExport,
-  getLkhh,
-  updateListContainerExport,
-} from "@/services/om/api";
-import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { toast } from "react-toastify";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
-import {
-  getCargoTypeTable,
-  getCMD,
-  getCntrClass,
-  getDMGTable,
-  getFPODTable,
-  getMethodTable,
-  getModeTable,
-  getOPR,
-  getPODTable,
-  getPORTCDTable,
-  getTransitMode,
-} from "@/services/selectTableApi";
-import { ChangedValue } from "@/model/dtoUpdate";
 const ProductManifest: React.FC = () => {
   // Translations
   const mes = useTranslations("HandleNotion");
@@ -54,10 +55,12 @@ const ProductManifest: React.FC = () => {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
+  const [rowDataCntr, setRowDataCntr] = useState<dtoMnfLd[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [checkDuplicate, setCheckDuplicate] = useState<string | null>(null);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
   const [fe] = useState([
@@ -150,10 +153,10 @@ const ProductManifest: React.FC = () => {
       const enhancedModes = [{ value: null, lable: "" }, ...modes];
       setModeOptions(enhancedModes);
 
-      const method = await getMethodTable();
+      const method = await getDeliveryMethod();
       const methods = method.data.data.map((item: any) => ({
-        label: item.mapaName, // Hiển thị tên
-        value: item.mapaCode, // Lưu mã
+        label: item.dMethodName, // Hiển thị tên
+        value: item.dMethodCD, // Lưu mã
       }));
       const enhancedMethods = [{ value: null, lable: "" }, ...methods];
       setMethodOptions(enhancedMethods);
@@ -221,6 +224,8 @@ const ProductManifest: React.FC = () => {
             type: FilterOperationType.IContains,
             value: cCangXD,
           });
+        const resCntr = await getMNF();
+        setRowDataCntr(resCntr.data.data);
         const res = await getLkhh(searchFilter);
         const allData = res.data.data;
         // Tính toán quantity dựa trên blNo
@@ -321,6 +326,14 @@ const ProductManifest: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
+      if (fieldName === "cntrNo") {
+        const exists = rowDataCntr.some((item) => item.cntrNo === newValue);
+        if (exists) {
+          setCheckDuplicate(newValue);
+        } else {
+          setCheckDuplicate(null);
+        }
+      }
 
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
@@ -385,6 +398,17 @@ const ProductManifest: React.FC = () => {
         field: "cntrNo",
         headerName: t("containerNumber"),
         editable: true,
+        cellStyle: (params) => {
+          // Apply the style only if the cell value is 'a' and checkDuplicate is true
+          if (params.value === checkDuplicate) {
+            return {
+              color: "red",
+              fontWeight: "bold",
+              fontSize: "15px",
+            }; // Apply styles to the cell where cntrNo === 'a' and checkDuplicate is true
+          }
+          return null; // No style for other cells
+        },
       },
       {
         field: "oprCD",
@@ -585,6 +609,7 @@ const ProductManifest: React.FC = () => {
     ],
     [
       t,
+      checkDuplicate,
       hangNoiNgoaiOptions,
       podOptions,
       commodity,
@@ -609,20 +634,20 @@ const ProductManifest: React.FC = () => {
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.code === row.code);
+        const exists = acc.some((r) => r.id === row.id);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoMnfLd[]);
 
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
-          (existingRow) => existingRow.code === row.code && existingRow !== row
+          (existingRow) => existingRow.id === row.id && existingRow !== row
         )
       );
 
       if (duplicateRows.length > 0) {
         setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.code }))
+          duplicateRows.map((row) => mes("duplicateID", { id: row.id }))
         );
         toast.error(mes("error.duplicateIDs"));
         return;
@@ -631,14 +656,14 @@ const ProductManifest: React.FC = () => {
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<number>();
       const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.code === row.code)
+        (row) => !rowDataTemp.some((existing) => existing.id === row.id)
       );
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
-          (existing) => existing.code === row.code
+          (existing) => existing.id === row.id
         );
-        if (isUpdated && !updatedRowIds.has(row.code || 0)) {
-          updatedRowIds.add(row.code || 0);
+        if (isUpdated && !updatedRowIds.has(row.id || 0)) {
+          updatedRowIds.add(row.id || 0);
           return true;
         }
         return false;
@@ -659,9 +684,12 @@ const ProductManifest: React.FC = () => {
           );
           return; // Dừng lại nếu có lỗi
         }
-
-        // Bước 5: Thực hiện thêm các hàng mới
+        if (checkDuplicate !== null) {
+          toast.warning("Container trùng");
+          return;
+        }
         if (newRows.length > 0) {
+          // Bước 5: Thực hiện thêm các hàng mới
           const newEntries = await Promise.all(
             newRows.map(async (row) => {
               const filteredRow = Object.fromEntries(

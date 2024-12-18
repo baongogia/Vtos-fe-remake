@@ -48,7 +48,7 @@ export const getModeTable = () => {
 };
 //Phương án giao nhận (xài chung với phương án ra)
 export const getMethodTable = () => {
-  return api.get(`/v1/category/method-mode`);
+  return api.get(`/v1/category/delivery-mode`);
 };
 //Phương thức giao nhận
 export const getDeliveryMethod = () => {

@@ -5,6 +5,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
 import {
   addCntrThru,
@@ -12,6 +13,17 @@ import {
   getCntrThru,
   updateCntrThru,
 } from "@/services/om/api";
+import {
+  getAreaTable,
+  getBlockBayRowTier,
+  getCargoTypeTable,
+  getFPODTable,
+  getMethodTable,
+  getModeTable,
+  getOPR,
+  getPODTable,
+  getPORTCDTable,
+} from "@/services/selectTableApi";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -28,8 +40,8 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 const TransitContainer: React.FC = () => {
-  const t = useTranslations("TransitContainer");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("TransitContainer");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCntrThru[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoCntrThru[]>([]);
@@ -38,12 +50,98 @@ const TransitContainer: React.FC = () => {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  // const [blockValueChange, setBlockValueChange] = useState("");
+  // const [localSZTPValueChange, setlocalSZTPValueChange] = useState<string>("");
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const gridRef = useRef<AgGridReact>(null);
   const [shipKey, setShipKey] = useState<string>("");
   const [form] = Form.useForm();
+  const [fe] = useState([
+    { code: "F", value: "Full" },
+    { code: "E", value: "Empty" },
+  ]);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
+  const [podOptions, setPodOptions] = useState<string[]>([]);
+  const [fPodOptions, setFPodOptions] = useState<string[]>([]);
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [modeOptions, setModeOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án
+  const [methodOptions, setMethodOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án giao nhận
+  const [cBlockOptions, setcBlockOptions] = useState<string[]>([]);
+  const [cBayOptions, setCBayOptions] = useState<string[]>([]);
+  const [cRowOptions, setCRowOptions] = useState<string[]>([]);
+  const [cTierOptions, setCTierOptions] = useState<string[]>([]);
+  const [cAreaOptions, setCAreaOptions] = useState<string[]>([]);
+  // console.log(blockValueChange, localSZTPValueChange);
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const oprCd = await getOPR();
+      const options = oprCd.data.data
+        .filter((item: any) => item.isOpr === true)
+        .map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...options];
+      setOprOptions(enhancedOptions);
+
+      const portCd = await getPORTCDTable();
+      const ports = portCd.data.map((item: any) => item.portCD);
+      const enhancedPort = ["", ...ports];
+      setPortCDOptions(enhancedPort);
+
+      const pod = await getPODTable();
+      const pods = pod.data.map((item: any) => item.portCD);
+      const enhancedPod = ["", ...pods];
+      setPodOptions(enhancedPod);
+
+      const fPod = await getFPODTable();
+      const fPods = fPod.data.map((item: any) => item.portCD);
+      const enhancedfPod = ["", ...fPods];
+      setFPodOptions(enhancedfPod);
+
+      const cargoType = await getCargoTypeTable();
+      const cargoTypes = cargoType.data.data.map((item: any) => ({
+        label: item.description, // Hiển thị tên
+        value: item.code, // Lưu mã
+      }));
+      const enhancedCargoTypess = [{ value: null, lable: "" }, ...cargoTypes];
+      setCargoOptions(enhancedCargoTypess);
+      const mode = await getModeTable();
+      const modes = mode.data.data.map((item: any) => ({
+        label: item.cjModeName, // Hiển thị tên
+        value: item.cjModeCD, // Lưu mã
+      }));
+      const enhancedModes = [{ value: null, lable: "" }, ...modes];
+      setModeOptions(enhancedModes);
+      const method = await getMethodTable();
+      const methods = method.data.data.map((item: any) => ({
+        label: item.mapaName, // Hiển thị tên
+        value: item.mapaCode, // Lưu mã
+      }));
+      const enhancedMethods = [{ value: null, lable: "" }, ...methods];
+      setMethodOptions(enhancedMethods);
+      const cBlock = await getBlockBayRowTier();
+      setcBlockOptions(cBlock.data.data.map((item: any) => item.block));
+      const cBay = await getBlockBayRowTier();
+      setCBayOptions(cBay.data.data.map((item: any) => item.mxbay));
+      const cRow = await getBlockBayRowTier();
+      setCRowOptions(cRow.data.data.map((item: any) => item.mxrow));
+      const cTier = await getBlockBayRowTier();
+      setCTierOptions(cTier.data.data.map((item: any) => item.mxtier));
+      const cArea = await getAreaTable();
+      setCAreaOptions(cArea.data.data.map((item: any) => item.area));
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
   // Fetch data with search term
   const fetchDataCus = useCallback(async () => {
     if (!shipKey) {
@@ -66,6 +164,7 @@ const TransitContainer: React.FC = () => {
       const allData = res.data.data;
       setrowDataTemp(allData);
       setRowData(allData);
+      fetchAllOptions();
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -131,9 +230,37 @@ const TransitContainer: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      const id = event.data.id; // Lấy id của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      const newValue = event.newValue; // Giá trị mới
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => row.code !== event.data.code);
         updatedRows.push(event.data);
@@ -158,7 +285,19 @@ const TransitContainer: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrClass", headerName: t("position"), editable: true },
+      {
+        field: "position",
+        headerName: t("position"),
+        editable: false,
+        valueGetter: (params) => {
+          const { cVBay, cVRow, cVTier } = params.data;
+          if (cVBay && cVRow && cVTier) {
+            return `${cVBay} - ${cVRow} - ${cVTier}`.trim();
+          } else {
+            return "";
+          }
+        },
+      },
       {
         field: "cntrNo" + (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         headerClass: "header-with-asterisk",
@@ -170,31 +309,110 @@ const TransitContainer: React.FC = () => {
         },
         headerName: t("containerNumber"),
       },
-      { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSzpt", headerName: t("size"), editable: true },
+      {
+        field: "oprCD",
+        headerName: t("operator"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: oprOptions,
+        },
+      },
+      {
+        field: "localSzpt",
+        headerName: t("size"),
+        editable: true,
+      },
       { field: "isoSztp", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("feType"), editable: true },
+      {
+        field: "status",
+        headerName: t("feType"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: fe.map((item) => item.code),
+        },
+        valueFormatter: (params) => {
+          const found = fe.find((item) => item.code === params.value);
+          return found ? found.value : params.value;
+        },
+      },
       { field: "sealNo", headerName: t("sealNumber"), editable: true },
       {
         field: "portCD",
         headerName: t("portOfLoading"),
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: portCDOptions,
+        },
       },
       {
         field: "pod",
         headerName: t("dischargePort"),
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: podOptions,
+        },
       },
       {
         field: "fpod",
         headerName: t("destinationPort"),
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: fPodOptions,
+        },
       },
       { field: "cusCD", headerName: t("owner"), editable: true },
-      { field: "cjModeCD", headerName: t("planCode"), editable: true },
-      { field: "dMethodCD", headerName: t("ptgn"), editable: true },
+      {
+        field: "cjModeCD",
+        headerName: t("planCode"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: modeOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = modeOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
+      },
+      {
+        field: "dMethodCD",
+        headerName: t("ptgn"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: methodOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = methodOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
       { field: "cWeight", headerName: t("cargoWeight"), editable: true },
-      { field: "cargoTypeCD", headerName: t("cargoType"), editable: true },
+      {
+        field: "cargoTypeCD",
+        headerName: t("cargoType"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cargoOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
+      { field: "temperature", headerName: t("temperature"), editable: true },
+      { field: "class", headerName: "Class", editable: true },
+      { field: "unno", headerName: t("unno"), editable: true },
       { field: "oogTop", headerName: t("oogTop"), editable: true },
       { field: "oogLeft", headerName: t("oogLeft"), editable: true },
       { field: "oogRight", headerName: t("oogRight"), editable: true },
@@ -207,21 +425,75 @@ const TransitContainer: React.FC = () => {
         headerName: t("towingVehicle"),
         editable: true,
       },
-      { field: "cBlock", headerName: "Block", editable: true },
-      { field: "cBay", headerName: "Bay", editable: true },
-      { field: "cRow", headerName: "Row", editable: true },
-      { field: "cTier", headerName: "Tier", editable: true },
-      { field: "cArea", headerName: t("region"), editable: true },
+      {
+        field: "cBlock",
+        headerName: "Block",
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cBlockOptions,
+          onChange: (event: any) => {
+            console.log("Dropdown value changed:", event.target.value);
+          },
+        },
+      },
+      {
+        field: "cBay",
+        headerName: "Bay",
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cBayOptions,
+        },
+      },
+      {
+        field: "cRow",
+        headerName: "Row",
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cRowOptions,
+        },
+      },
+      {
+        field: "cTier",
+        headerName: "Tier",
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cTierOptions,
+        },
+      },
+      {
+        field: "cArea",
+        headerName: t("region"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: cAreaOptions,
+        },
+      },
       { field: "term", headerName: t("tag"), editable: true },
       { field: "note", headerName: t("notes"), editable: true },
-      {
-        field: "cntrDetailCD",
-        headerName: "Container Detail CD",
-        hide: true,
-        editable: false,
-      },
     ],
-    [t, duplicateCusIDs, validationErrors] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [
+      t,
+      cAreaOptions,
+      cBayOptions,
+      cBlockOptions,
+      cRowOptions,
+      cTierOptions,
+      duplicateCusIDs,
+      validationErrors,
+      podOptions,
+      portCDOptions,
+      fPodOptions,
+      cargoOptions,
+      modeOptions,
+      methodOptions,
+      fe,
+      oprOptions,
+    ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -235,6 +507,7 @@ const TransitContainer: React.FC = () => {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
   }, [duplicateCusIDs]);
+  console.log({ changedValues });
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -312,16 +585,16 @@ const TransitContainer: React.FC = () => {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow = {
-                ...row,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
-              await updateCntrThru(row.id, updatedRow);
+              await updateCntrThru(row.id, updateData);
             })
           );
+          setChangedValues([]);
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -344,7 +617,14 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus, shipKey]);
+  }, [
+    editedRows,
+    rowDataTemp,
+    validateRowData,
+    mes,
+    fetchDataCus,
+    changedValues,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -358,10 +638,9 @@ const TransitContainer: React.FC = () => {
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           shipKey: shipKey,
-          cntrDetailCD: "",
           shipCD: "BDMR",
           cmdCD: "HH01",
-          cntrClass: "",
+          cntrClass: "1",
           cntrNo: "",
           oprCD: "",
           localSzpt: "",
@@ -374,13 +653,16 @@ const TransitContainer: React.FC = () => {
           cusCD: "",
           cjModeCD: "",
           dMethodCD: "",
-          cargoType: "",
           cWeight: "",
-          oogTop: "1",
-          oogLeft: "1",
-          oogRight: "1",
-          oogBack: "1",
-          oogFront: "1",
+          cargoTypeCD: "",
+          temperature: "",
+          unno: "",
+          class: "",
+          oogTop: "0",
+          oogLeft: "0",
+          oogRight: "0",
+          oogBack: "0",
+          oogFront: "0",
           shiftTime: "",
           cVBayNext: "",
           tractor: "",
@@ -414,7 +696,9 @@ const TransitContainer: React.FC = () => {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
         for (const data of selectedData) {
-          await deleteCntrThru(data.id); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            await deleteCntrThru(data.id); // Xóa từng khách hàng dựa trên cusID
+          }
         }
         const remainingRows = rowData.filter(
           (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
