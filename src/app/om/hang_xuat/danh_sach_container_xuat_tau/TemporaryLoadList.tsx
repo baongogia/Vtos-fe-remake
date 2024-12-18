@@ -10,6 +10,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { dataTotal, TotalComponent } from "@/components/basicUI/Ctotal";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import {
   getCargoType,
@@ -23,6 +24,7 @@ import {
   getListContainerExportParams,
   updateListContainerExport,
 } from "@/services/om/api";
+import { getDMGTable } from "@/services/selectTableApi";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -48,13 +50,7 @@ interface TemporaryLoadListProps {
   activeTabKey: string;
 }
 
-interface ChangedValue {
-  id: string; // id là kiểu number
-  data: { [key: string]: string }; // data là đối tượng chứa các trường với giá trị string
-}
-
 interface FormValues {
-  searchTerm: string;
   shipKey?: string;
   contType?: string;
   contSize?: string;
@@ -73,8 +69,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   activeTabKey,
 }) => {
   console.log(activeTabKey);
-  const t = useTranslations("TemporaryLoadList");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("TemporaryLoadList");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
@@ -82,6 +78,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -92,6 +89,13 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
+  const [hangNoiNgoaiOptions] = useState([
+    { value: "L", label: "Hàng nội" },
+    { value: "F", label: "Hàng ngoại" },
+  ]);
+  const [dmgOptions, setDmgOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Cảng giao nhận
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
   const [contCount, setContCount] = useState<dataTotal | undefined>();
   const [cargoType, setCargoType] = useState<string[]>([]);
@@ -110,6 +114,19 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       setTransitOptions(
         transitRes.data.data.map((item: any) => item.transitCD)
       );
+      const searchFilter: any = [];
+      searchFilter.push({
+        key: "gnrlType",
+        type: "ilike",
+        value: "REP",
+      });
+      const dmg = await getDMGTable(searchFilter);
+      const dmgs = dmg.data.data.map((item: any) => ({
+        label: item.gnrlNm, // Hiển thị tên
+        value: item.gnrlCode, // Lưu mã
+      }));
+      const enhancedDmgs = [{ value: null, lable: "" }, ...dmgs];
+      setDmgOptions(enhancedDmgs);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -633,7 +650,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("containerClass") +
           (validationErrors.includes("cntrClass") ? " ⚠️" : ""),
-        editable: true,
+        editable: false,
         cellStyle: (params) => {
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
@@ -654,6 +671,16 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         },
         field: "isLocal",
         headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: hangNoiNgoaiOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = hangNoiNgoaiOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       { headerName: t("notes"), field: "note", editable: true },
       { headerName: t("oogTop"), field: "oogTop", editable: true },
@@ -696,6 +723,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         },
         field: "terminalCD",
         headerClass: "header-with-asterisk",
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: dmgOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = dmgOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
       },
     ],
     [
@@ -706,6 +741,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       modeOptions,
       transitOptions,
       cargoType,
+      hangNoiNgoaiOptions,
+      dmgOptions,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
@@ -787,7 +824,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                   ([, value]) => value !== undefined && value !== ""
                 )
               ) as dtoMnfLd;
-
+              filteredRow.shipKey = shipKey;
               await addListContainerExport(filteredRow);
             })
           );
@@ -843,8 +880,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       const newRows: dtoMnfLd[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          code: 1,
-          shipKey: shipKey,
           quantity: 0,
           blNo: "",
           cntrNo: "",
@@ -895,9 +930,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
-
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
+  }, []);
+
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
   // Xóa các dòng được chọn
@@ -1221,6 +1261,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     onAdd={addRow}
                     onDelete={deleteRow}
                     onSave={onSave}
+                    rowSelected={rowSelected}
                   />
                 </div>
               </div>
@@ -1230,6 +1271,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                 rowData={rowData}
                 columnDefs={columnDefs}
                 onCellValueChanged={onCellValueChanged}
+                onSelectionChanged={onSelectionChanged}
                 gridRef={gridRef}
                 maxRowsVisible={6}
                 columnFlex={0}
