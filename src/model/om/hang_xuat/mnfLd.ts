@@ -4,9 +4,9 @@ export interface classMode {
 }
 
 export interface dtoMnfLd {
-  code?: number;
+  code?: number | null;
   quantity: number;
-  shipKey: string;
+  shipKey?: string | null;
   cntrClass: string;
   cntrNo: string;
   isIE?: string | null;

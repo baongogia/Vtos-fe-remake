@@ -30,17 +30,21 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import SearchContainer from "@/components/SearchContainer";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
+import { RadioChangeEvent } from "antd/lib";
+import { getMethodTable, getModeTable } from "@/services/selectTableApi";
 
 interface FormValues {
   shipKey?: string;
   opr?: string;
   status?: string;
   cntrNo?: string[];
+  matchOption?: string;
+  listOption?: string;
 }
 
 const OMReconcile: React.FC = () => {
-  const t = useTranslations("OMReconcile");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("OMReconcile");
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
@@ -48,13 +52,47 @@ const OMReconcile: React.FC = () => {
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
+  const [value, setValue] = useState();
+  const [modeOptions, setModeOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án
+  const [methodOptions, setMethodOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án giao nhận
+  const onChangeRadio = (e: RadioChangeEvent) => {
+    setValue(e.target.value);
+  };
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const mode = await getModeTable();
+      const modes = mode.data.data.map((item: any) => ({
+        label: item.cjModeName, // Hiển thị tên
+        value: item.cjModeCD, // Lưu mã
+      }));
+      const enhancedModes = [{ value: null, lable: "" }, ...modes];
+      setModeOptions(enhancedModes);
+
+      const method = await getMethodTable();
+      const methods = method.data.data.map((item: any) => ({
+        label: item.mapaName, // Hiển thị tên
+        value: item.mapaCode, // Lưu mã
+      }));
+      const enhancedMethods = [{ value: null, lable: "" }, ...methods];
+      setMethodOptions(enhancedMethods);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
 
   const fetchDataCus = useCallback(
     async (
       shipKey?: string,
       opr?: string,
       status?: string,
-      cntrNo?: string[]
+      cntrNo?: string[],
+      matchOptions?: string,
+      listOption?: string
     ) => {
       if (!shipKey) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -79,6 +117,20 @@ const OMReconcile: React.FC = () => {
             value: cntrNo,
           });
         }
+        if (matchOptions) {
+          searchFilter.push({
+            key: "matchOptions",
+            type: FilterOperationType.EqNull,
+            value: matchOptions,
+          });
+        }
+        if (listOption) {
+          searchFilter.push({
+            key: "listOption",
+            type: FilterOperationType.EqNull,
+            value: listOption,
+          });
+        }
         const res = await reconcileExport(shipKey, opr, searchFilter);
         const allData = res.data.data;
         setRowData(allData);
@@ -96,7 +148,15 @@ const OMReconcile: React.FC = () => {
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const oprFromForm = form.getFieldValue("oprCD");
-    fetchDataCus(shipKeyFromForm, oprFromForm, values.status, cntrNo);
+    fetchDataCus(
+      shipKeyFromForm,
+      oprFromForm,
+      values.status,
+      cntrNo,
+      values.matchOption,
+      values.listOption
+    );
+    fetchAllOptions();
   };
 
   const onSelectionChanged = useCallback(() => {
@@ -138,8 +198,34 @@ const OMReconcile: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cboMCntrClass", headerName: t("direction"), editable: false },
-      { field: "mCJModeCD", headerName: t("planCode"), editable: false },
-      { field: "mDMethodCD", headerName: t("gnMethod"), editable: false },
+      {
+        field: "mCJModeCD",
+        headerName: t("planCode"),
+        editable: false,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: modeOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = modeOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
+      },
+      {
+        field: "mDMethodCD",
+        headerName: t("gnMethod"),
+        editable: false,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: methodOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = methodOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
       { field: "mCARGOType", headerName: t("cargoType"), editable: false },
       {
         field: "mIsLocal",
@@ -286,25 +372,41 @@ const OMReconcile: React.FC = () => {
                 </Col>
               </Row>
               {/* Check box */}
-              <Radio.Group
-                style={{
-                  display: "flex",
-                  gap: "12px",
-                }}
-              >
-                <Radio value={1}>{t("all")}</Radio>
-                <Radio value={2}>{t("fit")}</Radio>
-                <Radio value={3}>{t("nofit")}</Radio>
 
+              <Row gutter={12}>
+                <Col className="gutter-row" span={5}>
+                  <Form.Item name="matchOption" style={{ margin: 0 }}>
+                    <Radio.Group
+                      onChange={onChangeRadio}
+                      value={value}
+                      className="rows-gap"
+                      defaultValue={"allMatch"}
+                    >
+                      <Radio value={"allMatch"}>{t("all")}</Radio>
+                      <Radio value={"matched"}>{t("fit")}</Radio>
+                      <Radio value={"unmatched"}>{t("nofit")}</Radio>
+                    </Radio.Group>
+                  </Form.Item>
+                </Col>
                 <div
                   style={{ height: "24px" }}
                   className="vertical-divider"
                 ></div>
-
-                <Radio value={4}>{t("all")}</Radio>
-                <Radio value={5}>{t("exportlist")}</Radio>
-                <Radio value={6}>{t("inyard")}</Radio>
-              </Radio.Group>
+                <Col className="gutter-row" span={5}>
+                  <Form.Item name="listOption" style={{ margin: 0 }}>
+                    <Radio.Group
+                      onChange={onChangeRadio}
+                      value={value}
+                      className="rows-gap"
+                      defaultValue={"allList"}
+                    >
+                      <Radio value={"allList"}>{t("all")}</Radio>
+                      <Radio value={"loadingList"}>{t("exportlist")}</Radio>
+                      <Radio value={"inYard"}>{t("inyard")}</Radio>
+                    </Radio.Group>
+                  </Form.Item>
+                </Col>
+              </Row>
 
               {/* Button */}
               <div

@@ -155,7 +155,7 @@ const TemporaryImportForReExport: React.FC = () => {
           cjMode,
           contType
         );
-        const modifiedData = res.data.data.map((row: any) => ({
+        const modifiedData = res.data.data.data.map((row: any) => ({
           ...row,
           totalWeight:
             (Number(row.cWeight) || 0) + (Number(row.cmdWeight) || 0),

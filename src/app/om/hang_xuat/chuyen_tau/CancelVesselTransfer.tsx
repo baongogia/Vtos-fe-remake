@@ -147,7 +147,7 @@ const CancelVesselTransfer: React.FC = () => {
         if (res.data.data.length === 0) {
           toast.info("No data found");
         }
-        const modifiedData = res.data.data.map((row: any) => ({
+        const modifiedData = res.data.data.data.map((row: any) => ({
           ...row,
           totalWeight:
             (Number(row.cWeight) || 0) + (Number(row.cmdWeight) || 0),

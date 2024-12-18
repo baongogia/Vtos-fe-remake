@@ -1,45 +1,53 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
 import { dtoListBerth } from "@/model/berth/dinh_nghia/listBerth";
+import { ChangedValue } from "@/model/dtoUpdate";
+import {
+  addListBerth,
+  deleteListBerth,
+  getListBerth,
+  updateListBerth,
+} from "@/services/berth/api";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { InputNumber, Modal } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { useTranslations } from "next-intl";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "react-toastify";
-import { getListBerth } from "@/services/berth/api";
-
-// Định nghĩa interface TerminalsList
-export interface TerminalsList {
-  dockCode: string;
-  depth: string;
-  weight: string;
-  meterFrom: string;
-  meterTo: string;
-  equipment: string;
-  order: string;
-  group: string;
-  note: string;
-}
 
 const TerminalsList: React.FC = () => {
   const t = useTranslations("TerminalsList"); // Use translations for ContainerStatus
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<TerminalsList[]>([]); // Track các dòng đã được chỉnh sửa
+  const [editedRows, setEditedRows] = useState<dtoListBerth[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowDataTemp, setrowDataTemp] = useState<dtoListBerth[]>([]);
   const [rowData, setRowData] = useState<dtoListBerth[]>([]);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
 
   const fetchData = async () => {
     try {
       const res = await getListBerth();
       setRowData(res.data.data);
+      setrowDataTemp(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -49,43 +57,256 @@ const TerminalsList: React.FC = () => {
     fetchData();
   }, []);
 
-  const [columnDefs] = useState<ColDef[]>([
-    { field: "berthCD", headerName: t("dockCode"), editable: true },
-    { field: "deepHeight", headerName: t("depth"), editable: true },
-    { field: "capacity", headerName: t("weight"), editable: true },
-    { field: "posFrom", headerName: t("meterFrom"), editable: true },
-    { field: "posTo", headerName: t("meterTo"), editable: true },
-    { field: "equipment", headerName: t("equipment"), editable: true },
-    { field: "orderBy", headerName: t("order"), editable: true },
-    { field: "groupBerth", headerName: t("group"), editable: true },
-    { field: "note", headerName: t("note"), editable: true },
-  ]);
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "berthCD",
+        headerName:
+          t("dockCode") + (validationErrors.includes("berthCD") ? " ⚠️" : ""),
+        editable: true,
+        cellStyle: (params) => {
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
+            : null;
+        },
+      },
+      { field: "deepHeight", headerName: t("depth"), editable: true },
+      { field: "capacity", headerName: t("weight"), editable: true },
+      { field: "posFrom", headerName: t("meterFrom"), editable: true },
+      { field: "posTo", headerName: t("meterTo"), editable: true },
+      { field: "equipment", headerName: t("equipment"), editable: true },
+      { field: "berthSeq", headerName: t("order"), editable: true },
+      { field: "groupBerth", headerName: t("group"), editable: true },
+      { field: "note", headerName: t("note"), editable: true },
+    ],
+    [t, duplicateCusIDs]
+  );
+
+  const validateRowData = useCallback(
+    (data: dtoListBerth): boolean => {
+      // Retrieve or set default status
+      const currentStatus = rowStatus.get(data.berthCD || "") || {
+        isSaved: false,
+        isError: false,
+      };
+
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+
+      // Apply validation checks
+      if (!validateField(t("dockCode"), data.berthCD, true)) {
+        newErrors.push("berthCD");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      // Update rowStatus with the current validation outcome
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.id || "", {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.berthCD === data.berthCD
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.dockCode === event.data.dockCode
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.dockCode === event.data.dockCode ? { ...event.data } : row
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      const id = event.data.id; // Lấy id của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      const newValue = event.newValue; // Giá trị mới
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
         );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(mes("success.saveData"));
-  }, [editedRows]);
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter(
+          (row) => row.berthCD !== event.data.berthCD
+        );
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusID across all rows
+        const allCusIDs = rowData.map((row) => row.berthCD);
+        const duplicates = allCusIDs
+          .filter((id, index) => allCusIDs.indexOf(id) !== index)
+          .map(String);
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
+
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.berthCD === row.berthCD);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoListBerth[]);
+
+      // Check if there are any duplicate cusCDentries compared to rowDataTemp
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.berthCD === row.berthCD && existingRow !== row
+        )
+      );
+
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.berthCD }))
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      const newRows = editedRows.filter(
+        (row) =>
+          !rowDataTemp.some((existing) => existing.berthCD === row.berthCD)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.berthCD === row.berthCD
+        );
+        if (isUpdated && !updatedRowIds.has(row.berthCD || "")) {
+          updatedRowIds.add(row.berthCD || "");
+          return true;
+        }
+        return false;
+      });
+
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
+
+          // Đánh dấu lỗi cho các dòng không hợp lệ
+          setRowData((prevRowData) =>
+            prevRowData.map((row) =>
+              invalidRows.some(
+                (invalidRow) => invalidRow.berthCD === row.berthCD
+              )
+                ? { ...row, isError: true, isSaved: false }
+                : row
+            )
+          );
+          return; // Dừng lại nếu có lỗi
+        }
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              // Filter out empty or undefined values from the row
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(
+                  ([, value]) => value !== undefined && value !== ""
+                )
+              ) as dtoListBerth;
+
+              await addListBerth(filteredRow);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data,
+              };
+              await updateListBerth(row.id, updateData);
+            })
+          );
+          setChangedValues([]);
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.berthCD === row.berthCD)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchData();
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchData]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -95,26 +316,27 @@ const TerminalsList: React.FC = () => {
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: TerminalsList[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: dtoListBerth[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          dockCode: `DockCode ${currentRowCount + i + 1}`, // Đảm bảo dockCode là duy nhất
-          depth: "",
-          weight: "",
-          meterFrom: "",
-          meterTo: "",
-          equipment: "",
-          order: `${currentRowCount + i + 1}`, // Đảm bảo order là duy nhất
-          group: "",
+          berthCD: "",
+          berthSeq: "",
+          tmnlCD: "",
+          deepHeight: "",
+          capacity: "",
+          posFrom: "",
+          posTo: "",
           note: "",
+          equipment: "",
+          orderBy: "",
+          groupBerth: "",
         });
       }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+      setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData
       setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ` + mes("success.enterValidRowsCount"));
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      message.error(mes("error.enterValidRowsCount"));
+      toast.error(mes("error.enterValidRowsCount"));
     }
   }, [newRowsCount, rowData]);
 
@@ -124,20 +346,38 @@ const TerminalsList: React.FC = () => {
   }, []);
 
   // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(mes("success.rowsDeleted"));
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            await deleteListBerth(data.id);
+          }
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.berthCD === row.berthCD)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        fetchData();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(mes("warning.noRowsSelected"));
+      toast.warning(t("warning.noRowsSelected"));
     }
-  }, [rowData]);
+  }, [rowData, t]);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -166,17 +406,23 @@ const TerminalsList: React.FC = () => {
         content1={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <InputSearch placeholder={t("search")} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={14}
               columnFlex={1}
