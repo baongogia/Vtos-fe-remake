@@ -174,7 +174,7 @@ function PlugUnPlugReeferContainer() {
     });
   }, []);
 
-  console.log({ changedValues }); // Kiểm tra mảng thay đổi
+  // console.log({ changedValues }); // Kiểm tra mảng thay đổi
 
   // Effect to initialize client-side rendering
   useEffect(() => setIsClient(true), []);

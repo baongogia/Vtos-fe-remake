@@ -176,23 +176,27 @@ export const deleteCntrThru = (id: string) => {
 //ds container xuất tàu - Tab 1 - 2
 export const getListContainerExport = (
   searchFilter: SearchFilter[] = [],
-  statusSelected?: number,
-  contType?: string,
-  contSize?: string
+  matchOption: string,
+  option: string,
+  shipKey: string,
+  oprCD?: string,
+  status?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  const statusParam = statusSelected ? `&statusSelected=${statusSelected}` : "";
-  const contTypeParam = contType ? `&contType=${contType}` : "";
-  const contSizeParam = contSize ? `&contSize=${contSize}` : "";
+  const matchOptionParam = matchOption ? `&matchOption=${matchOption}` : "";
+  const optionParam = option ? `&option=${option}` : "";
+  const shipKeyParam = shipKey ? `&shipKey=${shipKey}` : "";
+  const oprCDParam = oprCD ? `&oprCD=${oprCD}` : "";
+  const statusParam = status ? `&status=${status}` : "";
   return api.get(
-    `/v1/om/all-mnf-ld?${queryString}${statusParam}${contTypeParam}${contSizeParam}`
+    `/v1/om/manifest-sbp?${queryString}${optionParam}${matchOptionParam}${shipKeyParam}${oprCDParam}${statusParam}`
   );
 };
 export const addListContainerExport = (data: dtoMnfLd) => {
   return api.post("/v1/om/mnf-ld", data);
 };
 export const updateListContainerExport = (id: string, data: dtoMnfLd) => {
-  return api.put(`/v1/om/mnf-ld/${id}`, data);
+  return api.put(`/v1/om/lkhh/${id}`, data);
 };
 
 export const deleteListContainerExport = (id: string) => {
@@ -292,10 +296,10 @@ export const getTKHQ = (
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/find-to-khai-hq?${queryString}`;
   if (cntrSize !== undefined) {
-    url += `&cntrSize=${cntrSize}`;
+    url += `&cntrSize=${JSON.stringify(cntrSize)}`;
   }
   if (cntrProperty !== undefined) {
-    url += `&cntrProperty=${cntrProperty}`;
+    url += `&cntrProperty=${JSON.stringify(cntrProperty)}`;
   }
   return api.get(url);
 };
@@ -476,4 +480,18 @@ export const getArr = () => {
 
 export const updateExpcancel = (data: dtoCntrDetails) => {
   return api.put("/v1/om/exp-cancel", data);
+};
+export const updateTKHQ = (id: string, data: any) => {
+  return api.put(`/v1/om/find-to-khai-hq/${id}`, data);
+};
+
+export const getMNF = () => {
+  return api.get(`/v1/om/mnf-ld`);
+};
+export const getCntrDetailsMain = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/cntr-detail?${queryString}`);
+};
+export const updateReconcileExport = (id: string, data: any) => {
+  return api.put(`/v1/om/reconcile-export/${id}`, data);
 };

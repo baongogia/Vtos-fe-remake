@@ -16,11 +16,12 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoTkhq } from "@/model/om/hang_xuat/tkhq";
-import { getTKHQ } from "@/services/om/api";
-import { ColDef } from "@ag-grid-community/core";
+import { getTKHQ, updateTKHQ } from "@/services/om/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { Button, Checkbox, Form } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
@@ -105,6 +106,11 @@ const CustomsDeclarationUpdate: React.FC = () => {
         return;
       }
       try {
+        // Loại bỏ "All" ra khỏi checkedValues
+        const cntrSizes = cntrSize?.filter((value) => value !== "All");
+        const cntrPropertys = cntrProperty?.filter((value) => value !== "All");
+        console.log(cntrSizes);
+
         const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
@@ -186,7 +192,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
             value: cargoTypeCD,
           });
 
-        const res = await getTKHQ(searchFilter, cntrSize, cntrProperty);
+        const res = await getTKHQ(searchFilter, cntrSizes, cntrPropertys);
         const data = res.data.data;
         setRowData(data);
       } catch (error: any) {
@@ -198,11 +204,10 @@ const CustomsDeclarationUpdate: React.FC = () => {
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
-    const cntrSize = form.getFieldValue("cntrSize");
     fetchData(
       shipKeyFromForm,
-      cntrSize,
-      values.cntrProperty,
+      checkedValues,
+      checkedValues2,
       values.portCD,
       values.pod,
       values.fPod,
@@ -218,6 +223,66 @@ const CustomsDeclarationUpdate: React.FC = () => {
     );
   };
 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    const id = event.data.id; // Lấy id, giá trị mới và tên trường
+    const fieldName: any = event.colDef.field;
+    const newValue = event.newValue;
+    setChangedValues((prevChangedValues) => {
+      // Kiểm tra xem id đã có trong mảng chưa
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+
+      if (existingItemIndex !== -1) {
+        // Nếu đã có, cập nhật giá trị của trường tương ứng trong phần data
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        // Nếu chưa có, thêm một đối tượng mới vào mảng
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
+  }, []);
+  // Trạng thái lưu trữ các dòng đã thay đổi
+  const [updatedRows, setUpdatedRows] = useState([]);
+  const onSave = async () => {
+    if (changedValues.length > 0) {
+      try {
+        // // Giả sử gọi API để lưu thay đổi
+        // await Promise.all(
+        //   updatedRows.map((row) => {
+        //     // Gọi API cập nhật dữ liệu ở đây
+        //     console.log("Đang lưu dòng:", row);
+        //     // return updateRefeerOnOff(row.id, row);  // Cập nhật API nếu có
+        //   })
+        // );
+        changedValues.map(async (row) => {
+          console.log(row.data);
+          // Giả sử row là đối tượng có thuộc tính 'id' và 'data' có cấu trúc đúng
+          const updateData = {
+            ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+          };
+          await updateTKHQ(row.id, updateData); // Đảm bảo await trong hàm async
+        });
+        toast.success(mes("success.update", { count: updatedRows.length }));
+
+        // Xóa danh sách dòng đã thay đổi sau khi lưu
+        setUpdatedRows([]);
+      } catch (error: any) {
+        toast.error(error);
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  };
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -232,81 +297,81 @@ const CustomsDeclarationUpdate: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "tkhxNo",
+        field: "tkhnNo",
         headerName: t("hqDeclaration"),
         editable: true,
       },
       {
         field: "cntrNo",
         headerName: t("containerNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "class", headerName: t("direction"), editable: true },
-      { field: "status", headerName: t("feType"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "class", headerName: t("direction"), editable: false },
+      { field: "status", headerName: t("feType"), editable: false },
+      { field: "localSZPT", headerName: t("size"), editable: false },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
       {
         field: "cmStatus",
         headerName: t("containerStatus"),
-        editable: true,
+        editable: false,
       },
-      { field: "cBlock", headerName: t("block"), editable: true },
-      { field: "cBay", headerName: t("bay"), editable: true },
-      { field: "cRow", headerName: t("row"), editable: true },
-      { field: "cTier", headerName: t("tier"), editable: true },
-      { field: "cArea", headerName: t("region"), editable: true },
+      { field: "cBlock", headerName: t("block"), editable: false },
+      { field: "cBay", headerName: t("bay"), editable: false },
+      { field: "cRow", headerName: t("row"), editable: false },
+      { field: "cTier", headerName: t("tier"), editable: false },
+      { field: "cArea", headerName: t("region"), editable: false },
       {
         field: "portCD",
         headerName: t("portOfLoading"),
-        editable: true,
+        editable: false,
       },
       {
         field: "pod",
         headerName: t("dischargePort"),
-        editable: true,
+        editable: false,
       },
       {
         field: "fPod",
         headerName: t("destinationPort"),
-        editable: true,
+        editable: false,
       },
-      { field: "dateIn", headerName: t("entryDate"), editable: true },
-      { field: "dateOut", headerName: t("exitDate"), editable: true },
-      { field: "cmdWeight", headerName: t("cargoWeight"), editable: true },
-      { field: "vgm", headerName: t("vgm"), editable: true },
+      { field: "dateIn", headerName: t("entryDate"), editable: false },
+      { field: "dateOut", headerName: t("exitDate"), editable: false },
+      { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
+      { field: "vgm", headerName: t("vgm"), editable: false },
       {
         field: "bookingNo",
         headerName: t("bookingNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "billOfLading", headerName: t("billOfLading"), editable: true },
-      { field: "sealNo", headerName: t("sealNumber"), editable: true },
+      { field: "billOfLading", headerName: t("billOfLading"), editable: false },
+      { field: "sealNo", headerName: t("sealNumber"), editable: false },
       {
         field: "sealNo2",
         headerName: t("secondarySealNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "dMethodCD", headerName: t("planCode"), editable: true },
-      { field: "cusCD", headerName: t("owner"), editable: true },
-      { field: "cargoTypeCD", headerName: t("cargoType"), editable: true },
+      { field: "dMethodCD", headerName: t("planCode"), editable: false },
+      { field: "cusCD", headerName: t("owner"), editable: false },
+      { field: "cargoTypeCD", headerName: t("cargoType"), editable: false },
       {
         field: "cargoType.description",
         headerName: t("goodsDescription"),
-        editable: true,
+        editable: false,
       },
-      { field: "class", headerName: t("class"), editable: true },
-      { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "vent", headerName: t("vent"), editable: true },
-      { field: "ventUnit", headerName: t("ventUnit"), editable: true },
+      { field: "class", headerName: t("class"), editable: false },
+      { field: "temperature", headerName: t("temperature"), editable: false },
+      { field: "vent", headerName: t("vent"), editable: false },
+      { field: "ventUnit", headerName: t("ventUnit"), editable: false },
       {
         field: "isLocal",
         headerName: t("domesticOrForeign"),
-        editable: true,
+        editable: false,
       },
-      { field: "note", headerName: t("notes"), editable: true },
-      { field: "transistCD", headerName: t("transitPort"), editable: true },
-      { field: "terminalCD", headerName: t("deliveryPort"), editable: true },
+      { field: "note", headerName: t("notes"), editable: false },
+      { field: "transistCD", headerName: t("transitPort"), editable: false },
+      { field: "terminalCD", headerName: t("deliveryPort"), editable: false },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -558,12 +623,13 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
               />
-              <ActionButtons />
+              <ActionButtons onSave={onSave} />
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={8.5}
               columnFlex={0}

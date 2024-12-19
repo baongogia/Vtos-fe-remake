@@ -5,18 +5,12 @@ import { getUser } from "@/services/sa/api";
 import { toast } from "react-toastify";
 import { Col, Modal, Row } from "antd";
 import { MdOutlineMailOutline } from "react-icons/md";
-import {
-  FaBirthdayCake,
-  FaIdCardAlt,
-  FaPhoneAlt,
-  FaUserAlt,
-} from "react-icons/fa";
+import { FaBirthdayCake, FaIdCardAlt, FaPhoneAlt } from "react-icons/fa";
 import LoadingTruck from "@/components/loading";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { FaUserGroup } from "react-icons/fa6";
-import { FiEdit } from "react-icons/fi";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-
+import { useTranslations } from "next-intl";
 interface User {
   id: number;
   username: string;
@@ -31,6 +25,7 @@ interface User {
 }
 
 export default function Profile() {
+  const t = useTranslations("Profile");
   // Animation
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particles = useRef<Particle[]>([]);
@@ -143,6 +138,7 @@ export default function Profile() {
       }
     }
   }, []);
+
   // Get user data
   const [userData, setUserData] = useState<User[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -186,9 +182,9 @@ export default function Profile() {
     icon,
     isEmail = false,
   }: {
-    title: string;
+    title?: string;
     isEmail?: boolean;
-    icon: React.ElementType;
+    icon?: React.ElementType;
   }) => {
     return (
       <div
@@ -199,6 +195,8 @@ export default function Profile() {
           backgroundColor: "#195190FF",
           padding: "8px",
           borderRadius: "12px",
+          textWrap: "nowrap",
+          border: "1px solid rgb(0, 213, 255)",
           minWidth: "300px",
           color: "white",
           gap: "12px",
@@ -206,7 +204,7 @@ export default function Profile() {
           boxShadow: "0px 5px 2px 0px #A2A2A1FF",
         }}
       >
-        {React.createElement(icon, { size: 28 })}
+        {icon && React.createElement(icon, { size: 28 })}
         <span
           style={{
             fontSize: "24px",
@@ -248,11 +246,7 @@ export default function Profile() {
               >
                 <IoMdArrowRoundBack size={40} color="#4e00c2" />
               </div>
-              {/* Edit  */}
-              <div className="profile__header-edit" onClick={showModal}>
-                <FiEdit size={40} color="#4e00c2" />
-              </div>
-
+              {/* Modal forgot password */}
               <Modal
                 title="Change Password"
                 visible={isModalVisible}
@@ -314,10 +308,17 @@ export default function Profile() {
                   icon: FaBirthdayCake,
                 })}
 
-                {infor({
-                  title: userData[2]?.username,
-                  icon: FaUserAlt,
-                })}
+                <div className="buttonfw" onClick={showModal}>
+                  <span
+                    style={{
+                      fontSize: "24px",
+                      width: "60%",
+                      textAlign: "left",
+                    }}
+                  >
+                    {t("changepass")}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

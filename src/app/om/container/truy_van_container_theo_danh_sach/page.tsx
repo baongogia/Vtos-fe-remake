@@ -4,7 +4,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrDetails } from "@/services/om/api";
+import { getCntrDetailsMain } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import moment from "moment";
@@ -114,7 +114,12 @@ const QueryContainerByList: React.FC = () => {
     ],
     [t]
   );
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   useEffect(() => {
     setIsClient(true);
   }, []);

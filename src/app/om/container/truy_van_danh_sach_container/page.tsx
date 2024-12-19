@@ -32,9 +32,10 @@ import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import moment from "moment";
 import CcheckBox from "@/components/basicUI/CcheckBox";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 
 interface FormValues {
-  searchTerm: string;
   shipKeyFromForm?: string;
   pod?: string;
   portCD?: string;
@@ -62,13 +63,12 @@ const ContainerListQuery: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const [searchTerm, setSearchTerm] = useState("");
+
   // const [localSZPT, setLocalSZPT] = useState<string[]>([]);
   // const [isoSZTP, setIsoSZTP] = useState<string[]>([]);
 
   const fetchDataCus = useCallback(
     async (
-      searchTerm: string = "",
       shipKeyFromForm?: string,
       pod?: string,
       portCD?: string,
@@ -86,7 +86,7 @@ const ContainerListQuery: React.FC = () => {
       cargoTypeCD?: string,
       stateMode?: string,
       localSZPT?: number,
-      isoSZTP?: string,
+      isoSZTP?: string
     ) => {
       if (!shipKeyFromForm) {
         console.log(shipKeyFromForm);
@@ -97,15 +97,7 @@ const ContainerListQuery: React.FC = () => {
 
       try {
         // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-        const searchFilter: any = searchTerm
-          ? [
-            {
-              key: "cntrNo",
-              type: FilterOperationType.IContains,
-              value: searchTerm,
-            },
-          ]
-          : [];
+        const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
             key: "shipKey",
@@ -174,7 +166,7 @@ const ContainerListQuery: React.FC = () => {
           });
         if (classMode)
           searchFilter.push({
-            key: "classMode.className",
+            key: "cntrClassCD",
             type: FilterOperationType.IContains, // Dựa vào code
             value: classMode,
           });
@@ -209,9 +201,10 @@ const ContainerListQuery: React.FC = () => {
         if (isoSZTP !== undefined) {
           queryParams.push(isoSZTP);
         }
-        const responseContainers = await getContainerListQueryParams(...queryParams);
+        const responseContainers = await getContainerListQueryParams(
+          ...queryParams
+        );
         setRowData(responseContainers.data.data);
-
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching customer data");
       }
@@ -229,77 +222,113 @@ const ContainerListQuery: React.FC = () => {
     const localSZPT = values.localSZPT;
     const shipKeyFromForm = form.getFieldValue("shipKey");
 
-    fetchDataCus(searchTerm, shipKeyFromForm, values.pod, values.portCD, values.fPod, values.cntrNo, values.eirNo, values.oprCD, values.status, values.cBlock, values.blNo, values.isLocal, values.cArea, values.classMode, values.bookingNo, values.cargoTypeCD, values.stateMode, localSZPT, isoSZTP);
+    fetchDataCus(
+      shipKeyFromForm,
+      values.pod,
+      values.portCD,
+      values.fPod,
+      values.cntrNo,
+      values.eirNo,
+      values.oprCD,
+      values.status,
+      values.cBlock,
+      values.blNo,
+      values.isLocal,
+      values.cArea,
+      values.classMode,
+      values.bookingNo,
+      values.cargoTypeCD,
+      values.stateMode,
+      localSZPT,
+      isoSZTP
+    );
   };
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
-  const columnDefs: ColDef[] = useMemo(() => [
-    { field: "shipCD", headerName: t("shipCode"), editable: false, },
-    { field: "shipYear", headerName: t("shipYear"), editable: false },
-    { field: "shipVoy", headerName: t("shipVoy"), editable: false },
-    // { field: "shipYear", headerName: t("shipYear"), editable: false },
-    { field: "cntrNo", headerName: t("containerNumber"), editable: false },
-    { field: "oprCD", headerName: t("operator"), editable: false, },
-    { field: "classMode.className", headerName: t("class"), editable: false },
-    { field: "status", headerName: t("feType"), editable: false },
-    { field: "localSZPT", headerName: t("size"), editable: false },
-    { field: "isoSZTP", headerName: t("isoSize"), editable: false },
-    { field: "stateMode.stateName", headerName: t("status"), editable: false },
-    { field: "cBlock", headerName: "Block", editable: false },
-    { field: "cBay", headerName: "Bay", editable: false },
-    { field: "cRow", headerName: "Row", editable: false },
-    { field: "cTier", headerName: "Tier", editable: false },
-    { field: "cArea", headerName: t("Region"), editable: false },
-    { field: "pod", headerName: t("portOfLoading"), editable: false, },
-    { field: "portCD", headerName: t("dischargePort"), editable: false, },
-    { field: "fPod", headerName: t("destinationPort"), editable: false, },
-    {
-      field: "dateIn", headerName: t("enteredYardDate"), editable: false,
-      valueFormatter: (params) => {
-        const date = moment(params.value);
-        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "shipCD", headerName: t("shipCode"), editable: false },
+      { field: "shipYear", headerName: t("shipYear"), editable: false },
+      { field: "shipVoy", headerName: t("shipVoy"), editable: false },
+      // { field: "shipYear", headerName: t("shipYear"), editable: false },
+      { field: "cntrNo", headerName: t("containerNumber"), editable: false },
+      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "classMode.className", headerName: t("class"), editable: false },
+      { field: "status", headerName: t("feType"), editable: false },
+      { field: "localSZPT", headerName: t("size"), editable: false },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      {
+        field: "stateMode.stateName",
+        headerName: t("status"),
+        editable: false,
       },
-    },
-    {
-      field: "dateOut", headerName: t("exitedYardDate"), editable: false,
-      valueFormatter: (params) => {
-        const date = moment(params.value);
-        return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+      { field: "cBlock", headerName: "Block", editable: false },
+      { field: "cBay", headerName: "Bay", editable: false },
+      { field: "cRow", headerName: "Row", editable: false },
+      { field: "cTier", headerName: "Tier", editable: false },
+      { field: "cArea", headerName: t("Region"), editable: false },
+      { field: "pod", headerName: t("portOfLoading"), editable: false },
+      { field: "portCD", headerName: t("dischargePort"), editable: false },
+      { field: "fPod", headerName: t("destinationPort"), editable: false },
+      {
+        field: "dateIn",
+        headerName: t("enteredYardDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+        },
       },
-    },
-    { field: "cWeight", headerName: t("shellWeight"), editable: false },
-    { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
-    { field: "cargoTypeCD", headerName: t("cargoType"), editable: false, },
-    { field: "dgCD", headerName: t("dangerousCD"), editable: false },
-    { field: "customer.cusName", headerName: t("owner"), editable: false },
-    { field: "bookingNo", headerName: t("bookingNo"), editable: false },
-    { field: "blNo", headerName: t("billLandingNum"), editable: false },
-    { field: "cmdCD", headerName: t("cargo"), editable: false },
-    { field: "sealNo", headerName: t("sealNum"), editable: false },
-    { field: "sealNo1", headerName: t("sealNum1"), editable: false },
-    { field: "eirNo", headerName: t("commandNo"), editable: false },
-    { field: "isLocal", headerName: t("domesticOrForeign"), editable: false, },
-    { field: "cjModeCD", headerName: t("solution"), editable: false },
-    { field: "dMethodCD", headerName: t("method"), editable: false },
-    { field: "cjModeOutCD", headerName: t("exportSolution"), editable: false },
-    { field: "dMethodOutCD", headerName: t("exportMethod"), editable: false },
-    { field: "cTLHQ", headerName: "TLHQ", editable: false },
-    { field: "cXBay", headerName: t("shipBay"), editable: false },
-    { field: "cXRow", headerName: t("shipRow"), editable: false },
-    { field: "cXTier", headerName: t("shipTier"), editable: false },
-    { field: "note", headerName: t("notes"), editable: false },
-    { field: "specialWarnMsg", headerName: t("internalNote"), editable: false },
-  ],
+      {
+        field: "dateOut",
+        headerName: t("exitedYardDate"),
+        editable: false,
+        valueFormatter: (params) => {
+          const date = moment(params.value);
+          return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
+        },
+      },
+      { field: "cWeight", headerName: t("shellWeight"), editable: false },
+      { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
+      { field: "cargoTypeCD", headerName: t("cargoType"), editable: false },
+      { field: "dgCD", headerName: t("dangerousCD"), editable: false },
+      { field: "customer.cusName", headerName: t("owner"), editable: false },
+      { field: "bookingNo", headerName: t("bookingNo"), editable: false },
+      { field: "blNo", headerName: t("billLandingNum"), editable: false },
+      { field: "cmdCD", headerName: t("cargo"), editable: false },
+      { field: "sealNo", headerName: t("sealNum"), editable: false },
+      { field: "sealNo1", headerName: t("sealNum1"), editable: false },
+      { field: "eirNo", headerName: t("commandNo"), editable: false },
+      { field: "isLocal", headerName: t("domesticOrForeign"), editable: false },
+      { field: "cjModeCD", headerName: t("solution"), editable: false },
+      { field: "dMethodCD", headerName: t("method"), editable: false },
+      {
+        field: "cjModeOutCD",
+        headerName: t("exportSolution"),
+        editable: false,
+      },
+      { field: "dMethodOutCD", headerName: t("exportMethod"), editable: false },
+      { field: "cTLHQ", headerName: "TLHQ", editable: false },
+      { field: "cXBay", headerName: t("shipBay"), editable: false },
+      { field: "cXRow", headerName: t("shipRow"), editable: false },
+      { field: "cXTier", headerName: t("shipTier"), editable: false },
+      { field: "note", headerName: t("notes"), editable: false },
+      {
+        field: "specialWarnMsg",
+        headerName: t("internalNote"),
+        editable: false,
+      },
+    ],
     [t]
   );
-
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   useEffect(() => {
     setIsClient(true);
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -416,19 +445,19 @@ const ContainerListQuery: React.FC = () => {
                 <Form.Item style={{ width: "100%" }} name="pod">
                   <CPortSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("portOfLoading")}`}
+                    label={`${t("portOfLoading")}`}
                   />
                 </Form.Item>
                 <Form.Item style={{ width: "100%" }} name="portCD">
-                  <CPortSelect
+                  <CPodSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("dischargePort")}`}
+                    label={`${t("dischargePort")}`}
                   />
                 </Form.Item>
                 <Form.Item style={{ width: "100%" }} name="fPod">
-                  <CPortSelect
+                  <CportFpodSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("destinationPort")}`}
+                    label={`${t("destinationPort")}`}
                   />
                 </Form.Item>
               </div>
@@ -462,19 +491,19 @@ const ContainerListQuery: React.FC = () => {
                   <Form.Item name="oprCD">
                     <CoperatorSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("operator")}`}
+                      label={`${t("operator")}`}
                     />
                   </Form.Item>
                   <Form.Item name="status">
                     <CFESelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("feType")}`}
+                      label={`${t("feType")}`}
                     />
                   </Form.Item>
                   <Form.Item name="cBlock">
                     <CblockSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("enterblock")}`}
+                      label={`${t("enterblock")}`}
                     />
                   </Form.Item>
                   <Form.Item name="blNo">
@@ -483,19 +512,19 @@ const ContainerListQuery: React.FC = () => {
                   <Form.Item name="isLocal">
                     <CLFSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("domesticOrForeign")}`}
+                      label={`${t("domesticOrForeign")}`}
                     />
                   </Form.Item>
                   <Form.Item name="cArea">
                     <CareaSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("Region")}`}
+                      label={`${t("Region")}`}
                     />
                   </Form.Item>
                   <Form.Item name="classMode">
                     <CntrClassSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("enterdirection")}`}
+                      label={`${t("enterdirection")}`}
                     />
                   </Form.Item>
                   <Form.Item name="bookingNo">
@@ -504,13 +533,13 @@ const ContainerListQuery: React.FC = () => {
                   <Form.Item name="stateMode">
                     <CStateModeSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("status")}`}
+                      label={`${t("status")}`}
                     />
                   </Form.Item>
                   <Form.Item name="cargoTypeCD">
                     <CcargoTypeSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("cargoType")}`}
+                      label={`${t("cargoType")}`}
                     />
                   </Form.Item>
                 </div>
@@ -531,19 +560,28 @@ const ContainerListQuery: React.FC = () => {
                     color: "#EFB008",
                     marginRight: "14px",
                   }}
-                // onClick={() => fetchDataCus(searchTerm)}
+                  // onClick={() => fetchDataCus(searchTerm)}
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
               </div>
-
             </Form>
           </div>
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
             </div>
 
             <AgGridComponent
