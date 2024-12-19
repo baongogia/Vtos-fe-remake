@@ -3757,7 +3757,9 @@
     "month12": "Tháng 12",
     "yearChoose": "Chọn năm",
     "search": "Tìm kiếm...",
-    "query": "Truy vấn"
+    "query": "Truy vấn",
+    "ImVou": "Chuyến nhập",
+    "ExVoy": "Chuyến xuất"
   },
   "ConfirmShipInformation": {
     "vesselSchedule": "Lịch trình tàu",

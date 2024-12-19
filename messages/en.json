@@ -3742,7 +3742,9 @@
     "month11": "November",
     "month12": "December",
     "yearChoose": "Choose Year",
-    "search": "Search..."
+    "search": "Search...",
+    "ExVoy": "Export Voy",
+    "ImVou": "Import Voy"
   },
   "ConfirmShipInformation": {
     "vesselSchedule": "Vessel Schedule",
