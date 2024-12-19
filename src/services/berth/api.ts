@@ -2,6 +2,7 @@ import api from "@/config/axios";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoListBerth } from "@/model/berth/dinh_nghia/listBerth";
+import { dtoListBitt } from "@/model/berth/dinh_nghia/listBitt";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -10,7 +11,7 @@ export const getListBerth = (searchFilter: SearchFilter[] = []) => {
 };
 
 export const addListBerth = (data: dtoListBerth) => {
-  return api.post("/v1/category/berth", data);
+  return api.post("/v1/berth/danh-muc-ben", data);
 };
 
 export const updateListBerth = (id: string, data: dtoListBerth) => {
@@ -19,4 +20,31 @@ export const updateListBerth = (id: string, data: dtoListBerth) => {
 
 export const deleteListBerth = (id: string) => {
   return api.delete(`/v1/berth/danh-muc-ben/${id}`);
+};
+
+//Danh mục bitt
+export const getListBitt = (berthCD?: string) => {
+  let url = "/v1/berth/danh-muc-bitt";
+  if (berthCD !== undefined) {
+    url += `?berthCD=${berthCD}`;
+  }
+  return api.get(url);
+};
+
+export const addListBitt = (data: dtoListBitt) => {
+  return api.post("/v1/berth/danh-muc-bitt", data);
+};
+
+export const updateListBitt = (id: string, data: dtoListBitt) => {
+  return api.put(`/v1/berth/danh-muc-bitt/${id}`, data);
+};
+
+export const deleteListBitt = (id: string) => {
+  return api.delete(`/v1/berth/danh-muc-bitt/${id}`);
+};
+
+// Xác nhận thông tin tàu
+export const getConfirmInfo = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/berth/xac-nhan-thong-tin-tau?${queryString}`);
 };

@@ -1,7 +1,7 @@
 export interface dtoListBerth {
   id?: string | null;
   berthCD?: string | null;
-  berthSeq?: string | null;
+  berthSeq?: number | null;
   tmnlCD?: string | null;
   deepHeight?: string | null;
   capacity?: string | null;
@@ -10,5 +10,5 @@ export interface dtoListBerth {
   note?: string | null;
   equipment?: string | null;
   orderBy?: string | null;
-  groupBerth?: string | null;
+  groupBerth?: number | null;
 }

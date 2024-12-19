@@ -8,13 +8,14 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoHoldCont_OM } from "@/model/om/holdCont/holdCont";
-import { getWarningContainer } from "@/services/cd/api";
+import { getWarningContainer, updateWarningContainer } from "@/services/cd/api";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form, message } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Button, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 import { Dayjs } from "dayjs";
 import moment from "moment";
 import { useTranslations } from "next-intl";
@@ -37,6 +38,7 @@ interface FormValues {
 }
 
 const ContainerAlert: React.FC = () => {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("ContainerAlert");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
@@ -165,7 +167,35 @@ const ContainerAlert: React.FC = () => {
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
+  // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    const id = event.data.id; // Lấy id của dòng
+    const fieldName: any = event.colDef.field; // Tên trường
+    const newValue = event.newValue; // Giá trị mới
+
+    // Cập nhật mảng changedValues
+    setChangedValues((prevChangedValues) => {
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+
+      if (existingItemIndex !== -1) {
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
+
     setEditedRows((prev) => {
       const existingRow = prev.find((row) => row.id === event.data.id);
       if (existingRow) {
@@ -178,10 +208,24 @@ const ContainerAlert: React.FC = () => {
   }, []);
 
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success("Data saved successfully!");
+  const onSave = useCallback(async () => {
+    if (editedRows.length === 0) {
+      toast.warning(mes("noChangesToSave"));
+      return;
+    }
+    try {
+      changedValues.map(async (row) => {
+        // Giả sử row là đối tượng có thuộc tính 'id' và 'data' có cấu trúc đúng
+        const updateData: any = {
+          ...row.data,
+        };
+        await updateWarningContainer(updateData);
+        toast.success(mes("successUpdate"));
+      });
+    } catch (error) {
+      console.error("Error updating rows: ", error);
+      toast.error(mes("errorUpdate"));
+    }
   }, [editedRows]);
 
   const onFilterTextBoxChanged = useCallback(() => {

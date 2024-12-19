@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
 import { dtoGateOperation } from "@/model/cd/thay_doi/gateOperation";
 import { dtoOperatorOperation } from "@/model/cd/thay_doi/operatorOperation";
@@ -272,6 +273,10 @@ export const getWarningContainer = (
   //   url += `&createdAt=${true}`;
   // }
   return api.get(url);
+};
+
+export const updateWarningContainer = (data: any) => {
+  return api.put(`/v1/changeData/warning-container`, data);
 };
 // Thay đổi dữ liệu danh sách container
 export const getChangeDataCntr = (cntrNo: string) => {
