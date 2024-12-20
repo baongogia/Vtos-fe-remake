@@ -25,10 +25,15 @@ import {
   getBerthCD,
   getBitCD,
   getOPRMain,
+  getService,
+  getTeminal,
   getVesseDetail,
   getVesselName,
 } from "@/services/selectTableApi";
 import { ISelectCellEditorParams } from "ag-grid-community";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
+import { toast } from "react-toastify";
+import { updateBerthRegister } from "@/services/berth/api";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -41,24 +46,22 @@ const BerthRegister: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [terminalOptions, setTerminalOptions] = useState<string[]>([]);
+  const [serviceOptions, setServiceOptions] = useState<string[]>([]);
   const [shipCDOptions, setShipCDOptions] = useState<string[]>([]);
-  const [shipCDData, setShipCDData] = useState<any[]>([]);
+  const [bitCDData, setBitCDData] = useState<any[]>([]);
   const [shipNameOptions, setShipNameOptions] = useState<
     { label: string; value: string }[]
   >([]);
   const [berthCDOptions, setBerthCDOptions] = useState<string[]>([]);
   const [bitCDOptions, setBitCDOptions] = useState<string[]>([]);
-  const [selectedShipCD, setSelectedShipCD] = useState<string>(""); // Lưu giá trị shipCD
-  const [selectedShipName, setSelectedShipName] = useState<string>(""); // Lưu giá trị shipCD
   const [selectedBitCD, setSelectedBitCDBitCD] = useState<string>(""); // Lưu giá trị bitCD
   const [chooseYear, setChooseYear] = useState<string>(dayjs().format("YYYY")); // Lưu trữ năm được chọn
-
-  console.log(shipCDData, selectedShipCD, selectedShipName);
 
   const fetchAllOptions = useCallback(async () => {
     try {
       const shipCd = await getVesselName();
-      setShipCDData(shipCd.data.data);
+
       const shipCds = shipCd.data.data.map((item: any) => item.shipCD);
       // Ensure the special item is always included
       const enhancedShipCd = ["", ...shipCds];
@@ -85,10 +88,23 @@ const BerthRegister: React.FC = () => {
       setBerthCDOptions(enhancedBerthCDs);
 
       const bitCD = await getBitCD(selectedBitCD);
+      setBitCDData(bitCD.data.data);
       const bitCDs = bitCD.data.data.map((item: any) => item.bittCD);
       // Ensure the special item is always included
       const enhancedBitCDs = ["", ...bitCDs];
       setBitCDOptions(enhancedBitCDs);
+
+      const service = await getService();
+      const services = service.data.data.map((item: any) => item.laneCD);
+      // Ensure the special item is always included
+      const enhancedServices = ["", ...services];
+      setServiceOptions(enhancedServices);
+
+      const terminal = await getTeminal();
+      const terminals = terminal.data.data.map((item: any) => item.gnrlCode);
+      // Ensure the special item is always included
+      const enhancedTerminal = ["", ...terminals];
+      setTerminalOptions(enhancedTerminal);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -111,7 +127,7 @@ const BerthRegister: React.FC = () => {
       {
         field: "shipName",
         headerName: t("shipName"),
-        editable: (params) => (params.node.isSelected() ? true : false),
+        editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
           values: shipNameOptions.map((item) => item.value),
@@ -153,21 +169,115 @@ const BerthRegister: React.FC = () => {
           values: bitCDOptions,
         },
       },
-      { field: "alongSide", headerName: t("alongSide"), editable: true },
+      {
+        field: "alongSide",
+        headerName: t("alongSide"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: ["", "P", "S"],
+        },
+      },
       { field: "fromPos", headerName: t("fromPOS"), editable: true },
-      { field: "laneCD", headerName: t("serviceIn"), editable: true },
-      { field: "outLane", headerName: t("serviceOut"), editable: true },
-      { field: "imVoy", headerName: t("ImVou"), editable: true },
-      { field: "exVoy", headerName: t("ExVoy"), editable: true },
-      { field: "eta", headerName: "ETA", editable: true },
-      { field: "etb", headerName: "ETB", editable: true },
-      { field: "etw", headerName: "ETW", editable: true },
-      { field: "etd", headerName: "ETD", editable: true },
-      { field: "terminalCD", headerName: t("deliveryPort"), editable: true },
+      {
+        field: "laneCD",
+        headerName: t("serviceIn"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: serviceOptions,
+        },
+      },
+      {
+        field: "outLane",
+        headerName: t("serviceOut"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: serviceOptions,
+        },
+      },
+      {
+        field: "imVoy",
+        headerName: t("ImVou"),
+        editable: true,
+      },
+      {
+        field: "exVoy",
+        headerName: t("ExVoy"),
+        editable: true,
+      },
+      {
+        field: "eta",
+        headerName: "ETA",
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "etb",
+        headerName: "ETB",
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "etw",
+        headerName: "ETW",
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "etd",
+        headerName: "ETD",
+        editable: true,
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
+        cellEditorParams: {
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+        },
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+      },
+      {
+        field: "terminalCD",
+        headerName: t("deliveryPort"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: terminalOptions,
+        },
+      },
       { field: "remark", headerName: t("note"), editable: true },
     ],
     [
       t,
+      serviceOptions,
+      terminalOptions,
       oprOptions,
       shipCDOptions,
       shipNameOptions,
@@ -185,66 +295,121 @@ const BerthRegister: React.FC = () => {
     async (event: CellValueChangedEvent) => {
       const fieldName: any = event.colDef.field;
       const newValue = event.newValue; // Giá trị mới
-      gridRef.current?.api.stopEditing(); // Dừng chỉnh sửa ngay lập tức
-      if (fieldName === "shipCD") {
-        const res = await getVesseDetail(newValue, chooseYear);
-        setSelectedShipCD(newValue); // Lưu giá trị shipCD đã chọn
-        setRowData((prev) =>
-          prev.map((row) =>
-            row.shipCD === event.data.shipCD
-              ? {
-                  ...row,
-                  shipName: newValue,
-                  shipVoy: res.data.shipVoy,
-                  oprCD: res.data.oprCD,
-                  id: res.data.id,
-                }
-              : row
-          )
-        );
-      }
-      if (fieldName === "shipName") {
-        const res = await getVesseDetail(newValue, chooseYear);
-        setSelectedShipName(newValue); // Lưu giá trị shipName đã chọn// Cập nhật rowData với giá trị shipName mới
-        setRowData((prev) =>
-          prev.map((row) =>
-            row.shipCD === event.data.shipCD
-              ? {
-                  ...row,
-                  shipCD: newValue,
-                  shipVoy: res.data.shipVoy,
-                  oprCD: res.data.oprCD,
-                  id: res.data.id,
-                }
-              : row
-          )
-        );
-      }
-
-      if (fieldName === "berthNo") {
-        setSelectedBitCDBitCD(newValue); // Lưu giá trị shipCD đã chọn
-      }
-      setEditedRows((prev) => {
-        const existingRow = prev.find(
-          (row) => row.shipCD === event.data.shipCD
-        );
-        if (existingRow) {
-          return prev.map((row) =>
-            row.shipCD === event.data.shipCD ? { ...event.data } : row
+      try {
+        if (fieldName === "shipCD") {
+          const res = await getVesseDetail(newValue, chooseYear);
+          setRowData((prev) =>
+            prev.map((row) =>
+              row.shipCD === event.data.shipCD
+                ? {
+                    ...row,
+                    shipName: newValue, // Update shipName based on response
+                    shipVoy: res.data.shipVoy,
+                    oprCD: res.data.oprCD,
+                    id: res.data.id,
+                  }
+                : row
+            )
           );
         }
-        return [...prev, { ...event.data }];
-      });
+
+        if (fieldName === "shipName") {
+          if (newValue) {
+            const res = await getVesseDetail(
+              newValue ? newValue : event.data.shipCD,
+              chooseYear
+            );
+            setRowData((prev) =>
+              prev.map((row) =>
+                row.shipCD === event.data.shipCD
+                  ? {
+                      ...row,
+                      shipCD: res.data.shipCD,
+                      shipName: newValue,
+                      shipVoy: res.data.shipVoy,
+                      oprCD: res.data.oprCD,
+                      id: res.data.id,
+                    }
+                  : row
+              )
+            );
+          }
+        }
+        if (fieldName === "oprCD") {
+          console.log(newValue);
+          setRowData((prev) =>
+            prev.map((row) =>
+              row.shipCD === event.data.shipCD
+                ? {
+                    ...row,
+                    oprCD: newValue !== "" ? newValue : event.oldValue,
+                  }
+                : row
+            )
+          );
+        }
+
+        if (fieldName === "berthNo") {
+          setSelectedBitCDBitCD(newValue); // Store the selected berth code
+        }
+
+        if (fieldName === "bittCD") {
+          const target = bitCDData.find((item) => item.bittCD === newValue);
+          setRowData((prev) =>
+            prev.map((row) =>
+              row.shipCD === event.data.shipCD
+                ? {
+                    ...row,
+                    fromPos: target ? target.fromPos : "", // Ensure target exists
+                  }
+                : row
+            )
+          );
+        }
+
+        setEditedRows((prev) => {
+          const existingRow = prev.find(
+            (row) => row.shipCD === event.data.shipCD
+          );
+          if (existingRow) {
+            return prev.map((row) =>
+              row.shipCD === event.data.shipCD ? { ...event.data } : row
+            );
+          }
+          return [...prev, { ...event.data }];
+        });
+      } catch (error) {
+        console.error("Error while fetching vessel details:", error);
+        // message.error(mes("error.fetchVesselDetails")); // Error message for API failure
+      }
     },
-    [chooseYear]
+    [chooseYear, bitCDData]
   );
 
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
+  const onSave = useCallback(async () => {
     gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(mes("success.saveData"));
-  }, [editedRows]);
+    try {
+      editedRows.map(async (row: any) => {
+        const updateData: any = Object.fromEntries(
+          Object.entries(row)
+            .filter(
+              ([key, value]) => key !== "id" && value !== "" && value !== null
+            )
+            .map(([key, value]) => [
+              key,
+              key === "shipYear" ? Number(value) : value, // Convert shipYear to a number
+            ])
+        );
+        await updateBerthRegister(row.id, updateData);
+        message.success(mes("success.saveData"));
+      });
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.message || error.message || "Unknown error";
+      toast.error("Không thành công", errorMessage);
+    }
+  }, [editedRows, mes]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -266,6 +431,7 @@ const BerthRegister: React.FC = () => {
           berthNo: "",
           bittCD: "",
           alongside: "",
+          fromPos: "",
           laneCD: "",
           outLane: "",
           imVoy: "",

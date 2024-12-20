@@ -28,19 +28,12 @@ const QueryContainerByList: React.FC = () => {
     try {
       // Tạo bộ lọc tìm kiếm dựa trên từ khóa
       const searchFilter: any = [];
-      const res = await getCntrDetails(searchFilter);
+      const res = await getCntrDetailsMain(searchFilter);
       setRowData(res.data.data.data);
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching customer data");
     }
   };
-
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
 
   // Cập nhật data mỗi khi thay đổi `searchTerm`
   useEffect(() => {

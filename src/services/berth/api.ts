@@ -3,6 +3,7 @@ import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoListBerth } from "@/model/berth/dinh_nghia/listBerth";
 import { dtoListBitt } from "@/model/berth/dinh_nghia/listBitt";
+import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -44,7 +45,26 @@ export const deleteListBitt = (id: string) => {
 };
 
 // Xác nhận thông tin tàu
-export const getConfirmInfo = (searchFilter: SearchFilter[] = []) => {
+// Xác nhận thông tin tàu
+export const getConfirmInfo = (
+  searchFilter: SearchFilter[] = [],
+  shipCD?: string[],
+  shipVoy?: string[]
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/berth/xac-nhan-thong-tin-tau?${queryString}`);
+  let url = `/v1/berth/xac-nhan-thong-tin-tau?${queryString}`;
+  if (shipCD !== undefined) {
+    url += `&shipCD=${JSON.stringify(shipCD)}`;
+  }
+  if (shipVoy !== undefined) {
+    url += `&shipVoy=${JSON.stringify(shipVoy)}`;
+  }
+  return api.get(url);
+};
+export const updateBerthRegister = (id: string, data: dtoBerthRegister) => {
+  return api.put(`/v1/berth/ke-hoach-tau-cap-ben/${id}`, data);
+};
+export const getBerthPlan = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/berth/xem-ke-hoach-ben?${queryString}`);
 };
