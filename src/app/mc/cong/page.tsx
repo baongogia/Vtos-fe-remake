@@ -8,7 +8,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Row } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineDelete, AiOutlineLoading3Quarters } from "react-icons/ai";
 
 interface gate {
@@ -29,6 +29,12 @@ interface gate {
 function GateJob() {
   const t = useTranslations("GateJob");
   const [isClient, setIsClient] = useState(false);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   const [rowData] = useState<gate[]>([
     {
       commandNo: "CMD001",
@@ -238,19 +244,22 @@ function GateJob() {
             <Col className="gutter-row" span={7}>
               <CInputLabel label={t("commandNo")} />
             </Col>
-            <Col className="gutter-row" span={7}>
+            <Col className="gutter-row" span={6}>
               <CInputLabel label={t("containerNo")} />
             </Col>
             <Col className="gutter-row" span={6}>
               <CInputLabel label={t("typeOfGateJob")} />
             </Col>
-            <Col className="gutter-row" span={4}>
+            <Col
+              style={{ display: "flex", gap: 12 }}
+              className="gutter-row"
+              span={5}
+            >
               <Button
                 className="query-button"
                 icon={<AiOutlineLoading3Quarters />}
                 style={{
                   padding: "18px",
-                  marginRight: "12px",
                   border: "1px solid #EFB008",
                   borderRadius: "4px",
                   fontWeight: "bold",
@@ -281,7 +290,11 @@ function GateJob() {
       content2={
         <>
           <div style={{ marginBottom: "12px" }}>
-            <InputSearch placeholder={t("search")} />
+            <InputSearch
+              placeholder={t("search")}
+              id="filter-text-box"
+              onInput={onFilterTextBoxChanged}
+            />
           </div>
           <AgGridComponent
             rowData={rowData}

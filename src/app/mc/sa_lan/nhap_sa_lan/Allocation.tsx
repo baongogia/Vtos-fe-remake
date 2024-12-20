@@ -1,6 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -94,50 +100,63 @@ const Allocation: React.FC = () => {
     }))
   );
 
-
   const gridRef = useRef<AgGridReact>(null);
 
-  const columnDefs: ColDef[] = useMemo(() => [
-    { field: "choose", headerName: t("choose"), editable: true },
-    { field: "ctnSEQ", headerName: t("ctnSEQ"), editable: true },
-    { field: "orderNum", headerName: t("orderNum"), editable: true },
-    { field: "ship", headerName: t("ship"), editable: true },
-    { field: "shipYear", headerName: t("shipYear"), editable: true },
-    { field: "shipVoyage", headerName: t("shipVoyage"), editable: true },
-    { field: "salanCode", headerName: t("salanCode"), editable: true },
-    { field: "salanYear", headerName: t("salanYear"), editable: true },
-    { field: "salanVoyage", headerName: t("salanVoyage"), editable: true },
-    { field: "ctnNum", headerName: t("ctnNum"), editable: true },
-    { field: "direction", headerName: t("direction"), editable: true },
-    { field: "opr", headerName: t("opr"), editable: true },
-    { field: "internalCode", headerName: t("internalCode"), editable: true },
-    { field: "isoCode", headerName: t("isoCode"), editable: true },
-    { field: "status", headerName: t("status"), editable: true },
-    { field: "imVoy", headerName: t("imVoy"), editable: true },
-    { field: "outVoy", headerName: t("outVoy"), editable: true },
-    { field: "arrivalDate", headerName: t("arrivalDate"), editable: true },
-    { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
-    { field: "bookingNumber", headerName: t("bookingNumber"), editable: true },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: true },
-    { field: "pol", headerName: "POL", editable: true },
-    { field: "pod", headerName: "POD", editable: true },
-    { field: "cargoType", headerName: t("cargoType"), editable: true },
-    { field: "cargoOwner", headerName: t("cargoOwner"), editable: true },
-    { field: "temperature", headerName: t("temperature"), editable: true },
-    { field: "ventilation", headerName: t("ventilation"), editable: true },
-    { field: "ventilationUnit", headerName: t("ventilationUnit"), editable: true },
-    { field: "solution", headerName: t("solution"), editable: true },
-    { field: "deliveryMethod", headerName: t("deliveryMethod"), editable: true },
-    { field: "class", headerName: t("class"), editable: true },
-    { field: "unno", headerName: t("unno"), editable: true },
-    { field: "oogTop", headerName: t("oogTop"), editable: true },
-    { field: "oogLeft", headerName: t("oogLeft"), editable: true },
-    { field: "oogRight", headerName: t("oogRight"), editable: true },
-    { field: "oogBack", headerName: t("oogBack"), editable: true },
-    { field: "oogFront", headerName: t("oogFront"), editable: true },
-    { field: "orderNote", headerName: t("orderNote"), editable: true },
-  ], [t]);
-
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "choose", headerName: t("choose"), editable: true },
+      { field: "ctnSEQ", headerName: t("ctnSEQ"), editable: true },
+      { field: "orderNum", headerName: t("orderNum"), editable: true },
+      { field: "ship", headerName: t("ship"), editable: true },
+      { field: "shipYear", headerName: t("shipYear"), editable: true },
+      { field: "shipVoyage", headerName: t("shipVoyage"), editable: true },
+      { field: "salanCode", headerName: t("salanCode"), editable: true },
+      { field: "salanYear", headerName: t("salanYear"), editable: true },
+      { field: "salanVoyage", headerName: t("salanVoyage"), editable: true },
+      { field: "ctnNum", headerName: t("ctnNum"), editable: true },
+      { field: "direction", headerName: t("direction"), editable: true },
+      { field: "opr", headerName: t("opr"), editable: true },
+      { field: "internalCode", headerName: t("internalCode"), editable: true },
+      { field: "isoCode", headerName: t("isoCode"), editable: true },
+      { field: "status", headerName: t("status"), editable: true },
+      { field: "imVoy", headerName: t("imVoy"), editable: true },
+      { field: "outVoy", headerName: t("outVoy"), editable: true },
+      { field: "arrivalDate", headerName: t("arrivalDate"), editable: true },
+      { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
+      {
+        field: "bookingNumber",
+        headerName: t("bookingNumber"),
+        editable: true,
+      },
+      { field: "loadingPort", headerName: t("loadingPort"), editable: true },
+      { field: "pol", headerName: "POL", editable: true },
+      { field: "pod", headerName: "POD", editable: true },
+      { field: "cargoType", headerName: t("cargoType"), editable: true },
+      { field: "cargoOwner", headerName: t("cargoOwner"), editable: true },
+      { field: "temperature", headerName: t("temperature"), editable: true },
+      { field: "ventilation", headerName: t("ventilation"), editable: true },
+      {
+        field: "ventilationUnit",
+        headerName: t("ventilationUnit"),
+        editable: true,
+      },
+      { field: "solution", headerName: t("solution"), editable: true },
+      {
+        field: "deliveryMethod",
+        headerName: t("deliveryMethod"),
+        editable: true,
+      },
+      { field: "class", headerName: t("class"), editable: true },
+      { field: "unno", headerName: t("unno"), editable: true },
+      { field: "oogTop", headerName: t("oogTop"), editable: true },
+      { field: "oogLeft", headerName: t("oogLeft"), editable: true },
+      { field: "oogRight", headerName: t("oogRight"), editable: true },
+      { field: "oogBack", headerName: t("oogBack"), editable: true },
+      { field: "oogFront", headerName: t("oogFront"), editable: true },
+      { field: "orderNote", headerName: t("orderNote"), editable: true },
+    ],
+    [t]
+  );
 
   useEffect(() => {
     if (gridRef.current) {
@@ -149,6 +168,12 @@ const Allocation: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -156,8 +181,18 @@ const Allocation: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
-        <InputSearch placeholder={t("search")} />
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          marginBottom: "12px",
+        }}
+      >
+        <InputSearch
+          placeholder={t("search")}
+          id="filter-text-box"
+          onInput={onFilterTextBoxChanged}
+        />
         {/* <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
@@ -170,9 +205,8 @@ const Allocation: React.FC = () => {
         // onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
         maxRowsVisible={10}
-      // columnFlex={1}
+        // columnFlex={1}
       />
-
     </div>
   );
 };

@@ -601,7 +601,7 @@ function UnloadingCargo() {
   }
   return (
     <div className="cargo-container" style={{ width: "100%", height: "100%" }}>
-      <div style={{ marginBottom: "12px" }}>
+      <div>
         <Row gutter={12}>
           <Col className="gutter-row" span={9}>
             <RangePicker
