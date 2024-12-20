@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Button, Tabs } from "antd";
+import { Button, Col, Row, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -9,7 +9,7 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import { useState } from "react";
 import CRadio from "@/components/basicUI/Cradio";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import "./index.scss"
+import "./index.scss";
 import Allocation from "./Allocation";
 import JobRotation from "./JobRotation";
 
@@ -31,7 +31,7 @@ function BargeImport() {
       key: "2",
       label: t("jobRotation"), // Translated key for "Tình Trạng Container"
       children: <JobRotation />,
-    }
+    },
   ];
 
   const [activeSelects, setActiveSelects] = useState({
@@ -46,23 +46,62 @@ function BargeImport() {
     });
   };
 
-
   return (
     <>
       <LayoutContent
         layoutType={3}
         content1={
-          <div className="bargeImport-area">
-            <div className="ship-input">
-            <InputShip />
-            </div>
-            <div className="filter-with-title">
-              <h3 className="title-filter">{t("orderDate")}</h3>
-              <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field"/>
-            </div>
-            <div className="filter-with-title">
-              <h3 className="title-filter">{t("activity")}</h3>
-              <div style={{display: "flex", justifyContent: "space-between", width: "70%"}}>
+          <Row
+            style={{
+              display: "flex",
+              alignContent: "center",
+            }}
+            gutter={24}
+          >
+            <Col span={6}>
+              <InputShip />
+            </Col>
+            <Col
+              style={{ display: "flex", alignContent: "center", gap: 12 }}
+              span={8}
+            >
+              <div
+                style={{
+                  fontWeight: 600,
+                  textWrap: "nowrap",
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                {t("orderDate")}
+              </div>
+              <CRangePicker
+                placeholder={[t("fromDate"), t("toDate")]}
+                className="input-field"
+              />
+            </Col>
+            <Col
+              style={{ display: "flex", alignContent: "center", gap: 12 }}
+              span={7}
+            >
+              <div
+                style={{
+                  fontWeight: 600,
+                  textWrap: "nowrap",
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                {t("activity")}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  width: "70%",
+                }}
+              >
                 <CRadio
                   value={activeSelects.beforeExit}
                   checked={activeSelects.beforeExit}
@@ -78,8 +117,15 @@ function BargeImport() {
                   {t("afterExit")}
                 </CRadio>
               </div>
-            </div>
-            <div style={{ display: "flex", alignContent: "end", height: "100%"}}>
+            </Col>
+            <Col
+              style={{
+                display: "flex",
+                alignContent: "end",
+                height: "100%",
+              }}
+              span={2}
+            >
               <Button
                 className="btn-query"
                 type="default"
@@ -94,11 +140,11 @@ function BargeImport() {
                   height: "36px",
                 }}
               >
-                <AiOutlineLoading3Quarters size={20} />{t("query")}
+                <AiOutlineLoading3Quarters size={20} />
+                {t("query")}
               </Button>
-            </div>
-
-          </div>
+            </Col>
+          </Row>
         }
         content2={<Tabs defaultActiveKey="1" items={items} />}
       />
@@ -107,5 +153,3 @@ function BargeImport() {
 }
 
 export default BargeImport;
-
-

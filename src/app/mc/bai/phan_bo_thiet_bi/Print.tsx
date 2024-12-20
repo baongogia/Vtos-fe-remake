@@ -287,8 +287,12 @@ const Print: React.FC = () => {
 
         {/* Button */}
         <div
-          style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}
-          className=""
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "12px",
+            marginBottom: 12,
+          }}
         >
           <Cbutton origin={{ bgcolor: "white" }}>
             <div

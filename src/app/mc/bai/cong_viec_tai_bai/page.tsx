@@ -19,7 +19,6 @@ import {
   Row,
   Col,
   Divider,
-  Select,
   Typography,
 } from "antd";
 // import ActionButtons from "@/components/action-button";
@@ -31,6 +30,8 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import Cbutton from "@/components/basicUI/Cbutton";
+import Cselect from "@/components/basicUI/Cselect";
+import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 
 // Định nghĩa interface YardJob
 export interface YardJob {
@@ -71,8 +72,8 @@ const YardJob: React.FC = () => {
   // const [editedRows, setEditedRows] = useState<YardJob[]>([]); // Track các dòng đã được chỉnh sửa
   const [isYardEditModalVisible, setIsYardEditModalVisible] = useState(false);
   const { Title } = Typography;
-  const { Option } = Select;
   const [applyToAll, setApplyToAll] = useState(false);
+  const [selectedRow, setSelectedRow] = useState<YardJob | null>(null); // Lưu dòng được chọn
 
   const handleCheckboxChange = (e: any) => {
     setApplyToAll(e.target.checked);
@@ -88,7 +89,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT001",
       jobType: "Import",
       ship: "Vessel A",
-      forklift: "FL-01",
+      forklift: "DC",
       block: "A1",
       bay: 5,
       row: 3,
@@ -120,7 +121,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT002",
       jobType: "Export",
       ship: "Vessel B",
-      forklift: "FL-02",
+      forklift: "E69",
       block: "B2",
       bay: 7,
       row: 4,
@@ -152,7 +153,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT003",
       jobType: "Transfer",
       ship: "Vessel C",
-      forklift: "FL-03",
+      forklift: "HA1",
       block: "C3",
       bay: 8,
       row: 5,
@@ -184,7 +185,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT004",
       jobType: "Import",
       ship: "Vessel D",
-      forklift: "FL-04",
+      forklift: "HA10",
       block: "D4",
       bay: 3,
       row: 6,
@@ -216,7 +217,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT005",
       jobType: "Export",
       ship: "Vessel E",
-      forklift: "FL-05",
+      forklift: "HA11",
       block: "E5",
       bay: 6,
       row: 7,
@@ -248,7 +249,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT006",
       jobType: "Transfer",
       ship: "Vessel F",
-      forklift: "FL-06",
+      forklift: "HA12",
       block: "F6",
       bay: 10,
       row: 8,
@@ -280,7 +281,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT007",
       jobType: "Import",
       ship: "Vessel G",
-      forklift: "FL-07",
+      forklift: "HA14",
       block: "G7",
       bay: 2,
       row: 9,
@@ -312,7 +313,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT008",
       jobType: "Export",
       ship: "Vessel H",
-      forklift: "FL-08",
+      forklift: "HA15",
       block: "H8",
       bay: 4,
       row: 10,
@@ -344,7 +345,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT009",
       jobType: "Transfer",
       ship: "Vessel I",
-      forklift: "FL-09",
+      forklift: "HA2",
       block: "I9",
       bay: 7,
       row: 11,
@@ -376,7 +377,7 @@ const YardJob: React.FC = () => {
       containerNumber: "CONT010",
       jobType: "Import",
       ship: "Vessel J",
-      forklift: "FL-10",
+      forklift: "HA3",
       block: "J10",
       bay: 5,
       row: 12,
@@ -404,6 +405,19 @@ const YardJob: React.FC = () => {
       containerStatus: "Good",
     },
   ]);
+  useEffect(() => {
+    if (rowData.length > 0) {
+      setSelectedRow(rowData[0]);
+    }
+  }, [rowData]);
+  const onSelectionChanged = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    if (selectedNodes && selectedNodes.length > 0) {
+      setSelectedRow(selectedNodes[0].data); // Cập nhật dòng được chọn
+    } else {
+      setSelectedRow(null); // Không có dòng nào được chọn
+    }
+  }, []);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
@@ -461,31 +475,13 @@ const YardJob: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  // const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-  //   setEditedRows((prev) => {
-  //     const existingRow = prev.find((row) => row.McID === event.data.McID);
-  //     if (existingRow) {
-  //       return prev.map((row) =>
-  //         row.McID === event.data.McID ? { ...event.data } : row
-  //       );
-  //     }
-  //     return [...prev, { ...event.data }];
-  //   });
-  // }, []);
-
-  // Lưu các dòng đã chỉnh sửa
-  // const onSave = useCallback(() => {
-  //   gridRef.current?.api.stopEditing();
-  //   console.log("All Edited Rows: ", editedRows);
-  //   message.success(t("datasave"));
-  // }, [editedRows, t]);
-
-  // // Thêm Modal để nhập số dòng mới
-  // const addRow = useCallback(() => {
-  //   setIsModalVisible(true); // Hiển thị modal
-  // }, []);
-
+  // Search
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
@@ -539,24 +535,8 @@ const YardJob: React.FC = () => {
     setIsYardEditModalVisible(false);
   }, []);
 
-  // Xóa các dòng được chọn
-  // const deleteRow = useCallback(() => {
-  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-  //   if (selectedNodes && selectedNodes.length > 0) {
-  //     const selectedData = selectedNodes.map((node) => node.data);
-  //     const remainingRows = rowData.filter(
-  //       (row) => !selectedData.includes(row)
-  //     );
-  //     setRowData(remainingRows);
-  //     message.success(t("selectrowdel"));
-  //   } else {
-  //     message.warning(t("norowdel"));
-  //   }
-  // }, [rowData, t]);
-
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -566,7 +546,9 @@ const YardJob: React.FC = () => {
         title={t("rowadd")}
         visible={isModalVisible}
         onOk={handleModalOk}
+        centered
         onCancel={handleModalCancel}
+        style={{ border: "2px solid #12825F" }}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <InputNumber
@@ -584,10 +566,7 @@ const YardJob: React.FC = () => {
         onCancel={handleModalCancel}
         width={600}
       >
-        <div
-          style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-          className=""
-        >
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           {/* Title */}
           <p
             style={{ textAlign: "center", fontWeight: "500", fontSize: "25px" }}
@@ -615,35 +594,113 @@ const YardJob: React.FC = () => {
 
             <Row gutter={16}>
               <Col span={5}>
-                <Form.Item label="Block">
+                <Form.Item>
                   {/* <Cselect placeholder="Block" /> */}
-                  <Select defaultValue="Block">
-                    <Option value="Block">Block</Option>
-                  </Select>
+                  <Cselect
+                    label="Block"
+                    options={[
+                      { value: "A0", label: "A0" },
+                      { value: "A1", label: "A1" },
+                      { value: "A2", label: "A2" },
+                    ]}
+                    value={selectedRow?.block || ""}
+                    onChange={(value) => {
+                      if (selectedRow) {
+                        const updatedRowData = rowData.map((row) =>
+                          row.McID === selectedRow.McID
+                            ? { ...row, block: value }
+                            : row
+                        );
+                        setRowData(updatedRowData);
+                      }
+                    }}
+                  ></Cselect>
                 </Form.Item>
               </Col>
               <Col span={4}>
-                <Form.Item label="Bay">
-                  <Select defaultValue="Bay">
-                    <Option value="Bay">Bay</Option>
-                  </Select>
+                <Form.Item>
+                  <Cselect
+                    label="Bay"
+                    options={[
+                      { value: "27", label: "27" },
+                      { value: "25", label: "25" },
+                      { value: "28", label: "28" },
+                    ]}
+                    value={selectedRow?.bay.toString() || ""}
+                    onChange={(value) => {
+                      if (selectedRow) {
+                        const updatedRowData = rowData.map((row) =>
+                          row.McID === selectedRow.McID
+                            ? { ...row, bay: parseInt(value, 10) }
+                            : row
+                        );
+                        setRowData(updatedRowData);
+                      }
+                    }}
+                  ></Cselect>
                 </Form.Item>
               </Col>
               <Col span={5}>
-                <Form.Item label="Row">
-                  <Select defaultValue="Row">
-                    <Option value="Row">Row</Option>
-                  </Select>
+                <Form.Item>
+                  <Cselect
+                    label="Row"
+                    options={[
+                      { value: "01", label: "01" },
+                      { value: "02", label: "02" },
+                      { value: "03", label: "03" },
+                    ]}
+                    value={selectedRow?.row.toString() || ""}
+                    onChange={(value) => {
+                      if (selectedRow) {
+                        const updatedRowData = rowData.map((row) =>
+                          row.McID === selectedRow.McID
+                            ? { ...row, row: parseInt(value, 10) }
+                            : row
+                        );
+                        setRowData(updatedRowData);
+                      }
+                    }}
+                  ></Cselect>
                 </Form.Item>
               </Col>
               <Col span={5}>
-                <Form.Item label={t("area")}>
-                  <Select defaultValue={t("area")}></Select>
+                <Form.Item>
+                  <Cselect
+                    label={"Tier"}
+                    options={[
+                      { value: "1", label: "1" },
+                      { value: "2", label: "2" },
+                    ]}
+                    value={selectedRow?.tier?.toString() || ""}
+                    onChange={(value) => {
+                      if (selectedRow) {
+                        const updatedRowData = rowData.map((row) =>
+                          row.McID === selectedRow.McID
+                            ? { ...row, tier: parseInt(value, 10) }
+                            : row
+                        );
+                        setRowData(updatedRowData);
+                      }
+                    }}
+                  ></Cselect>
                 </Form.Item>
               </Col>
               <Col span={5}>
-                <Form.Item label="Vùng">
-                  <Select defaultValue="Vùng"></Select>
+                <Form.Item>
+                  <CareaSelect
+                    label={t("area")}
+                    value={[selectedRow?.area || ""]}
+                    onChange={(value) => {
+                      if (selectedRow) {
+                        const updatedRowData = rowData.map((row) =>
+                          row.McID === selectedRow.McID
+                            ? { ...row, area: value }
+                            : row
+                        );
+                        setRowData(updatedRowData);
+                      }
+                    }}
+                  />
                 </Form.Item>
               </Col>
             </Row>
@@ -666,22 +723,67 @@ const YardJob: React.FC = () => {
             </div>
             <Row gutter={16}>
               <Col span={8}>
-                <Form.Item label={t("forklift")}>
-                  <Select defaultValue={t("forklift")}></Select>
+                <Cselect
+                  label={t("forklift")}
+                  style={{ width: "100%" }}
+                  disabled
+                  value={selectedRow?.forklift?.toString() || ""}
+                  onChange={(value) => {
+                    if (selectedRow) {
+                      const updatedRowData = rowData.map((row) =>
+                        row.McID === selectedRow.McID
+                          ? { ...row, forklift: value }
+                          : row
+                      );
+                      setRowData(updatedRowData);
+                    }
+                  }}
+                ></Cselect>
+              </Col>
+              <Col span={8}>
+                <Form.Item>
+                  <Cselect
+                    label={t("tugboat")}
+                    style={{ width: "100%" }}
+                    options={[{ value: "SS", label: "SS" }]}
+                    value={selectedRow?.tugboat?.toString() || ""}
+                    onChange={(value) => {
+                      if (selectedRow) {
+                        const updatedRowData = rowData.map((row) =>
+                          row.McID === selectedRow.McID
+                            ? { ...row, tugboat: value }
+                            : row
+                        );
+                        setRowData(updatedRowData);
+                      }
+                    }}
+                  ></Cselect>
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item label={t("tugboat")}>
-                  <Select defaultValue={t("tugboat")}></Select>
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item label={t("changeForklift")}>
-                  <Select defaultValue={t("changeForklift")}>
-                    <Option value="changeForklift">
-                      {t("changeForklift")}
-                    </Option>
-                  </Select>
+                <Form.Item>
+                  <Cselect
+                    label={t("forklift")}
+                    style={{ width: "100%" }}
+                    options={[
+                      { value: "DC", label: "DC" },
+                      { value: "E69", label: "E69" },
+                      { value: "HA1", label: "HA1" },
+                      { value: "HA10", label: "HA10" },
+                      { value: "HA11", label: "HA11" },
+                    ]}
+                    disabled={!selectedRow}
+                    onChange={(value) => {
+                      if (selectedRow) {
+                        const updatedRowData = rowData.map((row) =>
+                          row.McID === selectedRow.McID
+                            ? { ...row, forklift: value }
+                            : row
+                        );
+                        setRowData(updatedRowData);
+                      }
+                    }}
+                  />
                 </Form.Item>
               </Col>
             </Row>
@@ -710,14 +812,20 @@ const YardJob: React.FC = () => {
                     color: "white",
                     hoverBgColor: "#128DBA",
                   }}
+                  onClick={handleModalCancel}
                 >
                   {t("save")}
                 </Cbutton>
               </Col>
               <Col span={4}>
                 <Cbutton
-                  origin={{ bgcolor: "#D83232", color: "white" }}
+                  origin={{
+                    bgcolor: "#D83232",
+                    color: "white",
+                    hoverBgColor: "#D83232",
+                  }}
                   style={{ width: "100%" }}
+                  onClick={handleModalCancel}
                 >
                   {t("cancel")}
                 </Cbutton>
@@ -751,7 +859,7 @@ const YardJob: React.FC = () => {
                     type="default"
                     style={{
                       width: "100%",
-                      padding: "20px",
+                      height: 41,
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
                       fontWeight: "bold",
@@ -819,8 +927,9 @@ const YardJob: React.FC = () => {
                       borderRadius: "4px",
                       fontWeight: "bold",
                       fontSize: "16px",
-                      backgroundColor: "#D83232",
-                      color: "white",
+                      backgroundColor: "white",
+                      color: "#D83232",
+                      border: "1px solid #D83232",
                       whiteSpace: "nowrap",
                       flexShrink: 0,
                       textTransform: "uppercase",
@@ -839,8 +948,10 @@ const YardJob: React.FC = () => {
                       borderRadius: "4px",
                       fontWeight: "bold",
                       fontSize: "16px",
-                      backgroundColor: "#12825F",
-                      color: "white",
+                      textAlign: "center",
+                      backgroundColor: "white",
+                      border: "1px solid #12825F",
+                      color: "#12825F",
                       whiteSpace: "nowrap",
                       flexShrink: 0,
                       textTransform: "uppercase",
@@ -860,21 +971,21 @@ const YardJob: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
-              {/* <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              /> */}
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
+              onSelectionChanged={onSelectionChanged}
               maxRowsVisible={10}
               columnFlex={0}
+              rowSelection="single"
             />
           </>
         }

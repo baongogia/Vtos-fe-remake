@@ -255,7 +255,7 @@ function PrePlanList() {
         content1={
           <>
             {/* <div style={{ display: "flex", justifyContent: "space-between" }}> */}
-            <Row gutter={12}>
+            <Row gutter={[12, 12]}>
               <Col className="gutter-row" span={6}>
                 <InputShip onSelectShip={() => console.log("HandleShip")} />
               </Col>

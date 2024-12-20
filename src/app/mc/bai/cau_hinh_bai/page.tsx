@@ -198,7 +198,7 @@ const YardConfigure: React.FC = () => {
   }, [rowData, t]);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -241,20 +241,28 @@ const YardConfigure: React.FC = () => {
 
             <div
               style={{ display: "flex", justifyContent: "center", gap: "12px" }}
-              className=""
             >
-              <Cbutton style={{}} origin={{ bgcolor: "#12825F" }}>
-                <IoMdSave />
-                {t("update")}
+              <Cbutton
+                style={{}}
+                origin={{ bgcolor: "#12825F", hoverBgColor: "#12825F" }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  <IoMdSave size={20} />
+                  {t("update")}
+                </div>
               </Cbutton>
               <Cbutton
                 style={{
-                  color: "#5DC9EF",
                   fontWeight: "500",
                   padding: "8px 30px",
                   border: "2px solid #5DC9EF",
                 }}
-                origin={{ bgcolor: "#E8F7FD" }}
+                origin={{
+                  bgcolor: "#E8F7FD",
+                  color: "#5DC9EF",
+                  hoverBgColor: "#5DC9EF",
+                  hoverColor: "#E8F7FD",
+                }}
               >
                 {t("close")}
               </Cbutton>

@@ -62,7 +62,6 @@ const Reconcile: React.FC = () => {
           status || ""
         );
 
-        console.log("searchFilter", searchFilter);
         setRowData(res.data.data);
       } catch (error: any) {
         toast.error(error.response.data || "Lỗi khi tải dữ liệu.");
@@ -100,57 +99,59 @@ const Reconcile: React.FC = () => {
     }
   };
 
-  const checkFieldEquality = (
-    rowData: any,
-    field1: string,
-    field2: string
-  ): boolean => {
-    // So sánh hai trường trong dòng
-    const value1 = rowData[field1];
-    const value2 = rowData[field2];
+  const checkFieldEquality = useCallback(
+    (rowData: any, field1: string, field2: string): boolean => {
+      // So sánh hai trường trong dòng
+      const value1 = rowData[field1];
+      const value2 = rowData[field2];
 
-    return value1 === value2; // Kiểm tra nếu giá trị của hai trường giống nhau
-  };
+      return value1 === value2; // Kiểm tra nếu giá trị của hai trường giống nhau
+    },
+    []
+  );
 
-  const applyTextColor = (
-    params: any,
-    field1: string,
-    field2: string,
-    matchOption: string,
-    option: string
-  ) => {
-    const rowData = params.node.data; // Lấy dữ liệu dòng hiện tại
-    const isMatched = checkFieldEquality(rowData, field1, field2); // Kiểm tra nếu hai trường khớp
+  const applyTextColor = useCallback(
+    (
+      params: any,
+      field1: string,
+      field2: string,
+      matchOption: string,
+      option: string
+    ) => {
+      const rowData = params.node.data; // Lấy dữ liệu dòng hiện tại
+      const isMatched = checkFieldEquality(rowData, field1, field2); // Kiểm tra nếu hai trường khớp
 
-    // Dựa trên matchOption và option, quyết định màu sắc chữ cho ô
-    if (matchOption === "all_match" && option === "all_list") {
-      return { color: isMatched ? "green" : "red" }; // Màu xanh nếu khớp, màu đỏ nếu không khớp
-    } else if (matchOption === "matched" && option === "all_list") {
-      return isMatched ? { color: "green" } : null; // Tô màu xanh nếu khớp
-    } else if (matchOption === "unmatched" && option === "all_list") {
-      return !isMatched ? { color: "red" } : null; // Tô màu đỏ nếu không khớp
-    } else if (
-      matchOption === "all_match" &&
-      (option === "manifest" || option === "spb")
-    ) {
-      const hasValidCntrNo = rowData.mCntrNo || rowData.cCntrNo; // Kiểm tra giá trị mCntrNo hoặc cCntrNo
-      if (hasValidCntrNo) {
-        return { color: isMatched ? "green" : "red" }; // Áp dụng màu sắc nếu có giá trị cntrNo
-      }
-      return null; // Nếu không có giá trị, không đổi màu
-    } else if (
-      (matchOption === "matched" || matchOption === "unmatched") &&
-      (option === "manifest" || option === "spb")
-    ) {
-      const hasValidCntrNo = rowData.mCntrNo || rowData.cCntrNo;
-      if (hasValidCntrNo) {
+      // Dựa trên matchOption và option, quyết định màu sắc chữ cho ô
+      if (matchOption === "all_match" && option === "all_list") {
         return { color: isMatched ? "green" : "red" };
+      } else if (matchOption === "matched" && option === "all_list") {
+        return isMatched ? { color: "green" } : { color: "red" };
+      } else if (matchOption === "unmatched" && option === "all_list") {
+        return !isMatched ? { color: "red" } : { color: "green" };
+      } else if (
+        matchOption === "all_match" &&
+        (option === "manifest" || option === "spb")
+      ) {
+        const hasValidCntrNo = rowData.mCntrNo || rowData.cCntrNo;
+        if (hasValidCntrNo) {
+          return { color: isMatched ? "green" : "red" };
+        }
+        return null;
+      } else if (
+        (matchOption === "matched" || matchOption === "unmatched") &&
+        (option === "manifest" || option === "spb")
+      ) {
+        const hasValidCntrNo = rowData.mCntrNo || rowData.cCntrNo;
+        if (hasValidCntrNo) {
+          return { color: isMatched ? "green" : "red" };
+        }
+        return null;
       }
-      return null;
-    }
 
-    return null;
-  };
+      return null;
+    },
+    [checkFieldEquality]
+  );
   // ColumnDefs
   const columnDefs: ColDef[] = useMemo(
     () => [

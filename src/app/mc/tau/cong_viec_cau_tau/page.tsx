@@ -6,7 +6,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React, { useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import "./index.scss";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { Button, Divider } from "antd";
@@ -460,6 +460,13 @@ function ShipJob() {
   const handleCancelChange = () => {
     setOpenChange(false);
   };
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   return (
     <div className="shipJob">
       <LayoutContent
@@ -550,7 +557,11 @@ function ShipJob() {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <div style={{ display: "flex", alignItems: "center" }}>
                 <h3>Tổng số Cont:</h3>
                 <h2 style={{ color: "red" }}>12</h2>
