@@ -9,6 +9,7 @@ export interface dtoBerthRegister {
   berthNo: string | null;
   bittCD: string | null;
   alongside: string | null;
+  fromPos: string | null;
   laneCD: string | null;
   outLane: string | null;
   imVoy: string | null;

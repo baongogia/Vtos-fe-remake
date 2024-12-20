@@ -16,6 +16,11 @@ export const getOPR = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/category/customer?${queryString}`);
 };
 // Hãng khai thác
+export const getService = () => {
+  return api.get(`/v1/category/find-lane-cd`);
+};
+
+// Hãng khai thác
 export const getOPRMain = () => {
   return api.get(`/v1/category/find-opr`);
 };
@@ -95,7 +100,10 @@ export const getDMGTable = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/dmg-code?${queryString}`);
 };
-
+//Cảng giao nhận pro
+export const getTeminal = () => {
+  return api.get(`/v1/category/find-terminal-cd`);
+};
 //Quá cảnh ===> Cảng chuyển
 export const getTransitMode = () => {
   return api.get(`/v1/category/transit-mode`);

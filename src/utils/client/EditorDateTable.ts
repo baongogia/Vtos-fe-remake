@@ -7,7 +7,7 @@ export class DatepickerCellEditor implements ICellEditorComp {
   constructor() {
     this.eInput = document.createElement("input");
     this.eInput.type = "datetime-local"; // Sử dụng datetime-local cho giờ, phút, giây
-    // this.eInput.value = "2024-10-28T08:13:19.436Z";
+    this.eInput.value = "2024-10-28T08:13:19.436Z";
     this.eInput.style.width = "100%";
     this.eInput.style.height = "100%";
     this.eInput.style.padding = "12px";

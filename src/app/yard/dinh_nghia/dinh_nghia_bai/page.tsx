@@ -5,10 +5,22 @@ import LayoutContent from "@/components/layoutContent";
 import { Col, Divider, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { HiOutlinePencilAlt } from "react-icons/hi";
-import React from "react";
-
+import React, { useState } from "react";
+interface Block {
+  id: number;
+  block: string;
+  capacity: string;
+  yardId: string; //mã cảng
+  fac: string; //thiết bị bốc xếp
+  mxBay: string;
+  mxRow: string;
+  mxTier: string;
+}
 export default function YardDefine() {
   const t = useTranslations("YardDefine");
+  const [block] = useState<Block[]>([]);
+  console.log(block);
+
   return (
     <LayoutContent
       layoutType={1}
@@ -16,7 +28,20 @@ export default function YardDefine() {
         <>
           <Row gutter={[12, 12]}>
             <Col span={6}>
-              <Cselect style={{ width: "100%", height: 36 }} label={"Block"} />
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={"Block"}
+                options={[
+                  { value: null, label: "*" },
+                  { value: "A1", label: "A1" },
+                  { value: "A2", label: "A2" },
+                  { value: "A3", label: "A3" },
+                  { value: "A4", label: "A4" },
+                  { value: "A5", label: "A5" },
+                  { value: "A6", label: "A6" },
+                  { value: "A7", label: "A7" },
+                ]}
+              />
             </Col>
             <Col span={6}>
               <Cselect
