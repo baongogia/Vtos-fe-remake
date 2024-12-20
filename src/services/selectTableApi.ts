@@ -2,10 +2,37 @@ import api from "@/config/axios";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "./search";
 
+// shipCD
+export const getVesselName = () => {
+  return api.get(`/v1/om/vessel-name`);
+};
+// select by shipCD
+export const getVesseDetail = (shipCD: string, shipYear: string) => {
+  return api.get(`/v1/om/vessel-detail?shipCD=${shipCD}&shipYear=${shipYear}`);
+};
 //Hãng khai thác
 export const getOPR = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/customer?${queryString}`);
+};
+// Hãng khai thác
+export const getOPRMain = () => {
+  return api.get(`/v1/category/find-opr`);
+};
+
+//Danh sách bến
+export const getBerth = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/berth?${queryString}`);
+};
+
+// Mẫ Bến
+export const getBerthCD = () => {
+  return api.get(`/v1/category/find-berth-cd`);
+};
+// Mẫ Bến
+export const getBitCD = (berthCD: string) => {
+  return api.get(`/v1/category/find-bitt-cd?berthCD=${berthCD}`);
 };
 // Hướng (cntr class)
 export const getCntrClass = () => {

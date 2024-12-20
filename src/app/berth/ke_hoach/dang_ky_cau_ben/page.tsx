@@ -1,6 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { Modal, InputNumber, message, Col, Row, Button, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
@@ -14,103 +20,224 @@ import dayjs from "dayjs";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
-
-// Định nghĩa interface BerthRegister
-export interface BerthRegister {
-  shipCode: string;
-  shipName: string;
-  year: number;
-  voyage: number;
-  operator: string;
-  callOn: string;
-  dockCode: string;
-  bittCode: string;
-  alongSide: string;
-  fromPOS: string;
-  serviceIn: string;
-  serviceOut: string;
-  eta: string;
-  etb: string;
-  etw: string;
-  etd: string;
-  deliveryPort: string;
-  note: string;
-}
+import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
+import {
+  getBerthCD,
+  getBitCD,
+  getOPRMain,
+  getVesseDetail,
+  getVesselName,
+} from "@/services/selectTableApi";
+import { ISelectCellEditorParams } from "ag-grid-community";
 
 const BerthRegister: React.FC = () => {
-  const t = useTranslations("BerthRegister"); // Use translations for ContainerStatus
   const mes = useTranslations("HandleNotion");
-  const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<BerthRegister[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<BerthRegister[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      shipCode: `ShipCode ${index + 1}`,
-      shipName: `ShipName ${index + 1}`,
-      year: new Date().getFullYear(),
-      voyage: index + 1,
-      operator: `Operator ${index + 1}`,
-      callOn: `CallOn ${index + 1}`,
-      dockCode: `DockCode ${index + 1}`,
-      bittCode: `BittCode ${index + 1}`,
-      alongSide: `AlongSide ${index + 1}`,
-      fromPOS: `FromPOS ${index + 1}`,
-      serviceIn: `ServiceIn ${index + 1}`,
-      serviceOut: `ServiceOut ${index + 1}`,
-      eta: `ETA ${index + 1}`,
-      etb: `ETB ${index + 1}`,
-      etw: `ETW ${index + 1}`,
-      etd: `ETD ${index + 1}`,
-      deliveryPort: `DeliveryPort ${index + 1}`,
-      note: `Note for row ${index + 1}`,
-    }))
-  );
-  
+  const t = useTranslations("BerthRegister"); // Use translations for ContainerStatus
 
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<dtoBerthRegister[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowData, setRowData] = useState<dtoBerthRegister[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [shipCDOptions, setShipCDOptions] = useState<string[]>([]);
+  const [shipCDData, setShipCDData] = useState<any[]>([]);
+  const [shipNameOptions, setShipNameOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [berthCDOptions, setBerthCDOptions] = useState<string[]>([]);
+  const [bitCDOptions, setBitCDOptions] = useState<string[]>([]);
+  const [selectedShipCD, setSelectedShipCD] = useState<string>(""); // Lưu giá trị shipCD
+  const [selectedShipName, setSelectedShipName] = useState<string>(""); // Lưu giá trị shipCD
+  const [selectedBitCD, setSelectedBitCDBitCD] = useState<string>(""); // Lưu giá trị bitCD
+  const [chooseYear, setChooseYear] = useState<string>(dayjs().format("YYYY")); // Lưu trữ năm được chọn
 
-  const [columnDefs] = useState<ColDef[]>([
-    { field: "shipCode", headerName: t("shipCode"), editable: true },
-    { field: "shipName", headerName: t("shipName"), editable: true },
-    { field: "year", headerName: t("year"), editable: true },
-    { field: "voyage", headerName: t("voyage"), editable: true },
-    { field: "operator", headerName: t("operator"), editable: true },
-    { field: "callOn", headerName: t("callOn"), editable: true },
-    { field: "dockCode", headerName: t("dockCode"), editable: true },
-    { field: "bittCode", headerName: t("bittCode"), editable: true },
-    { field: "alongSide", headerName: t("alongSide"), editable: true },
-    { field: "fromPOS", headerName: t("fromPOS"), editable: true },
-    { field: "serviceIn", headerName: t("serviceIn"), editable: true },
-    { field: "serviceOut", headerName: t("serviceOut"), editable: true },
-    { field: "eta", headerName: "ETA", editable: true },
-    { field: "etb", headerName: "ETB", editable: true },
-    { field: "etw", headerName: "ETW", editable: true },
-    { field: "etd", headerName: "ETD", editable: true },
-    { field: "deliveryPort", headerName: t("deliveryPort"), editable: true },
-    { field: "note", headerName: t("note"), editable: true },
-  ]);
-  
+  console.log(shipCDData, selectedShipCD, selectedShipName);
 
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const shipCd = await getVesselName();
+      setShipCDData(shipCd.data.data);
+      const shipCds = shipCd.data.data.map((item: any) => item.shipCD);
+      // Ensure the special item is always included
+      const enhancedShipCd = ["", ...shipCds];
+      setShipCDOptions(enhancedShipCd);
+
+      const shipName = await getVesselName();
+      const shipNames = shipName.data.data.map((item: any) => ({
+        label: item.shipName, // Hiển thị tên
+        value: item.shipCD, // Lưu mã
+      }));
+      const enhancedShipNames = [{ value: null, lable: "" }, ...shipNames];
+      setShipNameOptions(enhancedShipNames);
+
+      const oprCd = await getOPRMain();
+      const options = oprCd.data.data.map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...options];
+      setOprOptions(enhancedOptions);
+
+      const berthCD = await getBerthCD();
+      const berthCDs = berthCD.data.data.map((item: any) => item.berthCD);
+      // Ensure the special item is always included
+      const enhancedBerthCDs = ["", ...berthCDs];
+      setBerthCDOptions(enhancedBerthCDs);
+
+      const bitCD = await getBitCD(selectedBitCD);
+      const bitCDs = bitCD.data.data.map((item: any) => item.bittCD);
+      // Ensure the special item is always included
+      const enhancedBitCDs = ["", ...bitCDs];
+      setBitCDOptions(enhancedBitCDs);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, [selectedBitCD]);
+  useEffect(() => {
+    fetchAllOptions();
+  }, [fetchAllOptions]);
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        field: "shipCD",
+        headerName: t("shipCode"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: shipCDOptions,
+        } as ISelectCellEditorParams,
+      },
+      {
+        field: "shipName",
+        headerName: t("shipName"),
+        editable: (params) => (params.node.isSelected() ? true : false),
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: shipNameOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = shipNameOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
+      { field: "shipYear", headerName: t("year"), editable: true },
+      { field: "shipVoy", headerName: t("voyage"), editable: true },
+      {
+        field: "oprCD",
+        headerName: t("operator"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: oprOptions,
+        },
+      },
+      { field: "callNo", headerName: t("callOn"), editable: true },
+      {
+        field: "berthNo",
+        headerName: t("dockCode"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: berthCDOptions,
+        },
+      },
+      {
+        field: "bittCD",
+        headerName: t("bittCode"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: bitCDOptions,
+        },
+      },
+      { field: "alongSide", headerName: t("alongSide"), editable: true },
+      { field: "fromPos", headerName: t("fromPOS"), editable: true },
+      { field: "laneCD", headerName: t("serviceIn"), editable: true },
+      { field: "outLane", headerName: t("serviceOut"), editable: true },
+      { field: "imVoy", headerName: t("ImVou"), editable: true },
+      { field: "exVoy", headerName: t("ExVoy"), editable: true },
+      { field: "eta", headerName: "ETA", editable: true },
+      { field: "etb", headerName: "ETB", editable: true },
+      { field: "etw", headerName: "ETW", editable: true },
+      { field: "etd", headerName: "ETD", editable: true },
+      { field: "terminalCD", headerName: t("deliveryPort"), editable: true },
+      { field: "remark", headerName: t("note"), editable: true },
+    ],
+    [
+      t,
+      oprOptions,
+      shipCDOptions,
+      shipNameOptions,
+      berthCDOptions,
+      bitCDOptions,
+    ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.dockCode === event.data.dockCode
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.dockCode === event.data.dockCode ? { ...event.data } : row
+  const onCellValueChanged = useCallback(
+    async (event: CellValueChangedEvent) => {
+      const fieldName: any = event.colDef.field;
+      const newValue = event.newValue; // Giá trị mới
+      gridRef.current?.api.stopEditing(); // Dừng chỉnh sửa ngay lập tức
+      if (fieldName === "shipCD") {
+        const res = await getVesseDetail(newValue, chooseYear);
+        setSelectedShipCD(newValue); // Lưu giá trị shipCD đã chọn
+        setRowData((prev) =>
+          prev.map((row) =>
+            row.shipCD === event.data.shipCD
+              ? {
+                  ...row,
+                  shipName: newValue,
+                  shipVoy: res.data.shipVoy,
+                  oprCD: res.data.oprCD,
+                  id: res.data.id,
+                }
+              : row
+          )
         );
       }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+      if (fieldName === "shipName") {
+        const res = await getVesseDetail(newValue, chooseYear);
+        setSelectedShipName(newValue); // Lưu giá trị shipName đã chọn// Cập nhật rowData với giá trị shipName mới
+        setRowData((prev) =>
+          prev.map((row) =>
+            row.shipCD === event.data.shipCD
+              ? {
+                  ...row,
+                  shipCD: newValue,
+                  shipVoy: res.data.shipVoy,
+                  oprCD: res.data.oprCD,
+                  id: res.data.id,
+                }
+              : row
+          )
+        );
+      }
+
+      if (fieldName === "berthNo") {
+        setSelectedBitCDBitCD(newValue); // Lưu giá trị shipCD đã chọn
+      }
+      setEditedRows((prev) => {
+        const existingRow = prev.find(
+          (row) => row.shipCD === event.data.shipCD
+        );
+        if (existingRow) {
+          return prev.map((row) =>
+            row.shipCD === event.data.shipCD ? { ...event.data } : row
+          );
+        }
+        return [...prev, { ...event.data }];
+      });
+    },
+    [chooseYear]
+  );
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(() => {
@@ -127,28 +254,28 @@ const BerthRegister: React.FC = () => {
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: BerthRegister[] = [];
-      const currentRowCount = rowData.length;
+      const newRows: dtoBerthRegister[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          shipCode: `ShipCode ${currentRowCount + i + 1}`,
+          shipCD: "",
           shipName: "",
-          year: new Date().getFullYear(),
-          voyage: currentRowCount + i + 1,
-          operator: "",
-          callOn: "",
-          dockCode: `DockCode ${currentRowCount + i + 1}`,
-          bittCode: "",
-          alongSide: "",
-          fromPOS: "",
-          serviceIn: "",
-          serviceOut: "",
+          shipYear: chooseYear,
+          shipVoy: "",
+          oprCD: "",
+          callNo: "",
+          berthNo: "",
+          bittCD: "",
+          alongside: "",
+          laneCD: "",
+          outLane: "",
+          imVoy: "",
+          exVoy: "",
           eta: "",
-          etb: "",
+          etb: "", // ISO 8601 date o""
           etw: "",
           etd: "",
-          deliveryPort: "",
-          note: "",
+          terminalCD: "",
+          remark: "",
         });
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
@@ -157,9 +284,7 @@ const BerthRegister: React.FC = () => {
     } else {
       message.error(mes("error.enterValidRowsCount"));
     }
-  }, [newRowsCount, rowData]);
-  
-
+  }, [newRowsCount, chooseYear, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -208,12 +333,12 @@ const BerthRegister: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <div className="">
+            <Form className="">
               <Row gutter={24}>
                 <Col className="gutter-row" span={11}>
                   <Form.Item name="month">
                     <Cselect
-                      placeholder={t("monthChoose")}
+                      label={t("monthChoose")}
                       style={{ width: "100%", height: "36px" }}
                       showSearch
                       options={[
@@ -237,9 +362,12 @@ const BerthRegister: React.FC = () => {
                   <Form.Item name="year">
                     <CdatePicker
                       defaultValue={dayjs()}
-                      placeholder={t("yearChoose")}
+                      label={t("yearChoose")}
                       picker="year"
                       style={{ width: "100%", height: "36px" }}
+                      onChange={(date) =>
+                        setChooseYear(date?.format("YYYY") || "")
+                      }
                     />
                   </Form.Item>
                 </Col>
@@ -263,7 +391,7 @@ const BerthRegister: React.FC = () => {
                   </Button>
                 </Col>
               </Row>
-            </div>
+            </Form>
           </>
         }
         content2={
