@@ -16,6 +16,8 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import "./index.scss";
 import { FaBackward } from "react-icons/fa";
 import { CiSaveDown2 } from "react-icons/ci";
+import { toast } from "react-toastify";
+import { getConfirmInfo } from "@/services/berth/api";
 
 // Định nghĩa interface ConfirmShipInformation
 export interface ConfirmShipInformation {
@@ -28,14 +30,7 @@ const ConfirmShipInformation: React.FC = () => {
   const t = useTranslations("ConfirmShipInformation"); // Use translations for ContainerStatus
   // const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
-  const [rowData] = useState<ConfirmShipInformation[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      vesselSchedule: `Vessel Schedule ${index + 1}`,
-      voy: `Voy ${index + 1}`,
-      status: `Status ${index + 1}`,
-    }))
-  );
-
+  const [rowData, setRowData] = useState<ConfirmShipInformation[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
@@ -48,8 +43,25 @@ const ConfirmShipInformation: React.FC = () => {
   const [valueATD, setValueATD] = useState<Dayjs | null>(null); // Giá trị mặc định là null
   const [editableField, setEditableField] = useState("ata");
 
+  const fetchData = async () => {
+    try {
+      const res = await getConfirmInfo();
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
   const [columnDefs] = useState<ColDef[]>([
-    { field: "vesselSchedule", headerName: t("vesselSchedule"), editable: true },
+    {
+      field: "shipCD",
+      headerName: t("vesselSchedule"),
+      editable: true,
+    },
     { field: "voy", headerName: t("voy"), editable: true },
     { field: "status", headerName: t("status"), editable: true },
   ]);
@@ -60,50 +72,50 @@ const ConfirmShipInformation: React.FC = () => {
 
   const handleFieldChange = (field: any, value: any) => {
     if (field === "ata") {
-      setValueATA(value); 
+      setValueATA(value);
       setEditableField("atb");
     } else if (field === "atb") {
-      setValueATB(value); 
+      setValueATB(value);
       setEditableField("atsd");
     } else if (field === "atsd") {
-      setValueATSD(value); 
+      setValueATSD(value);
       setEditableField("atfd");
     } else if (field === "atfd") {
-      setValueATFD(value); 
+      setValueATFD(value);
       setEditableField("atsl");
     } else if (field === "atsl") {
-      setValueATSL(value); 
+      setValueATSL(value);
       setEditableField("atfl");
     } else if (field === "atfl") {
-      setValueATFL(value); 
+      setValueATFL(value);
       setEditableField("atd");
     } else if (field === "atd") {
-      setValueATD(value); 
+      setValueATD(value);
       // setEditableField(null);
     }
   };
 
   const handleBackInput = () => {
     if (valueATD) {
-      setValueATD(null); 
+      setValueATD(null);
       setEditableField("atd");
     } else if (valueATFL) {
-      setValueATFL(null); 
+      setValueATFL(null);
       setEditableField("atfl");
     } else if (valueATSL) {
-      setValueATSL(null); 
+      setValueATSL(null);
       setEditableField("atsl");
     } else if (valueATFD) {
-      setValueATFD(null); 
+      setValueATFD(null);
       setEditableField("atfd");
     } else if (valueATSD) {
-      setValueATSD(null); 
+      setValueATSD(null);
       setEditableField("atsd");
     } else if (valueATB) {
-      setValueATB(null); 
+      setValueATB(null);
       setEditableField("atb");
     } else if (valueATA) {
-      setValueATA(null); 
+      setValueATA(null);
       setEditableField("ata");
     }
   };
@@ -114,9 +126,7 @@ const ConfirmShipInformation: React.FC = () => {
 
   return (
     <div className="confirmShipInfor-area">
-      <Modal
-        title="Add Rows"
-      >
+      <Modal title="Add Rows">
         <label htmlFor="newRowsCount">{t("enterRowsCount")}</label>
         <InputNumber
           id="newRowsCount"
@@ -136,17 +146,17 @@ const ConfirmShipInformation: React.FC = () => {
                 <div className="">
                   <Form>
                     <Row gutter={12}>
-                      <Col className="gutter-row" style={{width: "43%"}}>
+                      <Col className="gutter-row" style={{ width: "43%" }}>
                         <Form.Item name="month">
                           <CInputLabel label={t("shipID")} />
                         </Form.Item>
                       </Col>
-                      <Col className="gutter-row" style={{width: "43%"}}>
+                      <Col className="gutter-row" style={{ width: "43%" }}>
                         <Form.Item name="year">
                           <CInputLabel label={t("shipVoy")} />
                         </Form.Item>
                       </Col>
-                      <Col className="gutter-row" style={{width: "14%"}}>
+                      <Col className="gutter-row" style={{ width: "14%" }}>
                         <Button
                           className="btn-query"
                           type="default"
@@ -168,13 +178,18 @@ const ConfirmShipInformation: React.FC = () => {
                     </Row>
                   </Form>
                 </div>
-
               </>
             }
             content2={
               <>
                 <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px"}}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginBottom: "12px",
+                    }}
+                  >
                     <InputSearch placeholder={t("search")} />
                   </div>
                   <AgGridComponent
@@ -188,7 +203,6 @@ const ConfirmShipInformation: React.FC = () => {
                 </div>
               </>
             }
-
           />
         </div>
         <div className="right-form" style={{ width: "40%" }}>
@@ -198,7 +212,7 @@ const ConfirmShipInformation: React.FC = () => {
             layout="vertical"
             className="antd-form"
           >
-            <Row gutter={[12,12]}>
+            <Row gutter={[12, 12]}>
               <div className="titleForm">
                 <span>{t("shipSchedule")}</span>
               </div>
@@ -326,7 +340,7 @@ const ConfirmShipInformation: React.FC = () => {
               </Col>
               <Col className="gutter-row" span={12}>
                 <Form.Item name="berthNo">
-                  <CInputLabel label={t("berthNo")} disabled/>
+                  <CInputLabel label={t("berthNo")} disabled />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={12}>
@@ -336,12 +350,12 @@ const ConfirmShipInformation: React.FC = () => {
                     style={{ width: "100%" }}
                     options={[
                       {
-                        value: 'p',
-                        label: 'P',
+                        value: "p",
+                        label: "P",
                       },
                       {
-                        value: 's',
-                        label: 'S',
+                        value: "s",
+                        label: "S",
                       },
                     ]}
                   />
@@ -352,17 +366,16 @@ const ConfirmShipInformation: React.FC = () => {
               </div>
               <Col className="gutter-row" span={12}>
                 <Form.Item name="fromPos">
-                  <CInputLabel label={t("fromPos")} disabled/>
+                  <CInputLabel label={t("fromPos")} disabled />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={12}>
                 <Form.Item name="toPos">
-                  <CInputLabel label={t("toPos")} disabled/>
+                  <CInputLabel label={t("toPos")} disabled />
                 </Form.Item>
               </Col>
 
-              <Col className="gutter-row" span={14}>
-              </Col>
+              <Col className="gutter-row" span={14}></Col>
               <Col className="gutter-row" span={6}>
                 <Form.Item name="backInput">
                   <Button
@@ -381,7 +394,8 @@ const ConfirmShipInformation: React.FC = () => {
                     }}
                     onClick={handleBackInput}
                   >
-                    <FaBackward size={20} />{t("backInput")}
+                    <FaBackward size={20} />
+                    {t("backInput")}
                   </Button>
                 </Form.Item>
               </Col>
@@ -402,7 +416,8 @@ const ConfirmShipInformation: React.FC = () => {
                       flexShrink: 0,
                     }}
                   >
-                    <CiSaveDown2 size={20} />{t("save")}
+                    <CiSaveDown2 size={20} />
+                    {t("save")}
                   </Button>
                 </Form.Item>
               </Col>

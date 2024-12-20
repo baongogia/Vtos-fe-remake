@@ -262,6 +262,12 @@ const TerminalsList: React.FC = () => {
                   ([, value]) => value !== undefined && value !== ""
                 )
               ) as dtoListBerth;
+              if (filteredRow.berthSeq !== null) {
+                filteredRow.berthSeq = Number(filteredRow.berthSeq);
+              }
+              if (filteredRow.groupBerth !== null) {
+                filteredRow.groupBerth = Number(filteredRow.groupBerth);
+              }
 
               await addListBerth(filteredRow);
             })
@@ -278,6 +284,9 @@ const TerminalsList: React.FC = () => {
               const updateData: any = {
                 ...row.data,
               };
+              if (updateData.groupBerth !== undefined) {
+                updateData.groupBerth = Number(updateData.groupBerth);
+              }
               await updateListBerth(row.id, updateData);
             })
           );
@@ -320,7 +329,7 @@ const TerminalsList: React.FC = () => {
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           berthCD: "",
-          berthSeq: "",
+          berthSeq: null,
           tmnlCD: "",
           deepHeight: "",
           capacity: "",
@@ -329,7 +338,7 @@ const TerminalsList: React.FC = () => {
           note: "",
           equipment: "",
           orderBy: "",
-          groupBerth: "",
+          groupBerth: null,
         });
       }
       setRowData((prev) => [...newRows, ...prev]); // Thêm các dòng mới vào rowData

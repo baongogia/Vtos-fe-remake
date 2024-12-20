@@ -44,11 +44,11 @@ interface ChangedValue {
 }
 
 const ContainerHoldAtPort: React.FC = () => {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("ContainerHoldAtPort");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoHoldCont[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoHoldCont[]>([]);
-  const mes = useTranslations("HandleNotion");
   const [value, setValue] = useState("");
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
