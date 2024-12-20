@@ -45,7 +45,6 @@ export const deleteListBitt = (id: string) => {
 };
 
 // Xác nhận thông tin tàu
-// Xác nhận thông tin tàu
 export const getConfirmInfo = (
   searchFilter: SearchFilter[] = [],
   shipCD?: string[],
@@ -54,13 +53,14 @@ export const getConfirmInfo = (
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/berth/xac-nhan-thong-tin-tau?${queryString}`;
   if (shipCD !== undefined) {
-    url += `&shipCD=${JSON.stringify(shipCD)}`;
+    url += `&shipCD=${shipCD}`;
   }
   if (shipVoy !== undefined) {
-    url += `&shipVoy=${JSON.stringify(shipVoy)}`;
+    url += `&shipVoy=${shipVoy}`;
   }
   return api.get(url);
 };
+
 export const updateBerthRegister = (id: string, data: dtoBerthRegister) => {
   return api.put(`/v1/berth/ke-hoach-tau-cap-ben/${id}`, data);
 };
