@@ -87,8 +87,8 @@ function EDISubmissionSetup() {
     {
       headerName: t("select"),
       field: "selected",
-      width: 80,
-      flex: 0.5,
+      width: 100,
+      flex: 0.8,
       cellStyle: {
         display: "flex",
         alignItems: "center",
@@ -330,13 +330,13 @@ function EDISubmissionSetup() {
           {/* Select */}
           <Col span={8}>
             <Row gutter={[12, 12]}>
-              <Col span={12}>
+              <Col span={24}>
                 <CInputLabel
                   style={{ width: "100%", height: 36 }}
                   label={t("resendInterval")}
                 />
               </Col>
-              <Col span={12}>
+              <Col span={24}>
                 <CInputLabel
                   style={{ width: "100%", height: 36 }}
                   label={t("startTime")}
@@ -371,7 +371,11 @@ function EDISubmissionSetup() {
             <Row style={{ marginBottom: "8px" }}>
               <Col span={24}>
                 <Radio.Group>
-                  <Radio className="custom-radio" value="timePoint">
+                  <Radio
+                    style={{ marginBottom: 6 }}
+                    className="custom-radio"
+                    value="timePoint"
+                  >
                     {t("queryByTimePoint")}
                   </Radio>
                   <Radio className="custom-radio" value="gateIn">
@@ -393,11 +397,11 @@ function EDISubmissionSetup() {
                 justifyContent: "center",
               }}
             >
-              <Col span={11}>
-                <div>{t("tallyTime")}</div>
+              <Col span={14}>
+                <div style={{ textWrap: "nowrap" }}>{t("tallyTime")}</div>
               </Col>
 
-              <Col span={11}>
+              <Col span={10}>
                 <Input
                   placeholder="*"
                   addonAfter={t("minutes")}
@@ -405,6 +409,7 @@ function EDISubmissionSetup() {
                     width: "80%",
                     backgroundColor: "#e6f7ff",
                     borderRadius: 4,
+                    marginLeft: 8,
                   }}
                 />
               </Col>
@@ -434,7 +439,7 @@ function EDISubmissionSetup() {
             </Checkbox>
             <Checkbox
               className="custom-checkbox"
-              style={{ marginTop: 8 }}
+              style={{ marginTop: 8, textWrap: "nowrap" }}
               value="gateIn"
             >
               {t("sendEDIByInterval")}

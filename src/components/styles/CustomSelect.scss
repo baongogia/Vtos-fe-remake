@@ -43,5 +43,13 @@
     &:focus {
       border-color: #40a9ff; // Border khi focus
     }
+
+    &:focus + .floating-label {
+      top: 1px;
+      left: 8px;
+      font-size: 12px;
+      color: black;
+      padding: 0px 5px;
+    }
   }
 }

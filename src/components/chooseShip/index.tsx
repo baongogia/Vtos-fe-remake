@@ -15,6 +15,7 @@ import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
+import { MdChangeCircle } from "react-icons/md";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: dtoVesselSchedule) => void;
@@ -23,35 +24,62 @@ interface InputShipProps extends InputProps {
 
 const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   const t = useTranslations("InputShip");
+  const gridRef = useRef<AgGridReact>(null);
   const [inputValue, setInputValue] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
-  // Search function
-  const fetchDataCus = async (searchText = "") => {
-    try {
-      const res = await getModalVessel();
-      const allData = res.data.data; // Retrieve all data
+  // Search
+  const onFilterTextBoxChanged = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      console.log("onFilterTextBoxChanged");
 
-      // If a search term is provided, filter data based on multiple fields
-      const filteredData = searchText
-        ? allData.filter((item: dtoVesselSchedule) =>
-            item?.shipKey.toLowerCase().includes(searchText.toLowerCase())
-          )
-        : allData;
-      setRowData(filteredData);
-    } catch (error: any) {
-      toast.error(error.response.data);
+      const filterText = event.target.value;
+      console.log({ filterText });
+
+      gridRef.current!.api.setFilterModel({
+        shipCD: {
+          filterType: "text",
+          type: "contains",
+          filter: filterText,
+        },
+        "vessel.shipName": {
+          filterType: "text",
+          type: "contains",
+          filter: filterText,
+        },
+      });
+    },
+    []
+  );
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.value === "") {
+      toast.info(t("cannotEmpty"));
+    } else {
+      setInputValue(e.target.value);
     }
   };
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
+  const fetchDataCus = useCallback(async () => {
+    try {
+      const searchFilter: any = [];
+      const res = await getModalVessel(searchFilter);
+      const allData = res.data.data; // Retrieve all data
+      setRowData(allData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
   }, []);
 
   useEffect(() => {
-    fetchDataCus(searchTerm);
-  }, [searchTerm]);
+    fetchDataCus();
+  }, [fetchDataCus]);
+
+  useEffect(() => {
+    return () => {
+      localStorage.removeItem("shipKey");
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -151,7 +179,6 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     },
   ]);
 
-  const gridRef = useRef<AgGridReact>(null);
   const items: TabsProps["items"] = [
     {
       key: "1",
@@ -183,12 +210,19 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   return (
     <>
       <Input
-        allowClear
         placeholder={t("selectShip")}
         value={inputValue}
         className="input-container"
         onClick={showModal}
+        onChange={handleInputChange}
         prefix={<AiOutlineEnvironment style={{ color: "#EFB008" }} />}
+        suffix={
+          <MdChangeCircle
+            size={20}
+            style={{ color: "#EFB008" }}
+            onClick={showModal}
+          />
+        }
         disabled={disabled}
       />
       <Modal
@@ -214,7 +248,11 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
         <>
           <Tabs defaultActiveKey="1" items={items} />
           <div className="modal-container__search">
-            <InputSearch placeholder={t("search")} onSearch={onSearch} />
+            <InputSearch
+              placeholder={t("search")}
+              id="filter-text-box"
+              onInput={onFilterTextBoxChanged}
+            />
           </div>
         </>
       </Modal>

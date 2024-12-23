@@ -28,6 +28,10 @@ export interface YardConfigure {
 const YardConfigure: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<YardConfigure[]>([]); // Track các dòng đã được chỉnh sửa
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const gridRef = useRef<AgGridReact>(null);
+  const t = useTranslations("YardConfigure");
 
   const [rowData, setRowData] = useState<YardConfigure[]>([
     {
@@ -91,10 +95,6 @@ const YardConfigure: React.FC = () => {
       description: "Condition for confidential documents",
     },
   ]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("YardConfigure");
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -118,6 +118,7 @@ const YardConfigure: React.FC = () => {
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -227,6 +228,7 @@ const YardConfigure: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={1}
               />
             </div>
 

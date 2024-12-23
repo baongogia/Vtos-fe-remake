@@ -18,7 +18,7 @@ import LayoutContent from "@/components/layoutContent";
 import { dtoTerminals } from "@/model/ca/danh_muc_chung/terminals";
 import {
   addTerminal,
-  deteleTerminal,
+  deteleCustomer,
   getTerminal,
   updateTerminal,
 } from "@/services/ca/api";
@@ -351,27 +351,32 @@ const Port: React.FC = () => {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deteleTerminal(data.id); // Xóa từng khách hàng dựa trên cusID
+            // Xóa thông qua API nếu có id
+            await deteleCustomer(data.id);
+            fetchDataCus();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex((row) => row.id === data.id);
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
           }
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.nationCD === row.nationCD)
-        );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
+        toast.success(t("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
+          t("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      toast.warning(t("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, t]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -396,8 +401,13 @@ const Port: React.FC = () => {
           id="newRowsCount"
           min={1}
           value={newRowsCount}
+          autoComplete="off"
+          style={{
+            marginLeft: "5px",
+            imeMode: "disabled",
+          }}
+          inputMode="numeric"
           onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
         />
       </Modal>
 

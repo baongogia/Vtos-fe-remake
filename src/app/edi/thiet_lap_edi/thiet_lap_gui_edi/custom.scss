@@ -9,11 +9,13 @@
   display: flex;
   width: 100%;
 }
-
 .ant-tabs-nav-list {
   width: 100%;
   display: flex;
   justify-content: space-between;
+}
+.ant-tabs-nav-operations {
+  display: none !important;
 }
 // Custom checkbox
 .custom-checkbox .ant-checkbox-inner {
