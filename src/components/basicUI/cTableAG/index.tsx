@@ -40,6 +40,7 @@ interface AgGridComponentProps {
   getRowStyle?: any;
   headerHeight?: any;
   sideBar?: any;
+  onRowClicked?: any;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -58,6 +59,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   getRowStyle,
   headerHeight,
   sideBar = {},
+  onRowClicked = {},
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -157,6 +159,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           onRowDoubleClicked={onRowDoubleClicked}
           onCellValueChanged={onCellValueChanged}
           onSelectionChanged={onSelectionChanged}
+          onRowClicked={(params) => onRowClicked?.(params.data)}
           rowSelection={rowSelection}
           domLayout="normal" // Allow table to adjust height automatically
           suppressRowHoverHighlight={false}

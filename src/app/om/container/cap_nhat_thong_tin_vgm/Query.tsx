@@ -55,7 +55,7 @@ const QueryVGMInfor: React.FC = () => {
     ) => {
       try {
         const res = await getVermassInfo();
-        const allData = res.data.data.data;
+        const allData = res.data.data;
 
         const filteredData = allData.filter((item: dtoVermassInfoCommand) => {
           const matchesSearchTerm = searchTerm

@@ -1,0 +1,34 @@
+export interface dtoVessel {
+  id?: number;
+  shipCD: string;
+  shipName?: string | null;
+  oprID?: string | null;
+  nGrt?: number | null;
+  nDwt?: number | null;
+  nLoa?: number | null;
+  nMaxBeam?: number | null;
+  nMaxDraft?: number | null;
+  holdAmount?: number | null;
+  craneAmount?: number | null;
+  nationCD?: string | null;
+  note?: string | null;
+  callSign?: string | null;
+  cSoLLVT?: string | null;
+  cSoDKNT?: string | null;
+  nLBP?: number | null;
+  deepHeight?: number | null;
+  tierHeight?: number | null;
+  antenHeight?: number | null;
+  dwt?: number | null;
+  grw?: number | null;
+  dMaxRow?: number | null;
+  hMaxRow?: number | null;
+  iMaxTEU?: number | null;
+  vesselType?: string | null;
+  imo?: string | null;
+  maxRow?: number | null;
+  flag?: string | null;
+  createdBy: string;
+  updatedBy?: string | null;
+  inUseCount?: number;
+}

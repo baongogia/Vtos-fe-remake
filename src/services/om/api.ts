@@ -495,3 +495,9 @@ export const getCntrDetailsMain = (searchFilter = []) => {
 export const updateReconcileExport = (id: string, data: any) => {
   return api.put(`/v1/om/reconcile-export/${id}`, data);
 };
+
+// Vessel
+export const getVessel = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/vessel?${queryString}`);
+};

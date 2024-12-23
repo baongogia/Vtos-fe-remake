@@ -166,6 +166,7 @@ const UpdateVGMInfor = () => {
 
   const onChange: CheckboxProps["onChange"] = (e) => {
     console.log(`checked = ${e.target.checked}`);
+    setVGM(e.target.checked); // Cập nhật trạng thái vgm
   };
 
   const handleSave = async () => {
@@ -187,6 +188,8 @@ const UpdateVGMInfor = () => {
           country: formData.country,
           remark: formData.remark,
         });
+
+        await 
         toast.success(mes("success.updateInfor"));
       } else {
         toast.error(mes("error.undefineUpdateID"));
@@ -509,8 +512,8 @@ const UpdateVGMInfor = () => {
                           <Form.Item
                             className="antd-form__item"
                             required={false}
-                            id="vgm"
-                            name="vgm"
+                            id="cWeight"
+                            name="cWeight"
                             rules={[
                               {
                                 required: true,
@@ -533,15 +536,15 @@ const UpdateVGMInfor = () => {
                             name="vgm"
                             rules={[
                               {
-                                required: true,
-                                message: t("fillIn") + t("weight"),
+                                required: false,
+                                // message: t("fillIn") + t("weight"),
                               },
                             ]}
                             style={{ width: "100%" }}
                           >
                             <CcheckBox
                               onChange={onChange}
-                              checked={vgm === true}
+                              checked={vgm}
                             >
                               VGM
                             </CcheckBox>
