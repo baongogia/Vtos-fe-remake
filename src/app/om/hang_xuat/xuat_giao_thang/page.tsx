@@ -36,8 +36,8 @@ const DirectDelivery: React.FC = () => {
   const [rowData, setRowData] = useState<dtoContShipside[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("DirectDelivery");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("DirectDelivery");
   const [form] = Form.useForm();
 
   // Fetch data based on shipKey and search criteria
@@ -74,9 +74,18 @@ const DirectDelivery: React.FC = () => {
             value: oprCD,
           });
         }
-
-        const res = await getContShipside(searchFilter, contSize);
+        let res;
+        if (contSize === null) {
+          res = await getContShipside(searchFilter);
+        } else {
+          res = await getContShipside(searchFilter, contSize);
+        }
         setRowData(res.data.data);
+        if (res.data.data.length === 0) {
+          toast.warning(t("noData"));
+        } else {
+          toast.success(t("successLoaded"));
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }

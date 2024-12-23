@@ -1,0 +1,27 @@
+export interface dtoHistoryVessel {
+  id?: string | null;
+  shipName?: string | null;
+  shipKey?: string | null;
+  callSign?: string | null;
+  shipVoy?: string | null;
+  oprCD?: string | null;
+  nationCD?: string | null;
+  agency?: string | null;
+  pilotOn?: string | null;
+  dwt?: string | null;
+  nLoa?: string | null;
+  grtDwt?: string | null;
+  cargo?: string | null;
+  berthNo?: string | null;
+  btr?: string | null;
+  yardClose?: string | null;
+  ata?: string | null;
+  atw?: string | null;
+  soGio?: number | null;
+  berthDate?: string | null;
+  gpcm?: string | null;
+  fromGpcm?: string | null;
+  toGpcm?: string | null;
+  terminalCD?: string | null;
+  remark?: string | null;
+}

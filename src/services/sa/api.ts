@@ -34,8 +34,9 @@ export const deleteUser = (id: string) => {
 };
 
 //Quản lý người dùng - Nhóm người dùng
-export const getRole = () => {
-  return api.get("/v1/sa/role");
+export const getRole = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/sa/role?${queryString}`);
 };
 
 export const getRoleSearch = (roleName: string) => {
