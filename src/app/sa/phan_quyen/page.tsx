@@ -4,7 +4,6 @@ import ActionButtons from "@/components/action-button";
 import CcategorySelect from "@/components/basicUI/CapiSelect/CategorySelect";
 import CRoleSelect from "@/components/basicUI/CapiSelect/RoleSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
-import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoUserGroup } from "@/model/sa/userGroup";
@@ -23,6 +22,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
 import "./index.scss";
+import AgGridComponent from "../cau_hinh_menu/AgGrid";
 interface FormValues {
   searchTerm2: string;
   searchTerm: string;
@@ -57,35 +57,33 @@ interface ColumnDef extends ColDef {
 function Permission() {
   const t = useTranslations("Permission");
   const [isClient, setIsClient] = useState(false);
-  const [isAllPermissions, setIsAllPermissions] = useState(false);
+  const [isAllPermissions] = useState(false);
   //Phần danh sách USER
   const gridRefUserList = useRef<AgGridReact>(null);
   const [rowDataUserList, setRowDataUserList] = useState<dtoUserGroup[]>([]);
-  const [searchTerm2, setSearchTerm2] = useState("");
   const [form] = useForm();
-  const fetchDataUser = useCallback(
-    async (roleName: string, searchTerm2: string = "") => {
-      try {
-        const searchFilter: any = searchTerm2
-          ? [{ key: "username", type: "ilike", value: searchTerm2 }]
-          : [];
-        const res = await getUserGroup(roleName, searchFilter);
-        console.log(res);
-
-        const modifiedData = res.data.map((row: any) => ({
-          ...row,
-          fullName: `${row.firstName} ${row.lastName}`,
-        }));
-        setRowDataUserList(modifiedData);
-      } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+  const fetchDataUser = useCallback(async (roleName: string) => {
+    try {
+      const searchFilter: any = [];
+      const res = await getUserGroup(roleName, searchFilter);
+      if (res.data) {
+        toast.success(t("loadSuccess"));
       }
-    },
-    []
-  );
+      const modifiedData = res.data.map((row: any) => ({
+        ...row,
+        fullName: `${row.firstName} ${row.lastName}`,
+      }));
+      setRowDataUserList(modifiedData);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  }, []);
 
-  const onSearchUser = useCallback((value: string) => {
-    setSearchTerm2(value);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRefUserList.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   const columnDefsUserList: ColDef[] = useMemo(
@@ -105,19 +103,16 @@ function Permission() {
   const [gridData, setGridData] = useState<
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
-  const [searchTerm] = useState("");
   const [editedRows, setEditedRows] = useState<dtoPermission[]>([]);
   const gridRefPermission = useRef<AgGridReact>(null);
   const fetchData = useCallback(
-    async (roleName: string, searchTerm: string = "", moduleName: string) => {
+    async (roleName: string, moduleName: string) => {
       if (!roleName) {
         toast.warning(t("selectRole"));
         return;
       }
       try {
-        const searchFilter: any = searchTerm
-          ? [{ key: "roleName", type: "ilike", value: searchTerm }]
-          : [];
+        const searchFilter: any = [];
         const res = await getPermission(roleName, searchFilter, moduleName);
         const data = res.data;
         // Chuyển đổi dữ liệu
@@ -138,8 +133,8 @@ function Permission() {
     console.log(values);
     const roleName = form.getFieldValue("roleName");
     const moduleName = form.getFieldValue("moduleName");
-    fetchData(roleName, searchTerm, moduleName);
-    fetchDataUser(roleName, searchTerm2);
+    fetchData(roleName, moduleName);
+    fetchDataUser(roleName);
   };
 
   const columnDefs: ColumnDef[] = useMemo(
@@ -148,7 +143,7 @@ function Permission() {
         headerName: t("menu"),
         field: "menu",
         editable: false,
-        flex: 2,
+        width: 200,
         cellStyle: (params) => {
           if (params.data.type === "child") {
             return { display: "none" };
@@ -187,74 +182,63 @@ function Permission() {
           }
           return <span>{params.value}</span>;
         },
+        checkboxSelection: (params) => params.data.type !== "parent",
       },
       {
         headerName: t("function"),
         field: "function",
-        flex: 2,
         editable: false,
+        width: 200,
       },
       {
         headerName: t("all"),
         field: "all",
-        flex: 1,
         cellStyle: {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
         },
-        onCellValueChanged: (params) =>
-          handleCheckboxChange(params.data, "all", params.newValue),
+        width: 140,
       },
       {
         headerName: t("view"),
         field: "view",
-        flex: 1,
         cellStyle: {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
         },
-        onCellValueChanged: (params) =>
-          handleCheckboxChange(params.data, "view", params.newValue),
+        width: 130,
       },
       {
         headerName: t("add"),
         field: "create",
-        flex: 1,
-
         cellStyle: {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
         },
-        onCellValueChanged: (params) =>
-          handleCheckboxChange(params.data, "create", params.newValue),
+        width: 130,
       },
       {
         headerName: t("edit"),
         field: "update",
-        flex: 1,
-
+        width: 130,
         cellStyle: {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
         },
-        onCellValueChanged: (params) =>
-          handleCheckboxChange(params.data, "update", params.newValue),
       },
       {
         headerName: t("delete"),
         field: "delete",
-        flex: 1,
+        width: 130,
         cellStyle: {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
         },
-        onCellValueChanged: (params) =>
-          handleCheckboxChange(params.data, "delete", params.newValue),
       },
     ],
     [t, gridData]
@@ -392,97 +376,6 @@ function Permission() {
     });
   }, []);
 
-  const handleCheckboxChange = useCallback(
-    (
-      row: dtoPermission & { type: string; isExpanded: boolean },
-      field: string,
-      newValue: boolean
-    ) => {
-      // Cập nhật lại gridData
-      setGridData((prevGridData) => {
-        const updatedGridData = prevGridData.map((item) => {
-          // Nếu item là loại 'parent' và có menu giống row => 'parent' đang được thay đổi
-          if (item.type === "parent" && item.menu === row.menu) {
-            // Đối tượng `updatedFields` chứa các quyền cập nhật
-            const updatedFields =
-              field === "all"
-                ? {
-                    all: newValue,
-                    view: newValue,
-                    create: newValue,
-                    update: newValue,
-                    delete: newValue,
-                  }
-                : { [field]: newValue };
-            // Cập nhật tất cả các children của row với các quyền mới
-            const updatedChildren = item.children?.map((child) => ({
-              ...child,
-              ...updatedFields,
-            }));
-            // Trả về dòng 'parent' với các quyền đã cập nhật
-            return {
-              ...item,
-              ...updatedFields,
-              children: updatedChildren || [],
-            };
-          }
-          // Nếu item là loại 'child' và có menu giống item => 'child' đang được thay đổi
-          if (item.type === "child" && row.menu === item.menu) {
-            const updatedFields =
-              field === "all"
-                ? {
-                    all: newValue,
-                    view: newValue,
-                    create: newValue,
-                    update: newValue,
-                    delete: newValue,
-                  }
-                : { [field]: newValue };
-            // Trả về dòng 'child' đã được cập nhật các quyền
-            return { ...item, ...updatedFields };
-          }
-          return item;
-        });
-        // Kiểm tra dữ liệu mới và dữ liệu cũ không thay đổi, thì không cần cập nhật lại state
-        if (JSON.stringify(prevGridData) !== JSON.stringify(updatedGridData)) {
-          return updatedGridData;
-        }
-        return prevGridData;
-      });
-    },
-    []
-  );
-
-  const handlePermissionForAll = () => {
-    const updatedGridData = gridData.map((item) => {
-      const updatedFields = {
-        all: !isAllPermissions,
-        view: !isAllPermissions,
-        create: !isAllPermissions,
-        update: !isAllPermissions,
-        delete: !isAllPermissions,
-      };
-      const updatedChildren = item.children?.map((child) => ({
-        ...child,
-        ...updatedFields,
-      }));
-      return {
-        ...item,
-        ...updatedFields,
-        children: updatedChildren || [],
-      };
-    });
-
-    setGridData(updatedGridData);
-    setIsAllPermissions(!isAllPermissions);
-
-    // Cập nhật editedRows
-    const allEditedRows = updatedGridData
-      .flatMap((item) => [item, ...(item.children || [])])
-      .filter((row) => row.type === "child");
-    setEditedRows(allEditedRows);
-  };
-
   const scopeMapping = {
     delete: "3f2c6a69-806a-4395-9511-37c81362dd51",
     update: "b9c18f89-d49c-457a-a474-bf89971ce391",
@@ -496,60 +389,45 @@ function Permission() {
         toast.warning(t("noChangesToSave"));
         return;
       }
+
       const resourcesToUpdate = editedRows
-        .filter(
-          (item) => item.type === "child" && Object.values(item).includes(true)
-        )
+        .filter((item) => item.type === "child")
         .map((item) => {
+          // Chỉ lấy các quyền được bật (true)
           const selectedScopes = Object.keys(item)
             .filter(
               (key) =>
-                key !== "menu" && key !== "function" && item[key] === true
-            ) // Filter by checked boxes
-            .map((key) => {
-              if (key === "view") return scopeMapping["view"];
-              if (key === "create") return scopeMapping["create"];
-              if (key === "delete") return scopeMapping["delete"];
-              if (key === "update") return scopeMapping["update"];
-              return null;
-            })
-            .filter((scope) => scope !== null); // Remove invalid values
+                scopeMapping[key as keyof typeof scopeMapping] && item[key]
+            ) // Lấy key có giá trị true
+            .map((key) => scopeMapping[key as keyof typeof scopeMapping]);
 
-          if (selectedScopes.length > 0) {
-            return {
-              resourceId: item.id,
-              scopeIds: selectedScopes,
-              roleName: form.getFieldValue("roleName"),
-            };
-          }
-          return null;
+          // Nếu không có quyền nào được chọn, loại bỏ resource này
+          if (selectedScopes.length === 0) return null;
+
+          return {
+            resourceId: item.id,
+            scopeIds: selectedScopes,
+            roleName: form.getFieldValue("roleName"),
+          };
         })
-        .filter((item) => item !== null); // Remove null items
+        .filter((resource) => resource !== null); // Loại bỏ các resource không cần cập nhật
+
+      if (resourcesToUpdate.length === 0) {
+        toast.warning(t("noChangesToSave"));
+        return;
+      }
 
       try {
-        // Perform the update request
         await updatePermission(roleNameString, resourcesToUpdate);
         toast.success(t("updateOk"));
-
-        // Cập nhật gridData với dữ liệu đã chỉnh sửa
-        setGridData((prevGridData) =>
-          prevGridData.map((item) => {
-            const updatedRow = editedRows.find((row) => row.id === item.id);
-            return updatedRow ? { ...item, ...updatedRow } : item;
-          })
-        );
+        fetchData(roleNameString, form.getFieldValue("moduleName"));
         setEditedRows([]);
       } catch (error) {
         toast.error(t("updateFailed" + error));
       }
     },
-    [editedRows, t]
+    [editedRows, t, fetchData]
   );
-
-  const toggleAllPermissions = useCallback(() => {
-    setIsAllPermissions((prev) => !prev);
-    handlePermissionForAll();
-  }, [handlePermissionForAll]);
 
   useEffect(() => {
     if (gridRefPermission.current) {
@@ -653,7 +531,7 @@ function Permission() {
                     border: "1px solid #5DC9EF",
                   }}
                   style={{ marginRight: "12px" }}
-                  onClick={toggleAllPermissions}
+                  // onClick={toggleAllPermissions}
                 >
                   {isAllPermissions ? t("notPermitAll") : t("permitAll")}
                 </Cbutton>
@@ -682,7 +560,8 @@ function Permission() {
               >
                 <InputSearch
                   placeholder={t("search")}
-                  onSearch={onSearchUser}
+                  id="filter-text-box"
+                  onInput={onFilterTextBoxChanged}
                 />
               </div>
 

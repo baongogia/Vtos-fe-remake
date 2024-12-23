@@ -18,6 +18,7 @@ export interface dtoUser {
   attributes: object;
   groups: dtoRole[];
   credentials: dtoCredentials[];
+  isNew?: boolean;
 }
 
 export interface dtoProfile {

@@ -9,8 +9,7 @@ import {
   addRole,
   deleteRole,
   getRole,
-  getRoleSearch,
-  updateRole,
+  updateRole
 } from "@/services/sa/api";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -37,23 +36,16 @@ function UserGroup() {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
 
-  const fetchData = async (searchTerm = "") => {
-    let res;
+  const fetchData = useCallback(async () => {
     try {
-      if (searchTerm) {
-        const response = await getRoleSearch(searchTerm);
-        res = [response.data];
-        setrowDataTemp(res);
-        setRowData(res);
-      } else {
-        res = await getRole();
-        setrowDataTemp(res.data);
-        setRowData(res.data);
-      }
+      const searchFilter: any = [];
+      const res = await getRole(searchFilter);
+      setrowDataTemp(res.data);
+      setRowData(res.data);
     } catch (error: any) {
       toast.error(error.response.data);
     }
-  };
+  }, []);
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -65,8 +57,11 @@ function UserGroup() {
     fetchData();
   }, []);
 
-  const onSearch = useCallback((value: string) => {
-    fetchData(value);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
   }, []);
 
   const validateRowData = useCallback(
@@ -110,7 +105,7 @@ function UserGroup() {
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
           row.roleName === data.roleName
-            ? { ...row, isError: !isValid, isSaved: isValid }
+            ? { ...row, isNew: false, isError: !isValid, isSaved: isValid }
             : row
         )
       );
@@ -125,7 +120,7 @@ function UserGroup() {
       {
         field: "roleName",
         headerName: t("userGroupName"),
-        editable: true,
+        editable: (params) => params.node.data.isNew,
         headerClass: "header-with-asterisk",
       },
       {
@@ -157,6 +152,11 @@ function UserGroup() {
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      if (!event.data.isNew && event.colDef.field === "roleName") {
+        toast.error(mes("error.cannotEditRoleName"));
+        fetchData(); // Khôi phục dữ liệu gốc
+        return;
+      }
       setEditedRows((prev) => {
         const updatedRows = prev.filter(
           (row) => row.roleName !== event.data.roleName
@@ -254,7 +254,7 @@ function UserGroup() {
             })
           );
           toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.newGroupsAdded", { count: newRows.length })
           );
         }
 
@@ -274,7 +274,7 @@ function UserGroup() {
             })
           );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.groupsUpdated", { count: updatedRows.length })
           );
         }
 
@@ -316,6 +316,7 @@ function UserGroup() {
         newRows.push({
           roleName: "",
           description: "",
+          isNew: true,
         });
       }
       // Use unshift to add new rows to the top
@@ -335,7 +336,9 @@ function UserGroup() {
       const selectedData = selectedNodes.map((node) => node.data);
       try {
         for (const data of selectedData) {
-          await deleteRole(data.roleName); // Xóa từng khách hàng dựa trên cusID
+          if (data.id) {
+            await deleteRole(data.roleName); // Xóa từng khách hàng dựa trên cusID
+          }
         }
         const remainingRows = rowData.filter(
           (row) => !selectedData.some((data) => data.roleName === row.roleName)
@@ -384,7 +387,11 @@ function UserGroup() {
                 justifyContent: "space-between",
               }}
             >
-              <InputSearch placeholder={t("search")} onSearch={onSearch} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}

@@ -72,6 +72,11 @@ const EmptyContTransVesselExport: React.FC = () => {
 
         const res = await getEmptyToExport(searchFilter);
         const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
         setRowData(data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
@@ -203,82 +208,91 @@ const EmptyContTransVesselExport: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <Form
-            form={form}
-            onFinish={onFinish}
-            className="from-quey"
-            layout="vertical"
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "12px",
-              }}
+          <div style={{ position: "relative" }}>
+            <Form
+              form={form}
+              onFinish={onFinish}
+              className="from-quey"
+              layout="vertical"
             >
-              <div style={{ flexGrow: 0.1 }} className="">
-                <Form.Item name="shipKey">
-                  <InputShip onSelectShip={handleSelectShip} />
-                </Form.Item>
-              </div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                }}
+              >
+                <div style={{ flexGrow: 0.1 }} className="">
+                  <Form.Item name="shipKey">
+                    <InputShip onSelectShip={handleSelectShip} />
+                  </Form.Item>
+                </div>
 
-              <div style={{ display: "flex", alignItems: "center" }}>
-                <Button
-                  htmlType="submit"
-                  className="btn-query"
-                  type="default"
-                  style={{
-                    marginRight: "12px",
-                    padding: "18px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                </Button>
-                <Cbutton
-                  origin={{
-                    bgcolor: "#FFF",
-                    color: "#5DC9EF",
-                    hoverBgColor: "#5DC9EF",
-                    hoverColor: "#fff",
-                    border: "1px solid gray",
-                  }}
-                  onClick={toggleModal}
-                >
-                  {t("searchCont")}
-                </Cbutton>
-                <SearchContainer
-                  isOpen={isSearchContainerOpen}
-                  onClose={() => setIsSearchContainerOpen(false)}
-                  onSubmit={(data) => {
-                    setCntrNo(data);
-                    setIsSearchContainerOpen(false);
-                    form.submit();
-                  }}
-                />
-                <span
-                  style={{
-                    paddingLeft: "4px",
-                    paddingRight: "12px",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "black",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  ({cntrNo.length} cont)
-                </span>
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <Button
+                    htmlType="submit"
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      marginRight: "12px",
+                      padding: "18px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      transform: "translateX(-200px)",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                  </Button>
+                </div>
               </div>
+            </Form>
+            <div
+              style={{ position: "absolute", right: 12, top: 2 }}
+              className=""
+            >
+              <Cbutton
+                style={{ height: "36px", padding: "0 12px" }}
+                origin={{
+                  bgcolor: "#FFF",
+                  color: "#5DC9EF",
+                  hoverBgColor: "#5DC9EF",
+                  hoverColor: "#fff",
+                  border: "1px solid gray",
+                }}
+                onClick={toggleModal}
+              >
+                {t("searchCont")}
+              </Cbutton>
+              <SearchContainer
+                isOpen={isSearchContainerOpen}
+                onClose={() => setIsSearchContainerOpen(false)}
+                onSubmit={(data) => {
+                  setCntrNo(data);
+                  setIsSearchContainerOpen(false);
+                  form.submit();
+                }}
+              />
+              <span
+                style={{
+                  paddingLeft: "4px",
+                  paddingRight: "12px",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "black",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                ({cntrNo.length} cont)
+              </span>
             </div>
-          </Form>
+          </div>
         }
         content2={
           <>

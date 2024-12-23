@@ -1,138 +1,365 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import CdatePicker from "@/components/basicUI/CdatePicker";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Col, Divider, Row } from "antd";
+import { dtoHistoryVessel } from "@/model/berth/truy_van/hisVessel";
+import { getHisVessel } from "@/services/berth/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Form, Row } from "antd";
+import { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
-import React from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
+
+interface FormValues {
+  shipKeyFromForm?: string;
+  date?: any;
+  ata?: string | Dayjs;
+  // fromDate?: string | Dayjs;
+  // toDate?: string | Dayjs;
+  oprCD?: string;
+  // vesselType?: string;
+}
 
 function LogFollowUp() {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("LogFollowUp");
-  const columnDefs = [
-    {
-      headerName: "Chọn",
-      field: "select",
-      sortable: true,
-      filter: true,
-    },
-    {
-      headerName: "Mã hãng tàu",
-      field: "code",
-      sortable: true,
-      filter: true,
-    },
-    {
-      headerName: "Tên hãng tàu",
-      field: "name",
-      sortable: true,
-      filter: true,
-    },
-  ];
+  const [isClient, setIsClient] = useState(false);
+  const [rowData, setRowData] = useState<dtoHistoryVessel[]>([]);
+  const gridRef = useRef<AgGridReact>(null);
+  const [form] = Form.useForm();
 
-  const rowData = [
-    { select: false, code: "YML", name: "YANGMING LINES" },
-    { select: false, code: "MEL", name: "MEL" },
-    { select: false, code: "HAP", name: "HARDSEA AGENCIES PTE LTD" },
-    { select: false, code: "128AEL", name: "AEL FOR 128" },
-    { select: false, code: "128ESL", name: "ESL FOR 128" },
-    { select: false, code: "128GMD", name: "GMD FOR TC128" },
-    { select: false, code: "128HAL", name: "HAL FOR 128" },
-    { select: false, code: "128YCL", name: "YCL FOR 128" },
-    { select: false, code: "128NYK", name: "NYK FOR 128" },
-    { select: false, code: "128OOCL", name: "OOCL FOR 128" },
-  ];
+  const fetchData = useCallback(
+    async (shipKeyFromForm?: string, ata?: string, oprCD?: string) => {
+      if (!shipKeyFromForm) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
+      }
+      try {
+        const searchFilter: any = [];
+        if (shipKeyFromForm)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKeyFromForm,
+          });
+        if (ata)
+          searchFilter.push({
+            key: "ata",
+            type: FilterOperationType.IContains,
+            value: ata,
+          });
+        if (oprCD)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        const res = await getHisVessel(searchFilter);
+        setRowData(res.data.data);
+      } catch (error: any) {
+        toast.error(error.response.data);
+      }
+    },
+    []
+  );
+
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  const onFinish = (values: FormValues) => {
+    const shipKeyFromForm = form.getFieldValue("shipKey");
+    const ATA = form.getFieldValue("ata");
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
+    if (fromDate && toDate && ATA) {
+      const ataDate = new Date(ATA).getTime();
+      const fromDateTimestamp = new Date(fromDate).getTime();
+      const toDateTimestamp = new Date(toDate).getTime();
+
+      // Nếu ATA không nằm trong khoảng thời gian
+      if (ataDate < fromDateTimestamp || ataDate > toDateTimestamp) {
+        toast.warning("ATA không nằm trong khoảng thời gian đã chọn!");
+        return;
+      }
+    }
+    fetchData(shipKeyFromForm, ATA, values.oprCD);
+  };
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        headerName: t("shipName"),
+        field: "shipName",
+        editable: false,
+      },
+      {
+        headerName: t("shipVoy"),
+        field: "shipVoy",
+        editable: false,
+      },
+      {
+        headerName: t("callSign"),
+        field: "callSign",
+        editable: false,
+      },
+      {
+        headerName: t("opr"),
+        field: "oprCD",
+        editable: false,
+      },
+      {
+        headerName: t("nation"),
+        field: "nationCD",
+        editable: false,
+      },
+      {
+        headerName: t("agency"),
+        field: "agency",
+        editable: false,
+      },
+      {
+        headerName: t("pilotOn"),
+        field: "pilotOn",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: t("dwt"),
+        field: "dwt",
+        editable: false,
+      },
+      {
+        headerName: t("nLoa"),
+        field: "nLoa",
+        editable: false,
+      },
+      {
+        headerName: "GRT/DWT",
+        field: "grtDwt",
+        editable: false,
+      },
+      {
+        headerName: t("cargo"),
+        field: "cargo",
+        editable: false,
+      },
+      {
+        headerName: t("berthNo"),
+        field: "berthNo",
+        editable: false,
+      },
+      {
+        headerName: "Closing Time ICDs",
+        field: "btr",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: "Closing time at SP-ITC",
+        field: "yardClose",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: "ATA",
+        field: "ata",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: "ATB",
+        field: "berthDate",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: "ATW",
+        field: "atw",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: "ATC",
+        field: "atc",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: "ATD",
+        field: "atd",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: t("soGio"),
+        field: "soGio",
+        editable: false,
+      },
+      {
+        headerName: "GPCM",
+        field: "gpcm",
+        editable: false,
+      },
+      {
+        headerName: t("fromDate"),
+        field: "fromGpcm",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: t("toDate"),
+        field: "toGpcm",
+        editable: false,
+        width: 230,
+      },
+      {
+        headerName: t("terminalPort"),
+        field: "terminalCD",
+        editable: false,
+      },
+      {
+        headerName: t("note"),
+        field: "remark",
+        editable: false,
+      },
+    ],
+    [t]
+  );
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
+
   return (
     <LayoutContent
       layoutType={3}
       content1={
         <>
-          <Row gutter={12}>
-            <Col span={5}>
-              <InputShip />
-            </Col>
-            <Col className="gutter-row" span={0.4}>
-              <Divider
-                type="vertical"
-                style={{
-                  height: "36px",
-                }}
-              />
-            </Col>
-            <Col span={3}>
-              <CdatePicker
-                style={{ width: "100%", height: 36 }}
-                placeholder={""}
-                label={t("fromday")}
-              />
-            </Col>
-            <Col span={3}>
-              <CdatePicker
-                style={{ width: "100%", height: 36 }}
-                placeholder={""}
-                label={t("today")}
-              />
-            </Col>
-            <Col className="gutter-row" span={0.4}>
-              <Divider
-                type="vertical"
-                style={{
-                  height: "36px",
-                }}
-              />
-            </Col>
-            <Col span={5}>
-              <Cselect style={{ width: "100%", height: 36 }} label={t("opr")} />
-            </Col>
-            <Col span={5}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("type")}
-              />
-            </Col>
-            <Col span={1}>
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  padding: "18px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  marginLeft: 25,
-                  height: 36,
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  textAlign: "center",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-              </Button>
-            </Col>
-          </Row>
+          <Form
+            form={form}
+            onFinish={onFinish}
+            className="from-quey"
+            layout="vertical"
+          >
+            <Row gutter={12}>
+              <Col span={6}>
+                <Form.Item name="shipKey" style={{ margin: 0 }}>
+                  <InputShip onSelectShip={handleSelectShip} />
+                </Form.Item>
+              </Col>
+              <Col span={6}>
+                <Form.Item name="date" style={{ margin: 0 }}>
+                  <CRangePicker
+                    style={{ width: "100%", height: "36px" }}
+                    onChange={(dates) => {
+                      if (dates && dates[0] && dates[1]) {
+                        // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                        const fromDate = dates[0].toISOString();
+                        const toDate = dates[1].toISOString();
+                        form.setFieldsValue({
+                          fromDate,
+                          toDate,
+                        });
+                      } else {
+                        form.setFieldsValue({
+                          fromDate: undefined,
+                          toDate: undefined,
+                        });
+                      }
+                    }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={5}>
+                <Form.Item name="oprCD" style={{ margin: 0 }}>
+                  <CoperatorSelect
+                    isOpr
+                    style={{ width: "100%", height: 36 }}
+                    label={t("opr")}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={5}>
+                <Form.Item name="vesselType" style={{ margin: 0 }}>
+                  <Cselect
+                    style={{ width: "100%", height: 36 }}
+                    label={t("type")}
+                    options={[
+                      { value: null, label: "*" },
+                      { value: "1", label: "Bãi" },
+                      { value: "2", label: "Sà lan" },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={2}>
+                <Button
+                  htmlType="submit"
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    padding: "18px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    height: 36,
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    textAlign: "center",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                </Button>
+              </Col>
+            </Row>
+          </Form>
         </>
       }
       content2={
         <>
-          <div style={{ float: "right" }}>
-            <ActionButtons
-              onAdd={() => console.log("Add")}
-              onDelete={() => console.log("Delete")}
-              onSave={() => console.log("Save")}
-              rowSelected={0}
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <InputSearch
+              placeholder={t("search")}
+              id="filter-text-box"
+              onInput={onFilterTextBoxChanged}
             />
+            <ActionButtons />
           </div>
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
-            maxRowsVisible={10}
-            columnFlex={1}
-            gridRef={React.createRef()}
+            maxRowsVisible={12}
+            gridRef={gridRef}
           />
         </>
       }

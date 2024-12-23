@@ -8,7 +8,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col } from "antd";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
 import AgGridComponent2 from "./AgGrid";
@@ -40,10 +40,10 @@ interface ColumnDef extends ColDef {
 }
 
 function MenuConfiguration() {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("MenuConfiguration");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const mes = useTranslations("HandleNotion");
   const [gridData, setGridData] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
@@ -59,116 +59,117 @@ function MenuConfiguration() {
     }
   }, [gridData]);
 
-  const columnDefs: ColumnDef[] = [
-    {
-      headerName: t("menu"),
-      field: "menu",
-      editable: true,
-      flex: 2,
-      cellStyle: (params) => {
-        if (params.data.type === "child") {
-          return { display: "none" };
-        }
-        return { display: "block" };
-      },
-      cellRenderer: (params: CellRendererParams) => {
-        if (params.data.type === "parent") {
-          return (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                cursor: "pointer",
-              }}
-              onClick={() => handleRowClick(params.data)}
-            >
-              {params.value}
-              <span
-                className={`${params.data.isExpanded ? "open" : "closed"}`}
+  const columnDefs: ColumnDef[] = useMemo(
+    () => [
+      {
+        headerName: t("menu"),
+        field: "menu",
+        editable: true,
+        width: 230,
+        cellStyle: (params) => {
+          if (params.data.type === "child") {
+            return { display: "none" };
+          }
+          return { display: "block" };
+        },
+        cellRenderer: (params: CellRendererParams) => {
+          if (params.data.type === "parent") {
+            return (
+              <div
                 style={{
-                  marginLeft: "4px",
-                  marginBottom: "2px",
                   display: "flex",
-                  justifyContent: "center",
                   alignItems: "center",
-                  transition: "all 1s",
+                  cursor: "pointer",
                 }}
+                onClick={() => handleRowClick(params.data)}
               >
-                <IoChevronUp size={20} />
-              </span>
-            </div>
-          );
-        } else if (params.data.type === "child") {
-          return <div style={{ paddingLeft: "20px" }}>{params.value}</div>;
-        }
-        return <span>{params.value}</span>;
+                {params.value}
+                <span
+                  className={`${params.data.isExpanded ? "open" : "closed"}`}
+                  style={{
+                    marginLeft: "4px",
+                    marginBottom: "2px",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    transition: "all 1s",
+                  }}
+                >
+                  <IoChevronUp size={20} />
+                </span>
+              </div>
+            );
+          } else if (params.data.type === "child") {
+            return <div style={{ paddingLeft: "20px" }}>{params.value}</div>;
+          }
+          return <span>{params.value}</span>;
+        },
       },
-    },
-    {
-      headerName: t("screenName"),
-      field: "screenName",
-      flex: 2,
-      editable: true,
-    },
-    {
-      headerName: t("function"),
-      field: "function",
-      flex: 2,
-      editable: true,
-    },
-    {
-      headerName: t("all"),
-      field: "all",
-      flex: 1,
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+      {
+        headerName: t("screenName"),
+        field: "screenName",
+        width: 240,
+        editable: true,
       },
-    },
-    {
-      headerName: t("view"),
-      field: "view",
-      flex: 1,
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+      {
+        headerName: t("function"),
+        field: "function",
+        width: 230,
+        editable: true,
       },
-    },
-    {
-      headerName: t("add"),
-      field: "create",
-      flex: 1,
-
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+      {
+        headerName: t("all"),
+        field: "all",
+        width: 140,
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
       },
-    },
-    {
-      headerName: t("edit"),
-      field: "update",
-      flex: 1,
-
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+      {
+        headerName: t("view"),
+        field: "view",
+        width: 140,
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
       },
-    },
-    {
-      headerName: t("delete"),
-      field: "delete",
-      flex: 1,
-      cellStyle: {
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+      {
+        headerName: t("add"),
+        field: "create",
+        width: 140,
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
       },
-    },
-  ];
+      {
+        headerName: t("edit"),
+        field: "update",
+        width: 140,
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+      },
+      {
+        headerName: t("delete"),
+        field: "delete",
+        width: 140,
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
+      },
+    ],
+    [gridData]
+  );
 
   const scopeKeyMapping: Record<string, string> = {
     view: "view",
@@ -330,6 +331,7 @@ function MenuConfiguration() {
         }
       }
       toast.success("Lưu thành công!");
+      fetchData();
     } catch (error: any) {
       console.error("Error updating menu:", error);
       toast.error("Đã xảy ra lỗi khi lưu dữ liệu!");
@@ -399,6 +401,13 @@ function MenuConfiguration() {
   //   }
   // }, [newRowsCount, gridData, t]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     fetchData();
   }, []);
@@ -425,7 +434,11 @@ function MenuConfiguration() {
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <Col>
-                <InputSearch placeholder={"Tìm kiếm..."} />
+                <InputSearch
+                  placeholder={t("search")}
+                  id="filter-text-box"
+                  onInput={onFilterTextBoxChanged}
+                />
               </Col>
               <div
                 style={{
@@ -434,7 +447,6 @@ function MenuConfiguration() {
                   gap: "12px",
                 }}
               >
-                <InputSearch />
                 <ActionButtons
                   // onAdd={handleModalOk}
                   onDelete={deleteRow}
