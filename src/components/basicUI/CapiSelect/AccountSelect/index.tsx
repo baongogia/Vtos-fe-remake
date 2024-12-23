@@ -2,6 +2,7 @@ import "@/components/styles/CustomSelect.scss";
 import { Select } from "antd";
 import type { SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+import "@/components/styles/CustomSelect.scss";
 
 // Gộp các interface và type
 type CAccountSelectProps = Pick<

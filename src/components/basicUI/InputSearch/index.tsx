@@ -5,7 +5,7 @@ import "./index.scss";
 interface InputSearchProps {
   id?: string;
   placeholder?: string;
-  onInput?: () => void;
+  onInput?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onSearch?: (value: string) => void;
   onPressEnter?: () => void; // Thêm thuộc tính onPressEnter
 }

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+// import CAccountSelect from "@/components/basicUI/CapiSelect/AccountSelect";
 import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
 import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -245,11 +246,16 @@ const ProductManifest: React.FC = () => {
         setrowDataTemp(data);
         setRowData(data);
         fetchAllOptions();
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Failed to fetch data");
       }
     },
-    [mes, selectedShipKey]
+    [mes, selectedShipKey, fetchAllOptions]
   );
 
   const onFinish = (values: FormValues) => {
@@ -334,7 +340,10 @@ const ProductManifest: React.FC = () => {
           setCheckDuplicate(null);
         }
       }
-
+      // if (fieldName === "cntrNo" && fieldName.length > 11) {
+      //   toast.error("Container không được lớn hơn 11 ký tự");
+      //   return;
+      // }
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         const existingItemIndex = prevChangedValues.findIndex(
@@ -377,7 +386,7 @@ const ProductManifest: React.FC = () => {
         return updatedRows;
       });
     },
-    [rowData]
+    [rowData, rowDataCntr]
   );
 
   // Column definitions
@@ -393,21 +402,27 @@ const ProductManifest: React.FC = () => {
         },
         editable: true,
       },
-      { field: "blNo", headerName: t("blNumber"), editable: true },
+      {
+        field: "blNo",
+        headerName: t("blNumber"),
+        editable: true,
+      },
       {
         field: "cntrNo",
         headerName: t("containerNumber"),
         editable: true,
+        cellEditorParams: {
+          maxLength: 11,
+        },
         cellStyle: (params) => {
-          // Apply the style only if the cell value is 'a' and checkDuplicate is true
           if (params.value === checkDuplicate) {
             return {
               color: "red",
               fontWeight: "bold",
               fontSize: "15px",
-            }; // Apply styles to the cell where cntrNo === 'a' and checkDuplicate is true
+            };
           }
-          return null; // No style for other cells
+          return null;
         },
       },
       {
@@ -580,7 +595,6 @@ const ProductManifest: React.FC = () => {
       { field: "sttMnf", headerName: t("sttMnf"), editable: true },
       {
         field: "transistCD",
-        headerClass: "header-with-asterisk",
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
           values: transitMode.map((item) => item.value),
@@ -748,7 +762,8 @@ const ProductManifest: React.FC = () => {
     validateRowData,
     mes,
     fetchDataCus,
-    selectedShipKey,
+    changedValues,
+    checkDuplicate,
   ]);
 
   // Thêm Modal để nhập số dòng mới
@@ -917,6 +932,13 @@ const ProductManifest: React.FC = () => {
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
                 </Col>
+                {/* <Col style={{ marginTop: 12 }} span={8}>
+                  <CAccountSelect
+                    style={{ width: "100%", height: 36 }}
+                    label="Doremon"
+                    showSearch
+                  />
+                </Col> */}
               </Row>
             </Form>
           </div>
