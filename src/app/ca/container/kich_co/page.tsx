@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
@@ -14,14 +15,17 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, Modal } from "antd";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Form, InputNumber, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 // Define the new MapSize interface
 
 function MapSize() {
+  
   const t = useTranslations("MapSize");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -37,29 +41,48 @@ function MapSize() {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-
+  const [form] = Form.useForm();
   const [rowSelected, setRowSelected] = useState<number>(0);
 
   // Search function
-  const fetchDataCus = async () => {
+  const fetchDataCus = useCallback(async (oprCD?: string) => {
     try {
-      const res = await getCntrSztpMap();
+      if (!oprCD) {
+        toast.warning("Chọn hãng khai thác");
+        return;
+      }
+      // Filter data based on search term if provided
+      const searchFilter: any = [];
+      if (oprCD)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.IContains,
+          value: oprCD,
+        });
+      const res = await getCntrSztpMap(searchFilter);
       const allData = res.data.data; // Retrieve all data
       setrowDataTemp(allData);
       setRowData(allData);
+
+      if (allData.length <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
     } catch (error: any) {
       toast.error(error.response.data);
     }
-  };
+  }, []);
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
-  useEffect(() => {
-    fetchDataCus();
-  }, []);
+  const onFinish = (values: { opr: string }) => {
+    fetchDataCus(values.opr);
+  };
+
   const validateRowData = useCallback(
     (data: dtoCntrSztpMap): boolean => {
       // Retrieve or set default status
@@ -312,7 +335,6 @@ function MapSize() {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              console.log(row);
               await addCntrSztpMap(row);
             })
           );
@@ -354,7 +376,7 @@ function MapSize() {
         );
         setEditedRows([]);
         setDuplicateCusIDs([]);
-        fetchDataCus();
+        fetchDataCus(form.getFieldsValue().opr);
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -402,27 +424,32 @@ function MapSize() {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deteleCntrSztpMap(data.id); // Xóa từng khách hàng dựa trên cusID
+            // Xóa thông qua API nếu có id
+            await deteleCntrSztpMap(data.id);
+            fetchDataCus();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex((row) => row.id === data.id);
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
           }
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.id === row.id)
-        );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
+        toast.success(t("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
+          t("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      toast.warning(t("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, t]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -453,8 +480,42 @@ function MapSize() {
       </Modal>
 
       <LayoutContent
-        layoutType={1}
+        layoutType={3}
         content1={
+          <Form
+            form={form}
+            onFinish={onFinish}
+            style={{ display: "flex", justifyContent: "space-between" }}
+            layout="inline"
+          >
+            <Form.Item name="opr" style={{ flexGrow: 0.15 }}>
+              <CoperatorSelect
+                isOpr
+                style={{ width: "100%", height: "36px" }}
+                label={`${t("kt")}`}
+              />
+            </Form.Item>
+
+            <Button
+              className="btn-query"
+              htmlType="submit"
+              type="default"
+              style={{
+                padding: "17px",
+                border: "1px solid #EFB008",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                backgroundColor: "white",
+                color: "#EFB008",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+            >
+              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+            </Button>
+          </Form>
+        }
+        content2={
           <>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <InputSearch

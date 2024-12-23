@@ -64,8 +64,14 @@ export function middleware(req: NextRequest) {
     const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
     const payload = JSON.parse(atob(base64));
     const currentTime = Math.floor(Date.now() / 1000);
+    // console.log(currentTime);
+    // console.log(payload.exp);
+
+    // console.log(!payload.exp || payload.exp < currentTime);
+
     if (!payload.exp || payload.exp < currentTime) {
-      throw new Error("Token expired");
+      console.log("Token expired. Redirecting to login.");
+      return NextResponse.redirect(new URL("/", req.url));
     }
   } catch (error) {
     console.log("Middleware Token Error:" + error);

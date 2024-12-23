@@ -5,6 +5,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMethodDelivery } from "@/model/ca/container/method";
+import { ChangedValue } from "@/model/dtoUpdate";
 import {
   addMethodDelivery,
   deteleMethodDelivery,
@@ -22,8 +23,8 @@ import { toast } from "react-toastify";
 // Define the interface for your dtoMethodDelivery data
 
 function InfoMethod() {
-  const t = useTranslations("InfoMethod");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("InfoMethod");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMethodDelivery[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
@@ -112,8 +113,36 @@ function InfoMethod() {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      const id = event.data.id; // Lấy id của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      const newValue = event.newValue; // Giá trị mới
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
       setEditedRows((prev) => {
         const updatedRows = prev.filter(
           (row) => row.cjModeCD !== event.data.cjModeCD
@@ -268,7 +297,6 @@ function InfoMethod() {
 
         if (invalidRows.length > 0) {
           toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -300,34 +328,16 @@ function InfoMethod() {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow: dtoMethodDelivery = {
-                cjModeCD: row.cjModeCD,
-                cjModeName: row.cjModeName,
-                cntrClass: "2",
-                isImport: false,
-                isExport: false,
-                isYard: false,
-                isLoLo: false,
-                ischkCFS: row.ischkCFS || null,
-                isShipSRV: row.isShipSRV || null,
-                isYardSRV: row.isYardSRV || null,
-                isCFSSRV: row.isCFSSRV || null,
-                isNonContSkVbit: row.isNonContSkVbit || null,
-                isClean: row.isClean || null,
-                execTime: row.execTime || null,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
-              Object.keys(updatedRow).forEach((key) => {
-                if (updatedRow[key as keyof dtoMethodDelivery] === null) {
-                  delete updatedRow[key as keyof dtoMethodDelivery];
-                }
-              });
-              await updateMethodDelivery(row.id, updatedRow);
+              await updateMethodDelivery(row.id, updateData);
             })
           );
+          setChangedValues([]);
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -398,27 +408,34 @@ function InfoMethod() {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deteleMethodDelivery(data.id); // Xóa từng khách hàng dựa trên cusID
+            // Xóa thông qua API nếu có id
+            await deteleMethodDelivery(data.id);
+            fetchDataCus();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex(
+            (row) => row.cjModeCD === data.cjModeCD
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
           }
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.cjModeCD === row.cjModeCD)
-        );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
+        toast.success(t("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
+          t("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      toast.warning(t("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, t]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

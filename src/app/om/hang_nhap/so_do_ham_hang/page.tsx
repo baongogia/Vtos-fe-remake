@@ -12,6 +12,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import { getCntrSztpMap } from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
   deleteListCntrDetailsExport,
@@ -20,8 +21,8 @@ import {
 } from "@/services/om/api";
 import {
   getCargoTypeTable,
+  getDeliveryMethod,
   getFPODTable,
-  getMethodTable,
   getModeTable,
   getOPR,
   getPODTable,
@@ -137,10 +138,10 @@ const StowageBayPlan: React.FC = () => {
       }));
       const enhancedModes = [{ value: null, lable: "" }, ...modes];
       setModeOptions(enhancedModes);
-      const method = await getMethodTable();
+      const method = await getDeliveryMethod();
       const methods = method.data.data.map((item: any) => ({
-        label: item.mapaName, // Hiển thị tên
-        value: item.mapaCode, // Lưu mã
+        label: item.dMethodName, // Hiển thị tên
+        value: item.dMethodCD, // Lưu mã
       }));
       const enhancedMethods = [{ value: null, lable: "" }, ...methods];
       setMethodOptions(enhancedMethods);
@@ -195,7 +196,7 @@ const StowageBayPlan: React.FC = () => {
             value: fPod,
           });
         const res = await getCntrDetails(searchFilter);
-        const allData = res.data.data;
+        const allData = res.data.data.data;
         const blNoCounts: Record<string, number> = {};
         allData.forEach((item: dtoCntrDetails) => {
           if (item.blNo) {
@@ -208,7 +209,11 @@ const StowageBayPlan: React.FC = () => {
           ...item,
           quantity: item.blNo ? blNoCounts[item.blNo] : 0,
         }));
-
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
         setrowDataTemp(dataWithQuantity);
         setRowData(dataWithQuantity);
         fetchAllOptions();
@@ -251,7 +256,7 @@ const StowageBayPlan: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("containerNumber"), data.cntrNo, true)) {
+      if (!validateField(t("containerNumber"), data.cntrNo, true, "cntrNo")) {
         newErrors.push("cntrNo");
         isValid = false;
       }
@@ -289,10 +294,64 @@ const StowageBayPlan: React.FC = () => {
 
   // Track value changes
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
+    async (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
+      let isoSZTP: any;
+      if (fieldName === "localSZPT") {
+        // Kiểm tra nếu chưa nhập hãng khai thác
+        if (!event.data.oprCD) {
+          if (!validationErrors.includes("oprCD")) {
+            setValidationErrors((prev) => [...prev, "oprCD"]);
+          }
+          toast.warning("Chưa nhập hãng khai thác");
+          return;
+        } else {
+          // Xóa lỗi "oprCD" nếu đã nhập đúng
+          setValidationErrors((prev) =>
+            prev.filter((error) => error !== "oprCD")
+          );
+        }
+
+        const searchFilter: any = [];
+        if (event.data.oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: event.data.oprCD,
+          });
+        }
+
+        if (newValue) {
+          searchFilter.push({
+            key: "localSZPT",
+            type: FilterOperationType.IContains,
+            value: newValue,
+          });
+        }
+
+        try {
+          const res = await getCntrSztpMap(searchFilter);
+          if (res.data.data.length <= 0) {
+            if (!validationErrors.includes("localSZPT")) {
+              setValidationErrors((prev) => [...prev, "localSZPT"]);
+            }
+            toast.warning("Kích cỡ nội bộ không tồn tại");
+            return;
+          } else {
+            // Xóa lỗi "localSZPT" nếu kích cỡ nội bộ tồn tại
+            setValidationErrors((prev) =>
+              prev.filter((error) => error !== "localSZPT")
+            );
+            console.log(res.data.data);
+            isoSZTP = res.data.data[0].isoSZPT || "";
+          }
+        } catch (error) {
+          console.error("Error validating localSZPT:", error);
+        }
+      }
+
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         const existingItemIndex = prevChangedValues.findIndex(
@@ -319,8 +378,17 @@ const StowageBayPlan: React.FC = () => {
 
       setEditedRows((prev) => {
         const updatedRows = prev.filter((row) => row.code !== event.data.code);
+        // Thêm dòng vừa chỉnh sửa với `isoSZTP` cập nhật
         updatedRows.push(event.data);
-
+        // Chỉ cập nhật dòng đang chỉnh sửa trong rowData
+        setRowData((prevRowData) =>
+          prevRowData.map(
+            (row) =>
+              row.cntrNo === event.data.cntrNo
+                ? { ...row, isoSZTP } // Cập nhật giá trị isoSZTP mới
+                : row // Giữ nguyên các dòng khác
+          )
+        );
         // Detect duplicates by cusID across all rows
         const allCusIDs = rowData.map((row) => row.code);
         const duplicates = allCusIDs
@@ -353,7 +421,7 @@ const StowageBayPlan: React.FC = () => {
             return "";
           }
         },
-        editable: true,
+        editable: false,
         filter: true,
       },
       {
@@ -364,15 +432,20 @@ const StowageBayPlan: React.FC = () => {
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
-        editable: true,
+        editable: false,
         filter: true,
       },
       { field: "blNo", headerName: t("blNo"), editable: true, filter: true },
       {
         field: "cntrNo",
-        headerName: t("cntrNo"),
+        headerName:
+          t("cntrNo") + (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         editable: true,
         filter: true,
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("cntrNo")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
       },
       {
         field: "oprCD",
@@ -393,7 +466,7 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "isoSZTP",
         headerName: t("isoSZTP"),
-        editable: true,
+        editable: false,
         filter: true,
       },
       {
@@ -504,7 +577,6 @@ const StowageBayPlan: React.FC = () => {
         },
         filter: true,
       },
-      { field: "cusCD", headerName: t("CusID"), editable: true, filter: true },
       {
         field: "cargoTypeCD",
         headerName: t("cargoTypeCD"),
@@ -521,6 +593,7 @@ const StowageBayPlan: React.FC = () => {
         },
         filter: true,
       },
+      { field: "class", headerName: "Class", editable: true, filter: true },
       { field: "unno", headerName: t("unno"), editable: true, filter: true },
       {
         field: "temperature",
@@ -602,6 +675,7 @@ const StowageBayPlan: React.FC = () => {
       modeOptions,
       methodOptions,
       fe,
+      validationErrors,
       oprOptions,
       stateMode,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
@@ -659,8 +733,6 @@ const StowageBayPlan: React.FC = () => {
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -671,7 +743,10 @@ const StowageBayPlan: React.FC = () => {
           );
           return; // Dừng lại nếu có lỗi
         }
-
+        if (validationErrors.length > 0) {
+          toast.warning(`Sữa lỗi ${validationErrors} trước khi lưu`);
+          return;
+        }
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
           await Promise.all(
@@ -729,6 +804,7 @@ const StowageBayPlan: React.FC = () => {
     editedRows,
     rowDataTemp,
     validateRowData,
+    validationErrors,
     mes,
     changedValues,
     fetchDataCus,

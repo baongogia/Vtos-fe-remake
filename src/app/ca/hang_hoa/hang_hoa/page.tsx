@@ -343,27 +343,34 @@ const Commodity: React.FC = () => {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deleteCommodity(data.id); // Xóa từng khách hàng dựa trên cusID
+            // Xóa thông qua API nếu có id
+            await deleteCommodity(data.id);
+            fetchDataCus();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex(
+            (row) => row.cmdCD === data.cmdCD
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
           }
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.cmdCD === row.cmdCD)
-        );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
+        toast.success(t("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
+          t("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(mes("warning.noRowsSelected"));
+      toast.warning(t("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, t]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

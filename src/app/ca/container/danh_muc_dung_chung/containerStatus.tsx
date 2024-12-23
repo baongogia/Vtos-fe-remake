@@ -101,13 +101,14 @@ const ContainerStatus: React.FC = () => {
 
       setValidationErrors(newErrors);
 
-      // Update rowStatus with the current validation outcome
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.gnrlCode, {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
+      setTimeout(() => {
+        setRowStatus((prevStatus) =>
+          new Map(prevStatus).set(data.gnrlCode, {
+            isSaved: isValid,
+            isError: !isValid,
+          })
+        );
+      }, 0);
 
       // Update rowData with validation result
       setRowData((prevRowData) =>
@@ -140,6 +141,7 @@ const ContainerStatus: React.FC = () => {
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
+        console.log(duplicates);
 
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
@@ -152,6 +154,7 @@ const ContainerStatus: React.FC = () => {
     },
     [rowData]
   );
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -186,7 +189,7 @@ const ContainerStatus: React.FC = () => {
         cellRenderer: "agCheckboxCellRenderer", // Ensure checkbox is rendered
       },
     ],
-    [t]
+    [t, validationErrors, duplicateCusIDs]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -225,6 +228,7 @@ const ContainerStatus: React.FC = () => {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
+      console.log(duplicateCusIDs);
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
         (row) =>
@@ -246,8 +250,7 @@ const ContainerStatus: React.FC = () => {
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
+          // toast.error(mes("error.invalidData"));
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -422,7 +425,7 @@ const ContainerStatus: React.FC = () => {
           columnDefs={columnDefs}
           onCellValueChanged={onCellValueChanged}
           gridRef={gridRef}
-          maxRowsVisible={8}
+          maxRowsVisible={14}
           onSelectionChanged={onSelectionChanged}
           columnFlex={1}
         />

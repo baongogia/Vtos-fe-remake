@@ -82,7 +82,9 @@
     "rowsAdded": "{count} row(s) have been added",
     "invalidRowCount": "Invalid row count",
     "rowsDeleted": "Selected rows deleted successfully!",
-    "noRowsSelected": "No rows selected to delete."
+    "noRowsSelected": "No rows selected to delete.",
+    "kt": "Opr",
+    "truyvan": "Query"
   },
   "SharedDirectory": {
     "productionShift": "Production Shift",
@@ -102,7 +104,7 @@
     "noId": "ID",
     "fromTime": "From Time",
     "toTime": "To Time",
-    "search": "Search by ID...",
+    "search": "Search",
     "addRows": "Add Rows",
     "enterRowsCount": "Number of rows you want to add",
     "allEditedRows": "All Edited Rows:",
@@ -1135,6 +1137,7 @@
     "search": "Search..."
   },
   "InputShip": {
+    "cannotEmpty": "Ship can't be empty",
     "selectShip": "Select Ship",
     "choose": "Choose",
     "cancel": "Cancel",
@@ -1208,12 +1211,12 @@
     "errorEnterCtnNo": "Please fill in Container Number",
     "ctnInfor": "Container Information",
     "operator": "Operator",
-    "internalCode": "Internal Code",
+    "internalCode": "Size",
     "ship": "Ship",
     "year": "Year",
     "voyage": "Voyage",
     "direction": "Direction",
-    "size": "Size",
+    "size": "Size ISO",
     "importVoyage": "Import Voyage",
     "exportVoyage": "Export Voyage",
     "status": "Status",
@@ -1332,7 +1335,9 @@
     "dischargePort": "Discharge Port",
     "select": "Select",
     "size": "Size",
-    "finalPort": "Final POD"
+    "finalPort": "Final POD",
+    "noData": "No data found.",
+    "successLoaded": "Data loaded successfully."
   },
   "ReeferContainerMonitor": {
     "direction": "Direction",
@@ -1692,7 +1697,9 @@
     "notes": "Notes",
     "select": "Select",
     "contnumber": "Container Number",
-    "kt": "KT Operator"
+    "kt": "KT Operator",
+    "successLoaded": "Data loaded successfully.",
+    "noData": "No data found."
   },
   "VesselTransfer": {
     "cancel": "Cancel Export Vessel",
@@ -2162,6 +2169,8 @@
     "errorUpdate": "Data updated failed!"
   },
   "HandleNotion": {
+    "nofind": "NO Data",
+    "successs": "Load Data successfully!",
     "duplicateID": "Duplicate ID: {id}",
     "error": {
       "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
@@ -2172,6 +2181,10 @@
       "enterValidRowsCount": "Please enter a valid number of rows to add."
     },
     "success": {
+      "newGroupsAdded": "Successfully added {count} new user groups!",
+      "groupsUpdated": "Successfully updated {count} user groups!",
+      "searchCont": "Search containers",
+      "successLoaded": "Data loaded successfully.",
       "newCustomersAdded": "{count} new customers added successfully!",
       "customersUpdated": "{count} customers updated successfully!",
       "rowsAdded": "{count} rows added successfully!",
@@ -3541,6 +3554,7 @@
     "notes": "Notes"
   },
   "TerminalInformation": {
+    "plsinput": "Please input the",
     "PortCode": "Port Code",
     "PortName": "Port Name",
     "add": "Add new row",
@@ -3607,7 +3621,10 @@
     "changePass": "Change password",
     "choose": "Confirm",
     "cancel": "Cancel",
-    "newPass": "New password"
+    "newPass": "New password",
+    "cannotEditUserName": "Can not edit username",
+    "changePassSuccess": "Password changed successfully!",
+    "changePassFail": "Password changed failed!"
   },
   "UserGroup": {
     "search": "Search for group name...",
@@ -3660,7 +3677,8 @@
     "notPermitAll": "Not apply permission for all",
     "updateOk": "Data updated successfully",
     "updateFailed": "Data updated failed!",
-    "noChange": "No changes to save"
+    "noChange": "No changes to save",
+    "loadSuccess": "Data loaded successfully."
   },
   "SiderBerth": {
     "terminals_list": "Terminals List",
@@ -3814,7 +3832,8 @@
     "loa": "Length Overall (LOA)",
     "thuTu": "Order",
     "nhom": "Group",
-    "ghiChu": "Note"
+    "ghiChu": "Note",
+    "search": "Search..."
   },
   "ViewDockPlan": {
     "Vessel": "Vessel",
@@ -3836,11 +3855,25 @@
     "notes": "Notes"
   },
   "LogFollowUp": {
-    "fromday": "From Date",
-    "today": "To Date",
-    "opr": "operator",
+    "opr": "Operator",
     "type": "Type",
-    "truyvan": "Query"
+    "truyvan": "Query",
+    "shipName": "Ship Name",
+    "shipVoy": "Import/Export Voyage",
+    "callSign": "Call Sign",
+    "nation": "Nation",
+    "agency": "Agency",
+    "pilotOn": "P/S",
+    "dwt": "Draft",
+    "nLoa": "Length Overall",
+    "cargo": "Registered Cargo for Loading/Unloading",
+    "berthNo": "Berth",
+    "soGio": "Hours",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "terminalPort": "Handling Port",
+    "note": "Notes",
+    "search": "Search"
   },
   "searchCont": {
     "cntrNo": "Container Number",
@@ -4532,7 +4565,9 @@
     "add": "Add",
     "edit": "Edit",
     "delete": "Delete",
-    "chooseCate": "Choose category"
+    "chooseCate": "Choose category",
+    "search": "Search menu",
+    "successUpdate": "Data updated successfully!"
   },
   "MainScreen": {
     "vesselCode": "Vessel Code",

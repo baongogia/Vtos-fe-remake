@@ -47,7 +47,7 @@ const CountryStatus: React.FC = () => {
       searchFilter.push({
         key: "gnrlType",
         type: FilterOperationType.Eq,
-        value: "NAT",
+        value: "NA",
       });
       const res = await getDmgCode(searchFilter);
       // const filteredData = res.data.data.filter(
@@ -259,7 +259,7 @@ const CountryStatus: React.FC = () => {
           await Promise.all(
             newRows.map(async (row) => {
               const newRow = {
-                gnrlType: "NAT",
+                gnrlType: "NA",
                 gnrlCode: row.gnrlCode,
                 damageChk: false,
                 gnrlNm: row.gnrlNm,
@@ -278,7 +278,7 @@ const CountryStatus: React.FC = () => {
             updatedRows.map(async (row: any) => {
               // Define `row` with the required fields for update
               const updatedRow = {
-                gnrlType: "NAT",
+                gnrlType: "NA",
                 gnrlCode: row.gnrlCode,
                 gnrlNm: row.gnrlNm,
                 damageChk: false,
@@ -299,15 +299,14 @@ const CountryStatus: React.FC = () => {
               : row
           )
         );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
         toast.error(mes("error.processingRows", { error: errorMessage }));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
     } else {
       toast.info(mes("info.noChanges"));
     }
@@ -325,7 +324,7 @@ const CountryStatus: React.FC = () => {
         newRows.push({
           gnrlCode: "",
           gnrlNm: "",
-          gnrlType: "NAT",
+          gnrlType: "NA",
           damageChk: false,
         });
       }
@@ -343,32 +342,39 @@ const CountryStatus: React.FC = () => {
     setIsModalVisible(false); // Đóng modal
   }, []);
 
-  const deleteRow = useCallback(async () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      try {
-        for (const data of selectedData) {
-          if (data.id) {
-            await deleteDmgCode(data.id); // Xóa từng khách hàng dựa trên cusID
-          }
-        }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.gnrlCode === row.gnrlCode)
-        );
-        setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
-      } catch (error: any) {
-        toast.error(
-          mes("error.deletingRows", { error: error.response?.data?.message })
-        );
-      }
-    } else {
-      toast.warning(mes("warning.noRowsSelected"));
-    }
-  }, [rowData, mes]);
+ const deleteRow = useCallback(async () => {
+     const selectedNodes = gridRef.current?.api.getSelectedNodes();
+ 
+     if (selectedNodes && selectedNodes.length > 0) {
+       const selectedData = selectedNodes.map((node) => node.data);
+       const remainingRows = [...rowData];
+ 
+       try {
+         for (const data of selectedData) {
+           if (data.id) {
+             // Xóa thông qua API nếu có id
+             await deleteDmgCode(data.id);
+             fetchDataCus();
+           }
+           // Dù có id hay không, cũng xóa dòng khỏi rowData
+           const index = remainingRows.findIndex(
+             (row) => row.gnrlCode === data.gnrlCode
+           );
+           if (index !== -1) {
+             remainingRows.splice(index, 1);
+           }
+         }
+         setRowData(remainingRows);
+         toast.success(t("success.rowsDeleted"));
+       } catch (error: any) {
+         toast.error(
+           t("error.deletingRows", { error: error.response?.data?.message })
+         );
+       }
+     } else {
+       toast.warning(t("warning.noRowsSelected"));
+     }
+   }, [rowData, t]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

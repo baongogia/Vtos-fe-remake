@@ -12,7 +12,7 @@ import { RiLockPasswordFill } from "react-icons/ri";
 
 import { setAuthData } from "@/lib/store/slices/loginSlice";
 import { setPermissions } from "@/lib/store/slices/permissions";
-import { setCookieOBJ } from "@/utils/client/getCookie";
+import { getCookie, setCookieOBJ } from "@/utils/client/getCookie";
 
 import { useTranslations } from "next-intl";
 import { useDispatch } from "react-redux";
@@ -48,6 +48,24 @@ const Login = () => {
       unblockScroll();
       clearTimeout(timer);
     };
+  }, []);
+
+  useEffect(() => {
+    try {
+      const token: any = getCookie("token");
+      const base64Url = token.split(".")[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(atob(base64));
+      const currentTime = Math.floor(Date.now() / 1000);
+      if (!payload.exp || payload.exp < currentTime) {
+        console.log("Token expired. Redirecting to login.");
+        setOpenCategory(false);
+      } else {
+        setOpenCategory(true);
+      }
+    } catch (error) {
+      console.log("Middleware Token Error:" + error);
+    }
   }, []);
 
   const dispatch = useDispatch();

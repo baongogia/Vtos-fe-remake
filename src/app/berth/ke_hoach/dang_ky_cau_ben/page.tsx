@@ -122,6 +122,11 @@ const BerthRegister: React.FC = () => {
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
           values: shipCDOptions,
+
+          valueChanged: true, // Đảm bảo giá trị được gửi lại sau khi chọn
+          onValueChange: (params: any) => {
+            console.log("Value selected in editor:", params.newValue);
+          },
         } as ISelectCellEditorParams,
       },
       {
@@ -295,9 +300,16 @@ const BerthRegister: React.FC = () => {
     async (event: CellValueChangedEvent) => {
       const fieldName: any = event.colDef.field;
       const newValue = event.newValue; // Giá trị mới
+      if (
+        event.colDef.cellEditor === "agSelectCellEditor" &&
+        newValue !== undefined
+      ) {
+        // Thoát chế độ chỉnh sửa ngay lập tức khi giá trị được chọn
+        gridRef.current?.api.stopEditing();
+      }
       try {
         if (fieldName === "shipCD") {
-          const res = await getVesseDetail(newValue, chooseYear);
+          const res = await getVesseDetail(newValue, event.data.shipYear);
           setRowData((prev) =>
             prev.map((row) =>
               row.shipCD === event.data.shipCD

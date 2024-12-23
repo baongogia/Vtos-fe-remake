@@ -364,45 +364,41 @@ const Chassis: React.FC = () => {
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
   }, []);
+
   // Delete selected rows
   const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-    // Kiểm tra nếu không có dòng nào được chọn
-    if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning("Không có dòng nào được chọn để xóa.");
-      return;
-    }
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
 
-    const selectedData = selectedNodes.map((node) => node.data);
-
-    try {
-      // Tiến hành xóa các dòng đã chọn
-      for (const data of selectedData) {
-        if (data.id) {
-          // Nếu hàng có id, gọi API để xóa
-          await deteleChassis(data.id);
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            await deteleChassis(data.id);
+            fetchDataCus();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex(
+            (row) => row.chzGroup === data.chzGroup
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
         }
-        // Nếu hàng không có id, chỉ xóa khỏi state rowData
+        setRowData(remainingRows);
+        toast.success(t("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          t("error.deletingRows", { error: error.response?.data?.message })
+        );
       }
-
-      // Cập nhật rowData để loại bỏ các dòng đã chọn
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.some((data) => data.chzGroup === row.chzGroup)
-      );
-      setRowData(remainingRows);
-
-      // Hiển thị thông báo thành công
-      toast.success(
-        mes("success.rowsDeleted", { count: selectedNodes.length })
-      );
-      fetchDataCus(); // Tải lại dữ liệu
-    } catch (error: any) {
-      toast.error(
-        mes("error.deletingRows", { error: error.response?.data?.message })
-      );
+    } else {
+      toast.warning(t("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, t]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
