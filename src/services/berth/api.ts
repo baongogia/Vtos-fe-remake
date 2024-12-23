@@ -4,6 +4,7 @@ import { SearchFilter } from "../search";
 import { dtoListBerth } from "@/model/berth/dinh_nghia/listBerth";
 import { dtoListBitt } from "@/model/berth/dinh_nghia/listBitt";
 import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -47,8 +48,8 @@ export const deleteListBitt = (id: string) => {
 // Xác nhận thông tin tàu
 export const getConfirmInfo = (
   searchFilter: SearchFilter[] = [],
-  shipCD?: string[],
-  shipVoy?: string[]
+  shipCD?: string,
+  shipVoy?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/berth/xac-nhan-thong-tin-tau?${queryString}`;
@@ -61,10 +62,37 @@ export const getConfirmInfo = (
   return api.get(url);
 };
 
+export const getShipSchedule = (shipKey?: string) => {
+  let url = "/v1/berth/lich-tau";
+  if (shipKey !== undefined) {
+    url += `?shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+
+export const updateShipSchedule = (id: string, data: dtoVesselSchedule) => {
+  return api.put(`/v1/berth/xac-nhan-thong-tin-tau/${id}`, data);
+};
+
+// Đăng ký cầu bến
 export const updateBerthRegister = (id: string, data: dtoBerthRegister) => {
   return api.put(`/v1/berth/ke-hoach-tau-cap-ben/${id}`, data);
 };
+
+// Xem kế hoạch bến
 export const getBerthPlan = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/berth/xem-ke-hoach-ben?${queryString}`);
+};
+
+// Danh sách thông tin Tàu/Sà lan
+export const getShipBargeList = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/berth/ds-thong-tin-tau-sl?${queryString}`);
+};
+
+// Nhật ký theo dõi tàu
+export const getHisVessel = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/berth/nhat-ki-theo-doi-tau?${queryString}`);
 };

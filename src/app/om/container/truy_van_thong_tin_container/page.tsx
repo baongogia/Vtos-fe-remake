@@ -11,11 +11,13 @@ import { useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 import "./index.scss";
-import { getCntrDetails } from "@/services/om/api";
+import { getCntrDetailsMain } from "@/services/om/api";
 import { toast } from "react-toastify";
 
 const ContainerInforQuery = () => {
   const t = useTranslations("ContainerInforQuery");
+    const mes = useTranslations("HandleNotion");
+
   const [form] = Form.useForm();
   // const [isFormValid, setIsFormValid] = useState(false);
   const [container, setContainer] = useState<any[]>([]);
@@ -51,7 +53,7 @@ const ContainerInforQuery = () => {
         return;
       }
 
-      const res = await getCntrDetails(searchFilter);
+      const res = await getCntrDetailsMain(searchFilter);
       if (res.data && res.data.data) {
         const { data } = res.data;
         if (data.length > 0) {
@@ -141,10 +143,10 @@ const ContainerInforQuery = () => {
           setTerHoldCHK(formattedContainer[0].terHoldCHK);
           
         } else {
-          toast.error("Không tìm thấy thông tin container");
+          toast.error(mes("undefineCtn"));
         }
       } else {
-        toast.error("Lỗi khi lấy dữ liệu từ server");
+        toast.error(mes("serverInfor"));
       }
     } catch (error: any) {
       // console.error("Failed to fetch infor:", error);

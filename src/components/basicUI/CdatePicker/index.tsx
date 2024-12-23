@@ -35,9 +35,10 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
-  }, [value]);
-
+    // Sử dụng Boolean để đảm bảo giá trị là boolean
+    setIsLabelFloating(Boolean(value || value === null || disabled));
+  }, [value, disabled]);
+  
   return (
     <div
       className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
@@ -52,9 +53,9 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
         value={value ? dayjs(value) : null}
         onChange={(val, option) => {
           onChange?.(val, option);
-          setIsLabelFloating(!!val || val === null);
+          setIsLabelFloating(!!val || val === null || disabled);
         }}
-        placeholder={placeholder} // Ẩn placeholder nếu có label
+        placeholder={!disabled ? placeholder : undefined} // Không hiện placeholder khi disabled
         disabled={disabled}
         style={style}
         format={format}

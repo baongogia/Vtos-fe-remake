@@ -29,7 +29,7 @@ const QueryContainerByList: React.FC = () => {
       // Tạo bộ lọc tìm kiếm dựa trên từ khóa
       const searchFilter: any = [];
       const res = await getCntrDetailsMain(searchFilter);
-      setRowData(res.data.data.data);
+      setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching customer data");
     }
