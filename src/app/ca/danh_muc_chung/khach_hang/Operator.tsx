@@ -40,7 +40,7 @@ const Operator: React.FC = () => {
     { code: "C", value: "Thanh toán ngay" },
     { code: "M", value: "Thanh toán sau" },
   ]);
-  
+
   const [rowDataTemp, setrowDataTemp] = useState<dtoCustomer[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const t = useTranslations("Custommer");
@@ -305,8 +305,7 @@ const Operator: React.FC = () => {
           const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
           if (invalidRows.length > 0) {
-            toast.error(t("error.invalidData"));
-
+            // toast.error(t("error.invalidData"));
             // Đánh dấu lỗi cho các dòng không hợp lệ
             setRowData((prevRowData) =>
               prevRowData.map((row) =>
@@ -439,18 +438,25 @@ const Operator: React.FC = () => {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deteleCustomer(data.id); // Xóa từng khách hàng dựa trên cusCD
+            // Xóa thông qua API nếu có id
+            await deteleCustomer(data.id);
+            fetchDataCus();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex(
+            (row) => row.cusCD === data.cusCD
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
           }
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.cusCD === row.cusCD)
-        );
         setRowData(remainingRows);
         toast.success(t("success.rowsDeleted"));
-        fetchDataCus();
       } catch (error: any) {
         toast.error(
           t("error.deletingRows", { error: error.response?.data?.message })
@@ -514,6 +520,7 @@ const Operator: React.FC = () => {
               gridRef={gridRef}
               onSelectionChanged={onSelectionChanged}
               maxRowsVisible={16}
+              columnFlex={0}
             />
           </>
         }

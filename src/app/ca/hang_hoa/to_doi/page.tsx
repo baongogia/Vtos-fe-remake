@@ -345,7 +345,7 @@ const WorkerTeam: React.FC = () => {
           wGroupCD: "",
           wGroupName: "",
           departmentCD: "",
-          action: "",
+          action: false,
           workerGroupType: "",
         });
       }

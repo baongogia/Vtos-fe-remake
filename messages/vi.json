@@ -82,7 +82,9 @@
     "rowsAdded": "{count} hàng đã được thêm",
     "invalidRowCount": "Số lượng dòng không hợp lệ",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
-    "noRowsSelected": "Không có dòng nào được chọn để xóa."
+    "noRowsSelected": "Không có dòng nào được chọn để xóa.",
+    "kt": "Hãng khai thác",
+    "truyvan": "Truy vấn"
   },
   "SharedDirectory": {
     "productionShift": "Ca sản xuất",
@@ -102,7 +104,7 @@
     "noId": "Mã",
     "fromTime": "Thời gian bắt đầu",
     "toTime": "Thời gian kết thúc",
-    "search": "Tìm kiếm theo mã...",
+    "search": "Tìm kiếm ...",
     "addRows": "Thêm Dòng",
     "enterRowsCount": "Số dòng bạn muốn thêm",
     "allEditedRows": "Tất cả các dòng đã chỉnh sửa:",
@@ -577,6 +579,11 @@
     "enterRowsCount": "Số dòng bạn muốn thêm"
   },
   "ProductManifest": {
+    "localSZPT": "Kích cỡ nội bộ",
+    "fpod": "Cảng đích",
+    "cargoTypeCD": "Loại hàng",
+    "class": "CLASS",
+    "unno": "UNNO",
     "addModalTitle": "Thêm mới",
     "chontau": "Chọn tàu",
     "importExcel": "Nhập từ Excel",
@@ -592,16 +599,11 @@
     "isoSize": "Kích cỡ ISO",
     "feType": "F/E",
     "cargoWeight": "TL hàng",
-    "localSZPT": "Kích cỡ",
     "pod": "Cảng dỡ",
-    "fpod": "Cảng dỡ cuối",
     "cjModeCD": "Phương án",
     "dMethodCD": "Phương thức giao nhận",
     "CusID": "Chủ hàng",
-    "cargoTypeCD": "Mã loại hàng",
     "cmdCD": "Hàng hóa",
-    "class": "Class",
-    "unno": "Số UN",
     "temperature": "Nhiệt độ",
     "vent": "Thông gió",
     "ventUnit": "Đơn vị thông gió",
@@ -696,7 +698,7 @@
     "sealNo2": "Số niêm chì 2",
     "portCD": "Mã cảng",
     "oprCD1": "Mã hãng khai thác 1",
-    "oprCD": "Mã hãng khai thác",
+    "oprCD": "Hãng khai thác",
     "cmdCD": "Mã lệnh",
     "cBlock": "Block",
     "cBay": "Bay",
@@ -711,7 +713,7 @@
     "imVoy": "Chuyến nhập",
     "exVoy": "Chuyến xuất",
     "pod": "Cảng dỡ",
-    "fPod": "Cảng dỡ cuối",
+    "fPod": "Cảng đích",
     "isImLocal": "Nhập nội địa",
     "isExLocal": "Xuất nội địa",
     "cmStatus": "Trạng thái CM",
@@ -722,12 +724,12 @@
     "shipYear": "Năm tàu",
     "shipVoy": "Chuyến tàu",
     "isOnBoard": "Trên tàu",
-    "localSZPT": "Kích cỡ nội địa",
+    "localSZPT": "Kích cỡ nội bộ",
     "isoSZTP": "Kích cỡ ISO",
     "temperature": "Nhiệt độ",
     "dgCD": "Mã nguy hiểm",
     "cWeight": "Trọng lượng",
-    "cmdWeight": "Trọng lượng lệnh",
+    "cmdWeight": "TL hàng",
     "source": "Nguồn",
     "eirNo": "Số EIR",
     "isIE": "Nhập/Xuất",
@@ -754,7 +756,7 @@
     "ssOderNo": "Số lệnh SS",
     "stuffCHK": "Kiểm tra Stuff",
     "unStuffCHK": "Kiểm tra UnStuff",
-    "unno": "Số UN",
+    "unno": "UNNO",
     "class": "Lớp",
     "dgCHK": "Kiểm tra DG",
     "cmplCHK": "Kiểm tra hoàn thành",
@@ -1151,6 +1153,7 @@
     "search": "Tìm kiếm..."
   },
   "InputShip": {
+    "cannotEmpty": "Tàu không được để trống",
     "selectShip": "Chọn tàu",
     "choose": "Chọn",
     "cancel": "Hủy",
@@ -1226,12 +1229,12 @@
     "ctnInfor": "Thông tin container",
     "ctnNo": "Số Container",
     "operator": "Hãng khai thác",
-    "internalCode": "Mã nội bộ",
+    "internalCode": "Kích cỡ",
     "ship": "Tàu",
     "year": "Năm",
     "voyage": "Chuyến",
     "direction": "Hướng",
-    "size": "Kích thước",
+    "size": "Kích cỡ ISO",
     "importVoyage": "Chuyến nhập",
     "exportVoyage": "Chuyến xuất",
     "status": "Trạng thái",
@@ -1248,7 +1251,8 @@
     "city": "Thành phố",
     "nation": "Quốc gia",
     "note": "Ghi chú",
-    "query": "Truy vấn"
+    "query": "Truy vấn",
+    "fillIn": "Vui lòng nhập"
   },
   "CustomsDeclarationUpdate": {
     "hqDeclaration": "Tờ khai hải quan",
@@ -1338,8 +1342,10 @@
     "dischargePort": "Cảng dỡ",
     "select": "Chọn",
     "size": "Kích cỡ",
-    "isoSize": "Cỡ ISO",
-    "finalPort": "Cảng đích"
+    "isoSize": "Kích cỡ ISO",
+    "finalPort": "Cảng đích",
+    "noData": "Không tìm thấy dữ liệu.",
+    "successLoaded": "Nạp dữ liệu thành công."
   },
   "ReeferContainerMonitor": {
     "direction": "Hướng",
@@ -1531,7 +1537,7 @@
     "updateTime": "Thời gian cập nhật",
     "containerNo": "Số Container",
     "shipKey": "Mã tàu",
-    "line": "Tuyến",
+    "line": "Chuyến",
     "booking": "Đặt chỗ",
     "country": "Quốc gia",
     "city": "Thành phố",
@@ -1700,7 +1706,9 @@
     "import": "Nhập",
     "export": "Xuất",
     "storageEmpty": "Kho rỗng",
-    "importStorage": "Hàng nhập lưu kho"
+    "importStorage": "Hàng nhập lưu kho",
+    "successLoaded": "Nạp dữ liệu thành công.",
+    "noData": "Không tìm thấy dữ liệu."
   },
   "VesselTransfer": {
     "cancel": "Hủy xuất tàu",
@@ -2066,8 +2074,8 @@
     "ctnNo": "Số Container",
     "errorEnterShipName": "Vui lòng nhập số Container",
     "query": "Truy vấn",
-    "internalCode": "Mã nội bộ",
-    "size": "Kích cỡ",
+    "internalCode": "Kích cỡ",
+    "size": "Kích cỡ ISO",
     "temperature": "Nhiệt độ",
     "weight": "Trọng lượng",
     "seal": "Niêm chì",
@@ -2085,7 +2093,7 @@
     "declarationNum": "Số tờ khai",
     "operator": "Hãng khai thác",
     "full/empty": "F/E",
-    "unno": "Số UN",
+    "unno": "UNNO",
     "fillIn": "Vui lòng điền vào",
     "class": "Class",
     "ventilation": "Hệ thống thông khí",
@@ -2104,7 +2112,7 @@
     "truck": "Xe",
     "barge": "Sà lan",
     "transportVehicle": "Số phương tiện vận chuyển",
-    "romoocNum": "Số romooc",
+    "romoocNum": "Số rơ-mooc",
     "deliveryMethod": "Phương thức giao nhận",
     "salan": "Sà lan",
     "note": "Ghi chú",
@@ -2180,6 +2188,8 @@
     "errorUpdate": "Cập nhật thất bại!"
   },
   "HandleNotion": {
+    "nofind": "Không tìm thấy dữ liệu",
+    "successs": "Nạp dữ liệu thành công!",
     "duplicateID": "ID trùng lặp: {id}",
     "error": {
       "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
@@ -2196,6 +2206,9 @@
       "enterValidRowsCount": "Vui lòng nhập số hàng hợp lệ để thêm."
     },
     "success": {
+      "newGroupsAdded": "Đã thêm thành công {count} nhóm người dùng mới!",
+      "groupsUpdated": "Đã cập nhật thành công {count} nhóm người dùng!",
+      "successLoaded": "Nạp dữ liệu thành công.",
       "newCustomersAdded": "Đã thêm thành công {count} khách hàng mới!",
       "customersUpdated": "Đã cập nhật thành công {count} khách hàng!",
       "update": "Đã cập nhật thành công {count} dòng!",
@@ -3565,6 +3578,7 @@
     "notes": "Ghi chú"
   },
   "TerminalInformation": {
+    "plsinput": "Vui lòng nhập thông tin",
     "CountryCode": "Mã quốc gia",
     "PortCode": "Mã cảng",
     "PortName": "Tên cảng",
@@ -3633,7 +3647,10 @@
     "changePass": "Thay đổi mật khẩu",
     "choose": "Xác nhận",
     "cancel": "Hủy",
-    "newPass": "Mật khẩu mới"
+    "newPass": "Mật khẩu mới",
+    "cannotEditUserName": "Không thể sửa mã người dùng",
+    "changePassSuccess": "Thay đổi mật khẩu thành công",
+    "changePassFail": "Thay đổi mật khẩu thất bại!"
   },
   "UserGroup": {
     "search": "Tìm kiếm tên nhóm...",
@@ -3829,7 +3846,8 @@
     "loa": "LOA",
     "thuTu": "Thứ tự",
     "nhom": "Nhóm",
-    "ghiChu": "Ghi chú"
+    "ghiChu": "Ghi chú",
+    "search": "Tìm kiếm..."
   },
   "ViewDockPlan": {
     "Vessel": "Tàu",
@@ -3851,11 +3869,25 @@
     "notes": "Ghi chú"
   },
   "LogFollowUp": {
-    "fromday": "Từ ngày",
-    "today": "Đến ngày",
     "opr": "Hãng khai thác",
     "type": "Loại",
-    "truyvan": "Truy vấn"
+    "truyvan": "Truy vấn",
+    "shipName": "Tên tàu",
+    "shipVoy": "Chuyến nhập/xuất",
+    "callSign": "Hô hiệu",
+    "nation": "Quốc gia",
+    "agency": "Đại lý",
+    "pilotOn": "P/S",
+    "dwt": "Mớn nước",
+    "nLoa": "Chiều dài",
+    "cargo": "Hàng hóa ĐK xếp dỡ",
+    "berthNo": "Bến",
+    "soGio": "Số giờ",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "terminalPort": "Cảng giao nhận",
+    "note": "Ghi chú",
+    "search": "Tìm kiếm"
   },
   "searchCont": {
     "cntrNo": "Số container",
@@ -4593,7 +4625,7 @@
     "shippingLine": "Hãng tàu"
   },
   "MenuConfiguration": {
-    "menu": "Dang sách",
+    "menu": "Danh sách",
     "screenName": "Mã màn hình",
     "function": "Tên màn hình",
     "all": "Tất cả",
@@ -4601,7 +4633,9 @@
     "add": "Thêm",
     "edit": "Sửa",
     "delete": "Xóa",
-    "chooseCate": "Chọn phân hệ"
+    "chooseCate": "Chọn phân hệ",
+    "search": "Tìm kiếm menu",
+    "successUpdate": "Cập nhật dữ liệu thành công!"
   },
   "BlockGrading": {
     "block": "Block",

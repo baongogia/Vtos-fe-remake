@@ -181,7 +181,7 @@ const PowerFailureStatus: React.FC = () => {
             : null, // Trả về null nếu không có lỗi
       },
     ],
-    [t]
+    [t, validationErrors, duplicateCusIDs]
   );
   useEffect(() => {
     if (gridRef.current) {
