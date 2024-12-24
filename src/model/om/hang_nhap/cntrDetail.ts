@@ -151,7 +151,7 @@ export interface dtoCntrDetails {
   id?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
-  vPos: string;
+  vPos?: string;
   code?: number | null;
   quantity?: number | null;
   cntrNo?: string | null;

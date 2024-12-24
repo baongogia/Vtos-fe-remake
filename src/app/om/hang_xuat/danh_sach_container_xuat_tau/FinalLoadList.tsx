@@ -599,7 +599,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: dtoCntrDetails[] = [];
+      const newRows: any[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         const yardPosition = ""; // Initialize yardPosition as an empty string or any default value
         const [cBlock, cBay, cRow, cTier] = yardPosition.split("-");

@@ -3,7 +3,8 @@
     "title": "Đăng Nhập",
     "email": "nguyenvana@gmail.com",
     "category": "Chọn phân hệ",
-    "profile": "Hồ sơ"
+    "profile": "Hồ sơ",
+    "choose": "Chọn phân hệ"
   },
   "Profile": {
     "changepass": "Thay đổi mật khẩu"
@@ -262,9 +263,9 @@
   },
   "Transportation": {
     "transportNo": "Biển số xe",
-    "remoocNo": "Biển số remooc",
+    "remoocNo": "Biển số romooc",
     "truckWeight": "Trọng lượng đầu kéo",
-    "remoocWeight": "Trọng lượng Remooc",
+    "remoocWeight": "Trọng lượng Romooc",
     "truckWeightAllowed": "TL cho phép của đầu kéo",
     "remoocWeightAllowed": "TL cho phép của remooc",
     "driverNum": "Số điện thoại tài xế",
@@ -291,7 +292,7 @@
     "deliveryDirection": "Hướng phương thức giao hàng",
     "methodType": "Phương thức",
     "tittle": "Thêm phương thức",
-    "title":" Thêm dòng",
+    "title": " Thêm dòng",
     "search": "Tìm kiếm phương thức...",
     "btnSave": "Lưu",
     "error_code": "Vui lòng nhập mã phương thức vận chuyển",

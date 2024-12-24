@@ -275,7 +275,7 @@ const HeaderMain = ({
         </div>
       ) : null}
       <Modal
-        title="Chọn phân hệ"
+        title={t("choose")}
         open={isModalOpen}
         onCancel={handleClose}
         footer={null}
