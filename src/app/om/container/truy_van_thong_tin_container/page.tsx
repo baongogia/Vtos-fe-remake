@@ -56,91 +56,17 @@ const ContainerInforQuery = () => {
       const res = await getCntrDetailsMain(searchFilter);
       if (res.data && res.data.data) {
         const { data } = res.data;
+        console.log(data);
+        
         if (data.length > 0) {
-          const formattedContainer = data.map((ctn: any) => ({
-            localSZPT: ctn.localSZPT,
-            isoSZTP: ctn.isoSZTP,
-            temperature: ctn.temperature,
-            cWeight: ctn.cWeight,
-            vgm: ctn.vgm,
-            sealNo: ctn.sealNo,
-            sealNo1: ctn.sealNo1,
-            sealNo2: ctn.sealNo2,
-            cntrClassCD: ctn.cntrClassCD,
-            cmStatus: ctn.cmStatus,
-            cBay: ctn.cBay,
-            cRow: ctn.cRow,
-            cTier: ctn.cTier,
-            cargoTypeCD: ctn.cargoTypeCD,
-            cmdCD: ctn.cmdCD,
-            cjModeCD: ctn.cjModeCD,
-            cjModeOutCD: ctn.cjModeOutCD,
-            ssOderNo: ctn.ssOderNo,
-            isLocal: ctn.isLocal,
-            isRepair: ctn.isRepair,
-            invNo: ctn.invNo,
-            bookingNo: ctn.bookingNo,
-            oprCD: ctn.oprCD,
-            status: ctn.status,
-            unno: ctn.unno,
-            class: ctn.class,
-            vent: ctn.vent,
-            ventUnit: ctn.ventUnit,
-            shipCD: ctn.shipCD,
-            shipYear: ctn.shipYear,
-            shipVoy: ctn.shipVoy,
-            imVoy: ctn.imVoy,
-            exVoy: ctn.exVoy,
-            shipKey: ctn.shipKey,
-            cXBay: ctn.cXBay,
-            cXRow: ctn.cXRow,
-            cXTier: ctn.cXTier,
-            etb: ctn.vesselSchedule.etb,
-            etd: ctn.vesselSchedule.etd,
-            atb: ctn.vesselSchedule.berthDate,
-            atd: ctn.vesselSchedule.atd,
-            dateIn: ctn.dateIn,
-            dateOut: ctn.dateOut,
-            dMethodCD: ctn.dMethodCD,
-            dMethodOutCD: ctn.dMethodOutCD,
-            isTruckBarge: ctn.isTruckBarge,
-            truckNo: ctn.truckNo,
-            trailerNumber: ctn.trailerNumber,
-            bargeCD: ctn.bargeCD,
-            bargeYear: ctn.bargeYear,
-            bargeCallSeq: ctn.bargeCallSeq,
-            note: ctn.note,
-            updatedAt: ctn.customer.updatedAt,
-            cusName: ctn.customer.cusName,
-            blNo: ctn.blNo,
-            ageDate: ctn.ageDate,
-            specialWarnMsg: ctn.specialWarnMsg,
-            transistCD: ctn.transistCD,
-            terHoldReason: ctn.terHoldReason,
-            pod: ctn.pod,
-            portCD: ctn.portCD,
-            fPod: ctn.fPod,
-            eirNo: ctn.eirNo,
-            issueDate: ctn.issueDate,
-            expDate: ctn.expDate,
-            oogTop: ctn.oogTop,
-            oogLeft: ctn.oogLeft,
-            oogRight: ctn.oogRight,
-            oogBack: ctn.oogBack,
-            oogFront: ctn.oogFront,
-            cusID: ctn.customer.cusID,
-            transitCD: ctn.transitMode.transitCD,
-            transitName: ctn.transitMode.transitName,
-            isCancelLKH: ctn.isCancelLKH,
-            terHoldCHK: ctn.terHoldCHK,
-          }));
+         
 
-          setContainer(formattedContainer);
-          form.setFieldsValue(formattedContainer[0]); // Chỉ set giá trị đầu tiên nếu có
-          setVGM(formattedContainer[0].vgm); 
-          setIsRepair(formattedContainer[0].isRepair);
-          setIsCancelLKH(formattedContainer[0].isCancelLKH);
-          setTerHoldCHK(formattedContainer[0].terHoldCHK);
+          setContainer(data);
+          form.setFieldsValue(data[0]); // Chỉ set giá trị đầu tiên nếu có
+          setVGM(data[0].vgm); 
+          setIsRepair(data[0].isRepair);
+          setIsCancelLKH(data[0].isCancelLKH);
+          setTerHoldCHK(data[0].terHoldCHK);
           
         } else {
           toast.error(mes("undefineCtn"));
@@ -193,6 +119,7 @@ const ContainerInforQuery = () => {
     // setVGM(isChecked ? "true" : "false");
     console.log(`checked = ${e.target.checked ? true : false}`);
   };
+console.log("abcabc",form.getFieldsValue());
 
   return (
     <>

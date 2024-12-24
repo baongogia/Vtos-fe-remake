@@ -7,160 +7,124 @@ import { SaveOutlined } from "@ant-design/icons";
 import { Button, Col, Divider, Form, Row } from "antd";
 import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { dtoVermassInfoCommand } from "@/model/om/container/vermassInfoCommand";
-import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import { dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
 import {
-  getCntrDetails,
-  getVermassInfo,
-  updateVermassInfo,
+  getVGMInforUpdate,
+  updateVGMInforUpdate,
 } from "@/services/om/api";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import TextArea from "antd/es/input/TextArea";
 import { toast } from "react-toastify";
-import moment from "moment";
-// import dayjs from "dayjs";
-// import "./index.scss";
+
+// interface FormValues {
+//   cntrNo?: string;
+// }
 
 const UpdateVGMInfor = () => {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UpdateVGMInfor");
   const [form] = Form.useForm();
   const [isFormValid, setIsFormValid] = useState(false);
-  const [container, setContainer] = useState<dtoCntrDetails[]>([]);
-  const [vermass, setVermass] = useState<dtoVermassInfoCommand[]>([]);
+  const [container, setContainer] = useState<dtoVGMInforUpdate | undefined>();
   const [vermassID, setVermassID] = useState("");
+  const [cntrDetailID, setCntrDetailID] = useState("");
   const [vgm, setVGM] = useState(false);
+  // const [formValues, setFormValues] = useState<FormValues>({});
 
-  const fetchDataCus = async (cntrNo: string) => {
-    try {
-      const searchFilter: any = cntrNo
-        ? [{ key: "cntrNo", type: "ilike", value: cntrNo }]
-        : [];
-
-      if (!cntrNo) {
-        toast.error(t("error.enterCtnNo"));
-        return;
-      }
-      const responseContainer = await getCntrDetails(searchFilter);
-      if (responseContainer.data.data.data) {
-        const data = responseContainer.data.data.data;
-        if (data.length > 0) {
-          const formattedContainer = data
-            .filter((ctn: any) => ctn.cmStatus === "S")
-            .map((ctn: any) => ({
-              cntrNo: ctn.cntrNo,
-              localSZPT: ctn.localSZPT,
-              isoSZTP: ctn.isoSZTP,
-              cWeight: ctn.cWeight,
-              vgm: ctn.vgm,
-              sealNo: ctn.sealNo,
-              sealNo1: ctn.sealNo1,
-              cntrClassCD: ctn.cntrClassCD,
-              cmStatus: ctn.cmStatus,
-              oprCD: ctn.oprCD,
-              shipKey: ctn.shipKey,
-              shipCD: ctn.shipCD,
-              shipYear: ctn.shipYear,
-              shipVoy: ctn.shipVoy,
-              imVoy: ctn.imVoy,
-              exVoy: ctn.exVoy,
-              etb: ctn.vesselSchedule.etb
-                ? moment(ctn.vesselSchedule.etb)
-                : null,
-              etd: ctn.vesselSchedule.etd
-                ? moment(ctn.vesselSchedule.etd)
-                : null,
-              atw: ctn.vesselSchedule.atw
-                ? moment(ctn.vesselSchedule.atw)
-                : null,
-              atc: ctn.vesselSchedule.atc
-                ? moment(ctn.vesselSchedule.atc)
-                : null,
-            }));
-
-          const containerNumbers = formattedContainer.map(
-            (ctn: any) => ctn.cntrNo
-          );
-
-          const shipKey = formattedContainer.map((ctn: any) => ctn.shipKey);
-
-          const cntrClass = formattedContainer.map(
-            (ctn: any) => ctn.cntrClassCD
-          );
-
-          const responseVermass = await getVermassInfo([
-            {
-              key: "cntrNo",
-              type: FilterOperationType.InStrings,
-              value: containerNumbers,
-            },
-            {
-              key: "shipKey",
-              type: FilterOperationType.InStrings,
-              value: shipKey,
-            },
-            {
-              key: "cntrClass",
-              type: FilterOperationType.InStrings,
-              value: cntrClass,
-            },
-          ]);
-
-          console.log(containerNumbers);
-          console.log(shipKey);
-          console.log(cntrClass);
-
-          const { data: vermassData } = responseVermass.data;
-
-          const formattedVermass = vermassData.map((vermass: any) => ({
-            ...vermass,
-            weighDate: vermass.weighDate ? moment(vermass.weighDate) : null,
-          }));
-          const vermassID = formattedVermass.map((vermass: any) => vermass.id);
-
-          setContainer(formattedContainer);
-          form.setFieldsValue(formattedContainer[0]);
-          setVermass(formattedVermass);
-          setVermassID(vermassID);
-          setVGM(formattedContainer[0].vgm);
-        } else {
-          toast.error(mes("error.undefineCtn"));
+  const fetchDataCus = useCallback(
+    async (
+      cntrNo?: string,
+    ) => {
+      try {
+        const searchFilter: any = [];
+        const queryParams: any[] = [searchFilter];
+        if (cntrNo !== undefined) {
+          queryParams.push(cntrNo);
         }
-      } else {
-        toast.error(mes("error.serverInfor"));
+        const responseContainer = await getVGMInforUpdate(
+          ...queryParams
+        );
+        console.log({ responseContainer });
+
+        if (responseContainer.data) {
+          const data = responseContainer.data;
+          if (!Array.isArray(data)) {
+            const formattedContainer = {
+              vermassInfoId: data?.vermassInfoId,  // Ensure safe access using optional chaining
+              cntrDetailId: data?.cntrDetailId || null,
+              pod: data?.pod || "",
+              localSZTP: data?.localSZTP || "",
+              tauNamChuyen: data?.tauNamChuyen || "",
+              isoSZTP: data?.isoSZTP || "",
+              imExVoy: data?.imExVoy || "",
+              status: data?.status || "",
+              sealNo: data?.sealNo || "",
+              sealNo1: data?.sealNo1 || "",
+              etb: data?.etb || "",
+              etd: data?.etd || "",
+              atw: data?.atw || "",
+              atc: data?.atc || "",
+              cmdWeight: data?.cmdWeight || "",
+              vgm: data?.vgm || false,
+              refNo: data?.refNo || "",
+              staffCD: data?.staffCD || "",
+              companyName: data?.companyName || "",
+              weighDate: data?.weighDate || "",
+              weighMethod: data?.weighMethod || "",
+              address: data?.address || "",
+              city: data?.city || "",
+              country: data?.country || "",
+              remark: data?.remark || "",
+            };
+
+            setContainer(formattedContainer);
+            form.setFieldsValue(formattedContainer);
+            setVermassID(data?.vermassInfoId || null);  // Safe access
+            setCntrDetailID(data?.cntrDetailId || null);  // Safe access
+            setVGM(data?.vgm || false);  // Safe access
+          } else {
+            toast.error(mes("error.undefineCtn"));
+          }
+        } else {
+          toast.error(mes("error.serverInfor"));
+        }
+        console.log(vermassID);
+
+      } catch (error: any) {
+        toast.error(error.response?.data || mes("error.uploadData"));
       }
-    } catch (error: any) {
-      toast.error(error.response?.data || mes("error.uploadData"));
-    }
-  };
+    },
+    []
+  );
 
-  const [containerNumber, setContainerNumber] = useState<string>("");
-  // Cập nhật form với dữ liệu mới khi `container` thay đổi
-  useEffect(() => {
-    const setFormValues = async () => {
-      const currentCntrNo = form.getFieldValue("cntrNo");
-      setContainerNumber(currentCntrNo);
-      console.log(currentCntrNo);
+  // const [containerNumber, setContainerNumber] = useState<string>("");
 
-      if (container.length > 0 || vermass.length > 0) {
-        form.resetFields();
+  // useEffect(() => {
+  //   const setFormValues = async () => {
+  //     // Lấy giá trị `cntrNo` từ form
+  //     const currentCntrNo = form.getFieldValue("cntrNo");
+  //     setContainerNumber(currentCntrNo);
+  //     console.log(currentCntrNo);
 
-        const combinedValues = {
-          ...container[0],
-          ...vermass[0],
-        };
+  //     // Kiểm tra nếu `container` có dữ liệu
+  //     if (container) {
+  //       form.resetFields(); // Reset form trước khi set giá trị mới
 
-        await form.setFieldsValue(combinedValues);
-      }
-    };
-    setFormValues();
-  }, [container, vermass, form]);
+  //       // Gán dữ liệu từ `container` vào form
+  //       await form.setFieldsValue({
+  //         ...container,
+  //       });
+  //     }
+  //   };
+
+  //   setFormValues();
+  // }, [container, form]);
+
 
   const handleFormChange = () => {
     const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
-    const isTouched = form.isFieldsTouched(true);
+    const isTouched = form.isFieldsTouched(false);
     setIsFormValid(!hasErrors && isTouched);
   };
 
@@ -172,12 +136,14 @@ const UpdateVGMInfor = () => {
   const handleSave = async () => {
     try {
       const formData = form.getFieldsValue();
-      const vermassId = vermassID; // Adjust based on your ID source
-
-      if (vermassId) {
-        await updateVermassInfo(vermassId, {
+      // const vermassId = vermassID; 
+      // const cntrDetailId = cntrDetailID;
+      if (vermassID) {
+        await updateVGMInforUpdate(vermassID, {
           ...formData,
-          cntrNo: formData.cntrNo,
+          cntrDetailID,
+          // vgm: vgm,
+          cmdWeight: formData.cmdWeight,
           refNo: formData.refNo,
           staffCD: formData.staffCD,
           companyName: formData.companyName,
@@ -189,8 +155,8 @@ const UpdateVGMInfor = () => {
           remark: formData.remark,
         });
 
-        await 
-        toast.success(mes("success.updateInfor"));
+        await
+          toast.success(mes("success.updateInfor"));
       } else {
         toast.error(mes("error.undefineUpdateID"));
       }
@@ -198,6 +164,21 @@ const UpdateVGMInfor = () => {
       toast.error(
         mes("error.updateInfor") + (error.response?.data || error.message)
       );
+    }
+  };
+
+  const handleQuery = () => {
+    // Lấy giá trị cntrNo từ form
+    const cntrNo = form.getFieldValue("cntrNo");
+
+    if (cntrNo) {
+      // Cập nhật vào state formValues
+      // setFormValues({ cntrNo });
+
+      // Gọi API hoặc logic xử lý với giá trị cntrNo
+      fetchDataCus(cntrNo);
+    } else {
+      toast.error("Please enter container number");
     }
   };
 
@@ -222,7 +203,7 @@ const UpdateVGMInfor = () => {
               <CInputLabel
                 label={t("ctnNo")}
                 value="cntrNo"
-                defaultValue={containerNumber}
+                // defaultValue={containerNumber}
               />
             </Form.Item>
             <Button
@@ -236,14 +217,7 @@ const UpdateVGMInfor = () => {
                 backgroundColor: "white",
                 color: "#EFB008",
               }}
-              onClick={() => {
-                const containerNo = form.getFieldValue("cntrNo");
-                if (containerNo) {
-                  fetchDataCus(containerNo);
-                } else {
-                  toast.error(mes("error.enterCtnNo"));
-                }
-              }}
+              onClick={handleQuery}
             >
               <AiOutlineLoading3Quarters size={20} /> {t("query")}
             </Button>
@@ -252,551 +226,458 @@ const UpdateVGMInfor = () => {
 
         {/* Fields section */}
         <section>
-          {(container.length > 0 ? container.slice(0, 1) : [{}]).map(
-            (item, index) => (
-              <>
-                <Row gutter={24} key={index}>
-                  <Col className="px-3" span={24}>
-                    <Divider
-                      style={{ borderColor: "#808080" }}
-                      orientation="left"
-                      orientationMargin="0"
+          {(container ? [container] : [{}]).slice(0, 1).map((item, index) => (
+            <>
+              <Row gutter={24} key={index}>
+                <Col className="px-3" span={24}>
+                  <Divider
+                    style={{ borderColor: "#808080" }}
+                    orientation="left"
+                    orientationMargin="0"
+                  >
+                    {t("ctnInfor")}
+                  </Divider>
+                  <Row gutter={25}>
+                    {/* First row */}
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="pod"
+                        name="pod"
+                      >
+                        <CInputLabel label={t("operator")} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="localSZTP"
+                        name="localSZTP"
+                      >
+                        <CInputLabel label={t("internalCode")} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col
+                      span={8}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        padding: "0px",
+                      }}
                     >
-                      {t("ctnInfor")}
-                    </Divider>
-                    <Row gutter={25}>
-                      {/* First row */}
-                      <Col span={8}>
+                      <Col>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="oprCD"
-                          name="oprCD"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("fillIn") + t("operator"),
-                            },
-                          ]}
+                          id="shipCD"
+                          name="shipCD"
                         >
-                          <CInputLabel label={t("operator")} disabled />
+                          <CInputLabel label={t("ship")} disabled />
                         </Form.Item>
                       </Col>
-                      <Col span={8}>
+                      <Col>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="localSZPT"
-                          name="localSZPT"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("fillIn") + t("internalCode"),
-                            },
-                          ]}
+                          id="shipYear"
+                          name="shipYear"
                         >
-                          <CInputLabel label={t("internalCode")} disabled />
+                          <CInputLabel label={t("year")} disabled />
                         </Form.Item>
                       </Col>
+                      <Col>
+                        <Form.Item
+                          className="antd-form__item"
+                          required={false}
+                          id="shipVoy"
+                          name="shipVoy"
+                        >
+                          <CInputLabel label={t("voyage")} disabled />
+                        </Form.Item>
+                      </Col>
+                    </Col>
+
+                    {/* Second row */}
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="cntrClassCD"
+                        name="cntrClassCD"
+                      >
+                        <CInputLabel label={t("direction")} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="isoSZTP"
+                        name="isoSZTP"
+                      >
+                        <CInputLabel label={t("size")} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="imVoy"
+                        name="imVoy"
+                      >
+                        <CInputLabel label={t("importVoyage")} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="exVoy"
+                        name="exVoy"
+                      >
+                        <CInputLabel label={t("exportVoyage")} disabled />
+                      </Form.Item>
+                    </Col>
+
+                    {/* Third row */}
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="status"
+                        name="status"
+                      >
+                        <CInputLabel label={t("status")} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="sealNo"
+                        name="sealNo"
+                      >
+                        <CInputLabel label={t("sealNum")} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="etb"
+                        name="etb"
+                      >
+                        <CdatePicker
+                          label="ETB"
+                          // showTime
+                          format="YYYY-MM-DD HH:mm:ss"
+                          // defaultValue={dayjs()}
+                          style={{ width: "100%", height: "36px" }}
+                          disabled
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="etd"
+                        name="etd"
+                      >
+                        <CdatePicker
+                          label="ETD"
+                          // showTime
+                          format="YYYY-MM-DD HH:mm:ss"
+                          // defaultValue={dayjs()}
+                          style={{ width: "100%", height: "36px" }}
+                          disabled
+                        />
+                      </Form.Item>
+                    </Col>
+
+                    {/* Four row */}
+                    <Col
+                      span={8}
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
                       <Col
-                        span={8}
                         style={{
                           display: "flex",
-                          justifyContent: "space-between",
+                          alignItems: "center",
+                          width: "80%",
                           padding: "0px",
                         }}
                       >
-                        <Col>
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="shipCD"
-                            name="shipCD"
-                            rules={[
-                              {
-                                required: true,
-                                message: t("fillIn") + t("ship"),
-                              },
-                            ]}
-                          >
-                            <CInputLabel label={t("ship")} disabled />
-                          </Form.Item>
-                        </Col>
-                        <Col>
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="shipYear"
-                            name="shipYear"
-                            rules={[
-                              {
-                                required: true,
-                                message: t("fillIn") + t("year"),
-                              },
-                            ]}
-                          >
-                            <CInputLabel label={t("year")} disabled />
-                          </Form.Item>
-                        </Col>
-                        <Col>
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="shipVoy"
-                            name="shipVoy"
-                            rules={[
-                              {
-                                required: true,
-                                message: t("fillIn") + t("voyage"),
-                              },
-                            ]}
-                          >
-                            <CInputLabel label={t("voyage")} disabled />
-                          </Form.Item>
-                        </Col>
-                      </Col>
-
-                      {/* Second row */}
-                      <Col span={8}>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="cntrClassCD"
-                          name="cntrClassCD"
+                          id="cmdWeight"
+                          name="cmdWeight"
                           rules={[
                             {
                               required: true,
-                              message: t("fillIn") + t("direction"),
+                              message: t("fillIn") + t("weight"),
                             },
-                          ]}
-                        >
-                          <CInputLabel label={t("direction")} disabled />
-                        </Form.Item>
-                      </Col>
-                      <Col span={8}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="isoSZTP"
-                          name="isoSZTP"
-                          rules={[
                             {
-                              required: true,
-                              message: t("fillIn") + t("size"),
+                              pattern: /^[0-9]*\.?[0-9]+$/,  // Regex for numeric input, including decimal numbers
+                              message: t("pleaseEnterAValidNumber"),  // Custom error message for invalid input
                             },
                           ]}
+                          style={{ width: "100%" }}
                         >
-                          <CInputLabel label={t("size")} disabled />
-                        </Form.Item>
-                      </Col>
-                      <Col span={4}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="imVoy"
-                          name="imVoy"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("fillIn") + t("importVoyage"),
-                            },
-                          ]}
-                        >
-                          <CInputLabel label={t("importVoyage")} disabled />
-                        </Form.Item>
-                      </Col>
-                      <Col span={4}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="exVoy"
-                          name="exVoy"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("fillIn") + t("exportVoyage"),
-                            },
-                          ]}
-                        >
-                          <CInputLabel label={t("exportVoyage")} disabled />
-                        </Form.Item>
-                      </Col>
-
-                      {/* Third row */}
-                      <Col span={8}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="cmStatus"
-                          name="cmStatus"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("fillIn") + t("status"),
-                            },
-                          ]}
-                        >
-                          <CInputLabel label={t("status")} disabled />
-                        </Form.Item>
-                      </Col>
-                      <Col span={8}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="sealNo"
-                          name="sealNo"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("fillIn") + t("sealNum"),
-                            },
-                          ]}
-                        >
-                          <CInputLabel label={t("sealNum")} disabled />
-                        </Form.Item>
-                      </Col>
-                      <Col span={4}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="etb"
-                          name="etb"
-                          rules={[
-                            { required: true, message: t("fillIn") + "ETB" },
-                          ]}
-                        >
-                          <CdatePicker
-                            label="ETB"
-                            // showTime
-                            format="YYYY-MM-DD HH:mm:ss"
-                            // defaultValue={dayjs()}
-                            style={{ width: "100%", height: "36px" }}
-                            disabled
+                          <CInputLabel
+                            label={t("weight")}
+                            style={{ width: "100%" }}
+                            type="number"  // This helps restrict the input to numbers
                           />
                         </Form.Item>
                       </Col>
-                      <Col span={4}>
+                      <Col span={2}>
                         <Form.Item
                           className="antd-form__item"
                           required={false}
-                          id="etd"
-                          name="etd"
-                          rules={[
-                            { required: true, message: t("fillIn") + "ETD" },
-                          ]}
+                          id="vgm"
+                          name="vgm"
+                          style={{ width: "100%" }}
                         >
-                          <CdatePicker
-                            label="ETD"
-                            // showTime
-                            format="YYYY-MM-DD HH:mm:ss"
-                            // defaultValue={dayjs()}
-                            style={{ width: "100%", height: "36px" }}
-                            disabled
-                          />
+                          <CcheckBox
+                            onChange={onChange}
+                            checked={vgm}
+                          >
+                            VGM
+                          </CcheckBox>
                         </Form.Item>
+                        {/* </div> */}
                       </Col>
-
-                      {/* Four row */}
-                      <Col
-                        span={8}
-                        style={{ display: "flex", alignItems: "center" }}
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="sealNo1"
+                        name="sealNo1"
                       >
-                        <Col
+                        <CInputLabel label={t("sealNum1")} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="atw"
+                        name="atw"
+                      >
+                        <CdatePicker
+                          label="ATW"
+                          // showTime
+                          format="YYYY-MM-DD HH:mm:ss"
+                          // defaultValue={dayjs()}
+                          style={{ width: "100%", height: "36px" }}
+                          disabled
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="atc"
+                        name="atc"
+                      >
+                        <CdatePicker
+                          label="ATC"
+                          // showTime
+                          format="YYYY-MM-DD HH:mm:ss"
+                          // defaultValue={dayjs()}
+                          style={{ width: "100%", height: "36px" }}
+                          disabled
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Col>
+
+                <Col className="px-3" span={24}>
+                  <Divider
+                    style={{ borderColor: "#808080" }}
+                    orientation="left"
+                    orientationMargin="0"
+                  >
+                    {t("cargoWeightInfor")}
+                  </Divider>
+                  <Row gutter={25} key={index}>
+                    {/* First row */}
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="refNo"
+                        name="refNo"
+                        // rules={[
+                        //   {
+                        //     required: true,
+                        //     message: t("fillIn") + t("documentNum"),
+                        //   },
+                        // ]}
+                      >
+                        <CInputLabel label={t("documentNum")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="staffCD"
+                        name="staffCD"
+                        rules={[
+                          {
+                            required: true,
+                            message:
+                              t("fillIn") + t("weighingOperator"),
+                          },
+                        ]}
+                      >
+                        <CInputLabel label={t("weighingOperator")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="companyName"
+                        name="companyName"
+                        rules={[
+                          {
+                            required: true,
+                            message: t("fillIn") + t("company"),
+                          },
+                        ]}
+                      >
+                        <CInputLabel label={t("company")} />
+                      </Form.Item>
+                    </Col>
+
+                    {/* Second row */}
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="weighDate"
+                        name="weighDate"
+                        rules={[
+                          {
+                            required: true,
+                            message: t("fillIn") + t("documentDate"),
+                          },
+                        ]}
+                      >
+                        <CdatePicker
+                          //  value={null}
+                          format="YYYY-MM-DD HH:mm:ss"
+                          placeholder={t("documentDate")}
                           style={{
-                            display: "flex",
-                            alignItems: "center",
-                            width: "80%",
-                            padding: "0px",
+                            width: "100%",
+                            height: "36px",
+                            borderRadius: 8,
                           }}
-                        >
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="cWeight"
-                            name="cWeight"
-                            rules={[
-                              {
-                                required: true,
-                                message: t("fillIn") + t("weight"),
-                              },
-                            ]}
-                            style={{ width: "100%" }}
-                          >
-                            <CInputLabel
-                              label={t("weight")}
-                              style={{ width: "100%" }}
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col span={2}>
-                          <Form.Item
-                            className="antd-form__item"
-                            required={false}
-                            id="vgm"
-                            name="vgm"
-                            rules={[
-                              {
-                                required: false,
-                                // message: t("fillIn") + t("weight"),
-                              },
-                            ]}
-                            style={{ width: "100%" }}
-                          >
-                            <CcheckBox
-                              onChange={onChange}
-                              checked={vgm}
-                            >
-                              VGM
-                            </CcheckBox>
-                          </Form.Item>
-                          {/* </div> */}
-                        </Col>
-                      </Col>
-                      <Col span={8}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="sealNo1"
-                          name="sealNo1"
-                          rules={[
-                            {
-                              required: true,
-                              message: t("fillIn") + t("sealNum1"),
-                            },
-                          ]}
-                        >
-                          <CInputLabel label={t("sealNum1")} disabled />
-                        </Form.Item>
-                      </Col>
-                      <Col span={4}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="atw"
-                          name="atw"
-                          rules={[
-                            { required: true, message: t("fillIn") + "ATW" },
-                          ]}
-                        >
-                          <CdatePicker
-                            label="ATW"
-                            // showTime
-                            format="YYYY-MM-DD HH:mm:ss"
-                            // defaultValue={dayjs()}
-                            style={{ width: "100%", height: "36px" }}
-                            disabled
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col span={4}>
-                        <Form.Item
-                          className="antd-form__item"
-                          required={false}
-                          id="atc"
-                          name="atc"
-                          rules={[
-                            { required: true, message: t("fillIn") + "ATC" },
-                          ]}
-                        >
-                          <CdatePicker
-                            label="ATC"
-                            // showTime
-                            format="YYYY-MM-DD HH:mm:ss"
-                            // defaultValue={dayjs()}
-                            style={{ width: "100%", height: "36px" }}
-                            disabled
-                          />
-                        </Form.Item>
-                      </Col>
-                    </Row>
-                  </Col>
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="px-3" span={24}>
-                    <Divider
-                      style={{ borderColor: "#808080" }}
-                      orientation="left"
-                      orientationMargin="0"
-                    >
-                      {t("cargoWeightInfor")}
-                    </Divider>
-                    {(vermass.length > 0 ? vermass : [{}]).map(
-                      (item, index) => (
-                        <>
-                          <Row gutter={25} key={index}>
-                            {/* First row */}
-                            <Col span={8}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="refNo"
-                                name="refNo"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: t("fillIn") + t("documentNum"),
-                                  },
-                                ]}
-                              >
-                                <CInputLabel label={t("documentNum")} />
-                              </Form.Item>
-                            </Col>
-                            <Col span={8}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="staffCD"
-                                name="staffCD"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message:
-                                      t("fillIn") + t("weighingOperator"),
-                                  },
-                                ]}
-                              >
-                                <CInputLabel label={t("weighingOperator")} />
-                              </Form.Item>
-                            </Col>
-                            <Col span={8}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="companyName"
-                                name="companyName"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: t("fillIn") + t("company"),
-                                  },
-                                ]}
-                              >
-                                <CInputLabel label={t("company")} />
-                              </Form.Item>
-                            </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="weighMethod"
+                        name="weighMethod"
+                        rules={[
+                          {
+                            required: true,
+                            message: t("fillIn") + t("method"),
+                          },
+                        ]}
+                      >
+                        <CInputLabel label={t("method")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="address"
+                        name="address"
+                        rules={[
+                          {
+                            required: true,
+                            message: t("fillIn") + t("address"),
+                          },
+                        ]}
+                      >
+                        <CInputLabel label={t("address")} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}></Col>
+                    <Col span={8}></Col>
+                    <Col span={4}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="country"
+                        name="country"
+                        rules={[
+                          {
+                            required: true,
+                            message: t("fillIn") + t("nation"),
+                          },
+                        ]}
+                      >
+                        <CInputLabel 
+                        label={t("nation")}
+                         />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="city"
+                        name="city"
+                        rules={[
+                          {
+                            required: true,
+                            message: t("fillIn") + t("city"),
+                          },
+                        ]}
+                      >
+                        <CInputLabel 
+                        label={t("city")} 
+                        />
+                      </Form.Item>
+                    </Col>
 
-                            {/* Second row */}
-                            <Col span={8}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="weighDate"
-                                name="weighDate"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: t("fillIn") + t("documentDate"),
-                                  },
-                                ]}
-                              >
-                                <CdatePicker
-                                  //  value={null}
-                                  format="YYYY-MM-DD HH:mm:ss"
-                                  placeholder={t("documentDate")}
-                                  style={{
-                                    width: "100%",
-                                    height: "36px",
-                                    borderRadius: 8,
-                                  }}
-                                />
-                              </Form.Item>
-                            </Col>
+                    {/* Third row */}
+                    <Col span={24}>
+                      <Form.Item
+                        className="antd-form__item"
+                        required={false}
+                        id="remark"
+                        name="remark"
+                      >
+                        <TextArea
+                          rows={4}
+                          placeholder={t("note")}
+                          style={{ color: "#999", fontSize: "16px" }}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
 
-                            <Col span={8}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="weighMethod"
-                                name="weighMethod"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: t("fillIn") + t("method"),
-                                  },
-                                ]}
-                              >
-                                <CInputLabel label={t("method")} />
-                              </Form.Item>
-                            </Col>
-                            <Col span={8}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="address"
-                                name="address"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: t("fillIn") + t("address"),
-                                  },
-                                ]}
-                              >
-                                <CInputLabel label={t("address")} />
-                              </Form.Item>
-                            </Col>
-                            <Col span={8}></Col>
-                            <Col span={8}></Col>
-                            <Col span={4}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="city"
-                                name="city"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: t("fillIn") + t("city"),
-                                  },
-                                ]}
-                              >
-                                <CInputLabel label={t("city")} />
-                              </Form.Item>
-                            </Col>
-                            <Col span={4}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="country"
-                                name="country"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: t("fillIn") + t("nation"),
-                                  },
-                                ]}
-                              >
-                                <CInputLabel label={t("nation")} />
-                              </Form.Item>
-                            </Col>
-
-                            {/* Third row */}
-                            <Col span={24}>
-                              <Form.Item
-                                className="antd-form__item"
-                                required={false}
-                                id="remark"
-                                name="remark"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: t("fillIn") + t("note"),
-                                  },
-                                ]}
-                              >
-                                <TextArea
-                                  rows={4}
-                                  placeholder={t("note")}
-                                  style={{ color: "#999", fontSize: "16px" }}
-                                />
-                              </Form.Item>
-                            </Col>
-                          </Row>
-                        </>
-                      )
-                    )}
-                  </Col>
-                </Row>
-              </>
-            )
+                </Col>
+              </Row>
+            </>
+          )
           )}
         </section>
 
