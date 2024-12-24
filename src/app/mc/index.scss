@@ -188,8 +188,6 @@
   }
 }
 
-@import url("https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900");
-
 .title {
   position: absolute;
   top: 52%;
@@ -204,52 +202,4 @@
   animation-delay: 1.2s;
   text-shadow: 4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2);
   visibility: hidden;
-}
-
-.title h2 {
-  color: #fff;
-  text-wrap: nowrap;
-  position: absolute;
-  transform: translate(-50%, -50%);
-}
-
-.title h2:nth-child(1) {
-  color: transparent;
-  -webkit-text-stroke: 2px #389eec;
-}
-
-.title h2:nth-child(2) {
-  color: #9bdaf5;
-  animation: animate 4s ease-in-out infinite;
-}
-
-@keyframes animate {
-  0%,
-  100% {
-    clip-path: polygon(
-      0% 45%,
-      16% 44%,
-      33% 50%,
-      54% 60%,
-      70% 61%,
-      84% 59%,
-      100% 52%,
-      100% 100%,
-      0% 100%
-    );
-  }
-
-  50% {
-    clip-path: polygon(
-      0% 60%,
-      15% 65%,
-      34% 66%,
-      51% 62%,
-      67% 50%,
-      84% 45%,
-      100% 46%,
-      100% 100%,
-      0% 100%
-    );
-  }
 }

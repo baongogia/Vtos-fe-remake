@@ -37,8 +37,8 @@ function Page() {
             ))}
           </div>
         </div>
-        <div className="text">Operation Management</div>
       </div>
+      <div className="text">Operation Management</div>
     </>
   );
 }

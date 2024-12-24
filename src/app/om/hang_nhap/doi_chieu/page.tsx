@@ -163,6 +163,9 @@ const Reconcile: React.FC = () => {
       {
         field: "mCntrNo",
         headerName: t("cntrNo"),
+        cellEditorParams: {
+          maxLength: 11,
+        },
         cellStyle: (params) => {
           return applyTextColor(
             params,
@@ -175,7 +178,7 @@ const Reconcile: React.FC = () => {
       },
       {
         field: "mOprID",
-        headerName: t("oprCD"),
+        headerName: t("operator"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
@@ -227,7 +230,7 @@ const Reconcile: React.FC = () => {
       },
       {
         field: "mCMDWeight",
-        headerName: t("cmdWeight"),
+        headerName: t("cargoWeight"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
@@ -306,7 +309,7 @@ const Reconcile: React.FC = () => {
       },
       {
         field: "mCARGO_TYPE",
-        headerName: t("cargoTypeCD"),
+        headerName: t("cargoType"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
@@ -376,8 +379,14 @@ const Reconcile: React.FC = () => {
           );
         },
       },
-      { field: "cCntrNo", headerName: t("cntrNo") },
-      { field: "cOprID", headerName: t("oprCD") },
+      {
+        field: "cCntrNo",
+        headerName: t("cntrNo"),
+        cellEditorParams: {
+          maxLength: 11,
+        },
+      },
+      { field: "cOprID", headerName: t("operator") },
       { field: "cLocalSZPT", headerName: t("size") },
       { field: "cISO_SZTP", headerName: t("isoSize") },
       { field: "cStatus", headerName: t("status") },
@@ -388,7 +397,7 @@ const Reconcile: React.FC = () => {
       { field: "cCntrClass", headerName: t("cntrClass") },
       { field: "cDMethod_CD", headerName: t("dMethodCD") },
       { field: "cCJMode_CD", headerName: t("cjModeCD") },
-      { field: "cCARGO_TYPE", headerName: t("cargoTypeCD") },
+      { field: "cCARGO_TYPE", headerName: t("cargoType") },
       { field: "cIsLocal", headerName: t("isLocal") },
       { field: "cCLASS", headerName: "CLASS" },
       { field: "cUNNO", headerName: "UNNO" },

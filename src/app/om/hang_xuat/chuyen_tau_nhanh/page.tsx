@@ -209,7 +209,13 @@ const FastVesselTransfer: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: 12,
+              }}
+            >
               <InputSearch
                 placeholder={t("search")}
                 id="filter-text-box"
