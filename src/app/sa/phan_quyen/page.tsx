@@ -12,7 +12,7 @@ import {
   getUserGroup,
   updatePermission,
 } from "@/services/sa/api";
-import { ColDef, CellValueChangedEvent } from "@ag-grid-community/core";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Row } from "antd";
 import { useForm } from "antd/es/form/Form";
@@ -21,8 +21,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
-import "./index.scss";
 import AgGridComponent from "../cau_hinh_menu/AgGrid";
+import "./index.scss";
 interface FormValues {
   searchTerm2: string;
   searchTerm: string;
@@ -55,6 +55,7 @@ interface ColumnDef extends ColDef {
 }
 
 function Permission() {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("Permission");
   const [isClient, setIsClient] = useState(false);
   const [isAllPermissions] = useState(false);
@@ -66,9 +67,6 @@ function Permission() {
     try {
       const searchFilter: any = [];
       const res = await getUserGroup(roleName, searchFilter);
-      if (res.data) {
-        toast.success(t("loadSuccess"));
-      }
       const modifiedData = res.data.map((row: any) => ({
         ...row,
         fullName: `${row.firstName} ${row.lastName}`,
@@ -115,6 +113,11 @@ function Permission() {
         const searchFilter: any = [];
         const res = await getPermission(roleName, searchFilter, moduleName);
         const data = res.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
         // Chuyển đổi dữ liệu
         const transformedData = transformPermissions(data);
         setGridData(transformedData);
@@ -364,17 +367,119 @@ function Permission() {
     }
   };
 
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.id === event.data.id);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.id === event.data.id ? { ...event.data } : row
-        );
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      const { field } = event.colDef;
+      const data = event.data;
+      const checked = event.newValue;
+
+      if (field === "all" && data.type === "parent") {
+        // Cập nhật tất cả các trường của dòng cha và các dòng con
+        const updatedRow = {
+          ...data,
+          view: checked,
+          create: checked,
+          update: checked,
+          delete: checked,
+          all: checked,
+        };
+
+        setGridData((prevData) => {
+          const newData = prevData.map((row) => {
+            if (row.id === data.id) {
+              return { ...row, ...updatedRow };
+            } else if (row.parentId === data.id) {
+              return {
+                ...row,
+                view: checked,
+                create: checked,
+                update: checked,
+                delete: checked,
+                all: checked,
+              };
+            }
+            return row;
+          });
+
+          return newData;
+        });
+
+        // Lưu thông tin dòng đã chỉnh sửa
+        setEditedRows((prev) => [...prev, updatedRow]);
+      } else if (field === "all" && data.type === "child") {
+        // Khi thay đổi "All" cho dòng con, cập nhật tất cả các trường quyền
+        const updatedRow = {
+          ...data,
+          view: event.newValue,
+          create: event.newValue,
+          update: event.newValue,
+          delete: event.newValue,
+        };
+
+        // Cập nhật lại dữ liệu
+        setGridData((prevData) => {
+          const newData = prevData.map((row) =>
+            row.id === data.id ? { ...row, ...updatedRow } : row
+          );
+
+          // Cập nhật lại dòng cha nếu cần thiết
+          const parentRow = newData.find((row) => row.id === data.parentId);
+          if (parentRow) {
+            const updatedParentRow = {
+              ...parentRow,
+              all: parentRow.children.every(
+                (child: any) =>
+                  child.view && child.create && child.update && child.delete
+              ),
+            };
+
+            return newData.map((row) =>
+              row.id === parentRow.id ? { ...row, ...updatedParentRow } : row
+            );
+          }
+
+          return newData;
+        });
+
+        // Lưu thông tin dòng đã chỉnh sửa
+        setEditedRows((prev) => [...prev, updatedRow]);
+      } else if (field !== "all" && data.type === "child") {
+        // Cập nhật trường quyền cá nhân và kiểm tra xem "All" có cần thay đổi không
+        const allChecked =
+          data.view && data.create && data.update && data.delete;
+
+        const updatedRow = { ...data, all: allChecked };
+
+        setGridData((prevData) => {
+          const newData = prevData.map((row) =>
+            row.id === data.id ? { ...row, ...updatedRow } : row
+          );
+
+          // Cập nhật lại dòng cha nếu cần thiết
+          const parentRow = newData.find((row) => row.id === data.parentId);
+          if (parentRow) {
+            const updatedParentRow = {
+              ...parentRow,
+              all: parentRow.children.every(
+                (child: any) =>
+                  child.view && child.create && child.update && child.delete
+              ),
+            };
+
+            return newData.map((row) =>
+              row.id === parentRow.id ? { ...row, ...updatedParentRow } : row
+            );
+          }
+
+          return newData;
+        });
+
+        // Lưu thông tin dòng đã chỉnh sửa
+        setEditedRows((prev) => [...prev, updatedRow]);
       }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+    },
+    [setGridData, setEditedRows]
+  );
 
   const scopeMapping = {
     delete: "3f2c6a69-806a-4395-9511-37c81362dd51",
@@ -420,7 +525,10 @@ function Permission() {
       try {
         await updatePermission(roleNameString, resourcesToUpdate);
         toast.success(t("updateOk"));
-        fetchData(roleNameString, form.getFieldValue("moduleName"));
+        fetchData(
+          form.getFieldValue("roleName"),
+          form.getFieldValue("moduleName")
+        );
         setEditedRows([]);
       } catch (error) {
         toast.error(t("updateFailed" + error));

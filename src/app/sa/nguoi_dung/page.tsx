@@ -47,7 +47,9 @@ function User() {
   const fetchRole = useCallback(async () => {
     try {
       const resRole = await getRole();
-      setRoleOption(resRole.data);
+      const rolesWithEmptyOption = [{ id: "", roleName: "" }, ...resRole.data];
+      setRoleOption(rolesWithEmptyOption);
+      // setRoleOption(resRole.data);
     } catch (error) {
       console.log("Error when fetching role" + error);
     }
@@ -147,11 +149,11 @@ function User() {
         newErrors.push("email");
         isValid = false;
       }
-      const password = data.credentials.find((cred) => cred.value)?.value;
-      if (!validateField(t("password"), password, true)) {
-        newErrors.push("password");
-        isValid = false;
-      }
+      // const password = data.credentials.find((cred) => cred.value)?.value;
+      // if (!validateField(t("password"), password, true)) {
+      //   newErrors.push("password");
+      //   isValid = false;
+      // }
 
       setValidationErrors(newErrors);
       // Cập nhật trạng thái hàng
@@ -290,7 +292,7 @@ function User() {
         headerName:
           t("lastName") + (validationErrors.includes("lastName") ? " ⚠️" : ""),
         cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("lastName")  
+          params.data.isError && validationErrors.includes("lastName")
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         editable: true,
@@ -298,12 +300,7 @@ function User() {
       },
       {
         field: "credentials.value",
-        headerName:
-          t("password") + (validationErrors.includes("password") ? " ⚠️" : ""),
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("password")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        headerName: t("password"),
         editable: true,
         valueFormatter: () => "*****",
         onCellDoubleClicked: () => showModal(),
