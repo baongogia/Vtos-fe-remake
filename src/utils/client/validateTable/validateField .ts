@@ -9,7 +9,6 @@ export const validateField = (
   required: boolean,
   cntrNo?: string | undefined,
   type: "string" | "number" | "boolean" = "string"
-  
 ): boolean => {
   if (required && (!value || value.trim() === "")) {
     toast.error(`${field} không được để trống `);
@@ -23,8 +22,10 @@ export const validateField = (
   //   return false;
   // }
   // Kiểm tra điều kiện cntrNo phải có 4 chữ cái và 7 số
+  console.log(value);
+
   const cntrNoRegex = /^[A-Za-z]{4}\d{7}$/; // Biểu thức regex cho 4 chữ cái và 7 số
-  if (cntrNo ==="cntrNo" && !cntrNoRegex.test(value)) {
+  if (cntrNo === "cntrNo" && !cntrNoRegex.test(value)) {
     toast.error(`${field} phải có định dạng 4 chữ cái và 7 số`);
     return false;
   }

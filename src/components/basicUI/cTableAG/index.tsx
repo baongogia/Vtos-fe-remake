@@ -96,6 +96,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       pinned: "left", // Gắn cột "STT" vào phía bên trái
       lockPosition: true,
       editable: false,
+      filter: false,
       suppressMenu: true,
       resizable: false, // Không thể thay đổi kích thước cột "STT"
       cellStyle: (params: CellClassParams<any>): CellStyle => {
