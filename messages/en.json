@@ -293,6 +293,7 @@
     "deliveryDirection": "Delivery Method Direction",
     "methodType": "Method Type",
     "tittle": "Add new method",
+    "title": " Thêm dòng",
     "search": "Search for transportation method...",
     "btnSave": "Save",
     "error_code": "Please fill in transportation method code",
@@ -442,7 +443,6 @@
     "shipper": "Shipper",
     "cargoType": "Cargo Type",
     "cargoClass": "Cargo Class",
-    "unno": "UN Number",
     "goodsDescription": "Goods Description",
     "containerClass": "Container Class",
     "domesticForeign": "Domestic/Foreign",
@@ -488,7 +488,10 @@
     "exportlist": "Export List",
     "plsvalid": "Please enter a valid number of rows to add.",
     "selectrowdel": "Selected rows deleted successfully!",
-    "norowdel": "No rows selected to delete."
+    "norowdel": "No rows selected to delete.",
+    "unno": "UNNO",
+    "xuatTau": "Export",
+    "xuatGThang": "Straight Export"
   },
   "SettingContInspectionTime": {
     "usage": "Usage",
@@ -1251,6 +1254,7 @@
     }
   },
   "CustomsDeclarationUpdate": {
+    "successUpdate": "Data updated successfully",
     "hqDeclaration": "Customs Declaration",
     "containerNumber": "Container Number",
     "operator": "Operator",

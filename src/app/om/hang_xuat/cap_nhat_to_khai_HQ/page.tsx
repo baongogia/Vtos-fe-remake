@@ -52,6 +52,11 @@ interface FormValues {
   cargoTypeCD?: string;
 }
 
+interface UpdatedRow {
+  id: string;
+  updatedFields: { field: string; oldValue: any; newValue: any }[];
+}
+
 const CustomsDeclarationUpdate: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -109,8 +114,6 @@ const CustomsDeclarationUpdate: React.FC = () => {
         // Loại bỏ "All" ra khỏi checkedValues
         const cntrSizes = cntrSize?.filter((value) => value !== "All");
         const cntrPropertys = cntrProperty?.filter((value) => value !== "All");
-        console.log(cntrSizes);
-
         const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
@@ -191,9 +194,13 @@ const CustomsDeclarationUpdate: React.FC = () => {
             type: FilterOperationType.IContains,
             value: cargoTypeCD,
           });
-
         const res = await getTKHQ(searchFilter, cntrSizes, cntrPropertys);
         const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
         setRowData(data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
@@ -252,7 +259,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
     });
   }, []);
   // Trạng thái lưu trữ các dòng đã thay đổi
-  const [updatedRows, setUpdatedRows] = useState([]);
+  const [updatedRows, setUpdatedRows] = useState<UpdatedRow[]>([]);
   const onSave = async () => {
     if (changedValues.length > 0) {
       try {
@@ -265,14 +272,13 @@ const CustomsDeclarationUpdate: React.FC = () => {
         //   })
         // );
         changedValues.map(async (row) => {
-          console.log(row.data);
           // Giả sử row là đối tượng có thuộc tính 'id' và 'data' có cấu trúc đúng
           const updateData = {
-            ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+            ...row.data,
           };
           await updateTKHQ(row.id, updateData); // Đảm bảo await trong hàm async
         });
-        toast.success(mes("success.update", { count: updatedRows.length }));
+        toast.success(t("successUpdate", { count: updatedRows.length }));
 
         // Xóa danh sách dòng đã thay đổi sau khi lưu
         setUpdatedRows([]);

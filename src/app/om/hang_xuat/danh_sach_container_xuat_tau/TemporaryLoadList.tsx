@@ -22,7 +22,7 @@ import {
   addListContainerExport,
   deleteListContainerExport,
   getListContainerExportParams,
-  updateListContainerExport,
+  updateListContainerExport2,
 } from "@/services/om/api";
 import { getDMGTable } from "@/services/selectTableApi";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -208,6 +208,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           cjMode
         );
         const data = res.data.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
         setRowData(data);
         setrowDataTemp(data);
         setContCount(res.data.sumCont);
@@ -381,6 +386,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null;
         },
         field: "cntrNo",
+        headerClass: "header-with-asterisk",
       },
       {
         headerName:
@@ -392,6 +398,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null;
         },
         field: "oprCD",
+        headerClass: "header-with-asterisk",
       },
       {
         headerName:
@@ -629,7 +636,12 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           values: cargoType,
         },
       },
-      { headerName: t("cargoClass"), field: "class" },
+      // { headerName: t("cargoClass"), field: "cargoTypeCD" },
+      {
+        headerName: "CLASS",
+        field: "class",
+        editable: true,
+      },
       {
         headerName:
           t("unno") + (validationErrors.includes("unno") ? " ⚠️" : ""),
@@ -643,7 +655,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       },
       {
         headerName: t("goodsDescription"),
-        field: "dgCD",
+        field: "cmdCD",
         editable: true,
       },
       {
@@ -694,6 +706,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         editable: true,
       },
       { headerName: t("team"), field: "staffCD", editable: true },
+      { headerName: "Term", field: "term", editable: true },
       {
         headerName:
           t("transshipmentPort") +
@@ -840,7 +853,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               const updateData: any = {
                 ...row.data,
               };
-              await updateListContainerExport(row.id, updateData);
+              await updateListContainerExport2(row.id, updateData);
             })
           );
           setChangedValues([]);
@@ -955,7 +968,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchData();
+        fetchData(shipKey);
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })

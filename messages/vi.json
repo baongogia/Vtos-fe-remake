@@ -437,6 +437,9 @@
     "totalweight": "Tổng lượng tải trọng"
   },
   "TemporaryLoadList": {
+    "unno": "UNNO",
+    "xuatTau": "Xuất tàu",
+    "xuatGThang": "Xuất giao thẳng",
     "all": "Tất cả",
     "inYard": "Đã có trong bãi",
     "notReturn": "Đã có lệnh và chưa về",
@@ -468,8 +471,7 @@
     "shipper": "Chủ hàng",
     "cargoType": "Loại hàng",
     "cargoClass": "Loại hàng hóa",
-    "unno": "Số UN",
-    "goodsDescription": "Mô tả hàng hóa",
+    "goodsDescription": "Hàng hóa",
     "containerClass": "Hướng",
     "domesticForeign": "Nội địa/Ngoại địa",
     "notes": "Ghi chú",
@@ -1260,6 +1262,7 @@
     "fillIn": "Vui lòng nhập"
   },
   "CustomsDeclarationUpdate": {
+    "successUpdate": "Đã cập nhật dữ liệu thành công",
     "hqDeclaration": "Tờ khai hải quan",
     "containerNumber": "Số Container",
     "operator": "Hãng khai thác",
@@ -1951,8 +1954,8 @@
     "temperature": "Nhiệt độ",
     "vent": "Cửa thông gió",
     "ventUnit": "Đơn vị thông gió",
-    "sealNumber": "Số niêm chỉ",
-    "sealNumber2": "Số niêm chỉ 2",
+    "sealNumber": "Số niêm chì",
+    "sealNumber2": "Số niêm chì 2",
     "solution": "Phương án",
     "deliveryMethod": "Phương thức giao nhận",
     "shipper": "Chủ hàng",
