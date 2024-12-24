@@ -94,12 +94,12 @@ const CareaSelect: React.FC<MySelectProps> = ({
       onChange?.([selected], null);
     }
   };
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -127,6 +127,8 @@ const CareaSelect: React.FC<MySelectProps> = ({
         style={{ height: 36, ...style }}
         showSearch={showSearch}
         mode={mode}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         optionFilterProp="label"
         maxTagCount={maxTagCount} // Thêm maxTagCount
         maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder

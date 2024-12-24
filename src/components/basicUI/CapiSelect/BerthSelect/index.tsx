@@ -28,7 +28,6 @@ type MySelectProps = Pick<
 type berthData = {
   berthCD: string;
 };
-
 const CberthSelect: React.FC<MySelectProps> = ({
   value,
   defaultValue,
@@ -46,6 +45,7 @@ const CberthSelect: React.FC<MySelectProps> = ({
   const [listBerth, setListBerth] = useState<berthData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [selectedValues] = useState<(string | null)[]>([]);
+  const [isFocused, setIsFocused] = useState(false);
 
   const fetchBerth = async () => {
     try {
@@ -73,8 +73,8 @@ const CberthSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -88,6 +88,8 @@ const CberthSelect: React.FC<MySelectProps> = ({
         }}
         placeholder={placeholder}
         disabled={disabled}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         style={{ height: 36, ...style }}
         showSearch={showSearch}
         mode={mode}

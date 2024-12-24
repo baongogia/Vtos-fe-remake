@@ -47,7 +47,7 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
   const [cargoTypes, setCargoTypes] = useState<CargoTypeData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [selectedValues] = useState<(string | null)[]>([]);
-
+  const [isFocused, setIsFocused] = useState(false);
   const fetchCargoTypes = async () => {
     try {
       const res = await getCargoTypes();
@@ -75,8 +75,8 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -89,6 +89,8 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
           setIsLabelFloating(!!val || val === null);
         }}
         placeholder={placeholder}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         disabled={disabled}
         style={{ height: 36, ...style }}
         showSearch={showSearch}

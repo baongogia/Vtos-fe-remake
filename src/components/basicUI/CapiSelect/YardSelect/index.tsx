@@ -52,7 +52,7 @@ const CYardSelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
-
+  const [isFocused, setIsFocused] = useState(false);
   const handleChange = (selected: string | null | (string | null)[]) => {
     if (Array.isArray(selected)) {
       // Chế độ multiple
@@ -76,17 +76,23 @@ const CYardSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
         defaultValue={defaultValue}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         className={`custom-select ${className || ""}`}
         value={mode === "multiple" ? selectedValues : selectedValues[0]} // Xử lý giá trị theo mode
         onChange={(val) =>
-          handleChange(mode === "multiple" ? (val as (string | null)[]) : (val as string | null))
+          handleChange(
+            mode === "multiple"
+              ? (val as (string | null)[])
+              : (val as string | null)
+          )
         }
         placeholder={placeholder}
         disabled={disabled}

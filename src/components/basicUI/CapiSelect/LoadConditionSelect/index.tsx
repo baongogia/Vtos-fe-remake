@@ -63,12 +63,12 @@ const LoadConditionSelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     fetchCondition();
   }, []);
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -81,6 +81,8 @@ const LoadConditionSelect: React.FC<MySelectProps> = ({
           setIsLabelFloating(!!val || val === null);
         }}
         placeholder={placeholder}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         disabled={disabled}
         style={style}
         showSearch={showSearch}

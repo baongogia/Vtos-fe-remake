@@ -94,12 +94,12 @@ const CblockSelect: React.FC<MySelectProps> = ({
   // Set correct value based on mode
   const valueToUse =
     mode === "multiple" ? (Array.isArray(value) ? value : []) : value || null;
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -116,6 +116,8 @@ const CblockSelect: React.FC<MySelectProps> = ({
         }
         placeholder={placeholder}
         disabled={disabled}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         style={style}
         showSearch={showSearch}
         mode={mode}

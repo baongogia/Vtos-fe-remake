@@ -49,6 +49,11 @@ const FastVesselTransfer: React.FC = () => {
         const res = await getGateMonitor(searchFilter);
         const data = res.data.data;
         setRowData(data);
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -85,7 +90,7 @@ const FastVesselTransfer: React.FC = () => {
         field: "select",
         headerName: t("select"),
         editable: true,
-        maxWidth: 100,
+        maxWidth: 120,
         cellStyle: { display: "flex", justifyContent: "center" },
         cellRenderer: "agCheckboxCellRenderer",
         cellEditor: "agCheckboxCellEditor",

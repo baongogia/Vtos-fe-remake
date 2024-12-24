@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { message, Button, Radio, Col, Row, Form } from "antd";
+import { message, Button, Radio, Col, Row, Form, Divider } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -134,6 +134,11 @@ const OMReconcile: React.FC = () => {
         const res = await reconcileExport(shipKey, opr, searchFilter);
         const allData = res.data.data;
         setRowData(allData);
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Failed to fetch data");
       }
@@ -361,7 +366,7 @@ const OMReconcile: React.FC = () => {
                   <Form.Item style={{ margin: 0 }} name="status">
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("full/empty")}`}
+                      label={`${t("full/empty")}`}
                       options={[
                         { label: "*", value: null },
                         { label: "Full", value: "F" },
@@ -374,7 +379,7 @@ const OMReconcile: React.FC = () => {
               {/* Check box */}
 
               <Row gutter={12}>
-                <Col className="gutter-row" span={5}>
+                <Col className="gutter-row" span={6}>
                   <Form.Item name="matchOption" style={{ margin: 0 }}>
                     <Radio.Group
                       onChange={onChangeRadio}
@@ -388,11 +393,10 @@ const OMReconcile: React.FC = () => {
                     </Radio.Group>
                   </Form.Item>
                 </Col>
-                <div
-                  style={{ height: "24px" }}
-                  className="vertical-divider"
-                ></div>
-                <Col className="gutter-row" span={5}>
+                <Col span={1}>
+                  <Divider type="vertical" style={{ height: 24, margin: 0 }} />
+                </Col>
+                <Col className="gutter-row" span={8}>
                   <Form.Item name="listOption" style={{ margin: 0 }}>
                     <Radio.Group
                       onChange={onChangeRadio}

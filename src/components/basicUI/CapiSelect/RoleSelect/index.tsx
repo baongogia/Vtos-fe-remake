@@ -36,7 +36,7 @@ const CRoleSelect: React.FC<MySelectProps> = ({
 }) => {
   const [role, setRole] = useState<dtoRole[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-
+  const [isFocused, setIsFocused] = useState(false);
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
@@ -64,8 +64,8 @@ const CRoleSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -86,6 +86,8 @@ const CRoleSelect: React.FC<MySelectProps> = ({
         }}
         placeholder={placeholder}
         disabled={disabled}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         style={{ height: 36, ...style }}
         showSearch={showSearch}
         mode={mode}

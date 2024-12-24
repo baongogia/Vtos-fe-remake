@@ -38,6 +38,7 @@ const TLHQSelect: React.FC<MySelectProps> = ({
 }) => {
   const [tlhqCD, setTLHQ] = useState<TLHQData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
@@ -64,7 +65,7 @@ const TLHQSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue ? "focused" : ""
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
@@ -77,6 +78,8 @@ const TLHQSelect: React.FC<MySelectProps> = ({
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
         }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
         disabled={disabled}
         style={style}

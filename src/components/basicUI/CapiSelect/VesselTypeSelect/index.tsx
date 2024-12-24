@@ -49,7 +49,7 @@ const CselectVesselType: React.FC<MySelectProps> = ({
   const [vesselTypes, setVesselTypes] = useState<VesselTypeData[]>([]);
   const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-
+  const [isFocused, setIsFocused] = useState(false);
   // Fetch data from API
   const fetchVesselTypes = async () => {
     try {
@@ -98,9 +98,9 @@ const CselectVesselType: React.FC<MySelectProps> = ({
 
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -115,6 +115,8 @@ const CselectVesselType: React.FC<MySelectProps> = ({
             label: vessel.vesselType,
           })),
         ]}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
         onChange={(val) =>
           handleChange(

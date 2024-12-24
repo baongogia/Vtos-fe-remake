@@ -61,12 +61,12 @@ const CportwgSelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     fetchDataCus();
   }, []);
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -80,6 +80,8 @@ const CportwgSelect: React.FC<MySelectProps> = ({
         }}
         placeholder={placeholder}
         disabled={disabled}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         style={style}
         showSearch={showSearch}
         mode={mode}

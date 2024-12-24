@@ -62,12 +62,13 @@ const CAccountSelect: React.FC<CAccountSelectProps> = ({
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
+  const [isFocused, setIsFocused] = useState(false);
 
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -84,6 +85,8 @@ const CAccountSelect: React.FC<CAccountSelectProps> = ({
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
         }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}

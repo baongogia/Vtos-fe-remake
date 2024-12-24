@@ -39,7 +39,7 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
 }) => {
   const [states, setStates] = useState<StateData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-
+  const [isFocused, setIsFocused] = useState(false);
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
@@ -66,13 +66,15 @@ const CStateModeSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
         defaultValue={defaultValue}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         className={`custom-select ${className || ""}`}
         value={value === null ? "*" : value}
         onChange={(val, option) => {
