@@ -240,7 +240,7 @@ export const updateCntrDetailsExport = (id: string, data: dtoCntrDetails) => {
 };
 
 export const addListCntrDetailsExport = (data: dtoCntrDetails) => {
-  return api.post("/v1/om/cntr-detail", data);
+  return api.post("/v1/om/sbp", data);
 };
 
 export const deleteListCntrDetailsExport = (id: string) => {

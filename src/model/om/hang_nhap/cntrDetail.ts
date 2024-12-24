@@ -151,6 +151,7 @@ export interface dtoCntrDetails {
   id?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  vPos: string;
   code?: number | null;
   quantity?: number | null;
   cntrNo?: string | null;
@@ -224,11 +225,11 @@ export interface dtoCntrDetails {
   bargeCD?: string | null;
   bargeYear?: string | null;
   bargeCallSeq?: string | null;
-  oogTop?: number | null;
-  oogLeft?: number | null;
-  oogRight?: number | null;
-  oogBack?: number | null;
-  oogFront?: number | null;
+  oogTop?: string | null;
+  oogLeft?: string | null;
+  oogRight?: string | null;
+  oogBack?: string | null;
+  oogFront?: string | null;
   ssrMORE?: string | null;
   eirSeq?: string | null;
   fl1?: string | null;
@@ -323,4 +324,51 @@ export interface dtoCntrDetails {
     hangngoaiName?: string | null;
   } | null;
   stateMode?: StateMode | null;
+}
+
+export interface dtoAddSoDoHamHang {
+  // Add more properties here
+  vPos?: string;
+  cargoTypeCD: string;
+  pod: string;
+  fPod: string;
+  cntrNo: string;
+  shipKey: string;
+  shipCD?: string | null;
+  shipYear?: string | null;
+  shipVoy?: string | null;
+  etb?: Date | null;
+  vBerthDate?: Date | null;
+  portCD: string;
+  class?: string | null;
+  unno?: string | null;
+  oogTop?: string | null;
+  oogLeft?: string | null;
+  oogRight?: string | null;
+  oogBack?: string | null;
+  oogFront?: string | null;
+  vgm?: boolean | null;
+  berthDate?: Date | null;
+  cmStatus?: string | null;
+  cjModeCD?: string | null;
+  oprCD?: string | null;
+  localSZPT?: string | null;
+  isoSZTP?: string | null;
+  status?: string | null;
+  sealNo?: string | null;
+  sealNo1?: string | null;
+  cusCD?: string | null;
+  dMethodCD?: string | null;
+  cmdWeight?: number | null;
+  cWeight?: number | null;
+  temperature?: string | null;
+  dgCD?: string | null;
+  blNo?: string | null;
+  note?: string | null;
+  cTLHQ?: string | null;
+  isLocal?: string | null;
+  transistCD?: string | null;
+  terminalCD?: string | null;
+  sttMNF?: string | null;
+  cmdCD?: string | null;
 }

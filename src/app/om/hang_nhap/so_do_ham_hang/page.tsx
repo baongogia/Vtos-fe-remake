@@ -11,7 +11,11 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
-import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import {
+  dtoAddSoDoHamHang,
+  dtoCntrDetails,
+} from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
@@ -63,16 +67,15 @@ const StowageBayPlan: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoCntrDetails[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
+  const [rowData, setRowData] = useState<any[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCntrDetails[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
-  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const gridRef = useRef<AgGridReact<any>>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
+  const [selectedShipKey, setSelectedShipKey] = useState<dtoVesselSchedule>();
   const [form] = Form.useForm();
   const [fe] = useState([
     { code: "F", value: "Full" },
@@ -160,7 +163,7 @@ const StowageBayPlan: React.FC = () => {
   // Fetch data
   const fetchDataCus = useCallback(
     async (cargoTypeCD?: string, oprCD?: string, fPod?: string) => {
-      if (!selectedShipKey) {
+      if (!selectedShipKey?.shipKey) {
         if (!toast.isActive("selectShipFirst")) {
           toast.warning(mes("warning.selectShipFirst"), {
             toastId: "selectShipFirst",
@@ -171,11 +174,11 @@ const StowageBayPlan: React.FC = () => {
       try {
         // Filter data based on search term if provided
         const searchFilter: any = [];
-        if (selectedShipKey)
+        if (selectedShipKey?.shipKey)
           searchFilter.push({
             key: "shipKey",
             type: "ilike",
-            value: selectedShipKey,
+            value: selectedShipKey?.shipKey,
           });
         if (cargoTypeCD)
           searchFilter.push({
@@ -221,16 +224,16 @@ const StowageBayPlan: React.FC = () => {
         toast.error(error.response.data);
       }
     },
-    [selectedShipKey, mes]
+    [selectedShipKey?.shipKey, mes]
   );
 
   const onFinish = (values: FormValues) => {
     fetchDataCus(values.cargoTypeCD, values.oprCD, values.fPod);
   };
 
-  const handleSelectShip = (selectedShip: any) => {
+  const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
-    setSelectedShipKey(selectedShip.shipKey);
+    setSelectedShipKey(selectedShip);
   };
   // Handle selected rows
   const onSelectionChanged = useCallback(() => {
@@ -345,7 +348,20 @@ const StowageBayPlan: React.FC = () => {
               prev.filter((error) => error !== "localSZPT")
             );
             console.log(res.data.data);
-            isoSZTP = res.data.data[0].isoSZPT || "";
+            isoSZTP = res.data.data[0].isoSZPT || ""; // Cập nhật giá trị isoSZTP trực tiếp trên bảng
+            const updatedRowData = rowData.map((row) => {
+              if (row.id === event.data.id) {
+                // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
+                return {
+                  ...row,
+                  isoSZTP,
+                };
+              }
+              return row;
+            });
+
+            // Cập nhật dữ liệu vào bảng
+            setRowData(updatedRowData);
           }
         } catch (error) {
           console.error("Error validating localSZPT:", error);
@@ -354,6 +370,10 @@ const StowageBayPlan: React.FC = () => {
 
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
+        // Nếu không có id, trả về mảng hiện tại mà không thay đổi
+        if (!id) {
+          return prevChangedValues;
+        }
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );
@@ -377,26 +397,8 @@ const StowageBayPlan: React.FC = () => {
       });
 
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.code !== event.data.code);
-        // Thêm dòng vừa chỉnh sửa với `isoSZTP` cập nhật
+        const updatedRows = prev.filter((row) => row.id !== event.data.id);
         updatedRows.push(event.data);
-        // Chỉ cập nhật dòng đang chỉnh sửa trong rowData
-        setRowData((prevRowData) =>
-          prevRowData.map(
-            (row) =>
-              row.cntrNo === event.data.cntrNo
-                ? { ...row, isoSZTP } // Cập nhật giá trị isoSZTP mới
-                : row // Giữ nguyên các dòng khác
-          )
-        );
-        // Detect duplicates by cusID across all rows
-        const allCusIDs = rowData.map((row) => row.code);
-        const duplicates = allCusIDs
-          .filter((id, index) => allCusIDs.indexOf(id) !== index)
-          .map(String);
-
-        // Update duplicateCusIDs with only duplicate IDs
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         if (gridRef.current) {
           gridRef.current.api.refreshCells({ force: true });
@@ -411,33 +413,33 @@ const StowageBayPlan: React.FC = () => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "isShipside",
+        field: "vPos",
+        headerClass: "header-with-asterisk",
         headerName: t("isShipside"),
-        valueGetter: (params) => {
-          const { cXBay, cXRow, cXTier } = params.data;
-          if (cXBay && cXRow && cXTier) {
-            return `${cXBay} - ${cXRow} - ${cXTier}`.trim();
-          } else {
-            return "";
+        cellStyle: (params) => {
+          const value = params.value;
+          if (value) {
+            const regex = /^\d{2}-\d{2}-\d{2}$/;
+            if (!regex.test(value)) {
+              toast.warning("Phải đúng dạng XX-XX-XX");
+              return { border: "1px solid orange", backgroundColor: "#ffebe8" };
+            }
+            return null;
           }
         },
-        editable: false,
+        editable: true,
         filter: true,
       },
       {
         field: "quantity",
         headerName: t("quantity"),
-        cellStyle: (params) => {
-          return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
-            : null;
-        },
         editable: false,
         filter: true,
       },
       { field: "blNo", headerName: t("blNo"), editable: true, filter: true },
       {
         field: "cntrNo",
+        headerClass: "header-with-asterisk",
         headerName:
           t("cntrNo") + (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         editable: true,
@@ -449,6 +451,7 @@ const StowageBayPlan: React.FC = () => {
       },
       {
         field: "oprCD",
+        headerClass: "header-with-asterisk",
         headerName: t("oprCD"),
         editable: true,
         cellEditor: "agSelectCellEditor",
@@ -518,6 +521,7 @@ const StowageBayPlan: React.FC = () => {
       },
       {
         field: "portCD",
+        headerClass: "header-with-asterisk",
         headerName: t("portCD"),
         editable: true,
         cellEditor: "agSelectCellEditor",
@@ -528,6 +532,7 @@ const StowageBayPlan: React.FC = () => {
       },
       {
         field: "pod",
+        headerClass: "header-with-asterisk",
         headerName: t("pod"),
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
@@ -538,6 +543,7 @@ const StowageBayPlan: React.FC = () => {
       },
       {
         field: "fPod",
+        headerClass: "header-with-asterisk",
         headerName: t("fPod"),
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
@@ -579,6 +585,7 @@ const StowageBayPlan: React.FC = () => {
       },
       {
         field: "cargoTypeCD",
+        headerClass: "header-with-asterisk",
         headerName: t("cargoTypeCD"),
         editable: true,
         cellEditor: "agSelectCellEditor",
@@ -669,7 +676,6 @@ const StowageBayPlan: React.FC = () => {
       podOptions,
       portCDOptions,
       fPodOptions,
-      duplicateCusIDs,
       cargoOptions,
       transitMode,
       modeOptions,
@@ -694,25 +700,6 @@ const StowageBayPlan: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.code === row.code);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoCntrDetails[]);
-
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) => existingRow.code === row.code && existingRow !== row
-        )
-      );
-
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.code }))
-        );
-        toast.error(mes("error.duplicateIDs"));
-        return;
-      }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
         (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
@@ -744,6 +731,7 @@ const StowageBayPlan: React.FC = () => {
           return; // Dừng lại nếu có lỗi
         }
         if (validationErrors.length > 0) {
+          console.log(validationErrors);
           toast.warning(`Sữa lỗi ${validationErrors} trước khi lưu`);
           return;
         }
@@ -790,7 +778,6 @@ const StowageBayPlan: React.FC = () => {
           )
         );
         setEditedRows([]);
-        setDuplicateCusIDs([]);
         fetchDataCus();
       } catch (error: any) {
         const errorMessage =
@@ -818,13 +805,17 @@ const StowageBayPlan: React.FC = () => {
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: dtoCntrDetails[] = [];
+      const newRows: dtoAddSoDoHamHang[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          shipKey: selectedShipKey,
-          quantity: null,
+          shipKey: selectedShipKey?.shipKey || "",
+          shipCD: selectedShipKey?.shipCD || "",
+          shipYear: selectedShipKey?.shipKey || "",
+          shipVoy: selectedShipKey?.shipVoy || "",
+          etb: selectedShipKey?.etb || null,
+          vPos: "",
           blNo: null,
-          cntrNo: null,
+          cntrNo: "",
           oprCD: null,
           localSZPT: null,
           isoSZTP: null,
@@ -834,30 +825,24 @@ const StowageBayPlan: React.FC = () => {
           vgm: false,
           sealNo: null,
           sealNo1: null,
-          portCD: null,
-          pod: null,
-          fPod: null,
+          portCD: "",
+          pod: "",
+          fPod: "",
           note: null,
           cjModeCD: null,
           dMethodCD: null,
-          cargoTypeCD: null,
+          cargoTypeCD: "",
+          class: null,
           unno: null,
           temperature: null,
-          oogTop: null,
-          oogLeft: null,
-          oogRight: null,
-          oogBack: null,
-          oogFront: null,
+          oogTop: "0",
+          oogLeft: "0",
+          oogRight: "0",
+          oogBack: "0",
+          oogFront: "0",
           cusCD: null,
           isLocal: null,
           terminalCD: "",
-          cntrClassCD: "",
-          dMethodOutCD: "",
-          transistCD: "",
-          cjModeOutCD: "",
-          cXBay: "",
-          cXRow: "",
-          cXTier: "",
         });
       }
       setRowData((prev) => [...newRows, ...prev]);
@@ -866,7 +851,7 @@ const StowageBayPlan: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, selectedShipKey]);
+  }, [newRowsCount, mes, selectedShipKey?.shipKey]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {

@@ -30,6 +30,7 @@ const Method = () => {
   const [rowData, setRowData] = useState<dtoDeliveryMethod[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoDeliveryMethod[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [duplicateNames, setDuplicateNames] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -124,13 +125,17 @@ const Method = () => {
 
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.dMethodCD);
+        const allMethodNames = rowData.map((row) => row.dMethodName);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
+        );
+        const duplicateMethodNames = allMethodNames.filter(
+          (name, index) => allMethodNames.indexOf(name) !== index
         );
 
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
-
+        setDuplicateNames(Array.from(new Set(duplicateMethodNames)));
         if (gridRef.current) {
           gridRef.current.api.refreshCells({ force: true });
         }
@@ -164,13 +169,14 @@ const Method = () => {
           t("transportationName") +
           (validationErrors.includes("dMethodName") ? " ⚠️" : ""),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("dMethodName")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          return duplicateNames.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
+            : null;
+        },
       },
     ],
-    [t, duplicateCusIDs, validationErrors]
+    [t, duplicateCusIDs, validationErrors, duplicateNames]
   );
 
   useEffect(() => {
