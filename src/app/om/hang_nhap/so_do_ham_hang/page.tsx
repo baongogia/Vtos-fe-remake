@@ -27,6 +27,7 @@ import {
   getCargoTypeTable,
   getDeliveryMethod,
   getFPODTable,
+  getLocalSZPT,
   getModeTable,
   getOPR,
   getPODTable,
@@ -52,6 +53,7 @@ import {
   AiOutlineLoading3Quarters,
 } from "react-icons/ai";
 import { toast } from "react-toastify";
+import { SearchableSelectCellEditor } from "../../../../utils/client/selectTable";
 interface FormValues {
   cargoTypeCD?: string;
   oprCD?: string;
@@ -70,6 +72,7 @@ const StowageBayPlan: React.FC = () => {
   const [rowData, setRowData] = useState<any[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCntrDetails[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [selectedValue, setSelectedValue] = useState<string>("");
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -87,6 +90,7 @@ const StowageBayPlan: React.FC = () => {
   ]);
   const [stateMode] = useState([{ code: "B", value: "Baplie Reserved" }]);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [fPodOptions, setFPodOptions] = useState<string[]>([]);
@@ -160,6 +164,32 @@ const StowageBayPlan: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+  const fetchOptions = useCallback(async (selectedValue: string) => {
+    try {
+      if (!selectedValue) {
+        setLocalSZPTOptions([]);
+        return;
+      }
+      const searchFilter: any = [];
+      if (selectedValue)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.IContains,
+          value: selectedValue,
+        });
+      const localSZPT = await getLocalSZPT(searchFilter);
+      const localSZPTs = localSZPT.data.data.map((item: any) => item.localSZPT);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...localSZPTs];
+      setLocalSZPTOptions(enhancedOptions);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+  useEffect(() => {
+    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
+  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
+
   // Fetch data
   const fetchDataCus = useCallback(
     async (cargoTypeCD?: string, oprCD?: string, fPod?: string) => {
@@ -303,20 +333,6 @@ const StowageBayPlan: React.FC = () => {
       const newValue = event.newValue; // Giá trị mới
       let isoSZTP: any;
       if (fieldName === "localSZPT") {
-        // Kiểm tra nếu chưa nhập hãng khai thác
-        if (!event.data.oprCD) {
-          if (!validationErrors.includes("oprCD")) {
-            setValidationErrors((prev) => [...prev, "oprCD"]);
-          }
-          toast.warning("Chưa nhập hãng khai thác");
-          return;
-        } else {
-          // Xóa lỗi "oprCD" nếu đã nhập đúng
-          setValidationErrors((prev) =>
-            prev.filter((error) => error !== "oprCD")
-          );
-        }
-
         const searchFilter: any = [];
         if (event.data.oprCD) {
           searchFilter.push({
@@ -454,9 +470,17 @@ const StowageBayPlan: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("oprCD"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         filter: true,
       },
@@ -464,6 +488,10 @@ const StowageBayPlan: React.FC = () => {
         field: "localSZPT",
         headerName: t("localSZPT"),
         editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: localSZPTOptions,
+        },
         filter: true,
       },
       {
@@ -672,6 +700,7 @@ const StowageBayPlan: React.FC = () => {
     ],
     [
       t,
+      localSZPTOptions,
       hangNoiNgoaiOptions,
       podOptions,
       portCDOptions,
