@@ -115,6 +115,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         };
       },
       headerClass: "stt-header-class", // Custom header class if needed
+      getQuickFilterText: () => "",
     };
 
     return [sttColumn, ...columnDefs];
