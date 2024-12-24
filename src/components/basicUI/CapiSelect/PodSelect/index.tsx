@@ -45,7 +45,7 @@ const CPodSelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
-
+  const [isFocused, setIsFocused] = useState(false);
   const fetchDataCus = async () => {
     try {
       const res = await getPod();
@@ -68,8 +68,8 @@ const CPodSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -87,6 +87,8 @@ const CPodSelect: React.FC<MySelectProps> = ({
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         options={[
           { key: "0", value: null, label: "*" },
           ...pod.map((port) => ({

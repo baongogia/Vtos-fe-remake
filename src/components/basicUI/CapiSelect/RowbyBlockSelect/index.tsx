@@ -67,11 +67,11 @@ const RowByBlockSelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     fetchCntrClass(block);
   }, [block]);
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue ? "focused" : ""
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
@@ -84,6 +84,8 @@ const RowByBlockSelect: React.FC<MySelectProps> = ({
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
         }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
         disabled={disabled}
         style={style}

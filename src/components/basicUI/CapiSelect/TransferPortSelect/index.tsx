@@ -37,6 +37,7 @@ const CTransferPortSelect: React.FC<MySelectProps> = ({
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [transitMode, setTransitMode] = useState<TransitModeData[]>([]);
+
   const fetchtransitMode = async () => {
     try {
       const res = await getTransitMode();
@@ -63,12 +64,12 @@ const CTransferPortSelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     setIsLabelFloating(!!value);
   }, [value]);
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -80,6 +81,8 @@ const CTransferPortSelect: React.FC<MySelectProps> = ({
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
         }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}

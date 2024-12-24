@@ -50,11 +50,12 @@ const CFESelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     setIsLabelFloating(!!value);
   }, [value]);
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -71,6 +72,8 @@ const CFESelect: React.FC<MySelectProps> = ({
         style={{ height: 36, ...style }}
         showSearch={showSearch}
         mode={mode}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         optionFilterProp="label"
         options={options}
       />

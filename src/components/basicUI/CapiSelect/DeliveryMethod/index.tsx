@@ -65,11 +65,11 @@ const DeliveryMethodSelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     fetchDeliveryMode();
   }, []);
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue ? "focused" : ""
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
@@ -86,6 +86,8 @@ const DeliveryMethodSelect: React.FC<MySelectProps> = ({
         disabled={disabled}
         style={style}
         showSearch={showSearch}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         mode={mode}
         optionFilterProp="label"
         options={[

@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import React, { useEffect, useState } from "react";
+import { Select, SelectProps } from "antd";
+import "@/components/styles/CustomSelect.scss";
 import { getCustomer } from "@/services/ca/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Select, SelectProps } from "antd";
-import React, { useEffect, useState } from "react";
-import "@/components/styles/CustomSelect.scss";
+
 interface CustomSelectProps extends MySelectProps {
   isOpr?: boolean;
   isOwner?: boolean;
@@ -68,12 +68,15 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
 }) => {
   const [operators, setOperators] = useState<OperatorData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
+
   const fetchOperators = async () => {
     try {
-      const searchFilter: any = isOpr
+      const searchFilter = isOpr
         ? [
             {
               key: "isOpr",
@@ -145,7 +148,7 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue ? "focused" : ""
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
@@ -158,6 +161,8 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
           onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
         }}
+        onFocus={() => setIsFocused(true)} // Lắng nghe sự kiện focus
+        onBlur={() => setIsFocused(false)} // Lắng nghe sự kiện blur
         placeholder={placeholder}
         disabled={disabled}
         style={style}
@@ -180,8 +185,8 @@ const CoperatorSelect: React.FC<CustomSelectProps> = ({
             };
           }),
         ]}
-        maxTagCount={maxTagCount} // Thêm maxTagCount
-        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
+        maxTagCount={maxTagCount}
+        maxTagPlaceholder={maxTagPlaceholder}
       />
     </div>
   );

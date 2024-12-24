@@ -45,7 +45,7 @@ const CPortSelect: React.FC<MySelectProps> = ({
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
-
+  const [isFocused, setIsFocused] = useState(false);
   const fetchDataCus = async () => {
     try {
       const res = await getCangXep();
@@ -68,8 +68,8 @@ const CPortSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -81,6 +81,8 @@ const CPortSelect: React.FC<MySelectProps> = ({
           setIsLabelFloating(!!val || val === null);
           onChange?.(val === null ? null : val, option);
         }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}

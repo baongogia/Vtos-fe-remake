@@ -116,16 +116,18 @@ const CBayRowTierSelect: React.FC<MySelectProps> = ({
       onChange?.([selected], null);
     }
   };
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
         value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode

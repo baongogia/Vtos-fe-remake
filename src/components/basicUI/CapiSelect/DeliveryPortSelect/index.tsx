@@ -31,15 +31,15 @@ const CDeliveryPortSelect: React.FC<MySelectProps> = ({
   label,
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-
+  const [isFocused, setIsFocused] = useState(false);
   // Memoized options to avoid recalculating on every render
   const options = useMemo(
     () => [
-        { value: "1", label: "DVU" },
-        { value: "2", label: "GFT" },
-        { value: "3", label: "GIC" },
-        { value: "4", label: "GLC" },
-        { value: "5", label: "GRP" },
+      { value: "1", label: "DVU" },
+      { value: "2", label: "GFT" },
+      { value: "3", label: "GIC" },
+      { value: "4", label: "GLC" },
+      { value: "5", label: "GRP" },
     ],
     []
   );
@@ -51,12 +51,14 @@ const CDeliveryPortSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating ? "focused" : ""
-      }  ${disabled ? "disabled" : ""}`}
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
         value={value === null ? "*" : value}

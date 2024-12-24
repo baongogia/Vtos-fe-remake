@@ -70,12 +70,12 @@ const CjobTypeSelect: React.FC<CustomSelectProps> = ({
   useEffect(() => {
     fetchJobType();
   }, [isNameGate, isNameYard, isNameQuay]);
-
+  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
-      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${
-        disabled ? "disabled" : ""
-      }`}
+      className={`custom-select-container ${
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -89,6 +89,8 @@ const CjobTypeSelect: React.FC<CustomSelectProps> = ({
         }}
         placeholder={placeholder}
         disabled={disabled}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         style={style}
         showSearch={showSearch}
         mode={mode}

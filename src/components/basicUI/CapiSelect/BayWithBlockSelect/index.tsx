@@ -36,6 +36,7 @@ const BayWithBlockSelect: React.FC<MySelectProps> = ({
   label,
 }) => {
   const [bay, setBay] = useState<string[]>([]);
+  const [isFocused, setIsFocused] = useState(false);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
@@ -57,13 +58,15 @@ const BayWithBlockSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue ? "focused" : ""
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
         defaultValue={defaultValue}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         className={`custom-select ${className || ""}`}
         value={value}
         onChange={(val, option) => {
