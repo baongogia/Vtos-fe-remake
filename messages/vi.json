@@ -5,6 +5,9 @@
     "category": "Chọn phân hệ",
     "profile": "Hồ sơ"
   },
+  "Profile": {
+    "changepass": "Thay đổi mật khẩu"
+  },
   "ActionButtons": {
     "add": "Thêm dòng",
     "delete": "Xóa dòng",
@@ -242,7 +245,7 @@
     "addQuestion": "Số dòng bạn muốn thêm"
   },
   "WorkerTeam": {
-    "search": "Tìm kiếm theo mã...",
+    "search": "Tìm kiếm",
     "workerCode": "Mã công nhân",
     "fullName": "Họ và tên",
     "groupType": "Loại nhóm",
@@ -288,6 +291,7 @@
     "deliveryDirection": "Hướng phương thức giao hàng",
     "methodType": "Phương thức",
     "tittle": "Thêm phương thức",
+    "title":" Thêm dòng",
     "search": "Tìm kiếm phương thức...",
     "btnSave": "Lưu",
     "error_code": "Vui lòng nhập mã phương thức vận chuyển",
@@ -837,6 +841,9 @@
     "fpod": "Cảng đích"
   },
   "Reconcile": {
+    "dMethodCD": "Phương thức giao nhận",
+    "dMethodOutCD": "Mã phương thức GN ra",
+    "cjModeCD": "Phương án",
     "addModalTitle": "Thêm mới",
     "chontau": "Chọn tàu",
     "reconcile": "Đối chiếu",
@@ -1018,9 +1025,6 @@
     "terHoldDate": "Ngày giữ cảng",
     "shipKey": "Mã tàu",
     "cargoTypeCD": "Mã loại hàng",
-    "dMethodCD": "Mã phương thức D",
-    "dMethodOutCD": "Mã phương thức D ra",
-    "cjModeCD": "Mã chế độ CJ",
     "cjModeOutCD": "Mã chế độ CJ ra",
     "cusCD": "Mã khách hàng",
     "cntrClassCD": "Mã lớp container",
@@ -1032,6 +1036,7 @@
     "fpod": "Cảng đích"
   },
   "TransitContainer": {
+    "size": "Kích cỡ nội bộ",
     "stt": "Số thứ tự",
     "position": "Vị trí",
     "sealNumber": "Số Seal",
@@ -1040,7 +1045,6 @@
     "containerNumber": "Số container",
     "operator": "Hãng khai thác",
     "shifting": "Dịch chuyển",
-    "size": "Kích cỡ",
     "isoSize": "Kích cỡ ISO",
     "rowadd": "Thêm dòng",
     "rownumber": "Số dòng bạn muốn thêm:",
@@ -1595,13 +1599,13 @@
     "search": "Tìm kiếm container..."
   },
   "OMReconcile": {
+    "size": "Kích cỡ nội bộ",
     "domesticOrForeign1": "Hàng nội/ngoại",
     "containerNumber": "Số container",
     "vesselCode": "Mã tàu",
     "year": "Năm",
     "voyage": "Chuyến",
     "operator": "Hãng khai thác",
-    "size": "Kích cỡ",
     "isoSize": "Kích cỡ ISO",
     "cargoWeight": "Trọng lượng hàng",
     "vgm": "VGM",
@@ -2209,7 +2213,7 @@
       "newGroupsAdded": "Đã thêm thành công {count} nhóm người dùng mới!",
       "groupsUpdated": "Đã cập nhật thành công {count} nhóm người dùng!",
       "successLoaded": "Nạp dữ liệu thành công.",
-      "newCustomersAdded": "Đã thêm thành công {count} khách hàng mới!",
+      "newCustomersAdded": "Đã thêm thành công {count} dòng dữ liệu!",
       "customersUpdated": "Đã cập nhật thành công {count} khách hàng!",
       "update": "Đã cập nhật thành công {count} dòng!",
       "rowsAdded": "Đã thêm thành công {count} dòng!",
@@ -3703,7 +3707,8 @@
     "pickCategory": "Chọn phân hệ",
     "updateOk": "Cập nhật dữ liệu thành công",
     "updateFailed": "Cập nhật dữ liệu thất bại!",
-    "noChange": "Không có thay đổi nào"
+    "noChange": "Không có thay đổi nào",
+    "loadSuccess": "Nạp dữ liệu thành công."
   },
   "SiderBerth": {
     "terminals_list": "Danh sách bến",

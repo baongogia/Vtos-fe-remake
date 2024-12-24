@@ -5,6 +5,9 @@
     "category": "Choose category",
     "profile": "Profile"
   },
+  "Profile": {
+    "changepass": "Change password"
+  },
   "ActionButtons": {
     "add": "New",
     "delete": "Delete",
