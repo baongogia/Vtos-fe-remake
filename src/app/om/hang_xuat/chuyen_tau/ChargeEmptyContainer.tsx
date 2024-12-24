@@ -203,7 +203,7 @@ const ChargeEmptyContainer: React.FC = () => {
       return;
     }
     const selectedRows = selectedNodes.map((node) => node.data);
-    const payload: dtoCntrDetails[] = selectedRows.map((row) => ({
+    const payload: any[] = selectedRows.map((row) => ({
       shipKey: row.shipKey || "",
       shipID: row.shipCD || "",
       shipYear: row.shipYear || "",

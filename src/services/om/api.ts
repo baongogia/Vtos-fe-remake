@@ -478,7 +478,7 @@ export const getArr = () => {
   return api.get(`/v1/om/get-arrange-vessel-name`);
 };
 
-export const updateExpcancel = (data: dtoCntrDetails) => {
+export const updateExpcancel = (data: any) => {
   return api.put("/v1/om/exp-cancel", data);
 };
 export const updateTKHQ = (id: string, data: any) => {

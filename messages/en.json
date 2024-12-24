@@ -3,7 +3,8 @@
     "title": "Login",
     "email": "tienganhas@gmail.com",
     "category": "Choose category",
-    "profile": "Profile"
+    "profile": "Profile",
+    "choose": "Choose Category"
   },
   "Profile": {
     "changepass": "Change password"

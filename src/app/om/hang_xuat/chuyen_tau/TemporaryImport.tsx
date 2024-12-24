@@ -203,7 +203,7 @@ const TemporaryImportForReExport: React.FC = () => {
       return;
     }
     const selectedRows = selectedNodes.map((node) => node.data);
-    const payload: dtoCntrDetails[] = selectedRows.map((row) => ({
+    const payload: any[] = selectedRows.map((row) => ({
       cMaTau_new: row.newShipKey || "",
       cNam_new: row.newYear || "",
       cChuyen_new: row.newTrip || "",

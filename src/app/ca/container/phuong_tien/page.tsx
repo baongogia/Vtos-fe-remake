@@ -114,14 +114,16 @@ const Transportation = () => {
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
         const updatedRows = prev.filter(
-          (row) => row.licensePlate !== event.data.licensePlate
+          (row) =>
+            row.licensePlate !== event.data.licensePlate ||
+            row.rmNo !== event.data.rmNo
         );
         updatedRows.push(event.data);
 
-        // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.licensePlate);
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
+        // Detect duplicates by combining licensePlate and rmNo
+        const allKeys = rowData.map((row) => `${row.licensePlate}-${row.rmNo}`);
+        const duplicates = allKeys.filter(
+          (key, index) => allKeys.indexOf(key) !== index
         );
 
         // Update duplicateCusIDs with only duplicate IDs
@@ -145,8 +147,8 @@ const Transportation = () => {
           (validationErrors.includes("licensePlate") ? " ⚠️" : ""),
         editable: (params) => !params.data.id,
         cellStyle: (params) => {
-          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
-          return duplicateCusIDs.includes(params.value)
+          const key = `${params.data.licensePlate}-${params.data.rmNo}`;
+          return duplicateCusIDs.includes(key)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
         },
@@ -158,10 +160,12 @@ const Transportation = () => {
         headerName:
           t("remoocNo") + (validationErrors.includes("rmNo") ? " ⚠️" : ""),
         editable: (params) => !params.data.id,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("rmNo")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          const key = `${params.data.licensePlate}-${params.data.rmNo}`;
+          return duplicateCusIDs.includes(key)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
         width: 230,
       },
       {
@@ -217,25 +221,31 @@ const Transportation = () => {
   }, []);
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
+      // Remove duplicates by licensePlate and rmNo within editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.licensePlate === row.licensePlate);
+        const exists = acc.some(
+          (r) => r.licensePlate === row.licensePlate && r.rmNo === row.rmNo
+        );
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoWeightCategory[]);
 
-      // Check if there are any duplicate cusCDentries compared to rowDataTemp
+      // Check for duplicates by licensePlate and rmNo in the current data
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.licensePlate === row.licensePlate && existingRow !== row
+            existingRow.licensePlate === row.licensePlate &&
+            existingRow.rmNo === row.rmNo &&
+            existingRow !== row
         )
       );
 
       if (duplicateRows.length > 0) {
         setValidationErrors(
           duplicateRows.map((row) =>
-            mes("duplicateID", { id: row.licensePlate })
+            mes("duplicateID", {
+              id: `${row.licensePlate}-${row.rmNo}`,
+            })
           )
         );
         toast.error(mes("error.duplicateIDs"));
