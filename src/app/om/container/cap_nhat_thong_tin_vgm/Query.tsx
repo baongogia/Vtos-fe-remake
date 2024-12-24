@@ -4,7 +4,7 @@ import CRadio from "@/components/basicUI/Cradio";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import { dtoVermassInfoCommand } from "@/model/om/container/vermassInfoCommand";
-import { getVermassInfo } from "@/services/om/api";
+import { getVGMQuery } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Form, Radio } from "antd";
@@ -23,11 +23,12 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { RadioChangeEvent } from "antd/lib";
 import moment from "moment";
+import { Dayjs } from "dayjs";
 
 interface FormValues {
-  searchTerm: string;
-  filterDateRange?: string[];
-  timeRadio?: string;
+  fromDate?: string | Dayjs;
+  toDate?: string | Dayjs;
+  updateTime?: boolean;
   cntrNo?: string;
 }
 
@@ -35,12 +36,9 @@ const QueryVGMInfor: React.FC = () => {
   const t = useTranslations("QueryVGMInfor");
   const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoVermassInfoCommand[]>([]);
   const [value, setValue] = useState<string | undefined>();
-  const [cntrNo, setCntrNo] = useState<string>("");
-  const [selectedFilter] = useState<string | undefined>();
 
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
@@ -48,80 +46,53 @@ const QueryVGMInfor: React.FC = () => {
 
   const fetchDataCus = useCallback(
     async (
-      searchTerm: string = "",
-      filterDateRange: string[],
-      timeRadio?: string,
-      cntrNo?: string
+      fromDate?: string,
+      toDate?: string,
+      updateTime?: boolean,
+      cntrNo?: string,
     ) => {
       try {
-        const res = await getVermassInfo();
-        const allData = res.data.data;
+        const searchFilter: any = [];
+        const queryParams: any[] = [searchFilter];
 
-        const filteredData = allData.filter((item: dtoVermassInfoCommand) => {
-          const matchesSearchTerm = searchTerm
-            ? item.cntrNo?.includes(searchTerm)
-            : true;
-          const matchesCntrNo = cntrNo ? item.cntrNo?.includes(cntrNo) : true;
+        if (fromDate !== undefined) {
+          queryParams.push(fromDate);
+        }
+        if (toDate !== undefined) {
+          queryParams.push(toDate);
+        }
+        if (updateTime !== undefined) {
+          queryParams.push(updateTime);
+        }
+        if (cntrNo !== undefined) {
+          queryParams.push(cntrNo);
+        }
+        const res = await getVGMQuery(
+          ...queryParams
+        );
+        setRowData(res.data.data);
 
-          let matchesDateRange = true;
-          if (filterDateRange.length === 2) {
-            const dateField =
-              timeRadio === "updatedAt"
-                ? item.updatedAt
-                : timeRadio === "weightDate"
-                ? item.weighDate
-                : null;
-
-            matchesDateRange = dateField
-              ? new Date(dateField) >= new Date(filterDateRange[0]) &&
-                new Date(dateField) <= new Date(filterDateRange[1])
-              : false;
-          }
-
-          let matchesTimeRadio = true;
-          if (timeRadio === "updatedAt") {
-            matchesTimeRadio = item.updatedAt !== null;
-          } else if (timeRadio === "weightDate") {
-            matchesTimeRadio = item.weighDate !== null;
-          }
-
-          return (
-            matchesSearchTerm &&
-            matchesCntrNo &&
-            matchesDateRange &&
-            matchesTimeRadio
-          );
-        });
-
-        setRowData(filteredData);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    [searchTerm, selectedFilter]
+    []
   );
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
-  const onContainerNumberChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setCntrNo(e.target.value); // Lấy giá trị từ event và cập nhật state
-    },
-    []
-  );
-
   const onFinish = (values: FormValues) => {
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
+    const cntrNo = form.getFieldValue("cntrNo");
+
     fetchDataCus(
-      searchTerm,
-      values.filterDateRange || [], // Default to an empty array if undefined
-      values.timeRadio,
-      values.cntrNo
+      fromDate,
+      toDate,
+      values.updateTime,
+      cntrNo
     );
   };
 
@@ -142,8 +113,8 @@ const QueryVGMInfor: React.FC = () => {
       },
       { field: "cntrNo", headerName: t("containerNo"), editable: false },
       { field: "shipKey", headerName: t("shipKey"), editable: false },
-      { field: "masterRowguid", headerName: t("line"), editable: false },
-      { field: "cntrClass", headerName: t("booking"), editable: false },
+      { field: "line", headerName: t("line"), editable: false },
+      { field: "bookingNo", headerName: t("booking"), editable: false },
       { field: "country", headerName: t("country"), editable: false },
       { field: "city", headerName: t("city"), editable: false },
       { field: "cmdWeight", headerName: t("cmdWeight"), editable: false },
@@ -183,11 +154,22 @@ const QueryVGMInfor: React.FC = () => {
       >
         <div className="filter-container">
           <div style={{ width: "31%" }}>
-            <Form.Item name="filterDateRange">
+            <Form.Item name="updatedAt">
               <CRangePicker
                 placeholder={[t("fromDate"), t("toDate")]}
                 className="input-field"
-                // onChange={onDateChange}
+                onChange={(dates) => {
+                  if (dates && dates[0] && dates[1]) {
+                    // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                    const fromDate = dates[0].toISOString();
+                    const toDate = dates[1].toISOString();
+                    // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                    form.setFieldsValue({
+                      fromDate,
+                      toDate,
+                    });
+                  }
+                }}
               />
             </Form.Item>
           </div>
@@ -208,8 +190,6 @@ const QueryVGMInfor: React.FC = () => {
             <Form.Item name="cntrNo">
               <CInputLabel
                 label={t("ctnNum")}
-                value={cntrNo}
-                onChange={onContainerNumberChange}
               />
             </Form.Item>
           </div>
@@ -236,7 +216,6 @@ const QueryVGMInfor: React.FC = () => {
         <div style={{ marginBottom: "12px" }}>
           <InputSearch
             placeholder={t("search")}
-            onSearch={onSearch}
             onPressEnter={() => form.submit()}
           />
         </div>
