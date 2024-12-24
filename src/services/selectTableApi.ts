@@ -15,6 +15,12 @@ export const getOPR = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/customer?${queryString}`);
 };
+
+//Kích thước nội bộ
+export const getLocalSZPT = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/cntr-sztp-map?${queryString}`);
+};
 // Hãng khai thác
 export const getService = () => {
   return api.get(`/v1/category/find-lane-cd`);

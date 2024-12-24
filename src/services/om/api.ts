@@ -2,7 +2,7 @@
 import api from "@/config/axios";
 import { dtoArea } from "@/model/om/area/area";
 import { dtoBlock } from "@/model/om/block/block";
-import { dtoVermassInfoCommand } from "@/model/om/container/vermassInfoCommand";
+import { dtoVermassInfoCommand,dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import {
   dtoRfOnOffCommand,
@@ -156,6 +156,49 @@ export const getVermassInfo = (searchFilter: SearchFilter[] = []) => {
 export const updateVermassInfo = (id: string, data: dtoVermassInfoCommand) => {
   return api.put(`/v1/om/vermass-info/${id}`, data);
 };
+
+export const getVGMInforUpdate = (
+  searchFilter: SearchFilter[] = [],
+  cntrNo?: string,
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/cap-nhat-thong-tin-vgm?${queryString}`;
+  if (cntrNo !== undefined) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  return api.get(url);
+};
+
+export const updateVGMInforUpdate = (id: string, data: dtoVGMInforUpdate) => {
+  return api.put(`/v1/om/cap-nhat-thong-tin-vgm/${id}`, data);
+};
+
+export const getVGMQuery = (
+  searchFilter: SearchFilter[] = [],
+  fromDate?: string,
+  toDate?: string,
+  updateTime?: boolean,
+  cntrNo?: string,
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/tra-cuu?${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  if (updateTime !== undefined) {
+    url += `&updateTime=${true}`;
+  }
+  if (cntrNo !== undefined) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  return api.get(url);
+};
+export const updateListContainerExport2 = (id: string, data: dtoMnfLd) => {
+  return api.put(`/v1/om/mnf-ld/${id}`, data);
+};
 //container quá cảnh
 export const getCntrThru = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -235,8 +278,8 @@ export const getCntrDetails = (
   return api.get(url);
 };
 
-export const updateCntrDetailsExport = (id: string, data: dtoCntrDetails) => {
-  return api.put(`/v1/om/cntr-detail/${id}`, data);
+export const updateCntrDetailsExport = (id: string, data: any) => {
+  return api.put(`/v1/om/sbp/${id}`, data);
 };
 
 export const addListCntrDetailsExport = (data: dtoCntrDetails) => {
