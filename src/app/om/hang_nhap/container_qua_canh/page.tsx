@@ -165,10 +165,15 @@ const TransitContainer: React.FC = () => {
       setrowDataTemp(allData);
       setRowData(allData);
       fetchAllOptions();
+      if (allData.length <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
     } catch (error: any) {
       toast.error(error.response.data);
     }
-  }, [shipKey]);
+  }, [shipKey, mes, fetchAllOptions]);
 
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
@@ -302,6 +307,9 @@ const TransitContainer: React.FC = () => {
         field: "cntrNo" + (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         headerClass: "header-with-asterisk",
         editable: true,
+        cellEditorParams: {
+          maxLength: 11,
+        },
         cellStyle: (params) => {
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
