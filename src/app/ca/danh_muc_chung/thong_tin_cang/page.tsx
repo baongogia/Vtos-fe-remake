@@ -30,7 +30,6 @@ function TerminalInformation() {
   const [terminalData, setTerminalData] =
     useState<dtoTerminalInformation | null>(null);
   const [loading, setLoading] = useState(true);
-  console.log(loading);
 
   const t = useTranslations("TerminalInformation");
   const [previewOpen, setPreviewOpen] = useState(false);
