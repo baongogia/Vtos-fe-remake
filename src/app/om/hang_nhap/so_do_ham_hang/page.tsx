@@ -143,15 +143,14 @@ const StowageBayPlan: React.FC = () => {
         label: item.cjModeName, // Hiển thị tên
         value: item.cjModeCD, // Lưu mã
       }));
-      const enhancedModes = [{ value: null, lable: "" }, ...modes];
-      setModeOptions(enhancedModes);
+      setModeOptions(modes);
       const method = await getDeliveryMethod();
       const methods = method.data.data.map((item: any) => ({
         label: item.dMethodName, // Hiển thị tên
         value: item.dMethodCD, // Lưu mã
       }));
-      const enhancedMethods = [{ value: null, lable: "" }, ...methods];
-      setMethodOptions(enhancedMethods);
+      // const enhancedMethods = [{ value: null, lable: "" }, ...methods];
+      setMethodOptions(methods);
 
       const transitMode = await getTransitMode();
       setTransitModes(
@@ -585,9 +584,9 @@ const StowageBayPlan: React.FC = () => {
         field: "cjModeCD",
         headerName: t("cjModeCD"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: modeOptions.map((item) => item.value),
+          values: modeOptions,
         },
         valueFormatter: (params) => {
           const found = modeOptions.find((item) => item.value === params.value);

@@ -80,10 +80,9 @@ const Operator: React.FC = () => {
         isSaved: false,
         isError: false,
       };
-
       // Skip validation if the row is already saved
       if (currentStatus.isSaved) {
-        return true;
+        return true; // Bỏ qua nếu đã lưu
       }
 
       let isValid = true;
@@ -98,18 +97,15 @@ const Operator: React.FC = () => {
         newErrors.push("cusName");
         isValid = false;
       }
-
+      // Update rowStatus outside of the validation to avoid triggering a state update while rendering
       setValidationErrors(newErrors);
 
-      // Update rowStatus outside of the validation to avoid triggering a state update while rendering
-      setTimeout(() => {
-        setRowStatus((prevStatus) =>
-          new Map(prevStatus).set(data.cusCD, {
-            isSaved: isValid,
-            isError: !isValid,
-          })
-        );
-      }, 0);
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.cusCD, {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
 
       // Update rowData with validation result
       setRowData((prevRowData) =>
@@ -130,32 +126,6 @@ const Operator: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
-  const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.cusCD !== event.data.cusCD
-        );
-        updatedRows.push(event.data);
-
-        // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.cusCD);
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
-        );
-
-        // Update duplicateCusIDs with only duplicate IDs
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
-
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
-        }
-        return updatedRows;
-      });
-    },
-    [rowData]
-  );
-
   // Thêm cellStyle trong columnDefs để thay đổi màu border khi có lỗi
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -253,11 +223,37 @@ const Operator: React.FC = () => {
     if (gridRef.current) {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
-  }, [duplicateCusIDs]);
+  }, [duplicateCusIDs, validationErrors]);
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.id !== event.data.id);
+        updatedRows.push(event.data);
+
+        // Detect duplicates by cusCDacross all rows
+        const allCusIDs = rowData.map((row) => row.cusCD);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+          });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
   const onSave = useCallback(async () => {
     if (gridRef.current) {
       gridRef.current.api.stopEditing();
@@ -269,7 +265,7 @@ const Operator: React.FC = () => {
           if (!exists) acc.push(row);
           return acc;
         }, [] as dtoCustomer[]);
-
+        console.log(uniqueEditedRows);
         // Check if there are any duplicate cusCDentries compared to rowDataTemp
         const duplicateRows = uniqueEditedRows.filter((row) =>
           rowDataTemp.some(
@@ -277,7 +273,6 @@ const Operator: React.FC = () => {
               existingRow.cusCD === row.cusCD && existingRow !== row
           )
         );
-
         if (duplicateRows.length > 0) {
           setValidationErrors(
             duplicateRows.map((row) => t("duplicateID", { id: row.cusCD }))
@@ -379,12 +374,12 @@ const Operator: React.FC = () => {
           );
           setEditedRows([]);
           setDuplicateCusIDs([]);
+          fetchDataCus();
         } catch (error: any) {
           const errorMessage =
             error.response?.data?.message || error.message || "Unknown error";
           toast.error(t("error.processingRows", { error: errorMessage }));
         }
-        fetchDataCus();
       } else {
         toast.info(t("info.noChanges"));
       }

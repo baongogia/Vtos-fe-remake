@@ -18,7 +18,7 @@ import LayoutContent from "@/components/layoutContent";
 import { dtoTerminals } from "@/model/ca/danh_muc_chung/terminals";
 import {
   addTerminal,
-  deteleCustomer,
+  deteleTerminal,
   getTerminal,
   updateTerminal,
 } from "@/services/ca/api";
@@ -61,13 +61,11 @@ const Port: React.FC = () => {
   useEffect(() => {
     fetchDataCus();
   }, []);
-  useEffect(() => {
-    fetchDataCus();
-  }, []);
+
   const validateRowData = useCallback(
     (data: dtoTerminals): boolean => {
       // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.nationCD) || {
+      const currentStatus = rowStatus.get(data.portCD) || {
         isSaved: false,
         isError: false,
       };
@@ -248,10 +246,7 @@ const Port: React.FC = () => {
       try {
         // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
-
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -357,7 +352,7 @@ const Port: React.FC = () => {
         for (const data of selectedData) {
           if (data.id) {
             // Xóa thông qua API nếu có id
-            await deteleCustomer(data.id);
+            await deteleTerminal(data.id);
             fetchDataCus();
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
@@ -367,14 +362,14 @@ const Port: React.FC = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, t]);
   //tìm kiếm all col

@@ -14,7 +14,9 @@
     "delete": "Xóa dòng",
     "save": "Lưu",
     "confirmDelete": "Bạn có chắc chắn muốn xóa",
-    "item": "mục ?"
+    "item": "mục ?",
+    "Yes": "Có",
+    "No": "Không"
   },
   "SetTing": {
     "terminal": "Hệ thống",
@@ -33,8 +35,8 @@
     "invalidRowCount": "Số lượng hàng không hợp lệ.",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa.",
     "noRowsSelected": "Không có hàng nào được chọn.",
-    "addRows": "Thêm hàng",
-    "enterRowsCount": "Nhập số lượng hàng"
+    "addRows": "Thêm dòng",
+    "enterRowsCount": "Số dòng bạn muốn thêm"
   },
   "SiderCategory": {
     "title_group_1": "Danh mục chung",
@@ -65,7 +67,7 @@
     "nonContainerService": "Dịch vụ Non Container",
     "sanitationService": "Dịch Vụ Vệ Sinh",
     "executionTime": "Thời gian Thực hiện",
-    "search": "Tìm kiếm theo mã và tên dịch vụ...",
+    "search": "Tìm kiếm...",
     "dataSaved": "Dữ liệu đã được lưu thành công!",
     "rowsAdded": "{count} hàng đã được thêm",
     "invalidRowCount": "Số lượng dòng không hợp lệ",
@@ -80,7 +82,7 @@
     "heigh_CD": "Heigh_CD",
     "cntrType_CD": "CntrType_CD",
     "search": "Tìm kiếm...",
-    "title": "Thêm kích cỡ mới",
+    "title": "Thêm dòng",
     "placeholder": "Số dòng bạn muốn thêm",
     "dataSaved": "Dữ liệu đã được lưu thành công!",
     "rowsAdded": "{count} hàng đã được thêm",
@@ -128,8 +130,8 @@
     "invalidRowCount": "Số lượng hàng không hợp lệ",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
     "noRowsSelected": "Không có hàng nào được chọn",
-    "addRows": "Thêm hàng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "addRows": "Thêm dòng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "search": "Tìm kiếm..."
   },
   "CountryStatus": {
@@ -141,8 +143,8 @@
     "invalidRowCount": "Số lượng hàng không hợp lệ",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
     "noRowsSelected": "Không có hàng nào được chọn",
-    "addRows": "Thêm hàng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "addRows": "Thêm dòng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "search": "Tìm kiếm..."
   },
   "CleaningType": {
@@ -154,8 +156,8 @@
     "invalidRowCount": "Số lượng hàng không hợp lệ",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
     "noRowsSelected": "Không có hàng nào được chọn",
-    "addRows": "Thêm hàng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "addRows": "Thêm dòng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "search": "Tìm kiếm..."
   },
   "DamageType": {
@@ -241,7 +243,7 @@
     "commodityName": "Tên hàng hóa",
     "commodityType": "Loại hàng hóa",
     "fillIn": "Vui lòng nhập ",
-    "addModalTitle": "Thêm Hàng hóa",
+    "addModalTitle": "Thêm dòng hóa",
     "addModalBtn": "Thêm mới",
     "addQuestion": "Số dòng bạn muốn thêm"
   },
@@ -350,7 +352,7 @@
       "rowsDeleted": "Đã xóa thành công các dòng đã chọn!"
     },
     "info": {
-      "noChanges": "Không có thay đổi nào cần lưu."
+      "noChanges": "Không có dữ liệu bị thay đổi"
     },
     "warning": {
       "noRowsSelected": "Không có dòng nào được chọn để xóa."
@@ -389,7 +391,7 @@
       "rowsDeleted": "Đã xóa thành công các dòng đã chọn!"
     },
     "info": {
-      "noChanges": "Không có thay đổi nào cần lưu."
+      "noChanges": "Không có dữ liệu bị thay đổi"
     },
     "warning": {
       "noRowsSelected": "Không có dòng nào được chọn để xóa."
@@ -437,6 +439,7 @@
     "totalweight": "Tổng lượng tải trọng"
   },
   "TemporaryLoadList": {
+    "size": "Kích cỡ nội bộ",
     "unno": "UNNO",
     "xuatTau": "Xuất tàu",
     "xuatGThang": "Xuất giao thẳng",
@@ -453,7 +456,6 @@
     "containerNumber": "Số container",
     "operator": "Hãng khai thác",
     "bookingNumber": "Số đặt hàng",
-    "size": "Kích cỡ",
     "isoSize": "Kích cỡ ISO",
     "feType": "F/E",
     "loadingPort": "Cảng xếp",
@@ -531,6 +533,7 @@
     "enterRowsCount": "Số dòng bạn muốn thêm"
   },
   "ReeferElectricityUsageHours": {
+    "selectShipCompany": "Chọn hãng khai thác",
     "containerNo": "Số container",
     "shipTrip": "Tàu - Chuyến",
     "arrivalDate": "Ngày cập",
@@ -541,7 +544,6 @@
     "selectYear": "Chọn ngày",
     "inputSize": "Nhập kích cỡ",
     "selectStatus": "Chọn trạng thái",
-    "selectShipCompany": "Chọn hãng tàu",
     "selectDirection": "Chọn hướng",
     "query": "Truy vấn",
     "search": "Tìm kiếm container...",
@@ -554,6 +556,7 @@
     "enterRowsCount": "Số dòng bạn muốn thêm"
   },
   "ReeferList": {
+    "status": "Trạng thái container",
     "shipNo": "Mã tàu",
     "year": "Năm",
     "trip": "Chuyến",
@@ -655,7 +658,7 @@
       "rowsDeleted": "Đã xóa thành công các dòng đã chọn!"
     },
     "info": {
-      "noChanges": "Không có thay đổi nào cần lưu."
+      "noChanges": "Không có dữ liệu bị thay đổi"
     },
     "warning": {
       "noRowsSelected": "Không có dòng nào được chọn để xóa."
@@ -1177,8 +1180,8 @@
     "tabDeparting": "Tàu rời cảng"
   },
   "ReportElectricalOutput": {
-    "enterRowsCount": "Nhập số lượng hàng",
-    "addRows": "Thêm hàng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
+    "addRows": "Thêm dòng",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
     "select": "Chọn",
@@ -1356,6 +1359,7 @@
     "successLoaded": "Nạp dữ liệu thành công."
   },
   "ReeferContainerMonitor": {
+    "area": "Vùng",
     "direction": "Hướng",
     "containerNo": "Số container",
     "isoSize": "Kích cỡ ISO",
@@ -1381,7 +1385,7 @@
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
     "noRowsSelected": "Không có dòng nào được chọn để xóa.",
     "addRows": "Thêm Dòng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "query": "Truy vấn",
     "selectDate": "Chọn ngày",
     "selectTime": "Chọn giờ",
@@ -1406,7 +1410,7 @@
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
     "noRowsSelected": "Không có dòng nào được chọn để xóa.",
     "addRows": "Thêm Dòng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "query": "Truy vấn",
     "search": "Tìm kiếm container...",
     "time": "Thời gian",
@@ -1466,7 +1470,7 @@
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
     "noRowsSelected": "Không có dòng nào được chọn để xóa.",
     "addRows": "Thêm Dòng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "query": "Truy vấn",
     "search": "Tìm kiếm tàu...",
     "fromDate": "Từ ngày",
@@ -1499,7 +1503,7 @@
     "testDate": "Ngày kiểm tra",
     "dataSaved": "Dữ liệu đã được lưu thành công!",
     "addRows": "Thêm Dòng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "rowsAdded": "{count} hàng đã được thêm",
     "invalidRowCount": "Số lượng dòng không hợp lệ",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
@@ -1536,8 +1540,8 @@
   },
   "QueryVGMInfor": {
     "ctnNum": "Số container",
-    "successAdd": "Đã thêm hàng thành công!",
-    "errorAdd": "Vui lòng nhập số lượng hàng hợp lệ để thêm.",
+    "successAdd": "Đã Thêm dòng thành công!",
+    "errorAdd": "Vui lòng Số dòng bạn muốn thêm hợp lệ để thêm.",
     "successDele": "Đã xóa hàng đã chọn thành công!",
     "errorDele": "Không có hàng nào được chọn để xóa.",
     "successSave": "Dữ liệu đã được lưu thành công!",
@@ -1563,16 +1567,16 @@
     "toDate": "Đến ngày"
   },
   "PTI": {
-    "ctnOperator": "Người điều hành container",
-    "size": "Kích thước",
+    "ctnOperator": "Hãng khai thác",
+    "size": "Kích cỡ",
+    "sizeISO": "Kích cỡ ISO",
+    "fullEmpty": "F/E",
     "area": "Khu vực",
     "condition": "Điều kiện",
     "ctnList": "Danh sách container",
     "coldCtnList": "Danh sách container lạnh trên bãi",
     "ctnNum": "Số container",
     "operator": "Hãng khai thác",
-    "sizeISO": "Kích thước ISO",
-    "fullEmpty": "Tình trạng đầy/rỗng",
     "ctnStatus": "Trạng thái container",
     "status": "Trạng thái",
     "enteredYardDate": "Ngày vào bãi",
@@ -1913,9 +1917,9 @@
     "search": "Tìm kiếm...",
     "truyvan": "Truy vấn",
     "rownumber": "Số hàng bạn muốn thêm",
-    "rowadd": "Thêm hàng",
-    "addrow": "Thêm hàng thành công!",
-    "addModalTitle": "Thêm hàng mới",
+    "rowadd": "Thêm dòng",
+    "addrow": "Thêm dòng thành công!",
+    "addModalTitle": "Thêm dòng mới",
     "searchcont": "Tìm kiếm container",
     "datasave": "Lưu dữ liệu thành công!",
     "exportlist": "Danh sách xuất khẩu",
@@ -2186,7 +2190,7 @@
     "rowsDeleted": "Các hàng đã chọn đã bị xóa",
     "noRowsSelected": "Không có dòng nào được chọn để xóa.",
     "addRows": "Thêm Dòng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "direction": "Hướng",
     "inputContainer": "Nhập số container",
     "query": "Truy vấn",
@@ -2227,7 +2231,7 @@
       "enterValidRowsCount": "hàng đã được thêm thành công!"
     },
     "info": {
-      "noChanges": "Không có thay đổi nào cần lưu."
+      "noChanges": "Không có dữ liệu bị thay đổi"
     },
     "warning": {
       "noRowsSelected": "Không có dòng nào được chọn để xóa.",
@@ -2590,6 +2594,8 @@
     "updateSuccess": "Cập nhật thành công"
   },
   "EmptyContainerReleaseChange": {
+    "contInvalid": "Số Container mới không đủ điều kiện",
+    "error": "Lỗi khi load dữ liệu",
     "commandNo": "Số lệnh",
     "containerNo": "Số container",
     "orderInfo": "Thông tin lệnh",
@@ -3387,8 +3393,8 @@
     "invalidRowCount": "Số lượng hàng không hợp lệ.",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa.",
     "noRowsSelected": "Không có hàng nào được chọn.",
-    "addRows": "Thêm hàng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "addRows": "Thêm dòng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "chooseBay": "Chọn Bay",
     "chooseRow": "Chọn Row",
     "chooseTier": "Chọn Tier",
@@ -3402,8 +3408,8 @@
     "invalidRowCount": "Số lượng hàng không hợp lệ.",
     "rowsDeleted": "Các hàng đã chọn đã bị xóa.",
     "noRowsSelected": "Không có hàng nào được chọn.",
-    "addRows": "Thêm hàng",
-    "enterRowsCount": "Nhập số lượng hàng",
+    "addRows": "Thêm dòng",
+    "enterRowsCount": "Số dòng bạn muốn thêm",
     "search": "Tìm kiếm..."
   },
   "PrePlanList": {
@@ -3649,7 +3655,7 @@
       "noRowsSelected": "Không có dòng nào được chọn"
     },
     "info": {
-      "noChanges": "Không có thay đổi nào cần lưu."
+      "noChanges": "Không có dữ liệu bị thay đổi"
     },
     "noChangesToSave": "Không có thay đổi nào",
     "changePass": "Thay đổi mật khẩu",
@@ -5077,7 +5083,7 @@
     "ptgn": "Phương thức giao nhận",
     "note": "Ghi chú",
     "commandNote": "Ghi chú lệnh",
-    "rowadd": "Thêm hàng",
+    "rowadd": "Thêm dòng",
     "rownumber": "Số lượng hàng",
     "datasave": "Lưu dữ liệu",
     "selectrowdel": "Xóa hàng được chọn",
@@ -5953,5 +5959,61 @@
     "Width": "Chiều rộng",
     "Depth": "Chiều sâu",
     "CraneAlongSide": "Cẩu dọc theo tàu"
+  },
+  "InformationShip": {
+    "ship_infor": "Thông tin tàu",
+    "ship_code": "Mã tàu",
+    "ship_name": "Tên tàu",
+    "please_select_ship_code": "Vui lòng chọn mã tàu",
+    "please_enter_ship_name": "Vui lòng nhập tên tàu",
+    "general_information": "Thông tin chung",
+    "ship_type": "Loại tàu",
+    "please_select_ship_type": "Vui lòng chọn loại tàu",
+    "inmarsat": "Inmarsat",
+    "please_enter_inmarsat": "Vui lòng nhập Inmarsat",
+    "shipping_line": "Đường vận chuyển",
+    "please_select_shipping_line": "Vui lòng chọn đường vận chuyển",
+    "lloyd": "Lloyd",
+    "please_enter_lloyd": "Vui lòng nhập Lloyd",
+    "nation_cd": "Nation CD",
+    "please_enter_nation_cd": "Vui lòng nhập Nation CD",
+    "imo": "IMO",
+    "please_select_imo": "Vui lòng chọn IMO",
+    "call_sign": "Call Sign",
+    "please_enter_call_sign": "Vui lòng nhập Call Sign",
+    "capacity": "Sức chứa",
+    "max_tue_teu": "Max. TUE (TEU)",
+    "please_enter_max_tue": "Vui lòng nhập Max. TUE (TEU)",
+    "max_deck_teu": "Max. Row of Deck",
+    "please_enter_max_deck": "Vui lòng nhập Max. Row of Deck",
+    "summer_draft": "Summer Draft",
+    "please_enter_summer_draft": "Vui lòng nhập Summer Draft",
+    "max_row_hold": "Max. Row of Hold",
+    "please_enter_max_hold": "Vui lòng nhập Max. Row of Hold",
+    "grt": "GRT",
+    "please_enter_grt": "Vui lòng nhập GRT",
+    "top_tier_height": "Top Tier Height",
+    "please_enter_top_tier_height": "Vui lòng nhập Top Tier Height",
+    "dwt": "DWT",
+    "please_enter_dwt": "Vui lòng nhập DWT",
+    "max_row_define": "Max. Row Define",
+    "please_enter_max_define": "Vui lòng nhập Max. Row Define",
+    "dimensions": "Kích thước",
+    "loa_m": "LOA (M)",
+    "please_enter_loa": "Vui lòng nhập LOA (M)",
+    "antenna_height_m": "Antenna Height (M)",
+    "please_enter_antenna_height": "Vui lòng nhập Antenna Height (M)",
+    "lob_m": "LOB (M)",
+    "please_enter_lob": "Vui lòng nhập LOB (M)",
+    "depth": "Depth",
+    "please_enter_depth": "Vui lòng nhập Depth",
+    "max_beam": "Max Beam",
+    "please_enter_max_beam": "Vui lòng nhập Max Beam",
+    "rounding_service_hours": "Làm tròn giờ dịch vụ",
+    "save": "Lưu"
+  },
+  "getDomesticOrForeignOptions": {
+    "local": "Hàng nội",
+    "foreign": "Hàng ngoại"
   }
 }

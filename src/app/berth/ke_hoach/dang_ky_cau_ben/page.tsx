@@ -492,7 +492,7 @@ const BerthRegister: React.FC = () => {
   return (
     <div className="berthRegister-area">
       <Modal
-        title="Add Rows"
+        title="Thêm dòng mới"
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}

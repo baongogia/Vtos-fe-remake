@@ -30,12 +30,16 @@ const BlockGrading: React.FC = () => {
       seq: index + 1,
       bayOrderByDesc: false,
     }))
-);
+  );
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "block", headerName: t("block"), editable: false },
     { field: "seq", headerName: t("seq"), editable: false },
-    { field: "bayOrderByDesc", headerName:  t("bayOrderByDesc"), editable: true },
+    {
+      field: "bayOrderByDesc",
+      headerName: t("bayOrderByDesc"),
+      editable: true,
+    },
   ]);
 
   useEffect(() => {
@@ -45,9 +49,7 @@ const BlockGrading: React.FC = () => {
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.block === event.data.block
-      );
+      const existingRow = prev.find((row) => row.block === event.data.block);
       if (existingRow) {
         return prev.map((row) =>
           row.block === event.data.block ? { ...event.data } : row
@@ -117,7 +119,7 @@ const BlockGrading: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Add Rows"
+        title="Thêm dòng mới"
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}

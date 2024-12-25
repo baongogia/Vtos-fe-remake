@@ -1,20 +1,22 @@
 .ant-card-body {
   padding: 0 !important;
 }
-
-.draggable-handle {
-  position: absolute;
-  cursor: move;
-  background: white;
-  width: 100%;
-  padding: 20px;
-  max-width: 800px;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  border-radius: 4px;
-  border: 2px solid #04c2c2;
-  z-index: 10;
+.shipModal {
+  .draggable-handle {
+    position: absolute;
+    cursor: move;
+    background: white;
+    width: 100%;
+    padding: 20px;
+    max-width: 800px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    border: 2px solid #04c2c2;
+    z-index: 10;
+  }
 }
+
 .no-copy {
   -webkit-user-select: none; /* Chrome/Safari */
   -moz-user-select: none; /* Firefox */

@@ -1,8 +1,9 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { logout } from "@/services/sa/api";
 import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaRegUser } from "react-icons/fa";
 import { IoMdLogOut, IoMdNotificationsOutline } from "react-icons/io";
 import { IoSettingsOutline } from "react-icons/io5";
@@ -12,25 +13,9 @@ import LocaleSwitcher from "../changeLanguage";
 import ChooseCategory from "../chooseCategory";
 import ChooseShip from "../modalChooseShip";
 import "./index.scss";
+import Link from "next/link";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
-interface Module {
-  module_code: string;
-  module_name: string;
-}
-const listModule: Module[] = JSON.parse(`
-  [{"module_code": "CA", "module_name": "Category"},
-  {"module_code": "OM", "module_name": "Operation Management"},
-  {"module_code": "MC", "module_name": "Monitoring and Control"},
-  {"module_code": "YARD", "module_name": "Yard Planning"},
-  {"module_code": "SHIP", "module_name": "Ship Planning"},
-  {"module_code": "CD", "module_name": "Change Data"},
-  {"module_code": "BERTH", "module_name": "Berth Planning"},
-  {"module_code": "HIS", "module_name": "His Viewer"},
-  {"module_code": "RP", "module_name": "Statistical Report"},
-  {"module_code": "EDI", "module_name": "Electronic Data Interchange"},
-  {"module_code": "SA", "module_name": "System Administrators"}]
-`);
 interface ShipInfo {
   shipId: string;
   trip?: number;
@@ -48,6 +33,17 @@ const HeaderMain = ({
   setShipInfo: React.Dispatch<React.SetStateAction<ShipInfo | null>>;
 }) => {
   const t = useTranslations("HeaderMain");
+  const sys = useTranslations("SiderSystemAdmin");
+  const ca = useTranslations("SiderCategory");
+  const om = useTranslations("SiderOM");
+  const mc = useTranslations("SiderMC");
+  const yard = useTranslations("SiderYard");
+  const ship = useTranslations("SiderShip");
+  const cd = useTranslations("SiderCD");
+  const berth = useTranslations("SiderBerth");
+  const his = useTranslations("SiderHisViewer");
+  const edi = useTranslations("SiderEDI");
+  const rp = useTranslations("SiderReport");
   const [submoduleName, setSubmoduleName] = useState<string>("");
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
@@ -55,7 +51,1082 @@ const HeaderMain = ({
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
   };
+  const dispatch = useDispatch();
+  const menuBreadcrumbMap = useMemo(
+    () => [
+      {
+        menu: "/sa/nguoi_dung",
+        moduleName: "System Administrators",
+        category: sys("title_group_1"),
+        subCategoryName: "",
+      },
+      {
+        menu: "/sa/nhom_nguoi_dung",
+        moduleName: "System Administrators",
+        category: sys("title_group_2"),
+        subCategoryName: "",
+      },
+      {
+        menu: "/sa/phan_quyen",
+        moduleName: "System Administrators",
+        category: sys("title_group_3"),
+        subCategoryName: "",
+      },
+      {
+        menu: "/sa/cau_hinh_menu",
+        moduleName: "System Administrators",
+        category: sys("title_group_4"),
+        subCategoryName: "",
+      },
+      ////////////Category
+      {
+        menu: "/ca",
+        moduleName: "Category",
+        category: "",
+        subCategoryName: "",
+      },
+      //Danh mục chung
+      {
+        menu: "/ca/danh_muc_chung/khach_hang",
+        moduleName: "Category",
+        category: ca("title_group_1"),
+        subCategoryName: ca("customer"),
+      },
+      {
+        menu: "/ca/danh_muc_chung/chassis",
+        moduleName: "Category",
+        category: ca("title_group_1"),
+        subCategoryName: ca("chassis"),
+      },
+      {
+        menu: "/ca/danh_muc_chung/cang",
+        moduleName: "Category",
+        category: ca("title_group_1"),
+        subCategoryName: ca("terminal"),
+      },
+      {
+        menu: "/ca/danh_muc_chung/thong_tin_cang",
+        moduleName: "Category",
+        category: ca("title_group_1"),
+        subCategoryName: ca("terminalInformation"),
+      },
+      ////Container
+      {
+        menu: "/ca/container/phuong_thuc",
+        moduleName: "Category",
+        category: ca("title_group_2"),
+        subCategoryName: ca("method"),
+      },
+      {
+        menu: "/ca/container/danh_muc_dung_chung",
+        moduleName: "Category",
+        category: ca("title_group_2"),
+        subCategoryName: ca("shared_directory"),
+      },
+      {
+        menu: "/ca/container/kich_co",
+        moduleName: "Category",
+        category: ca("title_group_2"),
+        subCategoryName: ca("map_size"),
+      },
+      {
+        menu: "/ca/container/phuong_an",
+        moduleName: "Category",
+        category: ca("title_group_2"),
+        subCategoryName: ca("plan"),
+      },
+      {
+        menu: "/ca/container/phuong_tien",
+        moduleName: "Category",
+        category: ca("title_group_2"),
+        subCategoryName: ca("transport"),
+      },
+      /////Hàng Hóa
+      {
+        menu: "/ca/hang_hoa/loai_hang",
+        moduleName: "Category",
+        category: ca("title_group_3"),
+        subCategoryName: ca("commodity_type"),
+      },
+      {
+        menu: "/ca/hang_hoa/hang_hoa",
+        moduleName: "Category",
+        category: ca("title_group_3"),
+        subCategoryName: ca("commodity"),
+      },
+      {
+        menu: "/ca/hang_hoa/to_doi",
+        moduleName: "Category",
+        category: ca("title_group_3"),
+        subCategoryName: ca("worker_team"),
+      },
 
+      /////////////////////////OM//////////////////
+
+      {
+        menu: "/om",
+        moduleName: "Operation Management",
+        category: "",
+        subCategoryName: "",
+      },
+      {
+        menu: "/om/hang_nhap/so_do_ham_hang",
+        moduleName: "Operation Management",
+        category: om("title_group_1"),
+        subCategoryName: om("stowage_bay_plan"),
+      },
+      {
+        menu: "/om/hang_nhap/luoc_khai_hang_hoa",
+        moduleName: "Operation Management",
+        category: om("title_group_1"),
+        subCategoryName: om("cargo_manifest"),
+      },
+      {
+        menu: "/om/hang_nhap/container_qua_canh",
+        moduleName: "Operation Management",
+        category: om("title_group_1"),
+        subCategoryName: om("in_transit_container"),
+      },
+      {
+        menu: "/om/hang_nhap/doi_chieu",
+        moduleName: "Operation Management",
+        category: om("title_group_1"),
+        subCategoryName: om("reconcile"),
+      },
+
+      {
+        menu: "/om/hang_xuat/chuyen_tau_nhanh",
+        moduleName: "Operation Management",
+        category: om("title_group_2"),
+        subCategoryName: om("fast_vessel_transfer"),
+      },
+      {
+        menu: "/om/hang_xuat/doi_chieu",
+        moduleName: "Operation Management",
+        category: om("title_group_2"),
+        subCategoryName: om("reconcile"),
+      },
+      {
+        menu: "/om/hang_xuat/chuyen_tau",
+        moduleName: "Operation Management",
+        category: om("title_group_2"),
+        subCategoryName: om("vessel_transfer"),
+      },
+      {
+        menu: "/om/hang_xuat/cap_nhat_to_khai_HQ",
+        moduleName: "Operation Management",
+        category: om("title_group_2"),
+        subCategoryName: om("customs_declaration_update"),
+      },
+      {
+        menu: "/om/hang_xuat/danh_sach_container_xuat_tau",
+        moduleName: "Operation Management",
+        category: om("title_group_2"),
+        subCategoryName: om("outbound_container_list"),
+      },
+      {
+        menu: "/om/hang_xuat/chuyen_rong_sang_xuat_tau",
+        moduleName: "Operation Management",
+        category: om("title_group_2"),
+        subCategoryName: om("empty_container_transfer_for_export"),
+      },
+      {
+        menu: "/om/hang_xuat/xuat_giao_thang",
+        moduleName: "Operation Management",
+        category: om("title_group_2"),
+        subCategoryName: om("direct_delivery"),
+      },
+
+      {
+        menu: "/om/container/cap_nhat_thong_tin_vgm",
+        moduleName: "Operation Management",
+        category: om("title_group_3"),
+        subCategoryName: om("vgm_information_update"),
+      },
+      {
+        menu: "/om/container/truy_van_thong_tin_container",
+        moduleName: "Operation Management",
+        category: om("title_group_3"),
+        subCategoryName: om("container_information_query"),
+      },
+      {
+        menu: "/om/container/truy_van_container_theo_danh_sach",
+        moduleName: "Operation Management",
+        category: om("title_group_3"),
+        subCategoryName: om("query_containers_by_list"),
+      },
+      {
+        menu: "/truy_van_danh_sach_container",
+        moduleName: "Operation Management",
+        category: om("title_group_3"),
+        subCategoryName: om("container_list_query"),
+      },
+
+      {
+        menu: "/om/container_lanh/giam_sat_container_lanh",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: om("reefer_monitor"),
+      },
+      {
+        menu: "/om/container_lanh/ket_toan_san_luong_dien_lanh",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: om("report_electrical_refrigeration"),
+      },
+      {
+        menu: "/om/container_lanh/xac_nhan_so_gio_su_dung_dien_cua_container_lanh",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: om("reefer_electricity_usage_hours"),
+      },
+      {
+        menu: "/om/container_lanh/PTI",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: "PTI",
+      },
+      {
+        menu: "/om/container_lanh/thiet_lap_gio_kiem_tra_lanh",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: om("setting_reefer_inspection_time"),
+      },
+      {
+        menu: "/om/container_lanh/lich_su_giam_sat_container_lanh",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: om("reefer_monitor_history"),
+      },
+      {
+        menu: "/om/container_lanh/danh_sach_container_lanh",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: om("reefer_list"),
+      },
+      {
+        menu: "/om/container_lanh/cam_rut_container_lanh",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: om("plugging_unplugging_reefer_containers"),
+      },
+      {
+        menu: "/om/container_lanh/san_luong_cam_rut_container_lanh",
+        moduleName: "Operation Management",
+        category: om("title_group_4"),
+        subCategoryName: om("report_on_reefer_container"),
+      },
+
+      ////////MC
+
+      {
+        menu: "/mc",
+        moduleName: "Monitoring and Control",
+        category: "",
+        subCategoryName: "",
+      },
+
+      {
+        menu: "/mc/bai/phan_bo_thiet_bi",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_1"),
+        subCategoryName: mc("equipAllocate"),
+      },
+      {
+        menu: "/mc/bai/cau_hinh_bai",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_1"),
+        subCategoryName: mc("yardConfig"),
+      },
+      {
+        menu: "/mc/bai/giam_sat_bai",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_1"),
+        subCategoryName: mc("yardMonitor"),
+      },
+      {
+        menu: "/mc/bai/cong_viec_tai_bai",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_1"),
+        subCategoryName: mc("shipJob"),
+      },
+      {
+        menu: "/mc/bai/dao_chuyen_tai_bai",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_1"),
+        subCategoryName: mc("shiftingYard"),
+      },
+
+      {
+        menu: "/mc/sa_lan/nhap_sa_lan",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_2"),
+        subCategoryName: mc("bargeImport"),
+      },
+
+      {
+        menu: "/mc/sa_lan/xuat_sa_lan",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_2"),
+        subCategoryName: mc("bargeExport"),
+      },
+
+      {
+        menu: "/mc/tau/giam_sat_container_tren_tau",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_3"),
+        subCategoryName: mc("containerMonitor"),
+      },
+      {
+        menu: "/mc/tau/cong_viec_cau_tau",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_3"),
+        subCategoryName: mc("yardJob"),
+      },
+      {
+        menu: "/mc/cfs/xac_nhan_lenh_dich_vu",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_4"),
+        subCategoryName: mc("confirmService"),
+      },
+      {
+        menu: "/mc/cfs/dong_rut_hang",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_4"),
+        subCategoryName: mc("stuffingUnstuffing"),
+      },
+      {
+        menu: "/mc/truy_van",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_5"),
+        subCategoryName: "",
+      },
+
+      {
+        menu: "/mc/cong",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_6"),
+        subCategoryName: "",
+      },
+      {
+        menu: "/mc/thiet_bi/gan_dau_keo",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_5"),
+        subCategoryName: mc("truckAllocate"),
+      },
+      {
+        menu: "/mc/thiet_bi/quan_li_thiet_bi",
+        moduleName: "Monitoring and Control",
+        category: mc("title_group_5"),
+        subCategoryName: mc("equipManagement"),
+      },
+
+      //////// Yard Planning
+
+      {
+        menu: "/yard",
+        moduleName: "Yard Planning",
+        category: "",
+        subCategoryName: "",
+      },
+      {
+        menu: "/yard/dinh_nghia/dinh_nghia_vung_phu",
+        moduleName: "Yard Planning",
+        category: yard("title_group_1"),
+        subCategoryName: yard("sub_area_define"),
+      },
+      {
+        menu: "/yard/dinh_nghia/nhom_trong_luong",
+        moduleName: "Yard Planning",
+        category: yard("title_group_1"),
+        subCategoryName: yard("weight_group"),
+      },
+      {
+        menu: "/yard/dinh_nghia/trinh_tu_nang_ha",
+        moduleName: "Yard Planning",
+        category: yard("title_group_1"),
+        subCategoryName: yard("lifting_procedure"),
+      },
+      {
+        menu: "/yard/dinh_nghia/dinh_nghia_mau",
+        moduleName: "Yard Planning",
+        category: yard("title_group_1"),
+        subCategoryName: yard("color_define"),
+      },
+      {
+        menu: "/yard/dinh_nghia/tieu_chi_gom_nhom",
+        moduleName: "Yard Planning",
+        category: yard("title_group_1"),
+        subCategoryName: yard("group_criteria"),
+      },
+      {
+        menu: "/yard/dinh_nghia/dinh_nghia_bai",
+        moduleName: "Yard Planning",
+        category: yard("title_group_1"),
+        subCategoryName: yard("yard_define"),
+      },
+      {
+        menu: "/yard/dinh_nghia/dinh_nghia_thiet_bi",
+        moduleName: "Yard Planning",
+        category: yard("title_group_1"),
+        subCategoryName: yard("sub_area_define"),
+      },
+
+      {
+        menu: "/yard/ke_hoach/ke_hoach_vung",
+        moduleName: "Yard Planning",
+        category: yard("title_group_2"),
+        subCategoryName: yard("area_plan"),
+      },
+      {
+        menu: "/yard/ke_hoach/xoa_plan",
+        moduleName: "Yard Planning",
+        category: yard("title_group_2"),
+        subCategoryName: yard("delete_plan"),
+      },
+      {
+        menu: "/yard/ke_hoach/danh_sach_container_theo_vung",
+        moduleName: "Yard Planning",
+        category: yard("title_group_2"),
+        subCategoryName: yard("container_list_by_area"),
+      },
+      {
+        menu: "/yard/ke_hoach/hien_thi_toan_block",
+        moduleName: "Yard Planning",
+        category: yard("title_group_2"),
+        subCategoryName: yard("display_all_blocks"),
+      },
+      {
+        menu: "/yard/ke_hoach/chon_tau",
+        moduleName: "Yard Planning",
+        category: yard("title_group_2"),
+        subCategoryName: yard("select_vessel"),
+      },
+      {
+        menu: "/yard/ke_hoach/lap_pre_planning",
+        moduleName: "Yard Planning",
+        category: yard("title_group_2"),
+        subCategoryName: yard("create_pre_planning"),
+      },
+
+      //////// Ship Planning
+
+      {
+        menu: "/ship",
+        moduleName: "Ship Planning",
+        category: "",
+        subCategoryName: "",
+      },
+      {
+        menu: "/ship/thiet_lap_quy_luat",
+        moduleName: "Ship Planning",
+        category: ship("thiet_lap_quy_luat"),
+        subCategoryName: "",
+      },
+      {
+        menu: "/ship/thong_tin_tau",
+        moduleName: "Ship Planning",
+        category: ship("thong_tin_tau"),
+        subCategoryName: "",
+      },
+      {
+        menu: "/ship/dinh_dang/trong_luong_toi_da",
+        moduleName: "Ship Planning",
+        category: ship("dinh_dang"),
+        subCategoryName: ship("trong_luong_toi_da"),
+      },
+      {
+        menu: "/ship/dinh_dang/in_so_do_tau",
+        moduleName: "Ship Planning",
+        category: ship("dinh_dang"),
+        subCategoryName: ship("in_so_do_tau"),
+      },
+      {
+        menu: "/ship/dinh_dang/thiet_ke_tau",
+        moduleName: "Ship Planning",
+        category: ship("dinh_dang"),
+        subCategoryName: ship("thiet_ke_tau"),
+      },
+      {
+        menu: "/ship/ke_hoach/gan_cau",
+        moduleName: "Ship Planning",
+        category: ship("ke_hoach"),
+        subCategoryName: ship("gan_cau"),
+      },
+      {
+        menu: "/ship/ke_hoach/in_ke_hoach",
+        moduleName: "Ship Planning",
+        category: ship("ke_hoach"),
+        subCategoryName: ship("in_ke_hoach"),
+      },
+      {
+        menu: "/ship/ke_hoach/ke_hoach_tau",
+        moduleName: "Ship Planning",
+        category: ship("ke_hoach"),
+        subCategoryName: ship("ke_hoach_tau"),
+      },
+      {
+        menu: "/ship/ke_hoach/thong_ke_ke_hoach_xep_do",
+        moduleName: "Ship Planning",
+        category: ship("ke_hoach"),
+        subCategoryName: ship("thong_ke_ke_hoach_xep_do"),
+      },
+      {
+        menu: "/ship/ke_hoach/CMC",
+        moduleName: "Ship Planning",
+        category: ship("ke_hoach"),
+        subCategoryName: ship("CMC"),
+      },
+      {
+        menu: "/ship/ke_hoach/ke_hoach_do_container",
+        moduleName: "Ship Planning",
+        category: ship("ke_hoach"),
+        subCategoryName: ship("ke_hoach_do_container"),
+      },
+      {
+        menu: "/ship/ke_hoach/ke_hoach_xep_container",
+        moduleName: "Ship Planning",
+        category: ship("ke_hoach"),
+        subCategoryName: ship("ke_hoach_xep_container"),
+      },
+      {
+        menu: "/ship/ke_hoach/cap_nhat_danh_sach_container_xuat_tau",
+        moduleName: "Ship Planning",
+        category: ship("ke_hoach"),
+        subCategoryName: ship("cap_nhat_danh_sach_container_xuat_tau"),
+      },
+      {
+        menu: "/ship/pre_planning/danh_sach_pre_plan",
+        moduleName: "Ship Planning",
+        category: ship("pre_planning"),
+        subCategoryName: ship(""),
+      },
+      {
+        menu: "/ship/pre_planning/danh_sach_pre_plan",
+        moduleName: "Ship Planning",
+        category: ship("pre_planning"),
+        subCategoryName: ship("danh_sach_pre_plan"),
+      },
+      {
+        menu: "/ship/pre_planning/so_do_pre_plan",
+        moduleName: "Ship Planning",
+        category: ship("pre_planning"),
+        subCategoryName: ship("so_do_pre_plan"),
+      },
+      {
+        menu: "/ship/pre_planning/group_container_xuat_tau",
+        moduleName: "Ship Planning",
+        category: ship("pre_planning"),
+        subCategoryName: ship("group_container_xuat_tau"),
+      },
+
+      ////////Change Data
+
+      {
+        menu: "/cd",
+        moduleName: "Change Data",
+        category: "",
+        subCategoryName: "",
+      },
+      {
+        menu: "/cd/thay_doi/thay_doi_cong_viec_tau",
+        moduleName: "Change Data",
+        category: cd("change"),
+        subCategoryName: cd("vesselOperationChange"),
+      },
+      {
+        menu: "/cd/thay_doi/thay_doi_hang_khai_thac",
+        moduleName: "Change Data",
+        category: cd("change"),
+        subCategoryName: cd("operatorChange"),
+      },
+      {
+        menu: "/cd/thay_doi/ghi_chu_noi_bo",
+        moduleName: "Change Data",
+        category: cd("change"),
+        subCategoryName: cd("internalNote"),
+      },
+      {
+        menu: "/cd/thay_doi/quan_ly_rong",
+        moduleName: "Change Data",
+        category: cd("change"),
+        subCategoryName: cd("emptyManagement"),
+      },
+      {
+        menu: "/cd/thay_doi/quan_ly_tinh_trang_msc",
+        moduleName: "Change Data",
+        category: cd("change"),
+        subCategoryName: cd("mscStatusManagement"),
+      },
+      {
+        menu: "/cd/thay_doi/thay_doi_cong_viec_cong",
+        moduleName: "Change Data",
+        category: cd("change"),
+        subCategoryName: cd("gateOperationChange"),
+      },
+      {
+        menu: "/cd/thay_doi/thay_doi_cong_viec_bai",
+        moduleName: "Change Data",
+        category: cd("change"),
+        subCategoryName: cd("yardOperationChange"),
+      },
+      {
+        menu: "/cd/container/thay_doi_container_cap_rong",
+        moduleName: "Change Data",
+        category: cd("container"),
+        subCategoryName: cd("emptyContainerReleaseChange"),
+      },
+      {
+        menu: "/cd/container/giu_container_tai_cang",
+        moduleName: "Change Data",
+        category: cd("container"),
+        subCategoryName: cd("containerHoldAtPort"),
+      },
+      {
+        menu: "/cd/container/thay_doi_container_trong_lenh",
+        moduleName: "Change Data",
+        category: cd("container"),
+        subCategoryName: cd("containerChangeInOrder"),
+      },
+      {
+        menu: "/cd/container/thay_doi_danh_sach_container",
+        moduleName: "Change Data",
+        category: cd("container"),
+        subCategoryName: cd("containerListChange"),
+      },
+      {
+        menu: "/cd/container/canh_bao_container",
+        moduleName: "Change Data",
+        category: cd("container"),
+        subCategoryName: cd("containerAlert"),
+      },
+      {
+        menu: "/cd/container/thay_doi_du_lieu_container",
+        moduleName: "Change Data",
+        category: cd("container"),
+        subCategoryName: cd("containerDataChange"),
+      },
+
+      ////////Berth Planning
+
+      {
+        menu: "/berth",
+        moduleName: "Berth Planning",
+        category: "",
+        subCategoryName: "",
+      },
+      {
+        menu: "/berth/dinh_nghia/danh_sach_ben",
+        moduleName: "Berth Planning",
+        category: berth("title_group_1"),
+        subCategoryName: berth("terminals_list"),
+      },
+      {
+        menu: "/berth/dinh_nghia/danh_sach_bitt",
+        moduleName: "Berth Planning",
+        category: berth("title_group_1"),
+        subCategoryName: berth("bitt_list"),
+      },
+      {
+        menu: "/berth/dinh_nghia/lich_trinh_tau",
+        moduleName: "Berth Planning",
+        category: berth("title_group_1"),
+        subCategoryName: berth("train_schedule"),
+      },
+      {
+        menu: "/berth/ke_hoach/dang_ky_cau_ben",
+        moduleName: "Berth Planning",
+        category: berth("title_group_2"),
+        subCategoryName: berth("berth_register"),
+      },
+      {
+        menu: "/berth/ke_hoach/dich_vu_tau",
+        moduleName: "Berth Planning",
+        category: berth("title_group_2"),
+        subCategoryName: berth("train_service"),
+      },
+      {
+        menu: "/berth/ke_hoach/xac_nhan_thong_tin_tau",
+        moduleName: "Berth Planning",
+        category: berth("title_group_2"),
+        subCategoryName: berth("confirm_ship_information"),
+      },
+      {
+        menu: "/berth/ke_hoach/khai_bao_tau_cap_cang_khac",
+        moduleName: "Berth Planning",
+        category: berth("title_group_2"),
+        subCategoryName: berth("declare_ship_another_port"),
+      },
+      {
+        menu: "/berth/ke_hoach/thong_tin_tau_cap_ben",
+        moduleName: "Berth Planning",
+        category: berth("title_group_2"),
+        subCategoryName: berth("ship_arrival_information"),
+      },
+      {
+        menu: "/berth/ke_hoach/danh_sach_thong_tin_tau_salan",
+        moduleName: "Berth Planning",
+        category: berth("title_group_2"),
+        subCategoryName: berth("ship_barge_information_list"),
+      },
+      {
+        menu: "/berth/truy_van/xem_ke_hoach_ben",
+        moduleName: "Berth Planning",
+        category: berth("title_group_3"),
+        subCategoryName: berth("view_dock_plan"),
+      },
+      {
+        menu: "/berth/truy_van/nhat_ky_theo_doi_sau",
+        moduleName: "Berth Planning",
+        category: berth("title_group_3"),
+        subCategoryName: berth("log_follow_up"),
+      },
+
+      ////////His Viewer
+
+      {
+        menu: "/his",
+        moduleName: "His Viewer",
+        category: "",
+        subCategoryName: "",
+      },
+      {
+        menu: "/his/hien_thi_lich_su/cong_viec_bai",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("yard_work"),
+      },
+      {
+        menu: "/his/hien_thi_lich_su/cong_viec_cong",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("gate_work"),
+      },
+      {
+        menu: "/his/hien_thi_lich_su/canh_bao_cong",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("container_warning"),
+      },
+      {
+        menu: "/his/hien_thi_lich_su/lich_su_thay_doi_cont_trong_lenh",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("display_n_download_history"),
+      },
+      {
+        menu: "/his/hien_thi_lich_su/cong_viec_cau",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("crane_work"),
+      },
+      {
+        menu: "/his/hien_thi_lich_su/cong",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("container"),
+      },
+      {
+        menu: "/his/hien_thi_lich_su/lich_su_trong_luong_can_tram",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("weight_station_history"),
+      },
+      {
+        menu: "/his/hien_thi_lich_su/lich_su_lenh_dich_vu",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("service_order_history"),
+      },
+      {
+        menu: "/his/hien_thi_lich_su/lich_su_hien_thi_va_tai",
+        moduleName: "His Viewer",
+        category: his("title_group_1"),
+        subCategoryName: his("display_n_download_history"),
+      },
+
+      ////////Electronic Data Interchange
+
+      {
+        menu: "/edi",
+        moduleName: "Electronic Data Interchange",
+        category: "",
+        subCategoryName: "",
+      },
+      {
+        menu: "/edi/he_thong/cau_hinh_edi",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_1"),
+        subCategoryName: edi("edi_configuration"),
+      },
+      {
+        menu: "/edi/danh_muc/callsign_by_opr",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_2"),
+        subCategoryName: edi("callsign_by_opr"),
+      },
+      {
+        menu: "/edi/danh_muc/chuyen_doi_ma",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_2"),
+        subCategoryName: edi("code_conversion"),
+      },
+      {
+        menu: "/edi/cong_cu/xuat_edi_preplan",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_3"),
+        subCategoryName: edi("export_edi_preplan"),
+      },
+      {
+        menu: "/edi/cong_cu/import_edi_bapplie",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_3"),
+        subCategoryName: edi("import_edi_bapplie"),
+      },
+      {
+        menu: "/edi/cong_cu/lich_su_gui_edi",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_3"),
+        subCategoryName: edi("edi_submission_history"),
+      },
+      {
+        menu: "/edi/cong_cu/xuat_edi_theo_container",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_3"),
+        subCategoryName: edi("export_edi_by_container"),
+      },
+      {
+        menu: "/edi/cong_cu/dinh_dang_file_edi",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_3"),
+        subCategoryName: edi("edi_file_format"),
+      },
+      {
+        menu: "/edi/thiet_lap_edi/danh_sach_doi_tac",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_4"),
+        subCategoryName: edi("partners_list"),
+      },
+      {
+        menu: "/edi/thiet_lap_edi/thiet_lap_gui_edi",
+        moduleName: "Electronic Data Interchange",
+        category: edi("title_group_4"),
+        subCategoryName: edi("edi_submission_setup"),
+      },
+
+      ////////Statistical Report
+
+      {
+        menu: "/rp",
+        moduleName: "Statistical Report",
+        category: "",
+        subCategoryName: "",
+      },
+      {
+        menu: "/rp/bai/bien_dong_bai",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("yard_fluctuation_report"),
+      },
+      {
+        menu: "/rp/bai/thong_ke_ton_bai",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("yard_inventory_statistics"),
+      },
+      {
+        menu: "/rp/bai/bao_cao_luu_bai",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("yard_storage_report"),
+      },
+      {
+        menu: "/rp/bai/dao_chuyen_noi_bo",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("internal_yard_relocation"),
+      },
+      {
+        menu: "/rp/bai/bao_cao_dong_rut",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("stuffing_unstuffing_report"),
+      },
+      {
+        menu: "/rp/bai/phat_hanh_lenh",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("order_issuance"),
+      },
+      {
+        menu: "/rp/bai/ket_toan_nang_ha",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("handling_reconciliation"),
+      },
+      {
+        menu: "/rp/bai/dich_vu_cont",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("container_services"),
+      },
+      {
+        menu: "/rp/bai/thong_ke_ha_bai_lay_nguyen",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("yard_dropOff_or_pickup_statistics"),
+      },
+      {
+        menu: "/rp/bai/dao_chuyen_bai",
+        moduleName: "Statistical Report",
+        category: rp("title_group_1"),
+        subCategoryName: rp("yard_transfer_operations"),
+      },
+      {
+        menu: "/rp/thiet_bi/san_luong_de",
+        moduleName: "Statistical Report",
+        category: rp("title_group_2"),
+        subCategoryName: rp("chassis_productivity"),
+      },
+      {
+        menu: "/rp/thiet_bi/san_luong_co_gioi",
+        moduleName: "Statistical Report",
+        category: rp("title_group_2"),
+        subCategoryName: rp("mechanical_equipment_productivity"),
+      },
+      {
+        menu: "/rp/cong/cong_vao_ra",
+        moduleName: "Statistical Report",
+        category: rp("title_group_3"),
+        subCategoryName: rp("gate_in_out"),
+      },
+      {
+        menu: "/rp/tau/bien_ban_giao_nhan_cont_oog",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("oog_container_handover_record"),
+      },
+      {
+        menu: "/rp/tau/bao_cao_cont_restow",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("restow_container_report"),
+      },
+      {
+        menu: "/rp/tau/bien_ban_ket_toan_giao_nhan_hang",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("cargo_handover_reconciliation_record"),
+      },
+      {
+        menu: "/rp/tau/cont_lanh_xep_do_tau",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("cold_container_loading_unloading_report"),
+      },
+      {
+        menu: "/rp/tau/bien_ban_giao_nhan_cont_lanh",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("cold_container_handover_record"),
+      },
+      {
+        menu: "/rp/tau/bien_ban_giao_nhan_cont_hu_hong",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("damaged_container_handover_record"),
+      },
+      {
+        menu: "/rp/tau/san_luong_cont_thong_qua_tau",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("container_throughput_report_vessel"),
+      },
+      {
+        menu: "/rp/tau/ket_toan_xep_do_cont",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("container_loading_unloading_reconciliation"),
+      },
+      {
+        menu: "/rp/tau/danh_sach_nhap_xuat_cont",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("container_import_export_list"),
+      },
+      {
+        menu: "/rp/tau/bao_cao_xep_do_tau_theo_chuyen",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("vessel_loading_unloading_report_by_voyage"),
+      },
+      {
+        menu: "/rp/tau/san_luong_cont_theo_chu_tau",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("container_throughput_report_owner_vessel"),
+      },
+      {
+        menu: "/rp/tau/bien_ban_giao_nhan_cont_nguy_hiem",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("dangerous_goods_container_handover_record"),
+      },
+      {
+        menu: "/rp/tau/san_luong_cont_thong_qua_cang",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("container_throughput_report_port"),
+      },
+      {
+        menu: "/rp/tau/bao_cao_sai_mat_chi",
+        moduleName: "Statistical Report",
+        category: rp("title_group_4"),
+        subCategoryName: rp("seal_missing_damage_report"),
+      },
+      {
+        menu: "/rp/sa_lan/bao_cao_san_luong_xep_do_cont_theo_sa_lan",
+        moduleName: "Statistical Report",
+        category: rp("title_group_5"),
+        subCategoryName: rp(
+          "container_loading_unloading_productivity_report_barge"
+        ),
+      },
+      {
+        menu: "/rp/sa_lan/bao_cao_cont_nhap_xuat_sa_lan",
+        moduleName: "Statistical Report",
+        category: rp("title_group_5"),
+        subCategoryName: rp("barge_import_export_container_report"),
+      },
+    ],
+    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om]
+  ); // Thêm sys làm dependency
+  const findBreadcrumbItem = (path: string) => {
+    return menuBreadcrumbMap.find((item) => item.menu === path);
+  };
+  useEffect(() => {
+    const updateBreadcrumb = () => {
+      const currentPath = window.location.pathname;
+      const matchedItem = findBreadcrumbItem(currentPath);
+      if (matchedItem) {
+        setSubmoduleName(matchedItem.moduleName);
+        setCategory(matchedItem.category);
+        setSubCategoryName(matchedItem.subCategoryName);
+      } else {
+        // Xử lý nếu không tìm thấy item
+        setSubmoduleName("");
+        setCategory("");
+        setSubCategoryName("");
+      }
+    };
+    // Lắng nghe sự thay đổi của path
+    window.addEventListener("popstate", updateBreadcrumb);
+    updateBreadcrumb();
+
+    return () => {
+      window.removeEventListener("popstate", updateBreadcrumb);
+    };
+  }, [menuBreadcrumbMap, findBreadcrumbItem]);
   const loadShipInfo = useCallback(() => {
     const storageData = localStorage.getItem("selectedData");
     if (storageData) {
@@ -79,55 +1150,10 @@ const HeaderMain = ({
     }
   }, [shipInfo, setShipInfo]);
 
-  const getCookie = (name: string): string | null => {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(";").shift() || null;
-    return null;
-  };
-
-  const getSubmoduleNameFromCookies = useCallback(() => {
-    let savedSubmodule = getCookie("submodule");
-    if (savedSubmodule) {
-      savedSubmodule = decodeURIComponent(savedSubmodule)
-        .replace(/\//g, "")
-        .replace(/%2F/g, "");
-
-      const matchedModule = listModule.find(
-        (module) =>
-          module.module_code.toLowerCase() === savedSubmodule?.toLowerCase()
-      );
-      if (matchedModule) {
-        setSubmoduleName(matchedModule.module_name);
-      }
-    }
-  }, []);
-  const findSubCategoryTitle = useCallback(() => {
-    const category = localStorage.getItem("selectedMenuItem") || "";
-    setCategory(category);
-
-    const activeIndex = parseInt(
-      localStorage.getItem(`activeIndex_${category}`) || "0",
-      10
-    );
-    const categoriesData = JSON.parse(
-      localStorage.getItem("categoriesData") || "{}"
-    );
-
-    if (category && categoriesData[category]?.[activeIndex]) {
-      setSubCategoryName(categoriesData[category][activeIndex].title);
-    } else {
-      setSubCategoryName("");
-    }
-  }, []);
-
   useEffect(() => {
     const handleStorageChange = () => {
-      getSubmoduleNameFromCookies();
-      findSubCategoryTitle();
       loadShipInfo();
     };
-
     // Initial load
     handleStorageChange();
 
@@ -139,7 +1165,7 @@ const HeaderMain = ({
       window.removeEventListener("localStorageUpdate", handleStorageChange);
       window.removeEventListener("storage", handleStorageChange);
     };
-  }, [loadShipInfo, getSubmoduleNameFromCookies, findSubCategoryTitle]); // Ensure you don't put unnecessary dependencies here
+  }, [loadShipInfo]); // Ensure you don't put unnecessary dependencies here
 
   // Kiểm tra để hiển thị Breadcrumb chỉ với giá trị hợp lệ
   const breadcrumbItems = [
@@ -157,17 +1183,17 @@ const HeaderMain = ({
   const items: MenuProps["items"] = [
     {
       label: (
-        <a
+        <p
           onClick={() => showModal()}
           style={{ display: "block", width: "100%" }}
         >
           {t("category")}
-        </a>
+        </p>
       ),
       key: "1",
     },
     {
-      label: <a href="/profile">{t("profile")}</a>,
+      label: <Link href="/profile">{t("profile")}</Link>,
       key: "2",
     },
   ];
@@ -181,13 +1207,14 @@ const HeaderMain = ({
   const handleClose = () => {
     setIsModalOpen(false);
   };
-
-  const dispatch = useDispatch();
   const select = useSelector(selectAuthLogin);
   const handleLogOut = async () => {
     try {
       await logout(select.accessToken, select.refreshToken);
       dispatch(clearAuthData());
+      // Xóa cookies
+      document.cookie = "token=; Max-Age=0; path=/;";
+      document.cookie = "refreshToken=; Max-Age=0; path=/;";
       window.location.href = "/";
     } catch (error: any) {
       toast.error(error.response?.data?.message);

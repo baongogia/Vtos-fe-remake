@@ -13,8 +13,10 @@
     "add": "New",
     "delete": "Delete",
     "save": "Save",
-    "confirmDelete": "Are you sure to delete",
-    "item": "item ?"
+    "confirmDelete": "Are you sure you want to delete",
+    "item": "item ?",
+    "Yes": "Yes",
+    "No": "No"
   },
   "SetTing": {
     "terminal": "Terminal",
@@ -529,6 +531,7 @@
     "enterRowsCount": "Enter number of rows"
   },
   "ReeferList": {
+    "status": "Status",
     "shipNo": "Ship No.",
     "year": "Year",
     "trip": "Trip",
@@ -1348,6 +1351,7 @@
     "successLoaded": "Data loaded successfully."
   },
   "ReeferContainerMonitor": {
+    "area": "Area",
     "direction": "Direction",
     "containerNo": "Container No.",
     "isoSize": "ISO Size",
@@ -2568,6 +2572,8 @@
     "updateSuccess": "Data updated successfully"
   },
   "EmptyContainerReleaseChange": {
+    "contInvalid": "New container is not valid",
+    "error": "Fail to fetch data",
     "commandNo": "Command No.",
     "containerNo": "Container No.",
     "orderInfo": "Order Information",
@@ -5916,5 +5922,61 @@
     "Width": "Width",
     "Depth": "Depth",
     "CraneAlongSide": "Crane along Side"
+  },
+  "InformationShip": {
+    "ship_infor": "Ship Information",
+    "ship_code": "Ship Code",
+    "ship_name": "Ship Name",
+    "please_select_ship_code": "Please select a ship code",
+    "please_enter_ship_name": "Please enter the ship name",
+    "general_information": "General Information",
+    "ship_type": "Ship Type",
+    "please_select_ship_type": "Please select a ship type",
+    "inmarsat": "Inmarsat",
+    "please_enter_inmarsat": "Please enter Inmarsat",
+    "shipping_line": "Shipping Line",
+    "please_select_shipping_line": "Please select a shipping line",
+    "lloyd": "Lloyd",
+    "please_enter_lloyd": "Please enter Lloyd",
+    "nation_cd": "Nation CD",
+    "please_enter_nation_cd": "Please enter Nation CD",
+    "imo": "IMO",
+    "please_select_imo": "Please select IMO",
+    "call_sign": "Call Sign",
+    "please_enter_call_sign": "Please enter Call Sign",
+    "capacity": "Capacity",
+    "max_tue_teu": "Max. TUE (TEU)",
+    "please_enter_max_tue": "Please enter Max. TUE (TEU)",
+    "max_deck_teu": "Max. Row of Deck",
+    "please_enter_max_deck": "Please enter Max. Row of Deck",
+    "summer_draft": "Summer Draft",
+    "please_enter_summer_draft": "Please enter Summer Draft",
+    "max_row_hold": "Max. Row of Hold",
+    "please_enter_max_hold": "Please enter Max. Row of Hold",
+    "grt": "GRT",
+    "please_enter_grt": "Please enter GRT",
+    "top_tier_height": "Top Tier Height",
+    "please_enter_top_tier_height": "Please enter Top Tier Height",
+    "dwt": "DWT",
+    "please_enter_dwt": "Please enter DWT",
+    "max_row_define": "Max. Row Define",
+    "please_enter_max_define": "Please enter Max. Row Define",
+    "dimensions": "Dimensions",
+    "loa_m": "LOA (M)",
+    "please_enter_loa": "Please enter LOA (M)",
+    "antenna_height_m": "Antenna Height (M)",
+    "please_enter_antenna_height": "Please enter Antenna Height (M)",
+    "lob_m": "LOB (M)",
+    "please_enter_lob": "Please enter LOB (M)",
+    "depth": "Depth",
+    "please_enter_depth": "Please enter Depth",
+    "max_beam": "Max Beam",
+    "please_enter_max_beam": "Please enter Max Beam",
+    "rounding_service_hours": "Rounding Service Hours",
+    "save": "Save"
+  },
+  "getDomesticOrForeignOptions": {
+    "local": "Local",
+    "foreign": "Foreign"
   }
 }

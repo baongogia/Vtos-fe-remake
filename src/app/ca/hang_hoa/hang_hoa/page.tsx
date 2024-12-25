@@ -81,6 +81,11 @@ const Commodity: React.FC = () => {
         newErrors.push("cmdCD");
         isValid = false;
       }
+      // Apply validation checks
+      if (!validateField(t("commodityName"), data.cmdName, true)) {
+        newErrors.push("cmdName");
+        isValid = false;
+      }
       // if (!validateField(t("commodityName"), data.cmdName, true)) {
       //   newErrors.push("cmdName");
       //   isValid = false;
@@ -118,7 +123,7 @@ const Commodity: React.FC = () => {
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
         const updatedRows = prev.filter(
-          (row) => row.cmdCD !== event.data.cmdCD
+          (row) => row.id !== event.data.id
         );
         updatedRows.push(event.data);
 
@@ -237,8 +242,6 @@ const Commodity: React.FC = () => {
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
         if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -385,7 +388,7 @@ const Commodity: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Add Rows"
+        title="Thêm dòng mới"
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}

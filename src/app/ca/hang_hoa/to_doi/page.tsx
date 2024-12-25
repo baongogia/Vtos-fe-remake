@@ -121,9 +121,7 @@ const WorkerTeam: React.FC = () => {
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.wGroupCD !== event.data.wGroupCD
-        );
+        const updatedRows = prev.filter((row) => row.id !== event.data.id);
         updatedRows.push(event.data);
 
         // Detect duplicates by cusCDacross all rows
@@ -282,7 +280,7 @@ const WorkerTeam: React.FC = () => {
             })
           );
           toast.success(
-            mes("success.newWorkerGroupAdded", { count: newRows.length })
+            mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
 
@@ -302,7 +300,7 @@ const WorkerTeam: React.FC = () => {
             })
           );
           toast.success(
-            mes("success.wGroupUpdated", { count: updatedRows.length })
+            mes("success.rowsAdded", { count: updatedRows.length })
           );
         }
 
