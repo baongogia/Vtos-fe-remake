@@ -13,10 +13,12 @@ import ShipInformation from "./ShipInformation";
 import ShipPlan from "./ShipPlan";
 import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
 import { useState } from "react";
+import CVesselVoySelect from "@/components/basicUI/CapiSelect/VesselVoySelect";
 
 function ShipArrivalInformation() {
   const t = useTranslations("ShipArrivalInformation");
   const [selectedShipCD, setSelectedShipCD] = useState<string | null>(null);
+  const [selectShipYear, setSelectShipYear] = useState<number | null>(null);
   const items: TabsProps["items"] = [
     {
       key: "1",
@@ -64,15 +66,18 @@ function ShipArrivalInformation() {
                     height: "36px",
                   }}
                   shipCD={selectedShipCD}
+                  onChange={(value) => setSelectShipYear(value)}
                 />
               </Col>
               <Col span={8}>
-                <Cselect
+                <CVesselVoySelect
                   label="Chuyến"
                   style={{
                     width: "100%",
                     height: "36px",
                   }}
+                  shipCD={selectedShipCD}
+                  shipYear={selectShipYear}
                 />
               </Col>
               <Col span={8}>

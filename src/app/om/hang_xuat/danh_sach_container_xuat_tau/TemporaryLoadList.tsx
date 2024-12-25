@@ -281,7 +281,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
+      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
     );
   }, []);
 
@@ -1261,7 +1261,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <InputSearch
                   placeholder={t("search")}
-                  id="filter-text-box"
+                  id="filter-text-boxs"
                   onInput={onFilterTextBoxChanged}
                 />
                 <div
