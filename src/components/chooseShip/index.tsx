@@ -139,7 +139,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     {
       headerName: t("year"),
       field: "shipYear",
-      width: 100,
+      width: 110,
       editable: false,
       sortable: true,
     },

@@ -237,8 +237,8 @@ function ReeferList() {
             className="from-quey"
             layout="vertical"
           >
-            <Row gutter={12}>
-              <Col className="gutter-row" span={2}>
+            <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
+              <Col className="gutter-row" span={1.5}>
                 <CcheckBox checked={isChecked} onChange={onChange}>
                   {t("saveyard")}
                 </CcheckBox>

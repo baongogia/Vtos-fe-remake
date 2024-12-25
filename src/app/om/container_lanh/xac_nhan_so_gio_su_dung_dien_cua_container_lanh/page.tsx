@@ -298,7 +298,7 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={3.5}>
                   <Form.Item name="">
                     <CoperatorSelect
                       isAll
@@ -315,13 +315,13 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={2.5}>
                   <Button
                     htmlType="submit"
                     className="query-button"
                     icon={<AiOutlineLoading3Quarters />}
                     style={{
-                      padding: "18px",
+                      height: 36,
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
                       fontWeight: "bold",

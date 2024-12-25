@@ -34,12 +34,16 @@ export default function Page() {
         {/* Title */}
         <svg style={{ scale: 2.5 }} viewBox="0 0 500 20">
           <defs>
-            <linearGradient id="gradient" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="5%" stop-color="#264d90" />
-              <stop offset="95%" stop-color="#1ccee5" />
+            <linearGradient id="gradient1" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="15%" stopColor="#264d90" />
+              <stop offset="95%" stopColor="#1ccee5" />
+            </linearGradient>
+            <linearGradient id="gradient2" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="5%" stopColor="#264d90" />
+              <stop offset="95%" stopColor="#1ccee5" />
             </linearGradient>
             <pattern
-              id="wave"
+              id="wave1"
               x="0"
               y="0"
               width="120"
@@ -47,10 +51,70 @@ export default function Page() {
               patternUnits="userSpaceOnUse"
             >
               <path
-                id="wavePath"
+                id="wavePath1"
                 d="M-40 9 Q-30 7 -20 9 T0 9 T20 9 T40 9 T60 9 T80 9 T100 9 T120 9 V20 H-40z"
-                mask="url(#mask)"
-                fill="url(#gradient)"
+                mask="url(#mask1)"
+                fill="url(#gradient1)"
+              />
+            </pattern>
+          </defs>
+          <text
+            textAnchor="middle"
+            x="250"
+            y="15"
+            fontSize="17"
+            fill="url(#wave1)"
+            fontWeight={600}
+            style={{
+              textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            }}
+          >
+            Ship Planning
+          </text>
+          <text
+            textAnchor="middle"
+            x="250"
+            y="15"
+            style={{
+              textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            }}
+            fontSize="17"
+            fill="url(#gradient2)"
+            fillOpacity="0.9"
+            fontWeight={600}
+          >
+            Ship Planning
+          </text>
+        </svg>
+        {/* Wave */}
+        <svg
+          style={{
+            scale: 2.5,
+            position: "absolute",
+            transform: "rotateX(-110deg)",
+            top: "53%",
+            left: 7,
+          }}
+          viewBox="0 0 500 20"
+        >
+          <defs>
+            <linearGradient id="gradient3" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="5%" stopColor="#264d90" />
+              <stop offset="95%" stopColor="#1ccee5" />
+            </linearGradient>
+            <pattern
+              id="wave2"
+              x="0"
+              y="0"
+              width="120"
+              height="20"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                id="wavePath2"
+                d="M-40 9 Q-30 7 -20 9 T0 9 T20 9 T40 9 T60 9 T80 9 T100 9 T120 9 V20 H-40z"
+                mask="url(#mask2)"
+                fill="url(#gradient3)"
               >
                 <animateTransform
                   attributeName="transform"
@@ -65,32 +129,28 @@ export default function Page() {
             </pattern>
           </defs>
           <text
-            text-anchor="middle"
+            textAnchor="middle"
             x="250"
             y="15"
-            font-size="17"
-            fill="url(#wave)"
-            fill-opacity="0.6"
+            fontSize="17"
+            fill="url(#wave2)"
+            fillOpacity="0.2"
             fontWeight={600}
-            style={{
-              textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
-            }}
           >
             Ship Planning
           </text>
           <text
-            text-anchor="middle"
+            textAnchor="middle"
             x="250"
             y="15"
-            font-size="17"
-            fill="url(#gradient)"
-            fill-opacity="0.4"
+            fontSize="17"
+            fill="url(#gradient3)"
+            fillOpacity="0.2"
             fontWeight={600}
           >
             Ship Planning
           </text>
         </svg>
-        {/* Name */}
       </div>
 
       {/* Animation when load */}

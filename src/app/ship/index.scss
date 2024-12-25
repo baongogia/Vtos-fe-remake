@@ -79,6 +79,9 @@
     }
   }
 }
+.test {
+  color: #264d90;
+}
 
 .group-container {
   .button-gap {
@@ -131,36 +134,6 @@
   &:after {
     right: -20px;
     transform: translate(50%, -50%);
-  }
-}
-@keyframes criss-cross-left {
-  0% {
-    left: -20px;
-  }
-  50% {
-    left: 50%;
-    width: 20px;
-    height: 20px;
-  }
-  100% {
-    left: 50%;
-    width: 150%;
-    height: 150%;
-  }
-}
-@keyframes criss-cross-right {
-  0% {
-    right: -20px;
-  }
-  50% {
-    right: 50%;
-    width: 20px;
-    height: 20px;
-  }
-  100% {
-    right: 50%;
-    width: 150%;
-    height: 150%;
   }
 }
 // Boat

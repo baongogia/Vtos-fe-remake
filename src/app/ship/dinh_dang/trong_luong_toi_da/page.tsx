@@ -165,7 +165,13 @@ function WeightMax() {
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: 12,
+              }}
+            >
               <InputSearch placeholder={t("search")} />
               <ActionButtons
                 onAdd={addRow}

@@ -71,7 +71,7 @@ function ReeferContainerMonitor() {
   }, []);
   useEffect(() => {
     fetchRFConfig();
-  }, []);
+  }, [fetchRFConfig]);
   const fetchReeferContMonitor = useCallback(
     async (
       oprCD: string = "",
@@ -413,6 +413,7 @@ function ReeferContainerMonitor() {
                     <Form.Item name="cBlock">
                       <CblockSelect
                         label="Block"
+                        allowClear
                         style={{ width: "100%", height: "36px" }}
                       />
                     </Form.Item>
@@ -420,7 +421,7 @@ function ReeferContainerMonitor() {
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="cArea">
                       <CareaSelect
-                        label="cArea"
+                        label={t("area")}
                         style={{ width: "100%", height: "36px" }}
                       />
                     </Form.Item>

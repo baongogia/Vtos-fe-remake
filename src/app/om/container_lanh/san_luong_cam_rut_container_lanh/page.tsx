@@ -389,7 +389,7 @@ function ReportReeferContOutput() {
                 </Row>
               </div>
               <div className="report-container__section2">
-                <h4 style={{ marginBottom: "12px" }}>{t("status")}</h4>
+                <h4 style={{ marginBottom: "12px" }}>{"F/E"}</h4>
                 <Row gutter={12}>
                   <Col className="gutter-row" span={8}>
                     <Form.Item name="status">
