@@ -44,36 +44,68 @@ export class SearchableSelectCellEditor {
       }
       this.select.appendChild(option);
     });
+    // Thêm option "Type to add..."
+    // Kiểm tra nếu cho phép thêm option mới
+    if (params.allowAddOption) {
+      // Thêm option "Type to add..."
+      const addNewOption = document.createElement("option");
+      addNewOption.value = "add-new";
+      addNewOption.text = "Type to add...";
+      this.select.appendChild(addNewOption);
+    }
 
     // Đặt giá trị ban đầu
     if (params.value) {
       this.select.value = params.value;
     }
-
-    // // Lắng nghe sự kiện khi chọn giá trị mới
-    // this.select.addEventListener("change", () => {
-    //   if (this.select.value === "") {
-    //     // Nếu chọn "Type to add...", hiển thị input để thêm mới
-    //     const inputValue = prompt("Enter new value:");
-    //     if (inputValue && !params.values.includes(inputValue)) {
-    //       const newOption = document.createElement("option");
-    //       newOption.value = inputValue;
-    //       newOption.text = inputValue;
-    //       this.select.appendChild(newOption);
-    //       this.select.value = inputValue; // Chọn giá trị mới
-    //       params.values.push(inputValue); // Cập nhật danh sách giá trị
-    //     }
-    //   }
-    // });
-    // Lắng nghe sự kiện khi chọn giá trị mới
+    // Lắng nghe sự kiện thay đổi dropdown
     this.select.addEventListener("change", () => {
-      if (params.onValueChange) {
+      if (this.select.value === "add-new" && params.allowAddOption) {
+        this.handleAddNewOption(params, isObjectArray);
+      } else if (params.onValueChange) {
         params.onValueChange(this.select.value); // Gọi callback để lưu state
       }
     });
+
     this.eGui.appendChild(this.select);
   }
+  // Hiển thị prompt để thêm option mới
+  // Xử lý thêm option mới
+  private handleAddNewOption(params: any, isObjectArray: boolean): void {
+    const newLabel = prompt("Enter a label for the new option:");
+    if (newLabel && newLabel.trim() !== "") {
+      // Tự động tạo value từ chữ cái đầu
+      const newValue = newLabel
+        .trim()
+        .split(" ")
+        .map((word) => word[0].toUpperCase())
+        .join("");
 
+      // Tạo option mới
+      const newOption = document.createElement("option");
+      newOption.value = newValue;
+      newOption.text = newLabel.trim();
+      this.select.insertBefore(newOption, this.select.lastChild);
+
+      // Tự động chọn giá trị vừa thêm
+      this.select.value = newValue;
+
+      // Thêm vào params.values nếu cần
+      if (isObjectArray && params.values) {
+        params.values.push({ label: newLabel.trim(), value: newValue });
+      } else if (params.values) {
+        params.values.push(newValue);
+      }
+
+      // Gọi callback để cập nhật giá trị
+      if (params.onValueChange) {
+        params.onValueChange(newValue);
+      }
+    } else {
+      // Quay lại giá trị trước đó nếu không thêm mới
+      this.select.value = params.value || "";
+    }
+  }
   getGui(): HTMLElement {
     return this.eGui;
   }

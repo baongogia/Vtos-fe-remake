@@ -30,6 +30,7 @@ function TerminalInformation() {
   const [terminalData, setTerminalData] =
     useState<dtoTerminalInformation | null>(null);
   const [loading, setLoading] = useState(true);
+  console.log(loading);
 
   const t = useTranslations("TerminalInformation");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -141,7 +142,7 @@ function TerminalInformation() {
         }
       } catch (error) {
         console.log(error);
-        
+
         toast.error("Error fetching terminal data");
       } finally {
         setLoading(false);
