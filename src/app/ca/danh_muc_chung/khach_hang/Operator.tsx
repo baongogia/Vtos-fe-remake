@@ -482,11 +482,12 @@ const Operator: React.FC = () => {
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
+        <input
+          type="number"
+          id="newRowsCountt"
           min={1}
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
+          onChange={(e) => setNewRowsCount(Number(e.target.value) || 1)}
           style={{ marginLeft: "5px" }}
         />
       </Modal>
