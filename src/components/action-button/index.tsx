@@ -90,8 +90,8 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
           <Popconfirm
             title={`${t("confirmDelete")} ${rowSelected} ${t("item")}`}
             onConfirm={onDelete}
-            okText="Yes"
-            cancelText="No"
+            okText={t("Yes")}
+            cancelText={t("No")}
             placement="bottom"
           >
             <Button

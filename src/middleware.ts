@@ -15,49 +15,16 @@ const submodules = [
   "/his",
   "/edi",
   "/rp",
-]; // Thêm tất cả phân hệ bạn cần
-// Define types for the permission structure
-// type Permission = {
-//   props: {
-//     rsname: string;
-//     scopes: string[];
-//   };
-// };
-// type JsonData = Permission[];
+];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  // const permissionCookie = req.cookies.get("permission")?.value;
   // Lấy submodule được lưu trữ từ cookie (nếu có)
   const savedSubmodule = req.cookies.get("submodule")?.value;
-
-  // let jsonData: JsonData;
-
-  // if (!permissionCookie) {
-  //   console.log("Permission cookie is missing.");
-  //   return NextResponse.redirect(new URL("/403", req.url));
-  // }
-
   const token = req.cookies.get("token")?.value;
   if (!token) {
     return NextResponse.redirect(new URL("/", req.url));
   }
-  // try {
-  //   const decodedPermission = JSON.parse(decodeURIComponent(permissionCookie));
-  //   jsonData = decodedPermission as JsonData;
-  // } catch (error) {
-  //   console.error("Error parsing permission cookie:", error);
-  //   return NextResponse.redirect(new URL("/403", req.url));
-  // }
-
-  // const rsnames = jsonData.map((perm) => perm.props.rsname);
-  // console.log(rsnames);
-
-  // // Check if `pathname` matches any `rsname`
-  // const hasPermission =
-  //   rsnames.some((rsname) => pathname.startsWith(`/${rsname}`)) ||
-  //   (savedSubmodule && pathname === savedSubmodule);
-
   // decode token, nếu lỗi thì đưa về login
   try {
     const base64Url = token.split(".")[1];
@@ -90,17 +57,12 @@ export function middleware(req: NextRequest) {
       const res = NextResponse.next();
       res.cookies.set("submodule", currentSubmodule, { path: "/" });
       return res;
-    } else if (savedSubmodule !== currentSubmodule) {
-      // Nếu người dùng cố gắng truy cập phân hệ khác, chuyển hướng về phân hệ ban đầu
-      return NextResponse.redirect(new URL("/403", req.url));
     }
+    // else if (savedSubmodule !== currentSubmodule) {
+    //   // Nếu người dùng cố gắng truy cập phân hệ khác, chuyển hướng về phân hệ ban đầu
+    //   return NextResponse.redirect(new URL("/403", req.url));
+    // }
   }
-  // if (!hasPermission) {
-  //   console.log(
-  //     `Pathname "${pathname}" does not match any rsname in permission data.`
-  //   );
-  //   return NextResponse.redirect(new URL("/403", req.url));
-  // }
   // Nếu không thỏa mãn điều kiện, cho phép yêu cầu tiếp tục
   return NextResponse.next();
 }

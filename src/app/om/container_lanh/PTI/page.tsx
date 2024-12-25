@@ -318,7 +318,7 @@ const PTI: React.FC = () => {
   return (
     <div className="pti-container">
       <Modal
-        title="Add Rows"
+        title="Thêm dòng mới"
         visible={isModalVisible}
         onCancel={handleModalCancel}
       >

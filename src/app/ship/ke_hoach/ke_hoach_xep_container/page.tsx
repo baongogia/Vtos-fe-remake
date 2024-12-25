@@ -601,7 +601,7 @@ export default function ContainerLoadingPlan() {
       setIsModalOpen(true);
     }
   };
-  const [rowData,setRowData] = useState<dtoCntrDetails[]>([
+  const [rowData, setRowData] = useState<dtoCntrDetails[]>([
     {
       id: "101",
       cntrNo: "XTOI1111112",
@@ -1275,83 +1275,85 @@ export default function ContainerLoadingPlan() {
       </div>
       {/* Modal */}
       {isModalOpen && (
-        <Draggable
-          handle={`.draggable-handle ${isAnimating ? "hidden" : ""}`}
-          defaultPosition={{
-            x: window.innerWidth / 2 - 500,
-            y: window.innerHeight - 2300,
-          }}
-        >
-          <div
-            ref={modalRef}
-            className={`draggable-modal draggable-handle`}
-            onClick={(e) => e.stopPropagation()}
+        <div className="shipModal">
+          <Draggable
+            handle={`.draggable-handle ${isAnimating ? "hidden" : ""}`}
+            defaultPosition={{
+              x: window.innerWidth / 2 - 500,
+              y: window.innerHeight - 2300,
+            }}
           >
             <div
-              onClick={toggleModal}
-              style={{ float: "right", cursor: "pointer" }}
-              className=""
+              ref={modalRef}
+              className={`draggable-modal draggable-handle`}
+              onClick={(e) => e.stopPropagation()}
             >
-              <IoMdClose size={20} />
-            </div>
-            <Row style={{ marginTop: "30px" }} gutter={12}>
-              <Col span={12}>
-                <Cselect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder="VNHAP"
-                />
-              </Col>
-              <Col span={6}>
-                <Cselect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder="Area"
-                />
-              </Col>
-              <Col span={6}>
-                <Cselect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder="Position"
-                />
-              </Col>
-            </Row>
+              <div
+                onClick={toggleModal}
+                style={{ float: "right", cursor: "pointer" }}
+                className=""
+              >
+                <IoMdClose size={20} />
+              </div>
+              <Row style={{ marginTop: "30px" }} gutter={12}>
+                <Col span={12}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="VNHAP"
+                  />
+                </Col>
+                <Col span={6}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="Area"
+                  />
+                </Col>
+                <Col span={6}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="Position"
+                  />
+                </Col>
+              </Row>
 
-            <Row style={{ marginTop: "12px" }} gutter={12}>
-              <Col span={12}>
-                <Row gutter={12}>
-                  {select("All")}
-                  {select("20'")}
-                  {select("20H")}
-                  {select("40'")}
-                  {select("40H")}
-                  {select("45'")}
-                </Row>
-              </Col>
-              <Col span={6}>
-                <Cselect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder="Block"
-                />
-              </Col>
-              <Col span={6}>
-                <Cselect
-                  style={{ width: "100%", height: "36px" }}
-                  placeholder="Bay"
-                />
-              </Col>
-            </Row>
+              <Row style={{ marginTop: "12px" }} gutter={12}>
+                <Col span={12}>
+                  <Row gutter={12}>
+                    {select("All")}
+                    {select("20'")}
+                    {select("20H")}
+                    {select("40'")}
+                    {select("40H")}
+                    {select("45'")}
+                  </Row>
+                </Col>
+                <Col span={6}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="Block"
+                  />
+                </Col>
+                <Col span={6}>
+                  <Cselect
+                    style={{ width: "100%", height: "36px" }}
+                    placeholder="Bay"
+                  />
+                </Col>
+              </Row>
 
-            <div style={{ marginTop: "12px" }}>
-              <AgGridComponent
-                rowData={rowData}
-                columnDefs={columnDefs}
-                gridRef={gridRef}
-                onSelectionChanged={onSelectionChanged}
-                maxRowsVisible={5.4}
-                columnFlex={0}
-              />
+              <div style={{ marginTop: "12px" }}>
+                <AgGridComponent
+                  rowData={rowData}
+                  columnDefs={columnDefs}
+                  gridRef={gridRef}
+                  onSelectionChanged={onSelectionChanged}
+                  maxRowsVisible={5.4}
+                  columnFlex={0}
+                />
+              </div>
             </div>
-          </div>
-        </Draggable>
+          </Draggable>
+        </div>
       )}
     </>
   );

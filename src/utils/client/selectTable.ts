@@ -12,6 +12,18 @@ export class SearchableSelectCellEditor {
     this.select.style.height = "100%";
     this.select.style.padding = "18px";
 
+    // Xử lý danh sách giá trị
+    const isObjectArray =
+      Array.isArray(params.values) && typeof params.values[0] === "object";
+    const values = isObjectArray
+      ? (params.values as { label: string; value: string }[])
+      : (params.values as string[]);
+
+    // Thêm tùy chọn rỗng
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.text = ""; // Hiển thị trống
+    this.select.appendChild(emptyOption);
     // Tạo option "Type to add..." (dùng như một ô nhập tạm thời)
     const inputOption = document.createElement("option");
     inputOption.value = "";
@@ -20,11 +32,16 @@ export class SearchableSelectCellEditor {
     inputOption.hidden = true; // Không hiển thị trong dropdown
     this.select.appendChild(inputOption);
 
-    // Thêm các giá trị ban đầu vào select
-    (params.values as string[]).forEach((value) => {
+    // Thêm các giá trị vào select
+    values.forEach((item) => {
       const option = document.createElement("option");
-      option.value = value;
-      option.text = value;
+      if (isObjectArray) {
+        option.value = (item as { label: string; value: string }).value;
+        option.text = (item as { label: string; value: string }).label;
+      } else {
+        option.value = item as string;
+        option.text = item as string;
+      }
       this.select.appendChild(option);
     });
 

@@ -130,9 +130,7 @@ const Operator: React.FC = () => {
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.cusCD !== event.data.cusCD
-        );
+        const updatedRows = prev.filter((row) => row.id !== event.data.id);
         updatedRows.push(event.data);
 
         // Detect duplicates by cusCDacross all rows
@@ -461,7 +459,7 @@ const Operator: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Add Rows"
+        title="Thêm dòng mới"
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}

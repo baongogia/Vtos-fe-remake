@@ -1,4 +1,5 @@
 export interface dtoCustomer {
+  id?: string;
   cusCD: string;
   cusName?: string | null;
   staffCD?: string | null;

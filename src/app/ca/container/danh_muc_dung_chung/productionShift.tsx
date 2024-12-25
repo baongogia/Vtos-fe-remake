@@ -10,12 +10,13 @@ import {
   getDmgCode,
   updateDmgCode,
 } from "@/services/ca/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { InputNumber, Modal } from "antd";
-import moment from "moment";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -140,10 +141,9 @@ const ProductionShift: React.FC = () => {
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.gnrlCode !== event.data.gnrlCode
-        );
+        const updatedRows = prev.filter((row) => row.id !== event.data.id);
         updatedRows.push(event.data);
+        console.log(updatedRows);
 
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.gnrlCode);
@@ -155,7 +155,10 @@ const ProductionShift: React.FC = () => {
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+          });
         }
         return updatedRows;
       });
@@ -182,32 +185,28 @@ const ProductionShift: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName: t("fromTime"),
         editable: true,
-        cellEditor: "agDateCellEditor",
-        valueFormatter: (params) => moment(params.value).format("YYYY-MM-DD"), // Format display
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
-          // Setting the editor parameters to limit and format the date input
-          min: moment().startOf("day").toISOString(),
-          max: moment().add(1, "year").endOf("day").toISOString(),
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
         },
-        valueParser: (params) => {
-          const parsedDate = moment(params.newValue, "YYYY-MM-DD", true);
-          return parsedDate.isValid() ? parsedDate.toDate() : params.newValue;
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
       {
         field: "toTime",
         headerName: t("toTime"),
         editable: true,
-        cellEditor: "agDateCellEditor",
-        valueFormatter: (params) => moment(params.value).format("YYYY-MM-DD"), // Format display
+        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
-          // Setting the editor parameters to limit and format the date input
-          min: moment().startOf("day").toISOString(),
-          max: moment().add(1, "year").endOf("day").toISOString(),
+          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
         },
-        valueParser: (params) => {
-          const parsedDate = moment(params.newValue, "YYYY-MM-DD", true);
-          return parsedDate.isValid() ? parsedDate.toDate() : params.newValue;
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
     ],
@@ -227,121 +226,127 @@ const ProductionShift: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
-      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.gnrlCode === row.gnrlCode);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoDmgCode[]);
-
-      // Check if there are any duplicate cusCDentries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.gnrlCode === row.gnrlCode && existingRow !== row
-        )
-      );
-
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.gnrlCode }))
+    if (gridRef.current) {
+      gridRef.current.api.stopEditing();
+      if (editedRows.length > 0) {
+        // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
+        const uniqueEditedRows = editedRows.reduce((acc, row) => {
+          const exists = acc.some((r) => r.gnrlCode === row.gnrlCode);
+          console.log("a", exists);
+          if (!exists) acc.push(row);
+          return acc;
+        }, [] as dtoDmgCode[]);
+        const allCodes = new Set(rowDataTemp.map((row) => row.gnrlCode));
+        // Dòng mới: Không có trong danh sách mã hiện tại
+        const newRowss = uniqueEditedRows.filter(
+          (row) => !allCodes.has(row.gnrlCode)
         );
-        toast.error(mes("error.duplicateIDs"));
-        return;
-      }
-      const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
-        (row) =>
-          !rowDataTemp.some((existing) => existing.gnrlCode === row.gnrlCode)
-      );
-      const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.gnrlCode === row.gnrlCode
+
+        // Kiểm tra trùng lặp trong các dòng mới
+        const duplicateRows = newRowss.filter(
+          (row, index, self) =>
+            self.findIndex((r) => r.gnrlCode === row.gnrlCode) !== index
         );
-        if (isUpdated && !updatedRowIds.has(row.gnrlCode)) {
-          updatedRowIds.add(row.gnrlCode);
-          return true;
+        if (duplicateRows.length > 0) {
+          setValidationErrors(
+            duplicateRows.map((row) => mes("duplicateID", { id: row.gnrlCode }))
+          );
+          toast.error(mes("error.duplicateIDs"));
+          return;
         }
-        return false;
-      });
-      console.log(updatedRows);
+        const updatedRowIds = new Set<string>();
+        const newRows = editedRows.filter(
+          (row) => !rowDataTemp.some((existing) => existing.id === row.id)
+        );
+        const updatedRows = editedRows.filter((row) => {
+          const isUpdated = rowDataTemp.some(
+            (existing) => existing.id === row.id
+          );
+          
+          if (isUpdated && !updatedRowIds.has(row.gnrlCode)) {
+            updatedRowIds.add(row.gnrlCode);
+            return true;
+          }
+          return false;
+        });
 
-      try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        try {
+          // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+          const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
-        if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
+          if (invalidRows.length > 0) {
+            toast.error(mes("error.invalidData"));
 
-          // Đánh dấu lỗi cho các dòng không hợp lệ
+            // Đánh dấu lỗi cho các dòng không hợp lệ
+            setRowData((prevRowData) =>
+              prevRowData.map((row) =>
+                invalidRows.some(
+                  (invalidRow) => invalidRow.gnrlCode === row.gnrlCode
+                )
+                  ? { ...row, isError: true, isSaved: false }
+                  : row
+              )
+            );
+            return; // Dừng lại nếu có lỗi
+          }
+
+          // Xử lý thêm các hàng mới
+          if (newRows.length > 0) {
+            await Promise.all(
+              newRows.map(async (row) => {
+                const newRow = {
+                  gnrlType: row.gnrlType,
+                  gnrlCode: row.gnrlCode,
+                  damageChk: row.damageChk,
+                  gnrlNm: `${row.fromTime} - ${row.toTime}`,
+                };
+                await addDmgCode(newRow);
+              })
+            );
+            toast.success(
+              mes("success.newCustomersAdded", { count: newRows.length })
+            );
+          }
+
+          // Xử lý cập nhật các hàng đã có
+          if (updatedRows.length > 0) {
+            await Promise.all(
+              updatedRows.map(async (row: any) => {
+                // Define `row` with the required fields for update
+                const updatedRow = {
+                  gnrlType: "SHI",
+                  gnrlCode: row.gnrlCode,
+                  gnrlNm: `${row.fromTime} - ${row.toTime}`,
+                };
+                await updateDmgCode(row.id, updatedRow);
+              })
+            );
+            toast.success(
+              mes("success.customersUpdated", { count: updatedRows.length })
+            );
+          }
+
+          // Sau khi lưu thành công, đặt lại cờ cho các dòng
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some(
-                (invalidRow) => invalidRow.gnrlCode === row.gnrlCode
+              editedRows.some(
+                (editedRow) => editedRow.gnrlCode === row.gnrlCode
               )
-                ? { ...row, isError: true, isSaved: false }
+                ? { ...row, isError: false, isSaved: true }
                 : row
             )
           );
-          return; // Dừng lại nếu có lỗi
+          setEditedRows([]);
+          setDuplicateCusIDs([]);
+          fetchDataCus();
+        } catch (error: any) {
+          const errorMessage =
+            error.response?.data?.message || error.message || "Unknown error";
+          toast.error(mes("error.processingRows", { error: errorMessage }));
         }
-
-        // Xử lý thêm các hàng mới
-        if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              const newRow = {
-                gnrlType: row.gnrlType,
-                gnrlCode: row.gnrlCode,
-                damageChk: row.damageChk,
-                gnrlNm: `${row.fromTime} - ${row.toTime}`,
-              };
-              await addDmgCode(newRow);
-            })
-          );
-          toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
-          );
-        }
-
-        // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
-          await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow = {
-                gnrlType: "SHI",
-                gnrlCode: row.gnrlCode,
-                gnrlNm: `${row.fromTime} - ${row.toTime}`,
-              };
-              await updateDmgCode(row.id, updatedRow);
-            })
-          );
-          toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
-          );
-        }
-
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.gnrlCode === row.gnrlCode)
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
-      } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+      } else {
+        toast.info(mes("info.noChanges"));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
-    } else {
-      toast.info(mes("info.noChanges"));
     }
   }, [editedRows, rowDataTemp, validateRowData, mes]);
 
@@ -400,16 +405,16 @@ const ProductionShift: React.FC = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
