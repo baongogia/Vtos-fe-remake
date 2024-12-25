@@ -154,6 +154,11 @@ const CancelVesselTransfer: React.FC = () => {
           tripExOut: `${row.imVoy || ""}/${row.exVoy || ""}`,
         }));
         setRowData(modifiedData);
+        if (modifiedData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -438,6 +443,7 @@ const CancelVesselTransfer: React.FC = () => {
                   <Row
                     style={{
                       display: "flex",
+                      flexWrap: "wrap",
                       justifyContent: "space-between",
                     }}
                     gutter={12}
@@ -532,7 +538,11 @@ const CancelVesselTransfer: React.FC = () => {
                           <h4>{item.title}</h4>
                           <Form.Item name={item.name} style={{ margin: 0 }}>
                             <Radio.Group
-                              style={{ display: "flex", gap: "12px" }}
+                              style={{
+                                display: "flex",
+                                gap: "12px",
+                                flexWrap: "wrap",
+                              }}
                             >
                               {item.options.map((option, idx) => (
                                 <Radio

@@ -1,8 +1,29 @@
-.modal-container {
+.printmap {
+  background-color: rgba(0, 204, 255, 0.5);
+  width: calc(94.7vw / 2);
+  border-top: 2px solid rgba(0, 204, 255, 0.5);
+  border-bottom: 2px solid rgba(0, 204, 255, 0.5);
+  border-left: 2px solid rgba(0, 204, 255, 0.5);
+  height: 90.5vh;
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
   position: relative;
-  &__search {
-    position: absolute;
-    top: 60px;
-    right: 24px;
+  &__part2 {
+    background-color: rgba(175, 172, 190, 0.5);
+    border-top: 2px solid rgba(0, 204, 255, 0.5);
+    border-bottom: 2px solid rgba(0, 204, 255, 0.5);
+    border-right: 2px solid rgba(0, 204, 255, 0.5);
+    width: calc(94.7vw / 2);
+    height: 90.5vh;
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
   }
 }

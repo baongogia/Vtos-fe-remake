@@ -162,6 +162,11 @@ const TemporaryImportForReExport: React.FC = () => {
           tripExOut: `${row.imVoy || ""}/${row.exVoy || ""}`,
         }));
         setRowData(modifiedData);
+        if (modifiedData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -566,7 +571,11 @@ const TemporaryImportForReExport: React.FC = () => {
                           <h4>{item.title}</h4>
                           <Form.Item name={item.name}>
                             <Radio.Group
-                              style={{ display: "flex", gap: "12px" }}
+                              style={{
+                                display: "flex",
+                                gap: "12px",
+                                flexWrap: "wrap",
+                              }}
                             >
                               {item.options.map((option, idx) => (
                                 <Radio

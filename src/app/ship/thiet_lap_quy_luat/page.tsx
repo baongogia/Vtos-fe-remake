@@ -18,6 +18,12 @@ export interface Setting {
 const Setting: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<Setting[]>([]); // Track các dòng đã được chỉnh sửa
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   const [rowData, setRowData] = useState<Setting[]>([
     { terminal: "Terminal 1", code: "Code A", dienGai: "Description 1" },
     { terminal: "Terminal 2", code: "Code B", dienGai: "Description 2" },
@@ -138,11 +144,13 @@ const Setting: React.FC = () => {
               onAdd={addRow}
               onDelete={deleteRow}
               onSave={onSave}
+              rowSelected={rowSelected}
             />
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={1}
