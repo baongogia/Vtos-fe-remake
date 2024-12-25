@@ -472,6 +472,7 @@ const StowageBayPlan: React.FC = () => {
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
+          allowAddOption: true, // Cho phép thêm option mới
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -587,6 +588,7 @@ const StowageBayPlan: React.FC = () => {
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: modeOptions,
+          allowAddOption: true, // Cho phép thêm option mới
         },
         valueFormatter: (params) => {
           const found = modeOptions.find((item) => item.value === params.value);
