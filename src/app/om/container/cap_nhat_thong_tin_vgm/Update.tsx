@@ -7,7 +7,7 @@ import { SaveOutlined } from "@ant-design/icons";
 import { Button, Col, Divider, Form, Row } from "antd";
 import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/services/om/api";
 import TextArea from "antd/es/input/TextArea";
 import { toast } from "react-toastify";
+import dayjs from "dayjs";
 
 // interface FormValues {
 //   cntrNo?: string;
@@ -29,6 +30,8 @@ const UpdateVGMInfor = () => {
   const [container, setContainer] = useState<dtoVGMInforUpdate | undefined>();
   const [vermassID, setVermassID] = useState("");
   const [cntrDetailID, setCntrDetailID] = useState("");
+  const [cntrDetailCD, setCntrDetailCD ] = useState("");
+  const [cntrClassCD , setCntrClassCD  ] = useState("");
   const [vgm, setVGM] = useState(false);
   // const [formValues, setFormValues] = useState<FormValues>({});
 
@@ -52,12 +55,18 @@ const UpdateVGMInfor = () => {
           if (!Array.isArray(data)) {
             const formattedContainer = {
               vermassInfoId: data?.vermassInfoId,  // Ensure safe access using optional chaining
-              cntrDetailId: data?.cntrDetailId || null,
+              cntrDetailId: data?.cntrDetailId,
+              cntrDetailCD : data?.cntrDetailCD ,
               pod: data?.pod || "",
               localSZTP: data?.localSZTP || "",
-              tauNamChuyen: data?.tauNamChuyen || "",
+              shipCD: data?.shipCD || "",
+              shipYear: data?.shipYear || "",
+              shipVoy: data?.shipVoy || "",
+              cntrClass: data?.cntrClass || "",
+              cntrClassCD: data?.cntrClassCD ,
               isoSZTP: data?.isoSZTP || "",
-              imExVoy: data?.imExVoy || "",
+              imVoy: data?.imVoy || "",
+              exVoy: data?.exVoy || "",
               status: data?.status || "",
               sealNo: data?.sealNo || "",
               sealNo1: data?.sealNo1 || "",
@@ -70,7 +79,7 @@ const UpdateVGMInfor = () => {
               refNo: data?.refNo || "",
               staffCD: data?.staffCD || "",
               companyName: data?.companyName || "",
-              weighDate: data?.weighDate || "",
+              weighDate: data?.weighDate || dayjs,
               weighMethod: data?.weighMethod || "",
               address: data?.address || "",
               city: data?.city || "",
@@ -82,6 +91,8 @@ const UpdateVGMInfor = () => {
             form.setFieldsValue(formattedContainer);
             setVermassID(data?.vermassInfoId || null);  // Safe access
             setCntrDetailID(data?.cntrDetailId || null);  // Safe access
+            setCntrDetailCD(data?.cntrDetailCD  || null);  // Safe access
+            setCntrClassCD(data?.cntrClassCD  || null);  // Safe access
             setVGM(data?.vgm || false);  // Safe access
           } else {
             toast.error(mes("error.undefineCtn"));
@@ -98,28 +109,28 @@ const UpdateVGMInfor = () => {
     []
   );
 
-  // const [containerNumber, setContainerNumber] = useState<string>("");
+  const [containerNumber, setContainerNumber] = useState<string>("");
 
-  // useEffect(() => {
-  //   const setFormValues = async () => {
-  //     // Lấy giá trị `cntrNo` từ form
-  //     const currentCntrNo = form.getFieldValue("cntrNo");
-  //     setContainerNumber(currentCntrNo);
-  //     console.log(currentCntrNo);
+  useEffect(() => {
+    const setFormValues = async () => {
+      // Lấy giá trị `cntrNo` từ form
+      const currentCntrNo = form.getFieldValue("cntrNo");
+      setContainerNumber(currentCntrNo);
+      console.log(currentCntrNo);
 
-  //     // Kiểm tra nếu `container` có dữ liệu
-  //     if (container) {
-  //       form.resetFields(); // Reset form trước khi set giá trị mới
+      // Kiểm tra nếu `container` có dữ liệu
+      if (container) {
+        form.resetFields(); // Reset form trước khi set giá trị mới
 
-  //       // Gán dữ liệu từ `container` vào form
-  //       await form.setFieldsValue({
-  //         ...container,
-  //       });
-  //     }
-  //   };
+        // Gán dữ liệu từ `container` vào form
+        await form.setFieldsValue({
+          ...container,
+        });
+      }
+    };
 
-  //   setFormValues();
-  // }, [container, form]);
+    setFormValues();
+  }, [container, form]);
 
 
   const handleFormChange = () => {
@@ -141,8 +152,10 @@ const UpdateVGMInfor = () => {
       if (vermassID) {
         await updateVGMInforUpdate(vermassID, {
           ...formData,
-          cntrDetailID,
-          // vgm: vgm,
+          cntrDetailId: cntrDetailID,
+          cntrDetailCD: cntrDetailCD,
+          cntrClass: cntrClassCD,
+          vgm: vgm,
           cmdWeight: formData.cmdWeight,
           refNo: formData.refNo,
           staffCD: formData.staffCD,
@@ -203,7 +216,7 @@ const UpdateVGMInfor = () => {
               <CInputLabel
                 label={t("ctnNo")}
                 value="cntrNo"
-                // defaultValue={containerNumber}
+                defaultValue={containerNumber}
               />
             </Form.Item>
             <Button
@@ -304,8 +317,8 @@ const UpdateVGMInfor = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="cntrClassCD"
-                        name="cntrClassCD"
+                        id="cntrClass"
+                        name="cntrClass"
                       >
                         <CInputLabel label={t("direction")} disabled />
                       </Form.Item>

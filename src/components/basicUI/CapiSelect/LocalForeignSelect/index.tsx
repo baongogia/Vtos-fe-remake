@@ -1,6 +1,7 @@
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
 import "@/components/styles/CustomSelect.scss";
+import { useTranslations } from "next-intl"; // Import useTranslations
 
 type MySelectProps = Pick<
   SelectProps,
@@ -18,15 +19,15 @@ type MySelectProps = Pick<
   label?: string;
 };
 
-const getDomesticOrForeignOptions = () => {
+const getDomesticOrForeignOptions = (t: (key: string) => string) => {
   return [
     {
       value: "L",
-      label: "Local",
+      label: t("local"), // Translate "Local"
     },
     {
       value: "F",
-      label: "Foreign",
+      label: t("foreign"), // Translate "Foreign"
     },
   ];
 };
@@ -43,12 +44,15 @@ const CLFSelect: React.FC<MySelectProps> = ({
   mode,
   label,
 }) => {
-  const options = getDomesticOrForeignOptions();
+  const t = useTranslations("getDomesticOrForeignOptions"); // Hook for translations
+  const options = getDomesticOrForeignOptions(t);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
   }, [value]);
+
   return (
     <div
       className={`custom-select-container ${

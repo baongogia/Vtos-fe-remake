@@ -34,9 +34,10 @@ import moment from "moment";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 
 interface FormValues {
-  shipKeyFromForm?: string;
+  // shipKeyFromForm?: string;
   pod?: string;
   portCD?: string;
   fPod?: string;
@@ -52,8 +53,8 @@ interface FormValues {
   bookingNo?: string;
   cargoTypeCD?: string;
   stateMode?: string;
-  localSZPT?: number;
-  isoSZTP?: string;
+  localSZPT?: string[];
+  isoSZTP?: string[];
 }
 
 const ContainerListQuery: React.FC = () => {
@@ -85,16 +86,17 @@ const ContainerListQuery: React.FC = () => {
       bookingNo?: string,
       cargoTypeCD?: string,
       stateMode?: string,
-      localSZPT?: number,
-      isoSZTP?: string
+      localSZPT?: string[],
+      isoSZTP?: string[]
     ) => {
       if (!shipKeyFromForm) {
-        console.log(shipKeyFromForm);
-
-        toast.warning(mes("warning.selectShipFirst"));
+        if (!toast.isActive("selectShipFirst")) {
+          toast.warning(mes("warning.selectShipFirst"), {
+            toastId: "selectShipFirst",
+          });
+        }
         return;
       }
-
       try {
         // Tạo bộ lọc tìm kiếm dựa trên từ khóa
         const searchFilter: any = [];
@@ -194,17 +196,14 @@ const ContainerListQuery: React.FC = () => {
             type: FilterOperationType.InStrings,
             value: cargoTypeCD,
           });
-        const queryParams: any[] = [searchFilter];
-        if (localSZPT !== undefined) {
-          queryParams.push(localSZPT);
-        }
-        if (isoSZTP !== undefined) {
-          queryParams.push(isoSZTP);
-        }
         const responseContainers = await getContainerListQueryParams(
-          ...queryParams
+          searchFilter,
+          localSZPT, isoSZTP
         );
+        // Đảm bảo bạn truy cập đúng mảng dữ liệu
         setRowData(responseContainers.data.data);
+        // console.log(responseContainers.data);
+        // console.log(responseContainers.data.data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching customer data");
       }
@@ -212,7 +211,7 @@ const ContainerListQuery: React.FC = () => {
     [mes]
   );
 
-  const handleSelectShip = (selectedShip: any) => {
+  const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
@@ -253,6 +252,7 @@ const ContainerListQuery: React.FC = () => {
       { field: "cntrNo", headerName: t("containerNumber"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "classMode.className", headerName: t("class"), editable: false },
+      { field: "unno", headerName: "UNNO", editable: false },
       { field: "status", headerName: t("feType"), editable: false },
       { field: "localSZPT", headerName: t("size"), editable: false },
       { field: "isoSZTP", headerName: t("isoSize"), editable: false },
@@ -320,12 +320,20 @@ const ContainerListQuery: React.FC = () => {
     ],
     [t]
   );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+
   useEffect(() => {
     setIsClient(true);
   }, []);
@@ -560,7 +568,7 @@ const ContainerListQuery: React.FC = () => {
                     color: "#EFB008",
                     marginRight: "14px",
                   }}
-                  // onClick={() => fetchDataCus(searchTerm)}
+                // onClick={() => fetchDataCus(searchTerm)}
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>

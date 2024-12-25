@@ -3,7 +3,7 @@
 import CRadio from "@/components/basicUI/Cradio";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
-import { dtoVermassInfoCommand } from "@/model/om/container/vermassInfoCommand";
+import { dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
 import { getVGMQuery } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -26,10 +26,10 @@ import moment from "moment";
 import { Dayjs } from "dayjs";
 
 interface FormValues {
-  fromDate?: string | Dayjs;
-  toDate?: string | Dayjs;
-  updateTime?: boolean;
-  cntrNo?: string;
+  fromDate: string | Dayjs;
+  toDate: string | Dayjs;
+  updateTime: boolean;
+  cntrNo: string;
 }
 
 const QueryVGMInfor: React.FC = () => {
@@ -37,40 +37,35 @@ const QueryVGMInfor: React.FC = () => {
   const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData, setRowData] = useState<dtoVermassInfoCommand[]>([]);
+  const [rowData, setRowData] = useState<dtoVGMInforUpdate[]>([]);
   const [value, setValue] = useState<string | undefined>();
 
   const onChangeRadio = (e: RadioChangeEvent) => {
+    const selectedValue = e.target.value === "true"; // Chuyển đổi giá trị thành boolean
+    form.setFieldsValue({
+      updateTime: selectedValue,
+    });
     setValue(e.target.value);
   };
 
   const fetchDataCus = useCallback(
     async (
-      fromDate?: string,
-      toDate?: string,
-      updateTime?: boolean,
-      cntrNo?: string,
+      fromDate: string,
+      toDate: string,
+      updateTime: boolean,
+      cntrNo: string,
     ) => {
       try {
         const searchFilter: any = [];
-        const queryParams: any[] = [searchFilter];
-
-        if (fromDate !== undefined) {
-          queryParams.push(fromDate);
-        }
-        if (toDate !== undefined) {
-          queryParams.push(toDate);
-        }
-        if (updateTime !== undefined) {
-          queryParams.push(updateTime);
-        }
-        if (cntrNo !== undefined) {
-          queryParams.push(cntrNo);
-        }
         const res = await getVGMQuery(
-          ...queryParams
+          searchFilter,
+          fromDate,
+          toDate,
+          updateTime,
+          cntrNo,
+          // ...queryParams
         );
-        setRowData(res.data.data);
+        setRowData(res.data);
 
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
@@ -86,13 +81,14 @@ const QueryVGMInfor: React.FC = () => {
   const onFinish = (values: FormValues) => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
-    const cntrNo = form.getFieldValue("cntrNo");
+    const updateTime = form.getFieldValue("updateTime");
+    // const cntrNo = form.getFieldValue("cntrNo");
 
     fetchDataCus(
       fromDate,
       toDate,
-      values.updateTime,
-      cntrNo
+      updateTime,
+      values.cntrNo
     );
   };
 
@@ -113,8 +109,8 @@ const QueryVGMInfor: React.FC = () => {
       },
       { field: "cntrNo", headerName: t("containerNo"), editable: false },
       { field: "shipKey", headerName: t("shipKey"), editable: false },
-      { field: "line", headerName: t("line"), editable: false },
-      { field: "bookingNo", headerName: t("booking"), editable: false },
+      { field: "cntrClass", headerName: t("line"), editable: false },
+      { field: "shipKey", headerName: t("booking"), editable: false },
       { field: "country", headerName: t("country"), editable: false },
       { field: "city", headerName: t("city"), editable: false },
       { field: "cmdWeight", headerName: t("cmdWeight"), editable: false },
@@ -137,24 +133,32 @@ const QueryVGMInfor: React.FC = () => {
     [t]
   );
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   if (!isClient) {
     return null;
   }
 
   return (
-    <Form
-      form={form}
-      onFinish={onFinish}
-      className="from-quey"
-      layout="vertical"
+
+    <div
+      className="queryVGMInfor-container"
+      style={{ width: "100%", height: "100%" }}
     >
-      <div
-        className="queryVGMInfor-container"
-        style={{ width: "100%", height: "100%" }}
+      <Form
+        form={form}
+        onFinish={onFinish}
+        className="from-quey"
+        layout="vertical"
       >
         <div className="filter-container">
           <div style={{ width: "31%" }}>
-            <Form.Item name="updatedAt">
+            <Form.Item name="filterDateRange" style={{ width: "100%" }}>
               <CRangePicker
                 placeholder={[t("fromDate"), t("toDate")]}
                 className="input-field"
@@ -170,19 +174,20 @@ const QueryVGMInfor: React.FC = () => {
                     });
                   }
                 }}
+                style={{ width: "100%" }}
               />
             </Form.Item>
           </div>
           <div style={{ width: "31%" }}>
-            <Form.Item name="timeRadio">
+            <Form.Item name="">
               <Radio.Group
                 onChange={onChangeRadio}
                 value={value}
                 className="radioGroup"
-                defaultValue={null}
+                defaultValue="true"
               >
-                <CRadio value={"updatedAt"}>{t("updateTime")}</CRadio>
-                <CRadio value={"weightDate"}>{t("weightDate")}</CRadio>
+                <CRadio value="true">{t("updateTime")}</CRadio>
+                <CRadio value="false">{t("weightDate")}</CRadio>
               </Radio.Group>
             </Form.Item>
           </div>
@@ -212,11 +217,13 @@ const QueryVGMInfor: React.FC = () => {
             </Button>
           </div>
         </div>
-
+      </Form>
+      <div>
         <div style={{ marginBottom: "12px" }}>
           <InputSearch
             placeholder={t("search")}
-            onPressEnter={() => form.submit()}
+            id="filter-text-box"
+            onInput={onFilterTextBoxChanged}
           />
         </div>
         <AgGridComponent
@@ -226,7 +233,8 @@ const QueryVGMInfor: React.FC = () => {
           maxRowsVisible={12}
         />
       </div>
-    </Form>
+    </div>
+
   );
 };
 
