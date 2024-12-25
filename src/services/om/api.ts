@@ -175,8 +175,8 @@ export const updateVGMInforUpdate = (id: string, data: dtoVGMInforUpdate) => {
 
 export const getVGMQuery = (
   searchFilter: SearchFilter[] = [],
-  fromDate?: string,
-  toDate?: string,
+  fromDate: string,
+  toDate: string,
   updateTime?: boolean,
   cntrNo?: string,
 ) => {
@@ -189,13 +189,14 @@ export const getVGMQuery = (
     url += `&toDate=${toDate}`;
   }
   if (updateTime !== undefined) {
-    url += `&updateTime=${true}`;
+    url += `&updateTime=${updateTime}`;
   }
   if (cntrNo !== undefined) {
     url += `&cntrNo=${cntrNo}`;
   }
   return api.get(url);
 };
+
 export const updateListContainerExport2 = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/mnf-ld/${id}`, data);
 };
@@ -441,19 +442,18 @@ export const getLkhh = (searchFilter: SearchFilter[] = []) => {
 // truy van danh sach container - filter
 export const getContainerListQueryParams = (
   searchFilter: SearchFilter[] = [],
-  localSZPT?: number,
-  isoSZTP?: string
+  localSZPT?: string[],
+  isoSZTP?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
 
   let url = `/v1/om/all-cont-list?${queryString}`;
-  if (isoSZTP !== undefined) {
-    url += `&contProperty=${isoSZTP}`;
-  }
   if (localSZPT !== undefined) {
     url += `&contSize=${localSZPT}`;
   }
-
+  if (isoSZTP !== undefined) {
+    url += `&contProperty=${isoSZTP}`;
+  }
   return api.get(url);
 };
 //ds container xuất tàu tab1,2 param

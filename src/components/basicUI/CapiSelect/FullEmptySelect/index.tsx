@@ -22,6 +22,10 @@ type MySelectProps = Pick<
 const getDomesticOrForeignOptions = () => {
   return [
     {
+      value: null,
+      label: "*",
+    },
+    {
       value: "F",
       label: "Full",
     },

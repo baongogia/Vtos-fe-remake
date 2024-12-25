@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { getBlock } from "@/services/om/api"; // Assuming you have a service to fetch cargo types
-import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+import { Select } from "antd";
+import type { SelectProps } from "antd";
+import { getBlock } from "@/services/om/api";
 import "@/components/styles/CustomSelect.scss";
 
 type MySelectProps = Pick<
@@ -20,58 +21,52 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
-  value?: (string | null) | (string | null)[]; // Conditional support for single or array value
-  defaultValue?: (string | null) | (string | null)[]; // Conditional support for single or array defaultValue
-  onChange?: (value: (string | null) | (string | null)[], event?: any) => void; // Conditional support for single or array onChange
+  value?: (string | null)[]; // Hỗ trợ null
+  defaultValue?: (string | null)[]; // Hỗ trợ null
+  onChange?: (value: (string | null)[], event?: any) => void; // Hỗ trợ null
 };
 
-type blockData = {
+type BlockData = {
   blockName: string;
   blockCode: string;
 };
 
-const CblockSelect: React.FC<MySelectProps> = ({
+const CBlockSelect: React.FC<MySelectProps> = ({
   value,
   defaultValue,
   onChange,
   placeholder,
   disabled,
   style,
-  showSearch = true,
+  showSearch,
   className,
   mode,
   label,
+  allowClear = true,
   maxTagCount,
   maxTagPlaceholder,
 }) => {
-  const [blocks, setblocks] = useState<blockData[]>([]);
+  const [blocks, setBlocks] = useState<BlockData[]>([]);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValue, setSelectedValue] = useState<
-    (string | null) | (string | null)[]
-  >(mode === "multiple" ? [] : "");
 
-  useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
-  }, [value]);
-
-  const fetchlocks = async () => {
+  // Fetch data from API
+  const fetchBlocks = async () => {
     try {
       const res = await getBlock();
       const allData = res.data.data;
-      const formattedData: blockData[] = allData.map(
-        (block: { block: string }): blockData => ({
-          blockName: block.block || "",
-          blockCode: block.block || "",
-        })
-      );
-      setblocks(formattedData);
+      const formattedData: BlockData[] = allData.map((block: { block: string }) => ({
+        blockName: block.block || "",
+        blockCode: block.block || "",
+      }));
+      setBlocks(formattedData);
     } catch (error) {
-      console.error("Error fetching cargo type data:", error);
+      console.error("Error fetching block data:", error);
     }
   };
 
   useEffect(() => {
-    fetchlocks();
+    fetchBlocks();
   }, []);
 
   useEffect(() => {
@@ -79,22 +74,27 @@ const CblockSelect: React.FC<MySelectProps> = ({
   }, [value]);
 
   const handleChange = (selected: string | null | (string | null)[]) => {
-    let finalValue: (string | null) | (string | null)[] = null;
     if (Array.isArray(selected)) {
-      // For multiple mode, handle as array
-      finalValue = selected.filter(Boolean); // Filter out null/empty values
+      // Chế độ multiple
+      if (selected.includes(null)) {
+        // Nếu chọn '*', chỉ trả về null
+        setSelectedValues([null]);
+        onChange?.([null], null);
+      } else {
+        // Nếu không chọn '*', xử lý các giá trị còn lại
+        const filteredValues = selected.filter((val) => val !== null);
+        setSelectedValues(filteredValues);
+        onChange?.(filteredValues, null);
+      }
     } else {
-      // For single mode, just take the selected value
-      finalValue = selected || null; // Handle null case for single value
+      // Chế độ single
+      setSelectedValues([selected]);
+      onChange?.([selected], null);
     }
-    setSelectedValue(finalValue);
-    onChange?.(finalValue, null); // Trigger the parent's onChange
   };
 
-  // Set correct value based on mode
-  const valueToUse =
-    mode === "multiple" ? (Array.isArray(value) ? value : []) : value || null;
   const [isFocused, setIsFocused] = useState(false);
+
   return (
     <div
       className={`custom-select-container ${
@@ -103,10 +103,18 @@ const CblockSelect: React.FC<MySelectProps> = ({
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
-        allowClear
+        allowClear={allowClear}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={mode === "multiple" ? selectedValue : valueToUse} // Xử lý giá trị theo mode
+        options={[
+          { key: "0", value: null, label: "*" }, // "ALL"
+          ...blocks.map((block, index) => ({
+            key: `${block.blockCode}-${index}`,
+            value: block.blockName,
+            label: block.blockName,
+          })),
+        ]}
+        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
         onChange={(val) =>
           handleChange(
             mode === "multiple"
@@ -116,20 +124,12 @@ const CblockSelect: React.FC<MySelectProps> = ({
         }
         placeholder={placeholder}
         disabled={disabled}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-        style={style}
+        style={{ height: 36, ...style }}
         showSearch={showSearch}
         mode={mode}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         optionFilterProp="label"
-        options={[
-          { key: "0", value: null, label: "*" },
-          ...blocks.map((block, index) => ({
-            key: `${block.blockCode}-${index}`,
-            value: block.blockName,
-            label: block.blockName,
-          })),
-        ]}
         maxTagCount={maxTagCount} // Thêm maxTagCount
         maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
       />
@@ -137,4 +137,4 @@ const CblockSelect: React.FC<MySelectProps> = ({
   );
 };
 
-export default CblockSelect;
+export default CBlockSelect;
