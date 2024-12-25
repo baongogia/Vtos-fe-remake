@@ -126,3 +126,14 @@ export const getRow = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/yp-vno?${queryString}`);
 };
+
+//Tên tàu
+export const getVesselNameBerth = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/vessel-name?${queryString}`);
+};
+
+//Năm tàu theo chuyến
+export const getVesselYear = (shipCD: string) => {
+  return api.get(`/v1/om/vessel-year?shipCD=${shipCD}`);
+};

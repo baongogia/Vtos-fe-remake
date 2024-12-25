@@ -2,7 +2,7 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
-import { getEmptyContainer } from "@/services/cd/api";
+import { getCheckValidContEmpty, getEmptyContainer } from "@/services/cd/api";
 import { Button, Col, Form, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
@@ -21,6 +21,7 @@ function EmptyContainerReleaseChange() {
   // const [rowData, setRowData] = useState<dtoEmptyContainer>();
   const [form] = Form.useForm();
   const [formValid] = Form.useForm();
+  const [isValid, setIsValid] = useState(false);
 
   let count = 0;
   // API get số cont + số lệnh
@@ -85,6 +86,29 @@ function EmptyContainerReleaseChange() {
   const onFinish = (value: any) => {
     fetchCntr(value.cntrNo, value.soLenh, currentIndex);
   };
+
+  const checkValidCont = useCallback(async () => {
+    const cntrNo = formValid.getFieldValue("cntrNo");
+    const oprCD = form.getFieldValue("oprCD");
+    const localSZPT = form.getFieldValue("localSZPT");
+    if (!cntrNo) {
+      toast.warning(t("missingCntrNo"));
+      return;
+    }
+    try {
+      await getCheckValidContEmpty(cntrNo, oprCD, localSZPT);
+    } catch (error: any) {
+      if (error.response && error.response.data) {
+        const { statusCode } = error.response.data;
+        if (statusCode === 500) {
+          toast.error("Container không hợp lệ");
+        } else {
+          toast.error("Đã xảy ra lỗi không xác định");
+        }
+      }
+      setIsValid(false);
+    }
+  }, [formValid, t]);
 
   return (
     <div className="containerDataChange-container">
@@ -209,13 +233,13 @@ function EmptyContainerReleaseChange() {
 
                   {/* Thiếu trường ngày vào + ngày ra */}
                   <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="dateIn" style={{ margin: 0 }}>
+                    <Form.Item name="timeIn" style={{ margin: 0 }}>
                       <CInputLabel label={t("entryDate")} />
                     </Form.Item>
                   </Col>
 
                   <Col className="gutter-row" span={12}>
-                    <Form.Item name="dateOut" style={{ margin: 0 }}>
+                    <Form.Item name="timeOut" style={{ margin: 0 }}>
                       <CInputLabel label={t("exitDate")} />
                     </Form.Item>
                   </Col>
@@ -335,6 +359,7 @@ function EmptyContainerReleaseChange() {
                     <Button
                       className="btn-check"
                       type="default"
+                      onClick={checkValidCont}
                       style={{
                         padding: "17px",
                         border: "1px solid #D83232",
@@ -354,6 +379,7 @@ function EmptyContainerReleaseChange() {
                   <Col className="gutter-row" span={5}>
                     <Button
                       className="save-btn"
+                      disabled={!isValid}
                       style={{
                         padding: "17px",
                         border: "1px solid #12825F",
