@@ -2,6 +2,11 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
+import { dtoTerminalInformation } from "@/model/ca/danh_muc_chung/terminalInformation";
+import {
+  getTerminalInformation,
+  updateTerminalInformation,
+} from "@/services/ca/api";
 import { PlusOutlined } from "@ant-design/icons";
 import {
   Button,
@@ -16,23 +21,37 @@ import {
 import FormItem from "antd/es/form/FormItem";
 import { UploadProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaRegSave } from "react-icons/fa";
+import { toast } from "react-toastify";
 
 function TerminalInformation() {
   const [form] = Form.useForm();
+  const [terminalData, setTerminalData] =
+    useState<dtoTerminalInformation | null>(null);
+  const [loading, setLoading] = useState(true);
+
   const t = useTranslations("TerminalInformation");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const createFormItem = (name: string, label: string) => (
+
+  const createFormItem = (
+    name: string,
+    label: string,
+    required = false,
+    disabled = false
+  ) => (
     <Form.Item
       className="antd-form__item"
       name={name}
-      rules={[{ required: true, message: `${t("plsinput")} ${label}` }]}
-      required={false}
+      rules={
+        required
+          ? [{ required: true, message: `${t("plsinput")} ${label}` }]
+          : []
+      }
     >
-      <CInputLabel label={label} />
+      <CInputLabel label={label} disabled={disabled} />
     </Form.Item>
   );
   // Upload
@@ -81,25 +100,56 @@ function TerminalInformation() {
     </button>
   );
   // Save
-  const [setSavedData] = useState<any>(null);
+  const handleSave = async () => {
+    try {
+      const values = await form.validateFields();
+      const updatedPayload = {
+        ...terminalData,
+        ...values,
+        image: fileList[0]?.url || fileList[0]?.preview || "",
+      };
 
-  const handleSave = () => {
-    form
-      .validateFields()
-      .then((values) => {
-        const savedPayload = {
-          ...values,
-          image: fileList[0]?.url || fileList[0]?.preview || "",
-        };
-        setSavedData(savedPayload);
-        form.setFieldsValue(savedPayload);
-        alert("Data saved successfully!");
-      })
-      .catch((errorInfo) => {
-        console.error("Validation failed:", errorInfo);
-        alert("Please fill in all required fields correctly.");
-      });
+      await updateTerminalInformation(updatedPayload.id, updatedPayload);
+
+      setTerminalData(updatedPayload);
+      // alert("Save successfully!");
+      toast.success("Success");
+    } catch (error) {
+      // alert(
+      //   "Failed to save"
+      // );
+      console.log(error);
+      toast.error("Failed");
+    }
   };
+
+  useEffect(() => {
+    const fetchTerminalData = async () => {
+      setLoading(true);
+      try {
+        const response = await getTerminalInformation();
+        const snsData: dtoTerminalInformation | undefined =
+          response.data?.data.find(
+            (item: dtoTerminalInformation) => item.portCD === "SNS"
+          );
+
+        if (snsData) {
+          setTerminalData(snsData);
+          form.setFieldsValue(snsData);
+        } else {
+          toast.warn("No data found for portCD");
+        }
+      } catch (error) {
+        console.log(error);
+        
+        toast.error("Error fetching terminal data");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTerminalData();
+  }, [form]);
 
   const formItem = (
     <>
@@ -115,8 +165,8 @@ function TerminalInformation() {
 
         <Row style={{ display: "flex", alignItems: "center" }} gutter={24}>
           <Col span={18}>
-            {createFormItem("PortCode", t("PortCode"))}
-            {createFormItem("shortName", t("shortName"))}
+            {createFormItem("portCD", t("PortCode"), true, true)}
+            {createFormItem("shortName", t("shortName"), true)}
           </Col>
           {/* Upload image */}
           <Col span={5} style={{ transform: "translateY(-10px)" }}>
@@ -145,8 +195,8 @@ function TerminalInformation() {
           </Col>
         </Row>
 
-        {createFormItem("PortName", t("PortName"))}
-        {createFormItem("EnName", t("EnName"))}
+        {createFormItem("portVi", t("PortName"), true)}
+        {createFormItem("portEng", t("EnName"))}
 
         {/* Thông tin liên hệ */}
         <div
@@ -156,7 +206,7 @@ function TerminalInformation() {
         </div>
 
         <Row gutter={12}>
-          <Col span={12}>{createFormItem("phone", t("phone"))}</Col>
+          <Col span={12}>{createFormItem("tel", t("phone"))}</Col>
           <Col span={12}>{createFormItem("fax", t("fax"))}</Col>
         </Row>
 
@@ -175,13 +225,13 @@ function TerminalInformation() {
         </div>
 
         <Row gutter={12}>
-          <Col span={12}>{createFormItem("taxCode", t("taxCode"))}</Col>
+          <Col span={12}>{createFormItem("vatCD", t("taxCode"), true)}</Col>
           <Col span={12}>
-            {createFormItem("registrationName", t("registrationName"))}
+            {createFormItem("regName", t("registrationName"), true)}
           </Col>
         </Row>
 
-        {createFormItem("certificate", t("certificate"))}
+        {createFormItem("certification", t("certificate"))}
 
         {/* Nút lưu */}
         <div style={{ textAlign: "right" }}>

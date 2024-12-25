@@ -1,3 +1,4 @@
+import { dtoTerminalInformation } from "./../../model/ca/danh_muc_chung/terminalInformation";
 import api from "@/config/axios";
 import { dtoCntrSztpMap } from "@/model/ca/container/cntrSztpMap";
 import { dtoDeliveryMethod } from "@/model/ca/container/deliveryMethod";
@@ -218,4 +219,16 @@ export const getCangXep = () => {
 // Hướng (cntr class)
 export const getCntrClass = () => {
   return api.get(`/v1/category/class-mode?${limit}`);
+};
+
+// Thông tin cảng
+export const getTerminalInformation = () => {
+  return api.get(`/v1/category/terminal-inf`);
+};
+
+export const updateTerminalInformation = (
+  id: string,
+  data: dtoTerminalInformation
+) => {
+  return api.put(`/v1/category/terminal-inf/${id}`, data);
 };
