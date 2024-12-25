@@ -29,28 +29,12 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
   // Search
-  const onFilterTextBoxChanged = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      console.log("onFilterTextBoxChanged");
-
-      const filterText = event.target.value;
-      console.log({ filterText });
-
-      gridRef.current!.api.setFilterModel({
-        shipCD: {
-          filterType: "text",
-          type: "contains",
-          filter: filterText,
-        },
-        "vessel.shipName": {
-          filterType: "text",
-          type: "contains",
-          filter: filterText,
-        },
-      });
-    },
-    []
-  );
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
+    );
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
@@ -250,7 +234,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
           <div className="modal-container__search">
             <InputSearch
               placeholder={t("search")}
-              id="filter-text-box"
+              id="filter-text-boxs"
               onInput={onFilterTextBoxChanged}
             />
           </div>

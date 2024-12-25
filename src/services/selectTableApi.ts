@@ -133,7 +133,12 @@ export const getVesselNameBerth = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/om/vessel-name?${queryString}`);
 };
 
-//Năm tàu theo chuyến
+//Năm tàu theo tàu
 export const getVesselYear = (shipCD: string) => {
-  return api.get(`/v1/om/vessel-year?shipCD=${shipCD}`);
+  return api.get(`/v1/om/distinct-ship-year?shipCD=${shipCD}`);
+};
+
+//Chuyến tàu theo tàu + năm
+export const getVesselVoy = (shipCD: string, shipYear: number) => {
+  return api.get(`/v1/om/calling-seq?shipCD=${shipCD}&shipYear=${shipYear}`);
 };
