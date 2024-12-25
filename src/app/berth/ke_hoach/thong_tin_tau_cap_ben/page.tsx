@@ -1,18 +1,22 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CVesselSelect from "@/components/basicUI/CapiSelect/VesselSelect";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
 import { Col, Row, Tabs, TabsProps } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
-import ShipPlan from "./ShipPlan";
 import CraneAssignment from "./CraneAssignment";
 import DockPlan from "./DockPlan";
 import ShipInformation from "./ShipInformation";
-import InputShip from "@/components/chooseShip";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import Cselect from "@/components/basicUI/Cselect";
+import ShipPlan from "./ShipPlan";
+import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
+import { useState } from "react";
 
 function ShipArrivalInformation() {
   const t = useTranslations("ShipArrivalInformation");
+  const [selectedShipCD, setSelectedShipCD] = useState<string | null>(null);
   const items: TabsProps["items"] = [
     {
       key: "1",
@@ -43,7 +47,43 @@ function ShipArrivalInformation() {
           <>
             <Row gutter={[12, 12]}>
               <Col span={8}>
-                <InputShip />
+                <CVesselSelect
+                  label="Tàu"
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                  onChange={(value) => setSelectedShipCD(value)}
+                />
+              </Col>
+              <Col span={8}>
+                <CVesselYearSelect
+                  label="Năm"
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                  shipCD={selectedShipCD}
+                />
+              </Col>
+              <Col span={8}>
+                <Cselect
+                  label="Chuyến"
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Col>
+              <Col span={8}>
+                <CoperatorSelect
+                  isOpr
+                  label="Hãng khai thác"
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
               </Col>
               <Col span={8}>
                 <CInputLabel label="User Voy" />

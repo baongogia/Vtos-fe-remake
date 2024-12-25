@@ -24,7 +24,8 @@ import {
   getListContainerExportParams,
   updateListContainerExport2,
 } from "@/services/om/api";
-import { getDMGTable } from "@/services/selectTableApi";
+import { getDMGTable, getLocalSZPT, getOPR } from "@/services/selectTableApi";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -79,6 +80,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [selectedValue, setSelectedValue] = useState<string>("");
+  const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -101,9 +104,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
   const [modeOptions, setModeOptions] = useState<string[]>([]);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
 
   const fetchAllOptions = useCallback(async () => {
     try {
+      const oprCd = await getOPR();
+      const options = oprCd.data.data
+        .filter((item: any) => item.isOpr === true)
+        .map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...options];
+      setOprOptions(enhancedOptions);
       const deliRes = await getDeliveryMethod();
       setMethodOptions(deliRes.data.data.map((item: any) => item.dMethodCD));
       const cargoRes = await getCargoType();
@@ -125,12 +136,38 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         label: item.gnrlNm, // Hiển thị tên
         value: item.gnrlCode, // Lưu mã
       }));
-      const enhancedDmgs = [{ value: null, lable: "" }, ...dmgs];
+      const enhancedDmgs = [{ value: null, label: "" }, ...dmgs];
       setDmgOptions(enhancedDmgs);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   }, []);
+
+  const fetchOptions = useCallback(async (selectedValue: string) => {
+    try {
+      if (!selectedValue) {
+        setLocalSZPTOptions([]);
+        return;
+      }
+      const searchFilter: any = [];
+      if (selectedValue)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.IContains,
+          value: selectedValue,
+        });
+      const localSZPT = await getLocalSZPT(searchFilter);
+      const localSZPTs = localSZPT.data.data.map((item: any) => item.localSZPT);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...localSZPTs];
+      setLocalSZPTOptions(enhancedOptions);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+  useEffect(() => {
+    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
+  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
 
   const fetchData = useCallback(
     async (
@@ -399,6 +436,19 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         },
         field: "oprCD",
         headerClass: "header-with-asterisk",
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: oprOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
+        filter: true,
       },
       {
         headerName:
@@ -424,6 +474,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null;
         },
         field: "localSZPT",
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: localSZPTOptions,
+        },
+        filter: true,
       },
       {
         headerName:
@@ -748,6 +803,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     ],
     [
       t,
+      localSZPTOptions,
       duplicateCusIDs,
       validationErrors,
       methodOptions,

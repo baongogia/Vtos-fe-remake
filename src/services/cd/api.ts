@@ -300,7 +300,7 @@ export const getCheckValidContEmpty = (
   localSZTP: string
 ) => {
   return api.get(
-    `/v1/changeData/valid-cont?cntrNo=${cntrNo}&oprCD=${oprCD}&localSZTP=${localSZTP}`
+    `/v1/changeData/new-cntr-no?cntrNo=${cntrNo}&oprCD=${oprCD}&localSZTP=${localSZTP}`
   );
 };
 export const updateChangeDataCntr = (
