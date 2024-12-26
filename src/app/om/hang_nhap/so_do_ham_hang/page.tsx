@@ -16,7 +16,7 @@ import {
   dtoAddSoDoHamHang,
   dtoCntrDetails,
 } from "@/model/om/hang_nhap/cntrDetail";
-import { getCntrSztpMap } from "@/services/ca/api";
+import { getCntrSztpMap, getStateMode } from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
   deleteListCntrDetailsExport,
@@ -88,7 +88,9 @@ const StowageBayPlan: React.FC = () => {
     { value: "L", label: "Hàng nội" },
     { value: "F", label: "Hàng ngoại" },
   ]);
-  const [stateMode] = useState([{ code: "B", value: "Baplie Reserved" }]);
+  const [stateMode, setstateMode] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -113,8 +115,8 @@ const StowageBayPlan: React.FC = () => {
         .filter((item: any) => item.isOpr === true)
         .map((item: any) => item.cusCD);
       // Ensure the special item is always included
-      const enhancedOptions = ["", ...options];
-      setOprOptions(enhancedOptions);
+      // const enhancedOptions = ["", ...options];
+      setOprOptions(options);
 
       const portCd = await getPORTCDTable();
       const ports = portCd.data.map((item: any) => item.portCD);
@@ -130,6 +132,14 @@ const StowageBayPlan: React.FC = () => {
       const fPods = fPod.data.map((item: any) => item.portCD);
       const enhancedfPod = ["", ...fPods];
       setFPodOptions(enhancedfPod);
+
+      const stateModes = await getStateMode();
+      const stateModess = stateModes.data.data.map((item: any) => ({
+        label: item.stateName, // Hiển thị tên
+        value: item.stateCode, // Lưu mã
+      }));
+      const enhancedStateModes = [{ value: null, lable: "" }, ...stateModess];
+      setstateMode(enhancedStateModes);
 
       const cargoType = await getCargoTypeTable();
       const cargoTypes = cargoType.data.data.map((item: any) => ({
@@ -356,13 +366,13 @@ const StowageBayPlan: React.FC = () => {
               setValidationErrors((prev) => [...prev, "localSZPT"]);
             }
             toast.warning("Kích cỡ nội bộ không tồn tại");
+            isoSZTP = "";
             return;
-          } else {
+          } else if (res.data.data.length === 1) {
             // Xóa lỗi "localSZPT" nếu kích cỡ nội bộ tồn tại
             setValidationErrors((prev) =>
               prev.filter((error) => error !== "localSZPT")
             );
-            console.log(res.data.data);
             isoSZTP = res.data.data[0].isoSZPT || ""; // Cập nhật giá trị isoSZTP trực tiếp trên bảng
             const updatedRowData = rowData.map((row) => {
               if (row.id === event.data.id) {
@@ -472,7 +482,7 @@ const StowageBayPlan: React.FC = () => {
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
-          allowAddOption: true, // Cho phép thêm option mới
+          // allowAddOption: true, // Cho phép thêm option mới
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -503,14 +513,14 @@ const StowageBayPlan: React.FC = () => {
       {
         field: "cmStatus",
         headerName: t("cmStatus"),
-        editable: true,
+        editable: false,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: stateMode.map((item) => item.code),
+          values: stateMode.map((item) => item.value),
         },
         valueFormatter: (params) => {
-          const found = stateMode.find((item) => item.code === params.value);
-          return found ? found.value : params.value;
+          const found = stateMode.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
         filter: true,
       },
@@ -588,7 +598,7 @@ const StowageBayPlan: React.FC = () => {
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: modeOptions,
-          allowAddOption: true, // Cho phép thêm option mới
+          // allowAddOption: true, // Cho phép thêm option mới
         },
         valueFormatter: (params) => {
           const found = modeOptions.find((item) => item.value === params.value);

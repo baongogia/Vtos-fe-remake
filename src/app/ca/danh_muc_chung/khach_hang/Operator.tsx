@@ -135,6 +135,14 @@ const Operator: React.FC = () => {
           t("noID") + (validationErrors.includes("cusCD") ? " ⚠️" : ""),
         headerClass: "header-with-asterisk",
         editable: true,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.cusCD = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
@@ -265,7 +273,6 @@ const Operator: React.FC = () => {
           if (!exists) acc.push(row);
           return acc;
         }, [] as dtoCustomer[]);
-        console.log(uniqueEditedRows);
         // Check if there are any duplicate cusCDentries compared to rowDataTemp
         const duplicateRows = uniqueEditedRows.filter((row) =>
           rowDataTemp.some(
@@ -485,9 +492,12 @@ const Operator: React.FC = () => {
         <input
           type="number"
           id="newRowsCountt"
-          min={1}
+          min={0}
           value={newRowsCount}
-          onChange={(e) => setNewRowsCount(Number(e.target.value) || 1)}
+          onChange={(e) => {
+            const value = e.target.value;
+            setNewRowsCount(value === "" ? 0 : Math.max(Number(value), 0));
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

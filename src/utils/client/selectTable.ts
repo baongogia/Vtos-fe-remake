@@ -2,55 +2,46 @@
 export class SearchableSelectCellEditor {
   private eGui!: HTMLElement;
   private select!: HTMLSelectElement;
+  private input!: HTMLInputElement;
 
   init(params: any): void {
     this.eGui = document.createElement("div");
 
-    // Tạo dropdown (select) duy nhất
+    // Tạo dropdown (select)
     this.select = document.createElement("select");
     this.select.style.width = "100%";
     this.select.style.height = "100%";
     this.select.style.padding = "18px";
 
-    // Xử lý danh sách giá trị
+    // Kiểm tra kiểu dữ liệu của values
     const isObjectArray =
       Array.isArray(params.values) && typeof params.values[0] === "object";
-    const values = isObjectArray
-      ? (params.values as { label: string; value: string }[])
-      : (params.values as string[]);
+    const values = params.values;
 
     // Thêm tùy chọn rỗng
     const emptyOption = document.createElement("option");
     emptyOption.value = "";
     emptyOption.text = ""; // Hiển thị trống
     this.select.appendChild(emptyOption);
-    // Tạo option "Type to add..." (dùng như một ô nhập tạm thời)
-    const inputOption = document.createElement("option");
-    inputOption.value = "";
-    inputOption.text = "Type to add...";
-    inputOption.disabled = true; // Không cho chọn
-    inputOption.hidden = true; // Không hiển thị trong dropdown
-    this.select.appendChild(inputOption);
 
     // Thêm các giá trị vào select
-    values.forEach((item) => {
+    values.forEach((item: any) => {
       const option = document.createElement("option");
       if (isObjectArray) {
-        option.value = (item as { label: string; value: string }).value;
-        option.text = (item as { label: string; value: string }).label;
+        option.value = item.value;
+        option.text = item.label;
       } else {
-        option.value = item as string;
-        option.text = item as string;
+        option.value = item;
+        option.text = item;
       }
       this.select.appendChild(option);
     });
-    // Thêm option "Type to add..."
+
     // Kiểm tra nếu cho phép thêm option mới
     if (params.allowAddOption) {
-      // Thêm option "Type to add..."
       const addNewOption = document.createElement("option");
-      addNewOption.value = "add-new";
-      addNewOption.text = "Type to add...";
+      addNewOption.value = "";
+      addNewOption.text = "Thêm mới...";
       this.select.appendChild(addNewOption);
     }
 
@@ -58,10 +49,11 @@ export class SearchableSelectCellEditor {
     if (params.value) {
       this.select.value = params.value;
     }
+
     // Lắng nghe sự kiện thay đổi dropdown
     this.select.addEventListener("change", () => {
-      if (this.select.value === "add-new" && params.allowAddOption) {
-        this.handleAddNewOption(params, isObjectArray);
+      if (this.select.value === "" && params.allowAddOption) {
+        this.createInlineInput(params, isObjectArray);
       } else if (params.onValueChange) {
         params.onValueChange(this.select.value); // Gọi callback để lưu state
       }
@@ -69,43 +61,82 @@ export class SearchableSelectCellEditor {
 
     this.eGui.appendChild(this.select);
   }
-  // Hiển thị prompt để thêm option mới
-  // Xử lý thêm option mới
-  private handleAddNewOption(params: any, isObjectArray: boolean): void {
-    const newLabel = prompt("Enter a label for the new option:");
-    if (newLabel && newLabel.trim() !== "") {
-      // Tự động tạo value từ chữ cái đầu
-      const newValue = newLabel
-        .trim()
-        .split(" ")
-        .map((word) => word[0].toUpperCase())
-        .join("");
 
-      // Tạo option mới
-      const newOption = document.createElement("option");
-      newOption.value = newValue;
-      newOption.text = newLabel.trim();
-      this.select.insertBefore(newOption, this.select.lastChild);
+  // Tạo input inline để nhập giá trị mới
+  private createInlineInput(params: any, isObjectArray: boolean): void {
+    // Ẩn dropdown tạm thời
+    this.select.style.display = "none";
 
-      // Tự động chọn giá trị vừa thêm
-      this.select.value = newValue;
+    // Tạo input
+    this.input = document.createElement("input");
+    this.input.type = "text";
+    this.input.style.width = "100%";
+    this.input.style.height = "100%";
+    this.input.style.padding = "18px";
+    this.input.placeholder = "Nhập giá trị ...";
+    this.eGui.appendChild(this.input);
 
-      // Thêm vào params.values nếu cần
-      if (isObjectArray && params.values) {
-        params.values.push({ label: newLabel.trim(), value: newValue });
-      } else if (params.values) {
-        params.values.push(newValue);
+    // Lắng nghe khi người dùng nhấn Enter
+    const handleInputKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Enter") {
+        const newLabel = this.input.value.trim();
+        if (newLabel) {
+          let newValue;
+
+          if (isObjectArray) {
+            // Nếu là object array, tạo value từ chữ cái đầu
+            newValue = newLabel
+              .split(" ")
+              .map((word) => word[0].toUpperCase())
+              .join("");
+          } else {
+            // Nếu chỉ có value, dùng label làm value luôn
+            newValue = newLabel;
+          }
+
+          // Tạo option mới
+          const newOption = document.createElement("option");
+          newOption.value = newValue;
+          newOption.text = newLabel;
+          this.select.insertBefore(newOption, this.select.lastChild);
+
+          // Tự động chọn giá trị vừa thêm
+          this.select.value = newValue;
+
+          // Thêm vào params.values nếu cần
+          if (isObjectArray && params.values) {
+            params.values.push({ label: newLabel, value: newValue });
+          } else if (params.values) {
+            params.values.push(newValue);
+          }
+
+          // Gọi callback để cập nhật giá trị
+          if (params.onValueChange) {
+            params.onValueChange(newValue);
+          }
+        }
+
+        // Xóa input và hiển thị lại dropdown
+        this.cleanupInput();
+      } else if (event.key === "Escape") {
+        // Hủy thêm mới khi nhấn Escape
+        this.cleanupInput();
+        this.select.value = ""; // Quay lại trạng thái trước đó
       }
+    };
 
-      // Gọi callback để cập nhật giá trị
-      if (params.onValueChange) {
-        params.onValueChange(newValue);
-      }
-    } else {
-      // Quay lại giá trị trước đó nếu không thêm mới
-      this.select.value = params.value || "";
+    this.input.addEventListener("keydown", handleInputKeyDown);
+    this.input.focus(); // Đặt focus vào input để người dùng có thể nhập ngay
+  }
+
+  // Dọn dẹp input inline
+  private cleanupInput(): void {
+    if (this.input) {
+      this.eGui.removeChild(this.input);
+      this.select.style.display = "block";
     }
   }
+
   getGui(): HTMLElement {
     return this.eGui;
   }
@@ -116,6 +147,9 @@ export class SearchableSelectCellEditor {
 
   destroy(): void {
     this.select.removeEventListener("change", () => {});
+    if (this.input) {
+      this.input.removeEventListener("keydown", () => {});
+    }
   }
 
   isPopup(): boolean {
