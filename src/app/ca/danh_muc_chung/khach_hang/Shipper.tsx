@@ -44,6 +44,7 @@ const Shipper: React.FC = () => {
   const [rowDataTemp, setrowDataTemp] = useState<dtoCustomer[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const t = useTranslations("Custommer");
+    const mes = useTranslations("HandleNotion");
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowSelected, setRowSelected] = useState<number>(0);
@@ -169,6 +170,14 @@ const Shipper: React.FC = () => {
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
         },
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.cusCD = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "cusName",
@@ -267,9 +276,9 @@ const Shipper: React.FC = () => {
 
       if (duplicateRows.length > 0) {
         setValidationErrors(
-          duplicateRows.map((row) => t("duplicateID", { id: row.cusCD }))
+          duplicateRows.map((row) => mes("duplicateID", { id: row.cusCD }))
         );
-        toast.error(t("error.duplicateIDs"));
+        toast.error(mes("error.duplicateIDs"));
         return;
       }
       const updatedRowIds = new Set<string>();
@@ -292,7 +301,7 @@ const Shipper: React.FC = () => {
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
         if (invalidRows.length > 0) {
-          toast.error(t("error.invalidData"));
+          toast.error(mes("error.invalidData"));
 
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
@@ -316,7 +325,7 @@ const Shipper: React.FC = () => {
             })
           );
           toast.success(
-            t("success.newCustomersAdded", { count: newRows.length })
+            mes("success.newCustomersAdded", { count: newRows.length })
           );
         }
 
@@ -349,7 +358,7 @@ const Shipper: React.FC = () => {
             })
           );
           toast.success(
-            t("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: updatedRows.length })
           );
         }
 
@@ -364,14 +373,14 @@ const Shipper: React.FC = () => {
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
-        toast.error(t("error.processingRows", { error: errorMessage }));
+        toast.error(mes("error.processingRows", { error: errorMessage }));
       }
 
       setEditedRows([]);
       setDuplicateCusIDs([]);
       fetchDataCus();
     } else {
-      toast.info(t("info.noChanges"));
+      toast.info(mes("info.noChanges"));
     }
   }, [editedRows, rowDataTemp, validateRowData, t]);
 
@@ -406,9 +415,9 @@ const Shipper: React.FC = () => {
       // Use unshift to add new rows to the top
       setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
       setIsModalVisible(false); // Close modal
-      toast.success(t("success.rowsAdded", { count: newRowsCount }));
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(t("error.invalidRowCount"));
+      toast.error(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, t]);
 
@@ -440,14 +449,14 @@ const Shipper: React.FC = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, t]);
 
@@ -470,7 +479,7 @@ const Shipper: React.FC = () => {
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
+        <label htmlFor="newRowsCount">{mes("addRowsPrompt")}</label>
         <InputNumber
           id="newRowsCount"
           min={1}

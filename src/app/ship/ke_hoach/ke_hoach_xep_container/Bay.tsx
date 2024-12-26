@@ -1359,7 +1359,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           <Col span={8}>
             <Form.Item name="cmdWeight">
               <CInputLabel
-                label="Trọng Lượng"
+                label="Trọng lượng (Tấn)"
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
               />
             </Form.Item>

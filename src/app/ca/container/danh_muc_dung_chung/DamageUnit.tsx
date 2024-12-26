@@ -168,6 +168,14 @@ const DamageUnit: React.FC = () => {
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
         },
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.gnrlCode = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       }, // Translated column header
       {
         field: "gnrlNm",
@@ -346,38 +354,38 @@ const DamageUnit: React.FC = () => {
   }, []);
 
   const deleteRow = useCallback(async () => {
-      const selectedNodes = gridRef.current?.api.getSelectedNodes();
-  
-      if (selectedNodes && selectedNodes.length > 0) {
-        const selectedData = selectedNodes.map((node) => node.data);
-        const remainingRows = [...rowData];
-  
-        try {
-          for (const data of selectedData) {
-            if (data.id) {
-              // Xóa thông qua API nếu có id
-              await deleteDmgCode(data.id);
-              fetchDataCus();
-            }
-            // Dù có id hay không, cũng xóa dòng khỏi rowData
-            const index = remainingRows.findIndex(
-              (row) => row.gnrlCode === data.gnrlCode
-            );
-            if (index !== -1) {
-              remainingRows.splice(index, 1);
-            }
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            await deleteDmgCode(data.id);
+            fetchDataCus();
           }
-          setRowData(remainingRows);
-          toast.success(t("success.rowsDeleted"));
-        } catch (error: any) {
-          toast.error(
-            t("error.deletingRows", { error: error.response?.data?.message })
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex(
+            (row) => row.gnrlCode === data.gnrlCode
           );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
         }
-      } else {
-        toast.warning(t("warning.noRowsSelected"));
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
       }
-    }, [rowData, t]);
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [rowData, t]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

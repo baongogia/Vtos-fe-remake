@@ -161,6 +161,14 @@ const Method = () => {
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
         },
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.dMethodCD = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "dMethodName",
@@ -359,14 +367,14 @@ const Method = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, t]);
   //tìm kiếm all col

@@ -167,6 +167,14 @@ const DamageType: React.FC = () => {
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
         },
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.gnrlCode = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       }, // Translated column header
       {
         field: "gnrlNm",

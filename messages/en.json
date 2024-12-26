@@ -22,14 +22,14 @@
     "terminal": "Terminal",
     "code": "Code",
     "description": "Description",
-    "search": "Search for code..."
+    "search": "Search..."
   },
   "InfoShip": {
     "bay": "Bay No.",
     "tier": "Tier No.",
     "khoang": "Hold No.",
     "compartment": "Compartment No.",
-    "search": "Search for bay...",
+    "search": "Search...",
     "dataSaved": "Data saved successfully.",
     "rowsAdded": "Rows added successfully.",
     "invalidRowCount": "Invalid row count.",
@@ -67,7 +67,7 @@
     "nonContainerService": "Non-Container Service",
     "sanitationService": "Sanitation Service",
     "executionTime": "Execution Time",
-    "search": "Search by code and service name...",
+    "search": "Search...",
     "dataSaved": "Data has been saved successfully",
     "rowsAdded": "{count} row(s) have been added",
     "invalidRowCount": "Invalid row count",
@@ -81,7 +81,7 @@
     "SZ_CD": "SZ_CD",
     "heigh_CD": "Heigh_CD",
     "cntrType_CD": "CntrType_CD",
-    "search": "Search code name and VAT",
+    "search": "Search...",
     "title": "Add new Map Size",
     "placeholder": "Number of rows want to add",
     "dataSaved": "Data has been saved successfully",
@@ -110,7 +110,7 @@
     "noId": "ID",
     "fromTime": "From Time",
     "toTime": "To Time",
-    "search": "Search",
+    "search": "Search...",
     "addRows": "Add Rows",
     "enterRowsCount": "Number of rows you want to add",
     "allEditedRows": "All Edited Rows:",
@@ -229,7 +229,7 @@
     "report_on_reefer_container": "Report on reefer container output"
   },
   "CommodityType": {
-    "search": "Search by code...",
+    "search": "Search...",
     "commodityTypeCode": "Commodity Type Code",
     "commodityTypeDescription": "Commodity Type Description",
     "fillIn": "Please fill in ",
@@ -238,7 +238,7 @@
     "addQuestion": "The number of rows you would like to add"
   },
   "Commodity": {
-    "search": "Search by code...",
+    "search": "Search...",
     "commodityCode": "Commodity Code",
     "commodityName": "Commodity Name",
     "commodityType": "Commodity Type",
@@ -248,7 +248,7 @@
     "addQuestion": "The number of rows you would like to add"
   },
   "WorkerTeam": {
-    "search": "Search by code...",
+    "search": "Search...",
     "workerCode": "Worker Code",
     "fullName": "Full Name",
     "groupType": "Group Type",
@@ -266,20 +266,20 @@
   "Transportation": {
     "placeholder": "Number of rows want to add",
     "transportNo": "License Plate Number",
-    "remoocNo": "Remooc Plate Number",
+    "remoocNo": "Romooc Plate Number",
     "truckWeight": "Truck Weight",
-    "remoocWeight": "Remooc Weight",
+    "remoocWeight": "Romooc Weight",
     "truckWeightAllowed": "Truck Weight Allowed",
-    "remoocWeightAllowed": "Remooc Weight Allowed",
+    "remoocWeightAllowed": "Romooc Weight Allowed",
     "driverNum": "Driver Number",
-    "search": "Search by license plate, trailer plate...",
+    "search": "Search...",
     "tittle": "Add new transport",
     "error_transport": "Please fill in license plate number",
-    "error_remoocNo": "Please fill in remooc plate number",
+    "error_remoocNo": "Please fill in romooc plate number",
     "error_truck": "Please fill in truck weight",
-    "error_remooc": "Please fill in remooc weight",
+    "error_remooc": "Please fill in romooc weight",
     "error_truckWeight": "Please fill in truck weight allowed",
-    "error_remoocWeight": "Please fill in remooc weight allowed",
+    "error_remoocWeight": "Please fill in romooc weight allowed",
     "error_num": "Please fill in driver number",
     "addNew": "Add new transport",
     "dataSaved": "Data has been saved successfully",
@@ -294,9 +294,8 @@
     "transportationName": "Transportation Method Name",
     "deliveryDirection": "Delivery Method Direction",
     "methodType": "Method Type",
-    "tittle": "Add new method",
-    "title": " Thêm dòng",
-    "search": "Search for transportation method...",
+    "title": "Add new method",
+    "search": "Search...",
     "btnSave": "Save",
     "error_code": "Please fill in transportation method code",
     "error_name": "Please fill in transportation method name",
@@ -310,7 +309,7 @@
   },
   "Custommer": {
     "noID": "Customer ID",
-    "search": "Search by code, name and VAT...",
+    "search": "Search...",
     "Operator": "Operator",
     "Agent": "Agent",
     "Owner": "Owner",
@@ -368,7 +367,7 @@
     "group": "Group",
     "description": "Description",
     "weight": "Weight",
-    "search": "Search by code, name and VAT...",
+    "search": "Search...",
     "add": "Add new row",
     "datasave": "Data saved successfully!",
     "addrow": "rows added successfully!",
@@ -382,7 +381,7 @@
   "Port": {
     "portID": "Port ID",
     "portName": "Port Name",
-    "search": "Search by code, name and VAT...",
+    "search": "Search...",
     "CountryCode": "Country Code",
     "PortCode": "Port Code",
     "PortName": "Port Name",
@@ -498,7 +497,7 @@
   "SettingContInspectionTime": {
     "usage": "Usage",
     "checkTime": "Test Time",
-    "search": "Search for time...",
+    "search": "Search...",
     "dataSaved": "Data has been saved successfully",
     "rowsAdded": "Row(s) have been added",
     "invalidRowCount": "Invalid row count",
@@ -521,7 +520,7 @@
     "selectShipCompany": "Select Ship Brand",
     "selectDirection": "Select Direction",
     "query": "Query",
-    "search": "Search for container...",
+    "search": "Search...",
     "dataSaved": "Data has been saved successfully",
     "rowsAdded": "{count} row(s) have been added",
     "invalidRowCount": "Invalid row count",
@@ -553,7 +552,7 @@
     "shipStatus": "Select ship status",
     "operator": "Select operator",
     "plugDirection": "Select plug direction",
-    "search": "Search for cold reefer...",
+    "search": "Search...",
     "query": "Query",
     "dataSaved": "Data has been saved successfully",
     "rowsAdded": "{count} row(s) have been added",
@@ -569,7 +568,7 @@
     "exportExcel": "Export Excel",
     "chontau": "Choose vessel",
     "target": "Destination port",
-    "search": "Search",
+    "search": "Search...",
     "add": "Add new row",
     "rownumber": "Number of rows to add",
     "rowadd": "Add rows",
@@ -1151,7 +1150,7 @@
     "selectShip": "Select Ship",
     "choose": "Choose",
     "cancel": "Cancel",
-    "search": "Search",
+    "search": "Search...",
     "shipId": "Ship ID",
     "shipName": "Ship Name",
     "year": "Year",
@@ -1178,12 +1177,12 @@
     "plugDate": "Plugin Date",
     "unplugDate": "Plugout Date",
     "realTimePlug": "Real Time Plug",
-    "search": "Search for ship...",
+    "search": "Search...",
     "query": "Query",
     "plugDirection": "Plug Direction"
   },
   "QueryContainerByList": {
-    "search": "Search for container...",
+    "search": "Search...",
     "addQuestion": "The number of rows you would like to add",
     "successData": "Data saved successfully!",
     "containerNum": "Container Number",
@@ -1244,6 +1243,7 @@
     "nation": "Nation",
     "note": "Notes",
     "query": "Query",
+    "save":"Save",
     "error": {
       "enterCtnNo": "Please enter the container number",
       "undefineCtn": "Container information not found",
@@ -1370,7 +1370,7 @@
     "param": "Parameter",
     "unit": "Unit",
     "note": "Note",
-    "search": "Search for ship...",
+    "search": "Search...",
     "dataSaved": "Data has been saved successfully",
     "rowsAdded": "{count} row(s) have been added",
     "invalidRowCount": "Invalid row count",
@@ -1404,7 +1404,7 @@
     "addRows": "Add Rows",
     "enterRowsCount": "Enter number of rows",
     "query": "Query",
-    "search": "Search for container...",
+    "search": "Search...",
     "time": "Time",
     "fromDate": "From Date",
     "toDate": "To Date",
@@ -1463,7 +1463,7 @@
     "addRows": "Add Rows",
     "enterRowsCount": "Enter number of rows",
     "query": "Query",
-    "search": "Search for ship...",
+    "search": "Search...",
     "fromDate": "From Date",
     "toDate": "To Date",
     "plugStatus": "Plug status",
@@ -1517,7 +1517,7 @@
     "selectMethod": "Select Method",
     "selectObjectType": "Select Object Type",
     "query": "Query",
-    "search": "Search for ship...",
+    "search": "Search...",
     "inYard": "In Yard",
     "stacking": "Stacking",
     "outYard": "Out Yard",
@@ -1552,7 +1552,7 @@
     "weightDate": "Weight Date",
     "weightMethod": "Weight Method",
     "remarks": "Remarks",
-    "search": "Search for ship...",
+    "search": "Search...",
     "query": "Query",
     "fromDate": "From date",
     "toDate": "To Date"
@@ -1595,7 +1595,7 @@
     "notCompleted": "Not Completed",
     "completed": "Completed",
     "allOrders": "All Orders",
-    "search": "Search container..."
+    "search": "Search..."
   },
   "OMReconcile": {
     "addModalTitle": "Add new row",
@@ -1930,6 +1930,7 @@
     "shipcode": "Ship Code"
   },
   "PreBooked": {
+    "commandNo":"Command Number",
     "totalcont": "Total container",
     "totalteu": "Total TEU",
     "totalweight": "Total weight",
@@ -1962,6 +1963,7 @@
     "vent": "Vent",
     "ventUnit": "Vent Unit",
     "sealNumber": "Seal Number",
+    "sealNumber1": "Seal Number 1",
     "sealNumber2": "Seal Number 2",
     "solution": "Solution",
     "deliveryMethod": "Delivery Method",
@@ -2175,7 +2177,7 @@
     "direction": "Direction",
     "inputContainer": "Enter container no",
     "query": "Query",
-    "search": "Search for ship...",
+    "search": "Search...",
     "noChangesToSave": "No changes to update",
     "datasave": "Data updated successfully",
     "errorUpdate": "Data updated failed!"
@@ -2190,7 +2192,8 @@
       "processingRows": "Error processing rows: {error}",
       "invalidRowCount": "Please enter a valid number of rows to add.",
       "deletingRows": "Error deleting rows: {error}",
-      "enterValidRowsCount": "Please enter a valid number of rows to add."
+      "enterValidRowsCount": "Please enter a valid number of rows to add.",
+      "fetchingData": "Error fetching data"
     },
     "success": {
       "newGroupsAdded": "Successfully added {count} new user groups!",
@@ -2230,7 +2233,7 @@
     "timeOut": "Vehicle Out",
     "isTruckBarge": "Vehicle Type",
     "vehicleNo": "Vehicle Number",
-    "remoocNo": "Trailer Number",
+    "remoocNo": "Romooc Number",
     "note": "Note",
     "sealNo": "Seal Number",
     "sealNo1": "Seal Number 1",
@@ -2587,7 +2590,7 @@
     "fE": "F / E",
     "truckNo": "Truck No.",
     "yardLocation": "Yard Location",
-    "remoocNo": "Remooc No.",
+    "remoocNo": "Romooc No.",
     "containerCondition": "Container Condition",
     "orderExpiry": "Order Expiry",
     "entryDate": "Entry Date",
@@ -2661,7 +2664,7 @@
     "port": "Port",
     "ctnNum": "Container Number",
     "ctnClass": "Container Class",
-    "search": "Search container...",
+    "search": "Search...",
     "query": "Query",
     "ctnInfor": "Container Information",
     "cmdCD": "CMD CD",
@@ -2683,7 +2686,7 @@
     "searchCont": "Search for container"
   },
   "ContainerAlert": {
-    "search": "Search container...",
+    "search": "Search...",
     "query": "Query",
     "createDate": "Create Date",
     "fromDate": "From Date",
@@ -2950,7 +2953,7 @@
     "entranceGate": "Entrance Gate",
     "query": "Query",
     "cancelJob": "Cancel Job",
-    "search": "Search for container..."
+    "search": "Search..."
   },
   "BargeImport": {
     "allocation": "Allocation",
@@ -3097,7 +3100,7 @@
   "YardJob": {
     "add": "Add new row",
     "truyvan": "Query",
-    "search": "Search by code, name and VAT...",
+    "search": "Search...",
     "rownumber": "Number of rows you want to add",
     "rowadd": "Add rows",
     "addrow": "rows added successfully!",
@@ -3153,7 +3156,7 @@
   "ShiftingInYard": {
     "add": "Add new row",
     "truyvan": "Query",
-    "search": "Search by code, name and VAT...",
+    "search": "Search...",
     "rownumber": "Number of rows you want to add",
     "rowadd": "Add rows",
     "addrow": "rows added successfully!",
@@ -3202,7 +3205,7 @@
     "description": "Description",
     "add": "Add new row",
     "truyvan": "Query",
-    "search": "Search by code, name and VAT...",
+    "search": "Search...",
     "rownumber": "Number of rows you want to add",
     "rowadd": "Add rows",
     "addrow": "rows added successfully!",
@@ -3218,7 +3221,7 @@
   },
   "EquipmentAllocation1": {
     "truyvan": "Query",
-    "search": "Search by code, name and VAT...",
+    "search": "Search...",
     "rownumber": "Number of rows you want to add",
     "rowadd": "Add rows",
     "addrow": "rows added successfully!",
@@ -3426,7 +3429,7 @@
   },
   "HandlingPlanStatistic": {
     "truyvan": "Query",
-    "search": "Search by code, name and VAT...",
+    "search": "Search...",
     "rownumber": "Number of rows you want to add",
     "rowadd": "Add rows",
     "addrow": "rows added successfully!",
@@ -3483,7 +3486,7 @@
     "gwROBPodSummary": "GW with ROB. POD Summary"
   },
   "ContainerHoldAtPort": {
-    "search": "Search container...",
+    "search": "Search...",
     "operator": "Operator",
     "ctnClass": "Container Class",
     "jobChange": {
@@ -3589,8 +3592,11 @@
   },
   "PrintShipPlan": {
     "PrintShipPlan": "Print ship plan",
-    "general": "General",
-    "detail": "Detailed"
+    "general": "General Stowage Bay Plan",
+    "detail": "Detailed Bay Plan"
+  },
+  "ShipPlan": {
+    "open": "Open"
   },
   "SiderSystemAdmin": {
     "title_group_1": "Users",
@@ -3609,7 +3615,7 @@
     "dob": "Date of Birth",
     "email": "Email",
     "status": "Status",
-    "search": "Search for user...",
+    "search": "Search...",
     "rownumber": "Number of rows you want to add",
     "plsvalid": "Please enter a valid number of rows",
     "duplicateID": "Duplicate ID",
@@ -3641,7 +3647,7 @@
     "changePassFail": "Password changed failed!"
   },
   "UserGroup": {
-    "search": "Search for group name...",
+    "search": "Search...",
     "userGroupName": "Group Name",
     "description": "Description",
     "rownumber": "Number of rows you want to add",
@@ -3677,7 +3683,7 @@
     "userName": "User Name",
     "pickAccountGroup": "Choose account group",
     "truyvan": "Query",
-    "search": "Search for user...",
+    "search": "Search...",
     "menu": "Menu",
     "function": "Function",
     "all": "All",
@@ -3712,7 +3718,7 @@
   },
   "TerminalsList": {
     "enterRowsCount": "Number of rows you want to add: ",
-    "search": "Search by dock code...",
+    "search": "Search...",
     "dockCode": "Dock code",
     "depth": "Depth",
     "weight": "Weight",
@@ -3731,7 +3737,7 @@
   },
   "BittList": {
     "enterRowsCount": "Number of rows you want to add: ",
-    "search": "Search by code...",
+    "search": "Search...",
     "dockCode": "Dock code",
     "bittCode": "Bitt code",
     "meterFrom": "From meter",
@@ -4033,7 +4039,7 @@
     "cancelCondition": "Cancel Condition",
     "vslVoy": "Vsl/Voy",
     "mode": "Mode",
-    "search": "Search Ship...",
+    "search": "Search...",
     "deletePlan": "Delete Plan"
   },
   "GroupingCriteria": {
@@ -4111,7 +4117,7 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search by container number..."
+    "search": "Search..."
   },
   "CraneWork": {
     "ctnNo": "Container Number",
@@ -4150,7 +4156,7 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search by container number..."
+    "search": "Search..."
   },
   "YardWork": {
     "ctnNo": "Container Number",
@@ -4190,7 +4196,7 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search by container number..."
+    "search": "Search..."
   },
   "CodeConversion": {
     "operation": "Operation",
@@ -4418,7 +4424,7 @@
     "equNo": "Equipment number",
     "gateWorkType": "Gate work type",
     "httt": "HTTT",
-    "romoocNo": "Trailer number",
+    "romoocNo": "Romooc number",
     "pinCode": "PIN code",
     "block": "Block",
     "bay": "Bay",
@@ -4431,7 +4437,7 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search by container number..."
+    "search": "Search..."
   },
   "ContainerWarning": {
     "ctnNo": "Container Number",
@@ -4443,7 +4449,7 @@
     "expirationDate": "Expiration Date",
     "warningContent": "Warning Content",
     "query": "Query",
-    "search": "Search by container number..."
+    "search": "Search..."
   },
   "DisplaynDownloadHistory": {
     "ctnNo": "Container number",
@@ -4488,7 +4494,7 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search by container number..."
+    "search": "Search..."
   },
   "ContainerChangeHistoryInOrder": {
     "oldCtnNo": "Old Container Number",
@@ -4539,7 +4545,7 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search by container number...",
+    "search": "Search...",
     "emptyReleaseOrder": "Empty Release Order",
     "stuffingOrder": "Stuffing Order"
   },
@@ -4557,7 +4563,7 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "query": "Query",
-    "search": "Search by container number...",
+    "search": "Search...",
     "yardDropContainerWeighing": "Yard drop container weighing",
     "serviceWeighing": "Service weighing"
   },
@@ -4580,7 +4586,7 @@
     "edit": "Edit",
     "delete": "Delete",
     "chooseCate": "Choose category",
-    "search": "Search menu",
+    "search": "Search...",
     "successUpdate": "Data updated successfully!"
   },
   "MainScreen": {
@@ -4826,7 +4832,7 @@
     "plsvalid": "Please enter a valid value",
     "selectrowdel": "Selected row deleted",
     "norowdel": "No rows selected for deletion",
-    "search": "Search",
+    "search": "Search...",
     "truyvan": "Query",
     "operator": "Operator",
     "isoSZTP": "ISO Size Type",
@@ -4849,7 +4855,7 @@
     "totalcont": "Total Containers",
     "totalteu": "Total TEU",
     "totalweight": "Total Weight",
-    "search": "Search",
+    "search": "Search...",
     "truyvan": "Query"
   },
   "RegionalPlan": {
@@ -5288,7 +5294,7 @@
     "norowdel": "No Row to Delete",
     "operator": "Operator",
     "upVehicle": "Up Vehicle",
-    "search": "Search",
+    "search": "Search...",
     "truyvan": "Query",
     "totalcont": "Total Containers",
     "totalteu": "Total TEU",
@@ -5356,7 +5362,7 @@
     "oprCD": "Operator",
     "deliveryMethod": "Delivery Method",
     "truyvan": "Query",
-    "search": "Search container...",
+    "search": "Search...",
     "quantity": "Quantity"
   },
   "TotalComponent": {
@@ -5380,7 +5386,7 @@
     "realTemperature3": "Real Temperature 3",
     "note": "Note",
     "truyvan": "Query",
-    "search": "Search by container..."
+    "search": "Search..."
   },
   "DangerousGoodsContainerHandoverRecord": {
     "containerNumber": "Container Number",
@@ -5393,7 +5399,7 @@
     "portOfDestination": "Port of Destination",
     "note": "Note",
     "truyvan": "Query",
-    "search": "Search container...",
+    "search": "Search...",
     "localSize": "Local Size",
     "status": "Status",
     "cargoType": "Cargo Type",
@@ -5425,7 +5431,7 @@
     "bookingNumber": "Booking Number",
     "cargo": "Cargo",
     "note": "Note",
-    "search": "Search by container...",
+    "search": "Search...",
     "truyvan": "Query"
   },
   "SealMissingDamageReport": {

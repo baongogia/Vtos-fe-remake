@@ -160,6 +160,14 @@ const Commodity: React.FC = () => {
             : null;
         },
         width: 230,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.cmdCD = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "cmdName",
@@ -364,14 +372,14 @@ const Commodity: React.FC = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, t]);
   //tìm kiếm all col

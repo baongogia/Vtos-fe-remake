@@ -26,7 +26,7 @@ export interface Waiting {
   isoSize: string; // Kích cỡ ISO
   feStatus: string; // F/E
   direction: string; // Hướng
-  cargoWeight: number; // TL Hàng
+  cargoWeight: number; // TL hàng (Tấn)
   previousLocation: string; // Vị trí cũ
   forklift1: string; // Xe nâng 1
   block: string; // Block

@@ -1,101 +1,64 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import { Col, DatePicker, Modal, Row } from "antd";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import React from "react";
 import Cselect from "@/components/basicUI/Cselect";
 import { DatePickerProps } from "antd/lib";
 import { RangePickerProps } from "antd/es/date-picker";
+import { dtoCraneAssignment } from "@/model/berth/ke_hoach/thong-tin-tau-cap-ben/craneAssignment";
+import { getCraneAssignment } from "@/services/berth/api";
+import { toast } from "react-toastify";
+import { ColDef } from "@ag-grid-community/core";
 
-export default function CraneAssignment() {
+interface CraneAssignmentProps {
+  shipKey: string;
+}
+
+export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   const gridRef = React.useRef(null);
   const t = useTranslations("ShipArrivalInformation");
+  const [rowData, setRowData] = useState<dtoCraneAssignment[]>([]);
+
+const fetchDataCus = useCallback(
+    async (
+      shipKey: string,
+    ) => {
+      try {
+        const res = await getCraneAssignment(
+          shipKey,
+          // ...queryParams
+        );
+        setRowData(res.data);
+
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (shipKey) {
+      fetchDataCus(shipKey); // Trigger data fetch when shipKey changes
+    }
+  }, [shipKey, fetchDataCus]);
+
   const onOk = (
     value: DatePickerProps["value"] | RangePickerProps["value"]
   ) => {
     console.log("onOk: ", value);
   };
-  const columnDefs = [
+  const columnDefs : ColDef[] = useMemo(
+      () => [
     { headerName: t("Select"), field: "chon" },
-    { headerName: t("DeviceCode"), field: "maThietBi" },
-    { headerName: t("FromDate"), field: "tuNgay" },
-    { headerName: t("ToDate"), field: "denNgay" },
-    { headerName: t("IssueDate"), field: "ngayCap" },
-  ];
-
-  const rowData = [
-    {
-      chon: false,
-      maThietBi: "QC1",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC2",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC3",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC4",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC5",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC6",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC7",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC8",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC9",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-    {
-      chon: false,
-      maThietBi: "QC10",
-      tuNgay: "",
-      denNgay: "",
-      ngayCap: "01-01-0001 00:00:00",
-    },
-  ];
+    { headerName: t("DeviceCode"), field: "equNo" },
+    { headerName: t("FromDate"), field: "dStartTime" },
+    { headerName: t("ToDate"), field: "dEndTime" },
+    { headerName: t("IssueDate"), field: "berthDate" },
+  ], [t]);
 
   const columnDefs1 = [
     { headerName: "EQU_NO", field: "equNo" },

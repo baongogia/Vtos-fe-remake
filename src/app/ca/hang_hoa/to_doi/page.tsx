@@ -55,7 +55,7 @@ const WorkerTeam: React.FC = () => {
       setrowDataTemp(res.data.data);
       setRowData(res.data.data);
     } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching worker data");
+      toast.error(error.response.data);
     }
   };
 
@@ -157,6 +157,14 @@ const WorkerTeam: React.FC = () => {
             : null;
         },
         width: 230,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.wGroupCD = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "wGroupName",

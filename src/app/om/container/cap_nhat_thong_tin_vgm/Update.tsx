@@ -704,7 +704,7 @@ const UpdateVGMInfor = () => {
             <span>
               <SaveOutlined />
             </span>
-            Lưu
+            {t("save")}
           </Button>
         </div>
       </Form>
