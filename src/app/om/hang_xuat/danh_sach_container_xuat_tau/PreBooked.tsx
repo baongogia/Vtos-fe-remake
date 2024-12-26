@@ -13,18 +13,26 @@ import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import {
-  getCargoType,
+  getCntrSztpMap,
   getDeliveryMethod,
   getMethodDelivery,
   getTransit,
 } from "@/services/ca/api";
 import {
-  addListContainerExport,
+  addListContExportTab2,
   deleteListContainerExport,
   getListContainerExportParams,
   updateListContainerExport,
 } from "@/services/om/api";
-import { getDMGTable } from "@/services/selectTableApi";
+import {
+  getCargoTypeTable,
+  getFPODTable,
+  getLocalSZPT,
+  getOPR,
+  getPODTable,
+  getPORTCDTable,
+} from "@/services/selectTableApi";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -47,7 +55,6 @@ import { toast } from "react-toastify";
 
 interface PreBookedProps {
   shipKey: string;
-  activeTabKey: string;
 }
 
 interface FormValues {
@@ -64,8 +71,7 @@ interface FormValues {
   status?: string;
 }
 
-const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
-  console.log(activeTabKey);
+const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("PreBooked");
   const [isClient, setIsClient] = useState(false);
@@ -75,11 +81,15 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [selectedValue, setSelectedValue] = useState<string>("");
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  console.log(duplicateCusIDs);
+  const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [data] = useState([
@@ -90,44 +100,85 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
     { value: "L", label: "Hàng nội" },
     { value: "F", label: "Hàng ngoại" },
   ]);
-  const [dmgOptions, setDmgOptions] = useState<
-    { label: string; value: string }[]
-  >([]); //Cảng giao nhận
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
-  const [cargoType, setCargoType] = useState<string[]>([]);
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
   const [modeOptions, setModeOptions] = useState<string[]>([]);
   const [contCount, setContCount] = useState<dataTotal | undefined>();
+  const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
+  const [podOptions, setPodOptions] = useState<string[]>([]);
+  const [fPodOptions, setFPodOptions] = useState<string[]>([]);
 
   const fetchAllOptions = useCallback(async () => {
     try {
+      const oprCd = await getOPR();
+      const options = oprCd.data.data
+        .filter((item: any) => item.isOpr === true)
+        .map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...options];
+      setOprOptions(enhancedOptions);
       const deliRes = await getDeliveryMethod();
       setMethodOptions(deliRes.data.data.map((item: any) => item.dMethodCD));
-      const cargoRes = await getCargoType();
-      setCargoType(cargoRes.data.data.map((item: any) => item.code));
+      const cargoType = await getCargoTypeTable();
+      const cargoTypes = cargoType.data.data.map((item: any) => ({
+        label: item.description, // Hiển thị tên
+        value: item.code, // Lưu mã
+      }));
+      const enhancedCargoTypess = [{ value: null, lable: "" }, ...cargoTypes];
+      setCargoOptions(enhancedCargoTypess);
       const methodRes = await getMethodDelivery();
       setModeOptions(methodRes.data.data.map((item: any) => item.cjModeCD));
       const transitRes = await getTransit();
       setTransitOptions(
         transitRes.data.data.map((item: any) => item.transitCD)
       );
-      const searchFilter: any = [];
-      searchFilter.push({
-        key: "gnrlType",
-        type: "ilike",
-        value: "REP",
-      });
-      const dmg = await getDMGTable(searchFilter);
-      const dmgs = dmg.data.data.map((item: any) => ({
-        label: item.gnrlNm, // Hiển thị tên
-        value: item.gnrlCode, // Lưu mã
-      }));
-      const enhancedDmgs = [{ value: null, lable: "" }, ...dmgs];
-      setDmgOptions(enhancedDmgs);
+      const portCd = await getPORTCDTable();
+      const ports = portCd.data.map((item: any) => item.portCD);
+      const enhancedPort = ["", ...ports];
+      setPortCDOptions(enhancedPort);
+
+      const pod = await getPODTable();
+      const pods = pod.data.map((item: any) => item.portCD);
+      const enhancedPod = ["", ...pods];
+      setPodOptions(enhancedPod);
+
+      const fPod = await getFPODTable();
+      const fPods = fPod.data.map((item: any) => item.portCD);
+      const enhancedfPod = ["", ...fPods];
+      setFPodOptions(enhancedfPod);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   }, []);
+
+  const fetchOptions = useCallback(async (selectedValue: string) => {
+    try {
+      if (!selectedValue) {
+        setLocalSZPTOptions([]);
+        return;
+      }
+      const searchFilter: any = [];
+      if (selectedValue)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.IContains,
+          value: selectedValue,
+        });
+      const localSZPT = await getLocalSZPT(searchFilter);
+      const localSZPTs = localSZPT.data.data.map((item: any) => item.localSZPT);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...localSZPTs];
+      setLocalSZPTOptions(enhancedOptions);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+  useEffect(() => {
+    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
+  }, [selectedValue, fetchOptions]);
 
   // Search function
   const fetchData = useCallback(
@@ -291,10 +342,62 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
+    async (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
+      let isoSZTP: any;
+      if (fieldName === "localSZPT") {
+        const searchFilter: any = [];
+        if (event.data.oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: event.data.oprCD,
+          });
+        }
+
+        if (newValue) {
+          searchFilter.push({
+            key: "localSZPT",
+            type: FilterOperationType.IContains,
+            value: newValue,
+          });
+        }
+
+        try {
+          const res = await getCntrSztpMap(searchFilter);
+          if (res.data.data.length <= 0) {
+            if (!validationErrors.includes("localSZPT")) {
+              setValidationErrors((prev) => [...prev, "localSZPT"]);
+            }
+            toast.warning("Kích cỡ nội bộ không tồn tại");
+            return;
+          } else {
+            // Xóa lỗi "localSZPT" nếu kích cỡ nội bộ tồn tại
+            setValidationErrors((prev) =>
+              prev.filter((error) => error !== "localSZPT")
+            );
+            isoSZTP = res.data.data[0].isoSZPT || ""; // Cập nhật giá trị isoSZTP trực tiếp trên bảng
+            const updatedRowData = rowData.map((row) => {
+              if (row.id === event.data.id) {
+                // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
+                return {
+                  ...row,
+                  isoSZTP,
+                };
+              }
+              return row;
+            });
+
+            // Cập nhật dữ liệu vào bảng
+            setRowData(updatedRowData);
+          }
+        } catch (error) {
+          console.error("Error validating localSZPT:", error);
+        }
+      }
+
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         const existingItemIndex = prevChangedValues.findIndex(
@@ -349,22 +452,44 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
-        cellStyle: (params) => {
-          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
-          return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
-            : null;
-        },
+        cellStyle: (params) =>
+          params.data.isError && validationErrors.includes("cntrNo")
+            ? { border: "1px solid orange" }
+            : null, // Trả về null nếu không có lỗi
         field: "cntrNo",
         headerClass: "header-with-asterisk",
       },
-      { headerName: t("operator"), field: "oprCD", editable: true },
+      {
+        headerName: t("operator"),
+        field: "oprCD",
+        editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: oprOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
+      },
       {
         headerName: t("bookingNumber"),
         field: "bookNo",
         editable: true,
       },
-      { headerName: t("size"), field: "localSZPT", editable: true },
+      {
+        headerName: t("size"),
+        field: "localSZPT",
+        editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: localSZPTOptions,
+        },
+      },
       { headerName: t("isoSize"), field: "isoSZTP", editable: true },
       {
         headerName: t("feType"),
@@ -379,71 +504,67 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
           return found ? found.value : params.value;
         },
       },
-      { headerName: t("loadingPort"), field: "cCangXD", editable: true },
+      {
+        headerName: t("loadingPort"),
+        field: "cCangXD",
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: portCDOptions,
+        },
+      },
       {
         headerName: t("dischargePort"),
         field: "pod",
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: podOptions,
+        },
       },
       {
         headerName: t("destinationPort"),
         field: "fpod",
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: fPodOptions,
+        },
       },
-      { headerName: t("cargoWeight"), field: "cWeight", editable: true },
+      { headerName: t("cargoWeight"), field: "cmdWeight", editable: true },
       {
-        headerName: t("vgm"),
-        field: "vgm",
+        headerName: "CLASS",
+        field: "class",
         editable: true,
+      },
+      {
+        headerName: "UNNO",
+        editable: true,
+        field: "unno",
       },
       { headerName: t("temperature"), field: "temperature", editable: true },
       { headerName: t("vent"), field: "vent", editable: true },
       { headerName: t("ventUnit"), field: "ventUnit", editable: true },
       { headerName: t("sealNumber"), field: "sealNo", editable: true },
+      { headerName: t("sealNumber1"), field: "sealNo", editable: true },
       { headerName: t("sealNumber2"), field: "sealNo2", editable: true },
-      {
-        headerName: t("solution"),
-        field: "cjModeCD",
-        editable: true,
-        headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
-        cellEditorParams: {
-          values: modeOptions,
-        },
-      },
-      {
-        headerName: t("deliveryMethod"),
-        field: "dMethodCD",
-        editable: true,
-        headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
-        cellEditorParams: {
-          values: methodOptions,
-        },
-      },
-      { headerName: t("shipper"), field: "cusCD", editable: true },
       {
         headerName: t("cargoType"),
         field: "cargoTypeCD",
         editable: true,
-        headerClass: "header-with-asterisk",
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: cargoType,
+          values: cargoOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
       },
-      { headerName: t("cargoClass"), field: "class", editable: true },
-      { headerName: t("unno"), field: "unno", editable: true },
-      {
-        headerName: t("goodsDescription"),
-        field: "dgCD",
-        editable: true,
-      },
-      {
-        headerName: t("containerClass"),
-        field: "cntrClass",
-        editable: false,
-      },
+      // Hàng hóa
+      { headerName: t("cargoClass"), field: "cmdCD", editable: true },
       {
         headerName: t("domesticForeign"),
         field: "isLocal",
@@ -458,46 +579,26 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
           );
           return found ? found.label : params.value;
         },
-        headerClass: "header-with-asterisk",
-      },
-      { headerName: t("notes"), field: "note", editable: true },
-      { headerName: t("oogTop"), field: "oogTop", editable: true },
-      { headerName: t("oogLeft"), field: "oogLeft", editable: true },
-      { headerName: t("oogRight"), field: "oogRight", editable: true },
-      { headerName: t("oogBack"), field: "oogBack", editable: true },
-      { headerName: t("oogFront"), field: "oogFront", editable: true },
-      {
-        headerName: t("handlingInstructions"),
-        field: "hInsCD",
-        editable: true,
-      },
-      { headerName: t("team"), field: "staffCD", editable: true },
-      {
-        headerName: t("transshipmentPort"),
-        field: "transistCD",
-        editable: true,
-        headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
-        cellEditorParams: {
-          values: transitOptions,
-        },
       },
       {
-        headerName: t("deliveryPort"),
-        field: "terminalCD",
-        headerClass: "header-with-asterisk",
+        headerName: t("containerClass"),
+        field: "cntrClass",
+        editable: false,
+      },
+      {
+        headerName: t("commandNo"),
+        field: "chuabiet",
         editable: true,
-        cellEditor: "agSelectCellEditor",
-        cellEditorParams: {
-          values: dmgOptions.map((item) => item.value),
-        },
-        valueFormatter: (params) => {
-          const found = dmgOptions.find((item) => item.value === params.value);
-          return found ? found.label : params.value;
-        },
       },
     ],
-    [t, methodOptions, modeOptions, transitOptions, cargoType] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [
+      t,
+      methodOptions,
+      modeOptions,
+      transitOptions,
+      cargoOptions,
+      localSZPTOptions,
+    ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   const onFilterTextBoxChanged = useCallback(() => {
@@ -586,7 +687,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
                 )
               ) as dtoMnfLd;
               filteredRow.shipKey = shipKey;
-              await addListContainerExport(filteredRow);
+              await addListContExportTab2(filteredRow);
             })
           );
           toast.success(
@@ -672,7 +773,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey, activeTabKey }) => {
           temperature: "",
           vent: 0,
           ventUnit: "",
-          cntrClass: "",
+          cntrClass: "3",
           isLocal: "",
           note: "",
           oogTop: "",

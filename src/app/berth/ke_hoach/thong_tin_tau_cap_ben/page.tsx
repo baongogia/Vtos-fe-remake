@@ -12,23 +12,45 @@ import DockPlan from "./DockPlan";
 import ShipInformation from "./ShipInformation";
 import ShipPlan from "./ShipPlan";
 import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CVesselVoySelect from "@/components/basicUI/CapiSelect/VesselVoySelect";
+import { toast } from "react-toastify";
+import { getShipKey } from "@/services/selectTableApi";
 
 function ShipArrivalInformation() {
   const t = useTranslations("ShipArrivalInformation");
-  const [selectedShipCD, setSelectedShipCD] = useState<string | null>(null);
-  const [selectShipYear, setSelectShipYear] = useState<number | null>(null);
+  const [selectedShipCD, setSelectedShipCD] = useState<string>("");
+  const [selectShipYear, setSelectShipYear] = useState<number>(0);
+  const [selectedShipVoy, setSelectedShipVoy] = useState<string>("");
+  const [shipKey, setShipKey] = useState<any>([]);
+
+  const fetchData = async () => {
+    try {
+      const res = await getShipKey(
+        selectedShipCD,
+        selectShipYear,
+        selectedShipVoy
+      );
+      setShipKey(res.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [selectedShipCD, selectShipYear, selectedShipVoy]);
+
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("shipPlan"),
-      children: <ShipPlan />,
+      children: <ShipPlan shipKey={shipKey} />,
     },
     {
       key: "2",
       label: t("craneAssignment"),
-      children: <CraneAssignment />,
+      children: <CraneAssignment shipKey={shipKey} />,
     },
     {
       key: "3",
@@ -78,6 +100,7 @@ function ShipArrivalInformation() {
                   }}
                   shipCD={selectedShipCD}
                   shipYear={selectShipYear}
+                  onChange={(value) => setSelectedShipVoy(value)}
                 />
               </Col>
               <Col span={8}>

@@ -1,13 +1,37 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
-import { Col, Divider, Row } from "antd";
+import { Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import "./index.scss";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { getVesselPlan } from "@/services/berth/api";
 
-export default function ShipPlan() {
+interface ShipPlanProps {
+  shipKey: string;
+}
+
+const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
   const t = useTranslations("ShipArrivalInformation");
+  const [rowData, setRowData] = useState<any>([]);
+  console.log(rowData);
+
+  const [form] = Form.useForm();
+  console.log(form);
+
+  const fetchData = async () => {
+    try {
+      const res = await getVesselPlan(shipKey);
+      console.log(res);
+
+      setRowData(res.data.data);
+    } catch (error) {}
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ display: "flex", gap: 16 }}>
@@ -165,4 +189,6 @@ export default function ShipPlan() {
       </Row>
     </div>
   );
-}
+};
+
+export default ShipPlan;
