@@ -89,6 +89,7 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
+          { key: "0", value: null, label: "*" },
           ...cntrClass.map((cntrClass, index) => ({
             key: `${cntrClass.classCode}-${index}`,
             value: cntrClass.classCode,

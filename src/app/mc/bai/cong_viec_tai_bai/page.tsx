@@ -47,7 +47,7 @@ export interface YardJob {
   area: string; // Area
   isoSize: string; // Kích cỡ ISO
   feStatus: string; // F/E
-  cargoWeight: number; // TL Hàng
+  cargoWeight: number; // TL hàng (Tấn)
   pod: string; // POD
   creationDate: string; // Ngày khởi tạo
   driverName: string; // Tên tài xế

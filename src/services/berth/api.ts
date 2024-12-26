@@ -96,3 +96,24 @@ export const getHisVessel = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/berth/nhat-ki-theo-doi-tau?${queryString}`);
 };
+
+// Thông tin tàu cập bến
+export const getVesselPlan = (shipKey: string) => {
+  return api.get(`/v1/berth/ke-hoach-tau?${shipKey}`);
+};
+
+export const getCraneAssignment = (shipKey?: string) => {
+  let url = "/v1/berth/gan-cau";
+  if (shipKey !== undefined) {
+    url += `?shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+
+export const getShipInformation = (shipCD?: string) => {
+  let url = "/v1/berth/thong-tin-tau";
+  if (shipCD !== undefined) {
+    url += `?shipCD=${shipCD}`;
+  }
+  return api.get(url);
+};

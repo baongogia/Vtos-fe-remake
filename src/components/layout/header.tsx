@@ -256,7 +256,7 @@ const HeaderMain = ({
         subCategoryName: om("query_containers_by_list"),
       },
       {
-        menu: "/truy_van_danh_sach_container",
+        menu: "/om/container/truy_van_danh_sach_container",
         moduleName: "Operation Management",
         category: om("title_group_3"),
         subCategoryName: om("container_list_query"),

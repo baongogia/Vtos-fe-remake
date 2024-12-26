@@ -12,6 +12,8 @@ import {
   getCntrSztpMap,
   updateCntrSztpMap,
 } from "@/services/ca/api";
+import { getOPR } from "@/services/selectTableApi";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -25,7 +27,7 @@ import { toast } from "react-toastify";
 // Define the new MapSize interface
 
 function MapSize() {
-  
+
   const t = useTranslations("MapSize");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -43,6 +45,40 @@ function MapSize() {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [form] = Form.useForm();
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [selectedValue, setSelectedValue] = useState<string>("");
+
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const oprCd = await getOPR();
+      const options = oprCd.data.data
+        .filter((item: any) => item.isOpr === true)
+        .map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...options];
+      setOprOptions(enhancedOptions);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+
+  const fetchOptions = useCallback(async (selectedValue: string) => {
+    try {
+      const searchFilter: any = [];
+      if (selectedValue)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.IContains,
+          value: selectedValue,
+        });
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+  useEffect(() => {
+    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
+  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
 
   // Search function
   const fetchDataCus = useCallback(async (oprCD?: string) => {
@@ -69,6 +105,7 @@ function MapSize() {
       } else {
         toast.success(mes("successs"));
       }
+      fetchAllOptions();
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -191,6 +228,20 @@ function MapSize() {
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         width: 150,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: oprOptions,
+          allowAddOption: true, // Cho phép thêm option mới
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
+        filter: true,
       },
       {
         field: "localSZPT",
@@ -205,6 +256,14 @@ function MapSize() {
             : null;
         },
         width: 150,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.localSZPT = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "isoSZPT",
@@ -217,6 +276,14 @@ function MapSize() {
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         width: 150,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.isoSZPT = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "szCD",
@@ -229,6 +296,14 @@ function MapSize() {
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         width: 150,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.szCD = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "heighCD",
@@ -241,6 +316,14 @@ function MapSize() {
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         width: 150,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.heighCD = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "cntrType",
@@ -254,9 +337,17 @@ function MapSize() {
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         width: 150,
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.cntrType = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
     ],
-    [t, validationErrors, duplicateCusIDs]
+    [t, validationErrors, duplicateCusIDs, oprOptions]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -385,7 +476,7 @@ function MapSize() {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -440,14 +531,14 @@ function MapSize() {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, t]);
   //tìm kiếm all col

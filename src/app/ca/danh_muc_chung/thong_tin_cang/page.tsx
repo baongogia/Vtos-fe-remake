@@ -33,6 +33,7 @@ function TerminalInformation() {
   console.log(loading);
 
   const t = useTranslations("TerminalInformation");
+  const mes = useTranslations("HandleNotion");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [fileList, setFileList] = useState<UploadFile[]>([]);
@@ -114,13 +115,14 @@ function TerminalInformation() {
 
       setTerminalData(updatedPayload);
       // alert("Save successfully!");
-      toast.success("Success");
-    } catch (error) {
+      toast.success(mes("success.saveData"));
+    } catch (error: any) {
       // alert(
       //   "Failed to save"
       // );
-      console.log(error);
-      toast.error("Failed");
+      const errorMessage =
+        error.response?.data?.message || error.message || "Unknown error";
+      toast.error(mes("error.processingRows", { error: errorMessage }));
     }
   };
 
@@ -138,12 +140,12 @@ function TerminalInformation() {
           setTerminalData(snsData);
           form.setFieldsValue(snsData);
         } else {
-          toast.warn("No data found for portCD");
+          toast.warn(mes("nofind") + "portCD");
         }
       } catch (error) {
         console.log(error);
 
-        toast.error("Error fetching terminal data");
+        toast.error(mes("error.fetchingData"));
       } finally {
         setLoading(false);
       }
