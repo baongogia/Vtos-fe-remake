@@ -503,18 +503,13 @@ function Permission() {
         return;
       }
 
-      console.log("Edited Rows:", editedRows); // Xem dữ liệu đã thay đổi hay chưa
-
-      // Khởi tạo resourcesToUpdate ở bên ngoài vòng lặp
       const resourcesToUpdate: {
         resourceId: string;
         scopeIds: string[];
         roleName: string;
       }[] = [];
-      console.log(resourcesToUpdate);
 
       editedRows.forEach((row) => {
-        // Chỉ lưu các menu con
         if (row.type === "child") {
           const resourceData: {
             resourceId: string;
@@ -531,44 +526,33 @@ function Permission() {
           if (row.update) resourceData.scopeIds.push(scopeMapping.update);
           if (row.delete) resourceData.scopeIds.push(scopeMapping.delete);
 
-          // Nếu có ít nhất một quyền được chọn, thêm vào resourcesToUpdate
-          if (resourceData.scopeIds.length > 0) {
-            resourcesToUpdate.push(resourceData);
-          }
+          // **Thêm vào danh sách ngay cả khi `scopeIds` rỗng**
+          resourcesToUpdate.push(resourceData);
         }
 
-        // Nếu có các menu con, kiểm tra và thêm vào resourcesToUpdate
+        // Lặp qua các menu con nếu có
         row.children?.forEach((child) => {
-          if (child.view || child.create || child.update || child.delete) {
-            const childResourceData: {
-              resourceId: string;
-              scopeIds: string[];
-              roleName: string;
-            } = {
-              resourceId: child.resourceID,
-              scopeIds: [],
-              roleName: form.getFieldValue("roleName"),
-            };
+          const childResourceData: {
+            resourceId: string;
+            scopeIds: string[];
+            roleName: string;
+          } = {
+            resourceId: child.resourceID,
+            scopeIds: [],
+            roleName: form.getFieldValue("roleName"),
+          };
 
-            if (child.view) childResourceData.scopeIds.push(scopeMapping.view);
-            if (child.create)
-              childResourceData.scopeIds.push(scopeMapping.create);
-            if (child.update)
-              childResourceData.scopeIds.push(scopeMapping.update);
-            if (child.delete)
-              childResourceData.scopeIds.push(scopeMapping.delete);
+          if (child.view) childResourceData.scopeIds.push(scopeMapping.view);
+          if (child.create)
+            childResourceData.scopeIds.push(scopeMapping.create);
+          if (child.update)
+            childResourceData.scopeIds.push(scopeMapping.update);
+          if (child.delete)
+            childResourceData.scopeIds.push(scopeMapping.delete);
 
-            if (childResourceData.scopeIds.length > 0) {
-              resourcesToUpdate.push(childResourceData);
-            }
-          }
+          resourcesToUpdate.push(childResourceData);
         });
       });
-
-      if (resourcesToUpdate.length === 0) {
-        toast.warning(t("Permission.noChildMenusSelected"));
-        return;
-      }
 
       try {
         await updatePermission(roleNameString, resourcesToUpdate);

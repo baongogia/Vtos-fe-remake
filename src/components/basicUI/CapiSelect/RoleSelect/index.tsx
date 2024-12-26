@@ -93,7 +93,6 @@ const CRoleSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" },
           ...role.map((roleData, index) => ({
             key: `${roleData.roleName}-${index}`,
             value: roleData.roleName,

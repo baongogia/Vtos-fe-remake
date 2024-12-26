@@ -142,3 +142,13 @@ export const getVesselYear = (shipCD: string) => {
 export const getVesselVoy = (shipCD: string, shipYear: number) => {
   return api.get(`/v1/om/calling-seq?shipCD=${shipCD}&shipYear=${shipYear}`);
 };
+
+export const getShipKey = (
+  shipCD: string,
+  shipYear: number,
+  shipVoy: string
+) => {
+  return api.get(
+    `/v1/om/ship-key?shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`
+  );
+};

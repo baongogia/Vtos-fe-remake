@@ -15,30 +15,37 @@ import TemporaryLoadList from "./TemporaryLoadList";
 function ContainerShippingList() {
   const t = useTranslations("ContainerShippingList");
   const [shipKey, setShipKey] = useState("");
-  const [activeTabKey, setActiveTabKey] = useState("1");
-  const handleTabChange = (key: any) => {
-    setActiveTabKey(key);
-  };
+  const [shipCD, setShipCD] = useState("");
+  const [shipYear, setShipYear] = useState(0);
+  const [shipVoy, setShipVoy] = useState("");
   const handleSelectShip = (selectedShip: any) => {
     setShipKey(selectedShip.shipKey);
+    setShipCD(selectedShip.shipCD);
+    setShipYear(selectedShip.shipYear);
+    setShipVoy(selectedShip.shipVoy);
   };
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("temporaryLoadList"),
       children: (
-        <TemporaryLoadList shipKey={shipKey} activeTabKey={activeTabKey} />
+        <TemporaryLoadList
+          shipKey={shipKey}
+          shipCD={shipCD}
+          shipYear={shipYear}
+          shipVoy={shipVoy}
+        />
       ),
     },
     {
       key: "2",
       label: t("preBooked"), // Translated key for "Đã đặt Trước"
-      children: <PreBooked shipKey={shipKey} activeTabKey={activeTabKey} />,
+      children: <PreBooked shipKey={shipKey} />,
     },
     {
       key: "3",
       label: t("finalLoadList"), // Translated key for "Danh sách tải cuối cùng"
-      children: <FinalLoadList shipKey={shipKey} activeTabKey={activeTabKey} />,
+      children: <FinalLoadList shipKey={shipKey} />,
     },
   ];
   return (
@@ -54,7 +61,6 @@ function ContainerShippingList() {
       <Tabs
         defaultActiveKey="1"
         items={items}
-        onChange={handleTabChange}
         tabBarStyle={{ paddingLeft: 12 }}
       />
     </div>

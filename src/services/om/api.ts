@@ -2,7 +2,10 @@
 import api from "@/config/axios";
 import { dtoArea } from "@/model/om/area/area";
 import { dtoBlock } from "@/model/om/block/block";
-import { dtoVermassInfoCommand,dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
+import {
+  dtoVermassInfoCommand,
+  dtoVGMInforUpdate,
+} from "@/model/om/container/vermassInfoCommand";
 import { dtoRFConfig } from "@/model/om/container_lanh/RFConfig";
 import {
   dtoRfOnOffCommand,
@@ -159,7 +162,7 @@ export const updateVermassInfo = (id: string, data: dtoVermassInfoCommand) => {
 
 export const getVGMInforUpdate = (
   searchFilter: SearchFilter[] = [],
-  cntrNo?: string,
+  cntrNo?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/cap-nhat-thong-tin-vgm?${queryString}`;
@@ -178,7 +181,7 @@ export const getVGMQuery = (
   fromDate: string,
   toDate: string,
   updateTime?: boolean,
-  cntrNo?: string,
+  cntrNo?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/tra-cuu?${queryString}`;
@@ -239,6 +242,21 @@ export const getListContainerExport = (
 export const addListContainerExport = (data: dtoMnfLd) => {
   return api.post("/v1/om/mnf-ld", data);
 };
+
+// Add + Update Tab1
+export const addListContExportTab1 = (data: dtoMnfLd) => {
+  return api.post("/v1/om/tentative-loading-list", data);
+};
+
+export const updateListContExportTab1 = (id: string, data: dtoMnfLd) => {
+  return api.put(`/v1/om/tentative-loading-list/${id}`, data);
+};
+
+// Add Tab2
+export const addListContExportTab2 = (data: dtoMnfLd) => {
+  return api.post("/v1/om/reserved", data)
+}
+
 export const updateListContainerExport = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/lkhh/${id}`, data);
 };
@@ -529,7 +547,7 @@ export const updateTKHQ = (id: string, data: any) => {
 };
 
 export const getMNF = () => {
-  return api.get(`/v1/om/mnf-ld`);
+  return api.get(`/v1/om/lkhh`);
 };
 export const getCntrDetailsMain = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);

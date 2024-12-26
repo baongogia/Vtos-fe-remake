@@ -3,6 +3,7 @@ import {
   checkPermissionByRsname,
   selectPermissions,
 } from "@/lib/store/slices/permissions";
+import { getCookie } from "@/utils/client/getCookie";
 import { Button, Popconfirm } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect } from "react";
@@ -11,18 +12,28 @@ import { IoIosAddCircle } from "react-icons/io";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
-import { getCookie } from "@/utils/client/getCookie";
 
 type ActionButtonsProps = {
   onAdd?: () => void;
   onSave?: () => void;
   onDelete?: () => void;
+  hideAdd?: boolean;
+  hideSave?: boolean;
+  hideDelete?: boolean;
   // onQuery: () => void; // Thêm hàm cho nút Truy vấn
   rowSelected?: number;
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
-  ({ onAdd, onSave, onDelete, rowSelected }) => {
+  ({
+    onAdd,
+    onSave,
+    onDelete,
+    rowSelected,
+    hideAdd = false,
+    hideSave = false,
+    hideDelete = false,
+  }) => {
     const t = useTranslations("ActionButtons");
     const dispatch = useDispatch();
     const url = getCookie("_url");
@@ -80,7 +91,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               backgroundColor: "white",
               color: "#5DC9EF",
               opacity: !canAdd ? 0.3 : 1,
-              display: !hiddenAdd ? "none" : "",
+              display: hideAdd ? "none" : !hiddenAdd ? "none" : "",
             }}
           >
             <IoIosAddCircle size={20} /> {t("add")}
@@ -105,7 +116,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
                 borderRadius: "4px",
                 fontWeight: "bold",
                 opacity: !canDelete ? 0.3 : 1,
-                display: !hiddenDelete ? "none" : "",
+                display: hideDelete ? "none" : !hiddenDelete ? "none" : "",
               }}
             >
               <RiDeleteBin6Line size={20} /> {t("delete")}
@@ -127,7 +138,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               color: "#12825F",
               fontWeight: "bold",
               opacity: !canSave ? 0.3 : 1,
-              display: !hiddenSave ? "none" : "",
+              display: hideSave ? "none" : !hiddenSave ? "none" : "",
             }}
           >
             <FaRegSave size={20} /> {t("save")}

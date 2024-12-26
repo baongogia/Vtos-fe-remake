@@ -12,13 +12,26 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { getCargoType, getStateMode, getTransit } from "@/services/ca/api";
+import {
+  getCargoType,
+  getCntrSztpMap,
+  getStateMode,
+  getTransit,
+} from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
   deleteListCntrDetailsExport,
   getCntrDetails,
   updateCntrDetailsExport,
 } from "@/services/om/api";
+import {
+  getFPODTable,
+  getLocalSZPT,
+  getOPR,
+  getPODTable,
+  getPORTCDTable,
+} from "@/services/selectTableApi";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -41,7 +54,6 @@ import { toast } from "react-toastify";
 
 interface FinalLoadListProps {
   shipKey: string;
-  activeTabKey: string;
 }
 
 interface FormValues {
@@ -58,11 +70,7 @@ interface FormValues {
   status?: string;
 }
 
-const FinalLoadList: React.FC<FinalLoadListProps> = ({
-  shipKey,
-  activeTabKey,
-}) => {
-  console.log(activeTabKey);
+const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("FinalLoadList");
   const [isClient, setIsClient] = useState(false);
@@ -72,6 +80,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
   const [rowDataTemp, setrowDataTemp] = useState<dtoCntrDetails[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [selectedValue, setSelectedValue] = useState<string>("");
+  const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -82,11 +92,19 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
+  const [hangNoiNgoaiOptions] = useState([
+    { value: "L", label: "Hàng nội" },
+    { value: "F", label: "Hàng ngoại" },
+  ]);
   const [contCount, setContCount] = useState<dataTotal | undefined>();
   const [cargoType, setCargoType] = useState<string[]>([]);
   const [transitOptions, setTransitOptions] = useState<string[]>([]);
   const [stateMode, setStateMode] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
+  const [podOptions, setPodOptions] = useState<string[]>([]);
+  const [fPodOptions, setFPodOptions] = useState<string[]>([]);
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -96,6 +114,13 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
 
   const fetchAllOptions = useCallback(async () => {
     try {
+      const oprCd = await getOPR();
+      const options = oprCd.data.data
+        .filter((item: any) => item.isOpr === true)
+        .map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...options];
+      setOprOptions(enhancedOptions);
       const cargoRes = await getCargoType();
       setCargoType(cargoRes.data.data.map((item: any) => item.code));
       const transitRes = await getTransit();
@@ -104,10 +129,50 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
       );
       const stateRes = await getStateMode();
       setStateMode(stateRes.data.data.map((item: any) => item.stateCode));
+      const portCd = await getPORTCDTable();
+      const ports = portCd.data.map((item: any) => item.portCD);
+      const enhancedPort = ["", ...ports];
+      setPortCDOptions(enhancedPort);
+
+      const pod = await getPODTable();
+      const pods = pod.data.map((item: any) => item.portCD);
+      const enhancedPod = ["", ...pods];
+      setPodOptions(enhancedPod);
+
+      const fPod = await getFPODTable();
+      const fPods = fPod.data.map((item: any) => item.portCD);
+      const enhancedfPod = ["", ...fPods];
+      setFPodOptions(enhancedfPod);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   }, []);
+
+  const fetchOptions = useCallback(async (selectedValue: string) => {
+    try {
+      if (!selectedValue) {
+        setLocalSZPTOptions([]);
+        return;
+      }
+      const searchFilter: any = [];
+      if (selectedValue)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.IContains,
+          value: selectedValue,
+        });
+      const localSZPT = await getLocalSZPT(searchFilter);
+      const localSZPTs = localSZPT.data.data.map((item: any) => item.localSZPT);
+      // Ensure the special item is always included
+      const enhancedOptions = ["", ...localSZPTs];
+      setLocalSZPTOptions(enhancedOptions);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+  useEffect(() => {
+    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
+  }, [selectedValue, fetchOptions]);
 
   // Search function
   const fetchData = async (
@@ -279,10 +344,63 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
 
   // Track value changes
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
+    async (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
+      let isoSZTP: any;
+      if (fieldName === "localSZPT") {
+        const searchFilter: any = [];
+        if (event.data.oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: event.data.oprCD,
+          });
+        }
+
+        if (newValue) {
+          searchFilter.push({
+            key: "localSZPT",
+            type: FilterOperationType.IContains,
+            value: newValue,
+          });
+        }
+
+        try {
+          const res = await getCntrSztpMap(searchFilter);
+          if (res.data.data.length <= 0) {
+            if (!validationErrors.includes("localSZPT")) {
+              setValidationErrors((prev) => [...prev, "localSZPT"]);
+            }
+            toast.warning("Kích cỡ nội bộ không tồn tại");
+            return;
+          } else {
+            // Xóa lỗi "localSZPT" nếu kích cỡ nội bộ tồn tại
+            setValidationErrors((prev) =>
+              prev.filter((error) => error !== "localSZPT")
+            );
+            console.log(res.data.data);
+            isoSZTP = res.data.data[0].isoSZPT || ""; // Cập nhật giá trị isoSZTP trực tiếp trên bảng
+            const updatedRowData = rowData.map((row) => {
+              if (row.id === event.data.id) {
+                // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
+                return {
+                  ...row,
+                  isoSZTP,
+                };
+              }
+              return row;
+            });
+
+            // Cập nhật dữ liệu vào bảng
+            setRowData(updatedRowData);
+          }
+        } catch (error) {
+          console.error("Error validating localSZPT:", error);
+        }
+      }
+
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         const existingItemIndex = prevChangedValues.findIndex(
@@ -355,8 +473,34 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
           values: stateMode,
         },
       },
-      { headerName: t("operator"), field: "oprCD", editable: true },
-      { headerName: t("size"), field: "localSZPT", editable: true },
+      {
+        headerName: t("operator"),
+        field: "oprCD",
+        editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: oprOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
+        filter: true,
+      },
+      {
+        headerName: t("size"),
+        field: "localSZPT",
+        editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: localSZPTOptions,
+        },
+        filter: true,
+      },
       { headerName: t("isoSize"), field: "isoSZTP", editable: true },
       {
         headerName: t("feType"),
@@ -966,6 +1110,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({
                   ></div>
 
                   <ActionButtons
+                    hideAdd={true}
                     onAdd={addRow}
                     onDelete={deleteRow}
                     onSave={onSave}
