@@ -113,11 +113,7 @@ const Transportation = () => {
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) =>
-            row.licensePlate !== event.data.licensePlate ||
-            row.rmNo !== event.data.rmNo
-        );
+        const updatedRows = prev.filter((row) => row.id !== event.data.id);
         updatedRows.push(event.data);
 
         // Detect duplicates by combining licensePlate and rmNo
@@ -129,9 +125,9 @@ const Transportation = () => {
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
-        }
+        // if (gridRef.current) {
+        //   gridRef.current.api.refreshCells({ force: true });
+        // }
         return updatedRows;
       });
     },
@@ -222,12 +218,14 @@ const Transportation = () => {
   const onSave = useCallback(async () => {
     if (gridRef.current) {
       gridRef.current.api.stopEditing();
+      console.log(gridRef.current.api.stopEditing());
+
       if (editedRows.length > 0) {
+        // Xác định các hàng mới (không có id)
+        const newRows = editedRows.filter((row) => !row.id);
         // Remove duplicates by licensePlate and rmNo within editedRows (keep the latest entry)
         const uniqueEditedRows = editedRows.reduce((acc, row) => {
-          const exists = acc.some(
-            (r) => r.licensePlate === row.licensePlate && r.rmNo === row.rmNo
-          );
+          const exists = acc.some((r) => r.licensePlate === row.licensePlate);
           if (!exists) acc.push(row);
           return acc;
         }, [] as dtoWeightCategory[]);
@@ -254,12 +252,7 @@ const Transportation = () => {
           return;
         }
         const updatedRowIds = new Set<string>();
-        const newRows = editedRows.filter(
-          (row) =>
-            !rowDataTemp.some(
-              (existing) => existing.licensePlate === row.licensePlate
-            )
-        );
+        console.log(editedRows);
         const updatedRows = editedRows.filter((row) => {
           const isUpdated = rowDataTemp.some(
             (existing) => existing.licensePlate === row.licensePlate
@@ -298,6 +291,8 @@ const Transportation = () => {
                 const filteredRow = Object.fromEntries(
                   Object.entries(row).filter(([value]) => value !== "")
                 ) as dtoWeightCategory;
+                console.log("aaaa");
+
                 await addWeightCategory(filteredRow);
               })
             );
@@ -308,6 +303,8 @@ const Transportation = () => {
 
           // Xử lý cập nhật các hàng đã có
           if (updatedRows.length > 0) {
+            console.log("aaaaaaaaaaaaaaaaaaaaaaaaa");
+
             await Promise.all(
               updatedRows.map(async (row: any) => {
                 // Define `row` with the required fields for update
