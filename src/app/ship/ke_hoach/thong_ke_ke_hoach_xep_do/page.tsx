@@ -29,7 +29,7 @@ export default function HandlingPlanStatistic() {
   const [rowData] = useState<HandlingPlanStatistic[]>([
     {
       ChangeID: 1,
-      dock: "Dock A",
+      dock: "HAP",
       containerType: "Refrigerated",
       size: "40ft",
       cargoType: "Perishable Goods",
@@ -39,7 +39,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 2,
-      dock: "Dock B",
+      dock: "HAP",
       containerType: "Standard",
       size: "20ft",
       cargoType: "Electronics",
@@ -49,7 +49,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 3,
-      dock: "Dock C",
+      dock: "HAP",
       containerType: "High Cube",
       size: "40ft",
       cargoType: "Furniture",
@@ -59,7 +59,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 4,
-      dock: "Dock D",
+      dock: "HAP",
       containerType: "Open Top",
       size: "20ft",
       cargoType: "Construction Materials",
@@ -69,7 +69,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 5,
-      dock: "Dock E",
+      dock: "HAP",
       containerType: "Flat Rack",
       size: "40ft",
       cargoType: "Heavy Machinery",
@@ -79,7 +79,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 6,
-      dock: "Dock F",
+      dock: "HAP",
       containerType: "Refrigerated",
       size: "40ft",
       cargoType: "Frozen Foods",
@@ -89,7 +89,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 7,
-      dock: "Dock G",
+      dock: "HAP",
       containerType: "Standard",
       size: "40ft",
       cargoType: "Textiles",
@@ -99,7 +99,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 8,
-      dock: "Dock H",
+      dock: "HAP",
       containerType: "High Cube",
       size: "20ft",
       cargoType: "Chemicals",
@@ -109,7 +109,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 9,
-      dock: "Dock I",
+      dock: "HAP",
       containerType: "Standard",
       size: "40ft",
       cargoType: "Automobile Parts",
@@ -119,7 +119,7 @@ export default function HandlingPlanStatistic() {
     },
     {
       ChangeID: 10,
-      dock: "Dock J",
+      dock: "HAP",
       containerType: "Refrigerated",
       size: "20ft",
       cargoType: "Pharmaceuticals",
