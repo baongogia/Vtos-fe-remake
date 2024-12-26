@@ -62,7 +62,7 @@ function CraneAllocation() {
     {
       time: "19/11/2023 03:00",
       containers: [
-        { text: "IM(H): QC2 58 TEUs", color: "#128DBA", column: 3, rowSpan: 2 },
+        { text: "IM(H): QC2 58 TEUs", color: "#128DBA", column: 2, rowSpan: 2 },
       ],
     },
     {
@@ -71,7 +71,7 @@ function CraneAllocation() {
         {
           text: "IM(H): QC2 58 TEUs",
           color: "green",
-          column: 2,
+          column: 5,
           rowSpan: 2,
           isNamHam: true,
         },
@@ -101,7 +101,7 @@ function CraneAllocation() {
         {
           text: "IM(D): QC2 78 TEUs",
           color: "#5DC9EF",
-          column: 3,
+          column: 6,
           rowSpan: 2,
           isNamHam: true,
         },
@@ -110,19 +110,19 @@ function CraneAllocation() {
     {
       time: "19/11/2023 06:00",
       containers: [
-        { text: "IM(D): QC2 78 TEUs", color: "#5DC9EF", column: 2, rowSpan: 3 },
+        { text: "IM(D): QC2 78 TEUs", color: "#5DC9EF", column: 5, rowSpan: 2 },
       ],
     },
     {
       time: "19/11/2023 06:00",
       containers: [
-        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 4, rowSpan: 1 },
+        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 0, rowSpan: 1 },
       ],
     },
     {
       time: "19/11/2023 06:00",
       containers: [
-        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 1, rowSpan: 1 },
+        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 0, rowSpan: 1 },
       ],
     },
   ];
@@ -241,6 +241,7 @@ function CraneAllocation() {
                 <div className="">1/11/2024</div>
               </span>
             </Col>
+
             {/* Time Column */}
             <Col span={2} className="time-column">
               {data.map((item, index) => (
@@ -251,54 +252,61 @@ function CraneAllocation() {
             </Col>
 
             {/* Containers Grid */}
-            <Col span={19} className="container-column">
-              {data.map((item, index) => (
-                <div key={index} className="container-row">
-                  {/* Render a 6-column grid for each time slot */}
-                  {Array.from({ length: 6 }, (_, colIndex) => {
-                    const container = item.containers.find(
-                      (c) => c.column === colIndex + 1
-                    );
-                    const baseRowHeight = 55; // Base height for a single row
-
+            <Col
+              span={19}
+              style={{ position: "relative" }}
+              className="container-column"
+            >
+              {Array.from({ length: 48 }).map((_, rowIndex) => (
+                <div key={rowIndex} className="container-row">
+                  {Array.from({ length: 6 }).map((_, colIndex) => {
+                    const container =
+                      data[rowIndex]?.containers.find(
+                        (c) => c.column === colIndex + 1
+                      ) || null;
+                    const baseRowHeight = 50;
                     return (
                       <div
                         key={colIndex}
                         className="container-cell"
                         style={{
+                          backgroundColor: container?.color || "transparent",
                           gridColumn: container
-                            ? `span ${container.colSpan || 1}`
+                            ? `span ${container.colSpan || 4}`
                             : undefined,
                           gridRow: container
                             ? `span ${container.rowSpan || 1}`
                             : undefined,
                         }}
                       >
-                        {container && (
-                          <div
-                            style={{
-                              position: "relative", // Make the container relative
-                              height: container.isNamHam
-                                ? `${
-                                    baseRowHeight * (container.rowSpan || 1) +
-                                    20
-                                  }px` // Adjust height if "Nằm hầm" exists
-                                : `${
-                                    baseRowHeight * (container.rowSpan || 1)
-                                  }px`,
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: "center",
-                              justifyContent: "center",
-                            }}
-                          >
-                            {/* Main Container Block */}
+                        <div
+                          style={{
+                            backgroundColor: container?.color,
+                            height: `${
+                              baseRowHeight * (container?.rowSpan || 1)
+                            }px`,
+                            display: "flex",
+                            alignItems: "center",
+                            position: "relative",
+                            padding: "8px",
+                            justifyContent: "center",
+                            color: "white",
+                            fontWeight: "bold",
+                            borderRadius: "4px",
+                            textAlign: "center",
+                            width: "140%",
+                            zIndex: 1,
+                          }}
+                        >
+                          {container?.text}
+                          {container?.isNamHam && (
                             <div
                               style={{
-                                backgroundColor: container.color,
-                                height: `${
-                                  baseRowHeight * (container.rowSpan || 1)
-                                }px`,
+                                position: "absolute",
+                                bottom: -30,
+                                backgroundColor: "#12825F",
+                                height: "22px",
+                                width: "100%",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
@@ -306,36 +314,12 @@ function CraneAllocation() {
                                 fontWeight: "bold",
                                 borderRadius: "4px",
                                 textAlign: "center",
-                                width: "140%",
-                                zIndex: 1, // Ensure it stays on top of "Nằm hầm"
                               }}
                             >
-                              {container.text}
+                              Nắp hầm
                             </div>
-
-                            {/* Nằm hầm Block */}
-                            {container.isNamHam && (
-                              <div
-                                style={{
-                                  position: "absolute",
-                                  bottom: -15,
-                                  backgroundColor: "#12825F",
-                                  height: "22px",
-                                  width: "140%",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  color: "white",
-                                  fontWeight: "bold",
-                                  borderRadius: "4px",
-                                  textAlign: "center",
-                                }}
-                              >
-                                Nắp hầm
-                              </div>
-                            )}
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     );
                   })}

@@ -1,11 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Button } from "antd";
@@ -17,7 +12,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CRadio from "@/components/basicUI/Cradio";
-import "./index.scss"
+import "./index.scss";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import ChooseShip from "@/components/modalChooseShip";
@@ -75,7 +70,7 @@ const CMC: React.FC = () => {
       ttDevice: `TT${index + 1}`,
       sealNo: 100 + index,
       workType: `WorkType ${String.fromCharCode(65 + index)}`,
-      note: `Note ${index + 1}`
+      note: `Note ${index + 1}`,
     }))
   );
 
@@ -93,9 +88,9 @@ const CMC: React.FC = () => {
 
   const [sizeChecks, setSizeChecks] = useState({
     size20: false,
-    size40: false
+    size40: false,
   });
-  
+
   const handleSizeChange = (key: keyof typeof sizeChecks) => {
     setSizeChecks((prev) => ({
       ...prev,
@@ -105,39 +100,50 @@ const CMC: React.FC = () => {
 
   const [fullEmptyChecks, setFullEmptyChecks] = useState({
     full: false,
-    empty: false
+    empty: false,
   });
-  
+
   const handleFullEmptyChange = (key: keyof typeof fullEmptyChecks) => {
     setFullEmptyChecks((prev) => ({
       ...prev,
       [key]: !prev[key],
     }));
   };
-  
-  const columnDefs: ColDef[] = useMemo(() => [
-    { field: "vBay", headerName: "V-Bay", editable: true },
-    { field: "vRow", headerName: "V-Row", editable: true },
-    { field: "vTier", headerName: "V-Tier", editable: true },
-    { field: "checkPrint", headerName: t("checkPrint"), editable: true },
-    { field: "operationSequence", headerName: t("operationSequence"), editable: true },
-    { field: "ctnNum", headerName: t("ctnNum"), editable: true },
-    { field: "operator", headerName: t("operator"), editable: true },
-    { field: "status", headerName: t("status"), editable: true },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: true },
-    { field: "destinationPort", headerName: t("destinationPort"), editable: true },
-    { field: "weight", headerName: t("weight"), editable: true },
-    { field: "temperature", headerName: t("temperature"), editable: true },
-    { field: "hazardCode", headerName: t("hazardCode"), editable: true },
-    { field: "isoSize", headerName: t("isoSize"), editable: true },
-    { field: "ctnSEQ", headerName: t("ctnSEQ"), editable: true },
-    { field: "deviceCode", headerName: t("deviceCode"), editable: true },
-    { field: "bayTTNum", headerName: t("bayTTNum"), editable: true },
-    { field: "ttDevice", headerName: t("ttDevice"), editable: true },
-    { field: "sealNo", headerName: t("sealNo"), editable: true },
-    { field: "workType", headerName: t("workType"), editable: true },
-    { field: "note", headerName: t("note"), editable: true }
-  ], [t]);
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "vBay", headerName: "V-Bay", editable: true },
+      { field: "vRow", headerName: "V-Row", editable: true },
+      { field: "vTier", headerName: "V-Tier", editable: true },
+      { field: "checkPrint", headerName: t("checkPrint"), editable: true },
+      {
+        field: "operationSequence",
+        headerName: t("operationSequence"),
+        editable: true,
+      },
+      { field: "ctnNum", headerName: t("ctnNum"), editable: true },
+      { field: "operator", headerName: t("operator"), editable: true },
+      { field: "status", headerName: t("status"), editable: true },
+      { field: "loadingPort", headerName: t("loadingPort"), editable: true },
+      {
+        field: "destinationPort",
+        headerName: t("destinationPort"),
+        editable: true,
+      },
+      { field: "weight", headerName: t("weight"), editable: true },
+      { field: "temperature", headerName: t("temperature"), editable: true },
+      { field: "hazardCode", headerName: t("hazardCode"), editable: true },
+      { field: "isoSize", headerName: t("isoSize"), editable: true },
+      { field: "ctnSEQ", headerName: t("ctnSEQ"), editable: true },
+      { field: "deviceCode", headerName: t("deviceCode"), editable: true },
+      { field: "bayTTNum", headerName: t("bayTTNum"), editable: true },
+      { field: "ttDevice", headerName: t("ttDevice"), editable: true },
+      { field: "sealNo", headerName: t("sealNo"), editable: true },
+      { field: "workType", headerName: t("workType"), editable: true },
+      { field: "note", headerName: t("note"), editable: true },
+    ],
+    [t]
+  );
 
   useEffect(() => {
     if (gridRef.current) {
@@ -148,7 +154,6 @@ const CMC: React.FC = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -176,7 +181,14 @@ const CMC: React.FC = () => {
             <div className="col1-filter">
               <div className="filter-with-title">
                 <h3 className="title-filter">{t("direction")}</h3>
-                <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    height: 32,
+                  }}
+                >
                   <CRadio
                     value={activeSelects.import}
                     checked={activeSelects.import}
@@ -193,32 +205,51 @@ const CMC: React.FC = () => {
                   </CRadio>
                 </div>
               </div>
-              <CInputLabel label={t("ctnNum")}/>
+              <CInputLabel label={t("ctnNum")} />
             </div>
-            
+
             {/* Column 2 */}
             <div className="col2-filter">
-                  <Cselect placeholder={`${t("print")}`} className="childSelect-field"/>
-                  <Cselect placeholder={`${t("crane")}`} className="childSelect-field"/>
-                <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field"/>
+              <Cselect label={`${t("print")}`} className="childSelect-field" />
+              <Cselect label={`${t("crane")}`} className="childSelect-field" />
+              <CRangePicker
+                placeholder={[t("fromDate"), t("toDate")]}
+                className="input-field"
+              />
             </div>
 
             {/* Column 3 */}
             <div className="col2-filter">
-                  <CInputLabel label={`${t("workerTeam")}`} />
-              <div className="child-row">
-                  <Cselect placeholder={`${t("bay")}`} className="childSelect-field"/>
-                  <Cselect placeholder="OPR" className="childSelect-field"/>
+              <CInputLabel label={`${t("workerTeam")}`} />
+              <div style={{ display: "flex", gap: 12 }} className="">
+                <Cselect
+                  label={`${t("bay")}`}
+                  style={{ width: 255 }}
+                  className="childSelect-field"
+                />
+                <Cselect
+                  label="OPR"
+                  style={{ width: 255 }}
+                  className="childSelect-field"
+                />
               </div>
-              <div className="child-row">
-                  <Cselect placeholder="POD" className="childSelect-field"/>
-                  <Cselect placeholder="FPOD" className="childSelect-field"/>
+              <div style={{ display: "flex", gap: 12 }} className="">
+                <Cselect
+                  label="POD"
+                  style={{ width: 255 }}
+                  className="childSelect-field"
+                />
+                <Cselect
+                  label="FPOD"
+                  style={{ width: 255 }}
+                  className="childSelect-field"
+                />
               </div>
             </div>
 
             <div className="col1-filter">
-              <div style={{display: "flex", width: "100%"}}>
-                <div className="filter-with-title">
+              <div style={{ display: "flex", width: "100%" }}>
+                <div style={{ height: 130 }} className="filter-with-title">
                   <h3 className="title-filter">{t("size")}</h3>
                   <div className="checkbox-filter">
                     <CcheckBox
@@ -254,42 +285,41 @@ const CMC: React.FC = () => {
                 </div>
               </div>
               <div>
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  padding: "12px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  float: "right",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  marginRight: "14px",
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("query")}
-              </Button>
+                <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    padding: "12px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    float: "right",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    marginRight: "14px",
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                </Button>
               </div>
-              
             </div>
           </div>
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
-              {/* <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              /> */}
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}

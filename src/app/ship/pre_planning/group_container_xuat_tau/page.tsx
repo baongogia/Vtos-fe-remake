@@ -35,14 +35,14 @@ function GroupContainerExportShip() {
   const t = useTranslations("GroupContainerExportShip");
   const [isClient, setIsClient] = useState(false);
   function generateRandomGroupContainerData(count: number): groupContainer[] {
-    const operators = ["Operator A", "Operator B", "Operator C"];
-    const ports = ["Port A", "Port B", "Port C", "Port D"];
+    const operators = ["HAP", "ONE", "HAC"];
+    const ports = ["HAP", "ONE", "HAC"];
     const productTypes = ["Product Type A", "Product Type B", "Product Type C"];
     const loadGuides = ["Guide A", "Guide B", "Guide C"];
 
     return Array.from({ length: count }, (_, index) => ({
       containerNo: `C${index + 1}`,
-      vesselPosition: `Position ${index + 1}`,
+      vesselPosition: `A1-B1-C1`,
       operator: operators[Math.floor(Math.random() * operators.length)],
       isoSize: `${Math.floor(Math.random() * 10) + 20}`,
       fe: Math.random() > 0.5 ? "Full" : "Empty",
@@ -116,7 +116,11 @@ function GroupContainerExportShip() {
           style={{ width: "100%", height: "100%" }}
         >
           <Row gutter={12}>
-            <Col className="gutter-row" span={5}>
+            <Col
+              className="gutter-row"
+              style={{ display: "flex", gap: 2.5 }}
+              span={5}
+            >
               <Cbutton
                 origin={{
                   color: "#5DC9EF",
@@ -177,7 +181,7 @@ function GroupContainerExportShip() {
                 45
               </Cbutton>
             </Col>
-            <Col className="gutter-row" span={4}>
+            <Col className="gutter-row" span={5}>
               <Cselect
                 placeholder={t("chooseBlock")}
                 style={{ width: "100%", height: "36px" }}
@@ -195,12 +199,13 @@ function GroupContainerExportShip() {
                 style={{ width: "100%", height: "36px" }}
               />
             </Col>
-            <Col className="gutter-row" span={5}>
+            <Col className="gutter-row" span={4}>
               <CInputLabel label={t("salanPosition")} />
             </Col>
             <Col className="gutter-row" span={2}>
               <Cbutton
                 icon={<AiOutlineLoading3Quarters />}
+                style={{ width: "100%" }}
                 origin={{
                   color: "#efb008",
                   bgcolor: "white",
@@ -220,7 +225,7 @@ function GroupContainerExportShip() {
           <div style={{ marginBottom: "12px" }}>
             <Cselect
               placeholder={t("portArrival")}
-              style={{ width: "300px", height: "36px" }}
+              style={{ width: "365px", height: "36px" }}
             />
           </div>
           <AgGridComponent

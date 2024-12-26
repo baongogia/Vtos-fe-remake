@@ -4,20 +4,23 @@ import Ctable from "@/components/basicUI/Ctable";
 import LayoutContent from "@/components/layoutContent";
 import { Schedule } from "@/model/ship/ship-schedule/schedule";
 import {
-  Button,
+  Col,
   Form,
   Radio,
   RadioChangeEvent,
-  Select,
+  Row,
   Space,
   TableProps,
 } from "antd";
 import React, { useState } from "react";
 import "./index.scss";
+import Cselect from "@/components/basicUI/Cselect";
+import { useTranslations } from "next-intl";
+import Cbutton from "@/components/basicUI/Cbutton";
 
 function ShipPlan() {
   const [value, setValue] = useState(1);
-
+  const t = useTranslations("ShipPlan");
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
@@ -214,35 +217,45 @@ function ShipPlan() {
       layoutType={1}
       content1={
         <>
-          <div className="antd-components">
-            <div className="antd-components__radio">
+          <Row
+            style={{
+              display: "flex",
+              alignItems: "center",
+              marginBottom: 12,
+            }}
+            gutter={12}
+          >
+            <Col span={17}>
               <Radio.Group onChange={onChangeRadio} value={value}>
                 <Space direction="horizontal">
                   <Radio value={1}>Trước khi tàu cập bến</Radio>
                   <Radio value={2}>Sau khi tàu cập bến</Radio>
                 </Space>
               </Radio.Group>
-            </div>
-            <div className="antd-components__rightside">
-              <Select
+            </Col>
+
+            <Col span={6}>
+              <Cselect
                 showSearch
-                placeholder="Năm"
-                filterOption={(input, option) =>
-                  (option?.label ?? "")
-                    .toLowerCase()
-                    .includes(input.toLowerCase())
-                }
+                label="Năm"
+                style={{ width: "100%", height: 36 }}
                 options={[
                   { value: "1", label: "2024" },
                   { value: "2", label: "2023" },
                   { value: "3", label: "2022" },
                 ]}
               />
-              <Button type="primary" size="large" onClick={onButtonClick}>
-                Mở
-              </Button>
-            </div>
-          </div>
+            </Col>
+            <Col span={1}>
+              <Cbutton
+                style={{ width: "100%" }}
+                origin={{}}
+                onClick={onButtonClick}
+              >
+                {t("open")}
+              </Cbutton>
+            </Col>
+          </Row>
           <div className="tableHT">
             <Ctable<Schedule>
               columns={columns}

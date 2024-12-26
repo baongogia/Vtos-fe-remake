@@ -45,8 +45,8 @@ function PrePlanList() {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<prePlanlist[]>([]);
   function generateRandomPrePlanlistData(count: number): prePlanlist[] {
-    const operators = ["Operator A", "Operator B", "Operator C"];
-    const ports = ["Port A", "Port B", "Port C", "Port D"];
+    const operators = ["HAP", "ONE", "HAC"];
+    const ports = ["HAP", "ONE", "HAC"];
     const owners = ["Owner A", "Owner B", "Owner C"];
     const products = ["Product A", "Product B", "Product C"];
     const classes = ["Class A", "Class B", "Class C"];
@@ -55,7 +55,7 @@ function PrePlanList() {
 
     return Array.from({ length: count }, (_, index) => ({
       status: Math.random() > 0.5 ? "Active" : "Inactive",
-      containerNo: `C${index + 1}`,
+      containerNo: `AVIU${213812391 + 1}`,
       operator: operators[Math.floor(Math.random() * operators.length)],
       size: `${Math.random() > 0.5 ? "20ft" : "40ft"}`,
       isoSize: `${Math.floor(Math.random() * 10) + 20}`,

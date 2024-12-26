@@ -274,10 +274,10 @@ function UpdateListContainerExport() {
       </Modal>
 
       <LayoutContent
-        layoutType={1}
+        layoutType={3}
         content1={
           <>
-            <Row gutter={12} style={{ marginBottom: "12px" }}>
+            <Row gutter={12}>
               <Col className="gutter-row" span={6}>
                 <Cselect
                   placeholder={t("chooseBay")}
@@ -303,6 +303,10 @@ function UpdateListContainerExport() {
                 />
               </Col>
             </Row>
+          </>
+        }
+        content2={
+          <>
             <div style={{ display: "flex", justifyContent: "right" }}>
               {/* <InputSearch placeholder={t("search")} /> */}
               <ActionButtons

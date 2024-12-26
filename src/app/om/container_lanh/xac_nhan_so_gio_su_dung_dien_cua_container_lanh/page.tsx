@@ -92,11 +92,16 @@ function ReeferElectricityUsageHours() {
         const res = await getReportReeferConfirm(...queryParams);
 
         setRowData(res.data.data);
+        if (rowData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes, rowData]
   );
   // Handle ship selection and update shipKey
   const handleSelectShip = (selectedShip: any) => {
@@ -273,7 +278,7 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={4}>
                   <Form.Item name="shipKey">
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
@@ -289,7 +294,8 @@ function ReeferElectricityUsageHours() {
                 <Col className="gutter-row" span={3}>
                   <Form.Item name="status">
                     <Cselect
-                      placeholder={mes("selectStatus")}
+                      label={mes("selectStatus")}
+                      style={{ width: "100%", height: "36px " }}
                       options={[
                         { value: null, label: "*" },
                         { value: "L", label: "Hàng nội" },
@@ -298,11 +304,11 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3.5}>
+                <Col className="gutter-row" span={3}>
                   <Form.Item name="">
                     <CoperatorSelect
                       isAll
-                      placeholder={t("selectShipCompany")}
+                      label={t("selectShipCompany")}
                       style={{ width: "100%", height: "36px" }}
                     />
                   </Form.Item>
@@ -310,12 +316,12 @@ function ReeferElectricityUsageHours() {
                 <Col className="gutter-row" span={3}>
                   <Form.Item name="cntrClasss">
                     <CntrClassSelect
-                      placeholder={t("selectDirection")}
+                      label={t("selectDirection")}
                       style={{ width: "100%", height: "36px" }}
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={2.5}>
+                <Col className="gutter-row" span={2}>
                   <Button
                     htmlType="submit"
                     className="query-button"
@@ -327,6 +333,7 @@ function ReeferElectricityUsageHours() {
                       fontWeight: "bold",
                       backgroundColor: "white",
                       color: "#EFB008",
+                      width: "100%",
                     }}
                   >
                     {t("query")}
