@@ -215,8 +215,29 @@ const Transportation = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+  const waitForEditingToStop = () => {
+    return new Promise<void>((resolve) => {
+      const onEditingStopped = () => {
+        gridRef.current?.api.removeEventListener(
+          "cellEditingStopped",
+          onEditingStopped
+        );
+        resolve();
+      };
+
+      gridRef.current?.api.addEventListener(
+        "cellEditingStopped",
+        onEditingStopped
+      );
+
+      // Dừng chỉnh sửa ngay lập tức
+      gridRef.current?.api.stopEditing();
+    });
+  };
+
   const onSave = useCallback(async () => {
     if (gridRef.current) {
+      await waitForEditingToStop();
       gridRef.current.api.stopEditing();
       console.log(gridRef.current.api.stopEditing());
 

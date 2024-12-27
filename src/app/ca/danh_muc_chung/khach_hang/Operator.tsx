@@ -48,6 +48,7 @@ const Operator: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const mes = useTranslations("HandleNotion");
   const fetchDataCus = async () => {
     try {
       const searchFilter: any = [];
@@ -461,11 +462,11 @@ const Operator: React.FC = () => {
         toast.success(t("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, t]);
 
