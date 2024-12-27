@@ -3,7 +3,6 @@
 import ActionButtons from "@/components/action-button";
 // import CAccountSelect from "@/components/basicUI/CapiSelect/AccountSelect";
 import BookingNoSelect from "@/components/basicUI/CapiSelect/BookingNoSelect";
-import CportDtlSelect from "@/components/basicUI/CapiSelect/PortDtlSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -193,28 +192,33 @@ const ProductManifest: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
-  const fetchOptions = useCallback(async (selectedValue: string) => {
-    try {
-      if (!selectedValue) {
-        setLocalSZPTOptions([]);
-        return;
+  const fetchOptions = useCallback(
+    async (selectedValue: string) => {
+      try {
+        if (!selectedValue) {
+          setLocalSZPTOptions([]);
+          return;
+        }
+        const searchFilter: any = [];
+        if (selectedValue)
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: selectedValue,
+          });
+        const localSZPT = await getLocalSZPT(searchFilter);
+        const localSZPTs = localSZPT.data.data.map(
+          (item: any) => item.localSZPT
+        );
+        // Ensure the special item is always included
+        const enhancedOptions = [...localSZPTs];
+        setLocalSZPTOptions(enhancedOptions);
+      } catch (error) {
+        console.error("Error fetching data:", error);
       }
-      const searchFilter: any = [];
-      if (selectedValue)
-        searchFilter.push({
-          key: "oprCD",
-          type: FilterOperationType.IContains,
-          value: selectedValue,
-        });
-      const localSZPT = await getLocalSZPT(searchFilter);
-      const localSZPTs = localSZPT.data.data.map((item: any) => item.localSZPT);
-      // Ensure the special item is always included
-      const enhancedOptions = [...localSZPTs];
-      setLocalSZPTOptions(enhancedOptions);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
+    },
+    [selectedValue]
+  );
   useEffect(() => {
     fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
   }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
@@ -356,14 +360,20 @@ const ProductManifest: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
-      // if (fieldName === "cntrNo") {
-      //   const exists = rowDataCntr.some((item) => item.cntrNo === newValue);
-      //   if (exists) {
-      //     setCheckDuplicate(newValue);
-      //   } else {
-      //     setCheckDuplicate(null);
-      //   }
-      // }
+      // Kiểm tra và cập nhật selectedValue với giá trị `oprCD` hiện tại
+      if (event.data.oprCD) {
+        setSelectedValue(event.data.oprCD);
+      } else {
+        setSelectedValue(""); // Nếu không có giá trị thì xóa selectedValue
+      }
+      if (fieldName === "cntrNo") {
+        const exists = rowDataCntr.some((item) => item.cntrNo === newValue);
+        if (exists) {
+          setCheckDuplicate(newValue);
+        } else {
+          setCheckDuplicate(null);
+        }
+      }
       let isoSZTP: any;
       if (fieldName === "localSZPT") {
         const searchFilter: any = [];
@@ -411,6 +421,35 @@ const ProductManifest: React.FC = () => {
 
             // Cập nhật dữ liệu vào bảng
             setRowData(updatedRowData);
+            // Cập nhật changedValues
+            setChangedValues((prevChangedValues) => {
+              if (!id) {
+                return prevChangedValues;
+              }
+              const existingIndex = prevChangedValues.findIndex(
+                (item) => item.id === id
+              );
+
+              if (existingIndex !== -1) {
+                const updatedChangedValues = [...prevChangedValues];
+                updatedChangedValues[existingIndex] = {
+                  id,
+                  data: {
+                    ...updatedChangedValues[existingIndex].data,
+                    isoSZTP,
+                  },
+                };
+                return updatedChangedValues;
+              } else {
+                return [
+                  ...prevChangedValues,
+                  {
+                    id,
+                    data: { isoSZTP },
+                  },
+                ];
+              }
+            });
           }
         } catch (error) {
           console.error("Error validating localSZPT:", error);
@@ -460,7 +499,7 @@ const ProductManifest: React.FC = () => {
         return updatedRows;
       });
     },
-    [rowData, rowDataCntr]
+    [rowData, rowDataCntr, selectedValue]
   );
 
   // Column definitions
@@ -484,7 +523,9 @@ const ProductManifest: React.FC = () => {
       {
         field: "cntrNo",
         headerClass: "header-with-asterisk",
-        headerName: t("containerNumber"),
+        headerName:
+          t("containerNumber") +
+          (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         editable: true,
         cellEditorParams: {
           maxLength: 11,
@@ -723,6 +764,7 @@ const ProductManifest: React.FC = () => {
       dmgOptions,
       portCDOptions,
       fPodOptions,
+      validationErrors,
       duplicateCusIDs,
       cargoOptions,
       transitMode,
@@ -785,7 +827,7 @@ const ProductManifest: React.FC = () => {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.code === row.code)
+              invalidRows.some((invalidRow) => invalidRow.id === row.id)
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
@@ -803,13 +845,9 @@ const ProductManifest: React.FC = () => {
               const filteredRow = Object.fromEntries(
                 Object.entries(row).filter(([, value]) => value !== null)
               ) as dtoMnfLd;
-              const response = await addListContainerExport(filteredRow);
-              return response.data; // Trả về dữ liệu của bản ghi vừa thêm
+              await addListContainerExport(filteredRow);
             })
           );
-
-          // Thêm các hàng mới vào `rowData` để hiển thị ngay lập tức
-          setRowData((prev) => [...newEntries, ...prev]);
           toast.success(
             mes("success.newCustomersAdded", { count: newEntries.length })
           );
@@ -833,7 +871,7 @@ const ProductManifest: React.FC = () => {
         // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.code === row.code)
+            editedRows.some((editedRow) => editedRow.id === row.id)
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -931,27 +969,27 @@ const ProductManifest: React.FC = () => {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      if (selectedData.length > 0) {
-        try {
-          for (const data of selectedData) {
-            if (data.id) {
-              await deleteListContainerExport(data.id); // Xóa từng hàng dựa trên id
-            }
+      const remainingRows = [...rowData];
+
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            await deleteListContainerExport(data.id);
+            fetchDataCus();
           }
-          // Cập nhật lại rowData để chỉ giữ lại các hàng chưa xóa
-          const remainingRows = rowData.filter(
-            (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
-          );
-          setRowData(remainingRows);
-          toast.success(mes("success.rowsDeleted"));
-          fetchDataCus();
-        } catch (error: any) {
-          toast.error(
-            mes("error.deletingRows", { error: error.response?.data?.message })
-          );
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex((row) => row.id === data.id);
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
         }
-      } else {
-        toast.warning(mes("warning.noRowsSelectedToDelete")); // Cảnh báo nếu không có hàng nào hợp lệ để xóa
+        setRowData(remainingRows);
+        toast.success(t("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
       }
     } else {
       toast.warning(mes("warning.noRowsSelected"));

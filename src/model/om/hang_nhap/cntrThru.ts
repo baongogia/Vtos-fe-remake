@@ -5,6 +5,7 @@ export interface dtoCntrThru {
   cntrClass: string | null;
   cntrNo: string | null;
   shipCD?: string | null;
+  vPos?: string | null;
   shipYear?: number | null;
   shipVoy?: string | null;
   cVBay?: string | null;
