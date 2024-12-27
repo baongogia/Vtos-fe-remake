@@ -609,7 +609,7 @@ export default function ContainerLoadingPlan() {
       cXRow: "02",
       cXTier: "86",
       oprCD: "POS",
-      isoSZTP: "20G0",
+      isoSztp: "20G0",
       status: "F",
       dMode: {
         cjModeName: "ĐI Đii",
@@ -643,7 +643,7 @@ export default function ContainerLoadingPlan() {
       cXRow: "03",
       cXTier: "88",
       oprCD: "MAE",
-      isoSZTP: "40G0",
+      isoSztp: "40G0",
       status: "L",
       dMode: {
         cjModeName: "Đang vận chuyển",
@@ -677,7 +677,7 @@ export default function ContainerLoadingPlan() {
       cXRow: null,
       cXTier: null,
       oprCD: "COS",
-      isoSZTP: "20R0",
+      isoSztp: "20R0",
       status: "D",
       dMode: {
         cjModeName: "Xuất hàng",
@@ -711,7 +711,7 @@ export default function ContainerLoadingPlan() {
       cXRow: null,
       cXTier: null,
       oprCD: "ONE",
-      isoSZTP: "20T0",
+      isoSztp: "20T0",
       status: "F",
       dMode: {
         cjModeName: "Đang xếp",
@@ -745,7 +745,7 @@ export default function ContainerLoadingPlan() {
       cXRow: null,
       cXTier: null,
       oprCD: "HAP",
-      isoSZTP: "40G0",
+      isoSztp: "40G0",
       status: "L",
       dMode: {
         cjModeName: "Hoàn tất",
@@ -779,7 +779,7 @@ export default function ContainerLoadingPlan() {
       cXRow: null,
       cXTier: null,
       oprCD: "MSC",
-      isoSZTP: "20G0",
+      isoSztp: "20G0",
       status: "F",
       dMode: {
         cjModeName: "Đang kiểm tra",
@@ -813,7 +813,7 @@ export default function ContainerLoadingPlan() {
       cXRow: null,
       cXTier: null,
       oprCD: "YML",
-      isoSZTP: "40R0",
+      isoSztp: "40R0",
       status: "D",
       dMode: {
         cjModeName: "Hủy bỏ",
@@ -847,7 +847,7 @@ export default function ContainerLoadingPlan() {
       cXRow: null,
       cXTier: null,
       oprCD: "CMA",
-      isoSZTP: "40T0",
+      isoSztp: "40T0",
       status: "F",
       dMode: {
         cjModeName: "Đang sửa chữa",
@@ -881,7 +881,7 @@ export default function ContainerLoadingPlan() {
       cXRow: null,
       cXTier: null,
       oprCD: "HMM",
-      isoSZTP: "20R0",
+      isoSztp: "20R0",
       status: "L",
       dMode: {
         cjModeName: "Chờ xử lý",
@@ -915,7 +915,7 @@ export default function ContainerLoadingPlan() {
       cXRow: null,
       cXTier: null,
       oprCD: "ZIM",
-      isoSZTP: "40G0",
+      isoSztp: "40G0",
       status: "F",
       dMode: {
         cjModeName: "Đã hoàn thành",
@@ -1007,7 +1007,7 @@ export default function ContainerLoadingPlan() {
         key: "operator",
       },
       {
-        field: "isoSZTP",
+        field: "isoSztp",
         headerName: t("isoSize"),
         editable: false,
         key: "isoSize",

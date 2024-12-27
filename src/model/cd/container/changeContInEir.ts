@@ -17,8 +17,8 @@ export interface dtoChangeContInEir {
   id?: string | null;
   oprCD?: string;
   bookingNo?: string | null;
-  localSZPT?: string | null;
-  isoSZPT?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   cjModeCD?: string | null;
   sealNo?: string | null;
   eirStatus?: string | null;

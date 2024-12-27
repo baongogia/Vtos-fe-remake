@@ -171,8 +171,8 @@ const PTI: React.FC = () => {
     () => [
       { field: "cntrNo", headerName: t("ctnNum"), editable: true },
       { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("sizeISO"), editable: true },
+      { field: "localSztp", headerName: t("size"), editable: true },
+      { field: "isoSztp", headerName: t("sizeISO"), editable: true },
       {
         field: "status",
         headerName: t("fullEmpty"),
@@ -257,8 +257,8 @@ const PTI: React.FC = () => {
     () => [
       { field: "cntrNo", headerName: t("ctnNum"), editable: true },
       { field: "oprCode", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("sizeISO"), editable: true },
+      { field: "localSztp", headerName: t("size"), editable: true },
+      { field: "isoSztp", headerName: t("sizeISO"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
       { field: "refNo", headerName: t("serviceOrder"), editable: true },
       { field: "jobTypeRF", headerName: t("type"), editable: true },

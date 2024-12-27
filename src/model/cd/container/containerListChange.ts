@@ -27,8 +27,8 @@ export interface dtoContainerListChange {
   shipCD?: string | null;
   shipYear?: string | null;
   shipVoy?: string | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   temperature?: string | null;
   dgCD?: string | null;
   cWeight?: string | null;
@@ -128,8 +128,8 @@ export interface dtoUpdateContainerListChange {
   shipCD?: string | null;
   shipYear?: string | null;
   shipVoy?: string | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   temperature?: string | null;
   dgCD?: string | null;
   cWeight?: string | null;
@@ -146,14 +146,14 @@ export interface dtoUpdateContainerListChange {
   dateIn?: string | null;
   dateOut?: string | null;
   shipKey?: string | null;
-  cargoTypeCD?: string | null;// "cargoType.description":
-  dMethodCD?: string | null;//"dMethod.dMethodName":
-  dMethodOutCD?: string | null;//  "dMethodOut.dMethodName"
-  cjModeCD?: string | null;//"dMode.cjModeName":
-  cjModeOutCD?: string | null;//"dModeOut.cjModeName": 
+  cargoTypeCD?: string | null; // "cargoType.description":
+  dMethodCD?: string | null; //"dMethod.dMethodName":
+  dMethodOutCD?: string | null; //  "dMethodOut.dMethodName"
+  cjModeCD?: string | null; //"dMode.cjModeName":
+  cjModeOutCD?: string | null; //"dModeOut.cjModeName":
   cusCD?: string | null;
-  cntrClassCD?: string | null;// "classMode.className"
+  cntrClassCD?: string | null; // "classMode.className"
   transistCD?: string | null;
-  isLocal?: string | null;//"hangngoaiMode.hangngoaiName":
-  cmStatus?: string | null;//"stateMode.stateName"
+  isLocal?: string | null; //"hangngoaiMode.hangngoaiName":
+  cmStatus?: string | null; //"stateMode.stateName"
 }

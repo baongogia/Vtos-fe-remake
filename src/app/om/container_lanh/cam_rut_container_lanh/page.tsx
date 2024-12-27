@@ -264,8 +264,8 @@ function PlugUnPlugReeferContainer() {
         editable: true,
       },
       { field: "oprCode", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "localSztp", headerName: t("size"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
       {
         field: "status",
         headerName: t("status"),

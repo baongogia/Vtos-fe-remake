@@ -258,7 +258,7 @@ function ChassisProductivity() {
                       <Col className="gutter-row" span={6}>
                         <Form.Item>
                           <Cselect
-                            label={t("isoSZTP")}
+                            label={t("isoSztp")}
                             style={{
                               width: "100%",
                               height: "36px",

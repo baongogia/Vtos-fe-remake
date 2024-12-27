@@ -101,8 +101,8 @@ const FastVesselTransfer: React.FC = () => {
         editable: false,
       },
       { field: "oprCD", headerName: t("operator"), editable: false },
-      { field: "localSZPT", headerName: t("size"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "localSztp", headerName: t("size"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       {
         field: "status",
         headerName: t("containerStatus"),
@@ -133,8 +133,12 @@ const FastVesselTransfer: React.FC = () => {
       { field: "cntrDetail.shipVoy", headerName: t("voyage"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "cntrClass", headerName: t("direction"), editable: false },
-      { field: "cntrDetail.localSZPT", headerName: t("size"), editable: false },
-      { field: "cntrDetail.isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "cntrDetail.localSztp", headerName: t("size"), editable: false },
+      {
+        field: "cntrDetail.isoSztp",
+        headerName: t("isoSize"),
+        editable: false,
+      },
       {
         field: "cntrDetail.cmStatus",
         headerName: t("containerStatus"),

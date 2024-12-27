@@ -27,8 +27,8 @@ export interface dtoManageEmpty {
   shipYear?: string | null;
   shipVoy?: string | null;
   oprCD?: string | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   status?: string | null;
   portCD?: string | null;
   pod?: string | null;

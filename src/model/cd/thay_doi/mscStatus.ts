@@ -11,8 +11,8 @@ export interface dtoMscStatus {
   code?: string | null;
   cntrNo?: string | null;
   oprCD?: string | null;
-  isoSZTP?: string | null;
-  localSZPT?: string | null;
+  isoSztp?: string | null;
+  localSztp?: string | null;
   contConditionBefore?: string | null;
   inprocessDate?: string | null;
   noteBefore?: string | null;

@@ -99,8 +99,8 @@ const EmptyContTransVesselExport: React.FC = () => {
         editable: true,
       },
       { field: "oprID", headerName: t("Operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "localSztp", headerName: t("size"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
       {
         field: "status",
         headerName: t("status"),

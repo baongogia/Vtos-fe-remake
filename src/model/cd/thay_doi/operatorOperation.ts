@@ -5,8 +5,8 @@ export interface dtoOperatorOperation {
   shipVoy?: string | null;
   cntrNo?: string | null;
   oprCD?: string | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   status?: string | null;
   cArea?: string | null;
   cBlock?: string | null;

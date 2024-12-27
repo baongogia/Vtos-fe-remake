@@ -159,8 +159,8 @@ const MscStatusManagement: React.FC = () => {
         editable: true,
       },
       { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "localSztp", headerName: t("size"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
       { field: "cntrDetail.status", headerName: t("feType"), editable: true },
       {
         field: "contConditionBefore",
@@ -292,7 +292,7 @@ const MscStatusManagement: React.FC = () => {
                 </Col>
 
                 <Col className="gutter-row" span={6}>
-                  <Form.Item name="isoSZTP" style={{ margin: 0 }}>
+                  <Form.Item name="isoSztp" style={{ margin: 0 }}>
                     <div className="">{t("size")}</div>
                     <Row gutter={12} align="middle">
                       <Col className="gutter-row" span={6}>

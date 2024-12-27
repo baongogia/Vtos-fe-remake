@@ -12,7 +12,7 @@ export interface dtoHoldCont {
   shipVoy?: string | null;
   cntrNo?: string | null;
   oprCD?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   terHoldCHK?: boolean | null;
   terHoldDate?: string | null;
   terHoldReason?: string | null;

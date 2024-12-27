@@ -43,7 +43,7 @@ interface FormValues {
   yardJob?: string;
   oprCD?: string;
   status?: string;
-  isoSZTP?: string;
+  isoSztp?: string;
   jobStatus?: string;
   groupCD?: string;
   cntrNo?: string;
@@ -116,7 +116,7 @@ const GateOperationChange: React.FC = () => {
       yardJob?: string,
       oprCD?: string,
       status?: string,
-      isoSZTP?: string,
+      isoSztp?: string,
       jobStatus?: string,
       groupCD?: string,
       cntrNo?: string
@@ -145,11 +145,11 @@ const GateOperationChange: React.FC = () => {
             type: FilterOperationType.IContains,
             value: status,
           });
-        if (isoSZTP)
+        if (isoSztp)
           searchFilter.push({
-            key: "isoSZTP",
+            key: "isoSztp",
             type: FilterOperationType.IContains,
-            value: isoSZTP,
+            value: isoSztp,
           });
         if (jobStatus)
           searchFilter.push({
@@ -199,7 +199,7 @@ const GateOperationChange: React.FC = () => {
       values.yardJob,
       values.oprCD,
       values.status,
-      values.isoSZTP,
+      values.isoSztp,
       values.jobStatus,
       values.groupCD,
       values.cntrNo
@@ -214,7 +214,7 @@ const GateOperationChange: React.FC = () => {
         editable: false,
       },
       { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
       {
         field: "status",
         headerName: t("feType"),
@@ -775,7 +775,7 @@ const GateOperationChange: React.FC = () => {
               </Row>
               <Row gutter={12} style={{ marginBottom: "12px" }}>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="isoSZTP" style={{ margin: 0 }}>
+                  <Form.Item name="isoSztp" style={{ margin: 0 }}>
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("size")}`}

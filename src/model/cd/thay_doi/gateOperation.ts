@@ -32,7 +32,7 @@ export interface dtoGateOperation {
   sealNo?: string | null;
   sealNo1?: string | null;
   sealNo2?: string | null;
-  isoSzpt?: string | null;
+  isoSztp?: string | null;
   dgCD?: string | null;
   cmdWeight?: string | null;
   gateInName?: string | null;

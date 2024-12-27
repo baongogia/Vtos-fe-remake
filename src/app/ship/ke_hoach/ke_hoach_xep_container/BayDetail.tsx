@@ -24,7 +24,7 @@ export interface SavedDataGC extends SavedData {
   poDischarge: string;
   cntrNo?: string;
   cntrSeq: number;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   cargoType?: string | null;
   status?: string | null;
   oprCode?: string | null;
@@ -452,7 +452,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                                         "left center",
                                                     }}
                                                   >
-                                                    {item.isoSZTP}
+                                                    {item.isoSztp}
                                                   </div>
                                                   <div
                                                     style={{
@@ -560,7 +560,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                                         "left center",
                                                     }}
                                                   >
-                                                    {item.isoSZTP}
+                                                    {item.isoSztp}
                                                   </div>
                                                   <div
                                                     style={{
@@ -856,7 +856,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                                     "left center",
                                                 }}
                                               >
-                                                {item.isoSZTP}
+                                                {item.isoSztp}
                                               </div>
                                               <div
                                                 style={{
@@ -964,7 +964,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                                     "left center",
                                                 }}
                                               >
-                                                {item.isoSZTP}
+                                                {item.isoSztp}
                                               </div>
                                               <div
                                                 style={{

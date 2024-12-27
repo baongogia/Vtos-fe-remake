@@ -14,7 +14,7 @@ export interface dtoCntrThru {
   oprCD?: string | null;
   cusCD?: string | null;
   status?: string | null;
-  localSzpt?: string | null;
+  localSztp?: string | null;
   isoSztp?: string | null;
   sealNo?: string | null;
   cWeight?: string | null;

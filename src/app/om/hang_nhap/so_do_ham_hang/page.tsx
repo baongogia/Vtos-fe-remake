@@ -188,9 +188,9 @@ const StowageBayPlan: React.FC = () => {
             type: FilterOperationType.IContains,
             value: selectedValue,
           });
-        const localSZPT = await getLocalSZPT(searchFilter);
-        const localSZPTs = localSZPT.data.data.map(
-          (item: any) => item.localSZPT
+        const localSztp = await getLocalSZPT(searchFilter);
+        const localSZPTs = localSztp.data.data.map(
+          (item: any) => item.localSztp
         );
         // Ensure the special item is always included
         const enhancedOptions = ["", ...localSZPTs];
@@ -363,7 +363,7 @@ const StowageBayPlan: React.FC = () => {
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
       const regex = /^\d{2}-\d{2}-\d{2}$/;
-      let isoSZTP: any;
+      let isoSztp: any;
       // Kiểm tra và cập nhật selectedValue với giá trị `oprCD` hiện tại
       if (event.data.oprCD) {
         setSelectedValue(event.data.oprCD);
@@ -384,7 +384,7 @@ const StowageBayPlan: React.FC = () => {
           (event.node as any).warningShown = false;
         }
       }
-      if (fieldName === "localSZPT") {
+      if (fieldName === "localSztp") {
         const searchFilter: any = [];
         if (event.data.oprCD) {
           searchFilter.push({
@@ -396,7 +396,7 @@ const StowageBayPlan: React.FC = () => {
 
         if (newValue) {
           searchFilter.push({
-            key: "localSZPT",
+            key: "localSztp",
             type: FilterOperationType.IContains,
             value: newValue,
           });
@@ -405,24 +405,24 @@ const StowageBayPlan: React.FC = () => {
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            if (!validationErrors.includes("localSZPT")) {
-              setValidationErrors((prev) => [...prev, "localSZPT"]);
+            if (!validationErrors.includes("localSztp")) {
+              setValidationErrors((prev) => [...prev, "localSztp"]);
             }
             toast.warning("Kích cỡ nội bộ không tồn tại");
-            isoSZTP = "";
+            isoSztp = "";
             return;
           } else if (res.data.data.length === 1) {
-            // Xóa lỗi "localSZPT" nếu kích cỡ nội bộ tồn tại
+            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
             setValidationErrors((prev) =>
-              prev.filter((error) => error !== "localSZPT")
+              prev.filter((error) => error !== "localSztp")
             );
-            isoSZTP = res.data.data[0].isoSZPT || ""; // Cập nhật giá trị isoSZTP trực tiếp trên bảng
+            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
             const updatedRowData = rowData.map((row) => {
               if (row.id === event.data.id) {
                 // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
                 return {
                   ...row,
-                  isoSZTP,
+                  isoSztp,
                 };
               }
               return row;
@@ -445,7 +445,7 @@ const StowageBayPlan: React.FC = () => {
                   id,
                   data: {
                     ...updatedChangedValues[existingIndex].data,
-                    isoSZTP,
+                    isoSztp,
                   },
                 };
                 return updatedChangedValues;
@@ -454,14 +454,14 @@ const StowageBayPlan: React.FC = () => {
                   ...prevChangedValues,
                   {
                     id,
-                    data: { isoSZTP },
+                    data: { isoSztp },
                   },
                 ];
               }
             });
           }
         } catch (error) {
-          console.error("Error validating localSZPT:", error);
+          console.error("Error validating localSztp:", error);
         }
       }
 
@@ -566,8 +566,8 @@ const StowageBayPlan: React.FC = () => {
         filter: true,
       },
       {
-        field: "localSZPT",
-        headerName: t("localSZPT"),
+        field: "localSztp",
+        headerName: t("localSztp"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -576,8 +576,8 @@ const StowageBayPlan: React.FC = () => {
         filter: true,
       },
       {
-        field: "isoSZTP",
-        headerName: t("isoSZTP"),
+        field: "isoSztp",
+        headerName: t("isoSztp"),
         editable: false,
         filter: true,
       },
@@ -928,8 +928,8 @@ const StowageBayPlan: React.FC = () => {
           blNo: null,
           cntrNo: "",
           oprCD: null,
-          localSZPT: null,
-          isoSZTP: null,
+          localSztp: null,
+          isoSztp: null,
           cmStatus: "B",
           status: null,
           cmdWeight: null,

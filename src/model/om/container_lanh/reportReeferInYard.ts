@@ -40,7 +40,7 @@ export interface dtoReportReeferInYard {
   cCam?: boolean;
   cRut?: boolean;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   oprCode?: string | null;
   haiMuoi?: string | null;
   bonMuoi?: string | null;
@@ -63,7 +63,7 @@ export interface dtoReportReeferInYard {
   inTemp?: string | null;
   outTemp?: string | null;
   note?: string | null;
-  localSZPT?: string | null;
+  localSztp?: string | null;
   uPrice?: string | null;
   amount?: string | null;
   vat?: string | null;

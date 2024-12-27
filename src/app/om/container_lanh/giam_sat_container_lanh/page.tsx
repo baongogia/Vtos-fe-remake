@@ -149,7 +149,7 @@ function ReeferContainerMonitor() {
     () => [
       { field: "huong", headerName: t("direction"), editable: true },
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
       {
         field: "cntrDetailMaster.cusCD",
         headerName: t("operator"),
@@ -272,7 +272,7 @@ function ReeferContainerMonitor() {
         () => ({
           cntrClass: null,
           cntrNo: null,
-          isoSZTP: null,
+          isoSztp: null,
           cntrDetailMaster: { cusCD: null }, // Adjust for nested field
           status: null,
           vesselSchedule: {

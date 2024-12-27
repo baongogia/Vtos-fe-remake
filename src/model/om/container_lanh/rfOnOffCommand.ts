@@ -15,7 +15,7 @@ export interface dtoRfOnOffCommand {
   fDate?: string | null;
   jobTypeRF?: string | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   oprCode?: string | null;
   cBlock?: string | null;
   cBay?: string | null;
@@ -33,7 +33,7 @@ export interface dtoRfOnOffCommand {
   inTemp?: string | null;
   outTemp?: string | null;
   note?: string | null;
-  localSZPT?: string | null;
+  localSztp?: string | null;
   uPrice?: string | null;
   amount?: string | null;
   vat?: string | null;
@@ -69,7 +69,7 @@ interface ContainerDetail {
   updatedAt?: string | null;
   code?: number | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   terminalCD?: string | null;
   shipKey?: string | null;
   cargoTypeCD?: string | null;
@@ -79,10 +79,10 @@ interface ContainerDetail {
 
 export interface UpdateRefeerOnOff {
   cargoType?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   expPluginDate?: string | null; // Date in ISO format
   cntrNo?: string | null;
-  localSZPT?: string | null;
+  localSztp?: string | null;
   oprCode?: string | null;
   cCam?: boolean | null;
   cRut?: boolean | null;

@@ -27,7 +27,6 @@ import { toast } from "react-toastify";
 // Define the new MapSize interface
 
 function MapSize() {
-
   const t = useTranslations("MapSize");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
@@ -47,7 +46,6 @@ function MapSize() {
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [selectedValue, setSelectedValue] = useState<string>("");
-
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -123,7 +121,7 @@ function MapSize() {
   const validateRowData = useCallback(
     (data: dtoCntrSztpMap): boolean => {
       // Retrieve or set default status
-      const currentStatus = rowStatus.get(data.localSZPT) || {
+      const currentStatus = rowStatus.get(data.localSztp) || {
         isSaved: false,
         isError: false,
       };
@@ -141,12 +139,12 @@ function MapSize() {
         newErrors.push("oprCD");
         isValid = false;
       }
-      if (!validateField(t("size"), data.localSZPT, true)) {
-        newErrors.push("localSZPT");
+      if (!validateField(t("size"), data.localSztp, true)) {
+        newErrors.push("localSztp");
         isValid = false;
       }
-      if (!validateField(t("isoSize"), data.isoSZPT, true)) {
-        newErrors.push("isoSZPT");
+      if (!validateField(t("isoSize"), data.isoSztp, true)) {
+        newErrors.push("isoSztp");
         isValid = false;
       }
       if (!validateField(t("SZ_CD"), data.szCD, true)) {
@@ -194,12 +192,12 @@ function MapSize() {
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
         const updatedRows = prev.filter(
-          (row) => row.localSZPT !== event.data.localSZPT
+          (row) => row.localSztp !== event.data.localSztp
         );
         updatedRows.push(event.data);
 
         // Detect duplicates by cusCDacross all rows
-        const allCusIDs = rowData.map((row) => row.localSZPT);
+        const allCusIDs = rowData.map((row) => row.localSztp);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
         );
@@ -244,10 +242,10 @@ function MapSize() {
         filter: true,
       },
       {
-        field: "localSZPT",
+        field: "localSztp",
         headerClass: "header-with-asterisk",
         headerName:
-          t("size") + (validationErrors.includes("localSZPT") ? " ⚠️" : ""),
+          t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -259,27 +257,27 @@ function MapSize() {
         valueSetter: (params) => {
           if (params.newValue) {
             // Chuyển đổi giá trị thành chữ in hoa
-            params.data.localSZPT = params.newValue.toUpperCase();
+            params.data.localSztp = params.newValue.toUpperCase();
             return true;
           }
           return false;
         },
       },
       {
-        field: "isoSZPT",
+        field: "isoSztp",
         headerClass: "header-with-asterisk",
         headerName:
-          t("isoSize") + (validationErrors.includes("isoSZPT") ? " ⚠️" : ""),
+          t("isoSize") + (validationErrors.includes("isoSztp") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("isoSZPT")
+          params.data.isError && validationErrors.includes("isoSztp")
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         width: 150,
         valueSetter: (params) => {
           if (params.newValue) {
             // Chuyển đổi giá trị thành chữ in hoa
-            params.data.isoSZPT = params.newValue.toUpperCase();
+            params.data.isoSztp = params.newValue.toUpperCase();
             return true;
           }
           return false;
@@ -366,7 +364,7 @@ function MapSize() {
     if (editedRows.length > 0) {
       // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.localSZPT === row.localSZPT);
+        const exists = acc.some((r) => r.localSztp === row.localSztp);
         if (!exists) acc.push(row);
         return acc;
       }, [] as dtoCntrSztpMap[]);
@@ -375,13 +373,13 @@ function MapSize() {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.localSZPT === row.localSZPT && existingRow !== row
+            existingRow.localSztp === row.localSztp && existingRow !== row
         )
       );
 
       if (duplicateRows.length > 0) {
         setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.localSZPT }))
+          duplicateRows.map((row) => mes("duplicateID", { id: row.localSztp }))
         );
         toast.error(mes("error.duplicateIDs"));
         return;
@@ -389,14 +387,14 @@ function MapSize() {
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
         (row) =>
-          !rowDataTemp.some((existing) => existing.localSZPT === row.localSZPT)
+          !rowDataTemp.some((existing) => existing.localSztp === row.localSztp)
       );
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
-          (existing) => existing.localSZPT === row.localSZPT
+          (existing) => existing.localSztp === row.localSztp
         );
-        if (isUpdated && !updatedRowIds.has(row.localSZPT)) {
-          updatedRowIds.add(row.localSZPT);
+        if (isUpdated && !updatedRowIds.has(row.localSztp)) {
+          updatedRowIds.add(row.localSztp);
           return true;
         }
         return false;
@@ -413,7 +411,7 @@ function MapSize() {
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some(
-                (invalidRow) => invalidRow.localSZPT === row.localSZPT
+                (invalidRow) => invalidRow.localSztp === row.localSztp
               )
                 ? { ...row, isError: true, isSaved: false }
                 : row
@@ -441,8 +439,8 @@ function MapSize() {
               // Define `row` with the required fields for update
               const updatedRow = {
                 oprCD: row.oprCD,
-                localSZPT: row.localSZPT,
-                isoSZPT: row.isoSZPT,
+                localSztp: row.localSztp,
+                isoSztp: row.isoSztp,
                 szCD: row.szCD,
                 heighCD: row.heighCD,
                 cntrType: row.cntrType,
@@ -459,7 +457,7 @@ function MapSize() {
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
             editedRows.some(
-              (editedRow) => editedRow.localSZPT === row.localSZPT
+              (editedRow) => editedRow.localSztp === row.localSztp
             )
               ? { ...row, isError: false, isSaved: true }
               : row
@@ -489,8 +487,8 @@ function MapSize() {
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           oprCD: "",
-          localSZPT: "",
-          isoSZPT: "",
+          localSztp: "",
+          isoSztp: "",
           szCD: "",
           heighCD: "",
           cntrType: "",

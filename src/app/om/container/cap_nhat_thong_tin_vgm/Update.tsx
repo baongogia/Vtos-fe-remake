@@ -10,10 +10,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { dtoVGMInforUpdate } from "@/model/om/container/vermassInfoCommand";
-import {
-  getVGMInforUpdate,
-  updateVGMInforUpdate,
-} from "@/services/om/api";
+import { getVGMInforUpdate, updateVGMInforUpdate } from "@/services/om/api";
 import TextArea from "antd/es/input/TextArea";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
@@ -30,84 +27,76 @@ const UpdateVGMInfor = () => {
   const [container, setContainer] = useState<dtoVGMInforUpdate | undefined>();
   const [vermassID, setVermassID] = useState("");
   const [cntrDetailID, setCntrDetailID] = useState("");
-  const [cntrDetailCD, setCntrDetailCD ] = useState("");
-  const [cntrClassCD , setCntrClassCD  ] = useState("");
+  const [cntrDetailCD, setCntrDetailCD] = useState("");
+  const [cntrClassCD, setCntrClassCD] = useState("");
   const [vgm, setVGM] = useState(false);
   // const [formValues, setFormValues] = useState<FormValues>({});
 
-  const fetchDataCus = useCallback(
-    async (
-      cntrNo?: string,
-    ) => {
-      try {
-        const searchFilter: any = [];
-        const queryParams: any[] = [searchFilter];
-        if (cntrNo !== undefined) {
-          queryParams.push(cntrNo);
-        }
-        const responseContainer = await getVGMInforUpdate(
-          ...queryParams
-        );
-        console.log({ responseContainer });
-
-        if (responseContainer.data) {
-          const data = responseContainer.data;
-          if (!Array.isArray(data)) {
-            const formattedContainer = {
-              vermassInfoId: data?.vermassInfoId,  // Ensure safe access using optional chaining
-              cntrDetailId: data?.cntrDetailId,
-              cntrDetailCD : data?.cntrDetailCD ,
-              pod: data?.pod || "",
-              localSZTP: data?.localSZTP || "",
-              shipCD: data?.shipCD || "",
-              shipYear: data?.shipYear || "",
-              shipVoy: data?.shipVoy || "",
-              cntrClass: data?.cntrClass || "",
-              cntrClassCD: data?.cntrClassCD ,
-              isoSZTP: data?.isoSZTP || "",
-              imVoy: data?.imVoy || "",
-              exVoy: data?.exVoy || "",
-              status: data?.status || "",
-              sealNo: data?.sealNo || "",
-              sealNo1: data?.sealNo1 || "",
-              etb: data?.etb || "",
-              etd: data?.etd || "",
-              atw: data?.atw || "",
-              atc: data?.atc || "",
-              cmdWeight: data?.cmdWeight || "",
-              vgm: data?.vgm || false,
-              refNo: data?.refNo || "",
-              staffCD: data?.staffCD || "",
-              companyName: data?.companyName || "",
-              weighDate: data?.weighDate || dayjs,
-              weighMethod: data?.weighMethod || "",
-              address: data?.address || "",
-              city: data?.city || "",
-              country: data?.country || "",
-              remark: data?.remark || "",
-            };
-
-            setContainer(formattedContainer);
-            form.setFieldsValue(formattedContainer);
-            setVermassID(data?.vermassInfoId || null);  // Safe access
-            setCntrDetailID(data?.cntrDetailId || null);  // Safe access
-            setCntrDetailCD(data?.cntrDetailCD  || null);  // Safe access
-            setCntrClassCD(data?.cntrClassCD  || null);  // Safe access
-            setVGM(data?.vgm || false);  // Safe access
-          } else {
-            toast.error(mes("error.undefineCtn"));
-          }
-        } else {
-          toast.error(mes("error.serverInfor"));
-        }
-        console.log(vermassID);
-
-      } catch (error: any) {
-        toast.error(error.response?.data || mes("error.uploadData"));
+  const fetchDataCus = useCallback(async (cntrNo?: string) => {
+    try {
+      const searchFilter: any = [];
+      const queryParams: any[] = [searchFilter];
+      if (cntrNo !== undefined) {
+        queryParams.push(cntrNo);
       }
-    },
-    []
-  );
+      const responseContainer = await getVGMInforUpdate(...queryParams);
+      console.log({ responseContainer });
+
+      if (responseContainer.data) {
+        const data = responseContainer.data;
+        if (!Array.isArray(data)) {
+          const formattedContainer = {
+            vermassInfoId: data?.vermassInfoId, // Ensure safe access using optional chaining
+            cntrDetailId: data?.cntrDetailId,
+            cntrDetailCD: data?.cntrDetailCD,
+            pod: data?.pod || "",
+            localSztp: data?.localSztp || "",
+            shipCD: data?.shipCD || "",
+            shipYear: data?.shipYear || "",
+            shipVoy: data?.shipVoy || "",
+            cntrClass: data?.cntrClass || "",
+            cntrClassCD: data?.cntrClassCD,
+            isoSztp: data?.isoSztp || "",
+            imVoy: data?.imVoy || "",
+            exVoy: data?.exVoy || "",
+            status: data?.status || "",
+            sealNo: data?.sealNo || "",
+            sealNo1: data?.sealNo1 || "",
+            etb: data?.etb || "",
+            etd: data?.etd || "",
+            atw: data?.atw || "",
+            atc: data?.atc || "",
+            cmdWeight: data?.cmdWeight || "",
+            vgm: data?.vgm || false,
+            refNo: data?.refNo || "",
+            staffCD: data?.staffCD || "",
+            companyName: data?.companyName || "",
+            weighDate: data?.weighDate || dayjs,
+            weighMethod: data?.weighMethod || "",
+            address: data?.address || "",
+            city: data?.city || "",
+            country: data?.country || "",
+            remark: data?.remark || "",
+          };
+
+          setContainer(formattedContainer);
+          form.setFieldsValue(formattedContainer);
+          setVermassID(data?.vermassInfoId || null); // Safe access
+          setCntrDetailID(data?.cntrDetailId || null); // Safe access
+          setCntrDetailCD(data?.cntrDetailCD || null); // Safe access
+          setCntrClassCD(data?.cntrClassCD || null); // Safe access
+          setVGM(data?.vgm || false); // Safe access
+        } else {
+          toast.error(mes("error.undefineCtn"));
+        }
+      } else {
+        toast.error(mes("error.serverInfor"));
+      }
+      console.log(vermassID);
+    } catch (error: any) {
+      toast.error(error.response?.data || mes("error.uploadData"));
+    }
+  }, []);
 
   const [containerNumber, setContainerNumber] = useState<string>("");
 
@@ -132,7 +121,6 @@ const UpdateVGMInfor = () => {
     setFormValues();
   }, [container, form]);
 
-
   const handleFormChange = () => {
     const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
     const isTouched = form.isFieldsTouched(false);
@@ -147,7 +135,7 @@ const UpdateVGMInfor = () => {
   const handleSave = async () => {
     try {
       const formData = form.getFieldsValue();
-      // const vermassId = vermassID; 
+      // const vermassId = vermassID;
       // const cntrDetailId = cntrDetailID;
       if (vermassID) {
         await updateVGMInforUpdate(vermassID, {
@@ -168,8 +156,7 @@ const UpdateVGMInfor = () => {
           remark: formData.remark,
         });
 
-        await
-          toast.success(mes("success.updateInfor"));
+        await toast.success(mes("success.updateInfor"));
       } else {
         toast.error(mes("error.undefineUpdateID"));
       }
@@ -266,8 +253,8 @@ const UpdateVGMInfor = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="localSZTP"
-                        name="localSZTP"
+                        id="localSztp"
+                        name="localSztp"
                       >
                         <CInputLabel label={t("internalCode")} disabled />
                       </Form.Item>
@@ -327,8 +314,8 @@ const UpdateVGMInfor = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="isoSZTP"
-                        name="isoSZTP"
+                        id="isoSztp"
+                        name="isoSztp"
                       >
                         <CInputLabel label={t("size")} disabled />
                       </Form.Item>
@@ -434,8 +421,8 @@ const UpdateVGMInfor = () => {
                               message: t("fillIn") + t("weight"),
                             },
                             {
-                              pattern: /^[0-9]*\.?[0-9]+$/,  // Regex for numeric input, including decimal numbers
-                              message: t("pleaseEnterAValidNumber"),  // Custom error message for invalid input
+                              pattern: /^[0-9]*\.?[0-9]+$/, // Regex for numeric input, including decimal numbers
+                              message: t("pleaseEnterAValidNumber"), // Custom error message for invalid input
                             },
                           ]}
                           style={{ width: "100%" }}
@@ -443,7 +430,7 @@ const UpdateVGMInfor = () => {
                           <CInputLabel
                             label={t("weight")}
                             style={{ width: "100%" }}
-                            type="number"  // This helps restrict the input to numbers
+                            type="number" // This helps restrict the input to numbers
                           />
                         </Form.Item>
                       </Col>
@@ -455,10 +442,7 @@ const UpdateVGMInfor = () => {
                           name="vgm"
                           style={{ width: "100%" }}
                         >
-                          <CcheckBox
-                            onChange={onChange}
-                            checked={vgm}
-                          >
+                          <CcheckBox onChange={onChange} checked={vgm}>
                             VGM
                           </CcheckBox>
                         </Form.Item>
@@ -547,8 +531,7 @@ const UpdateVGMInfor = () => {
                         rules={[
                           {
                             required: true,
-                            message:
-                              t("fillIn") + t("weighingOperator"),
+                            message: t("fillIn") + t("weighingOperator"),
                           },
                         ]}
                       >
@@ -646,9 +629,7 @@ const UpdateVGMInfor = () => {
                           },
                         ]}
                       >
-                        <CInputLabel 
-                        label={t("nation")}
-                         />
+                        <CInputLabel label={t("nation")} />
                       </Form.Item>
                     </Col>
                     <Col span={4}>
@@ -664,9 +645,7 @@ const UpdateVGMInfor = () => {
                           },
                         ]}
                       >
-                        <CInputLabel 
-                        label={t("city")} 
-                        />
+                        <CInputLabel label={t("city")} />
                       </Form.Item>
                     </Col>
 
@@ -686,12 +665,10 @@ const UpdateVGMInfor = () => {
                       </Form.Item>
                     </Col>
                   </Row>
-
                 </Col>
               </Row>
             </>
-          )
-          )}
+          ))}
         </section>
 
         <div className="antd-form__save">

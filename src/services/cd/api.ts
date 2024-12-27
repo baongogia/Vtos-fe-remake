@@ -104,7 +104,7 @@ export const getOperatorOperation = (
   searchFilter: SearchFilter[] = [],
   oprCD?: string,
   cntrClassCD?: string,
-  isoSZTP?: string,
+  isoSztp?: string,
   cntrNo?: string,
   status?: string
 ) => {
@@ -116,8 +116,8 @@ export const getOperatorOperation = (
   if (cntrClassCD !== undefined) {
     url += `&cntrClassCD=${cntrClassCD}`;
   }
-  if (isoSZTP !== undefined) {
-    url += `&isoSZTP=${isoSZTP}`;
+  if (isoSztp !== undefined) {
+    url += `&isoSztp=${isoSztp}`;
   }
   if (cntrNo !== undefined) {
     url += `&cntrNo=${cntrNo}`;
@@ -233,11 +233,11 @@ export const getLenhDongHang = (cntrNo: string, ssOrderNo: string) => {
 // Kiểm tra cont hợp lệ
 export const getCheckValidCont = (
   cntrNo: string,
-  localSZPT: string,
+  localSztp: string,
   oprCD: string
 ) => {
   return api.get(
-    `/v1/changeData/valid-cont?cntrNo=${cntrNo}&localSZPT=${localSZPT}&oprCD=${oprCD}`
+    `/v1/changeData/valid-cont?cntrNo=${cntrNo}&localSztp=${localSztp}&oprCD=${oprCD}`
   );
 };
 
@@ -297,10 +297,10 @@ export const getEmptyContainer = (soCont: string, soLenh?: string) => {
 export const getCheckValidContEmpty = (
   cntrNo: string,
   oprCD: string,
-  localSZTP: string
+  localSztp: string
 ) => {
   return api.get(
-    `/v1/changeData/new-cntr-no?cntrNo=${cntrNo}&oprCD=${oprCD}&localSZTP=${localSZTP}`
+    `/v1/changeData/new-cntr-no?cntrNo=${cntrNo}&oprCD=${oprCD}&localSztp=${localSztp}`
   );
 };
 export const updateChangeDataCntr = (

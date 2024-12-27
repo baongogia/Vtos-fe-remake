@@ -44,7 +44,7 @@ interface FormValues {
   cargoTypeCD?: string;
   oprCD?: string;
   status?: string;
-  isoSZTP?: string;
+  isoSztp?: string;
 }
 
 const CancelVesselTransfer: React.FC = () => {
@@ -85,7 +85,7 @@ const CancelVesselTransfer: React.FC = () => {
       oprCD?: string,
       cmStatus?: string,
       status?: string,
-      isoSZTP?: string,
+      isoSztp?: string,
       cntrNo?: string[]
     ) => {
       if (!shipKeyFromForm) {
@@ -100,11 +100,11 @@ const CancelVesselTransfer: React.FC = () => {
             type: FilterOperationType.Eq,
             value: shipKeyFromForm,
           });
-        if (isoSZTP)
+        if (isoSztp)
           searchFilter.push({
-            key: "isoSZTP",
+            key: "isoSztp",
             type: FilterOperationType.IContains,
-            value: isoSZTP,
+            value: isoSztp,
           });
         if (cargoTypeCD) {
           searchFilter.push({
@@ -310,7 +310,7 @@ const CancelVesselTransfer: React.FC = () => {
       values.oprCD,
       values.cmStatus,
       values.status,
-      values.isoSZTP,
+      values.isoSztp,
       cntrNo
     );
   };
@@ -330,8 +330,8 @@ const CancelVesselTransfer: React.FC = () => {
         editable: false,
       },
       { field: "oprCD", headerName: t("operator"), editable: false },
-      { field: "localSZPT", headerName: t("size"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "localSztp", headerName: t("size"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "status", headerName: t("feType"), editable: false },
       {
         field: "totalWeight",

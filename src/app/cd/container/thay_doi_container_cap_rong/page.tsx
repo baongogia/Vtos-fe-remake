@@ -90,13 +90,13 @@ function EmptyContainerReleaseChange() {
   const checkValidCont = useCallback(async () => {
     const cntrNo = formValid.getFieldValue("cntrNo");
     const oprCD = form.getFieldValue("oprCD");
-    const localSZPT = form.getFieldValue("localSZPT");
+    const localSztp = form.getFieldValue("localSztp");
     if (!cntrNo) {
       toast.warning(t("missingCntrNo"));
       return;
     }
     try {
-      await getCheckValidContEmpty(cntrNo, oprCD, localSZPT);
+      await getCheckValidContEmpty(cntrNo, oprCD, localSztp);
     } catch (error: any) {
       if (error.response && error.response.data) {
         const { statusCode } = error.response.data;
@@ -159,7 +159,7 @@ function EmptyContainerReleaseChange() {
                   </Col>
 
                   <Col className="gutter-row rows-gap" span={6}>
-                    <Form.Item name="localSZPT" style={{ margin: 0 }}>
+                    <Form.Item name="localSztp" style={{ margin: 0 }}>
                       <CInputLabel
                         label={t("size")}
                         style={{ width: "100%", height: "36px" }}
@@ -167,7 +167,7 @@ function EmptyContainerReleaseChange() {
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={6}>
-                    <Form.Item name="isoSZPT" style={{ margin: 0 }}>
+                    <Form.Item name="isoSztp" style={{ margin: 0 }}>
                       <CInputLabel
                         label={t("iso")}
                         style={{ width: "100%", height: "36px" }}
@@ -413,7 +413,7 @@ function EmptyContainerReleaseChange() {
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="localSZPT" style={{ margin: 0 }}>
+                    <Form.Item name="localSztp" style={{ margin: 0 }}>
                       <CInputLabel
                         label={t("size")}
                         style={{ width: "100%", height: "36px" }}
@@ -422,7 +422,7 @@ function EmptyContainerReleaseChange() {
                   </Col>
                   {/* Thiếu trường ISO */}
                   <Col className="gutter-row" span={12}>
-                    <Form.Item name="isoSZTP" style={{ margin: 0 }}>
+                    <Form.Item name="isoSztp" style={{ margin: 0 }}>
                       <CInputLabel
                         label={t("iso")}
                         style={{ width: "100%", height: "36px" }}

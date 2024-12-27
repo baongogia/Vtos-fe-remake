@@ -32,7 +32,7 @@ export interface dtoYardOperation {
   shipKey?: string | null;
   cntrNo?: string | null;
   oprCD?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   cFE?: string | null;
   fdate?: string | null;
   equ?: string | null;

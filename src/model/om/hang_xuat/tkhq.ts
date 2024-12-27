@@ -55,8 +55,8 @@ export interface dtoTkhq {
   shipYear?: number | null;
   shipVoy?: string | null;
   isOnBoard?: number | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   temperature?: number | null;
   dgCD?: string | null;
   cWeight?: number | null;

@@ -215,32 +215,10 @@ const Transportation = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-  const waitForEditingToStop = () => {
-    return new Promise<void>((resolve) => {
-      const onEditingStopped = () => {
-        gridRef.current?.api.removeEventListener(
-          "cellEditingStopped",
-          onEditingStopped
-        );
-        resolve();
-      };
-
-      gridRef.current?.api.addEventListener(
-        "cellEditingStopped",
-        onEditingStopped
-      );
-
-      // Dừng chỉnh sửa ngay lập tức
-      gridRef.current?.api.stopEditing();
-    });
-  };
 
   const onSave = useCallback(async () => {
     if (gridRef.current) {
-      await waitForEditingToStop();
       gridRef.current.api.stopEditing();
-      console.log(gridRef.current.api.stopEditing());
-
       if (editedRows.length > 0) {
         // Xác định các hàng mới (không có id)
         const newRows = editedRows.filter((row) => !row.id);
@@ -260,7 +238,21 @@ const Transportation = () => {
               existingRow !== row
           )
         );
+        // Check for duplicates in editedRows by combining licensePlate and rmNo
+        const duplicateKeys = new Set<string>();
+        const hasDuplicates = editedRows.some((row) => {
+          const key = `${row.licensePlate}-${row.rmNo}`;
+          if (duplicateKeys.has(key)) {
+            return true; // Duplicate found
+          }
+          duplicateKeys.add(key);
+          return false;
+        });
 
+        if (hasDuplicates) {
+          toast.error(mes("error.duplicateIDs"));
+          return; // Stop save operation if duplicates exist
+        }
         if (duplicateRows.length > 0) {
           setValidationErrors(
             duplicateRows.map((row) =>
@@ -273,13 +265,12 @@ const Transportation = () => {
           return;
         }
         const updatedRowIds = new Set<string>();
-        console.log(editedRows);
         const updatedRows = editedRows.filter((row) => {
           const isUpdated = rowDataTemp.some(
-            (existing) => existing.licensePlate === row.licensePlate
+            (existing) => existing.id === row.id
           );
-          if (isUpdated && !updatedRowIds.has(row.licensePlate)) {
-            updatedRowIds.add(row.licensePlate);
+          if (isUpdated && !updatedRowIds.has(row?.id || "")) {
+            updatedRowIds.add(row?.id || "");
             return true;
           }
           return false;
@@ -310,10 +301,15 @@ const Transportation = () => {
             await Promise.all(
               newRows.map(async (row) => {
                 const filteredRow = Object.fromEntries(
-                  Object.entries(row).filter(([value]) => value !== "")
+                  Object.entries(row)
+                    .filter(
+                      ([key, value]) =>
+                        value !== "" &&
+                        key !== "trailerDate" &&
+                        key !== "romoocDate"
+                    ) // Exclude specific properties and empty values
+                    .map(([key, value]) => [key, value.toString()]) // Convert values to strings
                 ) as dtoWeightCategory;
-                console.log("aaaa");
-
                 await addWeightCategory(filteredRow);
               })
             );
@@ -324,8 +320,6 @@ const Transportation = () => {
 
           // Xử lý cập nhật các hàng đã có
           if (updatedRows.length > 0) {
-            console.log("aaaaaaaaaaaaaaaaaaaaaaaaa");
-
             await Promise.all(
               updatedRows.map(async (row: any) => {
                 // Define `row` with the required fields for update
@@ -388,10 +382,10 @@ const Transportation = () => {
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           licensePlate: "",
-          trailerWeight: 1,
-          romoocWeight: 1,
-          allowedTrailerWeight: 1,
-          allowedRoomocWeight: 1,
+          trailerWeight: "1",
+          romoocWeight: "1",
+          allowedTrailerWeight: "1",
+          allowedRoomocWeight: "1",
           rmNo: "",
           phoneNumber: "",
           trailerDate: new Date(),
@@ -433,16 +427,16 @@ const Transportation = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

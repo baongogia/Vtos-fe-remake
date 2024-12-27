@@ -24,7 +24,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 interface FormValues {
   shipKeyFromForm?: string;
-  isoSZTP?: string;
+  isoSztp?: string;
   cntrClass?: string;
   status?: string;
   month?: number;
@@ -43,7 +43,7 @@ function ReeferElectricityUsageHours() {
   const fetchData = useCallback(
     async (
       shipKeyFromForm?: string,
-      isoSZTP?: string,
+      isoSztp?: string,
       cntrClass?: string,
       status?: string,
       month?: number,
@@ -61,11 +61,11 @@ function ReeferElectricityUsageHours() {
             type: FilterOperationType.Eq,
             value: shipKeyFromForm,
           });
-        if (isoSZTP)
+        if (isoSztp)
           searchFilter.push({
-            key: "isoSZTP",
+            key: "isoSztp",
             type: FilterOperationType.IContains,
-            value: isoSZTP,
+            value: isoSztp,
           });
         if (cntrClass) {
           searchFilter.push({
@@ -120,7 +120,7 @@ function ReeferElectricityUsageHours() {
 
     fetchData(
       shipKeyFromForm,
-      values.isoSZTP,
+      values.isoSztp,
       values.cntrClass,
       values.status,
       month,
@@ -284,7 +284,7 @@ function ReeferElectricityUsageHours() {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={3}>
-                  <Form.Item name="isoSZTP">
+                  <Form.Item name="isoSztp">
                     <CInputLabel
                       label={t("inputSize")}
                       style={{ width: "100%", height: "36px " }}

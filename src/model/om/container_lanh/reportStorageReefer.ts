@@ -15,7 +15,7 @@ export interface dtoReportStorageReefer {
   fDate?: string | null;
   jobTypeRF?: string | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   oprCode?: string | null;
   haiMuoi?: string | null;
   bonMuoi?: string | null;
@@ -36,7 +36,7 @@ export interface dtoReportStorageReefer {
   inTemp?: string | null;
   outTemp?: string | null;
   note?: string | null;
-  localSZPT?: string | null;
+  localSztp?: string | null;
   uPrice?: string | null;
   amount?: string | null;
   vat?: string | null;

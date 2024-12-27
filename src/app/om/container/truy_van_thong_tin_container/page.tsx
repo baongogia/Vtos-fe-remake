@@ -16,7 +16,7 @@ import { toast } from "react-toastify";
 
 const ContainerInforQuery = () => {
   const t = useTranslations("ContainerInforQuery");
-    const mes = useTranslations("HandleNotion");
+  const mes = useTranslations("HandleNotion");
 
   const [form] = Form.useForm();
   // const [isFormValid, setIsFormValid] = useState(false);
@@ -57,17 +57,14 @@ const ContainerInforQuery = () => {
       if (res.data && res.data.data) {
         const { data } = res.data;
         console.log(data);
-        
-        if (data.length > 0) {
-         
 
+        if (data.length > 0) {
           setContainer(data);
           form.setFieldsValue(data[0]); // Chỉ set giá trị đầu tiên nếu có
-          setVGM(data[0].vgm); 
+          setVGM(data[0].vgm);
           setIsRepair(data[0].isRepair);
           setIsCancelLKH(data[0].isCancelLKH);
           setTerHoldCHK(data[0].terHoldCHK);
-          
         } else {
           toast.error(mes("undefineCtn"));
         }
@@ -119,7 +116,7 @@ const ContainerInforQuery = () => {
     // setVGM(isChecked ? "true" : "false");
     console.log(`checked = ${e.target.checked ? true : false}`);
   };
-console.log("abcabc",form.getFieldsValue());
+  console.log("abcabc", form.getFieldsValue());
 
   return (
     <>
@@ -193,8 +190,8 @@ console.log("abcabc",form.getFieldsValue());
                               <Form.Item
                                 className="antd-form__item"
                                 required={false}
-                                id="localSZPT"
-                                name="localSZPT"
+                                id="localSztp"
+                                name="localSztp"
                                 rules={[
                                   {
                                     required: true,
@@ -212,8 +209,8 @@ console.log("abcabc",form.getFieldsValue());
                               <Form.Item
                                 className="antd-form__item"
                                 required={false}
-                                id="isoSZTP"
-                                name="isoSZTP"
+                                id="isoSztp"
+                                name="isoSztp"
                                 rules={[
                                   {
                                     required: true,
@@ -1360,10 +1357,11 @@ console.log("abcabc",form.getFieldsValue());
                                   },
                                 ]}
                               >
-                                <Checkbox 
-                                  onChange={onChange} 
+                                <Checkbox
+                                  onChange={onChange}
                                   checked={isRepair === true}
-                                  disabled>
+                                  disabled
+                                >
                                   {t("reconcile")}
                                 </Checkbox>
                               </Form.Item>
@@ -1379,10 +1377,11 @@ console.log("abcabc",form.getFieldsValue());
                                   },
                                 ]}
                               >
-                                <Checkbox 
-                                  onChange={onChange} 
+                                <Checkbox
+                                  onChange={onChange}
                                   checked={isCancelLKH === true}
-                                  disabled>
+                                  disabled
+                                >
                                   {t("cancel")}
                                 </Checkbox>
                               </Form.Item>
@@ -1398,10 +1397,11 @@ console.log("abcabc",form.getFieldsValue());
                                   },
                                 ]}
                               >
-                                <Checkbox 
-                                  onChange={onChange} 
+                                <Checkbox
+                                  onChange={onChange}
                                   checked={terHoldCHK === true}
-                                  disabled>
+                                  disabled
+                                >
                                   {t("holdAtPort")}
                                 </Checkbox>
                               </Form.Item>

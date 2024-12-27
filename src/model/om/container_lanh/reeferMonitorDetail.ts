@@ -27,7 +27,7 @@ interface CntrDetailMaster {
   updatedAt?: string | null;
   code?: number | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   terminalCD?: string | null;
   shipKey?: string | null;
   cargoTypeCD?: string | null;
@@ -79,7 +79,7 @@ export interface dtoReeferMonitorDetail {
   fDate?: string | null;
   jobTypeRF?: string | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   oprCode?: string | null;
   haiMuoi?: string | null;
   bonMuoi?: string | null;
@@ -102,7 +102,7 @@ export interface dtoReeferMonitorDetail {
   inTemp?: string | null;
   outTemp?: string | null;
   note?: string | null;
-  localSZPT?: string | null;
+  localSztp?: string | null;
   uPrice?: string | null;
   amount?: string | null;
   vat?: string | null;

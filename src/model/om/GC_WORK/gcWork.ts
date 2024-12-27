@@ -11,7 +11,7 @@ export interface dtoGCWork {
   poLoading?: string | null;
   poDischarge?: string | null;
   fpoDischarge?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   oprCode?: string | null;
   temperature?: string | null;
   nTLCnt?: number | null;

@@ -1,10 +1,10 @@
 export interface dtoWeightCategory {
   id?: string;
   licensePlate: string;
-  trailerWeight?: number;
-  romoocWeight?: number;
-  allowedTrailerWeight?: number;
-  allowedRoomocWeight?: number;
+  trailerWeight?: string;
+  romoocWeight?: string;
+  allowedTrailerWeight?: string;
+  allowedRoomocWeight?: string;
   rmNo?: string | null;
   phoneNumber?: string | null;
   trailerDate?: Date | null;

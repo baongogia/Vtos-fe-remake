@@ -105,7 +105,7 @@ const VesselOperationChange: React.FC = () => {
       },
       { field: "eirNo", headerName: t("orderNumber"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
-      { field: "isoSzpt", headerName: t("isoSize"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "status", headerName: t("feType"), editable: false },
       {
         field: "classMode.className",
