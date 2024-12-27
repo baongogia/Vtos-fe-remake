@@ -206,7 +206,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes]
   );
 
   const onFinish = (values: FormValues) => {

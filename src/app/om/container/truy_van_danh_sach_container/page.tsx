@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Form, Button, Col, Checkbox } from "antd";
+import { Form, Button, Col, Checkbox, Row } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -64,9 +64,6 @@ const ContainerListQuery: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-
-  // const [localSZPT, setLocalSZPT] = useState<string[]>([]);
-  // const [isoSZTP, setIsoSZTP] = useState<string[]>([]);
 
   const fetchDataCus = useCallback(
     async (
@@ -169,7 +166,7 @@ const ContainerListQuery: React.FC = () => {
         if (classMode)
           searchFilter.push({
             key: "cntrClassCD",
-            type: FilterOperationType.IContains, // Dựa vào code
+            type: FilterOperationType.IContains,
             value: classMode,
           });
         if (bookingNo)
@@ -181,7 +178,7 @@ const ContainerListQuery: React.FC = () => {
         if (stateMode)
           searchFilter.push({
             key: "cmStatus",
-            type: FilterOperationType.IContains, // Dựa vào mã trạng thái
+            type: FilterOperationType.IContains,
             value: stateMode,
           });
         if (oprCD)
@@ -198,17 +195,20 @@ const ContainerListQuery: React.FC = () => {
           });
         const responseContainers = await getContainerListQueryParams(
           searchFilter,
-          localSZPT, isoSZTP
+          localSZPT,
+          isoSZTP
         );
-        // Đảm bảo bạn truy cập đúng mảng dữ liệu
         setRowData(responseContainers.data.data);
-        // console.log(responseContainers.data);
-        // console.log(responseContainers.data.data);
+        if (rowData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching customer data");
       }
     },
-    [mes]
+    [mes, rowData]
   );
 
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
@@ -347,234 +347,232 @@ const ContainerListQuery: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <div>
-            <Form
-              form={form}
-              onFinish={onFinish}
+          <Form
+            form={form}
+            onFinish={onFinish}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: "12px",
+            }}
+            layout="inline"
+          >
+            <div
               style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "12px",
+                flexGrow: 0.4,
               }}
-              layout="inline"
             >
+              {/* Choose vessel */}
+              <Form.Item name="shipKey" style={{ width: "100%" }}>
+                <InputShip onSelectShip={handleSelectShip} />
+              </Form.Item>
+
               <div
                 style={{
-                  flexGrow: 0.4,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                  marginTop: "6px",
                 }}
-                className=""
               >
-                {/* Choose vessel */}
-                <Form.Item name="shipKey" style={{ width: "100%" }}>
-                  <InputShip onSelectShip={handleSelectShip} />
-                </Form.Item>
-
                 <div
                   style={{
                     display: "flex",
                     flexDirection: "column",
                     gap: "8px",
-                    marginTop: "6px",
                   }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "8px",
-                      marginTop: "6px",
-                    }}
-                  >
-                    {[
-                      {
-                        // span: 5,
-                        title: t("Characteristics"),
-                        name: "isoSZTP",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "DRY", label: "Dry" },
-                          { value: "REFFER", label: "Reffer" },
-                          { value: "OTHER", label: "Other" },
-                        ],
-                      },
-                      {
-                        // span: 5,
-                        title: t("size"),
-                        name: "localSZPT",
-                        options: [
-                          { defaultValue: "all", label: "*" },
-                          { value: "20", label: "20" },
-                          { value: "40", label: "40" },
-                          { value: "45", label: "45" },
-                        ],
-                      },
-                    ].map((item, index) => (
-                      <Col key={index} className="gutter-row">
-                        <div
-                          style={{
-                            border: "1px solid #d9d9d9",
-                            padding: "5px",
-                            height: "70%",
-                            borderRadius: "4px",
-                          }}
-                        >
-                          <h4>{item.title}</h4>
-                          <Form.Item name={item.name}>
-                            <Checkbox.Group
-                              style={{ display: "flex", gap: "12px" }}
-                            >
-                              {item.options.map((option, idx) => (
-                                <CcheckBox key={idx} value={option.value}>
-                                  {option.label}
-                                </CcheckBox>
-                              ))}
-                            </Checkbox.Group>
-                          </Form.Item>
-                        </div>
-                      </Col>
-                    ))}
-                  </div>
+                  {[
+                    {
+                      title: t("Characteristics"),
+                      name: "isoSZTP",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "DRY", label: "Dry" },
+                        { value: "REFFER", label: "Reffer" },
+                        { value: "OTHER", label: "Other" },
+                      ],
+                    },
+                    {
+                      // span: 5,
+                      title: t("size"),
+                      name: "localSZPT",
+                      options: [
+                        { defaultValue: "all", label: "*" },
+                        { value: "20", label: "20" },
+                        { value: "40", label: "40" },
+                        { value: "45", label: "45" },
+                      ],
+                    },
+                  ].map((item, index) => (
+                    <Col key={index} className="gutter-row">
+                      <div
+                        style={{
+                          padding: "5px",
+                          height: 55,
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <h4>{item.title}</h4>
+                        <Form.Item name={item.name}>
+                          <Checkbox.Group
+                            style={{ display: "flex", gap: "12px" }}
+                          >
+                            {item.options.map((option, idx) => (
+                              <CcheckBox key={idx} value={option.value}>
+                                {option.label}
+                              </CcheckBox>
+                            ))}
+                          </Checkbox.Group>
+                        </Form.Item>
+                      </div>
+                    </Col>
+                  ))}
                 </div>
               </div>
+            </div>
 
-              <div className="vertical-divider"></div>
+            <div className="vertical-divider"></div>
 
-              {/* Vessel */}
+            {/* Vessel */}
+            <div
+              style={{
+                flexGrow: 1,
+                gap: "12px",
+                display: "flex",
+                flexDirection: "column",
+              }}
+              className=""
+            >
+              <div style={{ fontWeight: "600" }}>{t("port")}</div>
+              <Form.Item style={{ width: "100%" }} name="pod">
+                <CPortSelect
+                  style={{ width: "100%", height: "36px" }}
+                  label={`${t("portOfLoading")}`}
+                />
+              </Form.Item>
+              <Form.Item style={{ width: "100%" }} name="portCD">
+                <CPodSelect
+                  style={{ width: "100%", height: "36px" }}
+                  label={`${t("dischargePort")}`}
+                />
+              </Form.Item>
+              <Form.Item style={{ width: "100%" }} name="fPod">
+                <CportFpodSelect
+                  style={{ width: "100%", height: "36px" }}
+                  label={`${t("destinationPort")}`}
+                />
+              </Form.Item>
+            </div>
+
+            <div className="vertical-divider"></div>
+
+            {/* Information */}
+            <div
+              style={{
+                flexGrow: 0.6,
+                gap: "12px",
+                display: "flex",
+                flexDirection: "column",
+              }}
+              className=""
+            >
+              <div style={{ fontWeight: "600" }}>{t("coninfor")}</div>
               <div
                 style={{
-                  flexGrow: 1,
+                  display: "grid",
+                  gridTemplateColumns: "repeat(4, 1fr)",
                   gap: "12px",
-                  display: "flex",
-                  flexDirection: "column",
                 }}
-                className=""
               >
-                <div style={{ fontWeight: "600" }}>{t("port")}</div>
-                <Form.Item style={{ width: "100%" }} name="pod">
-                  <CPortSelect
+                <Form.Item name="cntrNo">
+                  <CInputLabel label={`${t("entercon")}`} />
+                </Form.Item>
+                <Form.Item name="eirNo">
+                  <CInputLabel label={`${t("command")}`} />
+                </Form.Item>
+                <Form.Item name="oprCD">
+                  <CoperatorSelect
                     style={{ width: "100%", height: "36px" }}
-                    label={`${t("portOfLoading")}`}
+                    label={`${t("operator")}`}
                   />
                 </Form.Item>
-                <Form.Item style={{ width: "100%" }} name="portCD">
-                  <CPodSelect
+                <Form.Item name="status">
+                  <CFESelect
                     style={{ width: "100%", height: "36px" }}
-                    label={`${t("dischargePort")}`}
+                    label={`${t("feType")}`}
                   />
                 </Form.Item>
-                <Form.Item style={{ width: "100%" }} name="fPod">
-                  <CportFpodSelect
+                <Form.Item name="cBlock">
+                  <CblockSelect
                     style={{ width: "100%", height: "36px" }}
-                    label={`${t("destinationPort")}`}
+                    label={`${t("enterblock")}`}
+                  />
+                </Form.Item>
+                <Form.Item name="blNo">
+                  <CInputLabel label={`${t("billLandingNum")}`} />
+                </Form.Item>
+                <Form.Item name="isLocal">
+                  <CLFSelect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("domesticOrForeign")}`}
+                  />
+                </Form.Item>
+                <Form.Item name="cArea">
+                  <CareaSelect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("Region")}`}
+                  />
+                </Form.Item>
+                <Form.Item name="classMode">
+                  <CntrClassSelect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("enterdirection")}`}
+                  />
+                </Form.Item>
+                <Form.Item name="bookingNo">
+                  <CInputLabel label={`${t("bookingNo")}`} />
+                </Form.Item>
+                <Form.Item name="stateMode">
+                  <CStateModeSelect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("status")}`}
+                  />
+                </Form.Item>
+                <Form.Item name="cargoTypeCD">
+                  <CcargoTypeSelect
+                    style={{ width: "100%", height: "36px" }}
+                    label={`${t("cargoType")}`}
                   />
                 </Form.Item>
               </div>
+            </div>
 
-              <div className="vertical-divider"></div>
-
-              {/* Information */}
-              <div
+            <Row
+              style={{
+                display: "flex",
+                transform: "translateY(130px)",
+              }}
+            >
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                type="default"
                 style={{
-                  flexGrow: 0.6,
-                  gap: "12px",
-                  display: "flex",
-                  flexDirection: "column",
+                  padding: "12px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  float: "right",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  marginRight: "14px",
                 }}
-                className=""
               >
-                <div style={{ fontWeight: "600" }}>{t("coninfor")}</div>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(4, 1fr)",
-                    gap: "12px",
-                  }}
-                >
-                  <Form.Item name="cntrNo">
-                    <CInputLabel label={`${t("entercon")}`} />
-                  </Form.Item>
-                  <Form.Item name="eirNo">
-                    <CInputLabel label={`${t("command")}`} />
-                  </Form.Item>
-                  <Form.Item name="oprCD">
-                    <CoperatorSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("operator")}`}
-                    />
-                  </Form.Item>
-                  <Form.Item name="status">
-                    <CFESelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("feType")}`}
-                    />
-                  </Form.Item>
-                  <Form.Item name="cBlock">
-                    <CblockSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("enterblock")}`}
-                    />
-                  </Form.Item>
-                  <Form.Item name="blNo">
-                    <CInputLabel label={`${t("billLandingNum")}`} />
-                  </Form.Item>
-                  <Form.Item name="isLocal">
-                    <CLFSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("domesticOrForeign")}`}
-                    />
-                  </Form.Item>
-                  <Form.Item name="cArea">
-                    <CareaSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("Region")}`}
-                    />
-                  </Form.Item>
-                  <Form.Item name="classMode">
-                    <CntrClassSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("enterdirection")}`}
-                    />
-                  </Form.Item>
-                  <Form.Item name="bookingNo">
-                    <CInputLabel label={`${t("bookingNo")}`} />
-                  </Form.Item>
-                  <Form.Item name="stateMode">
-                    <CStateModeSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("status")}`}
-                    />
-                  </Form.Item>
-                  <Form.Item name="cargoTypeCD">
-                    <CcargoTypeSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("cargoType")}`}
-                    />
-                  </Form.Item>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "end" }}>
-                <Button
-                  className="btn-query"
-                  htmlType="submit"
-                  type="default"
-                  style={{
-                    padding: "12px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    float: "right",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                    marginRight: "14px",
-                  }}
-                // onClick={() => fetchDataCus(searchTerm)}
-                >
-                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                </Button>
-              </div>
-            </Form>
-          </div>
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Row>
+          </Form>
         }
         content2={
           <>
@@ -595,7 +593,6 @@ const ContainerListQuery: React.FC = () => {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}
