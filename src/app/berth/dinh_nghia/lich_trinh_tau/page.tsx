@@ -1,6 +1,6 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Button, Col, Row } from "antd";
 import "./vessel.scss";
 import { GrNext } from "react-icons/gr";
@@ -13,7 +13,14 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import { IoMdSave } from "react-icons/io";
 import { BiTrash } from "react-icons/bi";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { getLane, getOpr } from "@/services/berth/api";
+interface Lane {
+  laneCD: string;
+  laneName: string;
+}
+// http://localhost:3000/berth/dinh_nghia/lich_trinh_tau
 function TrainSchedule() {
+  // Block
   const VesselBlock = ({
     name = "",
     title = "",
@@ -57,6 +64,26 @@ function TrainSchedule() {
       </div>
     </div>
   );
+  // Data
+  const [oprData, setOprData] = useState([]);
+  console.log("oprData", oprData);
+  const [laneData, setLaneData] = useState<Lane[]>([]);
+  const [selectedLaneName, setSelectedLaneName] = useState("");
+
+  const fetchData = async (serviceCD?: string) => {
+    try {
+      const res = await getOpr(serviceCD);
+      const lane = await getLane();
+      setOprData(res?.data.data);
+      setLaneData(lane?.data.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   // Dữ liệu cho các VesselBlock
   const vesselData = [
@@ -66,7 +93,7 @@ function TrainSchedule() {
     { name: "VNHPH", title: "H", background: "#00FF40" },
     { name: "LUMUT", title: "L", background: "" },
   ];
-
+  // Table data
   const columnDefs = [
     {
       headerName: "Chọn",
@@ -75,13 +102,13 @@ function TrainSchedule() {
       filter: true,
     },
     {
-      headerName: "Mã hãng tàu",
+      headerName: "Code",
       field: "code",
       sortable: true,
       filter: true,
     },
     {
-      headerName: "Tên hãng tàu",
+      headerName: "Name",
       field: "name",
       sortable: true,
       filter: true,
@@ -100,7 +127,7 @@ function TrainSchedule() {
     { select: false, code: "128NYK", name: "NYK FOR 128" },
     { select: false, code: "128OOCL", name: "OOCL FOR 128" },
   ];
-
+  // Ports
   const ports = [
     "BH : MAN : MANAMA",
     "BH : SIT : SITRAN",
@@ -142,43 +169,61 @@ function TrainSchedule() {
           gutter={12}
         >
           <Col span={6}>
-            <Cselect style={{ width: "100%", height: 36 }} label="MYCL" />
+            <Cselect
+              style={{ width: "100%", height: 36 }}
+              label="Service Code"
+              options={laneData.map((lane) => ({
+                value: lane.laneCD,
+                label: lane.laneCD,
+              }))}
+              onChange={(value) => {
+                const selectedLane = laneData.find(
+                  (lane) => lane.laneCD === value
+                );
+                setSelectedLaneName(selectedLane?.laneName || "");
+              }}
+            />
           </Col>
           <Col span={15}>
             <CInputLabel
               style={{ width: "37%", height: 36 }}
-              label="MALAYSIA-CAILAN"
+              label="Service Name"
+              value={selectedLaneName}
             />
           </Col>
-          <Button
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              padding: 16,
-              marginRight: 12,
-              height: 36,
-              color: "white",
-              backgroundColor: "#5DC9EF",
-            }}
+          <Col
+            style={{ display: "flex", gap: 12, transform: "translateX(30px)" }}
+            span={3}
           >
-            <IoMdSave size={20} />
-            Lưu
-          </Button>
-          <Button
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              padding: 16,
-              height: 36,
-              color: "white",
-              backgroundColor: "#D83232",
-            }}
-          >
-            <BiTrash size={20} />
-            CLear
-          </Button>
+            <Button
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                padding: 16,
+                height: 36,
+                color: "white",
+                backgroundColor: "#5DC9EF",
+              }}
+            >
+              <IoMdSave size={20} />
+              Lưu
+            </Button>
+            <Button
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                padding: 16,
+                height: 36,
+                color: "white",
+                backgroundColor: "#D83232",
+              }}
+            >
+              <BiTrash size={20} />
+              CLear
+            </Button>
+          </Col>
         </Row>
       </div>
 
@@ -364,79 +409,77 @@ function TrainSchedule() {
           </>
         }
         content2={
-          <>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: 12 }}
+            className=""
+          >
+            <CportFpodSelect
+              style={{ width: "100%", height: 36 }}
+              label="Cảng đích"
+            />
             <div
-              style={{ display: "flex", flexDirection: "column", gap: 12 }}
-              className=""
+              style={{
+                border: "1px solid #ccc",
+                borderRadius: "8px",
+                padding: "10px",
+                height: 400,
+                overflowY: "scroll",
+                fontFamily: "Arial, sans-serif",
+                lineHeight: "1.8",
+              }}
             >
-              <CportFpodSelect
-                style={{ width: "100%", height: 36 }}
-                label="Cảng đích"
-              />
-              <div
-                style={{
-                  border: "1px solid #ccc",
-                  borderRadius: "8px",
-                  padding: "10px",
-                  height: 400,
-                  overflowY: "scroll",
-                  fontFamily: "Arial, sans-serif",
-                  lineHeight: "1.8",
-                }}
-              >
-                {ports.map((port, index) => (
-                  <div key={index} style={{ whiteSpace: "nowrap" }}>
-                    {port}
-                  </div>
-                ))}
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  gap: "10px",
-                  justifyContent: "center",
-                }}
-              >
-                <Button
-                  type="primary"
-                  icon={<FaChevronDown size={20} />}
-                  style={{
-                    width: "60px",
-                    height: "40px",
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                />
-                <Button
-                  type="primary"
-                  icon={<FaChevronUp size={20} />}
-                  style={{
-                    width: "60px",
-                    height: "40px",
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                />
-              </div>
-
-              <div
-                style={{
-                  border: "1px solid #ccc",
-                  borderRadius: "8px",
-                  padding: "10px",
-                  height: 500,
-                  overflowY: "scroll",
-                  fontFamily: "Arial, sans-serif",
-                  lineHeight: "1.8",
-                }}
-              >
-                VNHAP
-              </div>
+              {ports.map((port, index) => (
+                <div key={index} style={{ whiteSpace: "nowrap" }}>
+                  {port}
+                </div>
+              ))}
             </div>
-          </>
+
+            <div
+              style={{
+                display: "flex",
+                gap: "10px",
+                justifyContent: "center",
+              }}
+            >
+              <Button
+                type="primary"
+                icon={<FaChevronDown size={20} />}
+                style={{
+                  width: "60px",
+                  height: "40px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              />
+              <Button
+                type="primary"
+                icon={<FaChevronUp size={20} />}
+                style={{
+                  width: "60px",
+                  height: "40px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                border: "1px solid #ccc",
+                borderRadius: "8px",
+                padding: "10px",
+                height: 500,
+                overflowY: "scroll",
+                fontFamily: "Arial, sans-serif",
+                lineHeight: "1.8",
+              }}
+            >
+              VNHAP
+            </div>
+          </div>
         }
       />
     </>

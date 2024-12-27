@@ -117,3 +117,15 @@ export const getShipInformation = (shipCD?: string) => {
   }
   return api.get(url);
 };
+// Lịch trình tàu
+export const getOpr = (serviceCD?: string) => {
+  let url = "/v1/berth/opr";
+  if (serviceCD !== undefined) {
+    url += `?serviceCD=${serviceCD}`;
+  }
+  return api.get(url);
+};
+export const getLane = () => {
+  const url = "/v1/category/lane";
+  return api.get(url);
+};
