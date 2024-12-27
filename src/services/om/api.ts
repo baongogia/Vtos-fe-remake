@@ -254,8 +254,8 @@ export const updateListContExportTab1 = (id: string, data: dtoMnfLd) => {
 
 // Add Tab2
 export const addListContExportTab2 = (data: dtoMnfLd) => {
-  return api.post("/v1/om/reserved", data)
-}
+  return api.post("/v1/om/reserved", data);
+};
 
 export const updateListContainerExport = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/lkhh/${id}`, data);
@@ -299,6 +299,10 @@ export const getCntrDetails = (
 
 export const updateCntrDetailsExport = (id: string, data: any) => {
   return api.put(`/v1/om/sbp/${id}`, data);
+};
+
+export const updateListContTab3 = (id: string, data: any) => {
+  return api.put(`/v1/om/final-loading/${id}`, data);
 };
 
 export const addListCntrDetailsExport = (data: dtoCntrDetails) => {
@@ -547,7 +551,7 @@ export const updateTKHQ = (id: string, data: any) => {
 };
 
 export const getMNF = () => {
-  return api.get(`/v1/om/lkhh`);
+  return api.get(`/v1/om/mnf-ld`);
 };
 export const getCntrDetailsMain = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);

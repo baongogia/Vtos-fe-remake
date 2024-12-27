@@ -12,10 +12,7 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
-import {
-  getCntrSztpMap,
-  getDeliveryMethod
-} from "@/services/ca/api";
+import { getCntrSztpMap, getDeliveryMethod } from "@/services/ca/api";
 import {
   addListContExportTab1,
   deleteListContainerExport,
@@ -898,6 +895,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       cargoOptions,
       hangNoiNgoaiOptions,
       dmgOptions,
+      portCDOptions,
+      podOptions,
+      fPodOptions,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
@@ -954,7 +954,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           await Promise.all(
             newRows.map(async (row) => {
               const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([_, value]) => value !== "")
+                Object.entries(row).filter(([value]) => value !== "")
               ) as dtoMnfLd;
               filteredRow.shipKey = shipKey;
               filteredRow.shipCD = shipCD;

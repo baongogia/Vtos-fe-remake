@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
@@ -6,6 +7,7 @@ import { useTranslations } from "next-intl";
 import "./index.scss";
 import React, { useEffect, useState } from "react";
 import { getVesselPlan } from "@/services/berth/api";
+import { toast } from "react-toastify";
 
 interface ShipPlanProps {
   shipKey: string;
@@ -25,7 +27,9 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
       console.log(res);
 
       setRowData(res.data.data);
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error("Failed to fetch sequence", error);
+    }
   };
 
   useEffect(() => {
