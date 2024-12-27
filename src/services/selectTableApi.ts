@@ -152,3 +152,8 @@ export const getShipKey = (
     `/v1/om/ship-key?shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}`
   );
 };
+
+//Năm tàu theo tàu
+export const getYearOnShipCD = (shipCD: string) => {
+  return api.get(`/v1/om/year-based-on-ship-cd?shipCD=${shipCD}`);
+};

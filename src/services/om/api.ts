@@ -301,6 +301,10 @@ export const updateCntrDetailsExport = (id: string, data: any) => {
   return api.put(`/v1/om/sbp/${id}`, data);
 };
 
+export const updateListContTab3 = (id: string, data: any) => {
+  return api.put(`/v1/om/final-loading/${id}`, data);
+};
+
 export const addListCntrDetailsExport = (data: dtoCntrDetails) => {
   return api.post("/v1/om/sbp", data);
 };

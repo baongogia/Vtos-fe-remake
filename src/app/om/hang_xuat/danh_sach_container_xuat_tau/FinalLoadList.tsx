@@ -12,24 +12,22 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import {
-  getCargoType,
-  getCntrSztpMap,
-  getStateMode,
-  getTransit,
-} from "@/services/ca/api";
+import { getCntrSztpMap, getStateMode } from "@/services/ca/api";
 import {
   addListCntrDetailsExport,
   deleteListCntrDetailsExport,
   getCntrDetails,
-  updateCntrDetailsExport,
+  updateListContTab3,
 } from "@/services/om/api";
 import {
+  getCargoTypeTable,
+  getDMGTable,
   getFPODTable,
   getLocalSZPT,
   getOPR,
   getPODTable,
   getPORTCDTable,
+  getTransitMode,
 } from "@/services/selectTableApi";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -97,9 +95,18 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     { value: "F", label: "Hàng ngoại" },
   ]);
   const [contCount, setContCount] = useState<dataTotal | undefined>();
-  const [cargoType, setCargoType] = useState<string[]>([]);
-  const [transitOptions, setTransitOptions] = useState<string[]>([]);
-  const [stateMode, setStateMode] = useState<string[]>([]);
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [transitMode, setTransitModes] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [dmgOptions, setDmgOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [stateMode, setstateMode] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -121,14 +128,35 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       // Ensure the special item is always included
       const enhancedOptions = ["", ...options];
       setOprOptions(enhancedOptions);
-      const cargoRes = await getCargoType();
-      setCargoType(cargoRes.data.data.map((item: any) => item.code));
-      const transitRes = await getTransit();
-      setTransitOptions(
-        transitRes.data.data.map((item: any) => item.transitCD)
+      const cargoType = await getCargoTypeTable();
+      const cargoTypes = cargoType.data.data.map((item: any) => ({
+        label: item.description, // Hiển thị tên
+        value: item.code, // Lưu mã
+      }));
+      const enhancedCargoTypess = [{ value: null, lable: "" }, ...cargoTypes];
+      setCargoOptions(enhancedCargoTypess);
+      const transitMode = await getTransitMode();
+      setTransitModes(
+        transitMode.data.data.map((item: any) => ({
+          label: item.transitName, // Hiển thị tên
+          value: item.transitCD, // Lưu mã
+        }))
       );
-      const stateRes = await getStateMode();
-      setStateMode(stateRes.data.data.map((item: any) => item.stateCode));
+      const dmg = await getDMGTable();
+      const dmgs = dmg.data.data.map((item: any) => ({
+        label: item.gnrlNm, // Hiển thị tên
+        value: item.gnrlCode, // Lưu mã
+      }));
+      const enhancedDmgs = [{ value: null, label: "" }, ...dmgs];
+      setDmgOptions(enhancedDmgs);
+      const stateModes = await getStateMode();
+      const stateModess = stateModes.data.data.map((item: any) => ({
+        label: item.stateName, // Hiển thị tên
+        value: item.stateCode, // Lưu mã
+      }));
+      const enhancedStateModes = [{ value: null, lable: "" }, ...stateModess];
+      setstateMode(enhancedStateModes);
+
       const portCd = await getPORTCDTable();
       const ports = portCd.data.map((item: any) => item.portCD);
       const enhancedPort = ["", ...ports];
@@ -256,6 +284,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         contType
       );
       const data = res.data.data.data;
+      if (data.length <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
       setRowData(data);
       setrowDataTemp(data);
       setContCount(res.data.sumCont);
@@ -450,12 +483,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const columnDefs: ColDef[] = useMemo(
     () => [
       { headerName: t("cancel"), field: "isCancelLKH", editable: true },
-      // { headerName: t("stt"), field: "code", editable: true },
       {
         headerName:
           t("containerNumber") +
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
-        editable: true,
+        editable: false,
         cellStyle: (params) => {
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
@@ -466,17 +498,20 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("containerStatus"),
         field: "cmStatus",
-        editable: true,
-        headerClass: "header-with-asterisk",
+        editable: false,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: stateMode,
+          values: stateMode.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = stateMode.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
       },
       {
         headerName: t("operator"),
         field: "oprCD",
-        editable: true,
+        editable: false,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
@@ -494,18 +529,18 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       {
         headerName: t("size"),
         field: "localSZPT",
-        editable: true,
+        editable: false,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: localSZPTOptions,
         },
         filter: true,
       },
-      { headerName: t("isoSize"), field: "isoSZTP", editable: true },
+      { headerName: t("isoSize"), field: "isoSZTP", editable: false },
       {
         headerName: t("feType"),
         field: "status",
-        editable: true,
+        editable: false,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
           values: data.map((item) => item.code),
@@ -516,100 +551,141 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         },
       },
       {
-        field: "yardPosition",
+        field: "vPos",
         headerName: t("yardPosition"),
-        valueGetter: (params: any) => {
-          const { cBlock, cBay, cRow, cTier } = params.data;
-          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
-        },
-        editable: true,
-        valueSetter: (params: any) => {
-          const value = params.newValue;
-          const [cBlock, cBay, cRow, cTier] = value.split("-");
-          params.data.cBlock = cBlock;
-          params.data.cBay = cBay;
-          params.data.cRow = cRow;
-          params.data.cTier = cTier;
-          return true;
-        },
+        editable: false,
       },
       { headerName: t("returnStatus"), field: "bTraLai", editable: true },
       {
         headerName: t("bookingNumber"),
         field: "bookingNo",
-        editable: true,
+        editable: false,
       },
-      { headerName: t("orderNumber"), field: "cjModeOutCD", editable: true },
+      { headerName: t("orderNumber"), field: "eirNo", editable: false },
       {
         headerName: t("portOfLoading"),
         field: "portCD",
-        editable: true,
+        editable: false,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: portCDOptions,
+        },
       },
       {
         headerName: t("dischargePort"),
         field: "pod",
-        editable: true,
+        editable: false,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: podOptions,
+        },
       },
       {
         headerName: t("destinationPort"),
         field: "fPod",
-        editable: true,
+        editable: false,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: fPodOptions,
+        },
       },
-      { headerName: t("cargoWeight"), field: "cWeight", editable: true },
-      { headerName: t("vgm"), field: "vgm", editable: true },
-      { headerName: t("direction"), field: "cntrClassCD", editable: true },
-      { headerName: t("unno"), field: "unno", editable: true },
+      { headerName: t("cargoWeight"), field: "cmdWeight", editable: false },
+      { headerName: t("vgm"), field: "vgm", editable: false },
+      { headerName: "CLASS", field: "class", editable: false },
+      { headerName: t("unno"), field: "unno", editable: false },
       {
         headerName: t("temperature"),
         field: "currentTemperature",
-        editable: true,
+        editable: false,
       },
-      { headerName: t("sealNumber"), field: "sealNo", editable: true },
+      { headerName: t("sealNumber"), field: "sealNo", editable: false },
       {
         headerName: t("secondarySealNumber"),
-        field: "sealNo2",
-        editable: true,
+        field: "sealNo1",
+        editable: false,
       },
-      { headerName: t("owner"), field: "cusCD", editable: true },
+      { headerName: t("owner"), field: "cusCD", editable: false },
       {
         headerName: t("cargoType"),
         field: "cargoTypeCD",
-        editable: true,
-        headerClass: "header-with-asterisk",
+        editable: false,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: cargoType,
+          values: cargoOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
         },
       },
       {
         headerName: t("direction"),
         field: "cntrClassCD",
-        editable: true,
+        editable: false,
       },
       {
         headerName: t("domesticOrForeign"),
         field: "isLocal",
-        editable: true,
+        editable: false,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: hangNoiNgoaiOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = hangNoiNgoaiOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       { headerName: t("notes"), field: "note", editable: true },
       {
         headerName: t("customsDeclaration"),
         field: "cTLHQ",
-        editable: true,
+        editable: false,
       },
       {
         headerName: t("transitPort"),
         field: "transistCD",
-        editable: true,
+        editable: false,
         headerClass: "header-with-asterisk",
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: transitOptions,
+          values: transitMode.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = transitMode.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
       },
-      { headerName: t("deliveryPort"), field: "terminalCD", editable: true },
+      {
+        headerName: t("deliveryPort"),
+        field: "terminalCD",
+        editable: false,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: dmgOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = dmgOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
+      },
     ],
-    [t, cargoType, transitOptions, stateMode]
+    [
+      t,
+      data,
+      cargoOptions,
+      transitMode,
+      dmgOptions,
+      stateMode,
+      hangNoiNgoaiOptions,
+      portCDOptions,
+      podOptions,
+      fPodOptions,
+    ]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -704,8 +780,11 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
             changedValues.map(async (row: any) => {
               const updateData: any = {
                 ...row.data,
+                shipKey: shipKey,
+                cntrClassCD: updatedRows[0]?.cntrClassCD,
+                cntrNo: updatedRows[0]?.cntrNo,
               };
-              await updateCntrDetailsExport(row.id, updateData);
+              await updateListContTab3(row.id, updateData);
             })
           );
           setChangedValues([]);

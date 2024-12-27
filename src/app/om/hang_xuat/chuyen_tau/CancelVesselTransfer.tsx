@@ -18,6 +18,8 @@ import {
   getSeq,
   updateExpcancel,
 } from "@/services/om/api";
+import { getYearOnShipCD } from "@/services/selectTableApi";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -54,8 +56,13 @@ const CancelVesselTransfer: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
-  const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
-  const [newArr, setNewArr] = useState([{ shipVoy: "" }]);
+  // const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
+  // const [newArr, setNewArr] = useState([{ shipVoy: "" }]);
+  const [newShipCode, setNewShipCode] = useState<string[]>([]);
+  const [newShipYear, setNewShipYear] = useState<number[]>([]);
+  const [newShipVoy, setNewShipVoy] = useState<string[]>([]);
+  const [selectedCode, setSelectedCode] = useState<string>("");
+  const [selectedYear, setSelectedYear] = useState<string>("");
 
   const toggleModal = () => {
     if (isSearchContainerOpen) {
@@ -136,7 +143,10 @@ const CancelVesselTransfer: React.FC = () => {
         }
 
         const shipCodeRes = await getArr();
-        setNewShipCode(shipCodeRes.data);
+        const shipCodes = shipCodeRes.data.map(
+          (item: { shipCD: string }) => item.shipCD
+        );
+        setNewShipCode(shipCodes);
 
         const res = await getCntrDetails(
           searchFilter,
@@ -144,6 +154,7 @@ const CancelVesselTransfer: React.FC = () => {
           cjMode,
           contType
         );
+
         if (res.data.data.length === 0) {
           toast.info("No data found");
         }
@@ -166,32 +177,81 @@ const CancelVesselTransfer: React.FC = () => {
     [mes]
   );
 
-  const handleRowSelection = async () => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning("No row selected");
-      return;
-    }
+  const fetchYear = useCallback(
+    async (selectedCode: string) => {
+      try {
+        if (!selectedCode) {
+          setNewShipYear([]);
+          return;
+        }
+        const newShipYear = await getYearOnShipCD(selectedCode);
+        const newShipYears = newShipYear.data.data.map(
+          (item: any) => item.shipYear
+        );
+        // Ensure the special item is always included
+        const enhancedOptions = ["", ...newShipYears];
+        setNewShipYear(enhancedOptions);
+      } catch (error: any) {
+        console.error("Error fetching data:", error);
+      }
+    },
+    [selectedCode]
+  );
 
-    // Lấy dòng đầu tiên được chọn
-    const selectedRow = selectedNodes[0]?.data;
+  useEffect(() => {
+    fetchYear(selectedCode);
+  }, [selectedCode]);
 
-    if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
-      toast.error("Missing shipCD or shipYear in selected row");
-      return;
-    }
+  const fetchVoy = useCallback(
+    async (selectedCode: string, selectedYear: string) => {
+      try {
+        if (!selectedCode && !selectedYear) {
+          setNewShipVoy([]);
+          return;
+        }
+        const newShipVoy = await getSeq(selectedCode, selectedYear.toString());
+        const newShipVoys = newShipVoy.data.data.map(
+          (item: { shipVoy: string }) => item.shipVoy
+        );
+        // Ensure the special item is always included
+        const enhancedOptions = ["", ...newShipVoys];
+        setNewShipVoy(enhancedOptions);
+      } catch (error: any) {
+        console.error("Error fetching data:", error);
+      }
+    },
+    []
+  );
+  useEffect(() => {
+    fetchVoy(selectedCode, selectedYear);
+  }, [selectedCode, selectedYear]);
 
-    try {
-      // Gọi API getSeq với shipCD và shipYear
-      const response = await getSeq(selectedRow.shipCD, selectedRow.shipYear);
-      const updatedNewArr = response.data;
+  // const handleRowSelection = async () => {
+  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  //   if (!selectedNodes || selectedNodes.length === 0) {
+  //     toast.warning("No row selected");
+  //     return;
+  //   }
 
-      // Cập nhật state với kết quả trả về
-      setNewArr(updatedNewArr);
-    } catch (error: any) {
-      toast.error("Failed to fetch sequence", error);
-    }
-  };
+  //   // Lấy dòng đầu tiên được chọn
+  //   const selectedRow = selectedNodes[0]?.data;
+
+  //   if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
+  //     toast.error("Missing shipCD or shipYear in selected row");
+  //     return;
+  //   }
+
+  //   try {
+  //     // Gọi API getSeq với shipCD và shipYear
+  //     const response = await getSeq(selectedRow.shipCD, selectedRow.shipYear);
+  //     const updatedNewArr = response.data;
+
+  //     // Cập nhật state với kết quả trả về
+  //     setNewArr(updatedNewArr);
+  //   } catch (error: any) {
+  //     toast.error("Failed to fetch sequence", error);
+  //   }
+  // };
 
   const onSave = async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -284,29 +344,41 @@ const CancelVesselTransfer: React.FC = () => {
         field: "newShipKey",
         headerName: t("newShipKey"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: newShipCode?.map((item) => item?.shipCD),
+          values: newShipCode,
+          onValueChange: (newValue: string) => {
+            setSelectedCode(newValue); // Lưu giá trị mới vào state
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         field: "newYear",
         headerName: t("newYear"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: [{ shipYear: "2024" }, { shipYear: "2025" }]?.map(
-            (item) => item?.shipYear
-          ),
+          values: newShipYear,
+          onValueChange: (newValue: string) => {
+            setSelectedYear(newValue); // Lưu giá trị mới vào state
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         field: "newTrip",
         headerName: t("newTrip"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: newArr?.map((item) => item?.shipVoy),
+          values: newShipVoy,
         },
       },
       // End new update
@@ -320,17 +392,14 @@ const CancelVesselTransfer: React.FC = () => {
       { field: "fPod", headerName: t("fpod2"), editable: false },
       {
         headerName: t("yardPosition"),
-        valueGetter: (params: any) => {
-          const { cBlock, cBay, cRow, cTier } = params.data;
-          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
-        },
+        field: "vPos",
         editable: true,
       },
       { field: "berthDate", headerName: t("berthDate"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      { field: "commandNo", headerName: t("commandNo"), editable: true },
+      { field: "eirNo", headerName: t("commandNo"), editable: true },
     ],
-    [t, newShipCode, newArr] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, newShipCode, newShipYear, newShipYear] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -611,7 +680,7 @@ const CancelVesselTransfer: React.FC = () => {
                 columnDefs={columnDefs}
                 gridRef={gridRef}
                 maxRowsVisible={9}
-                onSelectionChanged={handleRowSelection}
+                // onSelectionChanged={handleRowSelection}
                 columnFlex={0}
               />
             </div>
