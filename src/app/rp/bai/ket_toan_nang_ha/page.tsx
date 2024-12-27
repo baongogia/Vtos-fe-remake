@@ -41,8 +41,8 @@ interface Finalization {
   commandNo: string;
   oprCD: string;
   status: string;
-  localSZPT: string;
-  isoSZTP: string;
+  localSztp: string;
+  isoSztp: string;
   cargoType: string;
   isLocal: string;
   gateOutVehicle: string;
@@ -84,8 +84,8 @@ function HandlingReconciliation() {
       commandNo: "CMD001",
       oprCD: "OPR001",
       status: "F",
-      localSZPT: "Local1",
-      isoSZTP: "20FT",
+      localSztp: "Local1",
+      isoSztp: "20FT",
       cargoType: "General",
       isLocal: "Yes",
       gateOutVehicle: "Vehicle1",
@@ -111,8 +111,8 @@ function HandlingReconciliation() {
       commandNo: "CMD002",
       oprCD: "OPR002",
       status: "P",
-      localSZPT: "Local2",
-      isoSZTP: "40FT",
+      localSztp: "Local2",
+      isoSztp: "40FT",
       cargoType: "Refrigerated",
       isLocal: "No",
       gateOutVehicle: "Vehicle3",
@@ -138,8 +138,8 @@ function HandlingReconciliation() {
       commandNo: "CMD003",
       oprCD: "OPR003",
       status: "F",
-      localSZPT: "Local3",
-      isoSZTP: "20FT",
+      localSztp: "Local3",
+      isoSztp: "20FT",
       cargoType: "Hazardous",
       isLocal: "Yes",
       gateOutVehicle: "Vehicle5",
@@ -165,8 +165,8 @@ function HandlingReconciliation() {
       commandNo: "CMD004",
       oprCD: "OPR004",
       status: "P",
-      localSZPT: "Local4",
-      isoSZTP: "40HC",
+      localSztp: "Local4",
+      isoSztp: "40HC",
       cargoType: "Liquid",
       isLocal: "No",
       gateOutVehicle: "Vehicle7",
@@ -192,8 +192,8 @@ function HandlingReconciliation() {
       commandNo: "CMD005",
       oprCD: "OPR005",
       status: "F",
-      localSZPT: "Local5",
-      isoSZTP: "20FT",
+      localSztp: "Local5",
+      isoSztp: "20FT",
       cargoType: "General",
       isLocal: "Yes",
       gateOutVehicle: "Vehicle9",
@@ -219,8 +219,8 @@ function HandlingReconciliation() {
       commandNo: "CMD006",
       oprCD: "OPR006",
       status: "P",
-      localSZPT: "Local6",
-      isoSZTP: "40FT",
+      localSztp: "Local6",
+      isoSztp: "40FT",
       cargoType: "Perishable",
       isLocal: "No",
       gateOutVehicle: "Vehicle11",
@@ -246,8 +246,8 @@ function HandlingReconciliation() {
       commandNo: "CMD007",
       oprCD: "OPR007",
       status: "F",
-      localSZPT: "Local7",
-      isoSZTP: "45HC",
+      localSztp: "Local7",
+      isoSztp: "45HC",
       cargoType: "Electronics",
       isLocal: "Yes",
       gateOutVehicle: "Vehicle13",
@@ -273,8 +273,8 @@ function HandlingReconciliation() {
       commandNo: "CMD008",
       oprCD: "OPR008",
       status: "P",
-      localSZPT: "Local8",
-      isoSZTP: "20FT",
+      localSztp: "Local8",
+      isoSztp: "20FT",
       cargoType: "Machinery",
       isLocal: "No",
       gateOutVehicle: "Vehicle15",
@@ -300,8 +300,8 @@ function HandlingReconciliation() {
       commandNo: "CMD009",
       oprCD: "OPR009",
       status: "F",
-      localSZPT: "Local9",
-      isoSZTP: "40HC",
+      localSztp: "Local9",
+      isoSztp: "40HC",
       cargoType: "Textile",
       isLocal: "Yes",
       gateOutVehicle: "Vehicle17",
@@ -327,8 +327,8 @@ function HandlingReconciliation() {
       commandNo: "CMD010",
       oprCD: "OPR010",
       status: "P",
-      localSZPT: "Local10",
-      isoSZTP: "45HC",
+      localSztp: "Local10",
+      isoSztp: "45HC",
       cargoType: "Automotive",
       isLocal: "No",
       gateOutVehicle: "Vehicle19",
@@ -357,8 +357,8 @@ function HandlingReconciliation() {
       { field: "commandNo", headerName: t("commandNo"), editable: true },
       { field: "oprCD", headerName: t("oprCD"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
-      { field: "localSZPT", headerName: t("localSZPT"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
+      { field: "localSztp", headerName: t("localSztp"), editable: true },
+      { field: "isoSztp", headerName: t("isoSztp"), editable: true },
       { field: "cargoType", headerName: t("cargoType"), editable: true },
       { field: "isLocal", headerName: t("isLocal"), editable: true },
       {
@@ -628,7 +628,7 @@ function HandlingReconciliation() {
                     <Col className="gutter-row" span={4}>
                       <Form.Item name="cargoTypeCD">
                         <Cselect
-                          label={t("isoSZTP")}
+                          label={t("isoSztp")}
                           style={{
                             width: "100%",
                             height: "36px",

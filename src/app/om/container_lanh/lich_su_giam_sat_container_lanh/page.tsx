@@ -242,7 +242,7 @@ function ReeferMonitorHistory() {
       },
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
       {
-        field: "cntrDetailMaster.isoSZTP",
+        field: "cntrDetailMaster.isoSztp",
         headerName: t("isoSize"),
         editable: true,
       },
@@ -323,7 +323,7 @@ function ReeferMonitorHistory() {
         editable: true,
       },
       {
-        field: "cntrDetailMaster.isoSZTP",
+        field: "cntrDetailMaster.isoSztp",
         headerName: t("isoSize"),
         editable: true,
       },

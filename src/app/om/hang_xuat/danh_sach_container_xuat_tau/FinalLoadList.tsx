@@ -189,8 +189,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           type: FilterOperationType.IContains,
           value: selectedValue,
         });
-      const localSZPT = await getLocalSZPT(searchFilter);
-      const localSZPTs = localSZPT.data.data.map((item: any) => item.localSZPT);
+      const localSztp = await getLocalSZPT(searchFilter);
+      const localSZPTs = localSztp.data.data.map((item: any) => item.localSztp);
       // Ensure the special item is always included
       const enhancedOptions = ["", ...localSZPTs];
       setLocalSZPTOptions(enhancedOptions);
@@ -381,8 +381,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
-      let isoSZTP: any;
-      if (fieldName === "localSZPT") {
+      let isoSztp: any;
+      if (fieldName === "localSztp") {
         const searchFilter: any = [];
         if (event.data.oprCD) {
           searchFilter.push({
@@ -394,7 +394,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
         if (newValue) {
           searchFilter.push({
-            key: "localSZPT",
+            key: "localSztp",
             type: FilterOperationType.IContains,
             value: newValue,
           });
@@ -403,24 +403,24 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            if (!validationErrors.includes("localSZPT")) {
-              setValidationErrors((prev) => [...prev, "localSZPT"]);
+            if (!validationErrors.includes("localSztp")) {
+              setValidationErrors((prev) => [...prev, "localSztp"]);
             }
             toast.warning("Kích cỡ nội bộ không tồn tại");
             return;
           } else {
-            // Xóa lỗi "localSZPT" nếu kích cỡ nội bộ tồn tại
+            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
             setValidationErrors((prev) =>
-              prev.filter((error) => error !== "localSZPT")
+              prev.filter((error) => error !== "localSztp")
             );
             console.log(res.data.data);
-            isoSZTP = res.data.data[0].isoSZPT || ""; // Cập nhật giá trị isoSZTP trực tiếp trên bảng
+            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
             const updatedRowData = rowData.map((row) => {
               if (row.id === event.data.id) {
                 // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
                 return {
                   ...row,
-                  isoSZTP,
+                  isoSztp,
                 };
               }
               return row;
@@ -430,7 +430,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
             setRowData(updatedRowData);
           }
         } catch (error) {
-          console.error("Error validating localSZPT:", error);
+          console.error("Error validating localSztp:", error);
         }
       }
 
@@ -528,7 +528,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       },
       {
         headerName: t("size"),
-        field: "localSZPT",
+        field: "localSztp",
         editable: false,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -536,7 +536,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         },
         filter: true,
       },
-      { headerName: t("isoSize"), field: "isoSZTP", editable: false },
+      { headerName: t("isoSize"), field: "isoSztp", editable: false },
       {
         headerName: t("feType"),
         field: "status",
@@ -831,8 +831,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           cntrNo: "",
           cmStatus: "",
           oprCD: "",
-          localSZPT: "",
-          isoSZTP: "",
+          localSztp: "",
+          isoSztp: "",
           status: "",
           cBlock: cBlock || "",
           cBay: cBay || "",

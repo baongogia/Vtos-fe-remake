@@ -26,7 +26,7 @@ interface CntrDetailMaster {
   updatedAt?: string | null;
   code?: number | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   terminalCD?: string | null;
   shipKey?: string | null;
   cargoTypeCD?: string | null;
@@ -71,7 +71,7 @@ export interface dtoCntrRfDtl {
   fDate?: string | null;
   jobTypeRF?: string | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   oprCode?: string | null;
   cBlock?: string | null;
   cBay?: string | null;
@@ -89,7 +89,7 @@ export interface dtoCntrRfDtl {
   inTemp?: string | null;
   outTemp?: string | null;
   note?: string | null;
-  localSZPT?: string | null;
+  localSztp?: string | null;
   uPrice?: string | null;
   amount?: string | null;
   vat?: string | null;

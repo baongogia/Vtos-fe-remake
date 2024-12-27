@@ -151,7 +151,7 @@ function ReportReeferContOutput() {
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cntrNo", headerName: t("containerNo"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "vessel.shipName", headerName: t("shipName"), editable: false },
       { field: "shipVoy", headerName: t("trip"), editable: false },
       { field: "oprCode", headerName: t("operator"), editable: false },
@@ -360,7 +360,7 @@ function ReportReeferContOutput() {
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={12}>
-                    <Form.Item name="localSZPT">
+                    <Form.Item name="localSztp">
                       <Row>
                         <Checkbox.Group
                           value={checkedValues}

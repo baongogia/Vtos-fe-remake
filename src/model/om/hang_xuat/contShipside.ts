@@ -24,8 +24,8 @@ export interface dtoContShipside {
   sealNo?: string | null;
   sealNo2?: string | null;
   dMethodCD?: string | null;
-  localSZPT?: number | null;
-  isoSZTP?: string | null;
+  localSztp?: number | null;
+  isoSztp?: string | null;
   cjModeCD?: string | null;
   cargoTypeCD?: string | null;
   isLocal?: number | null;

@@ -74,7 +74,7 @@ function InternalYardRelocation() {
               <Col className="gutter-row" span={4}>
                 <Form.Item style={{ margin: 0 }} name="pod">
                   <Cselect
-                    label={d("isoSZTP")}
+                    label={d("isoSztp")}
                     style={{
                       width: "100%",
                       height: "36px",

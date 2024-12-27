@@ -464,17 +464,17 @@ export const getLkhh = (searchFilter: SearchFilter[] = []) => {
 // truy van danh sach container - filter
 export const getContainerListQueryParams = (
   searchFilter: SearchFilter[] = [],
-  localSZPT?: string[],
-  isoSZTP?: string[]
+  localSztp?: string[],
+  isoSztp?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
 
   let url = `/v1/om/all-cont-list?${queryString}`;
-  if (localSZPT !== undefined) {
-    url += `&contSize=${localSZPT}`;
+  if (localSztp !== undefined) {
+    url += `&contSize=${localSztp}`;
   }
-  if (isoSZTP !== undefined) {
-    url += `&contProperty=${isoSZTP}`;
+  if (isoSztp !== undefined) {
+    url += `&contProperty=${isoSztp}`;
   }
   return api.get(url);
 };

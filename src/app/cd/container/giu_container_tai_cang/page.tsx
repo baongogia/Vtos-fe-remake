@@ -132,7 +132,7 @@ const ContainerHoldAtPort: React.FC = () => {
       { field: "cntrNo", headerName: t("ctnNum"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "classMode.className", headerName: t("class"), editable: false },
-      { field: "isoSZTP", headerName: t("sizeISO"), editable: false },
+      { field: "isoSztp", headerName: t("sizeISO"), editable: false },
       { field: "terHoldCHK", headerName: t("hold"), editable: true },
       {
         field: "terHoldDate",

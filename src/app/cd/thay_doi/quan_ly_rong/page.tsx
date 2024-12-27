@@ -90,8 +90,8 @@ const EmptyManagement: React.FC = () => {
       { field: "shipYear", headerName: t("year"), editable: false },
       { field: "shipVoy", headerName: t("voyage"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
-      { field: "localSZPT", headerName: t("size"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "localSztp", headerName: t("size"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "status", headerName: t("feType"), editable: false },
       { field: "portCD", headerName: t("loadingPort"), editable: false },
       {
@@ -215,7 +215,7 @@ const EmptyManagement: React.FC = () => {
                 {t("searchCont")}
               </Cbutton>
               <SearchContainer
-                isOpen={isSearchContainerOpen}  
+                isOpen={isSearchContainerOpen}
                 onClose={() => setIsSearchContainerOpen(false)}
                 onSubmit={(data) => {
                   setCntrNo(data);

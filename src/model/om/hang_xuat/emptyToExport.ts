@@ -2,8 +2,8 @@ export interface dtoEmptyToExport {
   cntrId?: string;
   cntrNo?: string | null;
   oprID?: string | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   status?: string | null;
   fpod?: string | null;
   pod?: string | null;

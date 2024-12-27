@@ -2,8 +2,8 @@ export interface dtoEmptyContainer {
   id?: string;
   masterID?: string | null;
   oprCD?: string | null;
-  localSZPT?: string | null;
-  isoSZPT?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   cmStatus?: string | null;
   status?: string | null;
   viTriBai?: string | null;

@@ -27,7 +27,7 @@ import { toast } from "react-toastify";
 interface FormValues {
   oprCD?: string;
   cntrClassCD?: string;
-  isoSZTP?: string;
+  isoSztp?: string;
   status?: string;
   cntrNo?: string;
 }
@@ -44,7 +44,7 @@ function OperatorChange() {
     async (
       oprCD?: string,
       cntrClassCD?: string,
-      isoSZTP?: string,
+      isoSztp?: string,
       status?: string,
       cntrNo?: string
     ) => {
@@ -68,11 +68,11 @@ function OperatorChange() {
             type: FilterOperationType.IContains,
             value: status,
           });
-        if (isoSZTP)
+        if (isoSztp)
           searchFilter.push({
-            key: "isoSZTP",
+            key: "isoSztp",
             type: FilterOperationType.IContains,
-            value: isoSZTP,
+            value: isoSztp,
           });
         if (cntrNo)
           searchFilter.push({
@@ -97,7 +97,7 @@ function OperatorChange() {
     fetchOperatorOperation(
       values.oprCD,
       values.cntrClassCD,
-      values.isoSZTP,
+      values.isoSztp,
       values.status,
       values.cntrNo
     );
@@ -114,8 +114,8 @@ function OperatorChange() {
       { field: "shipVoy", headerName: t("trip"), editable: false },
       { field: "cntrNo", headerName: t("containerNo"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "localSztp", headerName: t("size"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "status", headerName: t("fe"), editable: false },
       {
         field: "yardPosition",
@@ -264,7 +264,7 @@ function OperatorChange() {
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={5}>
-                <Form.Item name="isoSZTP" style={{ margin: 0 }}>
+                <Form.Item name="isoSztp" style={{ margin: 0 }}>
                   <Cselect
                     label={t("size")}
                     style={{ width: "100%", height: "36px" }}

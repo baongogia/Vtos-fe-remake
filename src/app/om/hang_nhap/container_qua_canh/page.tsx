@@ -168,9 +168,9 @@ const TransitContainer: React.FC = () => {
             type: FilterOperationType.IContains,
             value: selectedValue,
           });
-        const localSZPT = await getLocalSZPT(searchFilter);
-        const localSZPTs = localSZPT.data.data.map(
-          (item: any) => item.localSZPT
+        const localSztp = await getLocalSZPT(searchFilter);
+        const localSZPTs = localSztp.data.data.map(
+          (item: any) => item.localSztp
         );
         // Ensure the special item is always included
         const enhancedOptions = [...localSZPTs];
@@ -308,7 +308,7 @@ const TransitContainer: React.FC = () => {
           (event.node as any).warningShown = false;
         }
       }
-      if (fieldName === "localSzpt") {
+      if (fieldName === "localSztp") {
         const searchFilter: any = [];
         if (event.data.oprCD) {
           searchFilter.push({
@@ -320,7 +320,7 @@ const TransitContainer: React.FC = () => {
 
         if (newValue) {
           searchFilter.push({
-            key: "localSZPT",
+            key: "localSztp",
             type: FilterOperationType.IContains,
             value: newValue,
           });
@@ -329,18 +329,18 @@ const TransitContainer: React.FC = () => {
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            if (!validationErrors.includes("localSZPT")) {
-              setValidationErrors((prev) => [...prev, "localSZPT"]);
+            if (!validationErrors.includes("localSztp")) {
+              setValidationErrors((prev) => [...prev, "localSztp"]);
             }
             toast.warning("Kích cỡ nội bộ không tồn tại");
             isoSztp = "";
             return;
           } else if (res.data.data.length === 1) {
-            // Xóa lỗi "localSZPT" nếu kích cỡ nội bộ tồn tại
+            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
             setValidationErrors((prev) =>
-              prev.filter((error) => error !== "localSZPT")
+              prev.filter((error) => error !== "localSztp")
             );
-            isoSztp = res.data.data[0].isoSZPT || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
+            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
             console.log(isoSztp);
 
             const updatedRowData = rowData.map((row) => {
@@ -387,7 +387,7 @@ const TransitContainer: React.FC = () => {
             });
           }
         } catch (error) {
-          console.error("Error validating localSZPT:", error);
+          console.error("Error validating localSztp:", error);
         }
       }
 
@@ -490,7 +490,7 @@ const TransitContainer: React.FC = () => {
         },
       },
       {
-        field: "localSzpt",
+        field: "localSztp",
         headerName: t("size"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
@@ -820,7 +820,7 @@ const TransitContainer: React.FC = () => {
           vPos: null,
           cntrNo: null,
           oprCD: null,
-          localSzpt: null,
+          localSztp: null,
           isoSztp: null,
           status: null,
           sealNo: null,

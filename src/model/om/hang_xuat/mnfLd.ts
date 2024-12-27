@@ -27,8 +27,8 @@ export interface dtoMnfLd {
   sealNo?: string | null;
   sealNo2?: string | null;
   dMethodCD: string;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   cjModeCD: string;
   cargoTypeCD: string;
   isLocal: string;

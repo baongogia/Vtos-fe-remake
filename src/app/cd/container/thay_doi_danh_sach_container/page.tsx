@@ -513,11 +513,11 @@ const ContainerListChange: React.FC = () => {
         },
       },
       {
-        field: "localSZPT",
+        field: "localSztp",
         headerName: t("size"),
         editable: true,
       },
-      { field: "isoSZTP", headerName: t("sizeISO"), editable: true },
+      { field: "isoSztp", headerName: t("sizeISO"), editable: true },
       {
         field: "stateMode.stateName",
         headerName: t("ctnStatus"),

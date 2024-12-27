@@ -87,8 +87,8 @@ const InternalNote: React.FC = () => {
       { field: "shipYear", headerName: t("year"), editable: false },
       { field: "shipVoy", headerName: t("voyage"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
-      { field: "localSZPT", headerName: t("size"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "localSztp", headerName: t("size"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "status", headerName: t("feType"), editable: false },
       { field: "portCD", headerName: t("loadingPort"), editable: false },
       {
@@ -221,8 +221,8 @@ const InternalNote: React.FC = () => {
           shipYear: "", // field: "shipYear"
           shipVoy: "", // field: "shipVoy"
           oprCD: "", // field: "operator"
-          localSZPT: "", // field: "size"
-          isoSZTP: "", // field: "isoSize"
+          localSztp: "", // field: "size"
+          isoSztp: "", // field: "isoSize"
           status: "", // field: "feType"
           portCD: "", // field: "loadingPort"
           pod: "", // field: "dischargePort"

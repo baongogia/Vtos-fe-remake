@@ -71,7 +71,7 @@ const ContainerDataChange = () => {
         "- Booking cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List"
       );
     }
-    if (value.isoSZTP !== rowData?.isoSZTP) {
+    if (value.isoSztp !== rowData?.isoSztp) {
       changes.push(
         "- Kích cỡ cho công việc Cổng, công việc Bãi, công việc Cầu tàu, lệnh giao nhận Container, lệnh dịch vụ, Manifest - Loading List"
       );
@@ -194,7 +194,7 @@ const ContainerDataChange = () => {
     if (
       value.oprCD !== rowData?.oprCD ||
       value.bookingNo !== rowData?.bookingNo ||
-      value.isoSZTP !== rowData?.isoSZTP ||
+      value.isoSztp !== rowData?.isoSztp ||
       value.note !== rowData?.note
     ) {
       showConfirm(value, rowData);
@@ -487,7 +487,7 @@ const ContainerDataChange = () => {
                     </Col>
 
                     <Col span={12}>
-                      <Form.Item required={false} name="localSZPT">
+                      <Form.Item required={false} name="localSztp">
                         <CInputLabel
                           onChange={(value) => {
                             setlocalSZTPValueChange(value.target.value);
@@ -497,7 +497,7 @@ const ContainerDataChange = () => {
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="isoSZTP">
+                      <Form.Item required={false} name="isoSztp">
                         <CInputLabel disabled label={t("size")} />
                       </Form.Item>
                     </Col>
@@ -720,7 +720,7 @@ const ContainerDataChange = () => {
                       >
                         <BayWithBlockSelect
                           block={blockValueChange}
-                          localSZTP={localSZTPValueChange}
+                          localSztp={localSZTPValueChange}
                           label="Bay"
                           style={{
                             width: "100%",

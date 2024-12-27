@@ -315,8 +315,8 @@ const CustomsDeclarationUpdate: React.FC = () => {
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "class", headerName: t("direction"), editable: false },
       { field: "status", headerName: t("feType"), editable: false },
-      { field: "localSZPT", headerName: t("size"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "localSztp", headerName: t("size"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       {
         field: "cmStatus",
         headerName: t("containerStatus"),

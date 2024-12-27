@@ -53,8 +53,8 @@ const ContainerInternalNote: React.FC = () => {
             idCont: res.data?.cntrDetail?.id,
             oprCD: res.data?.oprCD,
             bookingNumber: res.data?.bookingNo,
-            size: res.data?.localSZPT,
-            iso: res.data?.isoSZPT,
+            size: res.data?.localSztp,
+            iso: res.data?.isoSztp,
             plan: res.data?.cjModeCD,
             status: res.data?.cntrDetail?.status,
             seal: res.data?.sealNo,
@@ -91,8 +91,8 @@ const ContainerInternalNote: React.FC = () => {
             idCont: res.data?.cntrDetail?.id,
             oprCD: res.data?.oprCD,
             bookingNumber: res.data?.bookingNo,
-            size: res.data?.localSZPT,
-            iso: res.data?.isoSZPT,
+            size: res.data?.localSztp,
+            iso: res.data?.isoSztp,
             plan: res.data?.cjModeCD,
             dMethodCD: res.data?.dMethodCD,
             status: res.data?.cntrDetail?.status,
@@ -113,13 +113,13 @@ const ContainerInternalNote: React.FC = () => {
 
   // check cont hợp lệ
   const fetchValidCont = useCallback(
-    async (cntrNo: string, localSZPT: string, oprCD: string) => {
+    async (cntrNo: string, localSztp: string, oprCD: string) => {
       if (!cntrNo) {
         toast.warning(t("missingCntrNo"));
         return;
       }
       try {
-        const res = await getCheckValidCont(cntrNo, localSZPT, oprCD);
+        const res = await getCheckValidCont(cntrNo, localSztp, oprCD);
         setRowValidCont(res.data);
         setEditForm(true);
         setTmpCont(cntrNo);
@@ -130,8 +130,8 @@ const ContainerInternalNote: React.FC = () => {
             idCont: res.data?.id,
             validOprCD: res.data?.oprCD,
             validBookingNumber: res.data?.bookingNo,
-            validSize: res.data?.localSZPT,
-            validIso: res.data?.isoSZTP,
+            validSize: res.data?.localSztp,
+            validIso: res.data?.isoSztp,
             validPlan: res.data?.cjModeCD,
             validStatus: res.data?.status === "F" ? "Full" : "Empty",
             validSeal: res.data?.sealNo,

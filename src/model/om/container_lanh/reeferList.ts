@@ -75,8 +75,8 @@ export interface dtoReeferList {
   shipYear: string | null;
   shipVoy: string | null;
   isOnBoard: boolean | null;
-  localSZPT: string | null;
-  isoSZTP: string | null;
+  localSztp: string | null;
+  isoSztp: string | null;
   temperature: string | null;
   dgCD: string | null;
   cWeight: string | null;

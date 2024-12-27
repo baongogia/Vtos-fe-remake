@@ -38,7 +38,7 @@ interface rpSaveYard {
   exVoy: string;
   owner: string;
   oprCD: string;
-  isoSZTP: string;
+  isoSztp: string;
   status: string;
   cargoType: string;
   cargo: string;
@@ -80,7 +80,7 @@ function YardStorageReport() {
       exVoy: "EX001",
       owner: "Owner A",
       oprCD: "OPR001",
-      isoSZTP: "20GP",
+      isoSztp: "20GP",
       status: "Active",
       cargoType: "General",
       cargo: "Furniture",
@@ -108,7 +108,7 @@ function YardStorageReport() {
       exVoy: "EX002",
       owner: "Owner B",
       oprCD: "OPR002",
-      isoSZTP: "40HQ",
+      isoSztp: "40HQ",
       status: "Pending",
       cargoType: "Electronics",
       cargo: "TVs",
@@ -136,7 +136,7 @@ function YardStorageReport() {
       exVoy: "EX003",
       owner: "Owner C",
       oprCD: "OPR003",
-      isoSZTP: "20GP",
+      isoSztp: "20GP",
       status: "Active",
       cargoType: "Food",
       cargo: "Grains",
@@ -164,7 +164,7 @@ function YardStorageReport() {
       exVoy: "EX004",
       owner: "Owner D",
       oprCD: "OPR004",
-      isoSZTP: "40GP",
+      isoSztp: "40GP",
       status: "Completed",
       cargoType: "Machinery",
       cargo: "Engines",
@@ -192,7 +192,7 @@ function YardStorageReport() {
       exVoy: "EX005",
       owner: "Owner E",
       oprCD: "OPR005",
-      isoSZTP: "20GP",
+      isoSztp: "20GP",
       status: "Pending",
       cargoType: "Chemicals",
       cargo: "Paint",
@@ -237,7 +237,7 @@ function YardStorageReport() {
       { field: "exVoy", headerName: t("exVoy"), editable: true },
       { field: "owner", headerName: t("owner"), editable: true },
       { field: "oprCD", headerName: t("oprCD"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSZTP"), editable: true },
+      { field: "isoSztp", headerName: t("isoSztp"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
       { field: "cargoType", headerName: t("cargoType"), editable: true },
       { field: "cargo", headerName: t("cargo"), editable: true },
@@ -391,7 +391,7 @@ function YardStorageReport() {
                 <Col className="gutter-row" span={4}>
                   <Form.Item>
                     <Cselect
-                      label={t("isoSZTP")}
+                      label={t("isoSztp")}
                       style={{
                         width: "100%",
                         height: "36px",

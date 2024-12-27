@@ -37,7 +37,7 @@ export interface SettingList {
   typeID: string;
   cargoType: string;
   dmgCond: string;
-  localSZPT: number;
+  localSztp: number;
   hcCHK: string;
   pod: string;
   fpod: string;
@@ -78,7 +78,7 @@ const RegionalPlan: React.FC = () => {
       typeID: `Type${index + 1}`, // Loại tàu
       cargoType: index % 2 === 0 ? "Dry Cargo" : "Reefer Cargo", // Loại hàng hóa (biến đổi)
       dmgCond: index % 3 === 0 ? "Damaged" : "Good", // Trạng thái hư hại
-      localSZPT: index + 10, // Giá trị cố định + biến đổi
+      localSztp: index + 10, // Giá trị cố định + biến đổi
       hcCHK: index % 2 === 0 ? "Checked" : "Unchecked", // Kiểm tra HC
       pod: `POD${index + 1}`, // Port of Discharge
       fpod: `FPOD${index + 1}`, // Final Port of Discharge
@@ -114,7 +114,7 @@ const RegionalPlan: React.FC = () => {
     { field: "typeID", headerName: t("typeID"), editable: true },
     { field: "cargoType", headerName: t("cargoType"), editable: true },
     { field: "dmgCond", headerName: t("dmgCond"), editable: true },
-    { field: "localSZPT", headerName: t("size"), editable: true },
+    { field: "localSztp", headerName: t("size"), editable: true },
     { field: "hcCHK", headerName: t("hcCHK"), editable: true },
     { field: "pod", headerName: t("pod"), editable: true },
     { field: "fpod", headerName: t("fpod"), editable: true },
@@ -129,11 +129,9 @@ const RegionalPlan: React.FC = () => {
     { field: "capacity", headerName: t("capacity"), editable: true },
   ]);
 
-
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -148,11 +146,10 @@ const RegionalPlan: React.FC = () => {
             <>
               <Form
                 form={form}
-              // layout="inline"
+                // layout="inline"
               >
                 <h4 className="title">{t("setting")}</h4>
                 <div className="vessel-schedule">
-
                   <Row gutter={12} className="filter-area">
                     <Col span={8}>
                       <Form.Item name="shipCode">
@@ -225,7 +222,7 @@ const RegionalPlan: React.FC = () => {
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item name="localSZPT">
+                      <Form.Item name="localSztp">
                         <Cselect
                           label={t("size")}
                           style={{ width: "100%", height: "36px" }}
@@ -291,10 +288,18 @@ const RegionalPlan: React.FC = () => {
                         // onCellValueChanged={onCellValueChanged}
                         gridRef={gridRef}
                         maxRowsVisible={6}
-                      // columnFlex={1}
+                        // columnFlex={1}
                       />
                     </Col>
-                    <div className="btnContainer" style={{ display: "flex", justifyContent: "flex-end", width: "100%", marginTop: "12px" }}>
+                    <div
+                      className="btnContainer"
+                      style={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        width: "100%",
+                        marginTop: "12px",
+                      }}
+                    >
                       <Col>
                         <Form.Item name="block">
                           <Button
@@ -310,9 +315,9 @@ const RegionalPlan: React.FC = () => {
                               color: "#12825F",
                               width: "100%",
                               height: "36px",
-                              margin: "0px"
+                              margin: "0px",
                             }}
-                          // onClick={() => fetchDataCus(searchTerm)}
+                            // onClick={() => fetchDataCus(searchTerm)}
                           >
                             <FaRegSave size={20} />
                             {t("save")}
@@ -348,7 +353,7 @@ const RegionalPlan: React.FC = () => {
             <>
               <Form
                 form={form}
-              // layout="inline"
+                // layout="inline"
               >
                 <h4 className="title">{t("settingList")}</h4>
                 <Row gutter={12} className="filter-area">
@@ -423,7 +428,7 @@ const RegionalPlan: React.FC = () => {
                     </Form.Item>
                   </Col>
                   <div className="btnContainer">
-                    <Col >
+                    <Col>
                       <Form.Item name="block">
                         <Button
                           className="btn-query"
@@ -439,7 +444,7 @@ const RegionalPlan: React.FC = () => {
                             width: "100%",
                             height: "36px",
                           }}
-                        // onClick={() => fetchDataCus(searchTerm)}
+                          // onClick={() => fetchDataCus(searchTerm)}
                         >
                           <CiSearch size={20} />
                           {t("searchBtn")}
@@ -456,13 +461,12 @@ const RegionalPlan: React.FC = () => {
                 // onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
                 maxRowsVisible={13}
-              // columnFlex={1}
+                // columnFlex={1}
               />
             </>
           }
         />
       </div>
-
     </div>
   );
 };

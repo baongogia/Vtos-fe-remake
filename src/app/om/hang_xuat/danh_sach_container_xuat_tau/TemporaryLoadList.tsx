@@ -210,8 +210,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           type: FilterOperationType.IContains,
           value: selectedValue,
         });
-      const localSZPT = await getLocalSZPT(searchFilter);
-      const localSZPTs = localSZPT.data.data.map((item: any) => item.localSZPT);
+      const localSztp = await getLocalSZPT(searchFilter);
+      const localSZPTs = localSztp.data.data.map((item: any) => item.localSztp);
       // Ensure the special item is always included
       const enhancedOptions = ["", ...localSZPTs];
       setLocalSZPTOptions(enhancedOptions);
@@ -443,8 +443,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
-      let isoSZTP: any;
-      if (fieldName === "localSZPT") {
+      let isoSztp: any;
+      if (fieldName === "localSztp") {
         const searchFilter: any = [];
         if (event.data.oprCD) {
           searchFilter.push({
@@ -456,7 +456,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
         if (newValue) {
           searchFilter.push({
-            key: "localSZPT",
+            key: "localSztp",
             type: FilterOperationType.IContains,
             value: newValue,
           });
@@ -465,24 +465,24 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            if (!validationErrors.includes("localSZPT")) {
-              setValidationErrors((prev) => [...prev, "localSZPT"]);
+            if (!validationErrors.includes("localSztp")) {
+              setValidationErrors((prev) => [...prev, "localSztp"]);
             }
             toast.warning("Kích cỡ nội bộ không tồn tại");
             return;
           } else {
-            // Xóa lỗi "localSZPT" nếu kích cỡ nội bộ tồn tại
+            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
             setValidationErrors((prev) =>
-              prev.filter((error) => error !== "localSZPT")
+              prev.filter((error) => error !== "localSztp")
             );
             console.log(res.data.data);
-            isoSZTP = res.data.data[0].isoSZPT || ""; // Cập nhật giá trị isoSZTP trực tiếp trên bảng
+            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
             const updatedRowData = rowData.map((row) => {
               if (row.id === event.data.id) {
                 // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
                 return {
                   ...row,
-                  isoSZTP,
+                  isoSztp,
                 };
               }
               return row;
@@ -492,7 +492,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             setRowData(updatedRowData);
           }
         } catch (error) {
-          console.error("Error validating localSZPT:", error);
+          console.error("Error validating localSztp:", error);
         }
       }
 
@@ -587,14 +587,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       },
       {
         headerName:
-          t("size") + (validationErrors.includes("localSZPT") ? " ⚠️" : ""),
+          t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) => {
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
             : null;
         },
-        field: "localSZPT",
+        field: "localSztp",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: localSZPTOptions,
@@ -603,7 +603,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       },
       {
         headerName:
-          t("isoSize") + (validationErrors.includes("isoSZTP") ? " ⚠️" : ""),
+          t("isoSize") + (validationErrors.includes("isoSztp") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
@@ -612,7 +612,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
         },
-        field: "isoSZTP",
+        field: "isoSztp",
       },
       {
         headerName:
@@ -1031,8 +1031,8 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           cntrNo: "",
           oprCD: "",
           bookNo: "",
-          localSZPT: "",
-          isoSZTP: "",
+          localSztp: "",
+          isoSztp: "",
           status: "",
           cWeight: 0,
           vgm: false,

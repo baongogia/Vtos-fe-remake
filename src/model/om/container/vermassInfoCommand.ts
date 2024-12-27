@@ -23,8 +23,8 @@ export interface dtoVGMInforUpdate {
   cntrDetailId?: number | null;
   pod?: string | null;
   status?: string | null;
-  localSZTP?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   sealNo?: string | null;
   sealNo1?: string | null;
   tauNamChuyen?: string | null;

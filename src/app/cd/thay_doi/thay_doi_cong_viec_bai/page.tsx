@@ -136,7 +136,7 @@ const YardOperationChange: React.FC = () => {
         editable: false,
       },
       { field: "oprCD", headerName: t("operator"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "cFE", headerName: t("feType"), editable: false },
       {
         field: "classMode.className",

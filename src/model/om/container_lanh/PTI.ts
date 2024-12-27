@@ -48,8 +48,8 @@ export interface dtoPTI {
   shipYear?: string | null;
   shipVoy?: string | null;
   isOnBoard?: boolean | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   temperature?: string | null;
   dgCD?: string | null;
   cWeight?: string | null;
@@ -174,7 +174,7 @@ export interface CntrDetailMaster {
   updatedAt?: string | null;
   code?: number | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   terminalCD?: string | null;
   shipKey?: string | null;
   cargoTypeCD?: string | null;
@@ -200,7 +200,7 @@ export interface dtoPTIRF {
   fDate?: string | null;
   jobTypeRF?: string | null;
   status?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   oprCode?: string | null;
   haiMuoi?: string | null;
   bonMuoi?: string | null;
@@ -226,7 +226,7 @@ export interface dtoPTIRF {
   inTemp?: string | null;
   outTemp?: string | null;
   note?: string | null;
-  localSZPT?: string | null;
+  localSztp?: string | null;
   uPrice?: string | null;
   amount?: string | null;
   vat?: string | null;

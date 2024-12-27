@@ -53,8 +53,8 @@ interface FormValues {
   bookingNo?: string;
   cargoTypeCD?: string;
   stateMode?: string;
-  localSZPT?: string[];
-  isoSZTP?: string[];
+  localSztp?: string[];
+  isoSztp?: string[];
 }
 
 const ContainerListQuery: React.FC = () => {
@@ -83,8 +83,8 @@ const ContainerListQuery: React.FC = () => {
       bookingNo?: string,
       cargoTypeCD?: string,
       stateMode?: string,
-      localSZPT?: string[],
-      isoSZTP?: string[]
+      localSztp?: string[],
+      isoSztp?: string[]
     ) => {
       if (!shipKeyFromForm) {
         if (!toast.isActive("selectShipFirst")) {
@@ -195,8 +195,8 @@ const ContainerListQuery: React.FC = () => {
           });
         const responseContainers = await getContainerListQueryParams(
           searchFilter,
-          localSZPT,
-          isoSZTP
+          localSztp,
+          isoSztp
         );
         setRowData(responseContainers.data.data);
         if (rowData.length <= 0) {
@@ -216,9 +216,9 @@ const ContainerListQuery: React.FC = () => {
   };
 
   const onFinish = (values: FormValues) => {
-    console.log("value", values.localSZPT);
-    const isoSZTP = values.isoSZTP;
-    const localSZPT = values.localSZPT;
+    console.log("value", values.localSztp);
+    const isoSztp = values.isoSztp;
+    const localSztp = values.localSztp;
     const shipKeyFromForm = form.getFieldValue("shipKey");
 
     fetchDataCus(
@@ -238,8 +238,8 @@ const ContainerListQuery: React.FC = () => {
       values.bookingNo,
       values.cargoTypeCD,
       values.stateMode,
-      localSZPT,
-      isoSZTP
+      localSztp,
+      isoSztp
     );
   };
 
@@ -254,8 +254,8 @@ const ContainerListQuery: React.FC = () => {
       { field: "classMode.className", headerName: t("class"), editable: false },
       { field: "unno", headerName: "UNNO", editable: false },
       { field: "status", headerName: t("feType"), editable: false },
-      { field: "localSZPT", headerName: t("size"), editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "localSztp", headerName: t("size"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       {
         field: "stateMode.stateName",
         headerName: t("status"),
@@ -385,7 +385,7 @@ const ContainerListQuery: React.FC = () => {
                   {[
                     {
                       title: t("Characteristics"),
-                      name: "isoSZTP",
+                      name: "isoSztp",
                       options: [
                         { defaultValue: "all", label: "*" },
                         { value: "DRY", label: "Dry" },
@@ -396,7 +396,7 @@ const ContainerListQuery: React.FC = () => {
                     {
                       // span: 5,
                       title: t("size"),
-                      name: "localSZPT",
+                      name: "localSztp",
                       options: [
                         { defaultValue: "all", label: "*" },
                         { value: "20", label: "20" },

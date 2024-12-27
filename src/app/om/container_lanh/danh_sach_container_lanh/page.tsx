@@ -135,7 +135,7 @@ function ReeferList() {
           return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
         },
       },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
       { field: "status", headerName: t("fe"), editable: true },
       { field: "temperature", headerName: t("tempe"), editable: true },
       { field: "rfOnOff.datePlugIn", headerName: t("dateOut"), editable: true },

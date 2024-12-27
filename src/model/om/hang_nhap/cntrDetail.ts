@@ -186,8 +186,8 @@ export interface dtoCntrDetails {
   shipYear?: string | null;
   shipVoy?: string | null;
   isOnBoard?: boolean | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   temperature?: string | null;
   dgCD?: string | null;
   cWeight?: string | null;
@@ -352,8 +352,8 @@ export interface dtoAddSoDoHamHang {
   cmStatus?: string | null;
   cjModeCD?: string | null;
   oprCD?: string | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   status?: string | null;
   sealNo?: string | null;
   sealNo1?: string | null;

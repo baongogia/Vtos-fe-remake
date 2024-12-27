@@ -51,7 +51,7 @@ interface FormValues {
   cargoTypeCD?: string;
   oprCD?: string;
   status?: string;
-  isoSZTP?: string;
+  isoSztp?: string;
 }
 
 const TemporaryImportForReExport: React.FC = () => {
@@ -89,7 +89,7 @@ const TemporaryImportForReExport: React.FC = () => {
       cargoTypeCD?: string,
       oprCD?: string,
       status?: string,
-      isoSZTP?: string,
+      isoSztp?: string,
       cntrNo?: string[]
     ) => {
       if (!shipKeyFromForm) {
@@ -112,11 +112,11 @@ const TemporaryImportForReExport: React.FC = () => {
             type: FilterOperationType.Eq,
             value: shipKeyFromForm,
           });
-        if (isoSZTP)
+        if (isoSztp)
           searchFilter.push({
-            key: "isoSZTP",
+            key: "isoSztp",
             type: FilterOperationType.IContains,
-            value: isoSZTP,
+            value: isoSztp,
           });
         if (cargoTypeCD) {
           searchFilter.push({
@@ -255,7 +255,7 @@ const TemporaryImportForReExport: React.FC = () => {
       values.cargoTypeCD,
       values.oprCD,
       values.status,
-      values.isoSZTP,
+      values.isoSztp,
       cntrNo
     );
   };
@@ -275,8 +275,8 @@ const TemporaryImportForReExport: React.FC = () => {
         editable: true,
       },
       { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSZPT", headerName: t("size"), editable: true },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
+      { field: "localSztp", headerName: t("size"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
       { field: "status", headerName: t("feType"), editable: true },
       { field: "cmdWeight", headerName: t("weight"), editable: true },
       { field: "cmStatus", headerName: t("containerStatus"), editable: true },
@@ -550,7 +550,7 @@ const TemporaryImportForReExport: React.FC = () => {
                       {
                         span: 4,
                         title: t("size"),
-                        name: "localSZPT",
+                        name: "localSztp",
                         options: [
                           { defaultValue: "all", label: "*" },
                           { value: "20DC", label: "20" },

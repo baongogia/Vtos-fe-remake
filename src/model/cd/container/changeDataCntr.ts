@@ -1,8 +1,8 @@
 export interface ChangeListDataContainer {
   id?: string;
   cntrClassCD: string | null;
-  localSZPT?: string | null;
-  isoSZTP?: string | null;
+  localSztp?: string | null;
+  isoSztp?: string | null;
   cBlock?: string | null;
   cBay?: string | null;
   cRow?: string | null;

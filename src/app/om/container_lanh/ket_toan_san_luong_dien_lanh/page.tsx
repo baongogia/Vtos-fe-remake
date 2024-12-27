@@ -158,7 +158,7 @@ function ReportElectricalOutput() {
       { field: "oprCode", headerName: t("operator"), editable: false },
       { field: "haiMuoi", headerName: "20", editable: false },
       { field: "bonMuoi", headerName: "40", editable: false },
-      { field: "isoSZTP", headerName: t("isoSize"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "status", headerName: t("status"), editable: false },
       { field: "huong", headerName: t("direction"), editable: false },
       {

@@ -43,7 +43,7 @@ export interface dtoVesselOperation {
   shipKey?: string | null;
   cntrNo?: string | null;
   oprCD?: string | null;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   status?: string | null;
   isLocal?: string | null;
   startDate?: string | null;

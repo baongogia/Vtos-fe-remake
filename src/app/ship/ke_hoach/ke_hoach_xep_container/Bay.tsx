@@ -37,7 +37,7 @@ export interface SavedDataGC extends SavedData {
   poDischarge: string;
   cntrNo?: string;
   cntrSeq: number;
-  isoSZTP?: string | null;
+  isoSztp?: string | null;
   cargoType?: string | null;
   status?: string | null;
   oprCode?: string | null;
@@ -425,7 +425,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       profStatus: "PROFILE40",
       cntrNo: "PONX0000019",
       cntrSeq: 2,
-      isoSZTP: "22G0",
+      isoSztp: "22G0",
       cargoType: "GP",
       status: "E",
       oprCode: "POS",
@@ -451,7 +451,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       profStatus: "PROFILE20",
       cntrSeq: 4,
       cntrNo: "XTOI1111112",
-      isoSZTP: "22G0",
+      isoSztp: "22G0",
       cargoType: "XP",
       status: "F",
       oprCode: "HAC",
@@ -477,7 +477,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       profStatus: "PROFILE20",
       cntrSeq: 0,
       cntrNo: null,
-      isoSZTP: null,
+      isoSztp: null,
       cargoType: null,
       status: null,
       oprCode: null,
@@ -511,7 +511,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         poDischarge,
         cntrNo,
         cntrSeq,
-        isoSZTP,
+        isoSztp,
         cargoType,
         status,
         oprCode,
@@ -530,7 +530,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               poDischarge: poDischarge ?? "", // Đảm bảo poDischarge luôn là string
               cntrNo: cntrNo ?? null, // Đảm bảo cntrNo là string hoặc null
               cntrSeq: cntrSeq ?? 0, // Đảm bảo cntrSeq là number
-              isoSZTP: isoSZTP ?? null, // Đảm bảo isoSZTP là string hoặc null
+              isoSztp: isoSztp ?? null, // Đảm bảo isoSztp là string hoặc null
               cargoType: cargoType ?? null, // Đảm bảo cargoType là string hoặc null
               status: status ?? null, // Đảm bảo status là string hoặc null
               oprCode: oprCode ?? null, // Đảm bảo oprCode là string hoặc null
@@ -586,7 +586,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               poDischarge: item.poDischarge,
               cntrNo: item.cntrNo,
               cntrSeq: item.cntrSeq,
-              isoSZTP: item.isoSZTP,
+              isoSztp: item.isoSztp,
               nTLCnt: item.nTLCnt,
               cargoType: item.cargoType,
               status: item.status,
@@ -622,7 +622,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               poDischarge: item.poDischarge,
               cntrNo: item.cntrNo,
               cntrSeq: item.cntrSeq,
-              isoSZTP: item.isoSZTP,
+              isoSztp: item.isoSztp,
               nTLCnt: item.nTLCnt,
               cargoType: item.cargoType,
               status: item.status,
@@ -714,7 +714,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             cntrSeq: counter,
             cargoType: rowSelected[counterCnter]?.cargoTypeCD ?? null,
             cntrNo: rowSelected[counterCnter]?.cntrNo ?? null,
-            isoSZTP: rowSelected[counterCnter]?.isoSZTP ?? null,
+            isoSztp: rowSelected[counterCnter]?.isoSztp ?? null,
             nTLCnt: rowSelected[counterCnter]?.cmdWeight ?? null,
             oprCode: rowSelected[counterCnter]?.oprCD ?? null,
             status: rowSelected[counterCnter]?.status ?? null,
@@ -1132,7 +1132,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               portCD: matchedDetail.portCD,
               fPod: matchedDetail.fPod,
               pod: matchedDetail.pod,
-              isoSZTP: matchedDetail.isoSZTP,
+              isoSztp: matchedDetail.isoSztp,
               position:
                 `${matchedDetail.cXBay}/${matchedDetail.cXRow}/${matchedDetail.cXTier}` ||
                 "",
@@ -1154,7 +1154,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               portCD: matchedGCWork.poLoading,
               fPod: matchedGCWork.fpoDischarge,
               pod: matchedGCWork.poDischarge,
-              isoSZTP: matchedGCWork.isoSZTP,
+              isoSztp: matchedGCWork.isoSztp,
               position:
                 `${matchedGCWork.cVbay}/${matchedGCWork.cVRow}/${matchedGCWork.cVTier}` ||
                 "",
@@ -1326,7 +1326,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="isoSZTP">
+            <Form.Item name="isoSztp">
               <CInputLabel
                 label="Kích cỡ"
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
@@ -1453,7 +1453,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               profStatus: profStatus || null,
               cntrNo: newData.cntrNo || null,
               cntrSeq: newData.cntrSeq || 0,
-              isoSZTP: newData.isoSZTP || null,
+              isoSztp: newData.isoSztp || null,
               cargoType: newData.cargoType || null,
               status: newData.status || null,
               oprCode: newData.oprCode || null,
@@ -1477,7 +1477,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               profStatus: profStatus || null,
               cntrNo: newData.cntrNo || null,
               cntrSeq: newData.cntrSeq || 0,
-              isoSZTP: newData.isoSZTP || null,
+              isoSztp: newData.isoSztp || null,
               cargoType: newData.cargoType || null,
               status: newData.status || null,
               oprCode: newData.oprCode || null,
@@ -1829,7 +1829,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                               "left center",
                                                           }}
                                                         >
-                                                          {item.isoSZTP}
+                                                          {item.isoSztp}
                                                         </div>
                                                         <div
                                                           style={{
@@ -1944,7 +1944,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                               "left center",
                                                           }}
                                                         >
-                                                          {item.isoSZTP}
+                                                          {item.isoSztp}
                                                         </div>
                                                         <div
                                                           style={{
@@ -2268,7 +2268,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                           "left center",
                                                       }}
                                                     >
-                                                      {item.isoSZTP}
+                                                      {item.isoSztp}
                                                     </div>
                                                     <div
                                                       style={{
@@ -2376,7 +2376,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                           "left center",
                                                       }}
                                                     >
-                                                      {item.isoSZTP}
+                                                      {item.isoSztp}
                                                     </div>
                                                     <div
                                                       style={{

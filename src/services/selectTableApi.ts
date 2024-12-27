@@ -116,9 +116,9 @@ export const getTransitMode = () => {
 };
 
 //Bay theo Block
-export const getBay = (block: string, localSZTP: string) => {
+export const getBay = (block: string, localSztp: string) => {
   return api.get(
-    `/v1/category/bay-by-block?block=${block}&localSZTP=${localSZTP}`
+    `/v1/category/bay-by-block?block=${block}&localSztp=${localSztp}`
   );
 };
 //Row theo Block
