@@ -373,14 +373,14 @@ const CountryStatus: React.FC = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, t]);
   //tìm kiếm all col
