@@ -108,7 +108,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                     </Col>
                     <Col className="gutter-row" span={12}>
                       <Form.Item name="operator">
-                        <CInputLabel label={t("operator")} disabled />
+                        <CInputLabel label={t("operator")}  />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={12}>

@@ -21,8 +21,9 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   const gridRef = React.useRef(null);
   const t = useTranslations("ShipArrivalInformation");
   const [rowData, setRowData] = useState<dtoCraneAssignment[]>([]);
+  const [isClient, setIsClient] = useState(false);
 
-const fetchDataCus = useCallback(
+  const fetchDataCus = useCallback(
     async (
       shipKey: string,
     ) => {
@@ -51,14 +52,14 @@ const fetchDataCus = useCallback(
   ) => {
     console.log("onOk: ", value);
   };
-  const columnDefs : ColDef[] = useMemo(
-      () => [
-    { headerName: t("Select"), field: "chon" },
-    { headerName: t("DeviceCode"), field: "equNo" },
-    { headerName: t("FromDate"), field: "dStartTime" },
-    { headerName: t("ToDate"), field: "dEndTime" },
-    { headerName: t("IssueDate"), field: "berthDate" },
-  ], [t]);
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { headerName: t("Select"), field: "chon" },
+      { headerName: t("DeviceCode"), field: "equNo" },
+      { headerName: t("FromDate"), field: "dStartTime" },
+      { headerName: t("ToDate"), field: "dEndTime" },
+      { headerName: t("IssueDate"), field: "berthDate" },
+    ], [t]);
 
   const columnDefs1 = [
     { headerName: "EQU_NO", field: "equNo" },
@@ -150,6 +151,14 @@ const fetchDataCus = useCallback(
   const handleCancel = () => {
     setIsModalVisible(false);
   };
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>
