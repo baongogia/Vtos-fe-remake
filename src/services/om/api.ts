@@ -401,6 +401,11 @@ export const getGateMonitor = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-quick-vessel?${queryString}`);
 };
+
+export const getGateMonitor2 = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/quick-vessel?${queryString}`);
+};
 //xuất giao thẳng
 export const getContShipside = (
   searchFilter: SearchFilter[] = [],
@@ -543,8 +548,8 @@ export const getArr = () => {
   return api.get(`/v1/om/get-arrange-vessel-name`);
 };
 
-export const updateExpcancel = (data: any) => {
-  return api.put("/v1/om/exp-cancel", data);
+export const updateExpcancel = (id: string, data: any) => {
+  return api.put(`/v1/om/exp-cancel/${id}`, data);
 };
 export const updateTKHQ = (id: string, data: any) => {
   return api.put(`/v1/om/find-to-khai-hq/${id}`, data);

@@ -13,6 +13,7 @@ import {
   getOperatorOperation,
   updateOperatorOperation,
 } from "@/services/cd/api";
+import { getOPR } from "@/services/selectTableApi";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -38,7 +39,18 @@ function OperatorChange() {
   const [editedRows, setEditedRows] = useState<dtoOperatorOperation[]>([]);
   const [rowData, setRowData] = useState<dtoOperatorOperation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
+
+  const fetchOperator = useCallback(async () => {
+    const oprCd = await getOPR();
+    const options = oprCd.data.data
+      .filter((item: any) => item.isOpr === true)
+      .map((item: any) => item.cusCD);
+    // Ensure the special item is always included
+    const enhancedOptions = ["", ...options];
+    setOprOptions(enhancedOptions);
+  }, []);
 
   const fetchOperatorOperation = useCallback(
     async (
@@ -91,6 +103,7 @@ function OperatorChange() {
 
   useEffect(() => {
     fetchOperatorOperation();
+    fetchOperator();
   }, []);
 
   const onFinish = (values: FormValues) => {
@@ -113,7 +126,7 @@ function OperatorChange() {
       },
       { field: "shipVoy", headerName: t("trip"), editable: false },
       { field: "cntrNo", headerName: t("containerNo"), editable: false },
-      { field: "oprCD", headerName: t("operator"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "localSztp", headerName: t("size"), editable: false },
       { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "status", headerName: t("fe"), editable: false },
@@ -134,6 +147,10 @@ function OperatorChange() {
         headerName: t("newOperator"),
         editable: true,
         width: 210,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: oprOptions,
+        },
       },
       {
         field: "changeDate",
@@ -151,7 +168,7 @@ function OperatorChange() {
         },
       },
     ],
-    [t]
+    [t, oprOptions]
   );
 
   useEffect(() => {
@@ -170,7 +187,7 @@ function OperatorChange() {
       const updatedFields: Partial<dtoOperatorOperation> = {};
       (Object.keys(event.data) as Array<keyof dtoOperatorOperation>).forEach(
         (key) => {
-          // chuyển đổi changeDate thành ISOString (nếu có)
+          // chuyển đổi changeDate thành ISOString
           if (
             key === "changeDate" &&
             event.data[key] !== event.oldValue?.[key]

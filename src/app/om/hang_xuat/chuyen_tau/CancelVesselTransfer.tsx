@@ -48,12 +48,12 @@ interface FormValues {
 }
 
 const CancelVesselTransfer: React.FC = () => {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("CancelVesselTransfer");
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const mes = useTranslations("HandleNotion");
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   // const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
@@ -188,9 +188,7 @@ const CancelVesselTransfer: React.FC = () => {
         const newShipYears = newShipYear.data.data.map(
           (item: any) => item.shipYear
         );
-        // Ensure the special item is always included
-        const enhancedOptions = ["", ...newShipYears];
-        setNewShipYear(enhancedOptions);
+        setNewShipYear(newShipYears);
       } catch (error: any) {
         console.error("Error fetching data:", error);
       }
@@ -210,7 +208,7 @@ const CancelVesselTransfer: React.FC = () => {
           return;
         }
         const newShipVoy = await getSeq(selectedCode, selectedYear.toString());
-        const newShipVoys = newShipVoy.data.data.map(
+        const newShipVoys = newShipVoy.data.map(
           (item: { shipVoy: string }) => item.shipVoy
         );
         // Ensure the special item is always included
@@ -277,22 +275,15 @@ const CancelVesselTransfer: React.FC = () => {
       cCangDen_new: selectedRow.pod || "DefaultValue",
       cMaCang_new: selectedRow.fPod || "DefaultValue",
       bookingNo: selectedRow.bookingNo || "DefaultValue",
-      cntrNo: selectedRow.cntrNo || "DefaultValue",
-      shipID: selectedRow.shipCD || "DefaultValue",
-      shipYear: selectedRow.shipYear || "DefaultValue",
-      shipVoy: selectedRow.shipVoy || "DefaultValue",
       imExVoy: selectedRow.tripExOut || "DefaultValue",
     };
 
-    console.log({ payload });
-
     try {
-      const response = await updateExpcancel(payload); // Thay `/api/v1/endpoint` bằng endpoint thực tế
+      const response = await updateExpcancel(selectedRow.id, payload); // Thay `/api/v1/endpoint` bằng endpoint thực tế
       if (response.status === 200) {
-        toast.success("Data saved successfully");
-        // Thực hiện hành động cần thiết sau khi lưu thành công (nếu có)
+        toast.success(t("saveSuccess"));
       } else {
-        toast.error("Failed to save data");
+        toast.error(t("saveFailed"));
       }
     } catch (error: any) {
       toast.error(error.response?.data || "Error while saving data");
@@ -376,7 +367,7 @@ const CancelVesselTransfer: React.FC = () => {
         field: "newTrip",
         headerName: t("newTrip"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: "agSelectCellEditor",
         cellEditorParams: {
           values: newShipVoy,
         },
@@ -399,7 +390,7 @@ const CancelVesselTransfer: React.FC = () => {
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
       { field: "eirNo", headerName: t("commandNo"), editable: true },
     ],
-    [t, newShipCode, newShipYear, newShipYear] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, newShipCode, newShipYear, newShipYear, newShipVoy] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
   useEffect(() => {
     if (gridRef.current) {

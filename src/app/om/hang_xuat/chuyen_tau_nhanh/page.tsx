@@ -6,7 +6,7 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoGateMonitor } from "@/model/om/hang_xuat/gateMonitor";
-import { getGateMonitor } from "@/services/om/api";
+import { getGateMonitor2 } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
@@ -46,7 +46,7 @@ const FastVesselTransfer: React.FC = () => {
             value: shipKeyFromForm,
           });
 
-        const res = await getGateMonitor(searchFilter);
+        const res = await getGateMonitor2(searchFilter);
         const data = res.data.data;
         setRowData(data);
         if (data.length <= 0) {

@@ -174,7 +174,7 @@ export const getGhiChuNoiBo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/changeData/ghi-chu-noi-bo?${queryString}`);
 };
-export const updateGhiChuNoiBo = (id: string, data: dtoOperatorOperation) => {
+export const updateGhiChuNoiBo = (id: string, data: any) => {
   return api.put(`/v1/changeData/ghi-chu-noi-bo/${id}`, data);
 };
 
@@ -204,10 +204,10 @@ export const getContainerList = (
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/changeData/data-container-list-change?${queryString}`;
   if (contSize !== undefined || contSize !== null) {
-    url += `&contSize=${contSize}`;
+    url += `&contSize=${JSON.stringify(contSize)}`;
   }
   if (contProperty !== undefined || contProperty !== null) {
-    url += `&contProperty=${contProperty}`;
+    url += `&contProperty=${JSON.stringify(contProperty)}`;
   }
   return api.get(url);
 };

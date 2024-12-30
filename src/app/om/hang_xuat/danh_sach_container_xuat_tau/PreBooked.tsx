@@ -400,6 +400,9 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
 
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
+        if (!id || newValue === null || newValue === "") {
+          return prevChangedValues;
+        }
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );

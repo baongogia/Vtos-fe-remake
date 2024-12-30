@@ -1,5 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import SearchContainer from "@/components/SearchContainer";
+import ActionButtons from "@/components/action-button";
+import Cbutton from "@/components/basicUI/Cbutton";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { dtoInternalNote } from "@/model/cd/thay_doi/internalNote";
+import { getGhiChuNoiBo, updateGhiChuNoiBo } from "@/services/cd/api";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,35 +18,23 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import { dtoInternalNote } from "@/model/cd/thay_doi/internalNote";
-import SearchContainer from "@/components/SearchContainer";
-import Cbutton from "@/components/basicUI/Cbutton";
-import { getGhiChuNoiBo, updateGhiChuNoiBo } from "@/services/cd/api";
 import { toast } from "react-toastify";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
+
+interface ChangedValue {
+  id: string; // id là kiểu number
+  data: { [key: string]: string }; // data là đối tượng chứa các trường với giá trị string
+}
 
 const InternalNote: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-
-  interface ChangedValue {
-    id: string; // id là kiểu number
-    data: { [key: string]: string }; // data là đối tượng chứa các trường với giá trị string
-  }
+  const mes = useTranslations("HandleNotion");
+  const t = useTranslations("InternalNote");
   const [rowData, setRowData] = useState<dtoInternalNote[]>([]);
   const [editedRows, setEditedRows] = useState<dtoInternalNote[]>([]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
-  const t = useTranslations("InternalNote");
+
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
@@ -60,7 +59,13 @@ const InternalNote: React.FC = () => {
           ]
         : [];
       const res = await getGhiChuNoiBo(searchFilter);
-      setRowData(res.data.data);
+      const data = res.data.data;
+      if (data.length <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
+      setRowData(data);
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching worker data");
     }
@@ -183,98 +188,26 @@ const InternalNote: React.FC = () => {
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      toast.warning(mes("noChangesToSave"));
       return;
     }
     if (changedValues.length > 0) {
       try {
-        changedValues.map(async (row) => {
-          console.log(row);
-          await updateGhiChuNoiBo(row.id, row.data);
-        });
-        toast.success("Thành cong rồi pro");
+        await Promise.all(
+          changedValues.map(async (row) => {
+            await updateGhiChuNoiBo(row.id, row.data);
+          })
+        );
+        toast.success(t("saveSuccess"));
         fetchData(cntrNo);
       } catch (error) {
+        toast.error(t("saveError"));
         console.log(error);
       }
     } else {
-      console.log("hehe");
+      console.log("Error when updated.");
     }
-  }, [editedRows, t]);
-
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: dtoInternalNote[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          cntrNo: "", // field: "cntrNo"
-          specialWarnMsg: "", // field: "specialWarnMsg"
-          specialWarnCHK: "",
-          note: "", // field: "note"
-          vessel: { shipName: "" }, // field: "vessel.shipName"
-          shipYear: "", // field: "shipYear"
-          shipVoy: "", // field: "shipVoy"
-          oprCD: "", // field: "operator"
-          localSztp: "", // field: "size"
-          isoSztp: "", // field: "isoSize"
-          status: "", // field: "feType"
-          portCD: "", // field: "loadingPort"
-          pod: "", // field: "dischargePort"
-          fPod: "", // field: "destinationPort"
-          cargoType: {
-            description: "",
-          }, // field: "cargoType"
-          classMode: {
-            className: "",
-          }, // field: "direction"
-          stateMode: {
-            stateName: "",
-          }, // field: "containerStatus"
-          cBlock: "", // field: "block"
-          cBay: "", // field: "bay"
-          cRow: "", // field: "row"
-          cTier: "", // field: "tier"
-          cArea: "", // field: "area"
-          dateIn: "", // field: "entryDate"
-          dateOut: "", // field: "exitDate"
-          blNo: "", // field: "blNo"
-          contCondition: "", // field: "damageStatus"
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
-    } else {
-      message.error(t("plsvalid"));
-    }
-  }, [newRowsCount, t]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
-    }
-  }, [rowData, t]);
+  }, [editedRows, t, changedValues, fetchData, cntrNo]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -282,21 +215,6 @@ const InternalNote: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
-          value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={1}
         content1={
@@ -325,11 +243,7 @@ const InternalNote: React.FC = () => {
                 }}
               />
 
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              />
+              <ActionButtons onSave={onSave} />
             </div>
 
             <AgGridComponent
