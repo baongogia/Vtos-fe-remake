@@ -9,13 +9,14 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd";
+import { Modal, message } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { IoMdSave } from "react-icons/io";
+import "./index.scss";
 
 // Định nghĩa interface YardConfigure
 export interface YardConfigure {
@@ -211,11 +212,19 @@ const YardConfigure: React.FC = () => {
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

@@ -3,10 +3,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Modal, message } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { useTranslations } from "next-intl";
+import "./index.scss";
 
 // Định nghĩa interface SelectBarge
 export interface SelectBarge {
@@ -16,6 +18,7 @@ export interface SelectBarge {
 }
 
 const SelectBarge: React.FC = () => {
+  const t = useTranslations("SelectBarge");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<SelectBarge[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<SelectBarge[]>([
@@ -31,9 +34,9 @@ const SelectBarge: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "terminal", headerName: "Terminal", editable: true },
-    { field: "code", headerName: "Code", editable: true },
-    { field: "dienGai", headerName: "Description", editable: true },
+    { field: "terminal", headerName: t("terminal"), editable: true },
+    { field: "code", headerName: t("code"), editable: true },
+    { field: "dienGai", headerName: t("description"), editable: true },
   ]);
 
   useEffect(() => {
@@ -115,17 +118,25 @@ const SelectBarge: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Thêm dòng mới"
+        title={t("rowadd")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

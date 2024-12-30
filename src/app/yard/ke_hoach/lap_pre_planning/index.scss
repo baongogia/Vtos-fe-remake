@@ -26,10 +26,14 @@
 
     .setting-form h4 {
         position: absolute;
-        top: -12px; /* Nâng tiêu đề lên phía trên */
-        left: 16px; /* Điều chỉnh khoảng cách từ trái */
-        background-color: #fff; /* Đặt nền trắng để che đường viền */
-        padding: 0 10px; /* Tạo khoảng trống xung quanh chữ */
+        top: -12px;
+        /* Nâng tiêu đề lên phía trên */
+        left: 16px;
+        /* Điều chỉnh khoảng cách từ trái */
+        background-color: #fff;
+        /* Đặt nền trắng để che đường viền */
+        padding: 0 10px;
+        /* Tạo khoảng trống xung quanh chữ */
         font-size: 16px;
         font-weight: bold;
     }
@@ -53,12 +57,12 @@
     .ant-form-item {
         margin-bottom: 0px;
     }
-    
+
     .ant-radio-button-wrapper {
         background-color: #d9d9d9;
         color: white;
     }
-    
+
     .ant-radio-button-wrapper.ant-radio-button-wrapper-checked {
         background-color: white;
         color: #5dc9ef !important;
@@ -79,7 +83,7 @@
         color: #D83232;
         font-size: 12px;
     }
-    
+
     .mainScreen-area2 {
         position: absolute;
         top: 0;
@@ -103,5 +107,22 @@
         display: flex;
         gap: 12px;
     }
-    
+
+}
+
+#newRowsCountt {
+    padding: 5px;
+    height: 30px;
+    border-radius: 8px;
+    width: 100px;
+    border: 1px solid #5dc9ef;
+}
+
+#newRowsCountt:focus {
+    border-color: #3a9fc7;
+    /* Đổi màu viền khi active */
+    box-shadow: 0 0 5px rgba(93, 201, 239, 0.5);
+    /* Hiệu ứng bóng mờ */
+    outline: none;
+    /* Loại bỏ viền mặc định */
 }

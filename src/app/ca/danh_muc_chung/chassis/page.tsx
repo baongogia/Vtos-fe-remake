@@ -15,7 +15,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 // import { validateField } from "@/utils/client/validateTable/validateField ";
 import { ColDef, CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, Modal } from "antd";
+import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -25,6 +25,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
+import "./index.scss";
 
 const Chassis: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -230,9 +231,9 @@ const Chassis: React.FC = () => {
 
         if (duplicateRows.length > 0) {
           setValidationErrors(
-            duplicateRows.map((row) => t("duplicateID", { id: row.chzGroup }))
+            duplicateRows.map((row) => mes("duplicateID", { id: row.chzGroup }))
           );
-          toast.error(t("error.duplicateIDs"));
+          toast.error(mes("error.duplicateIDs"));
           return;
         }
 
@@ -257,7 +258,7 @@ const Chassis: React.FC = () => {
           const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
           if (invalidRows.length > 0) {
-            toast.error(t("error.invalidData"));
+            toast.error(mes("error.invalidData"));
 
             // Đánh dấu lỗi cho các dòng không hợp lệ
             setRowData((prevRowData) =>
@@ -283,7 +284,7 @@ const Chassis: React.FC = () => {
               })
             );
             toast.success(
-              t("success.newCustomersAdded", { count: newRows.length })
+              mes("success.newCustomersAdded", { count: newRows.length })
             );
           }
 
@@ -308,7 +309,7 @@ const Chassis: React.FC = () => {
               })
             );
             toast.success(
-              t("success.customersUpdated", { count: updatedRows.length })
+              mes("success.customersUpdated", { count: updatedRows.length })
             );
           }
 
@@ -327,14 +328,14 @@ const Chassis: React.FC = () => {
         } catch (error: any) {
           const errorMessage =
             error.response?.data?.message || error.message || "Unknown error";
-          toast.error(t("error.processingRows", { error: errorMessage }));
+          toast.error(mes("error.processingRows", { error: errorMessage }));
         }
         fetchDataCus();
       } else {
-        toast.info(t("info.noChanges"));
+        toast.info(mes("info.noChanges"));
       }
     }
-  }, [editedRows, rowDataTemp, validateRowData, t]);
+  }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   // Add new rows
   const addRow = useCallback(() => {
@@ -389,16 +390,16 @@ const Chassis: React.FC = () => {
           }
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
-          t("error.deletingRows", { error: error.response?.data?.message })
+          mes("error.deletingRows", { error: error.response?.data?.message })
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -419,11 +420,19 @@ const Chassis: React.FC = () => {
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

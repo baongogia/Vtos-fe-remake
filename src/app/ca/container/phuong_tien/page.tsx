@@ -14,10 +14,11 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, Modal } from "antd";
+import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import "./index.scss";
 
 const Transportation = () => {
   const t = useTranslations("Transportation");
@@ -217,158 +218,162 @@ const Transportation = () => {
   }, []);
 
   const onSave = useCallback(async () => {
-    if (gridRef.current) {
-      gridRef.current.api.stopEditing();
-      if (editedRows.length > 0) {
-        // Xác định các hàng mới (không có id)
-        const newRows = editedRows.filter((row) => !row.id);
-        // Remove duplicates by licensePlate and rmNo within editedRows (keep the latest entry)
-        const uniqueEditedRows = editedRows.reduce((acc, row) => {
-          const exists = acc.some((r) => r.licensePlate === row.licensePlate);
-          if (!exists) acc.push(row);
-          return acc;
-        }, [] as dtoWeightCategory[]);
+    // if (gridRef.current) {
+    //   gridRef.current.api.stopEditing();
+    if (editedRows.length > 0) {
+      // Remove duplicates by licensePlate and rmNo within editedRows (keep the latest entry)
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some((r) => r.licensePlate === row.licensePlate);
+        if (!exists) acc.push(row);
+        return acc;
+      }, [] as dtoWeightCategory[]);
 
-        // Check for duplicates by licensePlate and rmNo in the current data
-        const duplicateRows = uniqueEditedRows.filter((row) =>
-          rowDataTemp.some(
-            (existingRow) =>
-              existingRow.licensePlate === row.licensePlate &&
-              existingRow.rmNo === row.rmNo &&
-              existingRow !== row
+      // Check for duplicates by licensePlate and rmNo in the current data
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.licensePlate === row.licensePlate &&
+            existingRow.rmNo === row.rmNo &&
+            existingRow !== row
+        )
+      );
+
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) =>
+            mes("duplicateID", {
+              id: `${row.licensePlate}-${row.rmNo}`,
+            })
           )
         );
-        // Check for duplicates in editedRows by combining licensePlate and rmNo
-        const duplicateKeys = new Set<string>();
-        const hasDuplicates = editedRows.some((row) => {
-          const key = `${row.licensePlate}-${row.rmNo}`;
-          if (duplicateKeys.has(key)) {
-            return true; // Duplicate found
-          }
-          duplicateKeys.add(key);
-          return false;
-        });
-
-        if (hasDuplicates) {
-          toast.error(mes("error.duplicateIDs"));
-          return; // Stop save operation if duplicates exist
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+      const updatedRowIds = new Set<string>();
+      // Xác định các hàng mới (không có id)
+      const newRows = editedRows.filter((row) =>
+        !rowDataTemp.some((existing) => existing.licensePlate === row.licensePlate && existing.rmNo === row.rmNo)
+      );
+      const updatedRows = editedRows.filter((row) => {
+        const isUpdated = rowDataTemp.some(
+          (existing) => existing.id === row.id
+        );
+        if (isUpdated && !updatedRowIds.has(row?.id || "")) {
+          updatedRowIds.add(row?.id || "");
+          return true;
         }
-        if (duplicateRows.length > 0) {
-          setValidationErrors(
-            duplicateRows.map((row) =>
-              mes("duplicateID", {
-                id: `${row.licensePlate}-${row.rmNo}`,
-              })
-            )
-          );
-          toast.error(mes("error.duplicateIDs"));
-          return;
-        }
-        const updatedRowIds = new Set<string>();
-        const updatedRows = editedRows.filter((row) => {
-          const isUpdated = rowDataTemp.some(
-            (existing) => existing.id === row.id
-          );
-          if (isUpdated && !updatedRowIds.has(row?.id || "")) {
-            updatedRowIds.add(row?.id || "");
-            return true;
-          }
-          return false;
-        });
+        return false;
+      });
 
-        try {
-          // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-          const invalidRows = editedRows.filter((row) => !validateRowData(row));
+      // // Check for duplicates in editedRows by combining licensePlate and rmNo
+      // const duplicateKeys = new Set<string>();
+      // const hasDuplicates = editedRows.some((row) => {
+      //   const key = `${row.licensePlate}-${row.rmNo}`;
+      //   if (duplicateKeys.has(key)) {
+      //     return true; // Duplicate found
+      //   }
+      //   duplicateKeys.add(key);
+      //   return false;
+      // });
 
-          if (invalidRows.length > 0) {
-            toast.error(mes("error.invalidData"));
+      // if (hasDuplicates) {
+      //   toast.error(mes("error.duplicateIDs"));
+      //   return; // Stop save operation if duplicates exist
+      // }
 
-            // Đánh dấu lỗi cho các dòng không hợp lệ
-            setRowData((prevRowData) =>
-              prevRowData.map((row) =>
-                invalidRows.some(
-                  (invalidRow) => invalidRow.licensePlate === row.licensePlate
-                )
-                  ? { ...row, isError: true, isSaved: false }
-                  : row
-              )
-            );
-            return; // Dừng lại nếu có lỗi
-          }
+      try {
+        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
-          // Xử lý thêm các hàng mới
-          if (newRows.length > 0) {
-            await Promise.all(
-              newRows.map(async (row) => {
-                const filteredRow = Object.fromEntries(
-                  Object.entries(row)
-                    .filter(
-                      ([key, value]) =>
-                        value !== "" &&
-                        key !== "trailerDate" &&
-                        key !== "romoocDate"
-                    ) // Exclude specific properties and empty values
-                    .map(([key, value]) => [key, value.toString()]) // Convert values to strings
-                ) as dtoWeightCategory;
-                await addWeightCategory(filteredRow);
-              })
-            );
-            toast.success(
-              mes("success.newCustomersAdded", { count: newRows.length })
-            );
-          }
+        if (invalidRows.length > 0) {
+          toast.error(mes("error.invalidData"));
 
-          // Xử lý cập nhật các hàng đã có
-          if (updatedRows.length > 0) {
-            await Promise.all(
-              updatedRows.map(async (row: any) => {
-                // Define `row` with the required fields for update
-                const updatedRow: dtoWeightCategory = {
-                  licensePlate: row.licensePlate || null,
-                  trailerWeight: row.trailerWeight || null,
-                  romoocWeight: row.romoocWeight || null,
-                  allowedTrailerWeight: row.allowedTrailerWeight || null,
-                  allowedRoomocWeight: row.allowedRoomocWeight || null,
-                  rmNo: row.rmNo || null,
-                  phoneNumber: row.phoneNumber || null,
-                  trailerDate: new Date() || null,
-                  romoocDate: new Date() || null,
-                };
-                Object.keys(updatedRow).forEach((key) => {
-                  if (updatedRow[key as keyof dtoWeightCategory] === null) {
-                    delete updatedRow[key as keyof dtoWeightCategory];
-                  }
-                });
-                await updateWeightCategory(row.id, updatedRow);
-              })
-            );
-            toast.success(
-              mes("success.customersUpdated", { count: updatedRows.length })
-            );
-          }
-
-          // Sau khi lưu thành công, đặt lại cờ cho các dòng
+          // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              editedRows.some(
-                (editedRow) => editedRow.licensePlate === row.licensePlate
+              invalidRows.some(
+                (invalidRow) => invalidRow.licensePlate === row.licensePlate
               )
-                ? { ...row, isError: false, isSaved: true }
+                ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
-          setEditedRows([]);
-          setDuplicateCusIDs([]);
-          fetchDataCus();
-        } catch (error: any) {
-          const errorMessage =
-            error.response?.data?.message || error.message || "Unknown error";
-          toast.error(mes("error.processingRows", { error: errorMessage }));
+          return; // Dừng lại nếu có lỗi
         }
-      } else {
-        toast.info(mes("info.noChanges"));
+
+        // Xử lý thêm các hàng mới
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              const filteredRow = Object.fromEntries(
+                Object.entries(row)
+                  .filter(
+                    ([key, value]) =>
+                      value !== "" &&
+                      key !== "trailerDate" &&
+                      key !== "romoocDate"
+                  ) // Exclude specific properties and empty values
+                  .map(([key, value]) => [key, value.toString()]) // Convert values to strings
+              ) as dtoWeightCategory;
+              await addWeightCategory(filteredRow);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+
+        // Xử lý cập nhật các hàng đã có
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row: any) => {
+              // Define `row` with the required fields for update
+              const updatedRow: dtoWeightCategory = {
+                licensePlate: row.licensePlate || null,
+                trailerWeight: row.trailerWeight || null,
+                romoocWeight: row.romoocWeight || null,
+                allowedTrailerWeight: row.allowedTrailerWeight || null,
+                allowedRoomocWeight: row.allowedRoomocWeight || null,
+                rmNo: row.rmNo || null,
+                phoneNumber: row.phoneNumber || null,
+                trailerDate: new Date() || null,
+                romoocDate: new Date() || null,
+              };
+              Object.keys(updatedRow).forEach((key) => {
+                if (updatedRow[key as keyof dtoWeightCategory] === null) {
+                  delete updatedRow[key as keyof dtoWeightCategory];
+                }
+              });
+              await updateWeightCategory(row.id, updatedRow);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: updatedRows.length })
+          );
+        }
+
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => editedRow.licensePlate === row.licensePlate
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
       }
+    } else {
+      toast.info(mes("info.noChanges"));
     }
+    // }
   }, [editedRows, rowDataTemp, validateRowData, mes]);
 
   // Thêm Modal để nhập số dòng mới
@@ -457,11 +462,19 @@ const Transportation = () => {
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("placeholder")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

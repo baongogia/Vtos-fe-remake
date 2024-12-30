@@ -47,12 +47,15 @@ const CYardSelect: React.FC<MySelectProps> = ({
 }) => {
   const options = getCustomOptions();
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
+  const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
-  }, [value]);
-  const [isFocused, setIsFocused] = useState(false);
+    setIsLabelFloating(
+      !!value?.length || !!selectedValues?.length || defaultValue?.length > 0
+    );
+  }, [value, selectedValues, defaultValue]);
+
   const handleChange = (selected: string | null | (string | null)[]) => {
     if (Array.isArray(selected)) {
       // Chế độ multiple
@@ -76,7 +79,7 @@ const CYardSelect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+        isLabelFloating || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
@@ -86,14 +89,15 @@ const CYardSelect: React.FC<MySelectProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         className={`custom-select ${className || ""}`}
-        value={mode === "multiple" ? selectedValues : selectedValues[0]} // Xử lý giá trị theo mode
-        onChange={(val) =>
+        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
+        onChange={(val) => {
           handleChange(
             mode === "multiple"
               ? (val as (string | null)[])
               : (val as string | null)
-          )
-        }
+          );
+          setIsLabelFloating(!!val || val === null);
+        }}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}

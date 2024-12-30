@@ -183,7 +183,7 @@ const UpdateVGMInfor = () => {
   };
 
   return (
-    <>
+    <div className="updateVGMInfor-area">
       <Form
         form={form}
         name="validateOnly"
@@ -557,30 +557,34 @@ const UpdateVGMInfor = () => {
 
                     {/* Second row */}
                     <Col span={8}>
-                      <Form.Item
-                        className="antd-form__item"
-                        required={false}
-                        id="weighDate"
-                        name="weighDate"
-                        rules={[
-                          {
-                            required: true,
-                            message: t("fillIn") + t("documentDate"),
-                          },
-                        ]}
-                      >
-                        <CdatePicker
-                          //  value={null}
-                          format="YYYY-MM-DD HH:mm:ss"
-                          placeholder={t("documentDate")}
-                          style={{
-                            width: "100%",
-                            height: "36px",
-                            borderRadius: 8,
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
+  <Form.Item
+    className="antd-form__item"
+    required={false}
+    id="weighDate"
+    name="weighDate"
+    rules={[
+      {
+        required: true,
+        message: t("fillIn") + t("documentDate"),
+      },
+    ]}
+  >
+    <CdatePicker
+      value={
+        form.getFieldValue("weighDate") || dayjs() // Sử dụng dayjs() là ngày hiện tại nếu chưa có giá trị
+      }
+      format="YYYY-MM-DD HH:mm:ss"
+      placeholder={t("documentDate")}
+      style={{
+        width: "100%",
+        height: "36px",
+        borderRadius: 8,
+      }}
+      disabled={!!form.getFieldValue("weighDate")} // Disable nếu đã có giá trị
+    />
+  </Form.Item>
+</Col>
+
 
                     <Col span={8}>
                       <Form.Item
@@ -685,7 +689,7 @@ const UpdateVGMInfor = () => {
           </Button>
         </div>
       </Form>
-    </>
+    </div>
   );
 };
 

@@ -24,9 +24,11 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
   const fetchData = async () => {
     try {
       const res = await getVesselPlan(shipKey);
-      console.log(res);
+      console.log("res" + res);
 
       setRowData(res.data.data);
+      console.log("API Response Data:", res.data);
+
     } catch (error: any) {
       toast.error("Failed to fetch sequence", error);
     }
@@ -44,13 +46,19 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
             {t("Inbound")}
           </Col>
           <Col span={24}>
-            <Cselect className="full" label={t("Journey")} />
+            <Form.Item name="">
+              <Cselect className="full" label={t("Journey")} />
+            </Form.Item>
           </Col>
           <Col span={24}>
-            <Cselect className="full" label={t("Voyage")} />
+            <Form.Item name="">
+              <Cselect className="full" label={t("Voyage")} />
+            </Form.Item>
           </Col>
           <Col span={24}>
-            <Cselect className="full" label={t("Destination Port")} />
+            <Form.Item name="">
+              <Cselect className="full" label={t("Destination Port")} />
+            </Form.Item>
           </Col>
         </Row>
 
@@ -59,13 +67,19 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
             {t("Outbound")}
           </Col>
           <Col span={24}>
-            <Cselect className="full" label={t("Journey")} />
+            <Form.Item name="">
+              <Cselect className="full" label={t("Journey")} />
+            </Form.Item>
           </Col>
           <Col span={24}>
-            <Cselect className="full" label={t("Voyage")} />
+            <Form.Item name="">
+              <Cselect className="full" label={t("Voyage")} />
+            </Form.Item>
           </Col>
           <Col span={24}>
-            <Cselect className="full" label={t("Discharge Port")} />
+            <Form.Item name="">
+              <Cselect className="full" label={t("Discharge Port")} />
+            </Form.Item>
           </Col>
         </Row>
       </div>
@@ -82,22 +96,32 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
               {t("Container Info")}
             </Col>
             <Col span={24}>
-              <Cselect className="full" label={t("Dock")} />
+              <Form.Item name="">
+                <Cselect className="full" label={t("Dock")} />
+              </Form.Item>
             </Col>
             <Col style={{ position: "relative" }} span={24}>
               <div className="subinput">m</div>
-              <CInputLabel className="full" label={"POS"} />
+              <Form.Item name="">
+                <CInputLabel className="full" label={"POS"} />
+              </Form.Item>
             </Col>
             <Col span={24}>
-              <Cselect className="full" label={"A/S"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"A/S"} />
+              </Form.Item>
             </Col>
             <Col style={{ position: "relative" }} span={24}>
               <div className="subinput">Tier</div>
-              <CInputLabel className="full" label={"Top Tier"} />
+              <Form.Item name="">
+                <CInputLabel className="full" label={"Top Tier"} />
+              </Form.Item>
             </Col>
             <Col style={{ position: "relative" }} span={24}>
               <div className="subinput">m</div>
-              <CInputLabel className="full" label={"Bow Pos"} />
+              <Form.Item name="">
+                <CInputLabel className="full" label={"Bow Pos"} />
+              </Form.Item>
             </Col>
           </Row>
         </div>
@@ -108,19 +132,29 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
               {t("Container Oty")}
             </Col>
             <Col span={24}>
-              <Cselect className="full" label={"Load"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"Load"} />
+              </Form.Item>
             </Col>
             <Col span={24}>
-              <Cselect className="full" label={"BB"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"BB"} />
+              </Form.Item>
             </Col>
             <Col span={24}>
-              <Cselect className="full" label={"Dish"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"Dish"} />
+              </Form.Item>
             </Col>
             <Col span={24}>
-              <Cselect className="full" label={"Shift"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"Shift"} />
+              </Form.Item>
             </Col>
             <Col span={24}>
-              <Cselect className="full" label={"T/S"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"T/S"} />
+              </Form.Item>
             </Col>
           </Row>
         </div>
@@ -131,34 +165,54 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
               {t("Schedule")}
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={"YOT"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"YOT"} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={"ETW"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"ETW"} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={"YCT"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"YCT"} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={"ETC"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"ETC"} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={"ICD CT"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"ICD CT"} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={"ETD"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"ETD"} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={"ETA"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"ETA"} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={t("Tugboat")} />
+              <Form.Item name="">
+                <Cselect className="full" label={t("Tugboat")} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={"ETB"} />
+              <Form.Item name="">
+                <Cselect className="full" label={"ETB"} />
+              </Form.Item>
             </Col>
             <Col span={12}>
-              <Cselect className="full" label={t("Agency")} />
+              <Form.Item name="">
+                <Cselect className="full" label={t("Agency")} />
+              </Form.Item>
             </Col>
           </Row>
         </div>
@@ -172,13 +226,19 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
 
       <Row gutter={[12, 12]}>
         <Col span={8}>
-          <CInputLabel label="GPCM" />
+          <Form.Item name="">
+            <CInputLabel label="GPCM" />
+          </Form.Item>
         </Col>
         <Col span={8}>
-          <CInputLabel label={t("from")} />
+          <Form.Item name="">
+            <CInputLabel label={t("from")} />
+          </Form.Item>
         </Col>
         <Col span={8}>
-          <CInputLabel label={t("to")} />
+          <Form.Item name="">
+            <CInputLabel label={t("to")} />
+          </Form.Item>
         </Col>
         <Col span={24}>
           <textarea

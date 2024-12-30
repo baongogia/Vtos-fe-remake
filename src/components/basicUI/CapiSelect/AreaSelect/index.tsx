@@ -21,9 +21,7 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
-  value?: (string | null)[]; // Hỗ trợ null
-  defaultValue?: (string | null)[]; // Hỗ trợ null
-  onChange?: (value: (string | null)[], event?: any) => void; // Hỗ trợ null
+  defaultValue?: string;
 };
 
 type AreaData = {
@@ -42,13 +40,14 @@ const CareaSelect: React.FC<MySelectProps> = ({
   className,
   mode,
   label,
-  allowClear = true,
-  maxTagCount,
-  maxTagPlaceholder,
 }) => {
   const [areas, setAreas] = useState<AreaData[]>([]);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
 
   // Fetch data from API
   const fetchAreas = async () => {
@@ -71,57 +70,21 @@ const CareaSelect: React.FC<MySelectProps> = ({
     fetchAreas();
   }, []);
 
-  useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
-  }, [value]);
-
-  const handleChange = (selected: string | null | (string | null)[]) => {
-    if (Array.isArray(selected)) {
-      // Chế độ multiple
-      if (selected.includes(null)) {
-        // Nếu chọn '*', chỉ trả về null
-        setSelectedValues([null]);
-        onChange?.([null], null);
-      } else {
-        // Nếu không chọn '*', xử lý các giá trị còn lại
-        const filteredValues = selected.filter((val) => val !== null);
-        setSelectedValues(filteredValues);
-        onChange?.(filteredValues, null);
-      }
-    } else {
-      // Chế độ single
-      setSelectedValues([selected]);
-      onChange?.([selected], null);
-    }
-  };
-  const [isFocused, setIsFocused] = useState(false);
   return (
     <div
-      className={`custom-select-container ${
-        isLabelFloating || defaultValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`}
+      className={`custom-select-container ${isLabelFloating || defaultValue || isFocused ? "focused" : ""
+        } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
-        allowClear={allowClear}
+        allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        options={[
-          { key: "0", value: null, label: "*" }, // "ALL"
-          ...areas.map((area, index) => ({
-            key: `${area.areaCode}-${index}`,
-            value: area.areaName,
-            label: area.areaName,
-          })),
-        ]}
-        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
-        onChange={(val) =>
-          handleChange(
-            mode === "multiple"
-              ? (val as (string | null)[])
-              : (val as string | null)
-          )
-        }
+        value={value === null ? "*" : value}
+        onChange={(val, option) => {
+          setIsLabelFloating(!!val || val === null);
+          onChange?.(val === null ? null : val, option);
+        }}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}
@@ -130,8 +93,14 @@ const CareaSelect: React.FC<MySelectProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         optionFilterProp="label"
-        maxTagCount={maxTagCount} // Thêm maxTagCount
-        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
+        options={[
+          { key: "0", value: null, label: "*" }, // Adding a null option
+          ...areas.map((area) => ({
+            key: area.areaCode,
+            value: area.areaName,
+            label: area.areaName,
+          })),
+        ]}
       />
     </div>
   );

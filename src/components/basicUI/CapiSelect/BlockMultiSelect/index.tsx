@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Select, SelectProps } from "antd";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
+import { Select } from "antd";
+import type { SelectProps } from "antd";
+import { getBlock } from "@/services/om/api";
 import "@/components/styles/CustomSelect.scss";
 
 type MySelectProps = Pick<
@@ -24,40 +26,55 @@ type MySelectProps = Pick<
   onChange?: (value: (string | null)[], event?: any) => void; // Hỗ trợ null
 };
 
-const CSizeSelect: React.FC<MySelectProps> = ({
+type BlockData = {
+  blockName: string;
+  blockCode: string;
+};
+
+const CBlockMultiSelect: React.FC<MySelectProps> = ({
   value,
   defaultValue,
   onChange,
   placeholder,
   disabled,
   style,
-  showSearch = true,
+  showSearch,
   className,
   mode,
   label,
+  allowClear = true,
   maxTagCount,
   maxTagPlaceholder,
 }) => {
+  const [blocks, setBlocks] = useState<BlockData[]>([]);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
-  const [isFocused, setIsFocused] = useState(false);
-  // Memoized options to avoid recalculating on every render
-  const options = useMemo(
-    () => [
-      { value: "allSize", label: "All" },
-      { value: "20", label: "20'" },
-      { value: "20HC", label: "20' HC" },
-      { value: "40", label: "40'" },
-      { value: "40HC", label: "40' HC" },
-      { value: "45", label: "45'" },
-      { value: "48", label: "48'" },
-    ],
-    []
-  );
+
+  // Fetch data from API
+  const fetchBlocks = async () => {
+    try {
+      const res = await getBlock();
+      const allData = res.data.data;
+      const formattedData: BlockData[] = allData.map((block: { block: string }) => ({
+        blockName: block.block || "",
+        blockCode: block.block || "",
+      }));
+      setBlocks(formattedData);
+    } catch (error) {
+      console.error("Error fetching block data:", error);
+    }
+  };
 
   useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
-  }, [value]);
+    fetchBlocks();
+  }, []);
+
+  // Update label floating state
+  useEffect(() => {
+    setIsLabelFloating(
+      !!value?.length || !!selectedValues?.length || defaultValue?.length > 0
+    );
+  }, [value, selectedValues, defaultValue]);
 
   const handleChange = (selected: string | null | (string | null)[]) => {
     if (Array.isArray(selected)) {
@@ -79,34 +96,44 @@ const CSizeSelect: React.FC<MySelectProps> = ({
     }
   };
 
+  const [isFocused, setIsFocused] = useState(false);
+
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+        isLabelFloating || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
-        allowClear
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
+        allowClear={allowClear}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={mode === "multiple" ? selectedValues : selectedValues[0]} // Xử lý giá trị theo mode
-        onChange={(val) =>
+        options={[
+          { key: "0", value: null, label: "*" }, // "ALL"
+          ...blocks.map((block, index) => ({
+            key: `${block.blockCode}-${index}`,
+            value: block.blockName,
+            label: block.blockName,
+          })),
+        ]}
+        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
+        onChange={(val) => {
           handleChange(
             mode === "multiple"
               ? (val as (string | null)[])
               : (val as string | null)
-          )
-        }
+          );
+          setIsLabelFloating(!!val || val === null);
+        }}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}
         showSearch={showSearch}
         mode={mode}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         optionFilterProp="label"
-        options={options}
         maxTagCount={maxTagCount} // Thêm maxTagCount
         maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
       />
@@ -114,4 +141,4 @@ const CSizeSelect: React.FC<MySelectProps> = ({
   );
 };
 
-export default CSizeSelect;
+export default CBlockMultiSelect;
