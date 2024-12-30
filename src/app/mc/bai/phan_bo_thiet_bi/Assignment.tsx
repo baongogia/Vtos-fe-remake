@@ -20,7 +20,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import Cselect from "@/components/basicUI/Cselect";
 import Cbutton from "@/components/basicUI/Cbutton";
-import "./index.scss";
+import "@/app/globals.css";
 
 // Định nghĩa interface Assignment
 export interface Assignment {

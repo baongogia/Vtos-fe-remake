@@ -31,7 +31,7 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
-import "./index.scss";
+import "@/app/globals.css";
 
 // Định nghĩa interface YardJob
 export interface YardJob {

@@ -22,7 +22,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { GetProps } from "react-redux";
-import "./index.scss";
+import "@/app/globals.css";
 
 interface Finalization {
   id?: string;

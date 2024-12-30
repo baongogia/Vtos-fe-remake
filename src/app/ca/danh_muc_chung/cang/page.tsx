@@ -25,7 +25,7 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const Port: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -156,7 +156,6 @@ const Port: React.FC = () => {
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
       },
-
       {
         field: "portName",
         headerClass: "header-with-asterisk",

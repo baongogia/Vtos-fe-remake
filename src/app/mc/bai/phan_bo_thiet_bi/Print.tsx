@@ -17,7 +17,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { IoPrintOutline } from "react-icons/io5";
-import "./index.scss";
+import "@/app/globals.css";
 
 // Định nghĩa interface Print
 export interface Print {

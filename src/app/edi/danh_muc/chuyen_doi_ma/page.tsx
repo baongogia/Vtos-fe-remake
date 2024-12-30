@@ -9,7 +9,7 @@ import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { Col, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import "./index.scss";
+import "@/app/globals.css";
 
 export interface CodeConversion {
   ChangeID: number;

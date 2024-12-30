@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
@@ -23,7 +24,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 // Define the new MapSize interface
 
@@ -45,41 +46,7 @@ function MapSize() {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [form] = Form.useForm();
   const [rowSelected, setRowSelected] = useState<number>(0);
-  // const [oprOptions, setOprOptions] = useState<string[]>([]);
-  // const [selectedValue, setSelectedValue] = useState<string>("");
   const [operator, setOperator] = useState("");
-
-  // const fetchAllOptions = useCallback(async () => {
-  //   try {
-  //     const oprCd = await getOPR();
-  //     const options = oprCd.data.data
-  //       .filter((item: any) => item.isOpr === true)
-  //       .map((item: any) => item.cusCD);
-  //     // Ensure the special item is always included
-  //     const enhancedOptions = ["", ...options];
-  //     setOprOptions(enhancedOptions);
-  //   } catch (error) {
-  //     console.error("Error fetching data:", error);
-  //   }
-  // }, []);
-
-  // const fetchOptions = useCallback(async (selectedValue: string) => {
-  //   try {
-  //     const searchFilter: any = [];
-  //     if (selectedValue)
-  //       searchFilter.push({
-  //         key: "oprCD",
-  //         type: FilterOperationType.IContains,
-  //         value: selectedValue,
-  //       });
-  //       setOperator(selectedValue);
-  //   } catch (error) {
-  //     console.error("Error fetching data:", error);
-  //   }
-  // }, []);
-  // useEffect(() => {
-  //   fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
-  // }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
 
   // Search function
   const fetchDataCus = useCallback(async (oprCD?: string) => {
@@ -90,17 +57,19 @@ function MapSize() {
       }
       // Filter data based on search term if provided
       const searchFilter: any = [];
-      if (oprCD)
+      if (oprCD) {
         searchFilter.push({
-          key: "oprCD",
-          type: FilterOperationType.IContains,
-          value: oprCD,
-        });
+        key: "oprCD",
+        type: FilterOperationType.IContains,
+        value: oprCD,
+      })
+      setOperator(oprCD);
+    }
       const res = await getCntrSztpMap(searchFilter);
       const allData = res.data.data; // Retrieve all data
       setrowDataTemp(allData);
       setRowData(allData);
-      setOperator(allData.oprCD);
+      
       console.log(operator);
       
       if (allData.length <= 0) {
@@ -350,7 +319,7 @@ function MapSize() {
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs]
+    [t, validationErrors, duplicateCusIDs, operator]
   );
   useEffect(() => {
     if (gridRef.current) {

@@ -24,7 +24,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const CleaningType: React.FC = () => {
   const t = useTranslations("CleaningType"); // Use translations for ContainerStatus

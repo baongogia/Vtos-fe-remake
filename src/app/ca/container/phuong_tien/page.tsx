@@ -18,7 +18,7 @@ import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const Transportation = () => {
   const t = useTranslations("Transportation");
@@ -111,29 +111,7 @@ const Transportation = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
-  const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.id !== event.data.id);
-        updatedRows.push(event.data);
 
-        // Detect duplicates by combining licensePlate and rmNo
-        const allKeys = rowData.map((row) => `${row.licensePlate}-${row.rmNo}`);
-        const duplicates = allKeys.filter(
-          (key, index) => allKeys.indexOf(key) !== index
-        );
-
-        // Update duplicateCusIDs with only duplicate IDs
-        setDuplicateCusIDs(Array.from(new Set(duplicates)));
-
-        // if (gridRef.current) {
-        //   gridRef.current.api.refreshCells({ force: true });
-        // }
-        return updatedRows;
-      });
-    },
-    [rowData]
-  );
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -203,6 +181,7 @@ const Transportation = () => {
     ],
     [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -213,6 +192,31 @@ const Transportation = () => {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
   }, [duplicateCusIDs]);
+
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.licensePlate !== event.data.licensePlate);
+        updatedRows.push(event.data);
+
+        // Detect duplicates by combining licensePlate and rmNo
+        const allKeys = rowData.map((row) => `${row.licensePlate}-${row.rmNo}`);
+        const duplicates = allKeys.filter(
+          (key, index) => allKeys.indexOf(key) !== index
+        );
+
+        // Update duplicateCusIDs with only duplicate IDs
+        setDuplicateCusIDs(Array.from(new Set(duplicates)));
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
+      });
+    },
+    [rowData]
+  );
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -239,27 +243,43 @@ const Transportation = () => {
       );
 
       if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) =>
-            mes("duplicateID", {
-              id: `${row.licensePlate}-${row.rmNo}`,
-            })
+        // Đánh dấu lỗi cho các dòng trùng lặp
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            duplicateRows.some(
+              (dupRow) =>
+                dupRow.licensePlate === row.licensePlate &&
+                dupRow.rmNo === row.rmNo
+            )
+              ? { ...row, isError: true }
+              : row
           )
         );
-        toast.error(mes("error.duplicateIDs"));
-        return;
+
+        // Hiển thị thông báo lỗi
+        toast.error(
+          mes("error.duplicateIDs", {
+            ids: duplicateRows
+              .map((row) => `${row.licensePlate}-${row.rmNo}`)
+              .join(", "),
+          })
+        );
+
+        return; // Dừng lưu nếu phát hiện trùng lặp
       }
+
       const updatedRowIds = new Set<string>();
       // Xác định các hàng mới (không có id)
       const newRows = editedRows.filter((row) =>
         !rowDataTemp.some((existing) => existing.licensePlate === row.licensePlate && existing.rmNo === row.rmNo)
       );
+
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
-          (existing) => existing.id === row.id
+          (existing) => existing.licensePlate === row.licensePlate
         );
-        if (isUpdated && !updatedRowIds.has(row?.id || "")) {
-          updatedRowIds.add(row?.id || "");
+        if (isUpdated && !updatedRowIds.has(row.licensePlate)) {
+          updatedRowIds.add(row.licensePlate);
           return true;
         }
         return false;
@@ -305,17 +325,17 @@ const Transportation = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row)
-                  .filter(
-                    ([key, value]) =>
-                      value !== "" &&
-                      key !== "trailerDate" &&
-                      key !== "romoocDate"
-                  ) // Exclude specific properties and empty values
-                  .map(([key, value]) => [key, value.toString()]) // Convert values to strings
-              ) as dtoWeightCategory;
-              await addWeightCategory(filteredRow);
+              // const filteredRow = Object.fromEntries(
+              //   Object.entries(row)
+              //     .filter(
+              //       ([key, value]) =>
+              //         value !== "" &&
+              //         key !== "trailerDate" &&
+              //         key !== "romoocDate"
+              //     ) // Exclude specific properties and empty values
+              //     .map(([key, value]) => [key, value.toString()]) // Convert values to strings
+              // ) as dtoWeightCategory;
+              await addWeightCategory(row);
             })
           );
           toast.success(
@@ -339,11 +359,14 @@ const Transportation = () => {
                 trailerDate: new Date() || null,
                 romoocDate: new Date() || null,
               };
-              Object.keys(updatedRow).forEach((key) => {
-                if (updatedRow[key as keyof dtoWeightCategory] === null) {
-                  delete updatedRow[key as keyof dtoWeightCategory];
-                }
-              });
+              // Object.keys(updatedRow).forEach((key) => {
+              //   if (updatedRow[key as keyof dtoWeightCategory] === null) {
+              //     delete updatedRow[key as keyof dtoWeightCategory];
+              //   }
+              // });
+              // const finalUpdatedRow = Object.fromEntries(
+              //   Object.entries(updatedRow).filter(([value]) => value !== null)
+              // ) as dtoWeightCategory;
               await updateWeightCategory(row.id, updatedRow);
             })
           );
@@ -397,14 +420,19 @@ const Transportation = () => {
           romoocDate: new Date(),
         });
       }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
+      // Thêm dòng mới vào rowData
+      setRowData((prev) => [...newRows, ...prev]);
+
+      // Đồng thời thêm vào editedRows để xử lý lưu
+      setEditedRows((prev) => [...prev, ...newRows]);
+
+      setIsModalVisible(false); // Đóng modal
       toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
   }, [newRowsCount, mes]);
+
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -426,7 +454,7 @@ const Transportation = () => {
             fetchDataCus();
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
-          const index = remainingRows.findIndex((row) => row.id === data.id);
+          const index = remainingRows.findIndex((row) => row.licensePlate === data.licensePlate);
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
@@ -503,7 +531,7 @@ const Transportation = () => {
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={14}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }

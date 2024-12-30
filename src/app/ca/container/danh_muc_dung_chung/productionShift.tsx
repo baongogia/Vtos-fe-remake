@@ -26,7 +26,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 type ExtendedDtoDmgCode = dtoDmgCode & {
   fromTime: string;

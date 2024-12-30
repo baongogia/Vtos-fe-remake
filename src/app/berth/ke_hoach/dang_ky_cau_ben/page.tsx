@@ -34,7 +34,7 @@ import { ISelectCellEditorParams } from "ag-grid-community";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { toast } from "react-toastify";
 import { updateBerthRegister } from "@/services/berth/api";
-import "./index.scss";
+import "@/app/globals.css";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");

@@ -2292,7 +2292,9 @@
     "exportlist": "Export List",
     "plsvalid": "Please enter a valid number of rows to add.",
     "selectrowdel": "Selected rows deleted successfully!",
-    "norowdel": "No rows selected to delete."
+    "norowdel": "No rows selected to delete.",
+    "fromDate": "From Date",
+    "toDate": "To Date"
   },
   "YardOperationChange": {
     "localSztp": "Local size",
@@ -2358,7 +2360,9 @@
     "norowdel": "No rows selected to delete.",
     "noChangesToSave": "No changes to save",
     "errorUpdate": "Error to update",
-    "searchCont": "search Cont"
+    "searchCont": "search Cont",
+    "fromDate": "From Date",
+    "toDate": "To Date"
   },
   "GateOperationChange": {
     "localSztp": "Local Size",
@@ -2416,7 +2420,9 @@
     "startDate": "Start Date",
     "endDate": "End Date",
     "errorUpdate": "Data updated failed!",
-    "noChangesToSave": "No changes to save"
+    "noChangesToSave": "No changes to save",
+    "fromDate": "From Date",
+    "toDate": "To Date"
   },
   "MscStatusManagement": {
     "add": "Add new row",
@@ -2437,11 +2443,7 @@
     "size": "Local Size",
     "isoSize": "ISO Size",
     "feType": "F/E (Full/Empty)",
-    "inspectionStatus": "Inspection Status",
-    "inspectionTime": "Inspection Time",
     "notes": "Notes",
-    "postRepairStatus": "Post Repair Status",
-    "postRepairCompletionTime": "Post Repair Completion Time",
     "postRepairNotes": "Post Repair Notes",
     "inYardDate": "In Yard Date",
     "outYardDate": "Out Yard Date",
@@ -2456,7 +2458,13 @@
     "cancel": "Cancel",
     "searchCont": "Search Cont",
     "pleaseSelectFromDate": "Please select from date",
-    "pleaseSelectToDate": "Please select to date"
+    "pleaseSelectToDate": "Please select to date",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "inspectionStatus": "Inspection Status",
+    "inspectionTime": "Inspection Time",
+    "postRepairStatus": "Post-Repair Status",
+    "postRepairCompletionTime": "Post-Repair Completion Time"
   },
   "EmptyManagement": {
     "add": "Add new row",
