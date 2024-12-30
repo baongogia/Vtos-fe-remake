@@ -101,6 +101,12 @@ const ContainerHoldAtPort: React.FC = () => {
           searchFilter,
           terHoldCHK !== undefined ? terHoldCHK : "all"
         );
+        const allData = res.data.data;
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
         setRowData(res.data.data);
       } catch (error) {
         console.log(error);
@@ -132,7 +138,7 @@ const ContainerHoldAtPort: React.FC = () => {
       { field: "cntrNo", headerName: t("ctnNum"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "classMode.className", headerName: t("class"), editable: false },
-      { field: "isoSztp", headerName: t("sizeISO"), editable: false },
+      { field: "isoSZTP", headerName: t("sizeISO"), editable: false },
       { field: "terHoldCHK", headerName: t("hold"), editable: true },
       {
         field: "terHoldDate",
@@ -171,6 +177,9 @@ const ContainerHoldAtPort: React.FC = () => {
 
     // Cập nhật mảng changedValues
     setChangedValues((prevChangedValues) => {
+      if (!id || newValue === null || newValue === "") {
+        return prevChangedValues;
+      }
       const existingItemIndex = prevChangedValues.findIndex(
         (item) => item.id === id
       );
@@ -214,13 +223,13 @@ const ContainerHoldAtPort: React.FC = () => {
           ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
         };
         await updateTerminalHoldCont(row.id, updateData);
-        toast.success(mes("successUpdate"));
       });
+      toast.success(mes("successUpdate"));
     } catch (error) {
       console.error("Error updating rows: ", error);
       toast.error(mes("errorUpdate"));
     }
-  }, [editedRows]);
+  }, [editedRows, changedValues, mes]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

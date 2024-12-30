@@ -3,6 +3,7 @@
 import { ClientSideRowModelModule } from "@ag-grid-community/client-side-row-model";
 import {
   CellClassParams,
+  CellEditingStartedEvent,
   CellStyle,
   CellValueChangedEvent,
   ColDef,
@@ -28,6 +29,7 @@ interface AgGridComponentProps {
   rowData: any[];
   columnDefs: ColDef[];
   onCellValueChanged?: (event: CellValueChangedEvent) => void; //Edit table
+  onCellEditingStarted?: (event: CellEditingStartedEvent) => void; //Edit table
   onRowDoubleClicked?: (event: RowDoubleClickedEvent) => void;
   onSelectionChanged?: () => void; // Add onSelectionChanged prop
   gridRef: React.RefObject<AgGridReact>;
@@ -46,6 +48,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   rowData = [],
   columnDefs,
   onCellValueChanged,
+  onCellEditingStarted,
   onRowDoubleClicked,
   onSelectionChanged,
   gridRef,
@@ -158,6 +161,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           editType={"fullRow"}
           onRowDoubleClicked={onRowDoubleClicked}
           onCellValueChanged={onCellValueChanged}
+          onCellEditingStarted={onCellEditingStarted}
           onSelectionChanged={onSelectionChanged}
           rowSelection={rowSelection}
           domLayout="normal" // Allow table to adjust height automatically

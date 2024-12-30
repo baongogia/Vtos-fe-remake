@@ -11,6 +11,7 @@ import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import "./index.scss";
+import CdatePicker from "@/components/basicUI/CdatePicker";
 
 function EmptyContainerReleaseChange() {
   const t = useTranslations("EmptyContainerReleaseChange");
@@ -149,18 +150,19 @@ function EmptyContainerReleaseChange() {
                 <Row gutter={12}>
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="oprCD" style={{ margin: 0 }}>
-                      <CInputLabel label={t("inspectionCompany")} />
+                      <CInputLabel readOnly label={t("inspectionCompany")} />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="bookingNo" style={{ margin: 0 }}>
-                      <CInputLabel label={t("bookingNo")} />
+                      <CInputLabel readOnly label={t("bookingNo")} />
                     </Form.Item>
                   </Col>
 
                   <Col className="gutter-row rows-gap" span={6}>
                     <Form.Item name="localSztp" style={{ margin: 0 }}>
                       <CInputLabel
+                        readOnly
                         label={t("size")}
                         style={{ width: "100%", height: "36px" }}
                       />
@@ -169,6 +171,7 @@ function EmptyContainerReleaseChange() {
                   <Col className="gutter-row" span={6}>
                     <Form.Item name="isoSztp" style={{ margin: 0 }}>
                       <CInputLabel
+                        readOnly
                         label={t("iso")}
                         style={{ width: "100%", height: "36px" }}
                       />
@@ -176,71 +179,86 @@ function EmptyContainerReleaseChange() {
                   </Col>
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="cjModeCD" style={{ margin: 0 }}>
-                      <CInputLabel label={t("plan")} />
+                      <CInputLabel readOnly label={t("plan")} />
                     </Form.Item>
                   </Col>
 
                   {/* Thiếu cmStatus */}
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="cmStatus" style={{ margin: 0 }}>
-                      <CInputLabel label={t("status")} />
+                      <CInputLabel readOnly label={t("status")} />
                     </Form.Item>
                   </Col>
 
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="sealNo" style={{ margin: 0 }}>
-                      <CInputLabel label={t("seal")} />
+                      <CInputLabel readOnly label={t("seal")} />
                     </Form.Item>
                   </Col>
 
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="status" style={{ margin: 0 }}>
-                      <CInputLabel label={t("fE")} />
+                      <CInputLabel readOnly label={t("fE")} />
                     </Form.Item>
                   </Col>
 
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="truckNo" style={{ margin: 0 }}>
-                      <CInputLabel label={t("truckNo")} />
+                      <CInputLabel readOnly label={t("truckNo")} />
                     </Form.Item>
                   </Col>
 
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="viTriBai" style={{ margin: 0 }}>
-                      <CInputLabel label={t("yardLocation")} />
+                      <CInputLabel readOnly label={t("yardLocation")} />
                     </Form.Item>
                   </Col>
 
                   {/* Thiếu trường số remooc */}
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="trailersNumber" style={{ margin: 0 }}>
-                      <CInputLabel label={t("remoocNo")} />
+                      <CInputLabel readOnly label={t("remoocNo")} />
                     </Form.Item>
                   </Col>
 
                   {/* Thiếu trường trạng thái cont  */}
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="contCondition" style={{ margin: 0 }}>
-                      <CInputLabel label={t("containerCondition")} />
+                      <CInputLabel readOnly label={t("containerCondition")} />
                     </Form.Item>
                   </Col>
 
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="expDate" style={{ margin: 0 }}>
-                      <CInputLabel label={t("orderExpiry")} />
+                      <CdatePicker
+                        style={{ width: "100%" }}
+                        disabled
+                        format={"YYYY-MM-DD HH:mm:ss"}
+                        label={t("orderExpiry")}
+                      />
                     </Form.Item>
                   </Col>
 
                   {/* Thiếu trường ngày vào + ngày ra */}
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="timeIn" style={{ margin: 0 }}>
-                      <CInputLabel label={t("entryDate")} />
+                      <CdatePicker
+                        style={{ width: "100%" }}
+                        disabled
+                        format={"YYYY-MM-DD HH:mm:ss"}
+                        label={t("entryDate")}
+                      />
                     </Form.Item>
                   </Col>
 
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="timeOut" style={{ margin: 0 }}>
-                      <CInputLabel label={t("exitDate")} />
+                      <CdatePicker
+                        style={{ width: "100%" }}
+                        disabled
+                        format={"YYYY-MM-DD HH:mm:ss"}
+                        label={t("exitDate")}
+                      />
                     </Form.Item>
                   </Col>
 
@@ -409,12 +427,13 @@ function EmptyContainerReleaseChange() {
                 <Row gutter={12}>
                   <Col className="gutter-row rows-gap" span={24}>
                     <Form.Item name="oprCD" style={{ margin: 0 }}>
-                      <CInputLabel label={t("inspectionCompany")} />
+                      <CInputLabel readOnly label={t("inspectionCompany")} />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row rows-gap" span={12}>
                     <Form.Item name="localSztp" style={{ margin: 0 }}>
                       <CInputLabel
+                        readOnly
                         label={t("size")}
                         style={{ width: "100%", height: "36px" }}
                       />
@@ -424,6 +443,7 @@ function EmptyContainerReleaseChange() {
                   <Col className="gutter-row" span={12}>
                     <Form.Item name="isoSztp" style={{ margin: 0 }}>
                       <CInputLabel
+                        readOnly
                         label={t("iso")}
                         style={{ width: "100%", height: "36px" }}
                       />
@@ -431,32 +451,32 @@ function EmptyContainerReleaseChange() {
                   </Col>
                   {/* Thiếu trường trạng thái */}
                   <Col className="gutter-row rows-gap" span={24}>
-                    <CInputLabel label={t("status")} />
+                    <CInputLabel readOnly label={t("status")} />
                   </Col>
                   <Col className="gutter-row rows-gap" span={24}>
                     <Form.Item name="status" style={{ margin: 0 }}>
-                      <CInputLabel label={t("fE")} />
+                      <CInputLabel readOnly label={t("fE")} />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row rows-gap" span={24}>
                     <Form.Item name="viTriBai" style={{ margin: 0 }}>
-                      <CInputLabel label={t("yardLocation")} />
+                      <CInputLabel readOnly label={t("yardLocation")} />
                     </Form.Item>
                   </Col>
                   {/* Thiếu trường tình trạng vỏ cont */}
                   <Col className="gutter-row rows-gap" span={24}>
                     <Form.Item name="contCondition" style={{ margin: 0 }}>
-                      <CInputLabel label={t("containerCondition")} />
+                      <CInputLabel readOnly label={t("containerCondition")} />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row rows-gap" span={24}>
                     <Form.Item name="cjModeCD" style={{ margin: 0 }}>
-                      <CInputLabel label={t("plan")} />
+                      <CInputLabel readOnly label={t("plan")} />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row rows-gap" span={24}>
                     <Form.Item name="invNo" style={{ margin: 0 }}>
-                      <CInputLabel label={t("bookingNo")} />
+                      <CInputLabel readOnly label={t("bookingNo")} />
                     </Form.Item>
                   </Col>
                 </Row>

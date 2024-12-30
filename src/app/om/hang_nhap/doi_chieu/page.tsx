@@ -71,7 +71,6 @@ const Reconcile: React.FC = () => {
   );
 
   const onFinish = (values: FormValues) => {
-    console.log("values", values);
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const matchOption = form.getFieldValue("matchOption");
     const option = form.getFieldValue("option");
@@ -161,6 +160,7 @@ const Reconcile: React.FC = () => {
         cellStyle: { display: "flex", justifyContent: "center" },
       },
       {
+        editable: false,
         field: "mCntrNo",
         headerName: t("cntrNo"),
         cellEditorParams: {
@@ -177,6 +177,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mOprID",
         headerName: t("operator"),
         cellStyle: (params) => {
@@ -190,6 +191,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mLocalSZPT",
         headerName: t("size"),
         cellStyle: (params) => {
@@ -203,6 +205,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mISO_SZTP",
         headerName: t("isoSize"),
         cellStyle: (params) => {
@@ -216,6 +219,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mStatus",
         headerName: t("status"),
         cellStyle: (params) => {
@@ -229,6 +233,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mCMDWeight",
         headerName: t("cargoWeight"),
         cellStyle: (params) => {
@@ -242,6 +247,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mcCangXD",
         headerName: t("cCangXD"),
         cellStyle: (params) => {
@@ -255,6 +261,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mPOD",
         headerName: t("pod"),
         cellStyle: (params) => {
@@ -262,6 +269,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mFPOD",
         headerName: t("fpod"),
         cellStyle: (params) => {
@@ -269,6 +277,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mCntrClass",
         headerName: t("cntrClass"),
         cellStyle: (params) => {
@@ -282,6 +291,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mDMethod_CD",
         headerName: t("dMethodCD"),
         cellStyle: (params) => {
@@ -295,6 +305,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mCJMode_CD",
         headerName: t("cjModeCD"),
         cellStyle: (params) => {
@@ -308,6 +319,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mCARGO_TYPE",
         headerName: t("cargoType"),
         cellStyle: (params) => {
@@ -321,6 +333,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mIsLocal",
         headerName: t("isLocal"),
         cellStyle: (params) => {
@@ -334,6 +347,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mCLASS",
         headerName: "CLASS",
         cellStyle: (params) => {
@@ -347,6 +361,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mUNNO",
         headerName: "UNNO",
         cellStyle: (params) => {
@@ -354,6 +369,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mTemperature",
         headerName: t("temperature"),
         cellStyle: (params) => {
@@ -367,6 +383,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "mTransist",
         headerName: t("transistCD"),
         cellStyle: (params) => {
@@ -380,36 +397,101 @@ const Reconcile: React.FC = () => {
         },
       },
       {
+        editable: false,
         field: "cCntrNo",
         headerName: t("cntrNo"),
         cellEditorParams: {
           maxLength: 11,
         },
       },
-      { field: "cOprID", headerName: t("operator") },
-      { field: "cLocalSZPT", headerName: t("size") },
-      { field: "cISO_SZTP", headerName: t("isoSize") },
-      { field: "cStatus", headerName: t("status") },
-      { field: "cCMDWeight", headerName: t("cmdWeight") },
-      { field: "cPort_CD", headerName: t("cCangXD") },
-      { field: "cPOD", headerName: t("pod") },
-      { field: "cFPOD", headerName: t("fpod") },
-      { field: "cCntrClass", headerName: t("cntrClass") },
-      { field: "cDMethod_CD", headerName: t("dMethodCD") },
-      { field: "cCJMode_CD", headerName: t("cjModeCD") },
-      { field: "cCARGO_TYPE", headerName: t("cargoType") },
-      { field: "cIsLocal", headerName: t("isLocal") },
-      { field: "cCLASS", headerName: "CLASS" },
-      { field: "cUNNO", headerName: "UNNO" },
       {
+        editable: false,
+        field: "cOprID",
+        headerName: t("operator"),
+      },
+      {
+        editable: false,
+        field: "cLocalSZPT",
+        headerName: t("size"),
+      },
+      {
+        editable: false,
+        field: "cISO_SZTP",
+        headerName: t("isoSize"),
+      },
+      {
+        editable: false,
+        field: "cStatus",
+        headerName: t("status"),
+      },
+      {
+        editable: false,
+        field: "cCMDWeight",
+        headerName: t("cmdWeight"),
+      },
+      {
+        editable: false,
+        field: "cPort_CD",
+        headerName: t("cCangXD"),
+      },
+      {
+        editable: false,
+        field: "cPOD",
+        headerName: t("pod"),
+      },
+      {
+        editable: false,
+        field: "cFPOD",
+        headerName: t("fpod"),
+      },
+      {
+        editable: false,
+        field: "cCntrClass",
+        headerName: t("cntrClass"),
+      },
+      {
+        editable: false,
+        field: "cDMethod_CD",
+        headerName: t("dMethodCD"),
+      },
+      {
+        editable: false,
+        field: "cCJMode_CD",
+        headerName: t("cjModeCD"),
+      },
+      {
+        editable: false,
+        field: "cCARGO_TYPE",
+        headerName: t("cargoType"),
+      },
+      {
+        editable: false,
+        field: "cIsLocal",
+        headerName: t("isLocal"),
+      },
+      {
+        editable: false,
+        field: "cCLASS",
+        headerName: "CLASS",
+      },
+      {
+        editable: false,
+        field: "cUNNO",
+        headerName: "UNNO",
+      },
+      {
+        editable: false,
         field: "cTemperature",
         headerName: t("temperature"),
       },
       {
+        editable: false,
         field: "cTransist",
         headerName: t("transistCD"),
       },
-      // Another fields
+      // Another
+      // editable:false,
+      // fields
       // { field: "cTerm", headerName: t("cTerm") },
       // { field: "cbo_cIsLocal", headerName: t("cbo_cIsLocal") },
       // { field: "cbo_cCARGO_TYPE", headerName: t("cbo_cCARGO_TYPE") },
