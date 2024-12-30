@@ -21,6 +21,7 @@ import { IoChevronUp } from "react-icons/io5";
 import { toast } from "react-toastify";
 import AgGridComponent from "../cau_hinh_menu/AgGrid";
 import "./index.scss";
+import Cbutton from "@/components/basicUI/Cbutton";
 interface FormValues {
   searchTerm2: string;
   searchTerm: string;
@@ -57,6 +58,7 @@ function Permission() {
   const t = useTranslations("Permission");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
+  const [isAllPermissions, setIsAllPermissions] = useState(true);
   // Phần người dùng
   const gridRefUserList = useRef<AgGridReact>(null);
   const [rowDataUserList, setRowDataUserList] = useState<dtoUserGroup[]>([]);
@@ -489,6 +491,40 @@ function Permission() {
     }
   };
 
+  const handleSelectAll = () => {
+    setGridData((prevData) =>
+      prevData.map((row) => {
+        const updatedRow = {
+          ...row,
+          all: isAllPermissions,
+          view: isAllPermissions,
+          create: isAllPermissions,
+          update: isAllPermissions,
+          delete: isAllPermissions,
+          children: row.children?.map((child) => ({
+            ...child,
+            all: isAllPermissions,
+            view: isAllPermissions,
+            create: isAllPermissions,
+            update: isAllPermissions,
+            delete: isAllPermissions,
+          })),
+        };
+
+        setEditedRows((prevEditedRows) => [
+          ...prevEditedRows.filter((editedRow) => editedRow.id !== row.id),
+          updatedRow,
+        ]);
+        return updatedRow;
+      })
+    );
+  };
+
+  const toggleAllPermissions = useCallback(() => {
+    setIsAllPermissions((prev) => !prev);
+    handleSelectAll();
+  }, [isAllPermissions]);
+
   const scopeMapping = {
     delete: "3f2c6a69-806a-4395-9511-37c81362dd51",
     update: "b9c18f89-d49c-457a-a474-bf89971ce391",
@@ -654,7 +690,25 @@ function Permission() {
         layoutType={2}
         content1={
           <>
-            <div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+              }}
+            >
+              <Cbutton
+                origin={{
+                  bgcolor: "#FFF",
+                  color: "#5DC9EF",
+                  hoverBgColor: "#5DC9EF",
+                  hoverColor: "#fff",
+                  border: "1px solid #5DC9EF",
+                }}
+                style={{ marginRight: "12px" }}
+                onClick={toggleAllPermissions}
+              >
+                {isAllPermissions ? t("permitAll") : t("notPermitAll")}
+              </Cbutton>
               <ActionButtons onSave={onSave} />
             </div>
             <AgGridComponent
