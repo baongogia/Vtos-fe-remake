@@ -32,7 +32,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form, InputNumber, Modal } from "antd";
+import { Button, Form, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -307,6 +307,18 @@ const TransitContainer: React.FC = () => {
           // Nếu giá trị hợp lệ, reset trạng thái cảnh báo
           (event.node as any).warningShown = false;
         }
+        const isDuplicate = rowData.some(
+          (row) => row.vPos === newValue && row.id !== id
+        );
+        if (isDuplicate) {
+          toast.warning("Giá trị vPos bị trùng lặp. Vui lòng nhập lại!");
+          // Reset giá trị về giá trị cũ nếu trùng
+          const updatedRowData = rowData.map((row) =>
+            row.id === id ? { ...row, vPos: event.oldValue } : row
+          );
+          setRowData(updatedRowData);
+          return;
+        }
       }
       if (fieldName === "localSztp") {
         const searchFilter: any = [];
@@ -358,7 +370,7 @@ const TransitContainer: React.FC = () => {
             setRowData(updatedRowData);
             // Cập nhật changedValues
             setChangedValues((prevChangedValues) => {
-              if (!id) {
+              if (!id || newValue === null || newValue === "") {
                 return prevChangedValues;
               }
               const existingIndex = prevChangedValues.findIndex(
@@ -393,7 +405,7 @@ const TransitContainer: React.FC = () => {
 
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
-        if (!id) {
+        if (!id || newValue === null || newValue === "") {
           return prevChangedValues;
         }
         const existingItemIndex = prevChangedValues.findIndex(
@@ -689,6 +701,26 @@ const TransitContainer: React.FC = () => {
   }, []);
 
   const onSave = useCallback(async () => {
+    // Kiểm tra trùng lặp vPos
+    const duplicateVPos: any = rowData.reduce((acc, row, index, array) => {
+      if (
+        row.vPos &&
+        array.filter((item) => item.vPos === row.vPos).length > 1
+      ) {
+        acc.add(row.vPos); // Thêm giá trị vPos trùng lặp vào tập hợp
+      }
+      return acc;
+    }, new Set<string>());
+
+    if (duplicateVPos.size > 0) {
+      // Nếu tồn tại vPos trùng lặp, hiển thị thông báo và dừng
+      toast.warning(
+        `Có giá trị vPos trùng lặp: ${[...duplicateVPos].join(
+          ", "
+        )}. Vui lòng chỉnh sửa trước khi lưu!`
+      );
+      return;
+    }
     if (editedRows.length > 0) {
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some((r) => r.code === row.code);
@@ -916,11 +948,19 @@ const TransitContainer: React.FC = () => {
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

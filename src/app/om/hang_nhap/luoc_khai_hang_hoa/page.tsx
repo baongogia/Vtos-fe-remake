@@ -37,7 +37,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, InputNumber, Modal, Row } from "antd";
+import { Button, Col, Form, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -82,7 +82,7 @@ const ProductManifest: React.FC = () => {
 
   interface FormValues {
     blNo?: string;
-    cCangXD?: string;
+    pol?: string;
   }
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -108,6 +108,10 @@ const ProductManifest: React.FC = () => {
   >([]); //Phương án giao nhận
   const [commodity, setCommodity] = useState<string[]>([]);
   const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
+  const [ownerOptions, setOwnerOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  // load dữ liệu khóa ngoại lên table
   const fetchAllOptions = useCallback(async () => {
     try {
       const oprCd = await getOPR();
@@ -116,6 +120,15 @@ const ProductManifest: React.FC = () => {
         .map((item: any) => item.cusCD);
       // Ensure the special item is always included
       setOprOptions(options);
+
+      const ownerOptions = await getOPR();
+      const ownerOptionss = ownerOptions.data.data
+        .filter((item: any) => item.isOwner === true)
+        .map((item: any) => ({
+          label: `${item.cusCD}:${item.cusName}`, // Hiển thị tên
+          value: item.cusCD, // Lưu mã
+        }));
+      setOwnerOptions(ownerOptionss);
 
       const portCd = await getPORTCDTable();
       const ports = portCd.data.map((item: any) => item.portCD);
@@ -192,6 +205,8 @@ const ProductManifest: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+
+  // load dữ liệu kích cỡ nội bộ theo opr
   const fetchOptions = useCallback(
     async (selectedValue: string) => {
       try {
@@ -250,7 +265,7 @@ const ProductManifest: React.FC = () => {
           });
         if (cCangXD)
           searchFilter.push({
-            key: "cCangXD",
+            key: "fpod",
             type: FilterOperationType.IContains,
             value: cCangXD,
           });
@@ -288,7 +303,7 @@ const ProductManifest: React.FC = () => {
   );
 
   const onFinish = (values: FormValues) => {
-    fetchDataCus(values.blNo, values.cCangXD);
+    fetchDataCus(values.blNo, values.pol);
   };
 
   const handleSelectShip = (selectedShip: any) => {
@@ -367,7 +382,11 @@ const ProductManifest: React.FC = () => {
         setSelectedValue(""); // Nếu không có giá trị thì xóa selectedValue
       }
       if (fieldName === "cntrNo") {
+        console.log(newValue);
+
         const exists = rowDataCntr.some((item) => item.cntrNo === newValue);
+        console.log(exists);
+
         if (exists) {
           setCheckDuplicate(newValue);
         } else {
@@ -423,7 +442,7 @@ const ProductManifest: React.FC = () => {
             setRowData(updatedRowData);
             // Cập nhật changedValues
             setChangedValues((prevChangedValues) => {
-              if (!id) {
+              if (!id || newValue === null || newValue === "") {
                 return prevChangedValues;
               }
               const existingIndex = prevChangedValues.findIndex(
@@ -457,7 +476,7 @@ const ProductManifest: React.FC = () => {
       }
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
-        if (!id) {
+        if (!id || newValue === null || newValue === "") {
           return prevChangedValues;
         }
         const existingItemIndex = prevChangedValues.findIndex(
@@ -499,7 +518,7 @@ const ProductManifest: React.FC = () => {
         return updatedRows;
       });
     },
-    [rowData, rowDataCntr, selectedValue]
+    [rowData, rowDataCntr, validationErrors]
   );
 
   // Column definitions
@@ -594,7 +613,7 @@ const ProductManifest: React.FC = () => {
         editable: true,
       },
       {
-        field: "cCangXD",
+        field: "pol",
         headerName: t("portOfLoading"),
         editable: true,
         cellEditor: "agSelectCellEditor",
@@ -650,7 +669,21 @@ const ProductManifest: React.FC = () => {
           return found ? found.label : params.value;
         },
       },
-      { field: "cusCD", headerName: t("CusID"), editable: true },
+      {
+        field: "cusCD",
+        headerName: t("CusID"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: ownerOptions.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = ownerOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
       {
         field: "cargoTypeCD",
         // headerClass: "header-with-asterisk",
@@ -758,6 +791,7 @@ const ProductManifest: React.FC = () => {
     [
       t,
       checkDuplicate,
+      ownerOptions,
       hangNoiNgoaiOptions,
       podOptions,
       commodity,
@@ -791,10 +825,11 @@ const ProductManifest: React.FC = () => {
 
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
-          (existingRow) => existingRow.id === row.id && existingRow !== row
+          (existingRow) =>
+            existingRow.cntrNo === row.cntrNo && existingRow !== row
         )
       );
-
+      console.log(duplicateRows);
       if (duplicateRows.length > 0) {
         setValidationErrors(
           duplicateRows.map((row) => mes("duplicateID", { id: row.id }))
@@ -922,7 +957,7 @@ const ProductManifest: React.FC = () => {
           cmdWeight: 0,
           sealNo: null,
           sealNo2: null,
-          cCangXD: null,
+          pol: null,
           pod: null,
           fpod: null,
           cjModeCD: "",
@@ -1015,11 +1050,19 @@ const ProductManifest: React.FC = () => {
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>
@@ -1044,7 +1087,7 @@ const ProductManifest: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={7}>
-                  <Form.Item style={{ height: 0 }} name="cCangXD">
+                  <Form.Item style={{ height: 0 }} name="pol">
                     <CportFpodSelect
                       style={{ width: "100%", height: 36 }}
                       label={`${t("portOfLoading")}`}

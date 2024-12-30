@@ -12,7 +12,6 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
-import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -21,26 +20,32 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoContainerListChange } from "@/model/cd/container/containerListChange";
+import { getCntrSztpMap } from "@/services/ca/api";
 import { getContainerList, updateContainerLisstChage } from "@/services/cd/api";
 import {
   getAreaTable,
+  getBay,
   getBlockBayRowTier,
   getCargoTypeTable,
   getCntrClass,
   getContainerStatus,
   getFPODTable,
+  getLocalSZPT,
   getMethodTable,
   getModeTable,
   getOPR,
   getPODTable,
   getPORTCDTable,
+  getRow,
   getTLHQTable,
 } from "@/services/selectTableApi";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form, message } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Button, Checkbox, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -84,35 +89,35 @@ const ContainerListChange: React.FC = () => {
   const [rowData, setRowData] = useState<dtoContainerListChange[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [shipYear, setShipYear] = useState("");
-  const [sizeChecks, setSizeChecks] = useState<{
-    all: boolean;
-    size20: boolean;
-    size40: boolean;
-    size45: boolean;
-  }>({
-    all: false,
-    size20: false,
-    size40: false,
-    size45: false,
-  });
-  // Mảng quy đổi tên size thành giá trị chuỗi tương ứng
-  const sizeMapping: any = {
-    size20: "20",
-    size40: "40",
-    size45: "45",
-  };
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const options = ["20", "40", "45"];
+  const contPropertyOp = ["Dry", "Reffer", "Other"];
+  const defaultCntrCheckedValues = ["All", ...options];
+  const defaultContPropertyCheckedValues = ["All", ...contPropertyOp];
+  // Khai báo kiểu dữ liệu của checkedValues là string[]
+  const [contSize, setContSizeCheckedValues] = useState<string[]>(
+    defaultCntrCheckedValues
+  );
+  const [contProperty, setContPropertyCheckedValues] = useState<string[]>(
+    defaultContPropertyCheckedValues
+  );
 
-  const [characteristicsChecks, setCharacteristicsChecks] = useState({
-    all: false,
-    dry: false,
-    reffer: false,
-    other: false,
-  });
-  // Mảng quy đổi tên size thành giá trị chuỗi tương ứng
-  const contPropertyMapping: any = {
-    dry: "dry",
-    reffer: "reffer",
-    other: "other",
+  // Hàm xử lý khi giá trị thay đổi
+  const handleCheckboxChange = (values: string[]) => {
+    if (values.includes("All")) {
+      setContSizeCheckedValues(["All", ...options]);
+    } else {
+      setContSizeCheckedValues(values);
+    }
+  };
+  // Hàm xử lý khi giá trị thay đổi
+  const handleCheckboxChangeContProperty = (values: string[]) => {
+    if (values.includes("All")) {
+      setContPropertyCheckedValues(["All", ...contPropertyOp]);
+    } else {
+      setContPropertyCheckedValues(values);
+    }
   };
   const [statusOptions] = useState([
     { code: "F", value: "Full" },
@@ -130,6 +135,7 @@ const ContainerListChange: React.FC = () => {
     { label: string; value: string }[]
   >([]);
   const [cBlockOptions, setcBlockOptions] = useState<string[]>([]);
+  const [selectedBlock, setSelectedBlock] = useState<string>("");
   const [cBayOptions, setCBayOptions] = useState<string[]>([]);
   const [cRowOptions, setCRowOptions] = useState<string[]>([]);
   const [cTierOptions, setCTierOptions] = useState<string[]>([]);
@@ -151,6 +157,9 @@ const ContainerListChange: React.FC = () => {
   >([]); //TLHQ
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNoList, setCntrNoList] = useState<string[]>([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
@@ -167,9 +176,7 @@ const ContainerListChange: React.FC = () => {
       const options = oprCd.data.data
         .filter((item: any) => item.isOpr === true)
         .map((item: any) => item.cusCD);
-      // Ensure the special item is always included
-      const enhancedOptions = ["", ...options];
-      setOprOptions(enhancedOptions);
+      setOprOptions(options);
       const cntrClass = await getCntrClass();
       setCntrClassOptions(
         cntrClass.data.data.map((item: any) => ({
@@ -186,12 +193,6 @@ const ContainerListChange: React.FC = () => {
       );
       const cBlock = await getBlockBayRowTier();
       setcBlockOptions(cBlock.data.data.map((item: any) => item.block));
-      const cBay = await getBlockBayRowTier();
-      setCBayOptions(cBay.data.data.map((item: any) => item.mxbay));
-      const cRow = await getBlockBayRowTier();
-      setCRowOptions(cRow.data.data.map((item: any) => item.mxrow));
-      const cTier = await getBlockBayRowTier();
-      setCTierOptions(cTier.data.data.map((item: any) => item.mxtier));
       const cArea = await getAreaTable();
       setCAreaOptions(cArea.data.data.map((item: any) => item.area));
       const portCd = await getPORTCDTable();
@@ -233,6 +234,33 @@ const ContainerListChange: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+  const fetchBay = useCallback(async (selectedBlock: string) => {
+    try {
+      if (!selectedBlock) {
+        setCBayOptions([]);
+        return;
+      }
+      const cBay = await getBay(selectedBlock, selectedBlock);
+      setCBayOptions(cBay.data);
+      const searchFilter: any = [];
+      if (selectedBlock)
+        searchFilter.push({
+          key: "block",
+          type: FilterOperationType.IContains,
+          value: selectedBlock,
+        });
+      const cRow = await getRow(searchFilter);
+      setCRowOptions(cRow.data.data.map((item: any) => item.rno));
+      const cTier = await getBlockBayRowTier();
+      setCTierOptions(cTier.data.data.map((item: any) => item.mxtier));
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+  useEffect(() => {
+    fetchBay(selectedBlock); // Gọi lại hàm fetchOptions khi selectedBlock thay đổi
+  }, [selectedBlock, fetchBay]); // Đặt fetchOptions và selectedBlock làm dependencies
+
   const fetchData = useCallback(
     async (
       shipKeyFromForm?: string,
@@ -257,6 +285,14 @@ const ContainerListChange: React.FC = () => {
         return;
       }
       try {
+        // Loại bỏ "All" ra khỏi checkedValues
+        const filteredCheckedValues = contSize?.filter(
+          (value) => value !== "All"
+        );
+        // Loại bỏ "All" ra khỏi checkedValues
+        const filteredCheckedValuesContProperty = contProperty?.filter(
+          (value) => value !== "All"
+        );
         const searchFilter: any = [];
         if (shipKeyFromForm)
           searchFilter.push({
@@ -348,14 +384,25 @@ const ContainerListChange: React.FC = () => {
 
         const queryParams: any[] = [searchFilter]; // Sử dụng map để tạo mảng kết quả
 
-        if (contSize !== undefined || contSize !== null) {
-          queryParams.push(contSize);
+        if (
+          filteredCheckedValues !== undefined ||
+          filteredCheckedValues !== null
+        ) {
+          queryParams.push(filteredCheckedValues);
         }
-        if (contProperty !== undefined || contProperty !== null) {
-          queryParams.push(contProperty);
+        if (
+          filteredCheckedValuesContProperty !== undefined ||
+          filteredCheckedValuesContProperty !== null
+        ) {
+          queryParams.push(filteredCheckedValuesContProperty);
         }
         const res = await getContainerList(...queryParams);
-
+        const allData = res.data.data;
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
         setRowData(res.data.data);
         fetchAllOptions();
       } catch (error: any) {
@@ -370,19 +417,6 @@ const ContainerListChange: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
   const onFinish = (values: FormValues) => {
-    const contSize = Object.keys(sizeChecks)
-      .filter(
-        (size) =>
-          sizeChecks[size as keyof typeof sizeChecks] === true && size !== "all"
-      ) // Lọc size có giá trị true và không phải 'all'
-      .map((size) => sizeMapping[size]); // Quy đổi tên size thành giá trị chuỗi
-    const contProperty = Object.keys(characteristicsChecks)
-      .filter(
-        (size) =>
-          characteristicsChecks[size as keyof typeof characteristicsChecks] ===
-            true && size !== "all"
-      )
-      .map((size) => contPropertyMapping[size]);
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
       shipKeyFromForm,
@@ -404,60 +438,188 @@ const ContainerListChange: React.FC = () => {
     );
   };
 
-  const handleSizeChange = (key: keyof typeof sizeChecks) => {
-    if (key === "all") {
-      const allSelected = !sizeChecks.all;
-      setSizeChecks({
-        all: allSelected,
-        size20: allSelected,
-        size40: allSelected,
-        size45: allSelected,
-      });
-    } else {
-      const newSizeChecks = { ...sizeChecks, [key]: !sizeChecks[key] };
-      newSizeChecks.all =
-        newSizeChecks.size20 && newSizeChecks.size40 && newSizeChecks.size45;
-      setSizeChecks(newSizeChecks);
-    }
-  };
-
-  const handleCharacteristicsChange = (
-    key: keyof typeof characteristicsChecks
-  ) => {
-    if (key === "all") {
-      const allSelected = !characteristicsChecks.all;
-      setCharacteristicsChecks({
-        all: allSelected,
-        dry: allSelected,
-        reffer: allSelected,
-        other: allSelected,
-      });
-    } else {
-      const newCharacteristicsChecks = {
-        ...characteristicsChecks,
-        [key]: !characteristicsChecks[key],
+  //check Validate
+  const validateRowData = useCallback(
+    (data: dtoContainerListChange): boolean => {
+      const currentStatus = rowStatus.get(data.cntrNo || "") || {
+        isSaved: false,
+        isError: false,
       };
-      newCharacteristicsChecks.all =
-        newCharacteristicsChecks.dry &&
-        newCharacteristicsChecks.reffer &&
-        newCharacteristicsChecks.other;
-      setCharacteristicsChecks(newCharacteristicsChecks);
+
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
+
+      let isValid = true;
+      const newErrors: string[] = [];
+      // Apply validation checks
+      if (!validateField(t("size"), data.localSztp, true)) {
+        newErrors.push("localSztp");
+        isValid = false;
+      }
+
+      setValidationErrors(newErrors);
+
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.cntrNo || "", {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
+
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.cntrNo === data.cntrNo
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
+  const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
+
+  const [localSztpOptions, setLocalSztpOptions] = useState<
+    { oprCD: string; localSztp: string }[]
+  >([]); // Lưu toàn bộ danh sách localSztp
+
+  useEffect(() => {
+    const fetchInitialLocalSztp = async () => {
+      try {
+        const response = await getLocalSZPT(); // Gọi API chỉ một lần
+        setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
+      } catch (error) {
+        console.error("Error fetching initial localSztp data:", error);
+      }
+    };
+
+    fetchInitialLocalSztp();
+  }, []); // Chỉ gọi một lần khi component được mount
+
+  const fetchFilteredLocalSZPTOptions = useCallback(
+    (oprCD: string) => {
+      if (!oprCD) return [];
+      return localSztpOptions
+        .filter((item) => item.oprCD === oprCD) // Lọc theo oprCD
+        .map((item) => item.localSztp); // Trả về danh sách localSztp
+    },
+    [localSztpOptions]
+  );
+
+  const onCellEditingStarted = async (params: any) => {
+    try {
+      const rowIndex = params.rowIndex; // Xác định hàng hiện tại
+      const oprCD = params.data.oprCD; // Lấy giá trị oprCD của hàng hiện tại
+
+      if (!oprCD) {
+        setRowOptions((prev) => ({ ...prev, [rowIndex]: [] }));
+        return;
+      }
+
+      // Gọi hàm fetch với cache
+      const options = fetchFilteredLocalSZPTOptions(oprCD);
+
+      // Cập nhật tùy chọn cho hàng hiện tại
+      setRowOptions((prev) => {
+        const updatedOptions = { ...prev, [rowIndex]: options };
+
+        // Dừng chỉnh sửa ngay sau khi cập nhật
+        params.api.refreshCells({
+          rowNodes: [params.node],
+          columns: ["localSztp"], // Cột có liên quan
+        });
+
+        return updatedOptions;
+      });
+    } catch (error) {
+      console.error("Lỗi khi xử lý onCellEditingStarted:", error);
     }
   };
+  useEffect(() => {
+    const loadRowOptions = () => {
+      const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
+      for (let i = 0; i < rowData.length; i++) {
+        const row = rowData[i];
+        if (row.oprCD) {
+          // Lọc cục bộ dựa trên dữ liệu đã tải
+          const options = fetchFilteredLocalSZPTOptions(row.oprCD);
+          newRowOptions[i] = options; // Lưu các tùy chọn vào newRowOptions
+        } else {
+          newRowOptions[i] = []; // Nếu không có oprCD, sử dụng mảng rỗng
+        }
+      }
+      setRowOptions(newRowOptions); // Cập nhật trạng thái rowOptions
+    };
+
+    if (rowData.length > 0) {
+      loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
+    }
+  }, [rowData, fetchFilteredLocalSZPTOptions]); // Gồm cả rowData và hàm lọc trong dependencies
 
   const columnDefs = useMemo(
     () => [
       { field: "shipCD", headerName: t("shipKey"), editable: true },
       { field: "shipYear", headerName: t("year"), editable: true },
       { field: "shipVoy", headerName: t("voyage"), editable: true },
-      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      {
+        field: "cntrNo",
+        headerClass: "header-with-asterisk",
+        headerName: t("containerNo"),
+        editable: false,
+      },
       {
         field: "oprCD",
         headerName: t("operator"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
+          // allowAddOption: true, // Cho phép thêm option mới
+          onValueChange: () => {
+            // setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
+      },
+      {
+        field: "localSztp",
+        headerName:
+          t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
+        editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: (params: any) => {
+          // Lấy tùy chọn của hàng hiện tại
+          const rowIndex = params.node.rowIndex;
+          return {
+            values: rowOptions[rowIndex] || [], // Nếu chưa có tùy chọn, trả về mảng rỗng
+          };
+        },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("localSztp")
+            ? { border: "1px solid orange" }
+            : null,
+      },
+      {
+        field: "isoSztp",
+        headerName: t("sizeISO"),
+        editable: false,
+        valueGetter: (params: any) => {
+          // Tự động cập nhật isoSztp dựa trên localSztp
+          return params.data.localSztp ? params.data.isoSztp : null;
         },
       },
       {
@@ -512,12 +674,7 @@ const ContainerListChange: React.FC = () => {
           return found ? found.value : params.value; // Hiển thị value tương ứng
         },
       },
-      {
-        field: "localSztp",
-        headerName: t("size"),
-        editable: true,
-      },
-      { field: "isoSztp", headerName: t("sizeISO"), editable: true },
+
       {
         field: "stateMode.stateName",
         headerName: t("ctnStatus"),
@@ -560,9 +717,17 @@ const ContainerListChange: React.FC = () => {
         field: "cBlock",
         headerName: t("block"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: cBlockOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedBlock(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
@@ -964,6 +1129,7 @@ const ContainerListChange: React.FC = () => {
     [
       t,
       hangNoiNgoaiOptions,
+      validationErrors,
       cAreaOptions,
       cBayOptions,
       cBlockOptions,
@@ -980,6 +1146,7 @@ const ContainerListChange: React.FC = () => {
       cTLHQOptions,
       cTierOptions,
       cargoOptions,
+      rowOptions,
     ]
   );
 
@@ -1000,16 +1167,153 @@ const ContainerListChange: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
-
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
+    async (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
+      const { newValue, api, node } = event;
       const fieldName: any = event.colDef.field; // Tên trường
-      const newValue = event.newValue; // Giá trị mới
       setShipYear(event.data.shipYear);
-      console.log(event);
+      if (fieldName === "oprCD" && event.oldValue !== newValue) {
+        try {
+          // Lấy danh sách localSztp dựa trên giá trị mới của oprCD
+          const options = await fetchFilteredLocalSZPTOptions(newValue);
 
+          if (options.length === 0) {
+            // Nếu không có dữ liệu, đặt localSztp về null
+            event.data.localSztp = null;
+
+            // Cập nhật `rowData`
+            setRowData((prevRowData) =>
+              prevRowData.map((row) =>
+                row.id === id ? { ...row, localSztp: null } : row
+              )
+            );
+
+            // Cập nhật `changedValues`
+            setChangedValues((prevChangedValues: any) => {
+              const existingIndex = prevChangedValues.findIndex(
+                (item: any) => item.id === id
+              );
+              if (existingIndex !== -1) {
+                const updatedChangedValues = [...prevChangedValues];
+                updatedChangedValues[existingIndex] = {
+                  id,
+                  data: {
+                    ...updatedChangedValues[existingIndex].data,
+                    localSztp: null,
+                  },
+                };
+                return updatedChangedValues;
+              } else {
+                return [
+                  ...prevChangedValues,
+                  { id, data: { localSztp: null } },
+                ];
+              }
+            });
+
+            // Làm mới ô dữ liệu trong bảng
+            api.refreshCells({
+              rowNodes: [node],
+              columns: ["localSztp"],
+            });
+            // Hiển thị thông báo
+            toast.warning(
+              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+            );
+          }
+        } catch (error) {
+          console.error("Lỗi khi lấy localSZPTOptions:", error);
+        }
+      }
+
+      // }
+      let isoSztp: any;
+      if (fieldName === "localSztp") {
+        const searchFilter: any = [];
+        if (event.data.oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: event.data.oprCD,
+          });
+        }
+
+        if (newValue) {
+          searchFilter.push({
+            key: "localSztp",
+            type: FilterOperationType.IContains,
+            value: newValue,
+          });
+        }
+
+        try {
+          const res = await getCntrSztpMap(searchFilter);
+          if (res.data.data.length <= 0) {
+            if (!validationErrors.includes("localSztp")) {
+              setValidationErrors((prev) => [...prev, "localSztp"]);
+            }
+            toast.warning("Kích cỡ nội bộ không tồn tại");
+            isoSztp = "";
+            event.data.isoSztp = null;
+            event.api.refreshCells({
+              rowNodes: [event.node],
+              columns: ["isoSztp"],
+            });
+            return;
+          } else if (res.data.data.length === 1) {
+            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
+            setValidationErrors((prev) =>
+              prev.filter((error) => error !== "localSztp")
+            );
+            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
+            const updatedRowData = rowData.map((row) => {
+              if (row.id === event.data.id) {
+                // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
+                return {
+                  ...row,
+                  isoSztp,
+                };
+              }
+              return row;
+            });
+
+            // Cập nhật dữ liệu vào bảng
+            setRowData(updatedRowData);
+            // Cập nhật changedValues
+            setChangedValues((prevChangedValues) => {
+              if (!id || newValue === null || newValue === "") {
+                return prevChangedValues;
+              }
+              const existingIndex = prevChangedValues.findIndex(
+                (item) => item.id === id
+              );
+
+              if (existingIndex !== -1) {
+                const updatedChangedValues = [...prevChangedValues];
+                updatedChangedValues[existingIndex] = {
+                  id,
+                  data: {
+                    ...updatedChangedValues[existingIndex].data,
+                    isoSztp,
+                  },
+                };
+                return updatedChangedValues;
+              } else {
+                return [
+                  ...prevChangedValues,
+                  {
+                    id,
+                    data: { isoSztp },
+                  },
+                ];
+              }
+            });
+          }
+        } catch (error) {
+          console.error("Error validating localSztp:", error);
+        }
+      }
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         const existingItemIndex = prevChangedValues.findIndex(
@@ -1097,6 +1401,10 @@ const ContainerListChange: React.FC = () => {
       });
     },
     [
+      // selectedValue,
+      fetchFilteredLocalSZPTOptions,
+      validationErrors,
+      rowData,
       cntrClassOptions,
       stateModeOptions,
       methodOptions,
@@ -1107,8 +1415,22 @@ const ContainerListChange: React.FC = () => {
   );
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
+    //Kiểm tra tính hợp lệ của từng dòng trước khi lưu
+    const invalidRows = editedRows.filter((row) => !validateRowData(row));
+    if (invalidRows.length > 0) {
+      // toast.error(mes("error.invalidData"));
+      // Đánh dấu lỗi cho các dòng không hợp lệ
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          invalidRows.some((invalidRow) => invalidRow.id === row.id)
+            ? { ...row, isError: true, isSaved: false }
+            : row
+        )
+      );
+      return; // Dừng lại nếu có lỗi
+    }
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      toast.warning(mes("noChangesToSave"));
       return;
     }
     // Định nghĩa các tùy chọn tương ứng với các trường có thể thay đổi
@@ -1175,17 +1497,25 @@ const ContainerListChange: React.FC = () => {
           updateData.shipKey = shipKey || null;
           updateData.shipYear = shipYear || null;
           await updateContainerLisstChage(row.id, updateData);
-          setEditedRows([]);
-          setChangedValues([]);
-          // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
-          toast.success(t("datasave"));
-          // console.log("id", row.id);
-          // console.log("updateData", updateData);
         })
       );
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          editedRows.some((editedRow) => editedRow.id === row.id)
+            ? { ...row, isError: false, isSaved: true }
+            : row
+        )
+      );
+      setEditedRows([]);
+      setChangedValues([]);
+      fetchData(shipKey);
+      // Thông báo thành công và xóa dữ liệu đã chỉnh sửa
+      toast.success(t("datasave"));
+      // console.log("id", row.id);
+      // console.log("updateData", updateData);
     } catch (error) {
       console.error("Error updating rows: ", error);
-      toast.error(t("errorUpdate"));
+      toast.error(mes("errorUpdate"));
     }
   }, [
     shipYear,
@@ -1198,24 +1528,9 @@ const ContainerListChange: React.FC = () => {
     modeOptions,
     shipKey,
     stateModeOptions,
-    t,
+    validateRowData,
+    mes,
   ]);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success("Selected rows deleted successfully!");
-    } else {
-      message.warning("No rows selected to delete.");
-    }
-  }, [rowData]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -1261,58 +1576,48 @@ const ContainerListChange: React.FC = () => {
                   >
                     <div style={{ fontWeight: 500 }}>{t("characteristic")}</div>
                     <div style={{ display: "flex", gap: "12px" }}>
-                      <CcheckBox
-                        checked={characteristicsChecks.all}
-                        onChange={() => handleCharacteristicsChange("all")}
+                      <Checkbox.Group
+                        value={contProperty}
+                        defaultValue={defaultContPropertyCheckedValues}
+                        onChange={handleCheckboxChangeContProperty}
                       >
-                        {t("characteristics.all")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.dry}
-                        onChange={() => handleCharacteristicsChange("dry")}
-                      >
-                        {t("characteristics.dry")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.reffer}
-                        onChange={() => handleCharacteristicsChange("reffer")}
-                      >
-                        {t("characteristics.reffer")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={characteristicsChecks.other}
-                        onChange={() => handleCharacteristicsChange("other")}
-                      >
-                        {t("characteristics.other")}
-                      </CcheckBox>
+                        {/* Checkbox "Tất cả" */}
+                        <Checkbox value="All">Tất cả</Checkbox>
+                        {/* Checkbox các lựa chọn */}
+                        {contPropertyOp.map((option) => (
+                          <Checkbox
+                            key={option}
+                            style={{ marginRight: "16px" }}
+                            value={option}
+                            disabled={contProperty.includes("All")}
+                          >
+                            {option}
+                          </Checkbox>
+                        ))}
+                      </Checkbox.Group>
                     </div>
                   </div>
                   <div style={{ fontWeight: 500 }}>{t("size")}</div>
                   <div style={{ display: "flex", gap: "12px" }}>
-                    <CcheckBox
-                      checked={sizeChecks.all}
-                      onChange={() => handleSizeChange("all")}
+                    <Checkbox.Group
+                      value={contSize}
+                      defaultValue={defaultCntrCheckedValues}
+                      onChange={handleCheckboxChange}
                     >
-                      {t("characteristics.all")}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size20}
-                      onChange={() => handleSizeChange("size20")}
-                    >
-                      {"20'"}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size40}
-                      onChange={() => handleSizeChange("size40")}
-                    >
-                      {"40'"}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size45}
-                      onChange={() => handleSizeChange("size45")}
-                    >
-                      {"45'"}
-                    </CcheckBox>
+                      {/* Checkbox "Tất cả" */}
+                      <Checkbox value="All">Tất cả</Checkbox>
+                      {/* Checkbox các lựa chọn */}
+                      {options.map((option) => (
+                        <Checkbox
+                          key={option}
+                          style={{ marginRight: "16px" }}
+                          value={option}
+                          disabled={contSize.includes("All")}
+                        >
+                          {option}
+                        </Checkbox>
+                      ))}
+                    </Checkbox.Group>
                   </div>
                 </div>
                 <div className="vertical-divider"></div>
@@ -1514,7 +1819,7 @@ const ContainerListChange: React.FC = () => {
               />
               <ActionButtons
                 onAdd={() => {}}
-                onDelete={deleteRow}
+                onDelete={() => {}}
                 onSave={onSave}
               />
             </div>
@@ -1523,6 +1828,7 @@ const ContainerListChange: React.FC = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onCellEditingStarted={onCellEditingStarted}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}

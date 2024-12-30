@@ -331,7 +331,7 @@ export interface dtoAddSoDoHamHang {
   vPos?: string;
   cargoTypeCD: string;
   pod: string;
-  fPod: string;
+  fpod: string;
   cntrNo: string;
   shipKey: string;
   shipCD?: string | null;
@@ -339,7 +339,7 @@ export interface dtoAddSoDoHamHang {
   shipVoy?: string | null;
   etb?: Date | null;
   vBerthDate?: Date | null;
-  portCD: string;
+  pol: string;
   class?: string | null;
   unno?: string | null;
   oogTop?: string | null;
