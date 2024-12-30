@@ -43,6 +43,7 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import "@/app/globals.css";
 
 const TransitContainer: React.FC = () => {
   const mes = useTranslations("HandleNotion");

@@ -55,6 +55,8 @@ import {
 } from "react-icons/ai";
 import { toast } from "react-toastify";
 import { SearchableSelectCellEditor } from "../../../../utils/client/selectTable";
+import "@/app/globals.css";
+
 interface FormValues {
   cargoTypeCD?: string;
   oprCD?: string;

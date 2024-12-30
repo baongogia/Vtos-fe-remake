@@ -24,7 +24,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const DamageStatus: React.FC = () => {
   const t = useTranslations("DamageStatus"); // Use translations for ContainerStatus

@@ -25,7 +25,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const Chassis: React.FC = () => {
   const [isClient, setIsClient] = useState(false);

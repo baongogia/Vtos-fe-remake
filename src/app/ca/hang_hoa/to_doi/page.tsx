@@ -24,7 +24,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const WorkerTeam: React.FC = () => {
   const t = useTranslations("WorkerTeam");

@@ -27,7 +27,7 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const BittList: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -390,7 +390,7 @@ const BittList: React.FC = () => {
     } else {
       toast.warning(t("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server

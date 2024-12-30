@@ -48,6 +48,8 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import "@/app/globals.css";
+
 const ProductManifest: React.FC = () => {
   // Translations
   const mes = useTranslations("HandleNotion");

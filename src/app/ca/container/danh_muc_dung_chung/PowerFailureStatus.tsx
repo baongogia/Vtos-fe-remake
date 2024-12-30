@@ -24,7 +24,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const PowerFailureStatus: React.FC = () => {
   const t = useTranslations("ContainerStatus"); // Use translations for ContainerStatus

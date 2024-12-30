@@ -25,7 +25,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 const Shipper: React.FC = () => {

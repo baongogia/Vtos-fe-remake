@@ -16,7 +16,7 @@ import { useTranslations } from "next-intl";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import "./index.scss";
+import "@/app/globals.css";
 
 // Định nghĩa interface Waiting
 export interface Waiting {
