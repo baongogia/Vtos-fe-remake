@@ -6,6 +6,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoManageEmpty } from "@/model/cd/thay_doi/manageEmpty";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { getEmptyManagement, updateEmptyManagement } from "@/services/cd/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -27,6 +28,7 @@ const EmptyManagement: React.FC = () => {
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("EmptyManagement");
   const toggleModal = () => {
     if (isSearchContainerOpen) {
@@ -51,7 +53,13 @@ const EmptyManagement: React.FC = () => {
           ]
         : [];
       const res = await getEmptyManagement(searchFilter);
-      setRowData(res.data.data);
+      const data = res.data.data;
+      if (data.length <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
+      setRowData(data);
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching worker data");
     }
@@ -141,55 +149,67 @@ const EmptyManagement: React.FC = () => {
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const existingRow = prev.find((row) => row.id === event.data.id);
-        const updatedFields: Partial<dtoManageEmpty> = {};
-        (Object.keys(event.data) as Array<keyof dtoManageEmpty>).forEach(
-          (key) => {
-            if (event.data[key] !== event.oldValue?.[key]) {
-              updatedFields[key] = event.data?.[key];
-            }
-          }
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.id === event.data.id);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.id === event.data.id ? { ...event.data } : row
         );
-        if (Object.keys(updatedFields).length > 0) {
-          if (existingRow) {
-            return prev.map((row) =>
-              row.id === event.data.id ? { ...row, ...updatedFields } : row
-            );
-          } else {
-            return [...prev, { id: event.data.id, ...updatedFields }];
-          }
-        }
-        return prev;
-      });
-    },
-    [cntrNo]
-  );
+      }
+      return [...prev, { ...event.data }];
+    });
+    const id = event.data.id; // Lấy id, giá trị mới và tên trường
+    const fieldName: any = event.colDef.field;
+    const newValue = event.newValue;
+    setChangedValues((prevChangedValues) => {
+      // Kiểm tra xem id đã có trong mảng chưa
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+
+      if (existingItemIndex !== -1) {
+        // Nếu đã có, cập nhật giá trị của trường tương ứng trong phần data
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        // Nếu chưa có, thêm một đối tượng mới vào mảng
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
+  }, []);
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      toast.warning(mes("noChangesToSave"));
       return;
     }
-    try {
-      for (const row of editedRows) {
-        const { id, ...data } = row; // Tách id truyền API
-        if (!id) {
-          console.error("Row ID is missing or invalid:", row);
-          continue;
-        }
-        await updateEmptyManagement(id, data);
+    if (changedValues.length > 0) {
+      try {
+        await Promise.all(
+          changedValues.map(async (row) => {
+            await updateEmptyManagement(row.id, row.data);
+          })
+        );
+        toast.success(t("datasave"));
+        fetchData(cntrNo);
+      } catch (error) {
+        toast.error(t("errorUpdate"));
+        console.log(error);
       }
-      toast.success(t("datasave"));
-      setEditedRows([]);
-    } catch (error) {
-      console.error("Error updating rows: ", error);
-      toast.error(t("errorUpdate"));
+    } else {
+      console.log("Error when updated.");
     }
-  }, [cntrNo, editedRows, t]);
+  }, [editedRows, t, changedValues, fetchData, cntrNo]);
 
   if (!isClient) {
     return null; // Tránh render trên server

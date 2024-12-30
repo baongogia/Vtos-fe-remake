@@ -53,16 +53,6 @@ export const getCntrClass = () => {
 export const getContainerStatus = () => {
   return api.get(`/v1/category/state-mode`);
 };
-//Trạng thái Block
-export const getBlockBayRowTier = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/block?${queryString}`);
-};
-
-//Trạng thái Vùng
-export const getAreaTable = () => {
-  return api.get(`/v1/om/area`);
-};
 
 //Cáng xếp
 export const getPORTCDTable = () => {
@@ -115,6 +105,17 @@ export const getTransitMode = () => {
   return api.get(`/v1/category/transit-mode`);
 };
 
+//Trạng thái Block
+export const getBlockBayRowTier = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/block?${queryString}`);
+};
+
+//Trạng thái Vùng
+export const getAreaTable = () => {
+  return api.get(`/v1/om/area`);
+};
+
 //Bay theo Block
 export const getBay = (block: string, localSztp: string) => {
   return api.get(
@@ -156,4 +157,9 @@ export const getShipKey = (
 //Năm tàu theo tàu
 export const getYearOnShipCD = (shipCD: string) => {
   return api.get(`/v1/om/year-based-on-ship-cd?shipCD=${shipCD}`);
+};
+
+// Equipment + máy kéo + xe nâng
+export const getEquipment = () => {
+  return api.get(`/v1/category/equipment`);
 };

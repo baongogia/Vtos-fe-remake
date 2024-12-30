@@ -40,6 +40,8 @@ interface FormValues {
 }
 
 const MscStatusManagement: React.FC = () => {
+  const mes = useTranslations("HandleNotion");
+  const t = useTranslations("MscStatusManagement");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMscStatus[]>([]);
   const [checkedAll, setCheckedAll] = useState(false);
@@ -107,7 +109,13 @@ const MscStatusManagement: React.FC = () => {
           toDate,
           ngayHoanTat
         );
-        setRowData(res.data.data);
+        const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+        setRowData(data);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching worker data");
       }
@@ -149,7 +157,6 @@ const MscStatusManagement: React.FC = () => {
   };
   const [rowData, setRowData] = useState<dtoMscStatus[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("MscStatusManagement");
 
   const columnDefs: ColDef[] = useMemo(
     () => [

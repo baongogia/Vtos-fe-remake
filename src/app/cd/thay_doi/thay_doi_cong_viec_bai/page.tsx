@@ -11,7 +11,14 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoYardOperation } from "@/model/cd/thay_doi/yardOperation";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { getYardOperation, updateYardOperation } from "@/services/cd/api";
+import {
+  getEquipment,
+  getFPODTable,
+  getPODTable,
+  getPORTCDTable,
+} from "@/services/selectTableApi";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -40,15 +47,30 @@ interface FormValues {
 }
 
 const YardOperationChange: React.FC = () => {
+  const mes = useTranslations("HandleNotion");
+  const t = useTranslations("YardOperationChange");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoYardOperation[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoYardOperation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   const [cntrNo, setCntrNo] = useState<string[]>([]);
+  const [workStatusOptions] = useState([
+    { label: "A", value: "A" },
+    { label: "C", value: "C" },
+  ]);
+  const [paymentMethod] = useState([
+    { label: t("payNow"), value: "C" },
+    { label: t("payThen"), value: "M" },
+  ]);
+  const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
+  const [podOptions, setPodOptions] = useState<string[]>([]);
+  const [fPodOptions, setFPodOptions] = useState<string[]>([]);
+  const [equipmentOptions, setEquipmentOptions] = useState<string[]>([]);
+  const [equipmentOptions1, setEquipmentOptions1] = useState<string[]>([]);
+  const [equipmentOptions2, setEquipmentOptions2] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
-  const mes = useTranslations("HandleNotion");
-  const t = useTranslations("YardOperationChange");
+
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
@@ -59,6 +81,41 @@ const YardOperationChange: React.FC = () => {
       setIsSearchContainerOpen(true);
     }
   };
+
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const equNo = await getEquipment();
+      const equNoOptions = equNo.data.data;
+      const gcOptions = equNoOptions
+        .filter((item: any) => item.equType1 === "GC")
+        .map((item: any) => item.equNo);
+      const ytOptions = equNoOptions
+        .filter((item: any) => item.equType1 === "YT")
+        .map((item: any) => item.equNo);
+      const rsOptions = equNoOptions
+        .filter((item: any) => item.equType1 === "RS")
+        .map((item: any) => item.equNo);
+      setEquipmentOptions(["", ...gcOptions]);
+      setEquipmentOptions1(["", ...ytOptions]);
+      setEquipmentOptions2(["", ...rsOptions]);
+      const portCd = await getPORTCDTable();
+      const ports = portCd.data.map((item: any) => item.portCD);
+      const enhancedPort = ["", ...ports];
+      setPortCDOptions(enhancedPort);
+
+      const pod = await getPODTable();
+      const pods = pod.data.map((item: any) => item.portCD);
+      const enhancedPod = ["", ...pods];
+      setPodOptions(enhancedPod);
+
+      const fPod = await getFPODTable();
+      const fPods = fPod.data.map((item: any) => item.portCD);
+      const enhancedfPod = ["", ...fPods];
+      setFPodOptions(enhancedfPod);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
 
   const fetchYardOperation = useCallback(
     async (
@@ -93,7 +150,14 @@ const YardOperationChange: React.FC = () => {
           toDate,
           yardJob
         );
-        setRowData(res.data.data);
+        const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+        setRowData(data);
+        fetchAllOptions();
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -135,7 +199,8 @@ const YardOperationChange: React.FC = () => {
         headerName: t("containerNumber"),
         editable: false,
       },
-      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
+      { field: "localSztp", headerName: t("localSztp"), editable: false },
       { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "cFE", headerName: t("feType"), editable: false },
       {
@@ -148,7 +213,21 @@ const YardOperationChange: React.FC = () => {
         headerName: t("jobType"),
         editable: false,
       },
-      { field: "cJobStatus", headerName: t("jobStatus"), editable: true },
+      {
+        field: "cJobStatus",
+        headerName: t("jobStatus"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: workStatusOptions.map((status) => status.value),
+        },
+        valueFormatter: (params) => {
+          const found = workStatusOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.value : params.value;
+        },
+      },
       {
         field: "fdate",
         headerName: t("completionDate"),
@@ -159,20 +238,60 @@ const YardOperationChange: React.FC = () => {
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
       },
-      { field: "equ", headerName: t("terminal"), editable: true },
-      { field: "equPre", headerName: t("yard"), editable: true },
-      { field: "ctractor", headerName: t("yardTruck"), editable: true },
+      {
+        field: "equ",
+        headerName: t("terminal"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: equipmentOptions,
+        },
+      },
+      {
+        field: "equPre",
+        headerName: t("yard"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: equipmentOptions2,
+        },
+      },
+      {
+        field: "ctractor",
+        headerName: t("yardTruck"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: equipmentOptions1,
+        },
+      },
       { field: "ordNo", headerName: t("orderNumber"), editable: false },
-      { field: "cPOL", headerName: t("loadingPort"), editable: true },
+      {
+        field: "cPOL",
+        headerName: t("loadingPort"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: portCDOptions,
+        },
+      },
       {
         field: "cPOD",
         headerName: t("dischargePort"),
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: podOptions,
+        },
       },
       {
         field: "cFPOD",
         headerName: t("destinationPort"),
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: fPodOptions,
+        },
       },
       {
         field: "deliveryMode.cjModeName",
@@ -188,6 +307,16 @@ const YardOperationChange: React.FC = () => {
         field: "paymentType",
         headerName: t("paymentMethod"),
         editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: paymentMethod.map((status) => status.value),
+        },
+        valueFormatter: (params) => {
+          const found = paymentMethod.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       { field: "billChk", headerName: t("billCheck"), editable: true },
       { field: "payerType", headerName: t("customerType"), editable: true },
@@ -195,15 +324,25 @@ const YardOperationChange: React.FC = () => {
       { field: "cBlock", headerName: t("block"), editable: false },
       { field: "cBay", headerName: t("bay"), editable: false },
       { field: "cRow", headerName: t("row"), editable: false },
-      { field: "cTier", headerName: t("tier"), editable: false },
-      { field: "cArea", headerName: t("area"), editable: false },
+      { field: "cTier", headerName: "Tier", editable: false },
+      { field: "cArea", headerName: "Area", editable: false },
       {
         field: "equDriver",
         headerName: t("forkliftDriver"),
         editable: true,
       },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [
+      t,
+      workStatusOptions,
+      paymentMethod,
+      equipmentOptions,
+      equipmentOptions1,
+      equipmentOptions2,
+      portCDOptions,
+      podOptions,
+      fPodOptions,
+    ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -217,34 +356,41 @@ const YardOperationChange: React.FC = () => {
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
       const existingRow = prev.find((row) => row.id === event.data.id);
-
-      const updatedFields: Partial<dtoYardOperation> = {};
-      (Object.keys(event.data) as Array<keyof dtoYardOperation>).forEach(
-        (key) => {
-          // Nếu giá trị `fdate` thay đổi, chuyển đổi thành ISOString
-          if (key === "fdate" && event.data[key] !== event.oldValue[key]) {
-            updatedFields[key] = event.data[key]
-              ? new Date(event.data[key]).toISOString()
-              : null;
-          } else if (event.data[key] !== event.oldValue[key]) {
-            updatedFields[key] = event.data[key];
-          }
-        }
+      if (existingRow) {
+        return prev.map((row) =>
+          row.id === event.data.id ? { ...event.data } : row
+        );
+      }
+      return [...prev, { ...event.data }];
+    });
+    const id = event.data.id; // Lấy id của dòng
+    const fieldName: any = event.colDef.field; // Tên trường
+    const newValue = event.newValue; // Giá trị mới
+    setChangedValues((prevChangedValues) => {
+      // Kiểm tra xem id đã có trong mảng chưa
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
       );
 
-      if (Object.keys(updatedFields).length > 0) {
-        if (existingRow) {
-          return prev.map((row) =>
-            row.id === event.data.id ? { ...row, ...updatedFields } : row
-          );
-        } else {
-          return [...prev, { id: event.data.id, ...updatedFields }];
-        }
+      if (existingItemIndex !== -1) {
+        // Nếu đã có, cập nhật giá trị của trường tương ứng trong phần data
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        // Nếu chưa có, thêm một đối tượng mới vào mảng
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
       }
-      return prev;
     });
   }, []);
 
@@ -254,22 +400,25 @@ const YardOperationChange: React.FC = () => {
       toast.warning(t("noChangesToSave"));
       return;
     }
-    try {
-      for (const row of editedRows) {
-        const { id, ...data } = row; // Tách id truyền API
-        if (!id) {
-          console.error("Row ID is missing or invalid:", row);
-          continue;
-        }
-        await updateYardOperation(id, data);
+    if (changedValues.length > 0) {
+      try {
+        await Promise.all(
+          changedValues.map(async (row) => {
+            await updateYardOperation(row.id, row.data);
+          })
+        );
+        toast.success(t("datasave"));
+        // fetchYardOperation(ship);
+        setEditedRows([]);
+      } catch (error: any) {
+        const errorMessage = error.response?.data.message || t("errorUpdate");
+        toast.error(errorMessage);
+        console.log(error);
       }
-      toast.success(t("datasave"));
-      setEditedRows([]);
-    } catch (error) {
-      console.error("Error updating rows: ", error);
-      toast.error(t("errorUpdate"));
+    } else {
+      console.log("Error when updated.");
     }
-  }, [editedRows, t]);
+  }, [editedRows, t, changedValues]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

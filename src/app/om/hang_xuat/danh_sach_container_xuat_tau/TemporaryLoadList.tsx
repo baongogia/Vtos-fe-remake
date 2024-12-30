@@ -443,6 +443,12 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       const id = event.data.id; // Lấy id của dòng
       const fieldName: any = event.colDef.field; // Tên trường
       const newValue = event.newValue; // Giá trị mới
+      // Kiểm tra và cập nhật selectedValue với giá trị `oprCD` hiện tại
+      if (event.data.oprCD) {
+        setSelectedValue(event.data.oprCD);
+      } else {
+        setSelectedValue(""); // Nếu không có giá trị thì xóa selectedValue
+      }
       let isoSztp: any;
       if (fieldName === "localSztp") {
         const searchFilter: any = [];
@@ -475,7 +481,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             setValidationErrors((prev) =>
               prev.filter((error) => error !== "localSztp")
             );
-            console.log(res.data.data);
             isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
             const updatedRowData = rowData.map((row) => {
               if (row.id === event.data.id) {
@@ -498,6 +503,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
+        if (!id || newValue === null || newValue === "") {
+          return prevChangedValues;
+        }
         const existingItemIndex = prevChangedValues.findIndex(
           (item) => item.id === id
         );

@@ -475,9 +475,8 @@ function User() {
           setEditedRows([]);
           setDuplicateCusIDs([]);
         } catch (error: any) {
-          const errorMessage =
-            error.response?.data?.message || error.message || "Unknown error";
-          toast.error(t("error.processingRows", { error: errorMessage }));
+          toast.error(t("processingRows"));
+          console.log(error);
         }
         fetchData();
       } else {

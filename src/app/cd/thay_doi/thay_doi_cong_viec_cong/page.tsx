@@ -9,7 +9,9 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoGateOperation } from "@/model/cd/thay_doi/gateOperation";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { getGateOperation, updateGateOperation } from "@/services/cd/api";
+import { getTransitMode } from "@/services/selectTableApi";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -39,6 +41,10 @@ const VesselOperationChange: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoGateOperation[]>([]); // Track các dòng đã được chỉnh sửa
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("VesselOperationChange");
+  const [transitMode, setTransitModes] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [form] = Form.useForm();
   const fetchGateOperation = useCallback(
     async (
@@ -67,8 +73,20 @@ const VesselOperationChange: React.FC = () => {
           cntrNo,
           gateJob
         );
-        setRowData(res.data.data);
-        // setrowDataTemp(res.data.data);
+        const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+        setRowData(data);
+        const transitMode = await getTransitMode();
+        setTransitModes(
+          transitMode.data.data.map((item: any) => ({
+            label: item.transitName, // Hiển thị tên
+            value: item.transitCD, // Lưu mã
+          }))
+        );
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -94,7 +112,6 @@ const VesselOperationChange: React.FC = () => {
   };
   const [rowData, setRowData] = useState<dtoGateOperation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const t = useTranslations("VesselOperationChange");
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -105,6 +122,7 @@ const VesselOperationChange: React.FC = () => {
       },
       { field: "eirNo", headerName: t("orderNumber"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "localSztp", headerName: t("localSztp"), editable: false },
       { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "status", headerName: t("feType"), editable: false },
       {
@@ -113,7 +131,7 @@ const VesselOperationChange: React.FC = () => {
         editable: false,
       },
       {
-        field: "methodMode.mapaName",
+        field: "deliveryMode.cjModeName",
         headerName: t("solution"),
         editable: false,
       },
@@ -154,10 +172,22 @@ const VesselOperationChange: React.FC = () => {
       { field: "cmdWeight", headerName: t("cmdWeight"), editable: true },
       { field: "vent", headerName: t("vent"), editable: true },
       { field: "ventUnit", headerName: t("ventUnit"), editable: true },
-      { field: "transist", headerName: t("transist"), editable: true },
+      {
+        field: "transist",
+        headerName: t("transist"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: transitMode.map((item) => item.value),
+        },
+        valueFormatter: (params) => {
+          const found = transitMode.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
+      },
       { field: "terminalCD", headerName: t("terminalCD"), editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, transitMode] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   const onFilterTextBoxChanged = useCallback(() => {
@@ -178,51 +208,69 @@ const VesselOperationChange: React.FC = () => {
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
       const existingRow = prev.find((row) => row.id === event.data.id);
-      const updatedFields: Partial<dtoGateOperation> = {};
-      (Object.keys(event.data) as Array<keyof dtoGateOperation>).forEach(
-        (key) => {
-          if (event.data[key] !== event.oldValue[key]) {
-            updatedFields[key] = event.data[key];
-          }
-        }
-      );
-      if (Object.keys(updatedFields).length > 0) {
-        if (existingRow) {
-          return prev.map((row) =>
-            row.id === event.data.id ? { ...row, ...updatedFields } : row
-          );
-        } else {
-          return [...prev, { id: event.data.id, ...updatedFields }];
-        }
+      if (existingRow) {
+        return prev.map((row) =>
+          row.id === event.data.id ? { ...event.data } : row
+        );
       }
-      return prev;
+      return [...prev, { ...event.data }];
+    });
+    const id = event.data.id; // Lấy id, giá trị mới và tên trường
+    const fieldName: any = event.colDef.field;
+    const newValue = event.newValue;
+    setChangedValues((prevChangedValues) => {
+      // Kiểm tra xem id đã có trong mảng chưa
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+
+      if (existingItemIndex !== -1) {
+        // Nếu đã có, cập nhật giá trị của trường tương ứng trong phần data
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        // Nếu chưa có, thêm một đối tượng mới vào mảng
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
     });
   }, []);
 
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.warning(t("noChangesToSave"));
+      toast.warning(mes("noChangesToSave"));
       return;
     }
-    try {
-      for (const row of editedRows) {
-        const { id, ...data } = row;
-        if (!id) {
-          console.error("Row ID is missing or invalid:", row);
-          continue;
-        }
-        await updateGateOperation(id, data);
+    if (changedValues.length > 0) {
+      try {
+        await Promise.all(
+          changedValues.map(async (row) => {
+            await updateGateOperation(row.id, row.data);
+          })
+        );
+        toast.success(t("datasave"));
+        // fetchGateOperation();
+        setEditedRows([]);
+      } catch (error: any) {
+        const errorMessage = error.response?.data.message || t("errorUpdate");
+        toast.error(errorMessage);
+        console.log(error);
       }
-      toast.success(t("datasave"));
-      setEditedRows([]);
-    } catch (error) {
-      toast.error(t("errorUpdate" + error));
+    } else {
+      console.log("Error when updated.");
     }
-  }, [editedRows, t]);
+  }, [editedRows, t, changedValues]);
 
   if (!isClient) {
     return null; // Tránh render trên server
