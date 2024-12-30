@@ -635,9 +635,9 @@
     "shipYear": "Năm tàu",
     "vgm": "VGM",
     "category": "Nhóm TL",
-    "sealNumber": "Số niêm chỉ",
+    "sealNumber": "Số niêm chì",
     "secondarySealNumber": "Số niêm chì 1",
-    "portOfLoading": "Cảng đích",
+    "portOfLoading": "Cảng xếp",
     "datasave": "Dữ liệu đã được lưu thành công!",
     "rownumber": "Số dòng bạn muốn thêm:",
     "rowadd": "Thêm dòng",
@@ -688,8 +688,8 @@
     "vgm": "VGM",
     "exportExcel": "Xuất Excel",
     "category": "Nhóm TL",
-    "sealNumber": "Số niêm chỉ",
-    "secondarySealNumber": "Số niêm chỉ 1",
+    "sealNumber": "Số niêm chì",
+    "secondarySealNumber": "Số niêm chì 1",
     "portOfLoading": "Cảng xếp",
     "method": "Phương thức giao nhận",
     "rowadd": "Thêm dòng",
@@ -873,8 +873,8 @@
     "vgm": "VGM",
     "exportExcel": "Xuất Excel",
     "category": "Nhóm TL",
-    "sealNumber": "Số niêm chỉ",
-    "secondarySealNumber": "Số niêm chỉ 1",
+    "sealNumber": "Số niêm chì",
+    "secondarySealNumber": "Số niêm chì 1",
     "portOfLoading": "Cảng xếp",
     "method": "Phương thức giao nhận",
     "kt": "Hãng KT",
@@ -1761,8 +1761,8 @@
     "temperature": "Nhiệt độ",
     "vent": "Cửa thông gió",
     "ventUnit": "Đơn vị thông gió",
-    "sealNumber": "Số niêm chỉ",
-    "secondarySealNumber": "Số niêm chỉ 1",
+    "sealNumber": "Số niêm chì",
+    "secondarySealNumber": "Số niêm chì 1",
     "planCode": "Mã phương án",
     "gnMethod": "Phương thức GN",
     "owner": "Chủ hàng",
@@ -1804,7 +1804,9 @@
     "handle": "Xếp/dở rỗng",
     "temporary": "Tạm nhập tái xuất",
     "shipcode": "Mã tàu",
-    "year": "Năm"
+    "year": "Năm",
+    "saveSuccess": "Cập nhật dữ liệu thành công",
+    "saveFailed": "Cập nhật dữ liệu thất bại"
   },
   "ChargeEmptyContainer": {
     "searchCont": "Tìm kiếm cont",
@@ -1838,8 +1840,8 @@
     "temperature": "Nhiệt độ",
     "vent": "Cửa thông gió",
     "ventUnit": "Đơn vị thông gió",
-    "sealNumber": "Số niêm chỉ",
-    "secondarySealNumber": "Số niêm chỉ 1",
+    "sealNumber": "Số niêm chì",
+    "secondarySealNumber": "Số niêm chì 1",
     "planCode": "Mã phương án",
     "gnMethod": "Phương thức GN",
     "owner": "Chủ hàng",
@@ -2183,7 +2185,7 @@
     "trip": "Chuyến",
     "containerNo": "Số Container",
     "operator": "Hãng khai thác",
-    "size": "Kích cỡ",
+    "size": "Kích cỡ nội bộ",
     "isoSize": "Kích cỡ ISO",
     "fe": "F/E",
     "yardPosition": "Vị trí bãi",
@@ -2271,15 +2273,12 @@
     "cmdWeight": "Trọng lượng (Tấn)",
     "vent": "Thông gió",
     "ventUnit": "Đơn Vị Thông Gió",
-    "transist": "Cảng chuyển",
-    "terminalCD": "Cảng giao nhận",
     "errorUpdate": "Cập nhật thất bại",
     "noChangesToSave": "Không có thay đổi nào để lưu",
     "orderNumber": "Số đơn hàng",
     "operator": "Hãng khai thác",
     "isoSize": "Kích cỡ ISO",
     "solution": "Phương án",
-    "workType": "Loại công việc",
     "gateIn": "Cổng vào",
     "gateOut": "Cổng ra",
     "feType": "F/E",
@@ -2318,9 +2317,16 @@
     "exportlist": "Danh sách xuất",
     "plsvalid": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
-    "norowdel": "Không có dòng nào được chọn để xóa."
+    "norowdel": "Không có dòng nào được chọn để xóa.",
+    "transist": "Chuyển cảng",
+    "terminalCD": "Cảng giao/nhận",
+    "workType": "Loại công việc cổng",
+    "localSztp": "Kích cỡ nội bộ"
   },
   "YardOperationChange": {
+    "localSztp": "Kích cỡ nội bộ",
+    "payNow": "Thu ngay",
+    "payThen": "Thu sau",
     "searchCont": "Tìm cont",
     "vesselYearVoyage": "Tàu / Năm / Chuyến",
     "containerNumber": "Số Container",
@@ -2331,9 +2337,9 @@
     "jobType": "Loại công việc",
     "jobStatus": "Trạng thái công việc",
     "completionDate": "Ngày hoàn thành",
-    "terminal": "Cảng",
-    "yard": "Bãi",
-    "yardTruck": "Xe bãi",
+    "terminal": "Cẩu tàu",
+    "yard": "Cẩu bãi",
+    "yardTruck": "Xe kéo",
     "orderNumber": "Số đơn hàng",
     "loadingPort": "Cảng xếp",
     "dischargePort": "Cảng dỡ",
@@ -2379,6 +2385,8 @@
     "errorUpdate": "Lỗi khi cập nhật"
   },
   "GateOperationChange": {
+    "team": "Nhóm",
+    "localSztp": "Kích cỡ nội bộ",
     "containerNumber": "Số container",
     "operator": "Hãng khai thác",
     "isoSize": "Kích cỡ ISO",
@@ -2387,7 +2395,6 @@
     "cargoType": "Loại hàng",
     "domesticOrForeign": "Nội địa/Ngoại địa",
     "jobType": "Loại công việc",
-    "team": "Đội",
     "equipment": "Thiết bị",
     "tractor": "Máy kéo",
     "forklift": "Xe nâng",
@@ -2451,7 +2458,7 @@
     "norowdel": "Không có dòng nào được chọn để xóa.",
     "containerNumber": "Số container",
     "operator": "Hãng khai thác",
-    "size": "Kích cỡ",
+    "size": "Kích cỡ nội bộ",
     "isoSize": "Kích cỡ ISO",
     "feType": "F/E",
     "inspectionStatus": "Trạng thái kiểm tra",
@@ -2498,7 +2505,7 @@
     "year": "Năm",
     "voyage": "Chuyến",
     "operator": "Hãng khai thác",
-    "size": "Kích cỡ",
+    "size": "Kích cỡ nội bộ",
     "isoSize": "Kích cỡ ISO",
     "feType": "F/E",
     "loadingPort": "Cảng xếp",
@@ -2541,7 +2548,7 @@
     "year": "Năm",
     "voyage": "Chuyến",
     "operator": "Hãng khai thác",
-    "size": "Kích cỡ",
+    "size": "Kích cỡ nội bộ",
     "isoSize": "Kích cỡ ISO",
     "feType": "F/E",
     "loadingPort": "Cảng xếp",
@@ -2559,8 +2566,10 @@
     "exitDate": "Ngày ra bãi",
     "blNo": "Số BL",
     "damageStatus": "Tình trạng hư hỏng",
-    "specialWarnCHK": "Ghi chú nguy hiểm",
-    "searchCont": "Nạp dữ liệu container"
+    "specialWarnCHK": "Ghi chú",
+    "searchCont": "Nạp dữ liệu container",
+    "saveSuccess": "Cập nhật dữ liệu thành công",
+    "saveError": "Cập nhật dữ liệu thất bại"
   },
   "ContainerInternalNote": {
     "orderNumber": "Số lệnh",
@@ -2685,7 +2694,7 @@
       "reffer": "Hàng đông lạnh",
       "other": "Khác"
     },
-    "size": "Kích cỡ",
+    "size": "Kích cỡ nội bộ",
     "port": "Cảng",
     "ctnNum": "Số container",
     "ctnClass": "Hướng container",
@@ -3648,10 +3657,10 @@
     "plsvalid": "Vui lòng nhập số dòng hợp lệ",
     "duplicateID": "ID trùng lặp: {id}",
     "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
+    "processingRows": "Lỗi khi xử lý hàng",
     "error": {
       "invalidData": "Dữ liệu không hợp lệ",
-      "deletingRows": "Lỗi khi xóa dòng: {error}",
-      "processingRows": "Lỗi khi xử lý các hàng: {error}"
+      "deletingRows": "Lỗi khi xóa dòng: {error}"
     },
     "success": {
       "newUsersAdded": "{count} người dùng mới đã được thêm",
@@ -3704,6 +3713,7 @@
     "pre_planning": "Pre Planning"
   },
   "Permission": {
+    "permissionAll": "Phân quyền tất cả",
     "selectRole": "Vui lòng chọn nhóm tài khoản!",
     "noChangesToSave": "Không có thay đổi nào!",
     "userID": "Mã Người Dùng",
@@ -4663,7 +4673,9 @@
   "BlockGrading": {
     "block": "Block",
     "seq": "Thứ tự",
-    "bayOrderByDesc": "Thứ tự Bay giảm dần"
+    "bayOrderByDesc": "Thứ tự Bay giảm dần",
+    "addModalTitle": "Thêm dòng mới",
+    "addRowsPrompt": "Số dòng bạn muốn thêm:"
   },
   "SiderReport": {
     "yard_inventory_statistics": "Thống kê tồn bãi",
@@ -5415,7 +5427,7 @@
     "class": "Hướng",
     "sealNumber": "Số niêm chì",
     "sealNumber1": "Số niêm chì 1",
-    "sealNumber2": "Số niêm chỉ 2",
+    "sealNumber2": "Số niêm chì 2",
     "portOfDestination": "Cảng dỡ",
     "loadingPort": "Cảng Xếp",
     "setUpTemperature": "Nhiệt Độ Cài Đặt",
@@ -6023,5 +6035,12 @@
   "getDomesticOrForeignOptions": {
     "local": "Hàng nội",
     "foreign": "Hàng ngoại"
+  },
+  "SelectBarge": {
+    "addModalTitle": "Thêm dòng mới",
+    "addRowsPrompt": "Số dòng bạn muốn thêm:",
+    "terminal":"Cảng",
+    "code":"Mã",
+    "description": "Mô tả"
   }
 }

@@ -21,9 +21,7 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
-  value?: (string | null)[]; // Hỗ trợ null
-  defaultValue?: (string | null)[]; // Hỗ trợ null
-  onChange?: (value: (string | null)[], event?: any) => void; // Hỗ trợ null
+  defaultValue?: string;
 };
 
 type BlockData = {
@@ -31,7 +29,7 @@ type BlockData = {
   blockCode: string;
 };
 
-const CBlockSelect: React.FC<MySelectProps> = ({
+const CblockSelect: React.FC<MySelectProps> = ({
   value,
   defaultValue,
   onChange,
@@ -42,13 +40,14 @@ const CBlockSelect: React.FC<MySelectProps> = ({
   className,
   mode,
   label,
-  allowClear = true,
-  maxTagCount,
-  maxTagPlaceholder,
 }) => {
   const [blocks, setBlocks] = useState<BlockData[]>([]);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
 
   // Fetch data from API
   const fetchBlocks = async () => {
@@ -69,32 +68,6 @@ const CBlockSelect: React.FC<MySelectProps> = ({
     fetchBlocks();
   }, []);
 
-  useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
-  }, [value]);
-
-  const handleChange = (selected: string | null | (string | null)[]) => {
-    if (Array.isArray(selected)) {
-      // Chế độ multiple
-      if (selected.includes(null)) {
-        // Nếu chọn '*', chỉ trả về null
-        setSelectedValues([null]);
-        onChange?.([null], null);
-      } else {
-        // Nếu không chọn '*', xử lý các giá trị còn lại
-        const filteredValues = selected.filter((val) => val !== null);
-        setSelectedValues(filteredValues);
-        onChange?.(filteredValues, null);
-      }
-    } else {
-      // Chế độ single
-      setSelectedValues([selected]);
-      onChange?.([selected], null);
-    }
-  };
-
-  const [isFocused, setIsFocused] = useState(false);
-
   return (
     <div
       className={`custom-select-container ${
@@ -103,25 +76,14 @@ const CBlockSelect: React.FC<MySelectProps> = ({
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
-        allowClear={allowClear}
+        allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        options={[
-          { key: "0", value: null, label: "*" }, // "ALL"
-          ...blocks.map((block, index) => ({
-            key: `${block.blockCode}-${index}`,
-            value: block.blockName,
-            label: block.blockName,
-          })),
-        ]}
-        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
-        onChange={(val) =>
-          handleChange(
-            mode === "multiple"
-              ? (val as (string | null)[])
-              : (val as string | null)
-          )
-        }
+        value={value === null ? "*" : value}
+        onChange={(val, option) => {
+          setIsLabelFloating(!!val || val === null);
+          onChange?.(val === null ? null : val, option);
+        }}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}
@@ -130,11 +92,17 @@ const CBlockSelect: React.FC<MySelectProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         optionFilterProp="label"
-        maxTagCount={maxTagCount} // Thêm maxTagCount
-        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
+        options={[
+          { key: "0", value: null, label: "*" }, // Adding a null option
+          ...blocks.map((block) => ({
+            key: block.blockCode,
+            value: block.blockName,
+            label: block.blockName,
+          })),
+        ]}
       />
     </div>
   );
 };
 
-export default CBlockSelect;
+export default CblockSelect;

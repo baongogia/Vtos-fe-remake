@@ -3,11 +3,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Modal, message } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
+import "./index.scss";
 
 // Định nghĩa interface BlockGrading
 export interface BlockGrading {
@@ -119,17 +120,25 @@ const BlockGrading: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Thêm dòng mới"
+        title={t("addModalTitle")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-        <label htmlFor="newRowsCount">Số dòng bạn muốn thêm:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <label htmlFor="newRowsCount">{t("addRowsPrompt")}</label>
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

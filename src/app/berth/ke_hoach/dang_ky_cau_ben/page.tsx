@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, InputNumber, message, Col, Row, Button, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Modal, message, Col, Row, Button, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -34,6 +34,7 @@ import { ISelectCellEditorParams } from "ag-grid-community";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { toast } from "react-toastify";
 import { updateBerthRegister } from "@/services/berth/api";
+import "./index.scss";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -498,11 +499,19 @@ const BerthRegister: React.FC = () => {
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("enterRowsCount")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)} // Xử lý khi không có giá trị
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

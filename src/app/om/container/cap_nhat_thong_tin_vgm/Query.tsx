@@ -145,7 +145,6 @@ const QueryVGMInfor: React.FC = () => {
   }
 
   return (
-
     <div
       className="queryVGMInfor-container"
       style={{ width: "100%", height: "100%" }}

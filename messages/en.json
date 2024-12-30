@@ -1792,7 +1792,10 @@
     "cancelexport": "Cancel ship export",
     "handle": "Empty handling/loading",
     "temporary": "Temporary import/export",
-    "shipcode": "Ship Code"
+    "shipcode": "Ship Code",
+    "saveSuccess": "Data saved successfully",
+    "saveFailed": "Data saved failed",
+    "year": "Year"
   },
   "ChargeEmptyContainer": {
     "searchCont": "Search Containers",
@@ -2161,7 +2164,7 @@
     "trip": "Trip",
     "containerNo": "Container No.",
     "operator": "Operator",
-    "size": "Size",
+    "size": "Local Size",
     "isoSize": "ISO Size",
     "fe": "F/E",
     "yardPosition": "Yard Position",
@@ -2228,6 +2231,7 @@
     "searchCont": "Search containers"
   },
   "VesselOperationChange": {
+    "localSztp": "Local Size",
     "containerNumber": "Container Number",
     "timeIn": "Vehicle In",
     "timeOut": "Vehicle Out",
@@ -2291,6 +2295,9 @@
     "norowdel": "No rows selected to delete."
   },
   "YardOperationChange": {
+    "localSztp": "Local size",
+    "payNow": "Pay Now",
+    "payThen": "Pay Then",
     "vesselYearVoyage": "Vessel / Year / Voyage",
     "containerNumber": "Container Number",
     "operator": "Operator",
@@ -2354,6 +2361,7 @@
     "searchCont": "search Cont"
   },
   "GateOperationChange": {
+    "localSztp": "Local Size",
     "containerNumber": "Container Number",
     "operator": "Operator",
     "isoSize": "ISO Size",
@@ -2426,7 +2434,7 @@
     "norowdel": "No rows selected to delete.",
     "containerNumber": "Container Number",
     "operator": "Operator",
-    "size": "Size",
+    "size": "Local Size",
     "isoSize": "ISO Size",
     "feType": "F/E (Full/Empty)",
     "inspectionStatus": "Inspection Status",
@@ -2473,7 +2481,7 @@
     "year": "Year",
     "voyage": "Voyage",
     "operator": "Operator",
-    "size": "Size",
+    "size": "Local Size",
     "isoSize": "ISO Size",
     "feType": "F/E",
     "loadingPort": "Loading Port",
@@ -2516,7 +2524,7 @@
     "year": "Year",
     "voyage": "Voyage",
     "operator": "Operator",
-    "size": "Size",
+    "size": "Local Size",
     "isoSize": "ISO Size",
     "feType": "F/E",
     "loadingPort": "Loading Port",
@@ -2660,7 +2668,7 @@
       "reffer": "Refrigerated Cargo",
       "other": "Other"
     },
-    "size": "Size",
+    "size": "Local Size",
     "port": "Port",
     "ctnNum": "Container Number",
     "ctnClass": "Container Class",
@@ -3619,11 +3627,12 @@
     "rownumber": "Number of rows you want to add",
     "plsvalid": "Please enter a valid number of rows",
     "duplicateID": "Duplicate ID",
+    "rowadd":"Add new row",
     "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
+    "processingRows": "Error while processing rows",
     "error": {
       "invalidData": "Invalid data",
-      "deletingRows": "Error while deleting rows: {error}",
-      "processingRows": "Error while processing rows: {error}"
+      "deletingRows": "Error while deleting rows: {error}"
     },
     "success": {
       "newUsersAdded": "{count} new users added",
@@ -3676,6 +3685,7 @@
     "pre_planning": "Pre Planning"
   },
   "Permission": {
+    "permissionAll": "Permission for all",
     "selectRole": "Please select role group",
     "noChangesToSave": "No changes to save",
     "userID": "User ID",
@@ -4637,7 +4647,9 @@
   "BlockGrading": {
     "block": "Block",
     "seq": "Sequence",
-    "bayOrderByDesc": "Bay Order Descending"
+    "bayOrderByDesc": "Bay Order Descending",
+    "addModalTitle":"Add new row",
+    "addRowsPrompt":"Number of rows to add:"
   },
   "SiderReport": {
     "SiderReport": {
@@ -5984,5 +5996,12 @@
   "getDomesticOrForeignOptions": {
     "local": "Local",
     "foreign": "Foreign"
+  },
+  "SelectBarge": {
+    "addModalTitle":"Add new row",
+    "addRowsPrompt":"Number of rows to add:",
+    "terminal":"Terminal",
+    "code":"Code",
+    "description":"Description"
   }
 }

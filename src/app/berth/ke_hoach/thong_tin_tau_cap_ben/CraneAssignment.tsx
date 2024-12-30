@@ -24,23 +24,26 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   const [isClient, setIsClient] = useState(false);
 
   const fetchDataCus = useCallback(
-    async (
-      shipKey: string,
-    ) => {
+    async (shipKey: string) => {
       try {
-        const res = await getCraneAssignment(
-          shipKey,
-          // ...queryParams
-        );
-        setRowData(res.data);
-
+        const res = await getCraneAssignment(shipKey);
+        const data = res.data.data;
+  
+        // Đảm bảo dữ liệu là một mảng
+        if (Array.isArray(data)) {
+          setRowData(data);
+        } else {
+          setRowData([]); // Nếu không phải mảng, đặt thành mảng rỗng
+          console.warn("API did not return an array. Defaulting to empty array.");
+        }
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
+        setRowData([]); // Đảm bảo `rowData` luôn là một mảng
       }
     },
     []
   );
-
+  
   useEffect(() => {
     if (shipKey) {
       fetchDataCus(shipKey); // Trigger data fetch when shipKey changes

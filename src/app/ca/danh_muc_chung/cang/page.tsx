@@ -2,7 +2,7 @@
 "use client";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { InputNumber, Modal } from "antd";
+import { Modal } from "antd";
 import React, {
   useCallback,
   useEffect,
@@ -25,11 +25,11 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
+import "./index.scss";
 
 const Port: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoTerminals[]>([]);
-
   const t = useTranslations("Port");
   const mes = useTranslations("HandleNotion");
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
@@ -364,7 +364,9 @@ const Port: React.FC = () => {
             fetchDataCus();
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
-          const index = remainingRows.findIndex((row) => row.id === data.id);
+          const index = remainingRows.findIndex(
+            (row) => row.portCD === data.portCD
+          );
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
@@ -379,7 +381,7 @@ const Port: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -399,18 +401,22 @@ const Port: React.FC = () => {
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
+
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          autoComplete="off"
-          style={{
-            marginLeft: "5px",
-            imeMode: "disabled",
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
           }}
-          inputMode="numeric"
-          onChange={(value) => setNewRowsCount(value || 1)}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
+          style={{ marginLeft: "5px" }}
         />
       </Modal>
 

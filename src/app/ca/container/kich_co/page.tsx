@@ -12,17 +12,18 @@ import {
   getCntrSztpMap,
   updateCntrSztpMap,
 } from "@/services/ca/api";
-import { getOPR } from "@/services/selectTableApi";
-import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+// import { getOPR } from "@/services/selectTableApi";
+// import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form, InputNumber, Modal } from "antd";
+import { Button, Form, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import "./index.scss";
 
 // Define the new MapSize interface
 
@@ -44,39 +45,41 @@ function MapSize() {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [form] = Form.useForm();
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [oprOptions, setOprOptions] = useState<string[]>([]);
-  const [selectedValue, setSelectedValue] = useState<string>("");
+  // const [oprOptions, setOprOptions] = useState<string[]>([]);
+  // const [selectedValue, setSelectedValue] = useState<string>("");
+  const [operator, setOperator] = useState("");
 
-  const fetchAllOptions = useCallback(async () => {
-    try {
-      const oprCd = await getOPR();
-      const options = oprCd.data.data
-        .filter((item: any) => item.isOpr === true)
-        .map((item: any) => item.cusCD);
-      // Ensure the special item is always included
-      const enhancedOptions = ["", ...options];
-      setOprOptions(enhancedOptions);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
+  // const fetchAllOptions = useCallback(async () => {
+  //   try {
+  //     const oprCd = await getOPR();
+  //     const options = oprCd.data.data
+  //       .filter((item: any) => item.isOpr === true)
+  //       .map((item: any) => item.cusCD);
+  //     // Ensure the special item is always included
+  //     const enhancedOptions = ["", ...options];
+  //     setOprOptions(enhancedOptions);
+  //   } catch (error) {
+  //     console.error("Error fetching data:", error);
+  //   }
+  // }, []);
 
-  const fetchOptions = useCallback(async (selectedValue: string) => {
-    try {
-      const searchFilter: any = [];
-      if (selectedValue)
-        searchFilter.push({
-          key: "oprCD",
-          type: FilterOperationType.IContains,
-          value: selectedValue,
-        });
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
-  useEffect(() => {
-    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
-  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
+  // const fetchOptions = useCallback(async (selectedValue: string) => {
+  //   try {
+  //     const searchFilter: any = [];
+  //     if (selectedValue)
+  //       searchFilter.push({
+  //         key: "oprCD",
+  //         type: FilterOperationType.IContains,
+  //         value: selectedValue,
+  //       });
+  //       setOperator(selectedValue);
+  //   } catch (error) {
+  //     console.error("Error fetching data:", error);
+  //   }
+  // }, []);
+  // useEffect(() => {
+  //   fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
+  // }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
 
   // Search function
   const fetchDataCus = useCallback(async (oprCD?: string) => {
@@ -97,13 +100,14 @@ function MapSize() {
       const allData = res.data.data; // Retrieve all data
       setrowDataTemp(allData);
       setRowData(allData);
-
+      setOperator(allData.oprCD);
+      console.log(operator);
+      
       if (allData.length <= 0) {
         toast.warning(mes("nofind"));
       } else {
         toast.success(mes("successs"));
       }
-      fetchAllOptions();
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -220,26 +224,27 @@ function MapSize() {
         headerClass: "header-with-asterisk",
         headerName:
           t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
-        editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("oprCD")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
-        width: 150,
-        cellEditor: SearchableSelectCellEditor,
-        cellEditorParams: {
-          values: oprOptions,
-          allowAddOption: true, // Cho phép thêm option mới
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
-            // Dừng chế độ chỉnh sửa khi giá trị được chọn
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
-        },
-        filter: true,
+        editable: false,
+        value: operator,
+        // cellStyle: (params) =>
+        //   params.data.isError && validationErrors.includes("oprCD")
+        //     ? { border: "1px solid orange" }
+        //     : null, // Trả về null nếu không có lỗi
+        // width: 150,
+        // cellEditor: SearchableSelectCellEditor,
+        // cellEditorParams: {
+        //   values: oprOptions,
+        //   allowAddOption: true, // Cho phép thêm option mới
+        //   onValueChange: (newValue: string) => {
+        //     setSelectedValue(newValue); // Lưu giá trị mới vào state
+        //     // Dừng chế độ chỉnh sửa khi giá trị được chọn
+        //     const focusedCell = gridRef.current?.api.getFocusedCell();
+        //     if (focusedCell) {
+        //       gridRef.current?.api.stopEditing();
+        //     }
+        //   },
+        // },
+        // filter: true,
       },
       {
         field: "localSztp",
@@ -345,7 +350,7 @@ function MapSize() {
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs, oprOptions]
+    [t, validationErrors, duplicateCusIDs]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -438,7 +443,7 @@ function MapSize() {
             updatedRows.map(async (row: any) => {
               // Define `row` with the required fields for update
               const updatedRow = {
-                oprCD: row.oprCD,
+                oprCD: operator,
                 localSztp: row.localSztp,
                 isoSztp: row.isoSztp,
                 szCD: row.szCD,
@@ -459,7 +464,7 @@ function MapSize() {
             editedRows.some(
               (editedRow) => editedRow.localSztp === row.localSztp
             )
-              ? { ...row, isError: false, isSaved: true }
+              ? { operator, ...row, isError: false, isSaved: true }
               : row
           )
         );
@@ -483,25 +488,25 @@ function MapSize() {
 
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: dtoCntrSztpMap[] = [];
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          oprCD: "",
-          localSztp: "",
-          isoSztp: "",
-          szCD: "",
-          heighCD: "",
-          cntrType: "",
-        });
-      }
-      // Use unshift to add new rows to the top
-      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-      setIsModalVisible(false); // Close modal
-      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+        const newRows: dtoCntrSztpMap[] = [];
+        for (let i = 0; i < newRowsCount; i++) {
+            newRows.push({
+                oprCD: operator, // Gán giá trị operator vào cột oprCD
+                localSztp: "",
+                isoSztp: "",
+                szCD: "",
+                heighCD: "",
+                cntrType: "",
+            });
+        }
+        // Use unshift to add new rows to the top
+        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+        setIsModalVisible(false); // Close modal
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-      toast.error(mes("error.invalidRowCount"));
+        toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes]);
+}, [newRowsCount, operator, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -538,7 +543,7 @@ function MapSize() {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -559,11 +564,19 @@ function MapSize() {
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("placeholder")}:</label>
-        <InputNumber
-          id="newRowsCount"
-          min={1}
+        <input
+          type="number"
+          id="newRowsCountt"
           value={newRowsCount}
-          onChange={(value) => setNewRowsCount(value || 1)}
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
           style={{ marginLeft: "5px" }}
         />
       </Modal>

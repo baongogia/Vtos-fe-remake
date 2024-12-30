@@ -1,8 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
-import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
-import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -41,7 +38,10 @@ import CYardSelect from "@/components/basicUI/CapiSelect/YardSelect";
 import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSelect";
 import CDeliveryPortSelect from "@/components/basicUI/CapiSelect/DeliveryPortSelect";
 import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
-import CSizeSelect from "@/components/basicUI/CapiSelect/SizeSelect";
+import CareaMultiSelect from "@/components/basicUI/CapiSelect/AreaMultiSelect";
+import CBlockMultiSelect from "@/components/basicUI/CapiSelect/BlockMultiSelect";
+import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
+import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMultiSelect";
 
 export interface Detail {
   oprCD: string; // Hãng khai thác
@@ -297,7 +297,7 @@ function Detail() {
                           </Col>
                           <Col style={{ width: "20%" }}>
                             <Form.Item name="size">
-                              <CSizeSelect
+                              <CSizeMultiSelect
                                 mode="multiple"
                                 label={t("size")}
                                 style={{
@@ -322,7 +322,7 @@ function Detail() {
                             <Form.Item
                               name="cargoTypeCD"
                             >
-                              <CcargoTypeSelect
+                              <CcargoTypeMultiSelect
                                 label={t("cargoType")}
                                 mode="multiple"
                                 style={{ height: "36px", width: "100%" }}
@@ -343,7 +343,7 @@ function Detail() {
                             <Form.Item
                               name="block"
                             >
-                              <CblockSelect
+                              <CBlockMultiSelect
                                 label="Block"
                                 mode="multiple"
                                 style={{ height: "36px", width: "100%" }}
@@ -364,7 +364,7 @@ function Detail() {
                             <Form.Item
                               name="area"
                             >
-                              <CareaSelect
+                              <CareaMultiSelect
                                 label={t("area")}
                                 mode="multiple"
                                 style={{ height: "36px", width: "100%" }}

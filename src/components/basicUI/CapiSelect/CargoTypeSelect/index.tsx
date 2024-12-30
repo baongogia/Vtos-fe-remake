@@ -20,9 +20,7 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
 > & {
   label?: string;
-  value?: (string | null)[]; // Hỗ trợ null
-  defaultValue?: (string | null)[]; // Hỗ trợ null
-  onChange?: (value: (string | null)[], event?: any) => void; // Hỗ trợ null
+  defaultValue?: string;
 };
 
 type CargoTypeData = {
@@ -41,13 +39,15 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
   className,
   mode,
   label,
-  maxTagCount,
-  maxTagPlaceholder,
 }) => {
   const [cargoTypes, setCargoTypes] = useState<CargoTypeData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues] = useState<(string | null)[]>([]);
   const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    setIsLabelFloating(!!value || value === null);
+  }, [value]);
+
   const fetchCargoTypes = async () => {
     try {
       const res = await getCargoTypes();
@@ -68,25 +68,20 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
     fetchCargoTypes();
   }, []);
 
-  useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
-  }, [value]);
-
   return (
     <div
-      className={`custom-select-container ${
-        isLabelFloating || defaultValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`}
+      className={`custom-select-container ${isLabelFloating || defaultValue || isFocused ? "focused" : ""
+        } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
         allowClear
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
+        value={value === null ? "*" : value}
         onChange={(val, option) => {
-          onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
+          onChange?.(val === null ? null : val, option);
         }}
         placeholder={placeholder}
         onFocus={() => setIsFocused(true)}
@@ -104,8 +99,6 @@ const CcargoTypeSelect: React.FC<MySelectProps> = ({
             label: cargoType.cargoTypeName,
           })),
         ]}
-        maxTagCount={maxTagCount} // Thêm maxTagCount
-        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
       />
     </div>
   );
