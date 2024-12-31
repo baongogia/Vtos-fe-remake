@@ -197,8 +197,8 @@ const Reconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mLocalSZPT",
-            "cLocalSZPT",
+            "mlocalSztp",
+            "clocalSztp",
             matchOption,
             option
           );
