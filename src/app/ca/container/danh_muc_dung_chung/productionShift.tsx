@@ -27,6 +27,7 @@ import React, {
 } from "react";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 type ExtendedDtoDmgCode = dtoDmgCode & {
   fromTime: string;
@@ -140,12 +141,43 @@ const ProductionShift: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.id !== event.data.id);
-        updatedRows.push(event.data);
-        console.log(updatedRows);
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.gnrlCode);
@@ -255,7 +287,8 @@ const ProductionShift: React.FC = () => {
         // Kiểm tra trùng lặp trong các dòng mới
         const duplicateRows = newRowss.filter(
           (row, index, self) =>
-            self.findIndex((r) => r.gnrlCode === row.gnrlCode) !== index
+            self.findIndex((r) => r.gnrlCode === row.gnrlCode && !row.id) !==
+            index
         );
         if (duplicateRows.length > 0) {
           setValidationErrors(
@@ -321,18 +354,15 @@ const ProductionShift: React.FC = () => {
           // Xử lý cập nhật các hàng đã có
           if (updatedRows.length > 0) {
             await Promise.all(
-              updatedRows.map(async (row: any) => {
-                // Define `row` with the required fields for update
-                const updatedRow = {
-                  gnrlType: "SHI",
-                  gnrlCode: row.gnrlCode,
-                  gnrlNm: `${row.fromTime} - ${row.toTime}`,
+              changedValues.map(async (row: any) => {
+                const updateData: any = {
+                  ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
                 };
-                await updateDmgCode(row.id, updatedRow);
+                await updateDmgCode(row.id, updateData);
               })
             );
             toast.success(
-              mes("success.customersUpdated", { count: updatedRows.length })
+              mes("success.customersUpdated", { count: changedValues.length })
             );
           }
 
@@ -358,7 +388,7 @@ const ProductionShift: React.FC = () => {
         toast.info(mes("info.noChanges"));
       }
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -370,6 +400,7 @@ const ProductionShift: React.FC = () => {
       const newRows: ExtendedDtoDmgCode[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           gnrlCode: "",
           gnrlNm: "",
           gnrlType: "SHI",
@@ -413,6 +444,9 @@ const ProductionShift: React.FC = () => {
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));

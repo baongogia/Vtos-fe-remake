@@ -25,6 +25,7 @@ import React, {
 } from "react";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 const CommodityType: React.FC = () => {
   const t = useTranslations("CommodityType");
@@ -112,11 +113,43 @@ const CommodityType: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.code !== event.data.code);
-        updatedRows.push(event.data);
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.code);
@@ -198,7 +231,8 @@ const CommodityType: React.FC = () => {
       // Check if there are any duplicate code entries compared to rowDataTemp
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
-          (existingRow) => existingRow.code === row.code && existingRow !== row
+          (existingRow) =>
+            existingRow.code === row.code && !row.id && existingRow !== row
         )
       );
 
@@ -251,6 +285,7 @@ const CommodityType: React.FC = () => {
                   ([, value]) => value !== undefined && value !== ""
                 )
               ) as dtoCargoType;
+              delete filteredRow.unitKey;
               await addCargoType(filteredRow);
             })
           );
@@ -262,18 +297,15 @@ const CommodityType: React.FC = () => {
         // Handle updating existing rows
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(
-                  ([, value]) => value !== undefined && value !== ""
-                )
-              ) as Partial<dtoCargoType>;
-              console.log(filteredRow);
-              await updateCargoType(row.id, filteredRow as dtoCargoType);
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+              };
+              await updateCargoType(row.id, updateData);
             })
           );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -297,7 +329,7 @@ const CommodityType: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -348,6 +380,9 @@ const CommodityType: React.FC = () => {
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
@@ -359,7 +394,7 @@ const CommodityType: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

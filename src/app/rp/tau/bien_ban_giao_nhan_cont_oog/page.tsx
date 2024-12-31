@@ -284,12 +284,12 @@ function OOGContainerHandoverRecord() {
         <>
           <Form>
             <Row gutter={12} style={{ display: "flex", alignItems: "center" }}>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={6}>
                 <Form.Item style={{ marginBottom: 0 }}>
                   <InputShip />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={6}>
                 <Form.Item style={{ marginBottom: 0 }}>
                   <Cselect
                     label={t("isoSize")}
@@ -328,6 +328,7 @@ function OOGContainerHandoverRecord() {
                   type="default"
                   style={{
                     padding: "18px",
+                    width: "100%",
                     border: "1px solid #EFB008",
                     borderRadius: "4px",
                     fontWeight: "bold",

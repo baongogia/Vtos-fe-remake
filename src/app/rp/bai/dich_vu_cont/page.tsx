@@ -458,7 +458,7 @@ function ContainerServices() {
             </CcheckBox>
           </Col>
 
-          <Col span={5}>
+          <Col style={{ transform: "translateX(-30px)" }} span={5}>
             <Row gutter={[12, 4]}>
               <Col span={8}>
                 <CcheckBox
@@ -517,7 +517,11 @@ function ContainerServices() {
             </Row>
           </Col>
 
-          <Col className="gutter-row" span={0.5}>
+          <Col
+            style={{ transform: "translateX(-30px)" }}
+            className="gutter-row"
+            span={0.5}
+          >
             <Divider
               type="vertical"
               style={{

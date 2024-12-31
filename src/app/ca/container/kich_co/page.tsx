@@ -25,6 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 // Define the new MapSize interface
 
@@ -49,38 +50,41 @@ function MapSize() {
   const [operator, setOperator] = useState("");
 
   // Search function
-  const fetchDataCus = useCallback(async (oprCD?: string) => {
-    try {
-      if (!oprCD) {
-        toast.warning("Chọn hãng khai thác");
-        return;
+  const fetchDataCus = useCallback(
+    async (oprCD?: string) => {
+      try {
+        if (!oprCD) {
+          toast.warning("Chọn hãng khai thác");
+          return;
+        }
+        // Filter data based on search term if provided
+        const searchFilter: any = [];
+        if (oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+          setOperator(oprCD);
+        }
+        const res = await getCntrSztpMap(searchFilter);
+        const allData = res.data.data; // Retrieve all data
+        setrowDataTemp(allData);
+        setRowData(allData);
+
+        console.log(operator);
+
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+      } catch (error: any) {
+        toast.error(error.response.data);
       }
-      // Filter data based on search term if provided
-      const searchFilter: any = [];
-      if (oprCD) {
-        searchFilter.push({
-        key: "oprCD",
-        type: FilterOperationType.IContains,
-        value: oprCD,
-      })
-      setOperator(oprCD);
-    }
-      const res = await getCntrSztpMap(searchFilter);
-      const allData = res.data.data; // Retrieve all data
-      setrowDataTemp(allData);
-      setRowData(allData);
-      
-      console.log(operator);
-      
-      if (allData.length <= 0) {
-        toast.warning(mes("nofind"));
-      } else {
-        toast.success(mes("successs"));
-      }
-    } catch (error: any) {
-      toast.error(error.response.data);
-    }
-  }, []);
+    },
+    [mes, operator]
+  );
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -161,13 +165,43 @@ function MapSize() {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.localSztp !== event.data.localSztp
-        );
-        updatedRows.push(event.data);
+        const { newValue } = event;
+        const id = event.data.id; // Lấy id của dòng
+        const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+        const fieldName: any = event.colDef.field; // Tên trường
+        // Cập nhật mảng changedValues
+        setChangedValues((prevChangedValues) => {
+          if (!id) {
+            return prevChangedValues;
+          }
+          const existingItemIndex = prevChangedValues.findIndex(
+            (item) => item.id === id
+          );
+
+          if (existingItemIndex !== -1) {
+            const updatedChangedValues = [...prevChangedValues];
+            updatedChangedValues[existingItemIndex] = {
+              ...updatedChangedValues[existingItemIndex],
+              data: {
+                ...updatedChangedValues[existingItemIndex].data,
+                [fieldName]: newValue,
+              },
+            };
+            return updatedChangedValues;
+          } else {
+            return [
+              ...prevChangedValues,
+              { id, data: { [fieldName]: newValue } },
+            ];
+          }
+        });
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.localSztp);
@@ -347,7 +381,9 @@ function MapSize() {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.localSztp === row.localSztp && existingRow !== row
+            existingRow.localSztp === row.localSztp &&
+            !row.id &&
+            existingRow !== row
         )
       );
 
@@ -409,21 +445,16 @@ function MapSize() {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow = {
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
                 oprCD: operator,
-                localSztp: row.localSztp,
-                isoSztp: row.isoSztp,
-                szCD: row.szCD,
-                heighCD: row.heighCD,
-                cntrType: row.cntrType,
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
-              await updateCntrSztpMap(row.id, updatedRow);
+              await updateCntrSztpMap(row.id, updateData);
             })
           );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -448,7 +479,16 @@ function MapSize() {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchDataCus]);
+  }, [
+    editedRows,
+    rowDataTemp,
+    validateRowData,
+    mes,
+    fetchDataCus,
+    form,
+    operator,
+    changedValues,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -457,25 +497,26 @@ function MapSize() {
 
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-        const newRows: dtoCntrSztpMap[] = [];
-        for (let i = 0; i < newRowsCount; i++) {
-            newRows.push({
-                oprCD: operator, // Gán giá trị operator vào cột oprCD
-                localSztp: "",
-                isoSztp: "",
-                szCD: "",
-                heighCD: "",
-                cntrType: "",
-            });
-        }
-        // Use unshift to add new rows to the top
-        setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
-        setIsModalVisible(false); // Close modal
-        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      const newRows: dtoCntrSztpMap[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          unitKey: `${Date.now()}_${i}`,
+          oprCD: operator, // Gán giá trị operator vào cột oprCD
+          localSztp: "",
+          isoSztp: "",
+          szCD: "",
+          heighCD: "",
+          cntrType: "",
+        });
+      }
+      // Use unshift to add new rows to the top
+      setRowData((prev) => [...newRows, ...prev]); // Insert new rows at the top
+      setIsModalVisible(false); // Close modal
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
     } else {
-        toast.error(mes("error.invalidRowCount"));
+      toast.error(mes("error.invalidRowCount"));
     }
-}, [newRowsCount, operator, mes]);
+  }, [newRowsCount, operator, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -501,6 +542,10 @@ function MapSize() {
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+          // Remove from `editedRows` by `unitKey`
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
@@ -512,7 +557,7 @@ function MapSize() {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

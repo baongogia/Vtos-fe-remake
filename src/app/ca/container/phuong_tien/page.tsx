@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 const Transportation = () => {
   const t = useTranslations("Transportation");
@@ -192,12 +193,42 @@ const Transportation = () => {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
   }, [duplicateCusIDs]);
-
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.licensePlate !== event.data.licensePlate);
-        updatedRows.push(event.data);
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by combining licensePlate and rmNo
         const allKeys = rowData.map((row) => `${row.licensePlate}-${row.rmNo}`);
@@ -238,7 +269,8 @@ const Transportation = () => {
           (existingRow) =>
             existingRow.licensePlate === row.licensePlate &&
             existingRow.rmNo === row.rmNo &&
-            existingRow !== row
+            existingRow !== row &&
+            !row.id
         )
       );
 
@@ -270,8 +302,13 @@ const Transportation = () => {
 
       const updatedRowIds = new Set<string>();
       // Xác định các hàng mới (không có id)
-      const newRows = editedRows.filter((row) =>
-        !rowDataTemp.some((existing) => existing.licensePlate === row.licensePlate && existing.rmNo === row.rmNo)
+      const newRows = editedRows.filter(
+        (row) =>
+          !rowDataTemp.some(
+            (existing) =>
+              existing.licensePlate === row.licensePlate &&
+              existing.rmNo === row.rmNo
+          )
       );
 
       const updatedRows = editedRows.filter((row) => {
@@ -284,22 +321,6 @@ const Transportation = () => {
         }
         return false;
       });
-
-      // // Check for duplicates in editedRows by combining licensePlate and rmNo
-      // const duplicateKeys = new Set<string>();
-      // const hasDuplicates = editedRows.some((row) => {
-      //   const key = `${row.licensePlate}-${row.rmNo}`;
-      //   if (duplicateKeys.has(key)) {
-      //     return true; // Duplicate found
-      //   }
-      //   duplicateKeys.add(key);
-      //   return false;
-      // });
-
-      // if (hasDuplicates) {
-      //   toast.error(mes("error.duplicateIDs"));
-      //   return; // Stop save operation if duplicates exist
-      // }
 
       try {
         // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
@@ -320,58 +341,38 @@ const Transportation = () => {
           );
           return; // Dừng lại nếu có lỗi
         }
-
+        const processedNewRows = newRows.map((row) => ({
+          ...row,
+          trailerWeight: String(row.trailerWeight || ""),
+          romoocWeight: String(row.romoocWeight || ""),
+          allowedTrailerWeight: String(row.allowedTrailerWeight || ""),
+          allowedRoomocWeight: String(row.allowedRoomocWeight || ""),
+        }));
         // Xử lý thêm các hàng mới
-        if (newRows.length > 0) {
+        if (processedNewRows.length > 0) {
           await Promise.all(
-            newRows.map(async (row) => {
-              // const filteredRow = Object.fromEntries(
-              //   Object.entries(row)
-              //     .filter(
-              //       ([key, value]) =>
-              //         value !== "" &&
-              //         key !== "trailerDate" &&
-              //         key !== "romoocDate"
-              //     ) // Exclude specific properties and empty values
-              //     .map(([key, value]) => [key, value.toString()]) // Convert values to strings
-              // ) as dtoWeightCategory;
+            processedNewRows.map(async (row) => {
               await addWeightCategory(row);
             })
           );
           toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
+            mes("success.newCustomersAdded", { count: processedNewRows.length })
           );
         }
 
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
+            changedValues.map(async (row: any) => {
               // Define `row` with the required fields for update
               const updatedRow: dtoWeightCategory = {
-                licensePlate: row.licensePlate || null,
-                trailerWeight: row.trailerWeight || null,
-                romoocWeight: row.romoocWeight || null,
-                allowedTrailerWeight: row.allowedTrailerWeight || null,
-                allowedRoomocWeight: row.allowedRoomocWeight || null,
-                rmNo: row.rmNo || null,
-                phoneNumber: row.phoneNumber || null,
-                trailerDate: new Date() || null,
-                romoocDate: new Date() || null,
+                ...row.data,
               };
-              // Object.keys(updatedRow).forEach((key) => {
-              //   if (updatedRow[key as keyof dtoWeightCategory] === null) {
-              //     delete updatedRow[key as keyof dtoWeightCategory];
-              //   }
-              // });
-              // const finalUpdatedRow = Object.fromEntries(
-              //   Object.entries(updatedRow).filter(([value]) => value !== null)
-              // ) as dtoWeightCategory;
               await updateWeightCategory(row.id, updatedRow);
             })
           );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -397,7 +398,7 @@ const Transportation = () => {
       toast.info(mes("info.noChanges"));
     }
     // }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -409,6 +410,7 @@ const Transportation = () => {
       const newRows: dtoWeightCategory[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           licensePlate: "",
           trailerWeight: "1",
           romoocWeight: "1",
@@ -433,7 +435,6 @@ const Transportation = () => {
     }
   }, [newRowsCount, mes]);
 
-
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false); // Đóng modal
@@ -454,10 +455,15 @@ const Transportation = () => {
             fetchDataCus();
           }
           // Dù có id hay không, cũng xóa dòng khỏi rowData
-          const index = remainingRows.findIndex((row) => row.licensePlate === data.licensePlate);
+          const index = remainingRows.findIndex(
+            (row) => row.licensePlate === data.licensePlate
+          );
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));

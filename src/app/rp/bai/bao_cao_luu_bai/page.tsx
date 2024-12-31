@@ -341,246 +341,221 @@ function YardStorageReport() {
     <LayoutContent
       layoutType={9}
       content1={
-        <>
-          <Form>
-            <Row gutter={12} style={{ display: "flex" }}>
-              <Col className="gutter-row" span={4}>
-                <InputShip />
-              </Col>
-              <Col className="gutter-row" span={4}>
-                <Form.Item>
-                  <RangePicker
-                    showTime={{ format: "HH:mm" }}
-                    format="YYYY-MM-DD HH:mm"
-                    onChange={(dateString) => {
-                      console.log("Formatted Selected Time: ", dateString);
-                    }}
-                    onOk={onOk}
-                    style={{ width: "100%", height: "36px" }}
+        <Form>
+          {/* Filter */}
+          <Row gutter={12}>
+            <Col className="gutter-row" span={5}>
+              <InputShip />
+            </Col>
+            <Col className="gutter-row" span={5}>
+              <Form.Item style={{ marginBottom: 12 }}>
+                <RangePicker
+                  showTime={{ format: "HH:mm" }}
+                  format="YYYY-MM-DD HH:mm"
+                  onChange={(dateString) => {
+                    console.log("Formatted Selected Time: ", dateString);
+                  }}
+                  onOk={onOk}
+                  style={{ width: "100%", height: "36px" }}
+                />
+              </Form.Item>
+            </Col>
+            <Col className="gutter-row" span={4}>
+              <Form.Item style={{ margin: 0 }}>
+                <CoperatorSelect
+                  isOpr
+                  label={t("method")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col className="gutter-row" span={4}>
+              <Form.Item style={{ margin: 0 }}>
+                <Cselect
+                  label={t("transport")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col className="gutter-row" span={4}>
+              <Form.Item style={{ margin: 0 }}>
+                <Cselect
+                  label={t("deliveryPod")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col className="gutter-row" span={1}>
+              <Form.Item style={{ margin: 0 }}>
+                <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    padding: "18px",
+                    width: 138,
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                </Button>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={[12, 12]}>
+            {/* Select */}
+            <Col className="gutter-row" span={6}>
+              <Form.Item style={{ margin: 0 }}>
+                <CoperatorSelect
+                  isOpr
+                  label={t("oprCD")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col className="gutter-row" span={6}>
+              <Form.Item style={{ margin: 0 }}>
+                <Cselect
+                  label={t("isoSztp")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col className="gutter-row" span={6}>
+              <Form.Item style={{ margin: 0 }}>
+                <Cselect
+                  label={t("cangChuyen")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col className="gutter-row" span={6}>
+              <Form.Item style={{ margin: 0 }}>
+                <Cselect
+                  label={t("cargoType")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            {/* Check box  */}
+            <Col style={{ paddingLeft: 6 }} className="gutter-row" span={6}>
+              <div
+                style={{
+                  width: "100%",
+                  border: "1px solid #d9d9d9",
+                  padding: 6,
+                  borderRadius: "4px",
+                }}
+              >
+                <h4>{t("statusInYard")}</h4>
+                <Form.Item style={{ margin: 0 }}>
+                  <Checkbox.Group
+                    options={options}
+                    defaultValue={["1", "2"]}
+                    onChange={onChange}
                   />
                 </Form.Item>
+              </div>
+            </Col>
+
+            <Col className="gutter-row" span={6}>
+              <div
+                style={{
+                  width: "100%",
+                  border: "1px solid #d9d9d9",
+                  padding: 6,
+                  borderRadius: "4px",
+                }}
+              >
+                <h4>{t("statusInYard")}</h4>
+                <Form.Item style={{ margin: 0 }}>
+                  <Checkbox.Group
+                    options={optionSelect}
+                    defaultValue={["2"]}
+                    onChange={onChange}
+                  />
+                </Form.Item>
+              </div>
+            </Col>
+
+            {[
+              {
+                span: 6,
+                title: t("isLocal"),
+                name: "isLocal",
+                options: [
+                  { defaultValue: "all", label: "*" },
+                  { value: "L", label: t("domestic") },
+                  { value: "F", label: t("foreign") },
+                ],
+              },
+              {
+                span: 6,
+                title: t("status"),
+                name: "status",
+                options: [
+                  { defaultValue: null, label: "*" },
+                  { value: "F", label: "F" },
+                  { value: "E", label: "E" },
+                ],
+              },
+            ].map((item, index) => (
+              <Col key={index} className="gutter-row" span={item.span}>
+                <div
+                  style={{
+                    border: "1px solid #d9d9d9",
+                    padding: 6,
+                    borderRadius: "4px",
+                  }}
+                >
+                  <h4>{item.title}</h4>
+                  <Form.Item name={item.name} style={{ margin: 0 }}>
+                    <Radio.Group
+                      style={{
+                        display: "flex",
+                        gap: "12px",
+                        width: "100%",
+                      }}
+                    >
+                      {item.options.map((option, idx) => (
+                        <Radio key={idx} value={option.value}>
+                          {option.label}
+                        </Radio>
+                      ))}
+                    </Radio.Group>
+                  </Form.Item>
+                </div>
               </Col>
-            </Row>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                marginTop: "-10px",
-              }}
-            >
-              <Row
-                gutter={12}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  height: "48px",
-                }}
-              >
-                <Col className="gutter-row" span={4}>
-                  <Form.Item>
-                    <CoperatorSelect
-                      isOpr
-                      label={t("oprCD")}
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={4}>
-                  <Form.Item>
-                    <Cselect
-                      label={t("isoSztp")}
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={4}>
-                  <Form.Item>
-                    <Cselect
-                      label={t("cangChuyen")}
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={4}>
-                  <Form.Item>
-                    <Cselect
-                      label={t("cargoType")}
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={4}>
-                  <Form.Item>
-                    <Cselect
-                      label={t("transport")}
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={4}>
-                  <Form.Item>
-                    <Cselect
-                      label={t("deliveryPod")}
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-              <Row
-                gutter={12}
-                style={{
-                  display: "flex",
-                  height: "75px",
-                }}
-              >
-                <Col
-                  style={{
-                    border: "1px solid #d9d9d9",
-                    padding: "6px 0px 0px 6px",
-                    borderRadius: "4px",
-                    marginLeft: "7px",
-                  }}
-                  className="gutter-row col-special"
-                  span={4}
-                >
-                  <h4>{t("statusInYard")}</h4>
-                  <Form.Item>
-                    <Checkbox.Group
-                      options={options}
-                      defaultValue={["1", "2"]}
-                      onChange={onChange}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col
-                  style={{
-                    border: "1px solid #d9d9d9",
-                    padding: "6px 0px 0px 6px",
-                    borderRadius: "4px",
-                    marginLeft: "13px",
-                  }}
-                  className="gutter-row col-special2"
-                  span={4}
-                >
-                  <h4>{t("statusInYard")}</h4>
-                  <Form.Item>
-                    <Checkbox.Group
-                      options={optionSelect}
-                      defaultValue={["2"]}
-                      onChange={onChange}
-                    />
-                  </Form.Item>
-                </Col>
-                {[
-                  {
-                    span: 4,
-                    title: t("isLocal"),
-                    name: "isLocal",
-                    options: [
-                      { defaultValue: "all", label: "*" },
-                      { value: "L", label: t("domestic") },
-                      { value: "F", label: t("foreign") },
-                    ],
-                  },
-                  {
-                    span: 4,
-                    title: t("status"),
-                    name: "status",
-                    options: [
-                      { defaultValue: null, label: "*" },
-                      { value: "F", label: "F" },
-                      { value: "E", label: "E" },
-                    ],
-                  },
-                ].map((item, index) => (
-                  <Col key={index} className="gutter-row" span={item.span}>
-                    <div
-                      style={{
-                        border: "1px solid #d9d9d9",
-                        padding: "10px",
-                        height: "70%",
-                        borderRadius: "4px",
-                        width: "100%",
-                        marginLeft: "5px",
-                      }}
-                    >
-                      <h4>{item.title}</h4>
-                      <Form.Item name={item.name}>
-                        <Radio.Group
-                          style={{
-                            display: "flex",
-                            gap: "12px",
-                            width: "100%",
-                          }}
-                        >
-                          {item.options.map((option, idx) => (
-                            <Radio key={idx} value={option.value}>
-                              {option.label}
-                            </Radio>
-                          ))}
-                        </Radio.Group>
-                      </Form.Item>
-                    </div>
-                  </Col>
-                ))}
-                <Col
-                  className="gutter-row"
-                  span={4}
-                  style={{ marginLeft: "8px" }}
-                >
-                  <Form.Item>
-                    <CoperatorSelect
-                      isOpr
-                      label={t("method")}
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={2}>
-                  <Form.Item>
-                    <Button
-                      className="btn-query"
-                      type="default"
-                      style={{
-                        padding: "18px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                    </Button>
-                  </Form.Item>
-                </Col>
-              </Row>
-            </div>
-          </Form>
-        </>
+            ))}
+          </Row>
+        </Form>
       }
       content2={
         <>

@@ -25,6 +25,7 @@ import React, {
 } from "react";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 const WorkerTeam: React.FC = () => {
   const t = useTranslations("WorkerTeam");
@@ -119,11 +120,42 @@ const WorkerTeam: React.FC = () => {
     },
     [t, rowStatus]
   );
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.id !== event.data.id);
-        updatedRows.push(event.data);
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by cusCDacross all rows
         const allWGroupCodes = rowData.map((row) => row.wGroupCD);
@@ -231,7 +263,9 @@ const WorkerTeam: React.FC = () => {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.wGroupCD === row.wGroupCD && existingRow !== row
+            existingRow.wGroupCD === row.wGroupCD &&
+            !row.id &&
+            existingRow !== row
         )
       );
 
@@ -285,6 +319,7 @@ const WorkerTeam: React.FC = () => {
               const filteredRow = Object.fromEntries(
                 Object.entries(row).filter(([, value]) => value !== "")
               ) as dtoWGroup;
+              delete filteredRow.unitKey;
               await addWGroup(filteredRow);
             })
           );
@@ -296,20 +331,15 @@ const WorkerTeam: React.FC = () => {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow = {
-                wGroupCD: row.wGroupCD,
-                wGroupName: row.wGroupName,
-                departmentCD: row.departmentCD,
-                action: row.action,
-                workerGroupType: row.workerGroupType,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
-              await updateWGroup(row.id, updatedRow);
+              await updateWGroup(row.id, updateData);
             })
           );
           toast.success(
-            mes("success.rowsAdded", { count: updatedRows.length })
+            mes("success.rowsAdded", { count: changedValues.length })
           );
         }
 
@@ -332,7 +362,7 @@ const WorkerTeam: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -349,6 +379,7 @@ const WorkerTeam: React.FC = () => {
       const newRows: dtoWGroup[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           wGroupCD: "",
           wGroupName: "",
           departmentCD: "",
@@ -370,18 +401,29 @@ const WorkerTeam: React.FC = () => {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deleteWGroup(data.id); // Xóa từng khách hàng dựa trên cusID
+            // Xóa thông qua API nếu có id
+            await deleteWGroup(data.id);
+            fetchDataCus();
           }
+          // Remove from `rowData` by `unitKey`
+          const index = remainingRows.findIndex(
+            (row) => row.unitKey === data.unitKey
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+          // Remove from `editedRows` by `unitKey`
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.wGroupCD === row.wGroupCD)
-        );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })

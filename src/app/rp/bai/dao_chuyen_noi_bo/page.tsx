@@ -130,6 +130,7 @@ function InternalYardRelocation() {
                     padding: "18px",
                     border: "1px solid #EFB008",
                     borderRadius: "4px",
+                    width: "100%",
                     fontWeight: "bold",
                     backgroundColor: "white",
                     color: "#EFB008",

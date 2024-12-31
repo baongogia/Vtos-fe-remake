@@ -316,7 +316,7 @@ function BargeImportExportContainerReport() {
       layoutType={10}
       content1={
         <Row gutter={12}>
-          <Col span={6}>
+          <Col span={7}>
             <InputShip />
           </Col>
           <Col
@@ -374,7 +374,7 @@ function BargeImportExportContainerReport() {
               </div>
             </div>
           </Col>
-          <Col span={7}>
+          <Col span={6}>
             <DatePicker.RangePicker
               showTime={{ format: "HH:mm" }}
               format="YYYY-MM-DD HH:mm"
@@ -404,7 +404,6 @@ function BargeImportExportContainerReport() {
               }}
             >
               <div
-                className=""
                 style={{
                   display: "flex",
                   alignItems: "center",

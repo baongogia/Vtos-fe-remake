@@ -235,7 +235,7 @@ function ColdContainerHandoverRecord() {
       layoutType={9}
       content1={
         <>
-          <Form style={{ display: "flex" }}>
+          <Form style={{ display: "flex", alignItems: "center" }}>
             <div style={{ width: "60%", height: "auto" }}>
               <Row
                 gutter={12}
@@ -284,16 +284,21 @@ function ColdContainerHandoverRecord() {
                 </Col>
               </Row>
             </div>
-            <div style={{ width: "40%", height: "auto" }}>
+
+            <div
+              style={{
+                width: "38.5%",
+                height: "auto",
+                paddingBottom: 12,
+                marginLeft: 12,
+                marginTop: 12,
+              }}
+            >
               <Row
+                style={{ display: "flex", alignItems: "center" }}
                 gutter={12}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  marginLeft: "12px",
-                }}
               >
-                <Col className="gutter-row" span={15}>
+                <Col className="gutter-row" span={20}>
                   <Form.Item style={{ margin: 0 }}>
                     <TextArea
                       showCount
