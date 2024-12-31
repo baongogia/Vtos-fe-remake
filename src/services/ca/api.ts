@@ -232,3 +232,8 @@ export const updateTerminalInformation = (
 ) => {
   return api.put(`/v1/category/terminal-inf/${id}`, data);
 };
+
+// Chi tiết dịch vụ tàu
+export const addNoticeVesselServiceDtl = (data: dtoWGroup) => {
+  return api.post("/v1/category/notice-vessel-service-dtl", data);
+};

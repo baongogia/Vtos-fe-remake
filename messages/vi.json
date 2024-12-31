@@ -2613,7 +2613,8 @@
     "iso": "Kích cỡ ISO",
     "validCont": "Container hợp lệ",
     "invalidCont": "Container không hợp lệ!",
-    "updateSuccess": "Cập nhật thành công"
+    "updateSuccess": "Cập nhật thành công",
+    "notFound": "Không tìm thấy số cont với số lệnh này"
   },
   "EmptyContainerReleaseChange": {
     "contInvalid": "Số Container mới không đủ điều kiện",
@@ -2833,7 +2834,8 @@
     "shipOnPosition": "Vị trí tàu",
     "shellStatus": "Tình trạng vỏ",
     "manufactureYear": "Năm sản xuất",
-    "note": "Ghi chú"
+    "note": "Ghi chú",
+    "error": "Không tìm thấy dữ liệu!"
   },
   "LoadingCargo": {
     "close": "Đóng",
@@ -3852,7 +3854,7 @@
   },
   "TrainService": {
     "services": "Dịch vụ",
-    "Departing from Berth to Buoy": "Rời cầu ra phao",
+    "unberthToBuoy": "Rời cầu ra phao",
     "truyvan": "Truy vấn",
     "quantity": "Số lượng",
     "solution": "Phương án",
@@ -3870,6 +3872,8 @@
     "D&TExport": "Ngày giờ làm hàng xuất",
     "D&TImportLoad": "Ngày giờ kết thúc làm hàng nhập",
     "D&TExportLoad": "Ngày giờ kết thúc làm hàng xuất",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
     "save": "Lưu",
     "delete": "Xóa"
   },

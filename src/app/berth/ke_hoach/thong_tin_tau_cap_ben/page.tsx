@@ -23,6 +23,7 @@ function ShipArrivalInformation() {
   const [selectShipYear, setSelectShipYear] = useState<number>(0);
   const [selectedShipVoy, setSelectedShipVoy] = useState<string>("");
   const [shipKey, setShipKey] = useState<any>([]);
+  const [shipCD, setShipCD] = useState("");
 
   const fetchData = async () => {
     try {
@@ -32,14 +33,17 @@ function ShipArrivalInformation() {
         selectedShipVoy
       );
       setShipKey(res.data);
+      setShipCD(selectedShipCD);
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
 
   useEffect(() => {
-    fetchData();
-  }, [selectedShipCD, selectShipYear, selectedShipVoy]);
+    if (shipKey) {
+      fetchData(); // Trigger data fetch when shipKey changes
+    }
+  }, [selectedShipCD, selectShipYear, selectedShipVoy, shipKey]);
 
   const items: TabsProps["items"] = [
     {
@@ -60,7 +64,7 @@ function ShipArrivalInformation() {
     {
       key: "4",
       label: t("shipInformation"),
-      children: <ShipInformation />,
+      children: <ShipInformation shipCD={shipCD}/>,
     },
   ];
   return (
