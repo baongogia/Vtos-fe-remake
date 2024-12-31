@@ -14,6 +14,7 @@ import {
   dtoUpdateLenhDongHang,
 } from "@/model/cd/container/updateChangeContInEir";
 import { ChangeListDataContainer } from "@/model/cd/container/changeDataCntr";
+import { dtoMscStatus } from "@/model/cd/thay_doi/mscStatus";
 
 //Loại công việc
 export const getAllJobType = () => {
@@ -141,7 +142,8 @@ export const getMscStatus = (
   fromDate: string,
   toDate: string,
   ngayHoanTat: boolean,
-  tinhTrangCont?: string
+  tinhTrangCont?: string,
+  isoSztp?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/changeData/quan-ly-tinh-trang-msc?${queryString}`;
@@ -157,7 +159,14 @@ export const getMscStatus = (
   if (tinhTrangCont !== undefined) {
     url += `&tinhTrangCont=${tinhTrangCont}`;
   }
+  if (isoSztp !== undefined) {
+    url += `&isoSztp=${isoSztp}`;
+  }
   return api.get(url);
+};
+
+export const updateMscStatus = (id: string, data: dtoMscStatus) => {
+  return api.put(`/v1/changeData/quan-ly-tinh-trang-msc/${id}`, data);
 };
 
 // Quản lý rỗng
@@ -278,6 +287,11 @@ export const getWarningContainer = (
 export const updateWarningContainer = (data: any) => {
   return api.put(`/v1/changeData/warning-container`, data);
 };
+
+export const deleteWarningContainer = (id: string) => {
+  return api.delete(`/v1/om/hold-container/${id}`);
+};
+
 // Thay đổi dữ liệu danh sách container
 export const getChangeDataCntr = (cntrNo: string) => {
   const url = `/v1/changeData/data-container-change?cntrNo=${cntrNo}`;

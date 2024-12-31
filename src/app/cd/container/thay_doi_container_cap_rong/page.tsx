@@ -14,6 +14,7 @@ import "./index.scss";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 
 function EmptyContainerReleaseChange() {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("EmptyContainerReleaseChange");
   const [currentIndex, setCurrentIndex] = useState(-1); // Trạng thái để lưu index hiện tại
   const [maxIndex, setMaxIndex] = useState<number>(-1);
@@ -57,10 +58,17 @@ function EmptyContainerReleaseChange() {
         } else {
           data = res.data.data[currentIndexx];
         }
+        if (res.data.data.length <= 0) {
+          toast.warning(mes("nofind"));
+          form.resetFields();
+        } else {
+          toast.success(mes("successs"));
+        }
         form.setFieldsValue(data);
         setMaxIndex(maxIndex);
       } catch (error) {
-        toast.error(t("error" + error));
+        toast.error(t("error"));
+        console.log(error);
       }
     },
     [form, t, count]
@@ -71,11 +79,15 @@ function EmptyContainerReleaseChange() {
     async (cntrNo: string) => {
       try {
         const res = await getEmptyContainer(cntrNo, "");
-        if (res.data.data.length === 0) {
-          toast.info(t("noDataFound"));
-          return;
-        }
         const data = res.data.data[0]; // Lấy bản ghi đầu tiên (hoặc logic phù hợp)
+        if (res.data.data.length <= 0) {
+          const currentCntrNo = formValid.getFieldValue("cntrNo");
+          toast.warning(mes("nofind"));
+          formValid.resetFields();
+          formValid.setFieldsValue({ cntrNo: currentCntrNo });
+        } else {
+          toast.success(mes("successs"));
+        }
         formValid.setFieldsValue(data); // Điền thông tin vào form
       } catch (error) {
         console.log(t("error" + error));
@@ -99,14 +111,8 @@ function EmptyContainerReleaseChange() {
     try {
       await getCheckValidContEmpty(cntrNo, oprCD, localSztp);
     } catch (error: any) {
-      if (error.response && error.response.data) {
-        const { statusCode } = error.response.data;
-        if (statusCode === 500) {
-          toast.error("Container không hợp lệ");
-        } else {
-          toast.error("Đã xảy ra lỗi không xác định");
-        }
-      }
+      const errorMessage = error.response?.data.message || t("error");
+      toast.error(errorMessage);
       setIsValid(false);
     }
   }, [formValid, t]);

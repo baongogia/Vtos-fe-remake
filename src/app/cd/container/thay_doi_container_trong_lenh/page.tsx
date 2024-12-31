@@ -65,8 +65,10 @@ const ContainerInternalNote: React.FC = () => {
             note: res.data?.note,
           });
         }
-      } catch (error) {
-        toast.error(t("error" + error));
+      } catch (error: any) {
+        if (error.response?.data.message === "Eir not found") {
+          toast.error(t("notFound"));
+        }
       }
     },
     [form]

@@ -260,7 +260,7 @@ const VesselOperationChange: React.FC = () => {
           })
         );
         toast.success(t("datasave"));
-        // fetchGateOperation();
+        fetchGateOperation();
         setEditedRows([]);
       } catch (error: any) {
         const errorMessage = error.response?.data.message || t("errorUpdate");
@@ -302,6 +302,7 @@ const VesselOperationChange: React.FC = () => {
                 <Col className="gutter-row" span={6}>
                   <Form.Item name="date" style={{ margin: 0 }}>
                     <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
                       style={{ width: "100%", height: "36px" }}
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {

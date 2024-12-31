@@ -406,6 +406,10 @@ export const getGateMonitor2 = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/quick-vessel?${queryString}`);
 };
+
+export const updateGateMonitor = (id: string, data: any) => {
+  return api.put(`/v1/om/quick-vessel/${id}`, data);
+};
 //xuất giao thẳng
 export const getContShipside = (
   searchFilter: SearchFilter[] = [],

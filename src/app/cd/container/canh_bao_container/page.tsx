@@ -10,7 +10,11 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoHoldCont_OM } from "@/model/om/holdCont/holdCont";
-import { getWarningContainer, updateWarningContainer } from "@/services/cd/api";
+import {
+  deleteWarningContainer,
+  getWarningContainer,
+  updateWarningContainer,
+} from "@/services/cd/api";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -29,6 +33,7 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { getOPR } from "@/services/selectTableApi";
 
 interface FormValues {
   fromDate: string | Dayjs;
@@ -44,6 +49,7 @@ const ContainerAlert: React.FC = () => {
   const [form] = Form.useForm();
   const [editedRows, setEditedRows] = useState<dtoHoldCont_OM[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoHoldCont_OM[]>([]);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
   const gridRef = useRef<AgGridReact>(null);
 
   const fetchData = useCallback(
@@ -76,6 +82,13 @@ const ContainerAlert: React.FC = () => {
           });
         const res = await getWarningContainer(searchFilter, fromDate, toDate);
         setRowData(res.data.data);
+        const oprCd = await getOPR();
+        const options = oprCd.data.data
+          .filter((item: any) => item.isOpr === true)
+          .map((item: any) => item.cusCD);
+        // Ensure the special item is always included
+        const enhancedOptions = ["", ...options];
+        setOprOptions(enhancedOptions);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -107,14 +120,22 @@ const ContainerAlert: React.FC = () => {
       {
         field: "createdAt",
         headerName: t("createDate"),
-        editable: true,
+        editable: false,
         valueFormatter: (params: any) => {
           const date = moment(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
         },
       },
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
-      { field: "oprID", headerName: t("operator"), editable: true },
+      {
+        field: "oprCD",
+        headerName: t("operator"),
+        editable: true,
+        cellEditor: "agSelectCellEditor",
+        cellEditorParams: {
+          values: oprOptions,
+        },
+      },
       {
         field: "status",
         headerName: t("fullEmpty"),
@@ -153,7 +174,7 @@ const ContainerAlert: React.FC = () => {
       },
       { field: "holdReason", headerName: t("warningMessage"), editable: true },
     ],
-    [t]
+    [t, oprOptions]
   );
 
   useEffect(() => {
@@ -215,7 +236,6 @@ const ContainerAlert: React.FC = () => {
     }
     try {
       changedValues.map(async (row) => {
-        // Giả sử row là đối tượng có thuộc tính 'id' và 'data' có cấu trúc đúng
         const updateData: any = {
           ...row.data,
         };
@@ -234,6 +254,32 @@ const ContainerAlert: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+
+  const deleteRow = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            await deleteWarningContainer(data.id); // Xóa từng khách hàng dựa trên cusID
+          }
+        }
+        const remainingRows = rowData.filter(
+          (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [rowData, mes, fetchData]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -289,6 +335,7 @@ const ContainerAlert: React.FC = () => {
               <div style={{ width: "21%" }}>
                 <Form.Item name="oprCD">
                   <CoperatorSelect
+                    isOpr
                     style={{ width: "100%", height: "36px" }}
                     placeholder={`${t("operator")}`}
                   />
@@ -324,7 +371,7 @@ const ContainerAlert: React.FC = () => {
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
               />
-              <ActionButtons onSave={onSave} />
+              <ActionButtons onSave={onSave} onDelete={deleteRow} />
             </div>
 
             <AgGridComponent

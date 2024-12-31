@@ -111,8 +111,7 @@ const GateOperationChange: React.FC = () => {
         .filter((item: any) => item.isOpr === true)
         .map((item: any) => item.cusCD);
       // Ensure the special item is always included
-      const enhancedOptions = ["", ...options];
-      setOprOptions(enhancedOptions);
+      setOprOptions(options);
       const deliRes = await getDeliveryMethod();
       setMethodOptions(
         deliRes.data.data.map((item: any) => ({
@@ -367,19 +366,24 @@ const GateOperationChange: React.FC = () => {
         cellEditorParams: {
           values: cargoOptions.map((cargo) => cargo.label),
         },
-        valueFormatter: (params) => {
+        valueFormatter: (params: { value: string }) => {
           const found = cargoOptions.find(
             (cargo) => cargo.value === params.value
           );
           return found ? found.label : params.value;
         },
-        valueGetter: (params) => {
+        valueGetter: (params: {
+          data: { cargoType: { value: string; description: any } };
+        }) => {
           const found = cargoOptions.find(
             (cargo) => cargo.value === params.data.cargoType?.value
           );
           return found ? found.label : params.data.cargoType?.description;
         },
-        valueSetter: (params) => {
+        valueSetter: (params: {
+          newValue: string;
+          data: { cargoType: { description: string; value: string } };
+        }) => {
           const found = cargoOptions.find(
             (cargo) => cargo.label === params.newValue
           );
@@ -769,73 +773,7 @@ const GateOperationChange: React.FC = () => {
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
-  // const onCellValueChanged = useCallback(
-  //   (event: CellValueChangedEvent) => {
-  //     const updatedRow = { ...event.data };
-
-  //     // Nếu thay đổi `deliveryMethod.dMethodName`, cập nhật `dMethodCD`
-  //     if (event.colDef.field === "deliveryMethod.dMethodName") {
-  //       const found = methodOptions.find(
-  //         (method) => method.label === event.newValue
-  //       );
-  //       if (found) {
-  //         updatedRow.dMethodCD = found.value; // Lưu `dMethodCD` thay vì `dMethodName`
-  //       }
-  //     }
-  //     if (event.colDef.field === "deliveryMethodOut.dMethodName") {
-  //       const found = methodOptions.find(
-  //         (methodOut) => methodOut.label === event.newValue
-  //       );
-  //       if (found) {
-  //         updatedRow.dMethodOutCD = found.value; // Lưu `dMethodCD` thay vì `dMethodName`
-  //       }
-  //     }
-  //     if (event.colDef.field === "cargoType.description") {
-  //       const found = cargoOptions.find(
-  //         (cargo) => cargo.label === event.newValue
-  //       );
-  //       if (found) {
-  //         updatedRow.cargoTypeCD = found.value;
-  //       }
-  //     }
-  //     if (event.colDef.field === "deliveryMode.cjModeName") {
-  //       const found = modeOptions.find((mode) => mode.label === event.newValue);
-  //       if (found) {
-  //         updatedRow.cjModeCD = found.value;
-  //       }
-  //     }
-  //     if (event.colDef.field === "deliveryModeOut.cjModeName") {
-  //       const found = modeOptions.find(
-  //         (modeOut) => modeOut.label === event.newValue
-  //       );
-  //       if (found) {
-  //         updatedRow.cjModeOutCD = found.value;
-  //       }
-  //     }
-  //     if (event.colDef.field === "wGroup.wGroupName") {
-  //       const found = groupOptions.find(
-  //         (group) => group.label === event.newValue
-  //       );
-  //       if (found) {
-  //         updatedRow.groupCD = found.value;
-  //       }
-  //     }
-
-  //     setEditedRows((prev) => {
-  //       const existingRow = prev.find((row) => row.id === updatedRow.id);
-  //       if (existingRow) {
-  //         return prev.map((row) =>
-  //           row.id === updatedRow.id ? updatedRow : row
-  //         );
-  //       }
-  //       return [...prev, updatedRow];
-  //     });
-  //   },
-  //   [methodOptions, cargoOptions, modeOptions, groupOptions]
-  // );
-
   // Lưu các dòng đã chỉnh sửa
-
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
@@ -1187,6 +1125,7 @@ const GateOperationChange: React.FC = () => {
                 <Col className="gutter-row" span={5}>
                   <Form.Item name="date" style={{ margin: 0 }}>
                     <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
                       style={{ width: "100%", height: "36px" }}
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {
@@ -1259,6 +1198,7 @@ const GateOperationChange: React.FC = () => {
                       style={{ width: "100%", height: "36px" }}
                       label={t("jobStatus")}
                       options={[
+                        { label: "*", value: "" },
                         { label: "A", value: "A" },
                         { label: "B", value: "B" },
                         { label: "C", value: "C" },
