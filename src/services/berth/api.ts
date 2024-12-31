@@ -129,3 +129,12 @@ export const getLane = () => {
   const url = "/v1/category/lane";
   return api.get(url);
 };
+
+// Dịch vụ tàu
+export const getService = (shipKey?: string) => {
+  let url = "/v1/berth/dich-vu-tau";
+  if (shipKey !== undefined) {
+    url += `?shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};

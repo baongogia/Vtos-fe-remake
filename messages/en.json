@@ -2588,7 +2588,8 @@
     "iso": "ISO Size",
     "validCont": "Container is valid",
     "invalidCont": "Container is invalid!",
-    "updateSuccess": "Data updated successfully"
+    "updateSuccess": "Data updated successfully",
+    "notFound": "Not found container with command "
   },
   "EmptyContainerReleaseChange": {
     "contInvalid": "New container is not valid",
@@ -2788,7 +2789,8 @@
     "shipOnPosition": "Ship Position",
     "shellStatus": "Shell Status",
     "manufactureYear": "Manufacture Year",
-    "note": "Note"
+    "note": "Note",
+    "error": "Data not found"
   },
   "LoadingCargo": {
     "close": "Close",
@@ -3835,7 +3837,7 @@
   },
   "TrainService": {
     "services": "Services",
-    "Departing from Berth to Buoy": "Departing from Berth to Buoy",
+    "unberthToBuoy": "Departing from Berth to Buoy",
     "truyvan": "Query",
     "solution": "Solution",
     "quantity": "Quantity",
@@ -3853,6 +3855,8 @@
     "D&TExport": "Date and Time of Commencement of Export Loading",
     "D&TImportLoad": "Date and Time of Completion of Import Loading",
     "D&TExportLoad": "Date and Time of Completion of Export Loading",
+    "fromDate":"From Date",
+    "toDate":"To Date",
     "save": "Save",
     "delete": "Delete"
   },
