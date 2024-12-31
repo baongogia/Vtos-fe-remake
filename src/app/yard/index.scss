@@ -113,33 +113,6 @@
   }
 }
 
-// @-webkit-keyframes sideWays {
-//   0% {
-//     margin-left: 0px;
-//   }
-//   100% {
-//     margin-left: 50px;
-//   }
-// }
-
-// @-moz-keyframes sideWays {
-//   0% {
-//     margin-left: 0px;
-//   }
-//   100% {
-//     margin-left: 50px;
-//   }
-// }
-
-// @keyframes sideWays {
-//   0% {
-//     margin-left: 0px;
-//   }
-//   100% {
-//     margin-left: 50px;
-//   }
-// }
-
 @keyframes around {
   from {
     transform: rotateX(360deg) rotateY(360deg);
@@ -148,13 +121,13 @@
 
 .container-yard {
   width: 100%;
-  height: 100%;
+  height: 92vh;
   position: relative;
   perspective: 1000px;
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.2),
-    rgba(0, 212, 254, 0.1)
+    rgba(0, 212, 254, 0.15)
   );
 }
 

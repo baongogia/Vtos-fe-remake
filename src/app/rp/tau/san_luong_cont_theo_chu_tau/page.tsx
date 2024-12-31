@@ -468,7 +468,7 @@ function ContainerThroughputReportOwnerVessel() {
                 padding: "17px",
                 border: "1px solid #EFB008",
                 borderRadius: "4px",
-                marginLeft: 25,
+                width: "100%",
                 fontWeight: "bold",
                 backgroundColor: "white",
                 textAlign: "center",

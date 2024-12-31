@@ -13,6 +13,8 @@ import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getArr, getCntrDetails, getSeq, updateEmpty } from "@/services/om/api";
+import { getYearOnShipCD } from "@/services/selectTableApi";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -46,14 +48,14 @@ interface FormValues {
   cargoTypeCD?: string;
   oprCD?: string;
   status?: string;
-  isoSztp?: string;
+  isoSZTP?: string;
 }
 
 const ChargeEmptyContainer: React.FC = () => {
   const t = useTranslations("ChargeEmptyContainer");
   const [isClient, setIsClient] = useState(false);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [form] = Form.useForm();
@@ -63,6 +65,9 @@ const ChargeEmptyContainer: React.FC = () => {
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
   const [newArr, setNewArr] = useState([{ shipVoy: "" }]);
+  const [shipYear, setShipYear] = useState([{ shipYear: "" }]);
+
+  // Modal
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
@@ -73,7 +78,7 @@ const ChargeEmptyContainer: React.FC = () => {
       setIsSearchContainerOpen(true);
     }
   };
-
+  // Fetchdata
   const fetchData = useCallback(
     async (
       searchTerm: string = "",
@@ -84,7 +89,7 @@ const ChargeEmptyContainer: React.FC = () => {
       cargoTypeCD?: string,
       oprCD?: string,
       status?: string,
-      isoSztp?: string,
+      isoSZTP?: string,
       cntrNo?: string[]
     ) => {
       if (!shipKeyFromForm) {
@@ -107,11 +112,11 @@ const ChargeEmptyContainer: React.FC = () => {
             type: FilterOperationType.Eq,
             value: shipKeyFromForm,
           });
-        if (isoSztp)
+        if (isoSZTP)
           searchFilter.push({
-            key: "isoSztp",
+            key: "isoSZTP",
             type: FilterOperationType.IContains,
-            value: isoSztp,
+            value: isoSZTP,
           });
         if (cargoTypeCD) {
           searchFilter.push({
@@ -137,7 +142,7 @@ const ChargeEmptyContainer: React.FC = () => {
         if (cntrNo && cntrNo.length > 0) {
           searchFilter.push({
             key: "cntrNo",
-            type: FilterOperationType.InStrings, // Thay bằng kiểu phù hợp nếu `FilterOperationType` tồn tại
+            type: FilterOperationType.InStrings,
             value: cntrNo,
           });
         }
@@ -169,35 +174,51 @@ const ChargeEmptyContainer: React.FC = () => {
     },
     [mes]
   );
-
-  const onSearch = useCallback((value: string) => {
-    setSearchTerm(value);
-  }, []);
-
+  // Row selection
   const handleRowSelection = async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     if (!selectedNodes || selectedNodes.length === 0) {
       toast.warning("No row selected");
       return;
     }
-
-    // Lấy dòng đầu tiên được chọn
     const selectedRow = selectedNodes[0]?.data;
+    if (!selectedRow) return;
+  };
 
-    if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
-      toast.error("Missing shipCD or shipYear in selected row");
-      return;
+  const handleCellValueChanged = async (event: any) => {
+    const { colDef, data } = event;
+    if (colDef.field === "newShipKey" && data.newShipKey) {
+      try {
+        // Fetch dữ liệu shipYear dựa trên newShipKey
+        const response = await getYearOnShipCD(data.newShipKey);
+        const updatedShipYear = Array.isArray(response.data.data)
+          ? response.data.data
+          : [];
+        if (data.newShipKey && updatedShipYear[0]?.shipYear) {
+          const seqResponse = await getSeq(
+            data.newShipKey,
+            updatedShipYear[0].shipYear
+          );
+          const updatedNewArr = Array.isArray(seqResponse.data)
+            ? seqResponse.data
+            : [];
+          setNewArr(updatedNewArr);
+        }
+        setShipYear(updatedShipYear);
+      } catch (error: any) {
+        toast.error("Failed to fetch ship year or sequence", error);
+      }
     }
-
-    try {
-      // Gọi API getSeq với shipCD và shipYear
-      const response = await getSeq(selectedRow.shipCD, selectedRow.shipYear);
-      const updatedNewArr = response.data;
-
-      // Cập nhật state với kết quả trả về
-      setNewArr(updatedNewArr);
-    } catch (error: any) {
-      toast.error("Failed to fetch sequence", error);
+    if (colDef.field === "newYear" && data.newYear && data.newShipKey) {
+      try {
+        const seqResponse = await getSeq(data.newShipKey, data.newYear);
+        const updatedNewArr = Array.isArray(seqResponse.data)
+          ? seqResponse.data
+          : [];
+        setNewArr(updatedNewArr);
+      } catch (error: any) {
+        toast.error("Failed to fetch sequence", error);
+      }
     }
   };
 
@@ -208,30 +229,51 @@ const ChargeEmptyContainer: React.FC = () => {
       return;
     }
     const selectedRows = selectedNodes.map((node) => node.data);
-    const payload: any[] = selectedRows.map((row) => ({
+    const payload = selectedRows.map((row) => ({
       shipKey: row.shipKey || "",
-      shipID: row.shipCD || "",
-      shipYear: row.shipYear || "",
-      shipVoy: row.shipVoy || "",
+      shipID: row.newShipKey || "",
+      shipYear: row.newYear || "",
+      shipVoy: row.newTrip || "",
       cntrNo: row.cntrNo || "",
       cntrClass: row.cntrClassCD || "",
       cCangDen_new: row.portCD || "",
     }));
-    try {
-      let res;
-      for (const item of payload) {
-        res = await updateEmpty(item);
+
+    let successCount = 0;
+    let errorCount = 0;
+
+    for (const item of payload) {
+      try {
+        const res = await updateEmpty(item);
+        console.log("Payload Item:", item, "Response:", res);
+        if (res?.data?.statusCode === 200) {
+          successCount++;
+        } else if (res?.data?.statusCode === 404) {
+          toast.warning(`Row ${item.cntrNo} not found`);
+          errorCount++;
+        } else {
+          toast.error(res?.data?.message || `Error saving row ${item.cntrNo}`);
+          errorCount++;
+        }
+      } catch (error: any) {
+        errorCount++;
+        console.error("Error for item:", item, error);
+        toast.error(error.response?.data || `Error saving row ${item.cntrNo}`);
       }
-      if (res?.status === 200) {
-        toast.success("Data saved successfully");
-      } else {
-        toast.error("Failed to save data");
-      }
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error while saving data");
+    }
+    if (successCount > 0) {
+      toast.success(`${successCount} rows saved successfully`);
+    }
+    if (errorCount > 0) {
+      toast.error(`${errorCount} rows failed to save`);
     }
   }, [mes]);
 
+  // Search
+  const onSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+  }, []);
+  // Submit form
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     fetchData(
@@ -243,15 +285,15 @@ const ChargeEmptyContainer: React.FC = () => {
       values.cargoTypeCD,
       values.oprCD,
       values.status,
-      values.isoSztp,
+      values.isoSZTP,
       cntrNo
     );
   };
-
+  // Save ship
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
-
+  // ColumnDefs data
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "shipKey", headerName: t("shipKey"), editable: true },
@@ -263,39 +305,54 @@ const ChargeEmptyContainer: React.FC = () => {
         editable: true,
       },
       { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSztp", headerName: t("size"), editable: true },
-      { field: "isoSztp", headerName: t("isoSize"), editable: true },
+      { field: "localSZPT", headerName: t("size"), editable: true },
+      { field: "isoSZTP", headerName: t("isoSize"), editable: true },
       { field: "status", headerName: t("feType"), editable: true },
       { field: "cmdWeight", headerName: t("weight"), editable: true },
       { field: "cmStatus", headerName: t("containerStatus"), editable: true },
-      // Trường chưa có
       {
         field: "newShipKey",
         headerName: t("newShipKey"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: newShipCode?.map((item) => item?.shipCD),
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         field: "newYear",
         headerName: t("newYear"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: [{ shipYear: "2024" }, { shipYear: "2025" }]?.map(
-            (item) => item?.shipYear
-          ),
+          values: shipYear?.map((item) => item?.shipYear) || [],
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         field: "newTrip",
         headerName: t("newTrip"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: newArr?.map((item) => item?.shipVoy),
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
@@ -317,8 +374,9 @@ const ChargeEmptyContainer: React.FC = () => {
       { field: "berthDate", headerName: t("berthDate"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
     ],
-    [t, newArr, newShipCode] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, newArr, newShipCode, shipYear]
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -528,7 +586,7 @@ const ChargeEmptyContainer: React.FC = () => {
                       {
                         span: 4,
                         title: t("size"),
-                        name: "localSztp",
+                        name: "localSZPT",
                         options: [
                           { defaultValue: "all", label: "*" },
                           { value: "20DC", label: "20" },
@@ -624,33 +682,13 @@ const ChargeEmptyContainer: React.FC = () => {
                 columnDefs={columnDefs}
                 gridRef={gridRef}
                 onSelectionChanged={handleRowSelection}
+                onCellValueChanged={handleCellValueChanged}
                 maxRowsVisible={11}
                 columnFlex={0}
               />
             </div>
           </>
         }
-        // content2={
-        //   <div className="">
-        //     <AgGridComponent
-        //       rowData={[
-        //         { shipcode: "SC001", year: "2023" },
-        //         { shipcode: "SC002", year: "2024" },
-        //       ]}
-        //       columnDefs={[
-        //         {
-        //           field: "shipcode",
-        //           headerName: t("shipcode"),
-        //           editable: true,
-        //         },
-        //         { field: "year", headerName: t("year"), editable: true },
-        //       ]}
-        //       gridRef={gridRef}
-        //       maxRowsVisible={2}
-        //       columnFlex={1}
-        //     />
-        //   </div>
-        // }
       />
     </div>
   );

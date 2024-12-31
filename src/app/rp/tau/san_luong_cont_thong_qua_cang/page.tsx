@@ -59,13 +59,17 @@ function ContainerThroughputReportPort() {
             >
               <div className="container" style={{ maxWidth: "1950px" }}>
                 <div className="container__section1">
-                  <Row gutter={12} className="container__rows">
+                  <Row
+                    gutter={12}
+                    style={{ margin: 0 }}
+                    className="container__rows"
+                  >
                     <Col
                       className="gutter-row"
                       span={23}
                       style={{ marginBottom: "12px" }}
                     >
-                      <Form.Item name="shipKey">
+                      <Form.Item name="shipKey" style={{ margin: 0 }}>
                         <InputShip
                           style={{ width: "80% !important" }}
                           onSelectShip={handleSelectShip}
@@ -75,6 +79,7 @@ function ContainerThroughputReportPort() {
                     <Col className="gutter-row" span={12}>
                       <Form.Item
                         name="fromDate"
+                        style={{ margin: 0 }}
                         rules={[
                           ({ getFieldValue }) => ({
                             validator(_, value) {
@@ -104,6 +109,7 @@ function ContainerThroughputReportPort() {
                     </Col>
                     <Col className="gutter-row" span={11}>
                       <Form.Item
+                        style={{ margin: 0 }}
                         name="toDate"
                         rules={[
                           ({ getFieldValue }) => ({
@@ -135,10 +141,13 @@ function ContainerThroughputReportPort() {
                     </Col>
                   </Row>
                 </div>
-                <div className="container__section2">
+                <div
+                  style={{ transform: "translateX(-12px)" }}
+                  className="container__section2"
+                >
                   <Row gutter={12} className="rows">
                     <Col className="gutter-row" span={6}>
-                      <Form.Item name="oprCode">
+                      <Form.Item name="oprCode" style={{ margin: 0 }}>
                         <CoperatorSelect
                           isOpr
                           label={t("operator")} //Hãng khai thác
@@ -147,7 +156,7 @@ function ContainerThroughputReportPort() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={6}>
-                      <Form.Item name="cntrSize">
+                      <Form.Item name="cntrSize" style={{ margin: 0 }}>
                         <Cselect
                           label={t("isoSize")} //Kichs thước ISO
                           style={{ width: "100%", height: "36px" }}
@@ -161,7 +170,7 @@ function ContainerThroughputReportPort() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={6}>
-                      <Form.Item name="status">
+                      <Form.Item name="status" style={{ margin: 0 }}>
                         <Cselect
                           label="Full/Empty"
                           style={{ width: "100%", height: "36px" }}
@@ -173,7 +182,7 @@ function ContainerThroughputReportPort() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={6}>
-                      <Form.Item name="cntrClass">
+                      <Form.Item name="cntrClass" style={{ margin: 0 }}>
                         <CntrClassSelect
                           label={t("direction")} //Hương
                           style={{ width: "100%", height: "36px" }}
@@ -181,7 +190,7 @@ function ContainerThroughputReportPort() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row col-space" span={7}>
-                      <Form.Item name="huong">
+                      <Form.Item name="huong" style={{ margin: 0 }}>
                         <Cselect
                           style={{ width: "100%", height: "36px" }}
                           label={t("plugDirection")} //Nội/ Ngoại
@@ -193,8 +202,8 @@ function ContainerThroughputReportPort() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row col-space" span={6}>
-                      <Form.Item name="huong">
+                    <Col className="gutter-row col-space" span={7}>
+                      <Form.Item name="huong" style={{ margin: 0 }}>
                         <CInputLabel
                           label="Remark"
                           style={{
@@ -203,8 +212,8 @@ function ContainerThroughputReportPort() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row col-space" span={8}>
-                      <Form.Item name="typeGoods">
+                    <Col className="gutter-row col-space" span={7}>
+                      <Form.Item name="typeGoods" style={{ margin: 0 }}>
                         <Cselect
                           style={{ width: "100%", height: "36px" }}
                           label={t("typeGoods")} //Loại hàng
@@ -227,9 +236,10 @@ function ContainerThroughputReportPort() {
                         icon={<AiOutlineLoading3Quarters />}
                         style={{
                           display: "flex",
-                          justifyContent: "flex-end",
+                          justifyContent: "center",
                           marginTop: "12px",
                           padding: "18px",
+                          width: "100%",
                           border: "1px solid #EFB008",
                           borderRadius: "4px",
                           fontWeight: "bold",

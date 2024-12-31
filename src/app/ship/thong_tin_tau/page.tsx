@@ -51,12 +51,12 @@ export default function InformationShip() {
               <Col span={6}>
                 <Form.Item
                   required={false}
-                  style={{ margin: 0 }}
                   id="shipName"
                   name="shipName"
                   rules={[
                     { required: true, message: t("please_enter_ship_name") },
                   ]}
+                  style={{ margin: 0 }}
                 >
                   <CInputLabel label={t("ship_name")} />
                 </Form.Item>

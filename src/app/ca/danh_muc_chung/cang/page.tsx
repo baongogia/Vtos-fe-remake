@@ -26,6 +26,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 const Port: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -185,14 +186,42 @@ const Port: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.portCD !== event.data.portCD
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
         );
-        updatedRows.push(event.data);
 
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.portCD);
         const duplicates = allCusIDs.filter(
@@ -203,7 +232,10 @@ const Port: React.FC = () => {
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+          });
         }
         return updatedRows;
       });
@@ -224,7 +256,7 @@ const Port: React.FC = () => {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.portCD === row.portCD && existingRow !== row
+            existingRow.portCD === row.portCD && !row.id && existingRow !== row
         )
       );
 
@@ -269,6 +301,7 @@ const Port: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
+              // delete newRows.unitKey;
               await addTerminal(row);
             })
           );
@@ -280,21 +313,15 @@ const Port: React.FC = () => {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow: dtoTerminals = {
-                nationCD: row.nationCD || null,
-                portCD: row.portCD || null,
-                portName: row.portName || null,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
-              const finalUpdatedRow = Object.fromEntries(
-                Object.entries(updatedRow).filter(([value]) => value !== null)
-              ) as dtoTerminals;
-              await updateTerminal(row.id, finalUpdatedRow);
+              await updateTerminal(row.id, updateData);
             })
           );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -317,7 +344,7 @@ const Port: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -329,6 +356,7 @@ const Port: React.FC = () => {
       const newRows: dtoTerminals[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           nationCD: "",
           portCD: "",
           portName: "",
@@ -370,6 +398,11 @@ const Port: React.FC = () => {
             remainingRows.splice(index, 1);
           }
         }
+        setEditedRows((prevEditedRows) =>
+          prevEditedRows.filter(
+            (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
+          )
+        );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
@@ -400,7 +433,6 @@ const Port: React.FC = () => {
         onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
-
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <input
           type="number"

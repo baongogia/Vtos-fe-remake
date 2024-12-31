@@ -5,6 +5,7 @@ export interface dtoMethodDelivery {
   cntrClass?: string;
   isImport?: boolean;
   isExport?: boolean;
+  unitKey?: string;
   isYard?: boolean;
   isLoLo?: boolean;
   ischkCFS?: number;

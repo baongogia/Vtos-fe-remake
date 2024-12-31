@@ -1,7 +1,21 @@
-import React from "react";
+"use client";
+import React, { useEffect } from "react";
 import { GiAnchor } from "react-icons/gi";
 
-export default function page() {
+export default function Page() {
+  useEffect(() => {
+    const blockScroll = () => {
+      document.body.style.overflow = "hidden";
+    };
+    const unblockScroll = () => {
+      document.body.style.overflow = "auto";
+    };
+    blockScroll();
+
+    return () => {
+      unblockScroll();
+    };
+  }, []);
   return (
     <>
       <div

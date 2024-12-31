@@ -3,5 +3,6 @@ export interface dtoDmgCode {
   gnrlType?: string;
   gnrlCode: string;
   gnrlNm: string;
+  unitKey?: string;
   damageChk?: boolean;
 }

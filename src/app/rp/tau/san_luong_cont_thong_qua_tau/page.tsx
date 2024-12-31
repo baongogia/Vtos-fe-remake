@@ -66,16 +66,13 @@ function ContainerThroughputReportVessel() {
               <Row gutter={16}>
                 <Col span={8}>
                   <Row gutter={12} className="container__rows">
-                    <Col className="gutter-row" span={23}>
-                      <Form.Item name="shipKey">
-                        <InputShip
-                          style={{ width: "80% !important" }}
-                          onSelectShip={handleSelectShip}
-                        />
+                    <Col className="gutter-row" span={24}>
+                      <Form.Item name="shipKey" style={{ marginBottom: 12 }}>
+                        <InputShip onSelectShip={handleSelectShip} />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row col-space" span={23}>
-                      <Form.Item name="Remark">
+                    <Col className="gutter-row col-space" span={24}>
+                      <Form.Item name="Remark" style={{ margin: 0 }}>
                         <CInputLabel
                           label="Remark"
                           style={{
@@ -86,20 +83,26 @@ function ContainerThroughputReportVessel() {
                     </Col>
                   </Row>
                 </Col>
+
                 <Col span={8}>
                   <Row gutter={12}>
                     <Col
                       span={24}
                       style={{
-                        padding: 12,
                         display: "flex",
+                        justifyContent: "center",
                         flexDirection: "column",
                       }}
                     >
                       <Row
                         gutter={12}
                         className="container__rows"
-                        style={{ height: "36px", marginBottom: "12px" }}
+                        style={{
+                          height: "36px",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
                       >
                         <Col className="gutter-row" span={6}>
                           <Radio
@@ -124,7 +127,8 @@ function ContainerThroughputReportVessel() {
                           />
                           <label>Năm</label>
                         </Col>
-                        <Col className="gutter-row" span={6}>
+
+                        <Col className="gutter-row" span={4}>
                           <Radio
                             checked={selectedRadioDate === "day"}
                             onChange={() => handleRadioChangeDate("day")}
@@ -137,7 +141,7 @@ function ContainerThroughputReportVessel() {
                         {selectedRadioDate === "month" && (
                           <>
                             <Col span={12}>
-                              <Form.Item name="monthForm">
+                              <Form.Item name="monthForm" style={{ margin: 0 }}>
                                 <Cselect
                                   label="Chọn tháng"
                                   style={{ width: "100%", height: "36px" }}
@@ -159,8 +163,9 @@ function ContainerThroughputReportVessel() {
                                 />
                               </Form.Item>
                             </Col>
+
                             <Col span={12}>
-                              <Form.Item name="monthTo">
+                              <Form.Item name="monthTo" style={{ margin: 0 }}>
                                 <Cselect
                                   label="Chọn tháng"
                                   style={{ width: "100%", height: "36px" }}
@@ -187,7 +192,7 @@ function ContainerThroughputReportVessel() {
                         {selectedRadioDate === "quy" && (
                           <>
                             <Col span={12}>
-                              <Form.Item name="quy">
+                              <Form.Item name="quy" style={{ margin: 0 }}>
                                 <Cselect
                                   label="Quý"
                                   style={{ width: "100%", height: "36px" }}
@@ -201,8 +206,9 @@ function ContainerThroughputReportVessel() {
                                 />
                               </Form.Item>
                             </Col>
+
                             <Col span={12}>
-                              <Form.Item name="yearQuy">
+                              <Form.Item name="yearQuy" style={{ margin: 0 }}>
                                 <CdatePicker
                                   placeholder="Năm"
                                   label="Chọn năm"
@@ -216,7 +222,7 @@ function ContainerThroughputReportVessel() {
                         {selectedRadioDate === "year" && (
                           <>
                             <Col span={12}>
-                              <Form.Item name="yearFrom">
+                              <Form.Item name="yearFrom" style={{ margin: 0 }}>
                                 <CdatePicker
                                   placeholder="Năm"
                                   label="Chọn năm"
@@ -225,8 +231,9 @@ function ContainerThroughputReportVessel() {
                                 />
                               </Form.Item>
                             </Col>
+
                             <Col span={12}>
-                              <Form.Item name="yearTo">
+                              <Form.Item name="yearTo" style={{ margin: 0 }}>
                                 <CdatePicker
                                   placeholder="Năm"
                                   label="Chọn năm"
@@ -241,7 +248,7 @@ function ContainerThroughputReportVessel() {
                         {selectedRadioDate === "day" && (
                           <>
                             <Col span={12}>
-                              <Form.Item name="fromDate">
+                              <Form.Item name="fromDate" style={{ margin: 0 }}>
                                 <CdatePicker
                                   placeholder="Từ ngày"
                                   label="Từ ngày"
@@ -251,8 +258,9 @@ function ContainerThroughputReportVessel() {
                                 />
                               </Form.Item>
                             </Col>
+
                             <Col span={12}>
-                              <Form.Item name="toDate">
+                              <Form.Item name="toDate" style={{ margin: 0 }}>
                                 <CdatePicker
                                   placeholder="Đến ngày"
                                   showTime
@@ -273,7 +281,7 @@ function ContainerThroughputReportVessel() {
                 <Col span={8}>
                   <Row gutter={12} className="rows">
                     <Col className="gutter-row" span={24}>
-                      <Form.Item name="oprCode">
+                      <Form.Item name="oprCode" style={{ marginBottom: 12 }}>
                         <CoperatorSelect
                           isOpr
                           label={t("operator")} //Hãng khai thác
@@ -283,7 +291,7 @@ function ContainerThroughputReportVessel() {
                     </Col>
 
                     <Col className="gutter-row" span={24}>
-                      <Form.Item name="cntrClass">
+                      <Form.Item name="cntrClass" style={{ marginBottom: 12 }}>
                         <CntrClassSelect
                           label={t("direction")} //Hương
                           style={{ width: "100%", height: "36px" }}
@@ -324,16 +332,10 @@ function ContainerThroughputReportVessel() {
             <Tabs
               defaultActiveKey="1"
               items={items}
-              // onChange={handleTabChange}
               tabBarStyle={{ paddingLeft: 12 }}
             />
           </div>
         }
-        // content3={
-        //   <>
-        //     <TotalComponent />
-        //   </>
-        // }
       />
     </>
   );
