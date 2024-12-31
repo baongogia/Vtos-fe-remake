@@ -488,7 +488,6 @@ const ContainerListChange: React.FC = () => {
     }
   }, [validationErrors]);
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
-
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
@@ -527,8 +526,7 @@ const ContainerListChange: React.FC = () => {
       }
 
       // Gọi hàm fetch với cache
-      const options = fetchFilteredLocalSZPTOptions(oprCD);
-
+      const options = await fetchFilteredLocalSZPTOptions(oprCD);
       // Cập nhật tùy chọn cho hàng hiện tại
       setRowOptions((prev) => {
         const updatedOptions = { ...prev, [rowIndex]: options };
@@ -604,8 +602,17 @@ const ContainerListChange: React.FC = () => {
         cellEditorParams: (params: any) => {
           // Lấy tùy chọn của hàng hiện tại
           const rowIndex = params.node.rowIndex;
+
           return {
             values: rowOptions[rowIndex] || [], // Nếu chưa có tùy chọn, trả về mảng rỗng
+            onValueChange: () => {
+              // setSelectedValue(newValue); // Lưu giá trị mới vào state
+              // Dừng chế độ chỉnh sửa khi giá trị được chọn
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
+            },
           };
         },
         cellStyle: (params: any) =>
@@ -1173,145 +1180,124 @@ const ContainerListChange: React.FC = () => {
       const { newValue, api, node } = event;
       const fieldName: any = event.colDef.field; // Tên trường
       setShipYear(event.data.shipYear);
+      // Update function to modify `changedValues` and `editedRows`
+      const updateRowChanges = (
+        updatedData: Partial<dtoContainerListChange>
+      ) => {
+        // Update rowData
+        setRowData((prev) =>
+          prev.map((row) => (row.id === id ? { ...row, ...updatedData } : row))
+        );
+
+        // Update changedValues
+        setChangedValues((prev: any) => {
+          const index = prev.findIndex((item: any) => item.id === id);
+          if (index !== -1) {
+            const updatedChanges = [...prev];
+            updatedChanges[index].data = {
+              ...updatedChanges[index].data,
+              ...updatedData,
+            };
+            return updatedChanges;
+          } else {
+            return [...prev, { id, data: updatedData }];
+          }
+        });
+
+        // Update editedRows
+        setEditedRows((prev) => {
+          const existingRow = prev.find((row) => row.id === id);
+          const updatedRow = { ...event.data, ...updatedData };
+          if (existingRow) {
+            return prev.map((row) =>
+              row.id === id ? { ...existingRow, ...updatedRow } : row
+            );
+          }
+          return [...prev, updatedRow];
+        });
+
+        // Refresh grid cells to reflect changes
+        api.refreshCells({
+          rowNodes: [node],
+          columns: Object.keys(updatedData),
+        });
+      };
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           // Lấy danh sách localSztp dựa trên giá trị mới của oprCD
           const options = await fetchFilteredLocalSZPTOptions(newValue);
+          const localSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
 
           if (options.length === 0) {
-            // Nếu không có dữ liệu, đặt localSztp về null
-            event.data.localSztp = null;
-
-            // Cập nhật `rowData`
-            setRowData((prevRowData) =>
-              prevRowData.map((row) =>
-                row.id === id ? { ...row, localSztp: null } : row
-              )
-            );
-
-            // Cập nhật `changedValues`
-            setChangedValues((prevChangedValues: any) => {
-              const existingIndex = prevChangedValues.findIndex(
-                (item: any) => item.id === id
+            updateRowChanges({ oprCD: newValue, localSztp });
+            // Thêm "localSztp" vào danh sách lỗi
+            if (!localSztp) {
+              toast.warning(
+                "Không có kích cỡ nội bộ nào phù hợp hãng khai thác ."
               );
-              if (existingIndex !== -1) {
-                const updatedChangedValues = [...prevChangedValues];
-                updatedChangedValues[existingIndex] = {
-                  id,
-                  data: {
-                    ...updatedChangedValues[existingIndex].data,
-                    localSztp: null,
-                  },
-                };
-                return updatedChangedValues;
-              } else {
-                return [
-                  ...prevChangedValues,
-                  { id, data: { localSztp: null } },
-                ];
+              return;
+            }
+            setValidationErrors((prev) => {
+              if (!prev.includes("localSztp")) {
+                return [...prev, "localSztp"];
               }
+              return prev;
             });
-
-            // Làm mới ô dữ liệu trong bảng
-            api.refreshCells({
-              rowNodes: [node],
-              columns: ["localSztp"],
-            });
-            // Hiển thị thông báo
             toast.warning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
+            return;
           }
+          const rowIndex = event.rowIndex ?? -1; // Default to -1 if rowIndex is null
+          if (rowIndex !== -1) {
+            setRowOptions((prev) => ({
+              ...prev,
+              [rowIndex]: options,
+            }));
+          }
+          // Xóa lỗi "localSztp" nếu trước đó có lỗi
+          setValidationErrors((prev) =>
+            prev.filter((error) => error !== "localSztp")
+          );
+          toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
+          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
       // }
-      let isoSztp: any;
-      if (fieldName === "localSztp") {
-        const searchFilter: any = [];
-        if (event.data.oprCD) {
-          searchFilter.push({
+      if (fieldName === "localSztp" && newValue) {
+        const searchFilter = [
+          {
             key: "oprCD",
             type: FilterOperationType.IContains,
             value: event.data.oprCD,
-          });
-        }
-
-        if (newValue) {
-          searchFilter.push({
+          },
+          {
             key: "localSztp",
             type: FilterOperationType.IContains,
             value: newValue,
-          });
-        }
+          },
+        ];
 
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            if (!validationErrors.includes("localSztp")) {
-              setValidationErrors((prev) => [...prev, "localSztp"]);
-            }
+            updateRowChanges({ isoSztp: null });
+            setValidationErrors((prev) => [...prev, "localSztp"]);
             toast.warning("Kích cỡ nội bộ không tồn tại");
-            isoSztp = "";
-            event.data.isoSztp = null;
-            event.api.refreshCells({
-              rowNodes: [event.node],
-              columns: ["isoSztp"],
-            });
             return;
-          } else if (res.data.data.length === 1) {
-            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
-            setValidationErrors((prev) =>
-              prev.filter((error) => error !== "localSztp")
-            );
-            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
-            const updatedRowData = rowData.map((row) => {
-              if (row.id === event.data.id) {
-                // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
-                return {
-                  ...row,
-                  isoSztp,
-                };
-              }
-              return row;
-            });
-
-            // Cập nhật dữ liệu vào bảng
-            setRowData(updatedRowData);
-            // Cập nhật changedValues
-            setChangedValues((prevChangedValues) => {
-              if (!id || newValue === null || newValue === "") {
-                return prevChangedValues;
-              }
-              const existingIndex = prevChangedValues.findIndex(
-                (item) => item.id === id
-              );
-
-              if (existingIndex !== -1) {
-                const updatedChangedValues = [...prevChangedValues];
-                updatedChangedValues[existingIndex] = {
-                  id,
-                  data: {
-                    ...updatedChangedValues[existingIndex].data,
-                    isoSztp,
-                  },
-                };
-                return updatedChangedValues;
-              } else {
-                return [
-                  ...prevChangedValues,
-                  {
-                    id,
-                    data: { isoSztp },
-                  },
-                ];
-              }
-            });
           }
+
+          const isoSztp = res.data.data[0]?.isoSztp || "";
+          updateRowChanges({ isoSztp });
+          setValidationErrors((prev) =>
+            prev.filter((error) => error !== "localSztp")
+          );
         } catch (error) {
           console.error("Error validating localSztp:", error);
+          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
       // Cập nhật mảng changedValues
@@ -1403,8 +1389,6 @@ const ContainerListChange: React.FC = () => {
     [
       // selectedValue,
       fetchFilteredLocalSZPTOptions,
-      validationErrors,
-      rowData,
       cntrClassOptions,
       stateModeOptions,
       methodOptions,
@@ -1415,6 +1399,9 @@ const ContainerListChange: React.FC = () => {
   );
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
+    if (gridRef.current) {
+      gridRef.current.api.stopEditing();
+    }
     //Kiểm tra tính hợp lệ của từng dòng trước khi lưu
     const invalidRows = editedRows.filter((row) => !validateRowData(row));
     if (invalidRows.length > 0) {
@@ -1519,10 +1506,12 @@ const ContainerListChange: React.FC = () => {
     }
   }, [
     shipYear,
+    editedRows,
     cargoOptions,
+    fetchData,
+    t,
     changedValues,
     cntrClassOptions,
-    editedRows.length,
     hangNoiNgoaiOptions,
     methodOptions,
     modeOptions,
