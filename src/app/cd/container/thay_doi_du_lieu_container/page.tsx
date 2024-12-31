@@ -149,7 +149,6 @@ const ContainerDataChange = () => {
       toast.warning("Block không được bỏ trống");
       return;
     }
-    console.log(value.cmStatus);
     if (value.cmStatus === "B" || value.cmStatus === "R") {
       if (value.dateIn !== null) {
         toast.warning("Vui lòng xóa ngày vào bãi trước khi ghi nhận");
@@ -209,7 +208,9 @@ const ContainerDataChange = () => {
       await updateChangeDataCntr(id, rest);
       toast.success("Update successfu");
     } catch (error: any) {
-      toast.error(error.response.data.message);
+      if (error.response.data.message === "GateMonitor not found") {
+        toast.error(t("error"));
+      }
     }
   };
   return (

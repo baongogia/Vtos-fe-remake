@@ -70,7 +70,7 @@ export const getShipSchedule = (shipKey?: string) => {
   return api.get(url);
 };
 
-export const updateShipSchedule = (id: string, data: dtoVesselSchedule) => {
+export const updateShipSchedule = (id: string, data: any) => {
   return api.put(`/v1/berth/xac-nhan-thong-tin-tau/${id}`, data);
 };
 

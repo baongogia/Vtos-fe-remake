@@ -1,6 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Col, Row, Button, Form, Steps } from "antd"; // Import Modal và InputNumber từ Ant Design
@@ -16,7 +22,11 @@ import "./index.scss";
 import { FaBackward } from "react-icons/fa";
 import { CiSaveDown2 } from "react-icons/ci";
 import { toast } from "react-toastify";
-import { getConfirmInfo, getShipSchedule, updateShipSchedule } from "@/services/berth/api";
+import {
+  getConfirmInfo,
+  getShipSchedule,
+  updateShipSchedule,
+} from "@/services/berth/api";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import dayjs from "dayjs";
 
@@ -39,8 +49,8 @@ type StepValues = {
 };
 
 const ConfirmShipInformation: React.FC = () => {
-  const t = useTranslations("ConfirmShipInformation"); // Use translations for ContainerStatus
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("ConfirmShipInformation"); // Use translations for ContainerStatus
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
   // const [shipSchedule, setShipSchedule] = useState<dtoVesselSchedule[]>([]);
@@ -51,6 +61,11 @@ const ConfirmShipInformation: React.FC = () => {
   const [currentStep, setCurrentStep] = useState<number>(0); // Bước đang active
   // const [finishedSteps, setFinishedSteps] = useState<boolean[]>([false, false, false]); // Trạng thái hoàn thành
   const [vesselScheduleID, setVesselScheduleID] = useState("");
+  const [statusHistory, setStatusHistory] = useState<(string | undefined)[]>(
+    []
+  );
+  const [enabledReturn, setEnabledReturn] = useState(false);
+  console.log(enabledReturn);
 
   const [values, setValues] = useState({
     step1: null,
@@ -64,54 +79,39 @@ const ConfirmShipInformation: React.FC = () => {
     step9: null,
   });
 
-  const fetchData = useCallback(
-    async (
-      shipCD?: string,
-      shipVoy?: string
-    ) => {
-      try {
-        const searchFilter: any = [];
-        const queryParams: any[] = [searchFilter];
-        if (shipCD !== undefined) {
-          queryParams.push(shipCD);
-        }
-        if (shipVoy !== undefined) {
-          queryParams.push(shipVoy);
-        }
-        const res = await getConfirmInfo(
-          ...queryParams
-        );
-        setRowData(res.data.data);
-      } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
+  const fetchData = useCallback(async (shipCD?: string, shipVoy?: string) => {
+    try {
+      const searchFilter: any = [];
+      const queryParams: any[] = [searchFilter];
+      if (shipCD !== undefined) {
+        queryParams.push(shipCD);
       }
-    }, []
-  );
+      if (shipVoy !== undefined) {
+        queryParams.push(shipVoy);
+      }
+      const res = await getConfirmInfo(...queryParams);
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  }, []);
 
   const onRowSelect = async () => {
     // Lấy dữ liệu dòng được chọn từ gridRef
     const selectedNodes = gridRef.current?.api.getSelectedNodes(); // Lấy các dòng được chọn
-    const selectedData = selectedNodes?.map(node => node.data); // Lấy dữ liệu của các dòng
-
+    const selectedData = selectedNodes?.map((node) => node.data); // Lấy dữ liệu của các dòng
     if (!selectedData || selectedData.length === 0) {
       console.error("Không có dòng nào được chọn.");
       return;
     }
-
     const rowData = selectedData[0]; // Chỉ lấy dòng đầu tiên (vì chỉ chọn 1 dòng)
-    // console.log("Dòng được chọn:", rowData);
-
     const shipKey = rowData.shipKey; // Lấy `shipKey` từ dòng được chọn
-    // console.log("ShipKey:", shipKey);
-
     if (shipKey) {
       setSelectedShipKey(shipKey);
       try {
         const responseShipSchedule = await getShipSchedule(shipKey); // Gọi API để lấy dữ liệu
         const scheduleData = responseShipSchedule.data;
         const vesselScheduleID = responseShipSchedule.data.id;
-        // console.log("Dữ liệu lịch tàu:", scheduleData);
-
         // Cập nhật form với dữ liệu từ API
         shipScheduleForm.setFieldsValue({
           etb: scheduleData.etb,
@@ -134,12 +134,12 @@ const ConfirmShipInformation: React.FC = () => {
           step1: scheduleData.etb || null,
           step2: scheduleData.etd || null,
           step3: scheduleData.ata || null,
-          step4: scheduleData.ata || null,
-          step5: scheduleData.ata || null,
-          step6: scheduleData.ata || null,
-          step7: scheduleData.ata || null,
-          step8: scheduleData.ata || null,
-          step9: scheduleData.ata || null,
+          step4: scheduleData.atb || null,
+          step5: scheduleData.atw || null,
+          step6: scheduleData.atwl || null,
+          step7: scheduleData.atc || null,
+          step8: scheduleData.atcd || null,
+          step9: scheduleData.atd || null,
         });
 
         // setShipSchedule([scheduleData]); // Cập nhật state `shipSchedule`
@@ -164,7 +164,7 @@ const ConfirmShipInformation: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "shipCD", headerName: t("vesselSchedule"), editable: false, },
+      { field: "shipCD", headerName: t("vesselSchedule"), editable: false },
       { field: "shipVoy", headerName: t("voy"), editable: false },
       { field: "status", headerName: t("status"), editable: false },
     ],
@@ -177,37 +177,87 @@ const ConfirmShipInformation: React.FC = () => {
       (lastIndex, value, index) => (value ? index : lastIndex),
       -1 // Bắt đầu từ -1 để xử lý trường hợp không có giá trị nào
     );
-  
-    setCurrentStep(lastCompletedIndex + 1); // Cập nhật bước tiếp theo cần hoàn thành 
+
+    setCurrentStep(lastCompletedIndex + 1); // Cập nhật bước tiếp theo cần hoàn thành
+    if (lastCompletedIndex + 1 > 2) {
+      setEnabledReturn(true);
+    } else {
+      setEnabledReturn(false);
+    }
   };
 
   // Hàm xử lý thay đổi ngày, cập nhật giá trị vào state
   const handleDateChange = (step: number, date: dayjs.Dayjs | null) => {
     const stepKey = `step${step}` as keyof StepValues; // Chỉ định kiểu rõ ràng
-// Cập nhật giá trị ngày vào state
-const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ cập nhật nếu có giá trị
+    // Cập nhật giá trị ngày vào state
+    const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null; // Chỉ cập nhật nếu có giá trị
     // Cập nhật giá trị ngày vào state (chuyển dayjs thành string nếu cần thiết)
     setValues((prev) => ({
       ...prev,
       [stepKey]: updatedValue,
     }));
+    const stepFieldMappingEntry = stepFieldMapping.find(
+      (item) => item.step === step - 1
+    );
+    setRowData((prev) =>
+      prev.map((row) => {
+        if (row.shipKey === selectedShipKey) {
+          const newStatus = stepFieldMappingEntry?.value ?? row.status;
+          setStatusHistory((prevHistory) => [
+            ...prevHistory,
+            row.status ?? undefined,
+          ]);
+
+          return {
+            ...row,
+            status: newStatus,
+          };
+        }
+        return row;
+      })
+    );
 
     // Đồng thời cập nhật giá trị này vào form
-  const stepFieldMappingKey = stepFieldMapping.find((item) => item.step === step)?.field;
-  if (stepFieldMappingKey) {
-    shipScheduleForm.setFieldsValue({
-      [stepFieldMappingKey]: updatedValue,
-    });
-  }
+    const stepFieldMappingKey = stepFieldMapping.find(
+      (item) => item.step === step
+    )?.field;
+    if (stepFieldMappingKey) {
+      shipScheduleForm.setFieldsValue({
+        [stepFieldMappingKey]: updatedValue,
+      });
+    }
 
     // Cập nhật bước cuối cùng đã hoàn thành
     setLastCompletedStep();
   };
 
   const handleBackInput = () => {
-    // const stepKey = `step${currentStep}`;
     // setValues((prev) => ({ ...prev, [stepKey]: null }));
-    if (currentStep > 0) setCurrentStep(currentStep - 1);
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+
+    const currentFieldStep = stepFieldMapping.find(
+      (item) => item.step === currentStep
+    );
+    if (currentFieldStep) {
+      const stepKey = `step${currentFieldStep.step}` as keyof StepValues;
+      setValues((prev) => ({ ...prev, [stepKey]: null }));
+    }
+    setRowData((prev) =>
+      prev.map((row) => {
+        if (row.shipKey === selectedShipKey && statusHistory.length > 0) {
+          const lastStatus = statusHistory[statusHistory.length - 1];
+          // Xóa trạng thái cuối cùng khỏi lịch sử
+          setStatusHistory((prevHistory) => prevHistory.slice(0, -1));
+          return {
+            ...row,
+            status: lastStatus,
+          };
+        }
+        return row;
+      })
+    );
   };
 
   useEffect(() => {
@@ -225,58 +275,75 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
         step9: null,
       });
       setCurrentStep(0);
+      setStatusHistory([]);
     }
   }, [selectedShipKey]);
 
   const handleSave = async () => {
     try {
-      // Lấy dữ liệu từ form
-      const formData = shipScheduleForm.getFieldsValue();
+      const formData = shipScheduleForm.getFieldsValue(); // Lấy dữ liệu form
+      delete formData.alongside;
+      delete formData.berthNo;
+      delete formData.fromPos;
+      delete formData.toPos;
+      const stepsData = Object.entries(values).reduce((acc, [key, value]) => {
+        const fieldMapping = stepFieldMapping.find(
+          (item) => `step${item.step + 1}` === key
+        );
+        if (fieldMapping) {
+          acc[fieldMapping.field] = value;
+        }
+        return acc;
+      }, {} as Record<string, string | null>);
 
-      // Kết hợp dữ liệu từ values (steps)
-    const stepsData = Object.entries(values).reduce((acc, [key, value]) => {
-      const fieldMapping = stepFieldMapping.find((item) => `step${item.step + 1}` === key);
-      if (fieldMapping) {
-        acc[fieldMapping.field] = value;
-      }
-      return acc;
-    }, {} as Record<string, string | null>);
-
-      // // Kiểm tra xem vesselScheduleID có hợp lệ không
-      // if (!vesselScheduleID) {
-      //   toast.error(mes("error.undefineUpdateID"));
-      //   return;
-      // }
-
-      // Đảm bảo shipKey và status không thay đổi
+      // Gộp dữ liệu form và steps
       const updatedData = {
-        ...formData, // Dữ liệu form
+        ...formData,
         ...stepsData,
-        shipKey: selectedShipKey, // Giữ nguyên giá trị shipKey
-        // status: shipSchedule[0]?.status || "D", 
+        shipKey: selectedShipKey, // Bắt buộc giữ nguyên shipKey
       };
 
-      // Kiểm tra ID hợp lệ
-    if (!vesselScheduleID) {
-      toast.error(mes("error.undefineUpdateID"));
-      return;
-    }
+      // Chỉ lấy các trường thay đổi
+      const originalData = rowData.find(
+        (row) => row.shipKey === selectedShipKey
+      );
+      const changedFields = Object.entries(updatedData).reduce<
+        Record<string, any>
+      >((acc, [key, value]) => {
+        if (value !== (originalData as Record<string, any>)?.[key]) {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
 
-      // Gửi yêu cầu cập nhật đến API
-      const response = await updateShipSchedule(vesselScheduleID, updatedData);
+      // Convert các trường ngày thành ISO string
+      const payload = Object.entries(changedFields).reduce(
+        (acc, [key, value]) => {
+          acc[key] =
+            value && dayjs(value).isValid()
+              ? dayjs(value).toISOString()
+              : value;
+          return acc;
+        },
+        {} as Record<string, any>
+      );
+      if (selectedShipKey) {
+        payload.shipKey = selectedShipKey;
+      }
 
-      // Kiểm tra phản hồi từ API
+      // Gửi dữ liệu cập nhật
+      const response = await updateShipSchedule(vesselScheduleID, payload);
+
       if (response && response.status === 200) {
         toast.success(mes("success.updateInfor"));
       } else {
         throw new Error(response?.data?.message || "Không rõ lỗi");
       }
     } catch (error: any) {
-      // Log lỗi và hiển thị thông báo
       console.error("Lỗi khi cập nhật lịch tàu:", error);
       toast.error(
         mes("error.updateInfor") +
-        (error.response?.data?.message || error.message || "Không rõ lỗi")
+          (error.response?.data?.message || error.message || "Không rõ lỗi")
       );
     }
   };
@@ -284,11 +351,12 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
   const renderDescription = (step: number) => {
     const stepKey = `step${step + 1}` as keyof StepValues; // Chỉ định kiểu rõ ràng cho stepKey
     const currentValue = values[stepKey]; // Lấy giá trị tương ứng của step từ values
+    
     const isEditable = currentStep === step; // Kiểm tra xem step hiện tại có thể chỉnh sửa không
 
     return isEditable ? (
       <CdatePicker
-      value={currentValue ? dayjs(currentValue) : null} // Đảm bảo chuyển đổi về `dayjs` nếu có giá trị
+        value={currentValue ? dayjs(currentValue) : null} // Đảm bảo chuyển đổi về `dayjs` nếu có giá trị
         // value={currentValue || null} // Sử dụng dayjs để đảm bảo giá trị hợp lệ
         label="Chọn ngày"
         showTime
@@ -296,22 +364,26 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
         placeholder="Chọn ngày..."
         style={{ width: "100%", height: "36px", border: "none" }}
         onChange={(date: any) => handleDateChange(step + 1, date)} // Truyền số bước (step + 1)
-        />
+      />
     ) : (
-      <span>{currentValue || "Chưa có giá trị"}</span> // Chuyển đổi ngày thành string khi hiển thị
+      <span>
+        {currentValue
+          ? dayjs(currentValue).format("YYYY/MM/DD hh:mm:ss A")
+          : "Chưa có giá trị"}
+      </span> // Chuyển đổi ngày thành string khi hiển thị
     );
   };
 
   const stepFieldMapping = [
     { step: 0, field: "etb" },
     { step: 1, field: "etd" },
-    { step: 2, field: "ata" },
-    { step: 3, field: "atb" },
-    { step: 4, field: "atsd" },
-    { step: 5, field: "atfd" },
-    { step: 6, field: "atsl" },
-    { step: 7, field: "atfl" },
-    { step: 8, field: "atd" },
+    { step: 2, field: "ata", value: "A" },
+    { step: 3, field: "atb", value: "B" },
+    { step: 4, field: "atw", value: "W" },
+    { step: 5, field: "atwl" },
+    { step: 6, field: "atc" },
+    { step: 7, field: "atcd", value: "C" },
+    { step: 8, field: "atd", value: "D" },
   ];
 
   // const getFieldForStep = (step: number) => {
@@ -364,12 +436,9 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
                     style={{
                       display: "flex",
                       width: "100%",
-                      // justifyContent: "space-between",
-                      // gap: "12px",
                     }}
                     layout="inline"
                   >
-                    {/* <Row gutter={12} style={{  }}> */}
                     <Col className="gutter-row" style={{ width: "43%" }}>
                       <Form.Item name="shipCD">
                         <CInputLabel label={t("shipID")} />
@@ -399,7 +468,6 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
                         <AiOutlineLoading3Quarters size={20} /> {t("query")}
                       </Button>
                     </Col>
-                    {/* </Row> */}
                   </Form>
                 </div>
               </>
@@ -429,7 +497,7 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
                     maxRowsVisible={11}
                     columnFlex={1}
                     onSelectionChanged={onRowSelect} // Gọi hàm khi thay đổi dòng được chọn
-                    />
+                  />
                 </div>
               </>
             }
@@ -441,7 +509,7 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-          // onValuesChange={handleFormChange}
+            // onValuesChange={handleFormChange}
           >
             <Row gutter={[12, 12]}>
               <div className="titleForm">
@@ -459,7 +527,15 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={12} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <Col
+                className="gutter-row"
+                span={12}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "12px",
+                }}
+              >
                 <Col className="gutter-row">
                   <Form.Item name="berthNo">
                     <CInputLabel label={t("berthNo")} disabled />
@@ -468,7 +544,6 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
                 <Col className="gutter-row">
                   <Form.Item name="alongside">
                     <Cselect
-                      // placeholder={t("selectBlock")}
                       style={{ width: "100%" }}
                       options={[
                         {
@@ -500,13 +575,13 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
                 {/* </div> */}
               </Col>
 
-
               <Col className="gutter-row" span={14}></Col>
               <Col className="gutter-row" span={6}>
                 <Form.Item name="backInput">
                   <Button
                     className="btn-query"
                     type="default"
+                    disabled={!enabledReturn}
                     style={{
                       width: "100%",
                       padding: "17px",
@@ -517,6 +592,7 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
                       color: "#FFFFFF",
                       whiteSpace: "nowrap",
                       flexShrink: 0,
+                      opacity: enabledReturn ? 1 : 0.5,
                     }}
                     onClick={handleBackInput} // Gọi hàm xử lý
                   >
@@ -542,7 +618,6 @@ const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null;// Chỉ c
                       flexShrink: 0,
                     }}
                     onClick={handleSave}
-                  // disabled={!isFormValid}
                   >
                     <CiSaveDown2 size={20} />
                     {t("save")}

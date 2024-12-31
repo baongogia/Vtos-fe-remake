@@ -130,14 +130,11 @@ const CBayRowTierSelect: React.FC<MySelectProps> = ({
         onBlur={() => setIsFocused(false)}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
-        value={mode === "multiple" ? selectedValues : value} // Xử lý giá trị theo mode
-        onChange={(val) =>
-          handleChange(
-            mode === "multiple"
-              ? (val as (string | null)[])
-              : (val as string | null)
-          )
-        }
+        value={value === null ? "*" : value} // Xử lý giá trị theo mode
+        onChange={(val, option) => {
+          setIsLabelFloating(!!val || val === null);
+          onChange?.(val === null ? null : val, option);
+        }}
         placeholder={placeholder}
         disabled={disabled}
         style={style}
