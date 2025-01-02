@@ -18,7 +18,7 @@ import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, message, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/es/checkbox";
 import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";

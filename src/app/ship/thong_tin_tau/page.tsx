@@ -7,6 +7,7 @@ import "./index.scss";
 import Cselect from "@/components/basicUI/Cselect";
 import { useTranslations } from "next-intl";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import CShipSelect from "@/components/basicUI/CapiSelect/ShipNameSelect";
 export default function InformationShip() {
   const [form] = Form.useForm();
   const [isFormValid, setIsFormValid] = useState(false);
@@ -41,11 +42,7 @@ export default function InformationShip() {
                     { required: true, message: t("please_select_ship_code") },
                   ]}
                 >
-                  <Cselect
-                    label={t("ship_code")}
-                    allowClear
-                    options={[{ value: "demo", label: "Demo" }]}
-                  />
+                  <CShipSelect label={t("ship_code")} allowClear />
                 </Form.Item>
               </Col>
               <Col span={6}>
