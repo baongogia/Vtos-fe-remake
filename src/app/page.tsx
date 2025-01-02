@@ -187,9 +187,26 @@ const Login = () => {
         </div>
         {/* Form */}
         <div className={`login_form ${openCategory ? "slide" : ""}`}>
-          <p className="login_form__title">
-            <span>vietnam terminal operation system</span>
-          </p>
+          <svg
+            className="text-stroke"
+            viewBox="0 0 640 100"
+            width="100%"
+            height="50%"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <text
+              className="text login_form__title"
+              x="50%"
+              y="90%"
+              dominantBaseline="middle"
+              textAnchor="middle"
+              textLength="100%"
+              lengthAdjust="spacingAndGlyphs"
+            >
+              vietnam terminal operation system
+            </text>
+          </svg>
+
           {/* Login form */}
           <Form
             form={signInForm}

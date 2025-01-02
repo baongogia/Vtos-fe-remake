@@ -104,14 +104,6 @@
       font-size: 1.36vw;
       flex-grow: 1;
       font-weight: bold;
-      line-height: 1.5rem;
-      // background-image: url("https://www.porttechnology.org/wp-content/uploads/2023/08/iStock-1477430841-2.jpg");
-      text-shadow: 2px 2px 0px #d5d5d5, 4px 4px 0px rgba(0, 0, 0, 0.2);
-      color: #2c86ff;
-      background-position: center;
-      background-size: cover;
-      -webkit-background-clip: text;
-      background-clip: text;
       text-transform: uppercase;
     }
   }
@@ -341,6 +333,43 @@
     }
   }
 }
+// Text
+.text-stroke .text {
+  font-size: 1.36vw;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.text-stroke {
+  letter-spacing: 4px;
+  fill: none;
+  stroke: #000000;
+  stroke-width: 1;
+  stroke-dasharray: 100%;
+  stroke-dashoffset: 100%;
+  animation: textStrokeAnim 4s linear both;
+  animation-iteration-count: 1;
+}
+
+@keyframes textStrokeAnim {
+  0% {
+    stroke-dasharray: 100%;
+    stroke-dashoffset: 100%;
+    fill: #0000;
+  }
+  95% {
+    stroke-dasharray: 0%;
+    stroke-dashoffset: 90%;
+    fill: #0000;
+  }
+  100% {
+    stroke-dasharray: 0%;
+    stroke-dashoffset: 0%;
+    fill: #0080ff;
+    filter: drop-shadow(2px 2px 1.5px #ffffff);
+  }
+}
+
 /* KEYFRAMES */
 @-webkit-keyframes animateBubble {
   0% {

@@ -42,40 +42,44 @@ const ChooseCategory = () => {
     localStorage.setItem(`activeIndex_${category}`, "0");
     const storageEvent = new Event("localStorageUpdate");
     window.dispatchEvent(storageEvent);
+    const navigate = (url: string) => {
+      setTimeout(() => setLoadingModule(null), 2000);
+      window.location.href = url;
+    };
     switch (module) {
       case "SHIP":
-        window.location.href = "/ship";
+        navigate("/ship");
         break;
       case "CA":
-        window.location.href = "/ca";
+        navigate("/ca");
         break;
       case "OM":
-        window.location.href = "/om";
+        navigate("/om");
         break;
       case "MC":
-        window.location.href = "/mc";
+        navigate("/mc");
         break;
       case "YARD":
-        window.location.href = "/yard";
+        navigate("/yard");
         break;
       case "CD":
-        window.location.href = "/cd";
+        navigate("/cd");
         break;
       case "BERTH":
-        window.location.href = "/berth";
+        navigate("/berth");
         break;
       case "HIS":
-        window.location.href = "/his";
+        navigate("/his");
         break;
       case "RP":
-        window.location.href = "/rp";
+        navigate("/rp");
         break;
       case "EDI":
-        window.location.href = "/edi";
+        navigate("/edi");
         break;
       case "SA":
         document.cookie = `_url=/sa/nguoi_dung; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
-        window.location.href = "/sa/nguoi_dung";
+        navigate("/sa/nguoi_dung");
         break;
       default:
         console.log("No matching module");
