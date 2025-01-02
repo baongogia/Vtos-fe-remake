@@ -10,7 +10,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
-import { getService, updateService } from "@/services/berth/api";
+import { getService } from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Modal, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
@@ -24,7 +24,8 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { ColDef } from "@ag-grid-community/core";
 import { dtoNoticeVesselServiceDtl } from "@/model/ca/noticeVesselServiceDtl/noticeVesselServiceDtl";
-import { addNoticeVesselServiceDtl } from "@/services/ca/api";
+// import { addNoticeVesselServiceDtl } from "@/services/ca/api";
+import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
 
 function TrainService() {
   const t = useTranslations("TrainService");
@@ -46,7 +47,7 @@ function TrainService() {
   // const [rowStatus, setRowStatus] = useState<
   //   Map<string, { isSaved: boolean; isError: boolean }>
   // >(new Map());
-  const [editedRows, setEditedRows] = useState<dtoNoticeVesselServiceDtl[]>([]); // Track các dòng đã được chỉnh sửa
+  // const [editedRows, setEditedRows] = useState<dtoNoticeVesselServiceDtl[]>([]); // Track các dòng đã được chỉnh sửa
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -244,109 +245,51 @@ function TrainService() {
     }
   }, [ship, shipInforForm]);
 
-  const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
-      // // Loại bỏ các bản ghi trùng lặp trong editedRows (chỉ giữ bản ghi cuối cùng theo code)
-      // const uniqueEditedRows = editedRows.reduce((acc, row) => {
-      //   const exists = acc.some((r) => r.noticeVesselServiceCD === row.noticeVesselServiceCD);
-      //   if (!exists) acc.push(row);
-      //   return acc;
-      // }, [] as dtoNoticeVesselServiceDtl[]);
+  // const onSave = useCallback(async () => {
+  //   const newRows = rowData.filter(row => row.isNew); // Lọc các dòng mới
+  //   const updatedRows = rowData.filter(row => row.isUpdated && !row.isNew); // Lọc các dòng đã chỉnh sửa
   
-      // // Kiểm tra trùng lặp với rowDataTemp
-      // const duplicateRows = uniqueEditedRows.filter((row) =>
-      //   rowDataTemp.some(
-      //     (existingRow) =>
-      //       existingRow.noticeVesselServiceCD === row.noticeVesselServiceCD &&
-      //       !row.id && // Nếu không có id, tức là bản ghi mới
-      //       existingRow !== row
-      //   )
-      // );
+  //   try {
+  //     // Xử lý thêm mới (POST)
+  //     if (newRows.length > 0) {
+  //       await Promise.all(
+  //         newRows.map(async (row) => {
+  //           const payload = {
+  //             noticeVesselServiceCD: row.noticeVesselServiceCD,
+  //             cjModeName: row.cjModeName,
+  //             cjModeSL: row.cjModeSL,
+  //             cjModeCD: row.cjModeCD,
+  //           };
+  //           await addNoticeVesselServiceDtl(payload); // Gọi API thêm mới
+  //         })
+  //       );
+  //       toast.success(mes("success.addedRows", { count: newRows.length }));
+  //     }
   
-      // if (duplicateRows.length > 0) {
-      //   setValidationErrors(
-      //     duplicateRows.map((row) => mes("duplicateID", { id: row.noticeVesselServiceCD }))
-      //   );
-      //   toast.error(mes("error.duplicateIDs"));
-      //   return;
-      // }
+  //     // Xử lý cập nhật (PUT)
+  //     if (updatedRows.length > 0) {
+  //       await Promise.all(
+  //         updatedRows.map(async (row) => {
+  //           const payload = {
+  //             shipKey: row.shipKey,
+  //             note: row.note,
+  //             roiCauRaPhao: row.roiCauRaPhao,
+  //             fromDate: row.fromDate,
+  //             toDate: row.toDate,
+  //           };
+  //           await updateService(row.id, payload); // Gọi API cập nhật
+  //         })
+  //       );
+  //       toast.success(mes("success.updatedRows", { count: updatedRows.length }));
+  //     }
   
-      // Phân loại dòng mới và dòng cập nhật
-      const newRows = uniqueEditedRows.filter((row) => !row.id); // Bản ghi mới không có id
-      const updatedRows = uniqueEditedRows.filter((row) => row.id); // Bản ghi có id
+  //     // Làm mới dữ liệu
+  //     fetchDataCus();
+  //   } catch (error: any) {
+  //     toast.error(mes("error.saveChanges", { error: error.message }));
+  //   }
+  // }, [rowData, mes, fetchDataCus]);
   
-      try {
-        // Xử lý thêm mới (POST)
-        if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              const postData = {
-                noticeVesselServiceCD: row.noticeVesselServiceCD,
-                cjModeName: row.cjModeName,
-                cjModeSL: row.cjModeSL,
-                cjModeCD: row.cjModeCD,
-              };
-              await addNoticeVesselServiceDtl(postData); // Gọi API POST
-            })
-          );
-          toast.success(mes("success.newRowsAdded", { count: newRows.length }));
-        }
-  
-        // Xử lý cập nhật (PUT)
-        if (updatedRows.length > 0) {
-          await Promise.all(
-            updatedRows.map(async (row) => {
-              const putData = {
-                id: row.id,
-                noticeVesselServiceCD: row.noticeVesselServiceCD,
-                shipKey: row.shipKey,
-                nationCD: row.nationCD,
-                tName: row.tName,
-                agency: row.agency,
-                eta: row.eta,
-                nLoa: row.nLoa,
-                nGrt: row.nGrt,
-                nDwt: row.nDwt,
-                atwd: row.atwd,
-                atwl: row.atwl,
-                atcd: row.atcd,
-                atcl: row.atcl,
-                cjModeName: row.cjModeName,
-                cjModeSL: row.cjModeSL,
-                cjModeCD: row.cjModeCD,
-              };
-              await updateService(row.id, putData); // Gọi API PUT
-            })
-          );
-          toast.success(mes("success.rowsUpdated", { count: updatedRows.length }));
-        }
-  
-        // Cập nhật state rowData sau khi lưu thành công
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            uniqueEditedRows.some((editedRow) => editedRow.noticeVesselServiceCD === row.noticeVesselServiceCD)
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
-  
-        // Reset state sau khi xử lý xong
-        setEditedRows([]);
-        setValidationErrors([]);
-        fetchDataCus(); // Làm mới dữ liệu
-        console.log(postData);
-        
-      } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
-      }
-    } else {
-      toast.info(mes("info.noChanges"));
-    }
-  }, [editedRows, mes, fetchDataCus]);
-  
-
   return (
     <div className="trainService-area">
       <Modal
@@ -387,12 +330,12 @@ function TrainService() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: 12,
+                  // gap: 12,
                   paddingBottom: 12,
                 }}
                 className=""
               >
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
                   <Col span={8}>
                     <Form.Item name="shipKey" style={{ width: "100%" }}>
                       <InputShip onSelectShip={(selectedShip: dtoVesselSchedule) => {
@@ -409,13 +352,13 @@ function TrainService() {
                         padding: "17px",
                         border: "1px solid #EFB008",
                         borderRadius: "4px",
-                        marginLeft: 25,
                         fontWeight: "bold",
                         backgroundColor: "white",
                         textAlign: "center",
                         color: "#EFB008",
                         whiteSpace: "nowrap",
                         flexShrink: 0,
+                        width: "100%"
                       }}
                       onClick={handleQuery}
                     >
@@ -423,13 +366,20 @@ function TrainService() {
                     </Button>
                   </Col>
                 </div>
-                <div style={{ width: "100%" }}>
+                <div style={{ width: "100%", marginBottom: "12px" }}>
                   <h4>{t("services")}</h4>
                 </div>
 
                 <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ width: "42%", display: "flex", gap: "12px", alignItems: "center" }}>
-                    <div style={{ width: "31%", alignContent: "center" }}>
+                  <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                  <div style={{ width: "37%" }}>
+                    <Form.Item name="solution">
+                      <CSolutionSelect
+                        style={{ width: "100%", height: "36px" }}
+                        label={t("solution")} />
+                    </Form.Item>
+                  </div>
+                    <div style={{ width: "26%", alignContent: "center" }}>
                       <CcheckBox
                         checked={createdAtCheck.createdAt}
                         onChange={() => handleDateChange("createdAt")}
@@ -437,7 +387,7 @@ function TrainService() {
                         {t("unberthToBuoy")}
                       </CcheckBox>
                     </div>
-                    <div style={{ width: "69%" }}>
+                    <div style={{ width: "37%" }}>
                       <Form.Item name="filterDateRange" style={{ width: "100%" }}>
                         <CRangePicker
                           placeholder={[t("fromDate"), t("toDate")]}
@@ -463,7 +413,7 @@ function TrainService() {
                     <ActionButtons
                       onAdd={addRow}
                       onDelete={() => console.log("Delete")}
-                      onSave={onSave}
+                      onSave={() => console.log("Save")}
                       rowSelected={0}
                     />
                   </div>
