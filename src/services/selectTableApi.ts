@@ -21,14 +21,14 @@ export const getLocalSZPT = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/cntr-sztp-map?${queryString}`);
 };
-// Hãng khai thác
+// service
 export const getService = () => {
   return api.get(`/v1/category/find-lane-cd`);
 };
 
 // Hãng khai thác
-export const getOPRMain = () => {
-  return api.get(`/v1/category/find-opr`);
+export const getOPRMain = (opption: string) => {
+  return api.get(`/v1/category/find-opr?filterBy=${opption}`);
 };
 
 //Danh sách bến
@@ -76,7 +76,7 @@ export const getModeTable = () => {
 };
 //Phương án giao nhận (xài chung với phương án ra)
 export const getMethodTable = () => {
-  return api.get(`/v1/category/delivery-mode`);
+  return api.get(`/v1/category/delivery-method`);
 };
 //Phương thức giao nhận
 export const getDeliveryMethod = () => {
@@ -140,7 +140,7 @@ export const getVesselYear = (shipCD: string) => {
 };
 
 //Chuyến tàu theo tàu + năm
-export const getVesselVoy = (shipCD: string, shipYear: number) => {
+export const getVesselVoy = (shipCD: string, shipYear: string) => {
   return api.get(`/v1/om/calling-seq?shipCD=${shipCD}&shipYear=${shipYear}`);
 };
 

@@ -10,8 +10,6 @@ export const validateField = (
   cntrNo?: string | undefined,
   type: "string" | "number" | "boolean" = "string"
 ): boolean => {
-  console.log(value);
-
   if (required && (!value || value.trim() === "")) {
     toast.error(`${field} không được để trống `);
     return false;

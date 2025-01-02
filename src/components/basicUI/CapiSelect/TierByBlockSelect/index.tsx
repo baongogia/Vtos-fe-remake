@@ -54,7 +54,6 @@ const CBayRowTierSelect: React.FC<MySelectProps> = ({
 }) => {
   const [allData, setAllData] = useState<DataItem[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>([]);
 
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
@@ -97,25 +96,25 @@ const CBayRowTierSelect: React.FC<MySelectProps> = ({
     setIsLabelFloating(!!value || value === null);
   }, [value]);
 
-  const handleChange = (selected: string | null | (string | null)[]) => {
-    if (Array.isArray(selected)) {
-      // Chế độ multiple
-      if (selected.includes(null)) {
-        // Nếu chọn '*', chỉ trả về null
-        setSelectedValues([null]);
-        onChange?.([null], null);
-      } else {
-        // Nếu không chọn '*', xử lý các giá trị còn lại
-        const filteredValues = selected.filter((val) => val !== null);
-        setSelectedValues(filteredValues);
-        onChange?.(filteredValues, null);
-      }
-    } else {
-      // Chế độ single
-      setSelectedValues([selected]);
-      onChange?.([selected], null);
-    }
-  };
+  // const handleChange = (selected: string | null | (string | null)[]) => {
+  //   if (Array.isArray(selected)) {
+  //     // Chế độ multiple
+  //     if (selected.includes(null)) {
+  //       // Nếu chọn '*', chỉ trả về null
+  //       setSelectedValues([null]);
+  //       onChange?.([null], null);
+  //     } else {
+  //       // Nếu không chọn '*', xử lý các giá trị còn lại
+  //       const filteredValues = selected.filter((val) => val !== null);
+  //       setSelectedValues(filteredValues);
+  //       onChange?.(filteredValues, null);
+  //     }
+  //   } else {
+  //     // Chế độ single
+  //     setSelectedValues([selected]);
+  //     onChange?.([selected], null);
+  //   }
+  // };
   const [isFocused, setIsFocused] = useState(false);
   return (
     <div

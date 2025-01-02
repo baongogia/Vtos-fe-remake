@@ -21,15 +21,15 @@ import {
   getCargoTypeTable,
   getCMD,
   getCntrClass,
-  getDeliveryMethod,
   getDMGTable,
   getFPODTable,
   getLocalSZPT,
+  getMethodTable,
   getModeTable,
   getOPR,
   getPODTable,
   getPORTCDTable,
-  getTransitMode,
+  getTransitMode
 } from "@/services/selectTableApi";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -52,9 +52,9 @@ const ProductManifest: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("ProductManifest");
   const gridRef = useRef<AgGridReact>(null);
+  const isActionRef = useRef("");
   // State
   const [isClient, setIsClient] = useState(false);
-  const [isAction, setisAction] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -66,8 +66,8 @@ const ProductManifest: React.FC = () => {
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
   const [fe] = useState([
-    { code: "F", value: "Full" },
-    { code: "E", value: "Empty" },
+    { value: "F", label: "Full" },
+    { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
     { value: "L", label: "Hàng nội" },
@@ -135,26 +135,22 @@ const ProductManifest: React.FC = () => {
 
       const portCd = await getPORTCDTable();
       const ports = portCd.data.map((item: any) => item.portCD);
-      const enhancedPort = ["", ...ports];
-      setPortCDOptions(enhancedPort);
+      setPortCDOptions(ports);
 
       const pod = await getPODTable();
       const pods = pod.data.map((item: any) => item.portCD);
-      const enhancedPod = ["", ...pods];
-      setPodOptions(enhancedPod);
+      setPodOptions(pods);
 
       const fPod = await getFPODTable();
       const fPods = fPod.data.map((item: any) => item.portCD);
-      const enhancedfPod = ["", ...fPods];
-      setFPodOptions(enhancedfPod);
+      setFPodOptions(fPods);
 
       const cargoType = await getCargoTypeTable();
       const cargoTypes = cargoType.data.data.map((item: any) => ({
         label: item.description, // Hiển thị tên
         value: item.code, // Lưu mã
       }));
-      const enhancedCargoTypess = [{ value: null, lable: "" }, ...cargoTypes];
-      setCargoOptions(enhancedCargoTypess);
+      setCargoOptions(cargoTypes);
 
       const commodity = await getCMD();
       const commoditys = commodity.data.data.map((item: any) => item.cmdName);
@@ -165,32 +161,28 @@ const ProductManifest: React.FC = () => {
         label: item.cjModeName, // Hiển thị tên
         value: item.cjModeCD, // Lưu mã
       }));
-      const enhancedModes = [{ value: null, lable: "" }, ...modes];
-      setModeOptions(enhancedModes);
+      setModeOptions(modes);
 
-      const method = await getDeliveryMethod();
+      const method = await getMethodTable();
       const methods = method.data.data.map((item: any) => ({
         label: item.dMethodName, // Hiển thị tên
         value: item.dMethodCD, // Lưu mã
       }));
-      const enhancedMethods = [{ value: null, lable: "" }, ...methods];
-      setMethodOptions(enhancedMethods);
+      setMethodOptions(methods);
 
       const cntrClass = await getCntrClass();
       const cntrClasss = cntrClass.data.data.map((item: any) => ({
         label: item.className, // Hiển thị tên
         value: item.classCode, // Lưu mã
       }));
-      const enhancedCntrClasss = [{ value: null, lable: "" }, ...cntrClasss];
-      setCntrClassOptions(enhancedCntrClasss);
+      setCntrClassOptions(cntrClasss);
 
       const transitMode = await getTransitMode();
       const transitModes = transitMode.data.data.map((item: any) => ({
         label: item.transitName, // Hiển thị tên
         value: item.transitCD, // Lưu mã
       }));
-      const enhanceTransitModes = [{ value: null, lable: "" }, ...transitModes];
-      setTransitModes(enhanceTransitModes);
+      setTransitModes(transitModes);
       const searchFilter: any = [];
       searchFilter.push({
         key: "gnrlType",
@@ -202,8 +194,7 @@ const ProductManifest: React.FC = () => {
         label: item.gnrlNm, // Hiển thị tên
         value: item.gnrlCode, // Lưu mã
       }));
-      const enhancedDmgs = [{ value: null, lable: "" }, ...dmgs];
-      setDmgOptions(enhancedDmgs);
+      setDmgOptions(dmgs);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -258,15 +249,13 @@ const ProductManifest: React.FC = () => {
 
         setrowDataTemp(data);
         setRowData(data);
-        fetchAllOptions();
-        if (!isAction) {
+        if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind"));
+            toast.warning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs"));
+            toast.success(mes("successs")); // Tải dữ liệu thành công
           }
         }
-        setisAction(false);
         setEditedRows([]);
         setDuplicateCusIDs([]);
         setChangedValues([]);
@@ -274,10 +263,11 @@ const ProductManifest: React.FC = () => {
         toast.error(error.response?.data || "Failed to fetch data");
       }
     },
-    [mes, selectedShipKey, isAction]
+    [mes, selectedShipKey]
   );
 
   const onFinish = (values: FormValues) => {
+    isActionRef.current = "";
     fetchDataCus(values.blNo, values.pol);
   };
 
@@ -368,6 +358,7 @@ const ProductManifest: React.FC = () => {
       }
     };
 
+    fetchAllOptions();
     fetchInitialLocalSztp();
   }, []); // Chỉ gọi một lần khi component được mount
 
@@ -706,13 +697,13 @@ const ProductManifest: React.FC = () => {
         field: "status",
         headerName: t("feType"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: fe.map((item) => item.code),
+          values: fe,
         },
         valueFormatter: (params) => {
-          const found = fe.find((item) => item.code === params.value);
-          return found ? found.value : params.value;
+          const found = fe.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
       },
       {
@@ -738,7 +729,7 @@ const ProductManifest: React.FC = () => {
         field: "pol",
         headerName: t("portOfLoading"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
         },
@@ -746,7 +737,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "pod",
         headerName: t("pod"),
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
         },
@@ -754,7 +745,7 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "fpod",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
         },
@@ -766,9 +757,9 @@ const ProductManifest: React.FC = () => {
         // headerClass: "header-with-asterisk",
         headerName: t("cjModeCD"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: modeOptions.map((item) => item.value),
+          values: modeOptions,
         },
         valueFormatter: (params) => {
           const found = modeOptions.find((item) => item.value === params.value);
@@ -780,9 +771,9 @@ const ProductManifest: React.FC = () => {
         // headerClass: "header-with-asterisk",
         headerName: t("dMethodCD"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: methodOptions.map((item) => item.value),
+          values: methodOptions,
         },
         valueFormatter: (params) => {
           const found = methodOptions.find(
@@ -795,9 +786,9 @@ const ProductManifest: React.FC = () => {
         field: "cusCD",
         headerName: t("CusID"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: ownerOptions.map((item) => item.value),
+          values: ownerOptions,
         },
         valueFormatter: (params) => {
           const found = ownerOptions.find(
@@ -811,9 +802,9 @@ const ProductManifest: React.FC = () => {
         // headerClass: "header-with-asterisk",
         headerName: t("cargoTypeCD"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: cargoOptions.map((item) => item.value),
+          values: cargoOptions,
         },
         valueFormatter: (params) => {
           const found = cargoOptions.find(
@@ -847,9 +838,9 @@ const ProductManifest: React.FC = () => {
         // headerClass: "header-with-asterisk",
         headerName: t("cntrClass"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: cntrClassOptions.map((item) => item.value),
+          values: cntrClassOptions,
         },
         valueFormatter: (params) => {
           const found = cntrClassOptions.find(
@@ -861,9 +852,9 @@ const ProductManifest: React.FC = () => {
       {
         field: "isLocal",
         // headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: hangNoiNgoaiOptions.map((item) => item.value),
+          values: hangNoiNgoaiOptions,
         },
         valueFormatter: (params) => {
           const found = hangNoiNgoaiOptions.find(
@@ -884,9 +875,9 @@ const ProductManifest: React.FC = () => {
       { field: "sttMnf", headerName: t("sttMnf"), editable: true },
       {
         field: "transistCD",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: transitMode.map((item) => item.value),
+          values: transitMode,
         },
         valueFormatter: (params) => {
           const found = transitMode.find((item) => item.value === params.value);
@@ -900,9 +891,9 @@ const ProductManifest: React.FC = () => {
         // headerClass: "header-with-asterisk",
         headerName: t("terminalCD"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: dmgOptions.map((item) => item.value),
+          values: dmgOptions,
         },
         valueFormatter: (params) => {
           const found = dmgOptions.find((item) => item.value === params.value);
@@ -1014,7 +1005,6 @@ const ProductManifest: React.FC = () => {
               await addListContainerExport(filteredRow);
             })
           );
-          setisAction(false);
           toast.success(
             mes("success.newCustomersAdded", { count: newEntries.length })
           );
@@ -1029,7 +1019,6 @@ const ProductManifest: React.FC = () => {
               await updateListContainerExport(row.id, updateData);
             })
           );
-          setisAction(false);
           toast.success(
             mes("success.customersUpdated", { count: changedValues.length })
           );
@@ -1043,6 +1032,7 @@ const ProductManifest: React.FC = () => {
               : row
           )
         );
+        isActionRef.current = "action";
         // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
         setEditedRows([]);
         setDuplicateCusIDs([]);
@@ -1143,7 +1133,6 @@ const ProductManifest: React.FC = () => {
           if (data.id) {
             // Xóa thông qua API nếu có id
             await deleteListContainerExport(data.id);
-            setisAction(false);
             fetchDataCus();
           }
           // Remove from `rowData` by `unitKey`
@@ -1159,6 +1148,7 @@ const ProductManifest: React.FC = () => {
             prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
           );
         }
+        isActionRef.current = "action";
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
