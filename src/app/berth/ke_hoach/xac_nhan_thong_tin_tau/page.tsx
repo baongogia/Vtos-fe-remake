@@ -65,8 +65,6 @@ const ConfirmShipInformation: React.FC = () => {
     []
   );
   const [enabledReturn, setEnabledReturn] = useState(false);
-  console.log(enabledReturn);
-
   const [values, setValues] = useState({
     step1: null,
     step2: null,
@@ -351,7 +349,7 @@ const ConfirmShipInformation: React.FC = () => {
   const renderDescription = (step: number) => {
     const stepKey = `step${step + 1}` as keyof StepValues; // Chỉ định kiểu rõ ràng cho stepKey
     const currentValue = values[stepKey]; // Lấy giá trị tương ứng của step từ values
-    
+
     const isEditable = currentStep === step; // Kiểm tra xem step hiện tại có thể chỉnh sửa không
 
     return isEditable ? (
@@ -360,7 +358,7 @@ const ConfirmShipInformation: React.FC = () => {
         // value={currentValue || null} // Sử dụng dayjs để đảm bảo giá trị hợp lệ
         label="Chọn ngày"
         showTime
-        format="YYYY-MM-DD HH:mm:ss"
+        format="DD-MM-YYYY HH:mm:ss"
         placeholder="Chọn ngày..."
         style={{ width: "100%", height: "36px", border: "none" }}
         onChange={(date: any) => handleDateChange(step + 1, date)} // Truyền số bước (step + 1)
@@ -368,7 +366,7 @@ const ConfirmShipInformation: React.FC = () => {
     ) : (
       <span>
         {currentValue
-          ? dayjs(currentValue).format("YYYY/MM/DD hh:mm:ss A")
+          ? dayjs(currentValue).format("DD/MM/YYYY hh:mm:ss A")
           : "Chưa có giá trị"}
       </span> // Chuyển đổi ngày thành string khi hiển thị
     );

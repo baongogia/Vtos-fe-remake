@@ -17,62 +17,14 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import ChooseShip from "@/components/modalChooseShip";
 import { Ship } from "@/model/ship/ship-definition/ship";
-
-// Định nghĩa interface CMC
-export interface CMC {
-  vBay: number;
-  vRow: number;
-  vTier: number;
-  checkPrint: boolean;
-  operationSequence: string;
-  ctnNum: string;
-  operator: string;
-  status: string;
-  loadingPort: string;
-  destinationPort: string;
-  weight: number;
-  temperature: string;
-  hazardCode: string;
-  isoSize: string;
-  ctnSEQ: string;
-  deviceCode: string;
-  bayTTNum: string;
-  ttDevice: string;
-  sealNo: number;
-  workType: string;
-  note: string;
-}
+import { dtoCMC } from "@/model/ship/ke-hoach/CMC";
 
 const CMC: React.FC = () => {
   const t = useTranslations("CMC");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   // const [isSelected, setIsSelected] = useState(false); // Thêm state để kiểm tra đã chọn
-  const [rowData] = useState<CMC[]>(
-    Array.from({ length: 20 }, (_, index) => ({
-      vBay: index + 1,
-      vRow: index + 1,
-      vTier: index + 1,
-      checkPrint: false,
-      operationSequence: `OpSeq ${index + 1}`,
-      ctnNum: `CTN${index + 1}`,
-      operator: `OP${String.fromCharCode(65 + index)}`,
-      status: "Active",
-      loadingPort: `Port ${String.fromCharCode(65 + index)}`,
-      destinationPort: `Dest ${String.fromCharCode(65 + index)}`,
-      weight: 1000 + index * 10,
-      temperature: `Temp ${index + 1}°C`,
-      hazardCode: `HZ${index + 1}`,
-      isoSize: `ISO${100 + index}`,
-      ctnSEQ: `SEQ${index + 1}`,
-      deviceCode: `DEV${index + 1}`,
-      bayTTNum: `BayTT${index + 1}`,
-      ttDevice: `TT${index + 1}`,
-      sealNo: 100 + index,
-      workType: `WorkType ${String.fromCharCode(65 + index)}`,
-      note: `Note ${index + 1}`,
-    }))
-  );
+  const [rowData] = useState<dtoCMC[]>([]);
 
   const [activeSelects, setActiveSelects] = useState({
     import: false,

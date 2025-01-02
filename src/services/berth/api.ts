@@ -1,10 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
-import { filterQueryString } from "@/utils/client/filterQueryString ";
-import { SearchFilter } from "../search";
 import { dtoListBerth } from "@/model/berth/dinh_nghia/listBerth";
 import { dtoListBitt } from "@/model/berth/dinh_nghia/listBitt";
 import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
-import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { SearchFilter } from "../search";
+import { dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -74,6 +75,10 @@ export const updateShipSchedule = (id: string, data: any) => {
   return api.put(`/v1/berth/xac-nhan-thong-tin-tau/${id}`, data);
 };
 
+export const backStatusShipSchedule = (id: string, data: any) => {
+  return api.put(`/v1/berth/back-status${id}`, data);
+};
+
 // Đăng ký cầu bến
 export const updateBerthRegister = (id: string, data: dtoBerthRegister) => {
   return api.put(`/v1/berth/ke-hoach-tau-cap-ben/${id}`, data);
@@ -137,4 +142,13 @@ export const getService = (shipKey?: string) => {
     url += `?shipKey=${shipKey}`;
   }
   return api.get(url);
+};
+
+// Khai báo tàu cập cảng khác
+export const getBerthVessel = () => {
+  return api.get("/v1/berth/vessels");
+};
+
+export const updateService = (id: string, data: dtoVesselService) => {
+  return api.put(`/v1/berth/dich-vu-tau/${id}`, data);
 };
