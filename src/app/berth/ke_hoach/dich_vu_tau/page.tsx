@@ -10,7 +10,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
-import { getService } from "@/services/berth/api";
+import { getService, updateService } from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Modal, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
@@ -24,6 +24,7 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { ColDef } from "@ag-grid-community/core";
 import { dtoNoticeVesselServiceDtl } from "@/model/ca/noticeVesselServiceDtl/noticeVesselServiceDtl";
+import { addNoticeVesselServiceDtl } from "@/services/ca/api";
 
 function TrainService() {
   const t = useTranslations("TrainService");
@@ -32,7 +33,7 @@ function TrainService() {
   const [serviceForm] = Form.useForm();
   const [shipInforForm] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [ship, setShip] = useState<dtoVesselService | undefined>();
+  const [ship, setShip] = useState<dtoVesselService>();
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
   const [selectedValue, setSelectedValue] = useState<string>("");
   const [rowData, setRowData] = useState<any[]>([]);
@@ -40,6 +41,12 @@ function TrainService() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   // const [selectedSolution, setSelectedSolution] = useState<dtoVesselSchedule>();
+  // const [selectedShip, setSelectedShip] = useState<dtoVesselSchedule>();
+  // const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  // const [rowStatus, setRowStatus] = useState<
+  //   Map<string, { isSaved: boolean; isError: boolean }>
+  // >(new Map());
+  const [editedRows, setEditedRows] = useState<dtoNoticeVesselServiceDtl[]>([]); // Track các dòng đã được chỉnh sửa
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -72,43 +79,27 @@ function TrainService() {
     fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
   }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
 
-
   const fetchDataCus = useCallback(
-    async (
-      shipKey?: string,
-      cjModeCD?: string,
-    ) => {
+    async (shipKey?: string, cjModeCD?: string) => {
       if (!shipKey) {
-        if (!toast.isActive("selectShipFirst")) {
-          toast.warning(mes("warning.selectShipFirst"), {
-            toastId: "selectShipFirst",
-          });
-        }
+        toast.warning(mes("warning.selectShipFirst"), { toastId: "selectShipFirst" });
         return;
       }
       try {
-        // Tạo bộ lọc tìm kiếm dựa trên từ khóa
-        const searchFilter: any = [];
-        if (shipKey) {
-          searchFilter.push({
-            key: "shipKey",
-            type: "ilike",
-            value: shipKey,
-          });
-          // setShipKey(shipKey);
-        }
-        if (cjModeCD)
+        const searchFilter: any = [{ key: "shipKey", type: "ilike", value: shipKey }];
+        if (cjModeCD) {
           searchFilter.push({
             key: "cjModeName",
             type: FilterOperationType.IContains,
             value: cjModeCD,
           });
+        }
         const res = await getService(shipKey);
-        // const allData = res.data.data;
         if (res.data) {
-          const data = res.data.data;
+          const data = res.data;
           if (!Array.isArray(data)) {
             const formattedShip = {
+              id: data?.id,
               noticeVesselServiceCD: data?.noticeVesselServiceCD,
               shipKey: data?.shipKey,
               nationCD: data?.nationCD,
@@ -125,8 +116,6 @@ function TrainService() {
             };
             setShip(formattedShip);
             setNoticeVesselServiceCD(formattedShip.noticeVesselServiceCD);
-            // shipInforForm.setFieldsValue(formattedShip);
-            console.log(formattedShip);
           } else {
             toast.error(mes("error.undefineCtn"));
           }
@@ -151,10 +140,8 @@ function TrainService() {
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: methodOptions,
-          // allowAddOption: true, // Cho phép thêm option mới
           onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
-            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            setSelectedValue(newValue);
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
               gridRef.current?.api.stopEditing();
@@ -167,6 +154,7 @@ function TrainService() {
         headerName: t("quantity"),
         field: "cjModeSL",
         sortable: true,
+        editable: true,
         filter: true,
       },
     ],
@@ -179,8 +167,8 @@ function TrainService() {
   // const [rowData, setRowData] = useState<any[]>([]);
 
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
-    // serviceForm.setFieldsValue({ shipKey: selectedShip.shipKey });
-    shipInforForm.setFieldsValue({ shipKey: selectedShip.shipKey });
+    serviceForm.setFieldsValue({ shipKey: selectedShip.shipKey });
+    shipInforForm.setFieldsValue(selectedShip); // Đồng bộ cả form shipInforForm
   };
 
   // const handleSelectSolution = (selectedSolution: dtoNoticeVesselServiceDtl) => {
@@ -210,7 +198,9 @@ function TrainService() {
       // setFormValues({ shipKey });
 
       // Gọi API hoặc logic xử lý với giá trị shipKey
-      fetchDataCus(shipKey);
+      fetchDataCus(shipKey, noticeVesselServiceCD);
+      console.log(shipInforForm);
+
     } else {
       toast.error("Please enter container number");
     }
@@ -239,7 +229,8 @@ function TrainService() {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes]);
+  }, [newRowsCount, noticeVesselServiceCD, mes]);
+
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -247,10 +238,114 @@ function TrainService() {
   }, []);
 
   useEffect(() => {
-    if (ship) {
-      serviceForm.setFieldsValue(ship); // Đồng bộ dữ liệu từ `ship` vào form
+    if (ship && shipInforForm) {
+      shipInforForm.setFieldsValue(ship); // Đồng bộ dữ liệu từ `ship` vào form
+      console.log("Ship info updated in form:", ship); // Debug thông tin ship
     }
-  }, [ship, serviceForm]);
+  }, [ship, shipInforForm]);
+
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      // // Loại bỏ các bản ghi trùng lặp trong editedRows (chỉ giữ bản ghi cuối cùng theo code)
+      // const uniqueEditedRows = editedRows.reduce((acc, row) => {
+      //   const exists = acc.some((r) => r.noticeVesselServiceCD === row.noticeVesselServiceCD);
+      //   if (!exists) acc.push(row);
+      //   return acc;
+      // }, [] as dtoNoticeVesselServiceDtl[]);
+  
+      // // Kiểm tra trùng lặp với rowDataTemp
+      // const duplicateRows = uniqueEditedRows.filter((row) =>
+      //   rowDataTemp.some(
+      //     (existingRow) =>
+      //       existingRow.noticeVesselServiceCD === row.noticeVesselServiceCD &&
+      //       !row.id && // Nếu không có id, tức là bản ghi mới
+      //       existingRow !== row
+      //   )
+      // );
+  
+      // if (duplicateRows.length > 0) {
+      //   setValidationErrors(
+      //     duplicateRows.map((row) => mes("duplicateID", { id: row.noticeVesselServiceCD }))
+      //   );
+      //   toast.error(mes("error.duplicateIDs"));
+      //   return;
+      // }
+  
+      // Phân loại dòng mới và dòng cập nhật
+      const newRows = uniqueEditedRows.filter((row) => !row.id); // Bản ghi mới không có id
+      const updatedRows = uniqueEditedRows.filter((row) => row.id); // Bản ghi có id
+  
+      try {
+        // Xử lý thêm mới (POST)
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              const postData = {
+                noticeVesselServiceCD: row.noticeVesselServiceCD,
+                cjModeName: row.cjModeName,
+                cjModeSL: row.cjModeSL,
+                cjModeCD: row.cjModeCD,
+              };
+              await addNoticeVesselServiceDtl(postData); // Gọi API POST
+            })
+          );
+          toast.success(mes("success.newRowsAdded", { count: newRows.length }));
+        }
+  
+        // Xử lý cập nhật (PUT)
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map(async (row) => {
+              const putData = {
+                id: row.id,
+                noticeVesselServiceCD: row.noticeVesselServiceCD,
+                shipKey: row.shipKey,
+                nationCD: row.nationCD,
+                tName: row.tName,
+                agency: row.agency,
+                eta: row.eta,
+                nLoa: row.nLoa,
+                nGrt: row.nGrt,
+                nDwt: row.nDwt,
+                atwd: row.atwd,
+                atwl: row.atwl,
+                atcd: row.atcd,
+                atcl: row.atcl,
+                cjModeName: row.cjModeName,
+                cjModeSL: row.cjModeSL,
+                cjModeCD: row.cjModeCD,
+              };
+              await updateService(row.id, putData); // Gọi API PUT
+            })
+          );
+          toast.success(mes("success.rowsUpdated", { count: updatedRows.length }));
+        }
+  
+        // Cập nhật state rowData sau khi lưu thành công
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            uniqueEditedRows.some((editedRow) => editedRow.noticeVesselServiceCD === row.noticeVesselServiceCD)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+  
+        // Reset state sau khi xử lý xong
+        setEditedRows([]);
+        setValidationErrors([]);
+        fetchDataCus(); // Làm mới dữ liệu
+        console.log(postData);
+        
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, mes, fetchDataCus]);
+  
 
   return (
     <div className="trainService-area">
@@ -282,6 +377,7 @@ function TrainService() {
         name="validateOnly"
         layout="vertical"
         className="antd-form"
+        initialValues={{ shipKey: "" }}
       >
         <LayoutContent
           layoutType={2}
@@ -296,11 +392,13 @@ function TrainService() {
                 }}
                 className=""
               >
-
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <Col span={8}>
                     <Form.Item name="shipKey" style={{ width: "100%" }}>
-                      <InputShip onSelectShip={handleSelectShip} />
+                      <InputShip onSelectShip={(selectedShip: dtoVesselSchedule) => {
+                        handleSelectShip(selectedShip);
+                        serviceForm.setFieldsValue({ shipKey: selectedShip.shipKey }); // Đảm bảo form nhận giá trị
+                      }} />
                     </Form.Item>
                   </Col>
                   <Col span={3}>
@@ -329,58 +427,46 @@ function TrainService() {
                   <h4>{t("services")}</h4>
                 </div>
 
-                <div style={{ width: "100%", display: "flex", gap: "12px", alignItems: "center" }}>
-                  {/* <div style={{ width: "29%" }}>
-                    <Form.Item name="solution">
-                      <CSolutionSelect
-                        style={{ width: "100%", height: "36px" }}
-                        label={t("solution")} />
-                    </Form.Item>
+                <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ width: "42%", display: "flex", gap: "12px", alignItems: "center" }}>
+                    <div style={{ width: "31%", alignContent: "center" }}>
+                      <CcheckBox
+                        checked={createdAtCheck.createdAt}
+                        onChange={() => handleDateChange("createdAt")}
+                      >
+                        {t("unberthToBuoy")}
+                      </CcheckBox>
+                    </div>
+                    <div style={{ width: "69%" }}>
+                      <Form.Item name="filterDateRange" style={{ width: "100%" }}>
+                        <CRangePicker
+                          placeholder={[t("fromDate"), t("toDate")]}
+                          className="input-field"
+                          disabled={!createdAtCheck.createdAt} // Disable nếu không check
+                          onChange={(dates) => {
+                            if (dates && dates[0] && dates[1]) {
+                              // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                              const fromDate = dates[0].toISOString();
+                              const toDate = dates[1].toISOString();
+                              // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                              serviceForm.setFieldsValue({
+                                fromDate,
+                                toDate,
+                              });
+                            }
+                          }}
+                        />
+                      </Form.Item>
+                    </div>
                   </div>
-                  <div style={{ width: "29%" }}>
-                    <Form.Item name="">
-                      <CInputLabel label={t("quantity")} type="number" />
-                    </Form.Item>
-                  </div> */}
-                  <div style={{ width: "13%", alignContent: "center" }}>
-                    <CcheckBox
-                      checked={createdAtCheck.createdAt}
-                      onChange={() => handleDateChange("createdAt")}
-                    >
-                      {t("unberthToBuoy")}
-                    </CcheckBox>
+                  <div>
+                    <ActionButtons
+                      onAdd={addRow}
+                      onDelete={() => console.log("Delete")}
+                      onSave={onSave}
+                      rowSelected={0}
+                    />
                   </div>
-                  <div style={{ width: "29%" }}>
-                    <Form.Item name="filterDateRange" style={{ width: "100%" }}>
-                      <CRangePicker
-                        placeholder={[t("fromDate"), t("toDate")]}
-                        className="input-field"
-                        disabled={!createdAtCheck.createdAt} // Disable nếu không check
-                        onChange={(dates) => {
-                          if (dates && dates[0] && dates[1]) {
-                            // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                            const fromDate = dates[0].toISOString();
-                            const toDate = dates[1].toISOString();
-                            // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                            serviceForm.setFieldsValue({
-                              fromDate,
-                              toDate,
-                            });
-                          }
-                        }}
-                      />
-                    </Form.Item>
-                  </div>
-                </div>
-
-
-                <div style={{ float: "right" }}>
-                  <ActionButtons
-                    onAdd={addRow}
-                    onDelete={() => console.log("Delete")}
-                    onSave={() => console.log("Save")}
-                    rowSelected={0}
-                  />
                 </div>
 
                 <AgGridComponent
@@ -388,7 +474,7 @@ function TrainService() {
                   columnDefs={columnDefs}
                   maxRowsVisible={10}
                   columnFlex={1}
-                  gridRef={React.createRef()}
+                  gridRef={gridRef}
                 />
                 <TextArea
                   showCount
@@ -406,6 +492,7 @@ function TrainService() {
                 name="validateOnly"
                 layout="vertical"
                 className="antd-form"
+                initialValues={{}}
               >
                 {(ship ? [ship] : [{}]).slice(0, 1).map((item, index) => (
                   <>
@@ -452,6 +539,7 @@ function TrainService() {
                       <Col span={12} style={{ fontWeight: 600 }}>
                         <Form.Item name="eta">
                           <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
                             style={{ width: "100%", height: 36 }}
                             label={t("ETAp/s")}
                             disabled
@@ -488,6 +576,7 @@ function TrainService() {
                       <Col span={12} style={{ fontWeight: 600 }}>
                         <Form.Item name="atwd">
                           <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
                             style={{ width: "100%", height: 36 }}
                             label={t("D&TImport")}
                             disabled
@@ -497,6 +586,7 @@ function TrainService() {
                       <Col span={12} style={{ fontWeight: 600 }}>
                         <Form.Item name="atwl">
                           <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
                             style={{ width: "100%", height: 36 }}
                             label={t("D&TExport")}
                             disabled
@@ -506,6 +596,7 @@ function TrainService() {
                       <Col span={12} style={{ fontWeight: 600 }}>
                         <Form.Item name="atcd">
                           <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
                             style={{ width: "100%", height: 36 }}
                             label={t("D&TImportLoad")}
                             disabled
@@ -515,6 +606,7 @@ function TrainService() {
                       <Col span={12} style={{ fontWeight: 600 }}>
                         <Form.Item name="atcl">
                           <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
                             style={{ width: "100%", height: 36 }}
                             label={t("D&TExportLoad")}
                             disabled

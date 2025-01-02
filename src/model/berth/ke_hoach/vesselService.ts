@@ -1,4 +1,5 @@
 export interface dtoVesselService {
+  id: number;
   noticeVesselServiceCD?: string;
   shipKey?: string;
   nationCD?: string;
@@ -12,4 +13,7 @@ export interface dtoVesselService {
   atwl?: Date | null;
   atcd?: Date | null;
   atcl?: Date | null;
+  cjModeName?: string | null;
+  cjModeSL?: number | null;
+  cjModeCD?: string | null;
 }
