@@ -3857,6 +3857,8 @@
     "D&TExportLoad": "Date and Time of Completion of Export Loading",
     "fromDate":"From Date",
     "toDate":"To Date",
+    "rowadd":"Add new row",
+    "rownumber":"Number of rows to add:",
     "save": "Save",
     "delete": "Delete"
   },
@@ -6010,10 +6012,19 @@
     "foreign": "Foreign"
   },
   "SelectBarge": {
-    "addModalTitle":"Add new row",
-    "addRowsPrompt":"Number of rows to add:",
-    "terminal":"Terminal",
-    "code":"Code",
-    "description":"Description"
+    "addModalTitle": "Add new row",
+    "addRowsPrompt": "Number of rows to add:",
+    "terminal": "Terminal",
+    "code": "Code",
+    "description": "Description"
+  },
+  "Setting": {
+    "select": "Select",
+    "description": "Description",
+    "search": "Search"
+  },
+  "TrainSchedule": {
+    "title": "Add New Train Schedule",
+    "placeholder": "Number of rows want to add"
   }
 }

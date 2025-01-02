@@ -3874,6 +3874,8 @@
     "D&TExportLoad": "Ngày giờ kết thúc làm hàng xuất",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
+    "rowadd": "Thêm dòng",
+    "rownumber": "Số dòng bạn muốn thêm:",
     "save": "Lưu",
     "delete": "Xóa"
   },
@@ -6054,5 +6056,14 @@
     "terminal": "Cảng",
     "code": "Mã",
     "description": "Mô tả"
+  },
+  "Setting": {
+    "select": "Chọn",
+    "description": "Diễn giải",
+    "search": "Tìm kiếm..."
+  },
+  "TrainSchedule": {
+    "title": "Thêm Lịch Trình Tàu",
+    "placeholder": "Số dòng bạn muốn thêm"
   }
 }

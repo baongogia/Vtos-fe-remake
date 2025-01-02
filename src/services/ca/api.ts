@@ -13,6 +13,7 @@ import { dtoCommodity } from "@/model/ca/hang_hoa/commodity";
 import { dtoWGroup } from "@/model/ca/hang_hoa/wGroup";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
+import { dtoNoticeVesselServiceDtl } from "@/model/ca/noticeVesselServiceDtl/noticeVesselServiceDtl";
 const limit = "limit=5000";
 //Khách hàng
 export const getCustomer = (searchFilter: SearchFilter[] = []) => {
@@ -234,6 +235,6 @@ export const updateTerminalInformation = (
 };
 
 // Chi tiết dịch vụ tàu
-export const addNoticeVesselServiceDtl = (data: dtoWGroup) => {
+export const addNoticeVesselServiceDtl = (data: dtoNoticeVesselServiceDtl) => {
   return api.post("/v1/category/notice-vessel-service-dtl", data);
 };
