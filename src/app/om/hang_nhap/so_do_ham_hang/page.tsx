@@ -70,7 +70,7 @@ const StowageBayPlan: React.FC = () => {
   const t = useTranslations("StowageBayPlan");
   // State
   const [isClient, setIsClient] = useState(false);
-  const [isAction, setisAction] = useState(false);
+  const isActionRef = useRef("");
   const [editedRows, setEditedRows] = useState<dtoCntrDetails[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -178,6 +178,9 @@ const StowageBayPlan: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+  useEffect(() => {
+    fetchAllOptions();
+  }, []);
   // Fetch data
   const fetchDataCus = useCallback(
     async (
@@ -241,26 +244,25 @@ const StowageBayPlan: React.FC = () => {
           ...item,
           quantity: item.blNo ? blNoCounts[item.blNo] : 0,
         }));
-        if (isAction === false) {
+        if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
-            toast.warning(mes("nofind"));
+            toast.warning(mes("nofind")); // Không tìm thấy
           } else {
-            toast.success(mes("successs"));
+            toast.success(mes("successs")); // Tải dữ liệu thành công
           }
         }
-        setisAction(false);
         setEditedRows([]);
         setrowDataTemp(dataWithQuantity);
         setRowData(dataWithQuantity);
-        fetchAllOptions();
       } catch (error: any) {
         toast.error(error.response.data);
       }
     },
-    [selectedShipKey?.shipKey, mes, isAction]
+    [selectedShipKey?.shipKey, mes]
   );
 
   const onFinish = (values: FormValues) => {
+    isActionRef.current = "";
     fetchDataCus(
       values.cargoTypeCD,
       values.oprCD,
@@ -419,13 +421,7 @@ const StowageBayPlan: React.FC = () => {
             );
 
             setRowData(updatedRowData); // Cập nhật dữ liệu trong bảng
-            setEditedRows((prev) =>
-              prev.some((row) => row.unitKey === unitKey)
-                ? prev.map((row) =>
-                    row.unitKey === unitKey ? { ...row, ...matchedData } : row
-                  )
-                : [...prev, matchedData]
-            ); // Cập nhật danh sách chỉnh sửa
+            setEditedRows((prev) => [...prev, ...updatedRowData]); // Thêm vào editedRows
             toast.success(`Updated information for Container ${newValue}.`);
           } else {
             toast.warning(`No information found for Container ${newValue}.`);
@@ -467,8 +463,8 @@ const StowageBayPlan: React.FC = () => {
       });
 
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
-        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        const updatedRows = prev.filter((row) => row.id !== event.data.id);
+        updatedRows.push(event.data);
         if (gridRef.current) {
           gridRef.current.api.refreshCells({ force: true });
         }
@@ -484,8 +480,6 @@ const StowageBayPlan: React.FC = () => {
       selectedShipKey?.shipYear,
     ]
   );
-  console.log(editedRows);
-
   // Column definitions
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -819,9 +813,9 @@ const StowageBayPlan: React.FC = () => {
       // Kiểm tra `gridRef.current?.api` trước khi sử dụng
       const coppy = gridRef.current?.api?.getEditingCells()?.length || 0;
       if (coppy > 0) {
-        toast.warning(
-          "Bạn đang chỉnh sửa trong bảng. Hoàn tất chỉnh sửa trước khi dán dữ liệu!"
-        );
+        // toast.warning(
+        //   "Bạn đang chỉnh sửa trong bảng. Hoàn tất chỉnh sửa trước khi dán dữ liệu!"
+        // );
         return;
       }
 
@@ -897,7 +891,6 @@ const StowageBayPlan: React.FC = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
     // Kiểm tra trùng lặp vPos
@@ -923,8 +916,11 @@ const StowageBayPlan: React.FC = () => {
     if (editedRows.length > 0) {
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
+        (row) =>
+          !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo) && // Existing logic to check for unique cntrNo
+          row.id // New condition: Only include rows that have an id
       );
+
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
           (existing) => existing.cntrNo === row.cntrNo
@@ -959,10 +955,11 @@ const StowageBayPlan: React.FC = () => {
                 Object.entries(row).filter(([_, value]) => value !== "")
               ) as dtoAddSoDoHamHang;
               delete filteredRow.unitKey; // Không gửi unitKey lên server
+              console.log(filteredRow);
+
               await addListCntrDetailsExport(filteredRow);
             })
           );
-          setisAction(false);
           toast.success(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
@@ -995,6 +992,7 @@ const StowageBayPlan: React.FC = () => {
               : row
           )
         );
+        isActionRef.current = "action";
         setEditedRows([]);
         fetchDataCus();
       } catch (error: any) {
@@ -1096,7 +1094,6 @@ const StowageBayPlan: React.FC = () => {
           if (data.id) {
             // Xóa thông qua API nếu có id
             await deleteListCntrDetailsExport(data.id);
-            setisAction(false);
             fetchDataCus();
           }
           // Remove from `rowData` by `unitKey`
@@ -1112,6 +1109,7 @@ const StowageBayPlan: React.FC = () => {
             prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
           );
         }
+        isActionRef.current = "action";
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {

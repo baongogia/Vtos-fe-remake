@@ -76,7 +76,7 @@ const BerthRegister: React.FC = () => {
       const enhancedShipNames = [{ value: null, lable: "" }, ...shipNames];
       setShipNameOptions(enhancedShipNames);
 
-      const oprCd = await getOPRMain();
+      const oprCd = await getOPRMain("opr");
       const options = oprCd.data.data.map((item: any) => item.cusCD);
       // Ensure the special item is always included
       const enhancedOptions = ["", ...options];
