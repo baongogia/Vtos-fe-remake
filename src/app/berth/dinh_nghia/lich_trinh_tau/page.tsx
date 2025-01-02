@@ -1,7 +1,7 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import React, { useEffect, useState } from "react";
-import { Button, Col, Row } from "antd";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Button, Col, Modal, Row } from "antd";
 import "./vessel.scss";
 import { GrNext } from "react-icons/gr";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -14,11 +14,21 @@ import { IoMdSave } from "react-icons/io";
 import { BiTrash } from "react-icons/bi";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { getLane, getOpr } from "@/services/berth/api";
+import { AgGridReact } from "@ag-grid-community/react";
+import { useTranslations } from "next-intl";
+import { toast } from "react-toastify";
+
 interface Lane {
   laneCD: string;
   laneName: string;
 }
-// http://localhost:3000/berth/dinh_nghia/lich_trinh_tau
+interface Opr {
+  unitKey?: string;
+  customer: {
+    cusCD: string;
+    cusName: string;
+  };
+}
 function TrainSchedule() {
   // Block
   const VesselBlock = ({
@@ -26,49 +36,69 @@ function TrainSchedule() {
     title = "",
     background = "",
     isLongBorder = false,
-    style = "",
+    isLeftBorder = false,
+    isBottomBorder = false,
+    style = {},
   }) => (
-    <div style={{ marginTop: style }} className="vessel_block">
+    <div style={style} className="vessel_block">
+      {/* Tên Block */}
       <div
         style={{ backgroundColor: background }}
-        className="vessel_block-name flex-center"
+        className={`vessel_block-name flex-center ${!name && "empty"}`}
       >
         {name}
       </div>
-      <div className="flex-center">
-        <div className={`vessel_block-border`}></div>
-      </div>
-      <div className="vessel_block-title flex-center">{title}</div>
-      <div className="flex-center">
-        <div
-          className={`vessel_block-border${isLongBorder ? "" : "-back"}`}
-        ></div>
-      </div>
-    </div>
-  );
 
-  const LeftBlock = ({ isLeftBorder = false }) => (
-    <div style={{ marginTop: 19 }} className="vessel_block">
-      <div className="vessel_block-name"></div>
+      {/* Đường kẻ ngang */}
       <div className="flex-center">
-        <div className="vessel_block-border"></div>
+        <div
+          className={`vessel_block-border ${
+            isLeftBorder ? "border-left" : isBottomBorder ? "border-bottom" : ""
+          }`}
+        ></div>
       </div>
-      <div className="vessel_block-title"></div>
+
+      {/* Tiêu đề Block */}
+      <div className="vessel_block-title flex-center">{title}</div>
+
+      {/* Đường kẻ phía dưới */}
       <div className="flex-center">
-        <div
-          className={`vessel_block-border${isLeftBorder ? "-left" : "-back"}`}
-        ></div>
-        <div
-          className={`vessel_block-border${isLeftBorder ? "-back" : "-bottom"}`}
-        ></div>
+        {isLongBorder ? (
+          <div
+            className={`vessel_block-border ${
+              isLeftBorder
+                ? "border-left"
+                : isBottomBorder
+                ? "border-bottom"
+                : ""
+            }`}
+          ></div>
+        ) : (
+          <div className={`vessel_block-border-back`}></div>
+        )}
+
+        {isBottomBorder ? (
+          <div
+            style={{ marginLeft: 12 }}
+            className="vessel_block-border-bottom"
+          ></div>
+        ) : (
+          ""
+        )}
       </div>
     </div>
   );
   // Data
-  const [oprData, setOprData] = useState([]);
-  console.log("oprData", oprData);
+  const t = useTranslations("TrainSchedule");
+  const mes = useTranslations("HandleNotion");
+  const gridRef = useRef<AgGridReact>(null);
+  const [isClient, setIsClient] = useState(false);
+  const [oprData, setOprData] = useState<Opr[]>([]);
   const [laneData, setLaneData] = useState<Lane[]>([]);
   const [selectedLaneName, setSelectedLaneName] = useState("");
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchData = async (serviceCD?: string) => {
     try {
@@ -80,19 +110,13 @@ function TrainSchedule() {
       console.error("Error fetching data:", error);
     }
   };
-
   useEffect(() => {
     fetchData();
   }, []);
-
-  // Dữ liệu cho các VesselBlock
-  const vesselData = [
-    { name: "DAWD", title: "T", background: "#8080FF" },
-    { name: "MYPKG", title: "P", background: "#80FFFF" },
-    { name: "VNCLN", title: "C", background: "#FFFF00" },
-    { name: "VNHPH", title: "H", background: "#00FF40" },
-    { name: "LUMUT", title: "L", background: "" },
-  ];
+  const onSelectionChanged = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   // Table data
   const columnDefs = [
     {
@@ -103,29 +127,24 @@ function TrainSchedule() {
     },
     {
       headerName: "Code",
-      field: "code",
+      field: "customer.cusCD",
       sortable: true,
       filter: true,
     },
     {
       headerName: "Name",
-      field: "name",
+      field: "customer.cusName",
       sortable: true,
       filter: true,
     },
   ];
-
-  const rowData = [
-    { select: false, code: "YML", name: "YANGMING LINES" },
-    { select: false, code: "MEL", name: "MEL" },
-    { select: false, code: "HAP", name: "HARDSEA AGENCIES PTE LTD" },
-    { select: false, code: "128AEL", name: "AEL FOR 128" },
-    { select: false, code: "128ESL", name: "ESL FOR 128" },
-    { select: false, code: "128GMD", name: "GMD FOR TC128" },
-    { select: false, code: "128HAL", name: "HAL FOR 128" },
-    { select: false, code: "128YCL", name: "YCL FOR 128" },
-    { select: false, code: "128NYK", name: "NYK FOR 128" },
-    { select: false, code: "128OOCL", name: "OOCL FOR 128" },
+  // Dữ liệu cho các VesselBlock
+  const vesselData = [
+    { name: "DAWD", title: "T", background: "#8080FF" },
+    { name: "MYPKG", title: "P", background: "#80FFFF" },
+    { name: "VNCLN", title: "C", background: "#FFFF00" },
+    { name: "VNHPH", title: "H", background: "#00FF40" },
+    { name: "LUMUT", title: "L", background: "" },
   ];
   // Ports
   const ports = [
@@ -143,115 +162,169 @@ function TrainSchedule() {
     "BR : GBD : GUAIBA ISLAND",
     "BR : IBB : IMBITUBA...",
   ];
+  // Search
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current?.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+  // Handle event
 
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
+
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: Opr[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          unitKey: `${Date.now()}_${i}`,
+          customer: {
+            cusCD: "",
+            cusName: "",
+          },
+        });
+      }
+      setOprData((prev) => [...newRows, ...prev]);
+      setIsModalVisible(false);
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+    } else {
+      toast.error(mes("error.invalidRowCount"));
+    }
+  }, [newRowsCount, mes]);
+
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false);
+  }, []);
+
+  const deleteRow = useCallback(async () => {}, []);
+
+  const onSave = useCallback(async () => {}, []);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+  if (!isClient) {
+    return null;
+  }
   return (
     <>
-      <div
-        style={{
-          width: "100%",
-          height: 60,
-          backgroundColor: "white",
-          borderRadius: 12,
-          marginBottom: 12,
-          border: "1px solid #ccc",
-          padding: 12,
-          display: "flex",
-          alignItems: "center",
-        }}
-        className=""
+      {/* Modal */}
+      <Modal
+        title={t("title")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
       >
-        <Row
-          style={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
+        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
+        <input
+          type="number"
+          id="newRowsCountt"
+          value={newRowsCount}
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          onChange={(e: any) => {
+            setNewRowsCount(e.target.value);
           }}
-          gutter={12}
-        >
-          <Col span={6}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label="Service Code"
-              options={laneData.map((lane) => ({
-                value: lane.laneCD,
-                label: lane.laneCD,
-              }))}
-              onChange={(value) => {
-                const selectedLane = laneData.find(
-                  (lane) => lane.laneCD === value
-                );
-                setSelectedLaneName(selectedLane?.laneName || "");
-              }}
-            />
-          </Col>
-          <Col span={15}>
-            <CInputLabel
-              style={{ width: "37%", height: 36 }}
-              label="Service Name"
-              value={selectedLaneName}
-            />
-          </Col>
-          <Col
-            style={{ display: "flex", gap: 12, transform: "translateX(30px)" }}
-            span={3}
-          >
-            <Button
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                padding: 16,
-                height: 36,
-                color: "white",
-                backgroundColor: "#5DC9EF",
-              }}
-            >
-              <IoMdSave size={20} />
-              Lưu
-            </Button>
-            <Button
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                padding: 16,
-                height: 36,
-                color: "white",
-                backgroundColor: "#D83232",
-              }}
-            >
-              <BiTrash size={20} />
-              CLear
-            </Button>
-          </Col>
-        </Row>
-      </div>
-
+          onBlur={(e) => {
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+      {/* Content */}
       <LayoutContent
-        layoutType={2}
+        layoutType={11}
         content1={
-          <>
+          <Row
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+            }}
+            gutter={12}
+          >
+            <Col span={6}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label="Service Code"
+                options={laneData.map((lane) => ({
+                  value: lane.laneCD,
+                  label: lane.laneCD,
+                }))}
+                onChange={(value) => {
+                  const selectedLane = laneData.find(
+                    (lane) => lane.laneCD === value
+                  );
+                  setSelectedLaneName(selectedLane?.laneName || "");
+                }}
+              />
+            </Col>
+            <Col span={15}>
+              <CInputLabel
+                style={{ width: "37%", height: 36 }}
+                label="Service Name"
+                value={selectedLaneName}
+              />
+            </Col>
+            <Col
+              style={{
+                display: "flex",
+                gap: 12,
+                transform: "translateX(30px)",
+              }}
+              span={3}
+            >
+              <Button
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  padding: 16,
+                  height: 36,
+                  color: "white",
+                  backgroundColor: "#5DC9EF",
+                }}
+              >
+                <IoMdSave size={20} />
+                Lưu
+              </Button>
+              <Button
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  padding: 16,
+                  height: 36,
+                  color: "white",
+                  backgroundColor: "#D83232",
+                }}
+              >
+                <BiTrash size={20} />
+                CLear
+              </Button>
+            </Col>
+          </Row>
+        }
+        content2={
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             {/* Vessel schedule */}
             <div style={{ height: 395, position: "relative" }}>
-              <Row>
+              {/* Top */}
+              <Row style={{ transform: "translateX(9px)" }}>
                 {vesselData.map((vessel, index) => (
                   <VesselBlock isLongBorder={true} key={index} {...vessel} />
                 ))}
-                <div className="vessel_block">
-                  <div className="vessel_block-name"></div>
-                  <div className="flex-center">
-                    <div className="vessel_block-border"></div>
-                  </div>
-                  <div className="vessel_block-title"></div>
-                  <div className="flex-center">
-                    <div
-                      style={{ marginLeft: 12 }}
-                      className="vessel_block-border-bottom"
-                    ></div>
-                  </div>
-                </div>
+                <VesselBlock isLeftBorder={true} isBottomBorder={true} />
               </Row>
-
+              {/* Right */}
               <Col
                 style={{
                   float: "right",
@@ -263,29 +336,26 @@ function TrainSchedule() {
                 {Array(5)
                   .fill(0)
                   .map((_, index) => (
-                    <LeftBlock key={index} />
+                    <VesselBlock
+                      style={{ marginTop: 19 }}
+                      isBottomBorder={true}
+                      isLeftBorder={false}
+                      isLongBorder={false}
+                      key={index}
+                    />
                   ))}
-                <LeftBlock isLeftBorder={true} />
+                <VesselBlock style={{ marginTop: 19 }} isLeftBorder={true} />
               </Col>
-
-              <Row className="row-end">
+              {/* Bottom */}
+              <Row style={{ transform: "translateX(0px)" }} className="row-end">
                 {Array(3)
                   .fill(0)
                   .map((_, index) => (
                     <VesselBlock key={index} isLongBorder={true} />
                   ))}
-                <div className="vessel_block">
-                  <div className="vessel_block-name"></div>
-                  <div className="flex-center">
-                    <div className="vessel_block-border"></div>
-                  </div>
-                  <div className="vessel_block-title"></div>
-                  <div className="flex-center">
-                    <div className="vessel_block-border-back"></div>
-                  </div>
-                </div>
+                <VesselBlock isLeftBorder={true} isLongBorder />
               </Row>
-
+              {/* Left */}
               <Col
                 style={{
                   float: "left",
@@ -293,23 +363,19 @@ function TrainSchedule() {
                   justifyContent: "flex-end",
                   flexDirection: "column",
                   height: "90%",
+                  transform: "translateX(9px)",
                 }}
               >
                 {Array(3)
                   .fill(0)
                   .map((_, index) => (
-                    <LeftBlock key={index} />
+                    <VesselBlock
+                      style={{ marginBottom: 19 }}
+                      isBottomBorder
+                      key={index}
+                    />
                   ))}
-                <div style={{ marginTop: 19 }} className="vessel_block">
-                  <div className="vessel_block-name flex-center"></div>
-                  <div className="flex-center">
-                    <div className={`vessel_block-border`}></div>
-                  </div>
-                  <div className="vessel_block-title flex-center"></div>
-                  <div className="flex-center">
-                    <div className={`vessel_block-border-long`}></div>
-                  </div>
-                </div>
+                <VesselBlock isLongBorder style={{ paddingRight: 4 }} />
               </Col>
 
               {/* VESSEL */}
@@ -379,40 +445,41 @@ function TrainSchedule() {
               </div>
             </div>
             {/* Table */}
-            <div style={{ marginTop: 20 }} className="">
+            <>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch placeholder={"Tìm kiếm..."} />
+                <InputSearch
+                  placeholder="Tìm kiếm..."
+                  id="filter-text-box"
+                  onInput={onFilterTextBoxChanged}
+                />
                 <div
                   style={{
                     display: "flex",
                     justifyContent: "flex-end",
                     gap: "12px",
                   }}
-                  className=""
                 >
                   <ActionButtons
-                    onAdd={() => console.log("Add")}
-                    onDelete={() => console.log("Delete")}
-                    onSave={() => console.log("Save")}
-                    rowSelected={0}
+                    onAdd={addRow}
+                    onDelete={deleteRow}
+                    onSave={onSave}
+                    rowSelected={rowSelected}
                   />
                 </div>
               </div>
               <AgGridComponent
-                rowData={rowData}
+                rowData={oprData}
                 columnDefs={columnDefs}
                 maxRowsVisible={9}
                 columnFlex={1}
-                gridRef={React.createRef()}
+                gridRef={gridRef}
+                onSelectionChanged={onSelectionChanged}
               />
-            </div>
-          </>
+            </>
+          </div>
         }
-        content2={
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: 12 }}
-            className=""
-          >
+        content3={
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <CportFpodSelect
               style={{ width: "100%", height: 36 }}
               label="Cảng đích"
