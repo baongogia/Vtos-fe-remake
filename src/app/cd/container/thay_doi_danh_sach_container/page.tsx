@@ -188,7 +188,7 @@ const ContainerListChange: React.FC = () => {
       setOprOptions(options);
 
       const shipCD = await getVesselName();
-      const shipCDs = shipCD.data.data.map((item: any) => ({
+      const shipCDs = shipCD.data.map((item: any) => ({
         label: item.shipName, // Hiển thị tên
         value: item.shipCD, // Lưu mã
       }));

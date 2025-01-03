@@ -1,22 +1,25 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CSelectShipCode from "@/components/basicUI/CapiSelect/cSelectShipCode";
+import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
 import { SaveOutlined } from "@ant-design/icons";
 import { Button, Col, Divider, Form, Input, Radio, Row } from "antd";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import "./index.scss";
-import Cselect from "@/components/basicUI/Cselect";
-import { useTranslations } from "next-intl";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import CShipSelect from "@/components/basicUI/CapiSelect/ShipNameSelect";
 export default function InformationShip() {
   const [form] = Form.useForm();
   const [isFormValid, setIsFormValid] = useState(false);
   const t = useTranslations("InformationShip");
-  const handleFormChange = () => {
+  const handleFormSubmit = (value: any) => {
+    console.log(value);
     const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
     const isTouched = form.isFieldsTouched(true);
     setIsFormValid(!hasErrors && isTouched);
   };
+  console.log(isFormValid);
 
   return (
     <>
@@ -28,7 +31,7 @@ export default function InformationShip() {
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-            onValuesChange={handleFormChange}
+            onFinish={handleFormSubmit}
           >
             <p className="antd-form__firstLabel">{t("ship_infor")}</p>
             <Row gutter={12}>
@@ -42,7 +45,7 @@ export default function InformationShip() {
                     { required: true, message: t("please_select_ship_code") },
                   ]}
                 >
-                  <CShipSelect label={t("ship_code")} />
+                  <CSelectShipCode label={t("ship_code")} />
                 </Form.Item>
               </Col>
               <Col span={6}>
@@ -425,7 +428,7 @@ export default function InformationShip() {
                 onClick={() => {
                   form.submit();
                 }}
-                disabled={!isFormValid}
+                // disabled={!isFormValid}
               >
                 <span>
                   <SaveOutlined />

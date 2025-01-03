@@ -1,34 +1,30 @@
 "use client";
-import LayoutContent from "@/components/layoutContent";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Col, Modal, Row } from "antd";
-import "./vessel.scss";
-import { GrNext } from "react-icons/gr";
-import AgGridComponent from "@/components/basicUI/cTableAG";
 import ActionButtons from "@/components/action-button";
-import InputSearch from "@/components/basicUI/InputSearch";
+import CSelectLaneCode from "@/components/basicUI/CapiSelect/cSelectLaneCode";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import Cselect from "@/components/basicUI/Cselect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import { IoMdSave } from "react-icons/io";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
+import useDebounce from "@/hook/useDebounce";
+import { LaneInfo } from "@/model/berth/dinh_nghia/laneInfo";
+import { getLaneDtl, getOpr } from "@/services/berth/api";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Modal, Row } from "antd";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { BiTrash } from "react-icons/bi";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { getLane, getOpr } from "@/services/berth/api";
-import { AgGridReact } from "@ag-grid-community/react";
-import { useTranslations } from "next-intl";
+import { GrNext } from "react-icons/gr";
+import { IoMdSave } from "react-icons/io";
 import { toast } from "react-toastify";
+import "./vessel.scss";
 import VesselBlock from "./VesselBlock";
-
-interface Lane {
-  laneCD: string;
-  laneName: string;
-}
 interface Opr {
   unitKey?: string;
-  customer: {
-    cusCD: string;
-    cusName: string;
-  };
+  select: boolean;
+  cusCD: string;
+  cusName: string;
 }
 function TrainSchedule() {
   // Data
@@ -37,18 +33,16 @@ function TrainSchedule() {
   const gridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
   const [oprData, setOprData] = useState<Opr[]>([]);
-  const [laneData, setLaneData] = useState<Lane[]>([]);
-  const [selectedLaneName, setSelectedLaneName] = useState("");
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [laneCD, setLaneCD] = useState<string>("");
+  const [laneDtl, setLaneDtl] = useState<LaneInfo[]>([]);
 
   const fetchData = async (serviceCD?: string) => {
     try {
       const res = await getOpr(serviceCD);
-      const lane = await getLane();
       setOprData(res?.data.data);
-      setLaneData(lane?.data.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -70,13 +64,13 @@ function TrainSchedule() {
     },
     {
       headerName: "Code",
-      field: "customer.cusCD",
+      field: "cusCD",
       sortable: true,
       filter: true,
     },
     {
       headerName: "Name",
-      field: "customer.cusName",
+      field: "cusName",
       sortable: true,
       filter: true,
     },
@@ -168,10 +162,9 @@ function TrainSchedule() {
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           unitKey: `${Date.now()}_${i}`,
-          customer: {
-            cusCD: "",
-            cusName: "",
-          },
+          select: false,
+          cusCD: "",
+          cusName: "",
         });
       }
       setOprData((prev) => [...newRows, ...prev]);
@@ -194,6 +187,20 @@ function TrainSchedule() {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
+
+  // Lấy laneCD
+  const debouncedValue = useDebounce(laneCD, 500);
+  // lấy dữ liệu từ laneCD
+  React.useEffect(() => {
+    console.log("Debounced Value:", debouncedValue);
+    const fetLaneDtl = async () => {
+      const res = await getLaneDtl(debouncedValue);
+      setLaneDtl(res.data.data);
+    };
+    fetchData(debouncedValue);
+    fetLaneDtl();
+  }, [debouncedValue]);
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -233,18 +240,11 @@ function TrainSchedule() {
         content1={
           <Row gutter={12}>
             <Col span={9}>
-              <Cselect
+              <CSelectLaneCode
                 style={{ width: "100%", height: 36 }}
                 label="Service Code"
-                options={laneData.map((lane) => ({
-                  value: lane.laneCD,
-                  label: lane.laneCD,
-                }))}
-                onChange={(value) => {
-                  const selectedLane = laneData.find(
-                    (lane) => lane.laneCD === value
-                  );
-                  setSelectedLaneName(selectedLane?.laneName || "");
+                onChange={(val) => {
+                  setLaneCD(val); // Update the raw value
                 }}
               />
             </Col>
@@ -253,7 +253,7 @@ function TrainSchedule() {
               <CInputLabel
                 style={{ width: "100%", height: 36 }}
                 label="Service Name"
-                value={selectedLaneName}
+                value={(laneDtl.map((lane) => lane.portCD), "")}
               />
             </Col>
 
