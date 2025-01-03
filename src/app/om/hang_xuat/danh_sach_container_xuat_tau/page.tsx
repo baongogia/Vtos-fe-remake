@@ -16,7 +16,7 @@ function ContainerShippingList() {
   const t = useTranslations("ContainerShippingList");
   const [shipKey, setShipKey] = useState("");
   const [shipCD, setShipCD] = useState("");
-  const [shipYear, setShipYear] = useState(0);
+  const [shipYear, setShipYear] = useState("");
   const [shipVoy, setShipVoy] = useState("");
   const handleSelectShip = (selectedShip: any) => {
     setShipKey(selectedShip.shipKey);

@@ -18,7 +18,7 @@ type MySelectProps = Pick<
 > & {
   label?: string;
   shipCD?: string | null;
-  shipYear?: number | null;
+  shipYear?: string | null;
 };
 
 type VesselVoyData = {

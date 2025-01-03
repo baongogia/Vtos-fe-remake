@@ -42,7 +42,7 @@ export default function InformationShip() {
                     { required: true, message: t("please_select_ship_code") },
                   ]}
                 >
-                  <CShipSelect label={t("ship_code")} allowClear />
+                  <CShipSelect label={t("ship_code")} />
                 </Form.Item>
               </Col>
               <Col span={6}>

@@ -146,7 +146,7 @@ export const getVesselVoy = (shipCD: string, shipYear: string) => {
 
 export const getShipKey = (
   shipCD: string,
-  shipYear: number,
+  shipYear: string,
   shipVoy: string
 ) => {
   return api.get(

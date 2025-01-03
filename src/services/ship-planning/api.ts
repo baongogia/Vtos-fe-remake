@@ -2,8 +2,6 @@
 import api from "@/config/axios";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
-const limit = "limit=5000";
-console.log(limit);
 
 // Thiết lập quy luật
 export const getShipRule = (searchFilter: SearchFilter[] = []) => {

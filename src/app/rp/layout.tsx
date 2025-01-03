@@ -1,16 +1,16 @@
 "use client";
+import SiderReport from "@/components/layout/(sider_report)/sider";
 import HeaderMain from "@/components/layout/header";
-import { ConfigProvider, Layout, theme } from "antd";
-import React, { useEffect, useState } from "react";
-import "./index.scss";
 import LoadingTruck from "@/components/loading";
+import { selectPermissions } from "@/lib/store/slices/permissions";
+import { getCookieDECODE } from "@/utils/client/getCookie";
+import { ConfigProvider, Layout, theme } from "antd";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import SiderReport from "@/components/layout/(sider_report)/sider";
-import { useSelector } from "react-redux";
-import { selectPermissions } from "@/lib/store/slices/permissions";
-import { useRouter } from "next/navigation";
-import { getCookieDECODE } from "@/utils/client/getCookie";
+import "./index.scss";
 
 const { Content } = Layout;
 
@@ -63,17 +63,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   if (!hasPermission) {
     router.push("/403");
   }
-  const [shipInfo, setShipInfo] = useState<{
-    shipId: string;
-    trip?: number;
-    year?: number;
-    shipName?: string;
-    shipBrand?: string;
-  } | null>(null);
 
-  const clearShipInfo = () => {
-    setShipInfo(null); // Hàm để xóa shipInfo
-  };
   // Sử dụng useEffect để lưu trạng thái collapsed vào localStorage
   useEffect(() => {
     const storedCollapsed = localStorage.getItem("siderCollapsed");
@@ -116,17 +106,9 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       }}
     >
       <Layout>
-        <SiderReport
-          collapsed={collapsed}
-          setCollapsed={setCollapsed}
-          clearShipInfo={clearShipInfo}
-        />
+        <SiderReport collapsed={collapsed} setCollapsed={setCollapsed} />
         <Layout>
-          <HeaderMain
-            collapsed={collapsed}
-            shipInfo={shipInfo}
-            setShipInfo={setShipInfo}
-          />
+          <HeaderMain collapsed={collapsed} />
           <Content
             style={{
               margin: collapsed ? "12px 16px 24px 12px" : "12px 12px",

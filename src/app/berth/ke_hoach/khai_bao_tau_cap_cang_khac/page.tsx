@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import CShipSelect from "@/components/basicUI/CapiSelect/ShipNameSelect";
+import CShipAutoComplete from "@/components/basicUI/CapiSelect/ShipNameSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
@@ -50,7 +50,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                   <Row gutter={[12, 12]}>
                     <Col className="gutter-row" span={12}>
                       <Form.Item name="shipName">
-                        <CShipSelect
+                        <CShipAutoComplete
                           onSelectShip={handleSelectShip}
                           label={t("shipName")}
                           style={{ width: "100%" }}
