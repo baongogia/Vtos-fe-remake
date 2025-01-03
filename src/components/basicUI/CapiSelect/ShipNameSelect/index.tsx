@@ -1,21 +1,15 @@
-import "@/components/styles/CustomSelect.scss";
-import { getShipInfor } from "@/services/ship-planning/api";
-import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
+import { AutoComplete } from "antd";
+import { getShipInfor } from "@/services/ship-planning/api";
+import "@/components/styles/CustomSelect.scss";
 
-type MySelectProps = Pick<
-  SelectProps,
-  | "value"
-  | "onChange"
-  | "placeholder"
-  | "disabled"
-  | "style"
-  | "showSearch"
-  | "mode"
-  | "className"
-  | "defaultValue"
-  | "allowClear"
-> & {
+type MyAutoCompleteProps = {
+  value?: string;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  style?: React.CSSProperties;
+  className?: string;
   label?: string;
   onSelectShip?: (selectedShip: ShipData) => void;
 };
@@ -26,25 +20,24 @@ type ShipData = {
   oprID: string;
 };
 
-const CShipSelect: React.FC<MySelectProps> = ({
+const CShipAutoComplete: React.FC<MyAutoCompleteProps> = ({
   value,
-  defaultValue,
   onChange,
   placeholder,
   disabled,
   style,
-  showSearch = true,
   className,
-  mode,
   label,
   onSelectShip,
 }) => {
   const [shipData, setShipData] = useState<ShipData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+
   useEffect(() => {
-    setIsLabelFloating(!!value || value === null);
+    setIsLabelFloating(!!value);
   }, [value]);
+
   const fetchShip = async () => {
     try {
       const res = await getShipInfor();
@@ -62,7 +55,7 @@ const CShipSelect: React.FC<MySelectProps> = ({
       );
       setShipData(formattedData);
     } catch (error) {
-      console.error("Error fetching operator data:", error);
+      console.error("Error fetching ship data:", error);
     }
   };
 
@@ -70,47 +63,43 @@ const CShipSelect: React.FC<MySelectProps> = ({
     fetchShip();
   }, []);
 
+  const options = shipData.map((ship) => ({
+    value: ship.shipCD,
+    label: ship.shipName,
+  }));
+
   return (
     <div
-      className={`custom-select-container ${
-        isLabelFloating || defaultValue || isFocused ? "focused" : ""
+      className={`custom-autocomplete-container ${
+        isLabelFloating || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
-      <Select
-        allowClear
-        defaultValue={defaultValue}
+      <AutoComplete
+        value={value}
+        options={options}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        className={`custom-select ${className || ""}`}
-        value={value === null ? "*" : value}
-        onChange={(val, option) => {
-          onChange?.(val, option);
-          setIsLabelFloating(!!val || val === null);
-
-          if (onSelectShip) {
-            const selectedShip = shipData.find((r) => r.shipName === val);
-            if (selectedShip) {
-              onSelectShip(selectedShip);
-            }
+        onChange={(val) => {
+          onChange?.(val);
+          setIsLabelFloating(!!val);
+        }}
+        onSelect={(val) => {
+          const selectedShip = shipData.find((ship) => ship.shipName === val);
+          if (selectedShip && onSelectShip) {
+            onSelectShip(selectedShip);
           }
         }}
         placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}
-        showSearch={showSearch}
-        mode={mode}
-        optionFilterProp="label"
-        options={[
-          ...shipData.map((ship, index) => ({
-            key: `${ship.shipCD}-${index}`,
-            value: ship.shipCD,
-            label: ship.shipName,
-          })),
-        ]}
+        className={`custom-autocomplete ${className || ""}`}
+        filterOption={(inputValue, option) =>
+          option?.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+        }
       />
     </div>
   );
 };
 
-export default CShipSelect;
+export default CShipAutoComplete;

@@ -20,7 +20,7 @@ import { getShipKey } from "@/services/selectTableApi";
 function ShipArrivalInformation() {
   const t = useTranslations("ShipArrivalInformation");
   const [selectedShipCD, setSelectedShipCD] = useState<string>("");
-  const [selectShipYear, setSelectShipYear] = useState<number>(0);
+  const [selectShipYear, setSelectShipYear] = useState<string>("");
   const [selectedShipVoy, setSelectedShipVoy] = useState<string>("");
   const [shipKey, setShipKey] = useState<any>([]);
   const [shipCD, setShipCD] = useState("");

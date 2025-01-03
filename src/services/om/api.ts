@@ -11,12 +11,15 @@ import {
   dtoRfOnOffCommand,
   UpdateRefeerOnOff,
 } from "@/model/om/container_lanh/rfOnOffCommand";
-import { dtoAddSoDoHamHang, dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import {
+  dtoAddSoDoHamHang,
+  dtoCntrDetails,
+} from "@/model/om/hang_nhap/cntrDetail";
 import { dtoCntrThru } from "@/model/om/hang_nhap/cntrThru";
+import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
-import { dtoEmptyToExport } from "@/model/om/hang_xuat/emptyToExport";
 const limit = "limit=5000";
 console.log(limit);
 
@@ -307,6 +310,10 @@ export const updateListContTab3 = (id: string, data: any) => {
 
 export const addListCntrDetailsExport = (data: dtoAddSoDoHamHang) => {
   return api.post("/v1/om/sbp", data);
+};
+
+export const addListCntrDetailsExport2 = (data: dtoCntrDetails) => {
+  return api.post("/v1/om/mnf-ld", data);
 };
 
 export const deleteListCntrDetailsExport = (id: string) => {

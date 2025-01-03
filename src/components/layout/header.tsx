@@ -24,8 +24,8 @@ const HeaderMain = ({
   setShipInfo,
 }: {
   collapsed: boolean;
-  shipInfo: Ship | null;
-  setShipInfo: React.Dispatch<React.SetStateAction<Ship | null>>;
+  shipInfo?: Ship | null;
+  setShipInfo?: React.Dispatch<React.SetStateAction<Ship | null>>;
 }) => {
   const t = useTranslations("HeaderMain");
   const sys = useTranslations("SiderSystemAdmin");
@@ -1131,7 +1131,7 @@ const HeaderMain = ({
           parsedData.shipCD &&
           (!shipInfo || parsedData.shipCD !== shipInfo.shipCD)
         ) {
-          setShipInfo({
+          setShipInfo?.({
             id: parsedData.id,
             shipCD: parsedData.shipCD,
             shipYear: parsedData.shipYear || "",
@@ -1312,7 +1312,7 @@ const HeaderMain = ({
           hasSelected={!!shipInfo?.shipCD}
           onClose={() => setIsShipModalOpen(false)}
           onSelectShip={(ship: any) => {
-            setShipInfo(ship);
+            setShipInfo?.(ship);
             setIsShipModalOpen(false);
           }}
         />

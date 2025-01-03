@@ -54,7 +54,7 @@ import { toast } from "react-toastify";
 interface TemporaryLoadListProps {
   shipKey: string;
   shipCD: string;
-  shipYear: number;
+  shipYear: string;
   shipVoy: string;
 }
 
@@ -1042,9 +1042,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           localSztp: "",
           isoSztp: "",
           status: "",
-          cWeight: 0,
+          cWeight: "",
           vgm: false,
-          cmdWeight: 0,
+          cmdWeight: "",
           sealNo: "",
           sealNo2: "",
           cCangXD: "",
@@ -1058,7 +1058,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           class: "",
           unno: "",
           temperature: "",
-          vent: 0,
+          vent: "",
           ventUnit: "",
           cntrClass: "3",
           isLocal: "",
