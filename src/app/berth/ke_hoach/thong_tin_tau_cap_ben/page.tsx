@@ -43,7 +43,7 @@ function ShipArrivalInformation() {
     if (shipKey) {
       fetchData(); // Trigger data fetch when shipKey changes
     }
-  }, [selectedShipCD, selectShipYear, selectedShipVoy, shipKey]);
+  }, [selectedShipVoy]);
 
   const items: TabsProps["items"] = [
     {
@@ -64,7 +64,7 @@ function ShipArrivalInformation() {
     {
       key: "4",
       label: t("shipInformation"),
-      children: <ShipInformation shipCD={shipCD}/>,
+      children: <ShipInformation shipCD={shipCD} />,
     },
   ];
   return (

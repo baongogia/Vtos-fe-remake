@@ -2,7 +2,8 @@ import { Col, Row, Spin } from "antd";
 import "./index.scss";
 import { useEffect, useState } from "react";
 import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 
 interface Module {
   moduleCode: string;
@@ -23,7 +24,7 @@ const deleteCookie = (cookieName: string) => {
 
 const ChooseCategory = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
-
+  const dispatch = useDispatch();
   // Hàm điều hướng và xử lý loading
   const { listModule } = useSelector(selectAuthLogin);
   const handleClick = async (module: string) => {
@@ -34,6 +35,7 @@ const ChooseCategory = () => {
     localStorage.removeItem("siderCollapsed");
     localStorage.removeItem("selectedData");
     localStorage.removeItem("categoriesData");
+    dispatch(clearShipData());
     Object.keys(localStorage).forEach((key) => {
       if (key.startsWith("activeIndex_")) {
         localStorage.removeItem(key);

@@ -15,6 +15,7 @@ import ChooseShip from "../modalChooseShip";
 import "./index.scss";
 import Link from "next/link";
 import { Ship } from "@/model/ship/ship-definition/ship";
+import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
 
@@ -1210,6 +1211,7 @@ const HeaderMain = ({
     try {
       await logout(select.accessToken, select.refreshToken);
       dispatch(clearAuthData());
+      dispatch(clearShipData());
       // Xóa cookies
       document.cookie = "token=; Max-Age=0; path=/;";
       document.cookie = "refreshToken=; Max-Age=0; path=/;";

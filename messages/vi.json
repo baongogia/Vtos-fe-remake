@@ -1179,7 +1179,8 @@
     "outVoyNo": "Chuyến xuất",
     "serviceIn": "Thời gian cập bến",
     "tabArriving": "Tàu đến cảng",
-    "tabDeparting": "Tàu rời cảng"
+    "tabDeparting": "Tàu rời cảng",
+    "chooseShipFirst": "Bạn cần phải chọn tàu để tiếp tục"
   },
   "ReportElectricalOutput": {
     "enterRowsCount": "Số dòng bạn muốn thêm",
@@ -3582,7 +3583,10 @@
     "ttDevice": "TT thiết bị",
     "sealNo": "Số niêm chì",
     "workType": "Loại công việc",
-    "note": "Ghi chú"
+    "note": "Ghi chú",
+    "opr": "Hãng khai thác",
+    "pod": "Cảng xếp",
+    "fpod": "Cảng đích"
   },
   "Allocation2": {
     "shiftNo": "Mã ca",

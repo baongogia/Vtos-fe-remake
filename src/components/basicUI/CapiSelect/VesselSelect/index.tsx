@@ -46,7 +46,7 @@ const CVesselSelect: React.FC<MySelectProps> = ({
   const fetchVesselName = async () => {
     try {
       const res = await getVesselNameBerth();
-      const allData = res.data.data;
+      const allData = res.data;
       const formattedData: VesselData[] = allData.map(
         (shipData: { shipCD: string; shipName: string }): VesselData => ({
           shipCD: shipData.shipCD || "",
