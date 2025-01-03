@@ -5,7 +5,7 @@ import { dtoListBitt } from "@/model/berth/dinh_nghia/listBitt";
 import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
-import { dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
+import { dtoUpdateVesselService } from "@/model/berth/ke_hoach/vesselService";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -104,7 +104,7 @@ export const getHisVessel = (searchFilter: SearchFilter[] = []) => {
 
 // Thông tin tàu cập bến
 export const getVesselPlan = (shipKey: string) => {
-  return api.get(`/v1/berth/ke-hoach-tau?${shipKey}`);
+  return api.get(`/v1/berth/ke-hoach-tau?shipKey=${shipKey}`);
 };
 
 export const getCraneAssignment = (shipKey?: string) => {
@@ -144,11 +144,19 @@ export const getService = (shipKey?: string) => {
   return api.get(url);
 };
 
+export const getSolution = (noticeVesselServiceCD?: string) => {
+  let url = "/v1/berth/phuong-an";
+  if (noticeVesselServiceCD !== undefined) {
+    url += `?noticeVesselServiceCD=${noticeVesselServiceCD}`;
+  }
+  return api.get(url);
+};
+
 // Khai báo tàu cập cảng khác
 export const getBerthVessel = () => {
   return api.get("/v1/berth/vessels");
 };
 
-export const updateService = (id: string, data: dtoVesselService) => {
+export const updateService = (id: string, data: dtoUpdateVesselService) => {
   return api.put(`/v1/berth/dich-vu-tau/${id}`, data);
 };

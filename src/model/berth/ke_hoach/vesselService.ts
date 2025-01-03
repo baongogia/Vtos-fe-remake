@@ -17,3 +17,11 @@ export interface dtoVesselService {
   cjModeSL?: number | null;
   cjModeCD?: string | null;
 }
+
+export interface dtoUpdateVesselService {
+  shipKey: string;
+  note?: string;
+  roiCauRaPhao: boolean;
+  fromDate?: Date;
+  toDate?: Date;
+}
