@@ -82,14 +82,14 @@
   }
 
   .login_form {
-    width: 26.5vw;
+    width: 35vw;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
     color: #000;
     transition: all 0.5s ease-out;
     opacity: 1;
-    transform: translateX(0);
+    transform: translate(-12px, -45px);
     z-index: 100;
     box-sizing: border-box;
 
@@ -101,7 +101,7 @@
 
     &__title {
       width: 100%;
-      font-size: 1.36vw;
+      font-size: 2.55vw;
       flex-grow: 1;
       font-weight: bold;
       text-transform: uppercase;
@@ -334,39 +334,35 @@
   }
 }
 // Text
-.text-stroke .text {
-  font-size: 1.36vw;
-  text-anchor: middle;
-  dominant-baseline: middle;
+
+.text-line {
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  animation: dash 5s linear forwards, filling 3s ease-in forwards;
+  font-size: 80px;
 }
 
-.text-stroke {
-  letter-spacing: 4px;
-  fill: none;
-  stroke: #000000;
-  stroke-width: 1;
-  stroke-dasharray: 100%;
-  stroke-dashoffset: 100%;
-  animation: textStrokeAnim 4s linear both;
-  animation-iteration-count: 1;
+.text-line text {
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: normal;
+  font-style: normal;
 }
 
-@keyframes textStrokeAnim {
-  0% {
-    stroke-dasharray: 100%;
-    stroke-dashoffset: 100%;
-    fill: #0000;
+@keyframes dash {
+  to {
+    stroke-dashoffset: 0;
   }
-  95% {
-    stroke-dasharray: 0%;
-    stroke-dashoffset: 90%;
-    fill: #0000;
+}
+
+@keyframes filling {
+  0%,
+  90% {
+    fill: #0080ff;
+    fill-opacity: 0;
   }
   100% {
-    stroke-dasharray: 0%;
-    stroke-dashoffset: 0%;
     fill: #0080ff;
-    filter: drop-shadow(2px 2px 1.5px #ffffff);
+    fill-opacity: 1;
   }
 }
 

@@ -17,6 +17,7 @@ import { getLane, getOpr } from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
+import VesselBlock from "./VesselBlock";
 
 interface Lane {
   laneCD: string;
@@ -30,64 +31,6 @@ interface Opr {
   };
 }
 function TrainSchedule() {
-  // Block
-  const VesselBlock = ({
-    name = "",
-    title = "",
-    background = "",
-    isLongBorder = false,
-    isLeftBorder = false,
-    isBottomBorder = false,
-    style = {},
-  }) => (
-    <div style={style} className="vessel_block">
-      {/* Tên Block */}
-      <div
-        style={{ backgroundColor: background }}
-        className={`vessel_block-name flex-center ${!name && "empty"}`}
-      >
-        {name}
-      </div>
-
-      {/* Đường kẻ ngang */}
-      <div className="flex-center">
-        <div
-          className={`vessel_block-border ${
-            isLeftBorder ? "border-left" : isBottomBorder ? "border-bottom" : ""
-          }`}
-        ></div>
-      </div>
-
-      {/* Tiêu đề Block */}
-      <div className="vessel_block-title flex-center">{title}</div>
-
-      {/* Đường kẻ phía dưới */}
-      <div className="flex-center">
-        {isLongBorder ? (
-          <div
-            className={`vessel_block-border ${
-              isLeftBorder
-                ? "border-left"
-                : isBottomBorder
-                ? "border-bottom"
-                : ""
-            }`}
-          ></div>
-        ) : (
-          <div className={`vessel_block-border-back`}></div>
-        )}
-
-        {isBottomBorder ? (
-          <div
-            style={{ marginLeft: 12 }}
-            className="vessel_block-border-bottom"
-          ></div>
-        ) : (
-          ""
-        )}
-      </div>
-    </div>
-  );
   // Data
   const t = useTranslations("TrainSchedule");
   const mes = useTranslations("HandleNotion");
@@ -139,13 +82,57 @@ function TrainSchedule() {
     },
   ];
   // Dữ liệu cho các VesselBlock
-  const vesselData = [
-    { name: "DAWD", title: "T", background: "#8080FF" },
-    { name: "MYPKG", title: "P", background: "#80FFFF" },
-    { name: "VNCLN", title: "C", background: "#FFFF00" },
-    { name: "VNHPH", title: "H", background: "#00FF40" },
-    { name: "LUMUT", title: "L", background: "" },
-  ];
+  const [vesselData, setVesselData] = useState([
+    { id: 1, name: "DAWD", code: "T", background: "#8080FF" },
+    { id: 2, name: "MYPKG", code: "P", background: "#80FFFF" },
+    { id: 3, name: "VNCLN", code: "C", background: "#FFFF00" },
+    { id: 4, name: "VNHPH", code: "H", background: "#00FF40" },
+    { id: 5, name: "LUMUT", code: "L", background: "#FFFFFF" },
+    ...Array.from({ length: 5 }, (_, i) => ({
+      id: 6 + i,
+      name: "",
+      code: "",
+      background: "#FFFFFF",
+    })), // Right blocks
+    ...Array.from({ length: 4 }, (_, i) => ({
+      id: 11 + i,
+      name: "",
+      code: "",
+      background: "#FFFFFF",
+    })), // Bottom blocks
+    ...Array.from({ length: 4 }, (_, i) => ({
+      id: 15 + i,
+      name: "",
+      code: "",
+      background: "#FFFFFF",
+    })), // Left blocks
+  ]);
+
+  interface VesselBlock {
+    id: number;
+    name: string;
+    code: string;
+    background: string;
+  }
+
+  interface UpdatedBlock {
+    name?: string;
+    code?: string;
+    background?: string;
+  }
+
+  const updateBlock = (id: number, updatedBlock: UpdatedBlock) => {
+    setVesselData((prevData) =>
+      prevData.map((block) =>
+        block.id === id ? { ...block, ...updatedBlock } : block
+      )
+    );
+  };
+
+  // Hàm lưu tất cả các block
+  const handleSave = () => {
+    console.log("Danh sách các block:", vesselData);
+  };
   // Ports
   const ports = [
     "BH : MAN : MANAMA",
@@ -169,8 +156,8 @@ function TrainSchedule() {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
-  // Handle event
 
+  // Handle event
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
@@ -200,7 +187,6 @@ function TrainSchedule() {
   }, []);
 
   const deleteRow = useCallback(async () => {}, []);
-
   const onSave = useCallback(async () => {}, []);
 
   useEffect(() => {
@@ -214,6 +200,7 @@ function TrainSchedule() {
   if (!isClient) {
     return null;
   }
+
   return (
     <>
       {/* Modal */}
@@ -239,19 +226,13 @@ function TrainSchedule() {
           style={{ marginLeft: "5px" }}
         />
       </Modal>
+
       {/* Content */}
       <LayoutContent
         layoutType={11}
         content1={
-          <Row
-            style={{
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-            }}
-            gutter={12}
-          >
-            <Col span={6}>
+          <Row gutter={12}>
+            <Col span={9}>
               <Cselect
                 style={{ width: "100%", height: 36 }}
                 label="Service Code"
@@ -267,31 +248,34 @@ function TrainSchedule() {
                 }}
               />
             </Col>
-            <Col span={15}>
+
+            <Col span={9}>
               <CInputLabel
-                style={{ width: "37%", height: 36 }}
+                style={{ width: "100%", height: 36 }}
                 label="Service Name"
                 value={selectedLaneName}
               />
             </Col>
+
             <Col
               style={{
                 display: "flex",
                 gap: 12,
-                transform: "translateX(30px)",
               }}
-              span={3}
+              span={6}
             >
               <Button
                 style={{
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
+                  width: "100%",
                   padding: 16,
                   height: 36,
                   color: "white",
                   backgroundColor: "#5DC9EF",
                 }}
+                onClick={handleSave}
               >
                 <IoMdSave size={20} />
                 Lưu
@@ -302,6 +286,7 @@ function TrainSchedule() {
                   justifyContent: "center",
                   alignItems: "center",
                   padding: 16,
+                  width: "100%",
                   height: 36,
                   color: "white",
                   backgroundColor: "#D83232",
@@ -316,66 +301,148 @@ function TrainSchedule() {
         content2={
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             {/* Vessel schedule */}
-            <div style={{ height: 395, position: "relative" }}>
+            <div style={{ height: 400, position: "relative" }}>
               {/* Top */}
-              <Row style={{ transform: "translateX(9px)" }}>
-                {vesselData.map((vessel, index) => (
-                  <VesselBlock isLongBorder={true} key={index} {...vessel} />
-                ))}
-                <VesselBlock isLeftBorder={true} isBottomBorder={true} />
+              <Row>
+                {vesselData.slice(0, 6).map((vessel, index) => {
+                  const isLastBlock =
+                    index === vesselData.slice(0, 6).length - 1;
+                  return isLastBlock ? (
+                    <VesselBlock
+                      key={vessel.id}
+                      id={vessel.id}
+                      name={vessel.name}
+                      code={vessel.code}
+                      background={vessel.background}
+                      onUpdate={updateBlock}
+                      span={4}
+                      isBottomBorder={true}
+                    />
+                  ) : (
+                    <VesselBlock
+                      key={vessel.id}
+                      id={vessel.id}
+                      name={vessel.name}
+                      code={vessel.code}
+                      background={vessel.background}
+                      onUpdate={updateBlock}
+                      span={4}
+                      isLongBorder={true}
+                    />
+                  );
+                })}
               </Row>
+
               {/* Right */}
               <Col
                 style={{
                   float: "right",
                   display: "flex",
                   flexDirection: "column",
+                  height: "10%",
+                  width: "16.7%",
+                  position: "absolute",
+                  right: 0,
+                  top: 40,
                   justifyContent: "space-between",
                 }}
               >
-                {Array(5)
-                  .fill(0)
-                  .map((_, index) => (
-                    <VesselBlock
-                      style={{ marginTop: 19 }}
-                      isBottomBorder={true}
-                      isLeftBorder={false}
-                      isLongBorder={false}
-                      key={index}
-                    />
-                  ))}
-                <VesselBlock style={{ marginTop: 19 }} isLeftBorder={true} />
+                {vesselData.slice(5, 10).map((vessel) => (
+                  <VesselBlock
+                    key={vessel.id}
+                    id={vessel.id}
+                    name={vessel.name}
+                    code={vessel.code}
+                    background={vessel.background}
+                    onUpdate={updateBlock}
+                    style={{ marginTop: 19, width: "100%" }}
+                    span={24}
+                    isBottomBorder={true}
+                    isLeftBorder={false}
+                    isLongBorder={false}
+                  />
+                ))}
               </Col>
+
               {/* Bottom */}
-              <Row style={{ transform: "translateX(0px)" }} className="row-end">
-                {Array(3)
-                  .fill(0)
-                  .map((_, index) => (
-                    <VesselBlock key={index} isLongBorder={true} />
-                  ))}
-                <VesselBlock isLeftBorder={true} isLongBorder />
+              <Row
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  alignItems: "flex-end",
+                  position: "absolute",
+                  width: "100%",
+                  bottom: 4,
+                }}
+              >
+                {vesselData.slice(10, 15).map((vessel, index, array) => {
+                  const isLastBlock = index === array.length - 1;
+                  return isLastBlock ? (
+                    <VesselBlock
+                      key={vessel.id}
+                      id={vessel.id}
+                      name={vessel.name}
+                      code={vessel.code}
+                      background={vessel.background}
+                      onUpdate={updateBlock}
+                      span={4}
+                    />
+                  ) : (
+                    <VesselBlock
+                      key={vessel.id}
+                      id={vessel.id}
+                      name={vessel.name}
+                      code={vessel.code}
+                      background={vessel.background}
+                      onUpdate={updateBlock}
+                      span={4}
+                      isLongBorder={true}
+                    />
+                  );
+                })}
               </Row>
+
               {/* Left */}
               <Col
                 style={{
-                  float: "left",
+                  float: "right",
                   display: "flex",
-                  justifyContent: "flex-end",
                   flexDirection: "column",
-                  height: "90%",
-                  transform: "translateX(9px)",
+                  height: "10%",
+                  width: "16.7%",
+                  position: "absolute",
+                  left: 0,
+                  bottom: 181,
+                  justifyContent: "space-between",
                 }}
               >
-                {Array(3)
-                  .fill(0)
-                  .map((_, index) => (
+                {vesselData.slice(14, 18).map((vessel, index, array) => {
+                  const isLastBlock = index === array.length - 1;
+                  return isLastBlock ? (
                     <VesselBlock
-                      style={{ marginBottom: 19 }}
-                      isBottomBorder
-                      key={index}
+                      key={vessel.id}
+                      id={vessel.id}
+                      name={vessel.name}
+                      code={vessel.code}
+                      background={vessel.background}
+                      onUpdate={updateBlock}
+                      span={24}
+                      isLongBorder
                     />
-                  ))}
-                <VesselBlock isLongBorder style={{ paddingRight: 4 }} />
+                  ) : (
+                    <VesselBlock
+                      key={vessel.id}
+                      id={vessel.id}
+                      name={vessel.name}
+                      code={vessel.code}
+                      style={{ marginBottom: 19, width: "100%" }}
+                      background={vessel.background}
+                      onUpdate={updateBlock}
+                      span={24}
+                      isBottomBorder
+                    />
+                  );
+                })}
               </Col>
 
               {/* VESSEL */}
