@@ -229,11 +229,11 @@ const Login = () => {
               normalize={(value) => value.trim()}
               className="antd-form__item"
             >
-              <div className="antd-form__label-container">
+              {/* <div className="antd-form__label-container">
                 <div className="antd-form__label">{"Tên đăng nhập"}</div>
                 <div className="antd-form__required">*</div>
-              </div>
-              <div className="antd-form__input">
+              </div> */}
+              <div style={{ marginBottom: 12 }} className="antd-form__input">
                 <div className="antd-form__input--icon">
                   <IoPersonSharp
                     size={20}
@@ -260,10 +260,10 @@ const Login = () => {
               rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
               className="antd-form__item"
             >
-              <div className="antd-form__label-container">
+              {/* <div className="antd-form__label-container">
                 <div className="antd-form__label">{"Mật khẩu"}</div>
                 <div className="antd-form__required">*</div>
-              </div>
+              </div> */}
               <div className="antd-form__input">
                 <div className="antd-form__input--icon">
                   <RiLockPasswordFill
@@ -279,6 +279,7 @@ const Login = () => {
                   <Input.Password
                     className="antd-form__input--text-password"
                     placeholder={"Nhập mật khẩu..."}
+                    // visibilityToggle={false}
                   />
                 </Form.Item>
               </div>

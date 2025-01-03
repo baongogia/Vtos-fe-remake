@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, message, Col, Row, Button, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Modal, message, Col, Row, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -17,7 +17,6 @@ import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import dayjs from "dayjs";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
 import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
@@ -46,10 +45,12 @@ const BerthRegister: React.FC = () => {
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [rowSelected, setRowSelected] = useState<number>(0);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [terminalOptions, setTerminalOptions] = useState<string[]>([]);
   const [serviceOptions, setServiceOptions] = useState<string[]>([]);
   const [shipCDOptions, setShipCDOptions] = useState<string[]>([]);
+  console.log({ shipCDOptions });
   const [bitCDData, setBitCDData] = useState<any[]>([]);
   const [shipNameOptions, setShipNameOptions] = useState<
     { label: string; value: string }[]
@@ -58,18 +59,23 @@ const BerthRegister: React.FC = () => {
   const [bitCDOptions, setBitCDOptions] = useState<string[]>([]);
   const [selectedBitCD, setSelectedBitCDBitCD] = useState<string>(""); // Lưu giá trị bitCD
   const [chooseYear, setChooseYear] = useState<string>(dayjs().format("YYYY")); // Lưu trữ năm được chọn
-
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   const fetchAllOptions = useCallback(async () => {
     try {
       const shipCd = await getVesselName();
+      console.log(shipCd);
 
-      const shipCds = shipCd.data.data.map((item: any) => item.shipCD);
+      const shipCds = shipCd.data.map((item: any) => item.shipCD);
       // Ensure the special item is always included
       const enhancedShipCd = ["", ...shipCds];
       setShipCDOptions(enhancedShipCd);
 
       const shipName = await getVesselName();
-      const shipNames = shipName.data.data.map((item: any) => ({
+      const shipNames = shipName.data.map((item: any) => ({
         label: item.shipName, // Hiển thị tên
         value: item.shipCD, // Lưu mã
       }));
@@ -89,20 +95,20 @@ const BerthRegister: React.FC = () => {
       setBerthCDOptions(enhancedBerthCDs);
 
       const bitCD = await getBitCD(selectedBitCD);
-      setBitCDData(bitCD.data.data);
+      setBitCDData(bitCD.data);
       const bitCDs = bitCD.data.data.map((item: any) => item.bittCD);
       // Ensure the special item is always included
       const enhancedBitCDs = ["", ...bitCDs];
       setBitCDOptions(enhancedBitCDs);
 
       const service = await getService();
-      const services = service.data.data.map((item: any) => item.laneCD);
+      const services = service.data.map((item: any) => item.laneCD);
       // Ensure the special item is always included
       const enhancedServices = ["", ...services];
       setServiceOptions(enhancedServices);
 
       const terminal = await getTeminal();
-      const terminals = terminal.data.data.map((item: any) => item.gnrlCode);
+      const terminals = terminal.data.map((item: any) => item.gnrlCode);
       // Ensure the special item is always included
       const enhancedTerminal = ["", ...terminals];
       setTerminalOptions(enhancedTerminal);
@@ -123,7 +129,6 @@ const BerthRegister: React.FC = () => {
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
           values: shipCDOptions,
-
           valueChanged: true, // Đảm bảo giá trị được gửi lại sau khi chọn
           onValueChange: (params: any) => {
             console.log("Value selected in editor:", params.newValue);
@@ -484,7 +489,7 @@ const BerthRegister: React.FC = () => {
     } else {
       message.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData]);
+  }, [rowData, mes]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -520,9 +525,9 @@ const BerthRegister: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form className="">
+            <Form initialValues={{ year: dayjs() }} className="">
               <Row gutter={24}>
-                <Col className="gutter-row" span={11}>
+                <Col className="gutter-row" span={12}>
                   <Form.Item name="month">
                     <Cselect
                       label={t("monthChoose")}
@@ -545,37 +550,18 @@ const BerthRegister: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={11}>
+                <Col className="gutter-row" span={12}>
                   <Form.Item name="year">
                     <CdatePicker
-                      defaultValue={dayjs()}
                       label={t("yearChoose")}
                       picker="year"
+                      placeholder=""
                       style={{ width: "100%", height: "36px" }}
                       onChange={(date) =>
                         setChooseYear(date?.format("YYYY") || "")
                       }
                     />
                   </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={2}>
-                  <Button
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      width: "100%",
-                      padding: "17px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                  </Button>
                 </Col>
               </Row>
             </Form>
@@ -589,15 +575,16 @@ const BerthRegister: React.FC = () => {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-              // columnFlex={1}
             />
           </>
         }

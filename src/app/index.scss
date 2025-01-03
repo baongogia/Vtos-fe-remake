@@ -82,7 +82,7 @@
   }
 
   .login_form {
-    width: 35vw;
+    width: 30vw;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
@@ -158,23 +158,32 @@
       position: relative;
       &--icon {
         position: absolute;
-        top: 29%;
-        left: 1%;
         z-index: 10;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 8%;
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+        height: 100%;
+        background-color: #0080ff;
         &-svg {
-          color: #5d8fef;
+          color: #ffffff;
         }
       }
+
       &--text {
         flex-grow: 1;
         font-size: 1.125rem;
         color: #03053d;
-        outline: none;
-        text-indent: 21px;
+        text-indent: 2.3vw;
+
         &-password {
           font-size: 1.125rem;
           border-radius: 10px;
-          padding: 0px 8px 0px 22px;
+          padding: 0;
+          padding-right: 8px;
+          margin: 0;
         }
       }
     }
@@ -213,6 +222,9 @@
       }
     }
   }
+}
+#password {
+  text-indent: 2.3vw;
 }
 // Waves Animation
 .wave-container {
@@ -333,12 +345,12 @@
     }
   }
 }
-// Text
+// Text animation
 
 .text-line {
   stroke-dasharray: 500;
   stroke-dashoffset: 500;
-  animation: dash 5s linear forwards, filling 3s ease-in forwards;
+  animation: dash 2s linear forwards, filling 1s ease-in forwards;
   font-size: 80px;
 }
 
@@ -421,7 +433,7 @@
   }
 }
 
-/* ANIMATIONS */
+/* BUBBLE ANIMATIONS */
 
 .x1 {
   -webkit-animation: animateBubble 25s linear infinite,
