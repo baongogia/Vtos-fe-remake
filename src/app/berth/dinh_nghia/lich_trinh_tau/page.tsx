@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
 import CSelectLaneCode from "@/components/basicUI/CapiSelect/cSelectLaneCode";
@@ -9,6 +10,7 @@ import LayoutContent from "@/components/layoutContent";
 import useDebounce from "@/hook/useDebounce";
 import { LaneInfo } from "@/model/berth/dinh_nghia/laneInfo";
 import { getLaneDtl, getOpr } from "@/services/berth/api";
+import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
@@ -26,10 +28,18 @@ interface Opr {
   cusCD: string;
   cusName: string;
 }
+interface VesselBlock {
+  id?: string;
+  portSeq: number;
+  portCD: string;
+  shortP: string;
+  backColor: string;
+}
 function TrainSchedule() {
   // Data
-  const t = useTranslations("TrainSchedule");
   const mes = useTranslations("HandleNotion");
+  const t = useTranslations("TrainSchedule");
+  const MemoizedVesselBlock = React.memo(VesselBlock);
   const gridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
   const [oprData, setOprData] = useState<Opr[]>([]);
@@ -37,11 +47,17 @@ function TrainSchedule() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [laneCD, setLaneCD] = useState<string>("");
-  const [laneDtl, setLaneDtl] = useState<LaneInfo[]>([]);
+  const [laneDtl, setLaneDtl] = useState<LaneInfo>();
+  // Dữ liệu cho các VesselBlock
+  const [vesselData, setVesselData] = useState<VesselBlock[]>([]);
+  const [selectedItems, setSelectedItems] = useState<
+    { selecet: string; laneCD: string; cusCD: string }[]
+  >([]);
+  console.log(selectedItems);
 
-  const fetchData = async (serviceCD?: string) => {
+  const fetchData = async () => {
     try {
-      const res = await getOpr(serviceCD);
+      const res = await getOpr();
       setOprData(res?.data.data);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -60,6 +76,7 @@ function TrainSchedule() {
       headerName: "Chọn",
       field: "select",
       sortable: true,
+
       filter: true,
     },
     {
@@ -67,66 +84,105 @@ function TrainSchedule() {
       field: "cusCD",
       sortable: true,
       filter: true,
+      editable: false,
     },
     {
       headerName: "Name",
       field: "cusName",
       sortable: true,
       filter: true,
+      editable: false,
     },
   ];
-  // Dữ liệu cho các VesselBlock
-  const [vesselData, setVesselData] = useState([
-    { id: 1, name: "DAWD", code: "T", background: "#8080FF" },
-    { id: 2, name: "MYPKG", code: "P", background: "#80FFFF" },
-    { id: 3, name: "VNCLN", code: "C", background: "#FFFF00" },
-    { id: 4, name: "VNHPH", code: "H", background: "#00FF40" },
-    { id: 5, name: "LUMUT", code: "L", background: "#FFFFFF" },
-    ...Array.from({ length: 5 }, (_, i) => ({
-      id: 6 + i,
-      name: "",
-      code: "",
-      background: "#FFFFFF",
-    })), // Right blocks
-    ...Array.from({ length: 4 }, (_, i) => ({
-      id: 11 + i,
-      name: "",
-      code: "",
-      background: "#FFFFFF",
-    })), // Bottom blocks
-    ...Array.from({ length: 4 }, (_, i) => ({
-      id: 15 + i,
-      name: "",
-      code: "",
-      background: "#FFFFFF",
-    })), // Left blocks
-  ]);
 
-  interface VesselBlock {
-    id: number;
-    name: string;
-    code: string;
-    background: string;
-  }
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      const { data, newValue, oldValue } = event;
 
-  interface UpdatedBlock {
-    name?: string;
-    code?: string;
-    background?: string;
-  }
+      if (newValue !== oldValue) {
+        setSelectedItems((prev) => {
+          const updatedItems = [...prev];
+          const existingIndex = updatedItems.findIndex(
+            (item) => item.laneCD === laneCD && item.cusCD === data.cusCD
+          );
 
-  const updateBlock = (id: number, updatedBlock: UpdatedBlock) => {
-    setVesselData((prevData) =>
-      prevData.map((block) =>
-        block.id === id ? { ...block, ...updatedBlock } : block
-      )
-    );
-  };
+          if (existingIndex >= 0) {
+            updatedItems[existingIndex] = {
+              selecet: newValue,
+              laneCD: laneCD,
+              cusCD: data.cusCD, // Cập nhật với giá trị mới
+            };
+          } else {
+            updatedItems.push({
+              selecet: newValue,
+              laneCD: laneCD,
+              cusCD: data.cusCD,
+            });
+          }
 
-  // Hàm lưu tất cả các block
+          return updatedItems;
+        });
+      }
+    },
+    [laneCD]
+  );
+
+  // interface UpdatedBlock {
+  //   portCD?: string;
+  //   shortP?: string;
+  //   backColor?: string;
+  // }
+
+  const updateBlock = useCallback(
+    (portSeq: number, updatedBlock: Partial<VesselBlock>) => {
+      setVesselData((prevData) => {
+        const existingBlockIndex = prevData.findIndex(
+          (block) => block.portSeq === portSeq
+        );
+
+        if (existingBlockIndex >= 0) {
+          // Update existing block
+          return prevData.map((block, index) =>
+            index === existingBlockIndex ? { ...block, ...updatedBlock } : block
+          );
+        } else {
+          // Add new block if not found
+          return [
+            ...prevData,
+            {
+              portSeq,
+              portCD: "",
+              shortP: "",
+              backColor: "#FFFFFF",
+              ...updatedBlock,
+            },
+          ];
+        }
+      });
+    },
+    []
+  );
+
+  // Function to fetch block data dynamically
+  const getBlockData = useCallback(
+    (portSeq: number) => {
+      return (
+        vesselData.find((block) => block.portSeq === portSeq) || {
+          portSeq,
+          portCD: "",
+          shortP: "",
+          backColor: "#FFFFFF",
+        }
+      );
+    },
+    [vesselData]
+  );
+
   const handleSave = () => {
-    console.log("Danh sách các block:", vesselData);
+    console.log("Danh sách các block đã lưu:", vesselData);
+    toast.success("Dữ liệu đã được lưu thành công!");
   };
+
   // Ports
   const ports = [
     "BH : MAN : MANAMA",
@@ -191,19 +247,35 @@ function TrainSchedule() {
   // Lấy laneCD
   const debouncedValue = useDebounce(laneCD, 500);
   // lấy dữ liệu từ laneCD
-  React.useEffect(() => {
-    console.log("Debounced Value:", debouncedValue);
-    const fetLaneDtl = async () => {
-      const res = await getLaneDtl(debouncedValue);
-      setLaneDtl(res.data.data);
+  useEffect(() => {
+    const fetchLaneDetails = async (serviceCode?: string) => {
+      try {
+        const laneResponse = await getLaneDtl(serviceCode);
+        const oprResponse = await getOpr(serviceCode);
+
+        if (laneResponse?.data?.data && oprResponse?.data?.data) {
+          const transformedRotation = laneResponse.data.data.rotation.map(
+            (item: any) => ({
+              ...item,
+              portSeq: Number(item.portSeq),
+            })
+          );
+
+          setLaneDtl(laneResponse.data.data);
+          setVesselData(transformedRotation);
+          setOprData(oprResponse.data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching lane details:", error);
+      }
     };
-    fetchData(debouncedValue);
-    fetLaneDtl();
+      fetchLaneDetails(debouncedValue);
   }, [debouncedValue]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+
   if (!isClient) {
     return null;
   }
@@ -253,7 +325,7 @@ function TrainSchedule() {
               <CInputLabel
                 style={{ width: "100%", height: 36 }}
                 label="Service Name"
-                value={(laneDtl.map((lane) => lane.portCD), "")}
+                value={laneDtl?.laneName || ""}
               />
             </Col>
 
@@ -304,33 +376,14 @@ function TrainSchedule() {
             <div style={{ height: 400, position: "relative" }}>
               {/* Top */}
               <Row>
-                {vesselData.slice(0, 6).map((vessel, index) => {
-                  const isLastBlock =
-                    index === vesselData.slice(0, 6).length - 1;
-                  return isLastBlock ? (
-                    <VesselBlock
-                      key={vessel.id}
-                      id={vessel.id}
-                      name={vessel.name}
-                      code={vessel.code}
-                      background={vessel.background}
+                {[1, 2, 3, 4, 5, 6].map((portSeq) => (
+                  <Col key={portSeq} span={4}>
+                    <MemoizedVesselBlock
+                      {...getBlockData(portSeq)}
                       onUpdate={updateBlock}
-                      span={4}
-                      isBottomBorder={true}
                     />
-                  ) : (
-                    <VesselBlock
-                      key={vessel.id}
-                      id={vessel.id}
-                      name={vessel.name}
-                      code={vessel.code}
-                      background={vessel.background}
-                      onUpdate={updateBlock}
-                      span={4}
-                      isLongBorder={true}
-                    />
-                  );
-                })}
+                  </Col>
+                ))}
               </Row>
 
               {/* Right */}
@@ -339,28 +392,21 @@ function TrainSchedule() {
                   float: "right",
                   display: "flex",
                   flexDirection: "column",
-                  height: "10%",
+                  height: "65%",
                   width: "16.7%",
                   position: "absolute",
                   right: 0,
-                  top: 40,
+                  top: 70,
                   justifyContent: "space-between",
                 }}
               >
-                {vesselData.slice(5, 10).map((vessel) => (
-                  <VesselBlock
-                    key={vessel.id}
-                    id={vessel.id}
-                    name={vessel.name}
-                    code={vessel.code}
-                    background={vessel.background}
-                    onUpdate={updateBlock}
-                    style={{ marginTop: 19, width: "100%" }}
-                    span={24}
-                    isBottomBorder={true}
-                    isLeftBorder={false}
-                    isLongBorder={false}
-                  />
+                {[7, 8, 9, 10].map((portSeq) => (
+                  <div key={portSeq} style={{ marginBottom: "10px" }}>
+                    <MemoizedVesselBlock
+                      {...getBlockData(portSeq)}
+                      onUpdate={updateBlock}
+                    />
+                  </div>
                 ))}
               </Col>
 
@@ -375,31 +421,14 @@ function TrainSchedule() {
                   bottom: 4,
                 }}
               >
-                {vesselData.slice(10, 15).map((vessel, index, array) => {
-                  const isLastBlock = index === array.length - 1;
-                  return isLastBlock ? (
+                {[11, 12, 13, 14, 15].map((portSeq) => (
+                  <Col key={portSeq} span={4}>
                     <VesselBlock
-                      key={vessel.id}
-                      id={vessel.id}
-                      name={vessel.name}
-                      code={vessel.code}
-                      background={vessel.background}
+                      {...getBlockData(portSeq)}
                       onUpdate={updateBlock}
-                      span={4}
                     />
-                  ) : (
-                    <VesselBlock
-                      key={vessel.id}
-                      id={vessel.id}
-                      name={vessel.name}
-                      code={vessel.code}
-                      background={vessel.background}
-                      onUpdate={updateBlock}
-                      span={4}
-                      isLongBorder={true}
-                    />
-                  );
-                })}
+                  </Col>
+                ))}
               </Row>
 
               {/* Left */}
@@ -412,37 +441,19 @@ function TrainSchedule() {
                   width: "16.7%",
                   position: "absolute",
                   left: 0,
-                  bottom: 181,
+                  bottom: 245,
+                  gap: 10,
                   justifyContent: "space-between",
                 }}
               >
-                {vesselData.slice(14, 18).map((vessel, index, array) => {
-                  const isLastBlock = index === array.length - 1;
-                  return isLastBlock ? (
+                {[16, 17, 18, 19, 20].map((portSeq) => (
+                  <div key={portSeq} style={{ marginBottom: "10px" }}>
                     <VesselBlock
-                      key={vessel.id}
-                      id={vessel.id}
-                      name={vessel.name}
-                      code={vessel.code}
-                      background={vessel.background}
+                      {...getBlockData(portSeq)}
                       onUpdate={updateBlock}
-                      span={24}
-                      isLongBorder
                     />
-                  ) : (
-                    <VesselBlock
-                      key={vessel.id}
-                      id={vessel.id}
-                      name={vessel.name}
-                      code={vessel.code}
-                      style={{ marginBottom: 19, width: "100%" }}
-                      background={vessel.background}
-                      onUpdate={updateBlock}
-                      span={24}
-                      isBottomBorder
-                    />
-                  );
-                })}
+                  </div>
+                ))}
               </Col>
 
               {/* VESSEL */}
@@ -531,6 +542,8 @@ function TrainSchedule() {
                     onDelete={deleteRow}
                     onSave={onSave}
                     rowSelected={rowSelected}
+                    hideDelete
+                    hideAdd
                   />
                 </div>
               </div>
@@ -540,6 +553,7 @@ function TrainSchedule() {
                 maxRowsVisible={9}
                 columnFlex={1}
                 gridRef={gridRef}
+                onCellValueChanged={onCellValueChanged} // Truyền hàm đã định nghĩa // Truyền laneCD vào hàm
                 onSelectionChanged={onSelectionChanged}
               />
             </>

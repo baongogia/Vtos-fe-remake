@@ -1,27 +1,32 @@
 import { Col, ColorPicker, Dropdown, Input, Menu } from "antd";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 
 interface VesselBlockProps {
-  id: number;
-  name?: string;
-  code?: string;
-  background?: string;
+  portSeq: number;
+  portCD?: string;
+  shortP?: string;
+  backColor?: string;
   isLongBorder?: boolean;
   isLeftBorder?: boolean;
   isBottomBorder?: boolean;
   span?: number;
   style?: React.CSSProperties;
   onUpdate: (
-    id: number,
-    data: { name: string; code: string; background: string; textColor: string }
+    portSeq: number,
+    data: {
+      portCD: string;
+      shortP: string;
+      backColor: string;
+      foreColor: string;
+    }
   ) => void;
 }
 
 const VesselBlock: React.FC<VesselBlockProps> = ({
-  id,
-  name = "",
-  code = "",
-  background = "",
+  portSeq,
+  portCD = "",
+  shortP = "",
+  backColor = "",
   isLongBorder = false,
   isLeftBorder = false,
   onUpdate,
@@ -30,67 +35,100 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
   style = {},
 }) => {
   const [dropdownVisible, setDropdownVisible] = useState(false);
+
+  // Trạng thái dữ liệu của block
   const [blockData, setBlockData] = useState({
-    name,
-    code,
-    background,
-    textColor: "#000000",
+    portCD,
+    shortP,
+    backColor,
+    foreColor: "#000000",
   });
 
-  const handleChange = (key: string, value: string) => {
+  // Sử dụng useCallback để giữ tham chiếu ổn định.e
+  const handleChange = useCallback((key: string, value: string) => {
     setBlockData((prev) => {
-      const updatedData = { ...prev, [key]: value };
+      let updatedValue = value;
 
-      // Chỉ gọi onUpdate nếu dữ liệu thực sự thay đổi
-      if (JSON.stringify(prev) !== JSON.stringify(updatedData)) {
-        onUpdate(id, updatedData);
+      // Giới hạn portCD
+      if (key === "portCD") {
+        updatedValue = updatedValue.slice(0, 5).toUpperCase(); // Giới hạn 5 ký tự, viết hoa
       }
 
+      // Giới hạn shortP
+      if (key === "shortP") {
+        updatedValue = updatedValue.slice(0, 1).toUpperCase(); // Giới hạn 1 ký tự, viết hoa
+      }
+
+      const updatedData = { ...prev, [key]: updatedValue };
+
+      // Cập nhật dữ liệu, nhưng không gọi onUpdate tại đây
       return updatedData;
     });
-  };
-  const renderColorPicker = (label: string, key: string, value: string) => (
-    <div
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "space-between",
-        alignItems: "center",
-        padding: 8,
-      }}
-      // Ngăn menu bị đóng
-      onClick={(e) => e.stopPropagation()}
-    >
-      <span>{label}</span>
-      <ColorPicker
-        value={value} // Giá trị màu hiện tại
-        onChangeComplete={(color) => handleChange(key, color.toHexString())} // Cập nhật đúng key
-      />
-    </div>
-  );
+  }, []);
 
+  const handleBlur = useCallback(() => {
+    // Gọi onUpdate khi mất focus
+    onUpdate(portSeq, blockData);
+  }, [blockData, onUpdate, portSeq]);
+
+  const RenderColorPicker = React.memo(
+    ({
+      label,
+      fieldKey,
+      value,
+    }: {
+      label: string;
+      fieldKey: string;
+      value: string;
+    }) => (
+      <div
+        style={{
+          display: "flex",
+          gap: 12,
+          justifyContent: "space-between",
+          alignItems: "center",
+          padding: 8,
+        }}
+        onClick={(e) => e.stopPropagation()} // Ngăn việc đóng menu khi nhấn
+      >
+        <span>{label}</span>
+        <ColorPicker
+          value={value}
+          onChangeComplete={(color) => {
+            handleChange(fieldKey, color.toHexString()); // Cập nhật giá trị màu
+          }}
+        />
+      </div>
+    )
+  );
+  // Add a displayName for better debugging
+  RenderColorPicker.displayName = "RenderColorPicker";
   return (
     <Col span={span} style={style} className="vessel_block">
       {/* Tên Block */}
       <div
         style={{
-          backgroundColor: blockData.background,
-          color: blockData.textColor,
+          backgroundColor: blockData.backColor,
+          color: blockData.foreColor,
         }}
         className={`vessel_block-name flex-center`}
       >
         <Dropdown
           overlay={
             <Menu>
-              <Menu.Item key="bgColor">
-                {renderColorPicker(
-                  "Màu nền",
-                  "background",
-                  blockData.background
-                )}
+              <Menu.Item key="backColor">
+                <RenderColorPicker
+                  label="Màu nền"
+                  fieldKey="backColor"
+                  value={blockData.backColor}
+                />
               </Menu.Item>
-              <Menu.Item key="textColor">
-                {renderColorPicker("Màu chữ", "textColor", blockData.textColor)}
+              <Menu.Item key="foreColor">
+                <RenderColorPicker
+                  label="màu chữ"
+                  fieldKey="foreColor"
+                  value={blockData.foreColor}
+                />
               </Menu.Item>
             </Menu>
           }
@@ -99,14 +137,15 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
           onOpenChange={(visible) => setDropdownVisible(visible)}
         >
           <Input
-            value={blockData.name}
-            onChange={(e) => handleChange("name", e.target.value)}
+            value={blockData.portCD}
+            onChange={(e) => handleChange("portCD", e.target.value)}
+            onBlur={handleBlur}
             style={{
               backgroundColor: "transparent",
               border: "none",
               outline: "none",
               textAlign: "center",
-              color: blockData.textColor,
+              color: blockData.foreColor,
             }}
           />
         </Dropdown>
@@ -124,14 +163,14 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
       {/* Tiêu đề Block */}
       <div className="vessel_block-title flex-center">
         <Input
-          value={blockData.code}
-          onChange={(e) => handleChange("title", e.target.value)}
+          value={blockData.shortP}
+          onChange={(e) => handleChange("shortP", e.target.value)}
           style={{
             backgroundColor: "transparent",
             border: "none",
             outline: "none",
             textAlign: "center",
-            color: blockData.textColor,
+            color: blockData.foreColor,
           }}
         />
       </div>
@@ -165,4 +204,4 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
   );
 };
 
-export default VesselBlock;
+export default React.memo(VesselBlock);
