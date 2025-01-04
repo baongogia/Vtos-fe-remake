@@ -1,20 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { Ship } from "@/model/ship/ship-definition/ship";
-import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
+import { getVesselSchedule } from "@/services/om/api";
+import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import type { InputProps } from "antd";
 import { Modal, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { IoWarning } from "react-icons/io5";
 import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
-import { IoWarning } from "react-icons/io5";
-import { getVesselSchedule } from "@/services/om/api";
-import dayjs from "dayjs";
+import { useDispatch } from "react-redux";
+import { updateShipData } from "@/lib/store/slices/shipDataSlice";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: Ship) => void;
@@ -33,19 +35,25 @@ const ChooseShip: React.FC<InputShipProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(true);
   const [hasFlipped, setHasFlipped] = useState(false);
   const [activeTabKey, setActiveTabKey] = useState("1");
+  const dispatch = useDispatch();
 
-  const handleDoubleClick = (event: RowDoubleClickedEvent) => {
-    const selectedData = event.data;
-    if (onSelectShip) {
-      onSelectShip(selectedData);
+  const handleDoubleClick = () => {
+    const selectedNode = gridRef.current?.api.getSelectedNodes()?.[0];
+    if (selectedNode && onSelectShip) {
+      onSelectShip(selectedNode.data);
+      dispatch(updateShipData(selectedNode.data));
+      localStorage.setItem("selectedData", JSON.stringify(selectedNode.data));
+      setIsModalOpen(false);
+    } else {
+      setIsFlipped(true);
     }
-    setIsModalOpen(false);
   };
 
   const handleOk = () => {
     const selectedNode = gridRef.current?.api.getSelectedNodes()?.[0];
     if (selectedNode && onSelectShip) {
       onSelectShip(selectedNode.data);
+      dispatch(updateShipData(selectedNode.data));
       localStorage.setItem("selectedData", JSON.stringify(selectedNode.data));
       setIsModalOpen(false);
     } else {
@@ -204,7 +212,7 @@ const ChooseShip: React.FC<InputShipProps> = ({
         isFlipped ? (
           <div className="warning">
             <IoWarning size={20} />
-            <div className="">You need choose a ship to continue</div>
+            <div className="">{t("chooseShipFirst")}</div>
           </div>
         ) : (
           t("selectShip")

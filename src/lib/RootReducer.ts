@@ -5,6 +5,8 @@ import dtoCntrDetailsReducer from "./store/slices/cntrDetailsSlice";
 import authReducer from "./store/slices/loginSlice";
 import permissionsReducer from "./store/slices/permissions";
 import siderReducer from "./store/slices/breadcrumb";
+import shipReducer from "./store/slices/shipDataSlice";
+
 const rootReducer = combineReducers({
   counter: counterReducer,
   bayDataGC: bayDataGCReducer,
@@ -12,6 +14,7 @@ const rootReducer = combineReducers({
   auth: authReducer,
   permissions: permissionsReducer,
   sider: siderReducer,
+  ship: shipReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

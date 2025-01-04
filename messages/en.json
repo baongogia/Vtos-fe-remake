@@ -1160,7 +1160,8 @@
     "outVoyNo": "Outbound Voyage No.",
     "serviceIn": "Service In",
     "tabArriving": "Ships Arriving",
-    "tabDeparting": "Ships Departing"
+    "tabDeparting": "Ships Departing",
+    "chooseShipFirst": "You need choose a ship to continue"
   },
   "ReportElectricalOutput": {
     "addRows": "Add Rows",
@@ -3555,7 +3556,10 @@
     "ttDevice": "TT Device",
     "sealNo": "Seal Number",
     "workType": "Work Type",
-    "note": "Note"
+    "note": "Note",
+    "opr": "Operator",
+    "pod": "Port of loading",
+    "fpod": "Final port of discharging"
   },
   "Allocation2": {
     "shiftNo": "Shift No",
@@ -3637,7 +3641,7 @@
     "rownumber": "Number of rows you want to add",
     "plsvalid": "Please enter a valid number of rows",
     "duplicateID": "Duplicate ID",
-    "rowadd":"Add new row",
+    "rowadd": "Add new row",
     "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
     "processingRows": "Error while processing rows",
     "error": {
@@ -3855,10 +3859,10 @@
     "D&TExport": "Date and Time of Commencement of Export Loading",
     "D&TImportLoad": "Date and Time of Completion of Import Loading",
     "D&TExportLoad": "Date and Time of Completion of Export Loading",
-    "fromDate":"From Date",
-    "toDate":"To Date",
-    "rowadd":"Add new row",
-    "rownumber":"Number of rows to add:",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "rowadd": "Add new row",
+    "rownumber": "Number of rows to add:",
     "save": "Save",
     "delete": "Delete"
   },
@@ -4662,8 +4666,8 @@
     "block": "Block",
     "seq": "Sequence",
     "bayOrderByDesc": "Bay Order Descending",
-    "addModalTitle":"Add new row",
-    "addRowsPrompt":"Number of rows to add:"
+    "addModalTitle": "Add new row",
+    "addRowsPrompt": "Number of rows to add:"
   },
   "SiderReport": {
     "SiderReport": {
