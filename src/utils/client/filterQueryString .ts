@@ -50,9 +50,9 @@ export const filterQueryString = (
   });
 
   return FilterBuilder.buildFilterQueryString({
-    limit: process.env.NEXT_PUBLIC_LIMIT_QUERY
-      ? parseInt(process.env.NEXT_PUBLIC_LIMIT_QUERY, 10)
-      : 10, // Chuyển đổi sang number hoặc dùng giá trị mặc định
+    // limit: process.env.NEXT_PUBLIC_LIMIT_QUERY
+    //   ? parseInt(process.env.NEXT_PUBLIC_LIMIT_QUERY, 10)
+    //   : 10, // Chuyển đổi sang number hoặc dùng giá trị mặc định
     offset: process.env.NEXT_PUBLIC_OFFSET_QUERY
       ? parseInt(process.env.NEXT_PUBLIC_OFFSET_QUERY, 10)
       : 0, // Chuyển đổi sang number hoặc dùng giá trị mặc định
@@ -60,4 +60,3 @@ export const filterQueryString = (
     order: [...order, ...orderFilter],
   });
 };
-

@@ -160,3 +160,12 @@ export const getBerthVessel = () => {
 export const updateService = (id: string, data: dtoUpdateVesselService) => {
   return api.put(`/v1/berth/dich-vu-tau/${id}`, data);
 };
+
+// get LaneDtl
+export const getLaneDtl = (laneCD?: string) => {
+  let url = "/v1/om/lane-dtl-by-cd";
+  if (laneCD !== undefined) {
+    url += `?laneCD=${laneCD}`;
+  }
+  return api.get(url);
+};

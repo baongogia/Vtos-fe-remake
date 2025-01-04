@@ -163,3 +163,8 @@ export const getYearOnShipCD = (shipCD: string) => {
 export const getEquipment = () => {
   return api.get(`/v1/category/equipment`);
 };
+
+// Service (Lane)
+export const getLane = () => {
+  return api.get(`/v1/category/lane`);
+};
