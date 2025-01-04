@@ -12,7 +12,7 @@ import DockPlan from "./DockPlan";
 import ShipInformation from "./ShipInformation";
 import ShipPlan from "./ShipPlan";
 import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import CVesselVoySelect from "@/components/basicUI/CapiSelect/VesselVoySelect";
 import { toast } from "react-toastify";
 import { getShipKey } from "@/services/selectTableApi";
@@ -22,28 +22,28 @@ function ShipArrivalInformation() {
   const [selectedShipCD, setSelectedShipCD] = useState<string>("");
   const [selectShipYear, setSelectShipYear] = useState<string>("");
   const [selectedShipVoy, setSelectedShipVoy] = useState<string>("");
-  const [shipKey, setShipKey] = useState<any>([]);
+  const [shipKey, setShipKey] = useState("");
   const [shipCD, setShipCD] = useState("");
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const res = await getShipKey(
         selectedShipCD,
         selectShipYear,
         selectedShipVoy
       );
-      setShipKey(res.data);
+      setShipKey(res.data.shipKey);
       setShipCD(selectedShipCD);
     } catch (error: any) {
       toast.error(error.response.data);
     }
-  };
+  }, [selectedShipCD, selectShipYear, selectedShipVoy]);
 
   useEffect(() => {
-    if (shipKey) {
-      fetchData(); // Trigger data fetch when shipKey changes
+    if (selectedShipVoy) {
+      fetchData();
     }
-  }, [selectedShipVoy]);
+  }, [selectedShipVoy, fetchData]);
 
   const items: TabsProps["items"] = [
     {

@@ -24,30 +24,27 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   const [rowData, setRowData] = useState<dtoCraneAssignment[]>([]);
   const [isClient, setIsClient] = useState(false);
 
-  const fetchDataCus = useCallback(
-    async (shipKey: string) => {
-      try {
-        const res = await getCraneAssignment(shipKey);
-        const data = res.data.data;
-  
-        // Đảm bảo dữ liệu là một mảng
-        if (Array.isArray(data)) {
-          setRowData(data);
-        } else {
-          setRowData([]); // Nếu không phải mảng, đặt thành mảng rỗng
-          console.warn("API did not return an array. Defaulting to empty array.");
-        }
-      } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
-        setRowData([]); // Đảm bảo `rowData` luôn là một mảng
+  const fetchDataCus = useCallback(async () => {
+    try {
+      const res = await getCraneAssignment(shipKey);
+      const data = res.data.data;
+
+      // Đảm bảo dữ liệu là một mảng
+      if (Array.isArray(data)) {
+        setRowData(data);
+      } else {
+        setRowData([]);
+        console.warn("API did not return an array. Defaulting to empty array.");
       }
-    },
-    []
-  );
-  
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+      setRowData([]);
+    }
+  }, []);
+
   useEffect(() => {
     if (shipKey) {
-      fetchDataCus(shipKey); // Trigger data fetch when shipKey changes
+      fetchDataCus();
     }
   }, [shipKey, fetchDataCus]);
 
@@ -63,7 +60,9 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
       { headerName: t("FromDate"), field: "dStartTime" },
       { headerName: t("ToDate"), field: "dEndTime" },
       { headerName: t("IssueDate"), field: "berthDate" },
-    ], [t]);
+    ],
+    [t]
+  );
 
   const columnDefs1 = [
     { headerName: "EQU_NO", field: "equNo" },
