@@ -1,6 +1,6 @@
 export interface dtoShipPlan {
-  imVoy?: string;
-  exVoy?: string;
+  imVoy?: string | null;
+  exVoy?: string | null;
   topTier?: string | null;
   fromPos?: string | null;
   loadQty?: string | null;

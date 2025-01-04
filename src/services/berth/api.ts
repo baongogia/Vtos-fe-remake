@@ -107,12 +107,8 @@ export const getVesselPlan = (shipKey: string) => {
   return api.get(`/v1/berth/ke-hoach-tau?shipKey=${shipKey}`);
 };
 
-export const getCraneAssignment = (shipKey?: string) => {
-  let url = "/v1/berth/gan-cau";
-  if (shipKey !== undefined) {
-    url += `?shipKey=${shipKey}`;
-  }
-  return api.get(url);
+export const getCraneAssignment = (shipKey: string) => {
+  return api.get(`/v1/berth/gan-cau?shipKey=${shipKey}`);
 };
 
 export const getShipInformation = (shipCD?: string) => {

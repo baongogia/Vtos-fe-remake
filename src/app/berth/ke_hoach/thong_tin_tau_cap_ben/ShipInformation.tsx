@@ -20,10 +20,6 @@ export default function ShipInformation({ shipCD }: CraneAssignmentProps) {
   const fetchData = async (shipCD: string) => {
     try {
       const res = await getShipInformation(shipCD);
-      // const data = res.data.data;
-      // setShip(data);
-      // form.setFieldsValue(data[0]); // Chỉ set giá trị đầu tiên nếu có
-      console.log("API Response Data:", res.data);
       if (res.data) {
         const data = res.data;
         if (!Array.isArray(data)) {
@@ -68,12 +64,12 @@ export default function ShipInformation({ shipCD }: CraneAssignmentProps) {
           <Row gutter={[12, 12]} key={index}>
             <Col span={12}>
               <Form.Item name="oprCD">
-                <CInputLabel label={t("ShippingLine")} />
+                <CInputLabel label={t("ShippingLine")} disabled />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="shipCD">
-                <CInputLabel label={t("Vessel")} />
+                <CInputLabel label={t("Vessel")} disabled />
               </Form.Item>
             </Col>
             <Col span={24}>
@@ -82,47 +78,50 @@ export default function ShipInformation({ shipCD }: CraneAssignmentProps) {
             <Col style={{ position: "relative" }} span={12}>
               <div className="subinput">m</div>
               <Form.Item name="nLoa">
-                <CInputLabel className="full" label={"LOA"} />
+                <CInputLabel className="full" label={"LOA"} disabled />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="tierHeight">
-                <CInputLabel label={t("MaxTiersOnDeck")} />
+                <CInputLabel label={t("MaxTiersOnDeck")} disabled />
               </Form.Item>
             </Col>
             <Col style={{ position: "relative" }} span={12}>
               <div className="subinput">m</div>
               <Form.Item name="nLBP">
-                <CInputLabel className="full" label={"LBP"} />
+                <CInputLabel className="full" label={"LBP"} disabled />
               </Form.Item>
             </Col>
             <Col style={{ position: "relative" }} span={12}>
               <div className="subinput">m</div>
               <Form.Item name="antenHeight">
-                <CInputLabel className="full" label={t("AntennaHeight")} />
+                <CInputLabel
+                  className="full"
+                  label={t("AntennaHeight")}
+                  disabled
+                />
               </Form.Item>
             </Col>
             <Col style={{ position: "relative" }} span={12}>
               <div className="subinput">m</div>
               <Form.Item name="nMaxBeam">
-                <CInputLabel className="full" label={t("Width")} />
+                <CInputLabel className="full" label={t("Width")} disabled />
               </Form.Item>
             </Col>
             <Col style={{ position: "relative" }} span={12}>
               <div className="subinput">m</div>
               <Form.Item name="deepHeight">
-                <CInputLabel className="full" label={t("Depth")} />
+                <CInputLabel className="full" label={t("Depth")} disabled />
               </Form.Item>
             </Col>
             <Col span={24}>
               <Form.Item name="">
-                <CInputLabel label={t("CraneAlongSide")} />
+                <CInputLabel label={t("CraneAlongSide")} disabled />
               </Form.Item>
             </Col>
           </Row>
         </>
-      )
-      )}
+      ))}
     </Form>
   );
 }
