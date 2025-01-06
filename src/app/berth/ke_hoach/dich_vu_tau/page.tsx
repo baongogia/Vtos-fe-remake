@@ -22,17 +22,16 @@ import { getModeTable } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { dtoNoticeVesselServiceDtl } from "@/model/ca/noticeVesselServiceDtl/noticeVesselServiceDtl";
 import { addNoticeVesselServiceDtl } from "@/services/ca/api";
 import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
-import { ChangedValue } from "@/model/dtoUpdate";
 
 function TrainService() {
   const t = useTranslations("TrainService");
   const mes = useTranslations("HandleNotion");
   const [noticeVesselServiceCD, setNoticeVesselServiceCD] = useState("");
-  const [dichVuTauID, setDichVuTauID] = useState("");
+  const [shipKey, setShipKey] = useState("");
+  const [dichvutauCD, setDichvutauCD] = useState("");
   const [serviceForm] = Form.useForm();
   const [shipInforForm] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
@@ -50,8 +49,8 @@ function TrainService() {
   // const [rowStatus, setRowStatus] = useState<
   //   Map<string, { isSaved: boolean; isError: boolean }>
   // >(new Map());
-  const [editedRows, setEditedRows] = useState<dtoNoticeVesselServiceDtl[]>([]); // Track các dòng đã được chỉnh sửa
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  // const [editedRows, setEditedRows] = useState<dtoNoticeVesselServiceDtl[]>([]); // Track các dòng đã được chỉnh sửa
+  // const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const [rowSelected, setRowSelected] = useState<number>(0);
   // const [RCBCheckbox, setRCBCheckbox] = useState(false);
 
@@ -125,7 +124,8 @@ function TrainService() {
             };
             setShip(formattedShip);
             setNoticeVesselServiceCD(formattedShip.noticeVesselServiceCD);
-            setDichVuTauID(formattedShip.id);
+            setShipKey(formattedShip.shipKey);
+            setDichvutauCD(formattedShip.id);
             const resSolution = await getSolution(formattedShip.noticeVesselServiceCD);
             setRowData(resSolution.data.data);
           } else {
@@ -134,8 +134,8 @@ function TrainService() {
         } else {
           toast.error(mes("error.serverInfor"));
         }
-        console.log(noticeVesselServiceCD);
-
+        console.log("noticeVesselServiceCD" + noticeVesselServiceCD);
+        console.log("shipKey" + shipKey);
 
         fetchAllOptions();
       } catch (error: any) {
@@ -154,16 +154,14 @@ function TrainService() {
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      const { id } = event.data; // Lấy id của dòng
-      const fieldName: string = event.colDef.field || ""; // Tên trường
-      const newValue = event.newValue; // Giá trị mới
-
-      // Kiểm tra giá trị mới dựa trên cột
+      const { id } = event.data;
+      const fieldName: string = event.colDef.field || "";
+      const newValue = event.newValue;
+  
       if (fieldName === "cjModeName") {
         const isValidOption = methodOptions.includes(newValue);
         if (!isValidOption) {
           toast.warning("Invalid solution. Please select a valid option.");
-          // Khôi phục giá trị cũ nếu không hợp lệ
           setRowData((prev) =>
             prev.map((row) =>
               row.id === id ? { ...row, cjModeName: event.oldValue } : row
@@ -171,13 +169,12 @@ function TrainService() {
           );
           return;
         }
-
+  
         const isDuplicate = rowData.some(
           (row) => row.cjModeName === newValue && row.id !== id
         );
         if (isDuplicate) {
           toast.warning("Solution is duplicated. Please choose a unique one.");
-          // Khôi phục giá trị cũ nếu trùng lặp
           setRowData((prev) =>
             prev.map((row) =>
               row.id === id ? { ...row, cjModeName: event.oldValue } : row
@@ -186,11 +183,10 @@ function TrainService() {
           return;
         }
       }
-
+  
       if (fieldName === "cjModeSL") {
         if (isNaN(newValue) || newValue < 0) {
           toast.warning("Quantity must be a valid positive number.");
-          // Khôi phục giá trị cũ nếu không hợp lệ
           setRowData((prev) =>
             prev.map((row) =>
               row.id === id ? { ...row, cjModeSL: event.oldValue } : row
@@ -199,52 +195,20 @@ function TrainService() {
           return;
         }
       }
-
-      // Cập nhật mảng changedValues
-      setChangedValues((prevChangedValues) => {
-        if (!id || newValue === null || newValue === "") {
-          return prevChangedValues;
-        }
-        const existingItemIndex = prevChangedValues.findIndex(
-          (item) => item.id === id
-        );
-
-        if (existingItemIndex !== -1) {
-          const updatedChangedValues = [...prevChangedValues];
-          updatedChangedValues[existingItemIndex] = {
-            ...updatedChangedValues[existingItemIndex],
-            data: {
-              ...updatedChangedValues[existingItemIndex].data,
-              [fieldName]: newValue,
-            },
-          };
-          return updatedChangedValues;
-        } else {
-          return [
-            ...prevChangedValues,
-            { id, data: { [fieldName]: newValue } },
-          ];
-        }
+  
+      // Update the form state instead of just the table
+      serviceForm.setFieldsValue({
+        [fieldName]: newValue,
       });
-
-      // Cập nhật mảng editedRows
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.cjModeCD !== event.data.id);
-        updatedRows.push({ ...event.data, [fieldName]: newValue });
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
-        }
-        return updatedRows;
-      });
-
-      // Cập nhật dữ liệu trên rowData
+  
+      // Update the rowData to reflect changes visually on the table
       setRowData((prev) =>
         prev.map((row) =>
           row.id === id ? { ...row, [fieldName]: newValue } : row
         )
       );
     },
-    [methodOptions, rowData]
+    [methodOptions, rowData, serviceForm]
   );
 
   const columnDefs: ColDef[] = useMemo(
@@ -291,11 +255,6 @@ function TrainService() {
     serviceForm.setFieldsValue({ shipKey: selectedShip.shipKey });
     shipInforForm.setFieldsValue(selectedShip); // Đồng bộ cả form shipInforForm
   };
-
-  // const handleSelectSolution = (selectedSolution: dtoNoticeVesselServiceDtl) => {
-  //   serviceForm.setFieldsValue({ shipKey: selectedSolution.shipKey });
-  //   setSelectedSolution(selectedSolution);
-  //   };
 
   const [createdAtCheck, setDateChecks] = useState({
     createdAt: false,
@@ -364,15 +323,26 @@ function TrainService() {
 
   const onSave = useCallback(async () => {
     const newRows = rowData.filter((row) => row.isNew); // Lấy các dòng mới
-    const updatedRows = rowData.filter((row) =>
-      editedRows.some((editedRow) => editedRow.noticeVesselServiceCD === row.id)
-    ); // Lấy các dòng đã chỉnh sửa
+    const formValues = serviceForm.getFieldsValue();
+  const { roiCauRaPhao, filterDateRange, note } = formValues;
 
-    const roiCauRaPhao = serviceForm.getFieldValue("roiCauRaPhao"); // Lấy giá trị checkbox roiCauRaPhao
-    const fromDate = serviceForm.getFieldValue("fromDate"); // Lấy giá trị từ ngày
-    const toDate = serviceForm.getFieldValue("toDate"); // Lấy giá trị đến ngày
-    const note = serviceForm.getFieldValue("note"); // Lấy ghi chú
+  // Chuyển đổi từ filterDateRange thành định dạng Date nếu có
+  let fromDate = undefined;
+  let toDate = undefined;
+  if (filterDateRange && filterDateRange[0] && filterDateRange[1]) {
+    fromDate = filterDateRange[0].toISOString();
+    toDate = filterDateRange[1].toISOString();
+  }
+  const roiCauRaPhaoBoolean = !!roiCauRaPhao;
 
+  const dto: dtoUpdateVesselService = {
+    shipKey: shipKey,
+    roiCauRaPhao: roiCauRaPhaoBoolean,
+    note,
+    fromDate,
+    toDate,
+  };
+  
     try {
       // Xử lý thêm mới (POST)
       if (newRows.length > 0) {
@@ -386,41 +356,11 @@ function TrainService() {
         toast.success(mes("success.addedRows", { count: newRows.length }));
       }
 
-      // Xử lý cập nhật (PUT)
-      if (updatedRows.length > 0) {
-        await Promise.all(
-          updatedRows.map(async (row) => {
-            const updatedData = changedValues.find((val) => val.id === row.id);
-            if (updatedData) {
-              const dataToUpdate: dtoUpdateVesselService = {
-                shipKey: serviceForm.getFieldValue("shipKey") || "", // Cung cấp shipKey nếu không có trong updatedData
-                note,
-                roiCauRaPhao,
-                fromDate: fromDate ? new Date(fromDate) : undefined, // Đảm bảo từ ngày là đối tượng Date
-                toDate: toDate ? new Date(toDate) : undefined, // Đảm bảo đến ngày là đối tượng Date
-              };
-
-              await updateService(row.id, dataToUpdate); // Cập nhật dịch vụ
-            }
-          })
-        );
-        toast.success(mes("success.updatedRows", { count: updatedRows.length }));
-      }
-
-      // Gửi yêu cầu cập nhật với các giá trị từ form
-      const updateData: dtoUpdateVesselService = {
-        shipKey: serviceForm.getFieldValue("shipKey"), // Lấy shipKey từ form
-        note,
-        roiCauRaPhao,
-        fromDate: fromDate ? new Date(fromDate) : undefined, // Đảm bảo từ ngày là đối tượng Date
-        toDate: toDate ? new Date(toDate) : undefined, // Đảm bảo đến ngày là đối tượng Date
-      };
-
       // Giả sử bạn có API cập nhật thông tin này
-      await updateService(dichVuTauID, updateData); // API để cập nhật thông tin
+      await updateService(dichvutauCD, dto); // Lấy id của dòng đầu tiên để update (hoặc có thể xử lý riêng nếu cần)
 
       // Hiển thị thông báo thành công
-      if (roiCauRaPhao && fromDate && toDate) {
+      if (roiCauRaPhaoBoolean && fromDate && toDate) {
         toast.success(`Đã đăng ký rời tàu ra phao từ ngày ${fromDate} tới ${toDate}`);
       }
 
@@ -435,8 +375,7 @@ function TrainService() {
     } catch (error: any) {
       toast.error(mes("error.saveChanges", { error: error.message }));
     }
-  }, [rowData, mes, fetchDataCus, changedValues, editedRows, serviceForm]);
-
+  }, [rowData, mes, fetchDataCus, serviceForm, dichvutauCD]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -536,7 +475,7 @@ function TrainService() {
                       </Form.Item>
                     </div>
                     <div style={{ width: "26%", alignContent: "center" }}>
-                      <Form.Item name="roiCauRaPhao">
+                      <Form.Item name="roiCauRaPhao" valuePropName="checked">
                         <CcheckBox
                           checked={createdAtCheck.createdAt}
                           onChange={() => handleDateChange("createdAt")}

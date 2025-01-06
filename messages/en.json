@@ -2197,7 +2197,9 @@
       "invalidRowCount": "Please enter a valid number of rows to add.",
       "deletingRows": "Error deleting rows: {error}",
       "enterValidRowsCount": "Please enter a valid number of rows to add.",
-      "fetchingData": "Error fetching data"
+      "fetchingData": "Error fetching data",
+      "undefineData": "Information not found",
+      "undefineCtn": "Container information not found"
     },
     "success": {
       "newGroupsAdded": "Successfully added {count} new user groups!",
@@ -5887,7 +5889,7 @@
     "shipExport": "Ship Export"
   },
   "ShipArrivalInformation": {
-    "shipPlan": "Ship Plan",
+    "shipPlan": "Ship Planning",
     "craneAssignment": "Crane Assignment",
     "dockPlan": "Dock Plan",
     "shipInformation": "Ship Information",
@@ -5900,7 +5902,7 @@
     "from": "From",
     "to": "To",
     "note": "Note",
-    "Ship Plan": "Ship Plan",
+    "Ship Plan": "Ship Planning",
     "Crane Assignment": "Crane Assignment",
     "Dock Plan": "Dock Plan",
     "Ship Information": "Ship Information",
