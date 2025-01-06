@@ -1,33 +1,34 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import { AutoComplete } from "antd";
-import { getShipInfor } from "@/services/ship-planning/api";
 import "@/components/styles/CustomSelect.scss";
+import { getShipInfor } from "@/services/ship-planning/api";
 
-type MyAutoCompleteProps = {
+// Define the ShipData type
+interface ShipData {
+  shipCD: string;
+  shipName: string;
+}
+
+interface AutoCompleteShipProps {
   value?: string;
-  onChange?: (value: string) => void;
   placeholder?: string;
   disabled?: boolean;
   style?: React.CSSProperties;
   className?: string;
   label?: string;
+  onChange?: (value: string) => void;
   onSelectShip?: (selectedShip: ShipData) => void;
-};
+}
 
-type ShipData = {
-  shipCD: string;
-  shipName: string;
-  oprID: string;
-};
-
-const CShipAutoComplete: React.FC<MyAutoCompleteProps> = ({
+const CSelectShipName: React.FC<AutoCompleteShipProps> = ({
   value,
-  onChange,
   placeholder,
   disabled,
   style,
   className,
   label,
+  onChange,
   onSelectShip,
 }) => {
   const [shipData, setShipData] = useState<ShipData[]>([]);
@@ -38,21 +39,14 @@ const CShipAutoComplete: React.FC<MyAutoCompleteProps> = ({
     setIsLabelFloating(!!value);
   }, [value]);
 
-  const fetchShip = async () => {
+  const fetchShipData = async () => {
     try {
       const res = await getShipInfor();
-      const allData = res.data.data;
-      const formattedData: ShipData[] = allData.map(
-        (shipData: {
-          shipCD: string;
-          shipName: string;
-          oprID: string;
-        }): ShipData => ({
-          shipCD: shipData.shipCD || "",
-          shipName: shipData.shipName || "",
-          oprID: shipData.oprID || "",
-        })
-      );
+      const allData = res.data;
+      const formattedData: ShipData[] = allData.map((ship: any) => ({
+        shipCD: ship.shipCD || "",
+        shipName: ship.shipName || "",
+      }));
       setShipData(formattedData);
     } catch (error) {
       console.error("Error fetching ship data:", error);
@@ -60,24 +54,19 @@ const CShipAutoComplete: React.FC<MyAutoCompleteProps> = ({
   };
 
   useEffect(() => {
-    fetchShip();
+    fetchShipData();
   }, []);
-
-  const options = shipData.map((ship) => ({
-    value: ship.shipCD,
-    label: ship.shipName,
-  }));
 
   return (
     <div
-      className={`custom-autocomplete-container ${
+      className={`custom-select-container ${
         isLabelFloating || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <AutoComplete
+        className={`custom-auto-complete ${className || ""}`}
         value={value}
-        options={options}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         onChange={(val) => {
@@ -90,16 +79,23 @@ const CShipAutoComplete: React.FC<MyAutoCompleteProps> = ({
             onSelectShip(selectedShip);
           }
         }}
-        placeholder={placeholder}
         disabled={disabled}
         style={{ height: 36, ...style }}
-        className={`custom-autocomplete ${className || ""}`}
-        filterOption={(inputValue, option) =>
-          option?.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
-        }
+        placeholder={placeholder}
+        options={shipData.map((ship) => ({
+          value: ship.shipName,
+          label: ship.shipName,
+        }))}
+        filterOption={(inputValue, option) => {
+          if (!option?.value) return false;
+          return option.value
+            .toString()
+            .toLowerCase()
+            .includes(inputValue.toLowerCase());
+        }}
       />
     </div>
   );
 };
 
-export default CShipAutoComplete;
+export default CSelectShipName;

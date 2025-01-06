@@ -140,6 +140,11 @@ export const getService = (shipKey?: string) => {
   return api.get(url);
 };
 
+
+export const updateService = (id: string, data: dtoUpdateVesselService) => {
+  return api.put(`/v1/berth/dich-vu-tau/${id}`, data);
+};
+
 export const getSolution = (noticeVesselServiceCD?: string) => {
   let url = "/v1/berth/phuong-an";
   if (noticeVesselServiceCD !== undefined) {
@@ -149,12 +154,13 @@ export const getSolution = (noticeVesselServiceCD?: string) => {
 };
 
 // Khai báo tàu cập cảng khác
-export const getBerthVessel = () => {
-  return api.get("/v1/berth/vessels");
+export const getBerthVessel = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/berth/vessels?${queryString}`);
 };
 
-export const updateService = (id: string, data: dtoUpdateVesselService) => {
-  return api.put(`/v1/berth/dich-vu-tau/${id}`, data);
+export const getVoys = (shipCD: string, shipYear: string) => {
+  return api.get(`/v1/berth/voys?shipCD=${shipCD}&shipYear=${shipYear}`);
 };
 
 // get LaneDtl
