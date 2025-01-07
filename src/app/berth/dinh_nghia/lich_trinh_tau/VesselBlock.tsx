@@ -1,8 +1,9 @@
 import { Col, ColorPicker, Dropdown, Input, Menu } from "antd";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 interface VesselBlockProps {
   portSeq: number;
+  laneCD: string;
   portCD?: string;
   shortP?: string;
   backColor?: string;
@@ -11,19 +12,19 @@ interface VesselBlockProps {
   isBottomBorder?: boolean;
   span?: number;
   style?: React.CSSProperties;
-  onUpdate: (
-    portSeq: number,
-    data: {
-      portCD: string;
-      shortP: string;
-      backColor: string;
-      foreColor: string;
-    }
-  ) => void;
+  onUpdate: (portSeq: number, data: VesselBlockUpdate) => void;
 }
-
+interface VesselBlockUpdate {
+  portSeq: number;
+  laneCD: string;
+  portCD: string;
+  shortP: string;
+  backColor: string;
+  foreColor: string;
+}
 const VesselBlock: React.FC<VesselBlockProps> = ({
   portSeq,
+  laneCD,
   portCD = "",
   shortP = "",
   backColor = "",
@@ -38,6 +39,8 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
 
   // Trạng thái dữ liệu của block
   const [blockData, setBlockData] = useState({
+    portSeq,
+    laneCD,
     portCD,
     shortP,
     backColor,
@@ -65,7 +68,16 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
       return updatedData;
     });
   }, []);
-
+  useEffect(() => {
+    setBlockData({
+      portSeq,
+      laneCD,
+      portCD,
+      shortP,
+      backColor,
+      foreColor: blockData.foreColor || "#000000",
+    });
+  }, [portCD, shortP, backColor, blockData.foreColor, portSeq, laneCD]);
   const handleBlur = useCallback(() => {
     // Gọi onUpdate khi mất focus
     onUpdate(portSeq, blockData);

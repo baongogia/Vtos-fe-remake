@@ -21,7 +21,6 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    
   }
   // .stt-column {
   //   background-color: #e6f7ff !important; // Default background color for STT column
@@ -38,48 +37,48 @@
     background-color: transparent; // Reset any background interference
   }
 
-  // Zebra striping for rows
-  .ag-row {
-    background-color: transparent !important; // Reset any default background interference
+  // // Zebra striping for rows
+  // .ag-row {
+  //   background-color: transparent !important; // Reset any default background interference
 
-    &:nth-child(odd) {
-      background-color: #fff !important; // White background for odd rows
-    }
+  //   &:nth-child(odd) {
+  //     background-color: #fff !important; // White background for odd rows
+  //   }
 
-    &:nth-child(even) {
-      background-color: #f3f4f6 !important; // Light gray background for even rows
-    }
+  //   &:nth-child(even) {
+  //     background-color: #f3f4f6 !important; // Light gray background for even rows
+  //   }
 
-    // When hovering over a row, change the entire row background to #f9f8ec
-    &:hover {
-      background-color: #f9f8ec !important; // Hover background for the entire row
+  //   // When hovering over a row, change the entire row background to #f9f8ec
+  //   &:hover {
+  //     background-color: #f9f8ec !important; // Hover background for the entire row
 
-      // Keep the STT column's background color unchanged on hover
-      .stt-column {
-        background-color: #e6f7ff !important; // Keep STT column color the same on hover
-      }
-    }
+  //     // Keep the STT column's background color unchanged on hover
+  //     .stt-column {
+  //       background-color: #e6f7ff !important; // Keep STT column color the same on hover
+  //     }
+  //   }
 
-    // When the row is selected (clicked), change the entire row background including STT
-    &.ag-row-selected {
-      background-color: #f9f8ec !important; // Set the selected background color
+  //   // When the row is selected (clicked), change the entire row background including STT
+  //   &.ag-row-selected {
+  //     background-color: #f9f8ec !important; // Set the selected background color
 
-      // Change the background for the STT column when the row is selected
-      .stt-column {
-        background-color: #f9f8ec !important; // STT column also changes on row selection
-      }
-    }
+  //     // Change the background for the STT column when the row is selected
+  //     .stt-column {
+  //       background-color: #f9f8ec !important; // STT column also changes on row selection
+  //     }
+  //   }
 
-    // When the selected row is hovered, ensure consistency
-    &.ag-row-selected:hover {
-      background-color: #f9f8ec !important; // Hover background is the same as selected
+  //   // When the selected row is hovered, ensure consistency
+  //   &.ag-row-selected:hover {
+  //     background-color: #f9f8ec !important; // Hover background is the same as selected
 
-      // STT column should stay in the selected background color on hover
-      .stt-column {
-        background-color: #f9f8ec !important;
-      }
-    }
-  }
+  //     // STT column should stay in the selected background color on hover
+  //     .stt-column {
+  //       background-color: #f9f8ec !important;
+  //     }
+  //   }
+  // }
 
   // Adding a border to the entire grid
   .ag-root-wrapper {
@@ -90,5 +89,25 @@
   }
   .ag-header-cell.ag-header-parent-hidden.ag-header-cell-sortable.ag-focus-managed {
     border-right: 2px solid #b9e7f8;
+  }
+}
+.ag-theme-quartz {
+  // Dòng được chọn
+  .ag-row-selected {
+    background-color: #f9f8ec !important; // Áp dụng màu nền cho toàn bộ row
+  }
+
+  // Các ô trong dòng được chọn
+  .ag-row-selected .ag-cell {
+    background-color: #f9f8ec !important; // Đồng bộ màu nền cho từng ô
+    border-color: #b9e7f8;
+  }
+
+  // Đảm bảo .selected-cell có mức ưu tiên cao hơn
+  .ag-row-selected .selected-cell,
+  .selected-cell {
+    background-color: #d3ebf5 !important; // Màu xanh nhạt cho ô được chọn
+    border: 2px solid #0078d7 !important; // Viền dày hơn
+    font-weight: bold !important; // Chữ in đậm
   }
 }
