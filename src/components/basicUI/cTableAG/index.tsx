@@ -16,9 +16,9 @@ import "@ag-grid-community/styles/ag-grid.css";
 import "@ag-grid-community/styles/ag-theme-quartz.css";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
-import React, { useEffect, useMemo, useState } from "react";
-import "./index.scss"; // Assuming the SCSS styling is shared
 import { useTranslations } from "next-intl";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import "./index.scss"; // Assuming the SCSS styling is shared
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   ColumnsToolPanelModule,
@@ -42,6 +42,7 @@ interface AgGridComponentProps {
   getRowStyle?: any;
   headerHeight?: any;
   sideBar?: any;
+  onGridReady?: (params: any) => void; // Thêm prop onGridReady
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -52,36 +53,234 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onRowDoubleClicked,
   onSelectionChanged,
   gridRef,
+  getRowStyle,
   maxRowsVisible = 11,
   columnFlex = 0, // The flex value passed by the user
   rowSelection = "multiple",
   rownumber = true,
   gridOptions = {},
   pinnedBottomRowData = [],
-  getRowStyle,
   headerHeight,
   sideBar = {},
+  onGridReady,
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
-
-  // Update totalRows based on rowData length
+  const gridWrapperRef = useRef<HTMLDivElement>(null);
+  const [selectedCells, setSelectedCells] = useState<Set<string>>(new Set());
+  const [isSelecting, setIsSelecting] = useState(false);
   useEffect(() => {
     setTotalRows(rowData.length);
   }, [rowData]);
 
-  // Default column properties with user-specified flex value
+  const [startCell, setStartCell] = useState<{
+    rowIndex: number;
+    colField: string;
+  } | null>(null);
+  // const [endCell, setEndCell] = useState<{
+  //   rowIndex: number;
+  //   colField: string;
+  // } | null>(null);
+
+  // Hàm xử lý sự kiện chuột được nhấn xuống trên ô
+  const handleMouseDown = (event: any) => {
+    // Kiểm tra xem sự kiện có chứa thông tin về rowIndex và colField hay không
+    if (event.rowIndex != null && event.colDef?.field) {
+      // Tạo một ID duy nhất cho ô được nhấn (dựa trên rowIndex và colField)
+      const cellId = `${event.rowIndex}-${event.colDef.field}`;
+
+      // Lưu lại thông tin ô bắt đầu được chọn
+      setStartCell({ rowIndex: event.rowIndex, colField: event.colDef.field });
+
+      // Đánh dấu ô đầu tiên là đã chọn
+      setSelectedCells(new Set([cellId]));
+
+      // Bật trạng thái đang chọn (isSelecting = true)
+      setIsSelecting(true);
+    }
+  };
+
+  // Hàm xử lý khi chuột di chuyển qua các ô trong khi đang chọn
+  const handleMouseOver = (event: any) => {
+    // Nếu đang chọn và sự kiện có rowIndex và colField
+    if (isSelecting && event.rowIndex != null && event.colDef?.field) {
+      // Lấy thông tin về ô bắt đầu và ô hiện tại (ô cuối cùng trong quá trình di chuyển chuột)
+      const startRowIndex = startCell?.rowIndex ?? event.rowIndex;
+      const endRowIndex = event.rowIndex;
+      const startColField = startCell?.colField ?? event.colDef.field;
+      const endColField = event.colDef.field;
+
+      // Lấy danh sách các cột từ columnDefs để xác định thứ tự
+      const columnOrder = columnDefs
+        .map((col) => col.field) // Lấy `field` từ cột
+        .filter((field): field is string => !!field); // Bỏ qua các cột không hợp lệ
+
+      // Xác định vị trí của các cột bắt đầu và kết thúc
+      const startColIndex = columnOrder.indexOf(startColField);
+      const endColIndex = columnOrder.indexOf(endColField);
+
+      // Nếu không tìm thấy cột, thoát khỏi hàm
+      if (startColIndex === -1 || endColIndex === -1) return;
+
+      // Tạo tập hợp các ô đã chọn
+      const selectedCellsSet = new Set<string>();
+
+      // Duyệt qua tất cả các hàng và cột nằm trong vùng được chọn
+      for (
+        let rowIndex = Math.min(startRowIndex, endRowIndex);
+        rowIndex <= Math.max(startRowIndex, endRowIndex);
+        rowIndex++
+      ) {
+        for (
+          let colIndex = Math.min(startColIndex, endColIndex);
+          colIndex <= Math.max(startColIndex, endColIndex);
+          colIndex++
+        ) {
+          const colField = columnOrder[colIndex]; // Tên cột hiện tại
+          selectedCellsSet.add(`${rowIndex}-${colField}`); // Thêm ID ô vào tập hợp
+        }
+      }
+
+      // Cập nhật danh sách các ô đã chọn
+      setSelectedCells(selectedCellsSet);
+    }
+  };
+
+  // Hàm xử lý khi chuột được thả
+  const handleMouseUp = () => {
+    // Tắt trạng thái đang chọn (isSelecting = false)
+    setIsSelecting(false);
+
+    // Xóa thông tin về ô bắt đầu
+    setStartCell(null);
+  };
+
+  // Hàm xử lý khi người dùng click ra ngoài bảng
+  const handleClickOutside = (event: MouseEvent) => {
+    // Nếu click không nằm trong vùng bảng
+    if (
+      gridWrapperRef.current &&
+      !gridWrapperRef.current.contains(event.target as Node)
+    ) {
+      // Xóa tất cả các ô đã chọn
+      setSelectedCells(new Set());
+    }
+  };
+  // Hàm xử lý sự kiện nhấn phím (Ctrl+C để sao chép các ô đã chọn)
+  const handleKeyDown = (event: KeyboardEvent) => {
+    // Kiểm tra tổ hợp phím Ctrl+C
+    if (event.ctrlKey && event.key === "c") {
+      const clipboardData: string[] = [];
+      const gridApi = gridRef.current?.api;
+      if (!gridApi) return;
+
+      // Lấy danh sách các cột theo thứ tự trong columnDefs
+      const columnDefs = gridApi.getColumnDefs();
+      if (!columnDefs) {
+        console.error("Column definitions are undefined.");
+        return;
+      }
+
+      // Lọc và lấy `field` từ các đối tượng ColDef
+      const columnOrder = columnDefs
+        .filter(
+          (colDef): colDef is ColDef => "field" in colDef && !!colDef.field
+        ) // Kiểm tra và lọc `ColDef` có `field`
+        .map((colDef) => colDef.field);
+
+      // Parse và sắp xếp các ô đã chọn
+      const sortedCells = Array.from(selectedCells).sort((a, b) => {
+        const [rowA, colFieldA] = a.split("-");
+        const [rowB, colFieldB] = b.split("-");
+        return rowA === rowB
+          ? columnOrder.indexOf(colFieldA) - columnOrder.indexOf(colFieldB)
+          : parseInt(rowA) - parseInt(rowB);
+      });
+
+      // Tạo cấu trúc dữ liệu clipboard
+      const rowData: { [key: number]: { [key: string]: string } } = {};
+      sortedCells.forEach((cellId) => {
+        const [rowIndexString, colField] = cellId.split("-");
+        const rowIndex = parseInt(rowIndexString, 10);
+        const rowNode = gridApi.getDisplayedRowAtIndex(rowIndex);
+
+        if (!rowData[rowIndex]) {
+          rowData[rowIndex] = {};
+        }
+
+        if (rowNode) {
+          // Loại bỏ \r và khoảng trắng thừa trước khi thêm vào clipboard
+          rowData[rowIndex][colField] = (rowNode.data[colField] || "")
+            .replace(/\r/g, "") // Loại bỏ ký tự \r
+            .trim(); // Loại bỏ khoảng trắng thừa
+        }
+      });
+
+      // Chỉ xây dựng dữ liệu cho các ô đã chọn
+      const rowKeys = Object.keys(rowData)
+        .map(Number)
+        .sort((a, b) => a - b);
+
+      rowKeys.forEach((rowKey) => {
+        const row = rowData[rowKey];
+        const rowValues = sortedCells
+          .filter((cellId) => cellId.startsWith(`${rowKey}-`)) // Chỉ lấy các ô thuộc dòng này
+          .map((cellId) => {
+            const [, colField] = cellId.split("-");
+            return (row[colField] || "").trim(); // Loại bỏ khoảng trắng
+          });
+
+        clipboardData.push(rowValues.join("\t")); // Kết hợp các ô trong hàng bằng tab
+      });
+
+      // Ghi dữ liệu vào clipboard
+      navigator.clipboard
+        .writeText(clipboardData.join("\n")) // Kết hợp các hàng bằng xuống dòng
+        .then(() => console.log("Copied successfully!"))
+        .catch((err) => console.error("Copy failed!", err));
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedCells]);
+
   const defaultColDef = useMemo<ColDef>(
     () => ({
-      flex: columnFlex, // Đảm bảo giá trị flex được áp dụng cho các cột
-      editable: true, // Cho phép chỉnh sửa mặc định
-      resizable: true, // Cho phép thay đổi kích thước cột
-      sortable: true, // Cho phép sắp xếp cột
-      filter: true, // Cho phép lọc cột
-      cellEditorFramework: true,
-      cellEditor: true,
+      flex: columnFlex,
+      editable: true,
+      resizable: true,
+      sortable: true,
+      filter: true,
+      suppressClipboardPaste: false,
+      cellStyle: (params: any): CellStyle => {
+        const cellId = `${params.rowIndex}-${params.colDef.field}`;
+        // Nếu ô được chọn, trả về style đặc biệt
+        if (selectedCells.has(cellId)) {
+          return {
+            backgroundColor: "#d3ebf5",
+            border: "2px solid #0078d7",
+            fontWeight: "bold", // Đảm bảo fontWeight luôn có giá trị hợp lệ
+          };
+        }
+        // Style mặc định
+        return {
+          backgroundColor: "white",
+          border: "1px solid #b9e7f8",
+          fontWeight: "normal", // Đặt giá trị mặc định cho fontWeight
+        };
+      },
+      cellClass: (params: any) => {
+        const cellId = `${params.rowIndex}-${params.colDef.field}`;
+        return selectedCells.has(cellId) ? "selected-cell" : "";
+      },
     }),
-    [columnFlex]
+    [selectedCells, columnFlex]
   );
 
   const extendedColumnDefs: ColDef[] = useMemo(() => {
@@ -89,17 +288,17 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       headerName: "",
       valueGetter: (params: ValueGetterParams<any, any>) => {
         if (params.node?.rowPinned) {
-          return ""; // Không hiển thị số thứ tự cho pinned row
+          return "";
         }
         return params.node?.rowIndex != null ? params.node.rowIndex + 1 : "";
       },
       width: 70,
-      pinned: "left", // Gắn cột "STT" vào phía bên trái
+      pinned: "left",
       lockPosition: true,
       editable: false,
       filter: false,
       suppressMenu: true,
-      resizable: false, // Không thể thay đổi kích thước cột "STT"
+      resizable: false,
       cellStyle: (params: CellClassParams<any>): CellStyle => {
         if (params.data.isSaved) {
           return {
@@ -117,7 +316,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           textAlign: "center", // Default alignment for unsaved rows
         };
       },
-      headerClass: "stt-header-class", // Custom header class if needed
+      // headerClass: "stt-header-class", // Custom header class if needed
       getQuickFilterText: () => "",
     };
 
@@ -126,64 +325,59 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   const rowHeight = 36;
 
-  // Dynamically calculate the table height based on rowData length
   const gridHeight = useMemo(() => {
     if (rowData.length === 1) {
-      return rowHeight * 2; // Height of only one row
+      return rowHeight * 2;
     }
     const visibleRows = Math.min(rowData.length, maxRowsVisible);
     const calculatedHeight = visibleRows * rowHeight;
-    const minHeight = rowHeight * 3; // Set a minimum height (e.g., 3 rows)
-    return Math.max(calculatedHeight, minHeight); // Ensure the height is at least the minimum height
+    const minHeight = rowHeight * 3;
+    return Math.max(calculatedHeight, minHeight);
   }, [rowData.length, maxRowsVisible, rowHeight]);
-
-  // Cấu hình sidebar
 
   return (
     <div>
       <div
+        ref={gridWrapperRef}
+        onMouseUp={handleMouseUp}
         style={{
-          height: `${gridHeight + 240}px`, // Adjust the height dynamically based on the maxRowsVisible
+          height: `${gridHeight + 240}px`,
           width: "100%",
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
-          overflowX: "auto", // Enable horizontal scroll
-          maxHeight: `${maxRowsVisible * 56}px`,
-          // height: `${maxRowsVisible * 56}px`,
-          position: "relative",
+          overflowX: "auto",
         }}
         className={"ag-theme-quartz"}
       >
         <AgGridReact
           ref={gridRef}
           rowData={rowData}
-          columnDefs={extendedColumnDefs} // Use extended column definitions
+          columnDefs={extendedColumnDefs}
           defaultColDef={defaultColDef}
           editType={"fullRow"}
           onRowDoubleClicked={onRowDoubleClicked}
           onCellValueChanged={onCellValueChanged}
           onCellEditingStarted={onCellEditingStarted}
           onSelectionChanged={onSelectionChanged}
+          onCellMouseDown={handleMouseDown}
+          onCellMouseOver={handleMouseOver}
+          getRowStyle={getRowStyle}
+          suppressRowClickSelection={false}
           rowSelection={rowSelection}
-          domLayout="normal" // Allow table to adjust height automatically
-          suppressRowHoverHighlight={false}
+          domLayout="normal"
           rowHeight={56}
           headerHeight={headerHeight}
           stopEditingWhenCellsLoseFocus={true}
           gridOptions={gridOptions}
           pinnedBottomRowData={pinnedBottomRowData}
           animateRows={true}
-          // pagination={true}
-          // paginationPageSize={2}
-          getRowStyle={getRowStyle}
-          // paginationPageSizeSelector={false}
           sideBar={sideBar}
+          onGridReady={onGridReady}
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"
           )}</span>`} // Thêm nội dung khi không có dữ liệu
         />
       </div>
 
-      {/* Display total row count below the table */}
       {rownumber && (
         <div
           style={{

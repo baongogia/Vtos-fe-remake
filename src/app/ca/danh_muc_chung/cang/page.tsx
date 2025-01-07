@@ -27,6 +27,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import usePasteHandler from "../../../../utils/client/usePasteHandler";
 
 const Port: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -243,6 +244,72 @@ const Port: React.FC = () => {
     [rowData]
   );
 
+  // Sử dụng hook để hỗ trợ dán dữ liệu
+  usePasteHandler(
+    () => rowData, // Hàm lấy dữ liệu hiện tại
+    (newData) => {
+      setRowData(newData); // Cập nhật dữ liệu mới
+      // console.log("Dữ liệu sau khi paste:", newData);
+      // Kiểm tra và thêm vào `editedRows`
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => editedItem.portCD === newItem.portCD
+          );
+
+          if (existingIndex !== -1) {
+            // Nếu mục đã tồn tại, cập nhật
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            // Nếu mục chưa tồn tại, thêm vào
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        // console.log("editedRows sau khi cập nhật:", updatedEditedRows);
+        return updatedEditedRows;
+      });
+    }, // Hàm cập nhật dữ liệu
+    gridRef, // Tham chiếu tới bảng
+    (changes) => {
+      // console.log("Danh sách các thay đổi khi paste:", changes);
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          // Bỏ qua các mục không có id
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            // Nếu id đã tồn tại, cập nhật data
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            // Nếu id chưa tồn tại, thêm vào danh sách
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
+
+  console.log(changedValues);
+  console.log(editedRows);
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
@@ -267,20 +334,9 @@ const Port: React.FC = () => {
         toast.error(mes("error.duplicateIDs"));
         return;
       }
-      const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
         (row) => !rowDataTemp.some((existing) => existing.portCD === row.portCD)
       );
-      const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.portCD === row.portCD
-        );
-        if (isUpdated && !updatedRowIds.has(row.portCD)) {
-          updatedRowIds.add(row.portCD);
-          return true;
-        }
-        return false;
-      });
 
       try {
         // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
@@ -311,7 +367,7 @@ const Port: React.FC = () => {
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        if (changedValues.length > 0) {
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {

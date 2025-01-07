@@ -30,16 +30,17 @@ interface Opr {
 }
 interface VesselBlock {
   id?: string;
+  laneCD?: string;
   portSeq: number;
   portCD: string;
   shortP: string;
   backColor: string;
+  foreColor: string;
 }
 function TrainSchedule() {
   // Data
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("TrainSchedule");
-  const MemoizedVesselBlock = React.memo(VesselBlock);
   const gridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
   const [oprData, setOprData] = useState<Opr[]>([]);
@@ -53,6 +54,9 @@ function TrainSchedule() {
   const [selectedItems, setSelectedItems] = useState<
     { selecet: string; laneCD: string; cusCD: string }[]
   >([]);
+  const [updatedBlocks, setUpdatedBlocks] = useState<VesselBlock[]>([]);
+  const [addedBlocks, setAddedBlocks] = useState<VesselBlock[]>([]);
+
   console.log(selectedItems);
 
   const fetchData = async () => {
@@ -136,31 +140,88 @@ function TrainSchedule() {
   const updateBlock = useCallback(
     (portSeq: number, updatedBlock: Partial<VesselBlock>) => {
       setVesselData((prevData) => {
-        const existingBlockIndex = prevData.findIndex(
-          (block) => block.portSeq === portSeq
+        // Tìm block hiện tại trong vesselData
+        const existingIndex = prevData.findIndex(
+          (block) => block.portSeq === portSeq && block.laneCD === laneCD
         );
+        console.log(updatedBlock);
+        console.log(prevData);
 
-        if (existingBlockIndex >= 0) {
-          // Update existing block
+        if (existingIndex !== -1) {
+          const existingBlock = prevData[existingIndex];
+          console.log(existingBlock);
+
+          if (existingBlock.id) {
+            // Block có ID -> Cập nhật updatedBlocks
+            setUpdatedBlocks((prevUpdated) => {
+              const isAlreadyUpdated = prevUpdated.some(
+                (block) => block.id === existingBlock.id
+              );
+
+              if (!isAlreadyUpdated) {
+                return [...prevUpdated, { ...existingBlock, ...updatedBlock }];
+              }
+
+              return prevUpdated.map((block) =>
+                block.id === existingBlock.id
+                  ? { ...block, ...updatedBlock }
+                  : block
+              );
+            });
+          } else {
+            // Nếu block không có ID, xử lý addedBlocks
+            // Nếu block không có `id`, xử lý trong `addedBlocks`
+            setAddedBlocks((prevAdded) => {
+              const addedIndex = prevAdded.findIndex(
+                (block) =>
+                  block.portSeq === portSeq &&
+                  block.laneCD === existingBlock.laneCD
+              );
+
+              if (addedIndex !== -1) {
+                // Cập nhật block trong `addedBlocks`
+                return prevAdded.map((block, index) =>
+                  index === addedIndex ? { ...block, ...updatedBlock } : block
+                );
+              }
+
+              // Nếu chưa có trong `addedBlocks`, thêm block mới
+              return [...prevAdded, { ...existingBlock, ...updatedBlock }];
+            });
+          }
+
+          // Cập nhật dữ liệu trong vesselData
           return prevData.map((block, index) =>
-            index === existingBlockIndex ? { ...block, ...updatedBlock } : block
+            index === existingIndex ? { ...block, ...updatedBlock } : block
           );
-        } else {
-          // Add new block if not found
-          return [
-            ...prevData,
-            {
-              portSeq,
-              portCD: "",
-              shortP: "",
-              backColor: "#FFFFFF",
-              ...updatedBlock,
-            },
-          ];
         }
+
+        // Nếu block chưa tồn tại trong vesselData, thêm mới
+        const newBlock: VesselBlock = {
+          laneCD,
+          portSeq,
+          portCD: updatedBlock.portCD || "",
+          shortP: updatedBlock.shortP || "",
+          backColor: updatedBlock.backColor || "#FFFFFF",
+          foreColor: updatedBlock.foreColor || "#000000",
+        };
+
+        setAddedBlocks((prevAdded) => {
+          // Kiểm tra trùng lặp trước khi thêm vào addedBlocks
+          const alreadyExists = prevAdded.some(
+            (block) => block.portSeq === portSeq && block.laneCD === laneCD
+          );
+
+          if (!alreadyExists) {
+            return [...prevAdded, newBlock];
+          }
+          return prevAdded;
+        });
+
+        return [...prevData, newBlock];
       });
     },
-    []
+    [laneCD]
   );
 
   // Function to fetch block data dynamically
@@ -168,19 +229,30 @@ function TrainSchedule() {
     (portSeq: number) => {
       return (
         vesselData.find((block) => block.portSeq === portSeq) || {
+          laneCD,
           portSeq,
           portCD: "",
           shortP: "",
           backColor: "#FFFFFF",
+          foreColor: "#000000",
         }
       );
     },
-    [vesselData]
+    [vesselData, laneCD]
   );
 
   const handleSave = () => {
-    console.log("Danh sách các block đã lưu:", vesselData);
+    console.log("Updated Blocks:", updatedBlocks);
+    console.log("Added Blocks:", addedBlocks);
+
+    // Ví dụ: Gửi dữ liệu lên server
+    // saveData({ updatedBlocks, addedBlocks });
+
     toast.success("Dữ liệu đã được lưu thành công!");
+
+    // // Sau khi lưu, xóa danh sách cập nhật và thêm mới
+    // setUpdatedBlocks([]);
+    // setAddedBlocks([]);
   };
 
   // Ports
@@ -260,7 +332,8 @@ function TrainSchedule() {
               portSeq: Number(item.portSeq),
             })
           );
-
+          setUpdatedBlocks([]);
+          setAddedBlocks([]);
           setLaneDtl(laneResponse.data.data);
           setVesselData(transformedRotation);
           setOprData(oprResponse.data.data);
@@ -269,8 +342,9 @@ function TrainSchedule() {
         console.error("Error fetching lane details:", error);
       }
     };
-      fetchLaneDetails(debouncedValue);
+    fetchLaneDetails(debouncedValue);
   }, [debouncedValue]);
+  console.log(vesselData);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -378,8 +452,9 @@ function TrainSchedule() {
               <Row>
                 {[1, 2, 3, 4, 5, 6].map((portSeq) => (
                   <Col key={portSeq} span={4}>
-                    <MemoizedVesselBlock
+                    <VesselBlock
                       {...getBlockData(portSeq)}
+                      laneCD={getBlockData(portSeq).laneCD || ""}
                       onUpdate={updateBlock}
                     />
                   </Col>
@@ -402,8 +477,9 @@ function TrainSchedule() {
               >
                 {[7, 8, 9, 10].map((portSeq) => (
                   <div key={portSeq} style={{ marginBottom: "10px" }}>
-                    <MemoizedVesselBlock
+                    <VesselBlock
                       {...getBlockData(portSeq)}
+                      laneCD={getBlockData(portSeq).laneCD || ""}
                       onUpdate={updateBlock}
                     />
                   </div>
@@ -425,6 +501,7 @@ function TrainSchedule() {
                   <Col key={portSeq} span={4}>
                     <VesselBlock
                       {...getBlockData(portSeq)}
+                      laneCD={getBlockData(portSeq).laneCD || ""}
                       onUpdate={updateBlock}
                     />
                   </Col>
@@ -450,6 +527,7 @@ function TrainSchedule() {
                   <div key={portSeq} style={{ marginBottom: "10px" }}>
                     <VesselBlock
                       {...getBlockData(portSeq)}
+                      laneCD={getBlockData(portSeq).laneCD || ""}
                       onUpdate={updateBlock}
                     />
                   </div>
