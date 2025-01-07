@@ -23,8 +23,8 @@ import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
 import {
   getBerthCD,
   getBitCD,
+  getLane,
   getOPRMain,
-  getService,
   getTeminal,
   getVesseDetail,
   getVesselName,
@@ -34,6 +34,7 @@ import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { toast } from "react-toastify";
 import { updateBerthRegister } from "@/services/berth/api";
 import "@/app/globals.css";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -50,7 +51,6 @@ const BerthRegister: React.FC = () => {
   const [terminalOptions, setTerminalOptions] = useState<string[]>([]);
   const [serviceOptions, setServiceOptions] = useState<string[]>([]);
   const [shipCDOptions, setShipCDOptions] = useState<string[]>([]);
-  console.log({ shipCDOptions });
   const [bitCDData, setBitCDData] = useState<any[]>([]);
   const [shipNameOptions, setShipNameOptions] = useState<
     { label: string; value: string }[]
@@ -67,8 +67,6 @@ const BerthRegister: React.FC = () => {
   const fetchAllOptions = useCallback(async () => {
     try {
       const shipCd = await getVesselName();
-      console.log(shipCd);
-
       const shipCds = shipCd.data.map((item: any) => item.shipCD);
       // Ensure the special item is always included
       const enhancedShipCd = ["", ...shipCds];
@@ -95,20 +93,21 @@ const BerthRegister: React.FC = () => {
       setBerthCDOptions(enhancedBerthCDs);
 
       const bitCD = await getBitCD(selectedBitCD);
-      setBitCDData(bitCD.data);
+      setBitCDData(bitCD.data.data);
       const bitCDs = bitCD.data.data.map((item: any) => item.bittCD);
       // Ensure the special item is always included
       const enhancedBitCDs = ["", ...bitCDs];
       setBitCDOptions(enhancedBitCDs);
 
-      const service = await getService();
-      const services = service.data.map((item: any) => item.laneCD);
+      const service = await getLane();
+      const services = service.data.data.map((item: any) => item.laneCD);
+
       // Ensure the special item is always included
       const enhancedServices = ["", ...services];
       setServiceOptions(enhancedServices);
 
       const terminal = await getTeminal();
-      const terminals = terminal.data.map((item: any) => item.gnrlCode);
+      const terminals = terminal.data.data.map((item: any) => item.gnrlCode);
       // Ensure the special item is always included
       const enhancedTerminal = ["", ...terminals];
       setTerminalOptions(enhancedTerminal);
@@ -120,18 +119,80 @@ const BerthRegister: React.FC = () => {
     fetchAllOptions();
   }, [fetchAllOptions]);
 
+  // useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     const gridElement = document.querySelector(".ag-body-viewport");
+  //     const gridElement2 = document.querySelector(".ag-center-cols-viewport");
+  //     (gridElement2 as HTMLElement).style.overflow = "hidden";
+  //     if (gridElement && gridElement2) {
+  //       clearInterval(interval);
+  //       const handleFocusChange = () => {
+  //         if (gridElement.classList.contains("ag-has-focus")) {
+  //           (gridElement2 as HTMLElement).style.overflow = "hidden";
+  //         } else {
+  //           (gridElement2 as HTMLElement).style.overflow = "";
+  //         }
+  //       };
+  //       const observer = new MutationObserver(() => {
+  //         handleFocusChange();
+  //       });
+  //       observer.observe(gridElement, {
+  //         attributes: true,
+  //         attributeFilter: ["class"],
+  //       });
+  //       handleFocusChange(); // Kiểm tra trạng thái ban đầu
+  //       return () => {
+  //         observer.disconnect();
+  //         (gridElement2 as HTMLElement).style.overflow = ""; // Khôi phục trạng thái mặc định
+  //       };
+  //     }
+  //   }, 100);
+
+  //   return () => clearInterval(interval);
+  // }, []);
+
+  // useEffect(() => {
+  //   const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+
+  //   // Override scrollIntoView
+  //   HTMLElement.prototype.scrollIntoView = function () {
+  //     console.log("scrollIntoView prevented");
+  //   };
+
+  //   // Override các hành vi khác (nếu có)
+  //   const originalScrollBy = window.scrollBy;
+  //   window.scrollBy = function () {
+  //     console.log("scrollBy prevented");
+  //   };
+
+  //   const originalScrollTo = window.scrollTo;
+  //   window.scrollTo = function () {
+  //     console.log("scrollTo prevented");
+  //   };
+
+  //   return () => {
+  //     // Phục hồi hành vi mặc định
+  //     HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+  //     window.scrollBy = originalScrollBy;
+  //     window.scrollTo = originalScrollTo;
+  //   };
+  // }, []);
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
         field: "shipCD",
         headerName: t("shipCode"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: shipCDOptions,
-          valueChanged: true, // Đảm bảo giá trị được gửi lại sau khi chọn
-          onValueChange: (params: any) => {
-            console.log("Value selected in editor:", params.newValue);
+          valueChanged: true,
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
           },
         } as ISelectCellEditorParams,
       },
@@ -139,9 +200,15 @@ const BerthRegister: React.FC = () => {
         field: "shipName",
         headerName: t("shipName"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: shipNameOptions.map((item) => item.value),
+          values: shipNameOptions,
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = shipNameOptions.find(
@@ -156,9 +223,15 @@ const BerthRegister: React.FC = () => {
         field: "oprCD",
         headerName: t("operator"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       { field: "callNo", headerName: t("callOn"), editable: true },
@@ -166,27 +239,45 @@ const BerthRegister: React.FC = () => {
         field: "berthNo",
         headerName: t("dockCode"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: berthCDOptions,
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         field: "bittCD",
         headerName: t("bittCode"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: bitCDOptions,
+          values: berthCDOptions ? bitCDOptions : "",
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         field: "alongSide",
         headerName: t("alongSide"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: ["", "P", "S"],
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       { field: "fromPos", headerName: t("fromPOS"), editable: true },
@@ -194,19 +285,31 @@ const BerthRegister: React.FC = () => {
         field: "laneCD",
         headerName: t("serviceIn"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: serviceOptions,
-        },
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        } as ISelectCellEditorParams,
       },
       {
         field: "outLane",
         headerName: t("serviceOut"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: serviceOptions,
-        },
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        } as ISelectCellEditorParams,
       },
       {
         field: "imVoy",
@@ -278,7 +381,7 @@ const BerthRegister: React.FC = () => {
         field: "terminalCD",
         headerName: t("deliveryPort"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: terminalOptions,
         },
@@ -305,9 +408,22 @@ const BerthRegister: React.FC = () => {
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       const fieldName: any = event.colDef.field;
-      const newValue = event.newValue; // Giá trị mới
+      const newValue = event.newValue;
+      if (fieldName === "berthNo") {
+        try {
+          const response = await getBitCD(newValue);
+          const bitCDs = response.data.data.map((item: any) => item.bittCD);
+          if (!bitCDs.length) {
+            event.node.setDataValue("bittCD", "");
+          } else {
+            setBitCDOptions(bitCDs);
+          }
+        } catch (error) {
+          console.error("Error fetching bitCD:", error);
+        }
+      }
       if (
-        event.colDef.cellEditor === "agSelectCellEditor" &&
+        event.colDef.cellEditor === SearchableSelectCellEditor &&
         newValue !== undefined
       ) {
         // Thoát chế độ chỉnh sửa ngay lập tức khi giá trị được chọn
@@ -354,7 +470,6 @@ const BerthRegister: React.FC = () => {
           }
         }
         if (fieldName === "oprCD") {
-          console.log(newValue);
           setRowData((prev) =>
             prev.map((row) =>
               row.shipCD === event.data.shipCD
@@ -419,8 +534,8 @@ const BerthRegister: React.FC = () => {
               key === "shipYear" ? Number(value) : value, // Convert shipYear to a number
             ])
         );
-        await updateBerthRegister(row.id, updateData);
-        message.success(mes("success.saveData"));
+        await updateBerthRegister(updateData);
+        toast.success(mes("success.saveData"));
       });
     } catch (error: any) {
       const errorMessage =

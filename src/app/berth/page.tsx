@@ -1,6 +1,6 @@
 "use client";
+import { Image } from "antd";
 import React, { useEffect } from "react";
-import { GiAnchor } from "react-icons/gi";
 
 export default function Page() {
   useEffect(() => {
@@ -77,7 +77,13 @@ export default function Page() {
 
         {/* Title */}
         <svg
-          style={{ scale: 2.5, top: "46.5%", position: "absolute", zIndex: 10 }}
+          style={{
+            scale: 2.5,
+            top: "46.5%",
+            position: "absolute",
+            transform: "translateX(-12px)",
+            zIndex: 10,
+          }}
           viewBox="0 0 500 20"
         >
           <defs>
@@ -135,15 +141,15 @@ export default function Page() {
             Berth Planning
           </text>
         </svg>
-        {/* Wave */}
+        {/* Wave title*/}
         <svg
           style={{
             scale: 2.5,
             position: "absolute",
-            transform: "rotateX(-110deg)",
+            transform: "rotateX(-110deg) translateX(-12px)",
             top: "53.1%",
             left: 7,
-            zIndex: 10,
+            zIndex: 100,
           }}
           viewBox="0 0 500 20"
         >
@@ -205,10 +211,23 @@ export default function Page() {
         </svg>
         {/* Anchor */}
         <div
-          style={{ position: "absolute", top: "35%", left: "20%", zIndex: 0 }}
+          style={{
+            position: "absolute",
+            top: "82%",
+            right: "-35%",
+            transform: "translate(-50%,-50%)",
+            zIndex: 0,
+            scale: 0.85,
+            opacity: 0.2,
+          }}
           className="berth_icon"
         >
-          <GiAnchor size={280} />
+          <Image
+            alt=""
+            className="wheel"
+            preview={false}
+            src="https://png.pngtree.com/png-clipart/20230816/original/pngtree-ship-wheel-steering-symbol-vector-icon-wheel-nautical-shipping-vector-picture-image_10845427.png"
+          />
         </div>
       </div>
     </>

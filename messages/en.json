@@ -6011,7 +6011,11 @@
     "max_beam": "Max Beam",
     "please_enter_max_beam": "Please enter Max Beam",
     "rounding_service_hours": "Rounding Service Hours",
-    "save": "Save"
+    "save": "Save",
+    "upate_success": "Update successfully!",
+    "save_success": "Save successfully!",
+    "save_error": "Save error",
+    "update_error": "Update error"
   },
   "getDomesticOrForeignOptions": {
     "local": "Local",
