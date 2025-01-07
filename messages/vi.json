@@ -6049,7 +6049,11 @@
     "max_beam": "Max Beam",
     "please_enter_max_beam": "Vui lòng nhập Max Beam",
     "rounding_service_hours": "Làm tròn giờ dịch vụ",
-    "save": "Lưu"
+    "save": "Lưu",
+    "upate_success": "Cập nhật thành công!",
+    "save_success": "Lưu thành công!",
+    "save_error": "Lưu thất bại",
+    "update_error": "Cập nhật thất bại"
   },
   "getDomesticOrForeignOptions": {
     "local": "Hàng nội",

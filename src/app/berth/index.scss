@@ -223,3 +223,12 @@
     height: 53%;
   }
 }
+.wheel {
+  animation: rotate 3.5s linear infinite;
+  scale: 1.2;
+}
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}

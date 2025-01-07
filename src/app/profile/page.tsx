@@ -11,6 +11,8 @@ import { IoMdArrowRoundBack } from "react-icons/io";
 import { FaUserGroup } from "react-icons/fa6";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { useTranslations } from "next-intl";
+import { RootState } from "@/lib/RootReducer";
+import { useSelector } from "react-redux";
 interface User {
   id: number;
   username: string;
@@ -137,11 +139,13 @@ export default function Profile() {
         animate(ctx, canvas);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Get user data
   const [userData, setUserData] = useState<User[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const { userProfile } = useSelector((state: RootState) => state.auth);
 
   const showModal = () => {
     setIsModalVisible(true);
@@ -154,7 +158,6 @@ export default function Profile() {
   const handleCancel = () => {
     setIsModalVisible(false);
   };
-  console.log({ userData });
 
   const fetchUserData = useCallback(async () => {
     try {
@@ -187,35 +190,21 @@ export default function Profile() {
     icon?: React.ElementType;
   }) => {
     return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          backgroundColor: "#195190FF",
-          padding: "8px",
-          borderRadius: "12px",
-          textWrap: "nowrap",
-          border: "1px solid rgb(0, 213, 255)",
-          minWidth: "300px",
-          color: "white",
-          gap: "12px",
-          opacity: 0.9,
-          boxShadow: "0px 5px 2px 0px #A2A2A1FF",
-        }}
-      >
-        {icon && React.createElement(icon, { size: 28 })}
-        <span
-          style={{
-            fontSize: "24px",
-            width: "60%",
-            textAlign: "left",
-            textTransform: isEmail ? "none" : "capitalize",
-          }}
-        >
-          {title}
-        </span>
-      </div>
+      <Col span={8} style={{ paddingLeft: 12 }}>
+        <div className="profile__header-infor-item">
+          {icon && React.createElement(icon, { size: 28 })}
+          <span
+            style={{
+              fontSize: "24px",
+              width: "100%",
+              textAlign: "left",
+              textTransform: isEmail ? "none" : "capitalize",
+            }}
+          >
+            {title}
+          </span>
+        </div>
+      </Col>
     );
   };
 
@@ -254,72 +243,73 @@ export default function Profile() {
                 onCancel={handleCancel}
                 centered
               >
-                <div className="">
-                  <Row gutter={[12, 16]}>
-                    <Col span={24}>
-                      <CInputLabel
-                        style={{ width: "100%", height: 36 }}
-                        label="Old password"
-                      />
-                    </Col>
-                    <Col span={24}>
-                      <CInputLabel
-                        style={{ width: "100%", height: 36 }}
-                        label="New password"
-                      />
-                    </Col>
-                    <Col span={24}>
-                      <CInputLabel
-                        style={{ width: "100%", height: 36 }}
-                        label="Confirm new password"
-                      />
-                    </Col>
-                  </Row>
-                </div>
+                <Row gutter={[12, 16]}>
+                  <Col span={24}>
+                    <CInputLabel
+                      style={{ width: "100%", height: 36 }}
+                      label="Old password"
+                    />
+                  </Col>
+                  <Col span={24}>
+                    <CInputLabel
+                      style={{ width: "100%", height: 36 }}
+                      label="New password"
+                    />
+                  </Col>
+                  <Col span={24}>
+                    <CInputLabel
+                      style={{ width: "100%", height: 36 }}
+                      label="Confirm new password"
+                    />
+                  </Col>
+                </Row>
               </Modal>
               {/* User Information */}
               <div className="profile__header-username">
-                {userData[2]?.username}
+                {userProfile?.userName}
               </div>
-              <div className="profile__header-infor">
+              {/* User Data */}
+              <Row style={{ padding: 12 }} gutter={[12, 20]}>
                 {infor({
-                  title: userData[2]?.email,
+                  title: userProfile?.email,
                   isEmail: true,
                   icon: MdOutlineMailOutline,
                 })}
 
                 {infor({
-                  title: userData[4]?.firstName + " " + userData[4]?.lastName,
+                  title: userProfile?.fullName,
                   icon: FaIdCardAlt,
                 })}
 
                 {infor({
-                  title: userData[2].attributes?.phone || "+84 688668686",
+                  title: userProfile?.phone,
                   icon: FaPhoneAlt,
                 })}
 
                 {infor({
-                  title: userData[2]?.groups[0].name,
+                  title: userProfile?.group.join(", "),
                   icon: FaUserGroup,
                 })}
 
                 {infor({
-                  title: userData[2].attributes?.birthday || "9/11/2000",
+                  title: userProfile.birthDay,
                   icon: FaBirthdayCake,
                 })}
 
-                <div className="buttonfw" onClick={showModal}>
-                  <span
-                    style={{
-                      fontSize: "24px",
-                      width: "60%",
-                      textAlign: "left",
-                    }}
-                  >
-                    {t("changepass")}
-                  </span>
-                </div>
-              </div>
+                <Col span={8} onClick={showModal}>
+                  <div className="buttonfw">
+                    <span
+                      style={{
+                        fontSize: "24px",
+                        width: "100%",
+                        textAlign: "center",
+                      }}
+                    >
+                      {t("changepass")}
+                    </span>
+                  </div>
+                </Col>
+              </Row>
             </div>
           </div>
         </div>

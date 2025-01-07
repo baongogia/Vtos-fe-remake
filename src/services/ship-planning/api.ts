@@ -47,3 +47,23 @@ export const getCMC = (
   }
   return api.get(url);
 };
+// Thong tin tau
+export const getVesselInfor = (
+  shipCD: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `v1/shipPlanning/thong-tin-tau${queryString}`;
+  if (shipCD !== undefined) {
+    url += `&shipCD=${shipCD}`;
+  }
+  return api.get(url);
+};
+
+export const addShipInfor = (data: any) => {
+  return api.post("/v1/shipPlanning/thong-tin-tau", data);
+};
+
+export const updateShipInfor = (id: string, data: any) => {
+  return api.put(`/v1/shipPlanning/thong-tin-tau/${id}`, data);
+};

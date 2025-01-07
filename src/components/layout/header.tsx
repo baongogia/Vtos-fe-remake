@@ -16,6 +16,7 @@ import "./index.scss";
 import Link from "next/link";
 import { Ship } from "@/model/ship/ship-definition/ship";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
+import { RootState } from "@/lib/RootReducer";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
 
@@ -44,6 +45,7 @@ const HeaderMain = ({
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
   const [isShipModalOpen, setIsShipModalOpen] = useState(false);
+  const { userProfile } = useSelector((state: RootState) => state.auth);
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
   };
@@ -1242,7 +1244,7 @@ const HeaderMain = ({
         <div className="headerS__title-right">
           <div className="user">
             <FaRegUser size={20} />
-            <span>nguyenvana@gmail.com</span>
+            <span style={{ fontSize: 16 }}>{userProfile?.email}</span>
           </div>
 
           <LocaleSwitcher />

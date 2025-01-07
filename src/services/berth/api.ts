@@ -80,8 +80,8 @@ export const backStatusShipSchedule = (id: string, data: any) => {
 };
 
 // Đăng ký cầu bến
-export const updateBerthRegister = (id: string, data: dtoBerthRegister) => {
-  return api.put(`/v1/berth/ke-hoach-tau-cap-ben/${id}`, data);
+export const updateBerthRegister = (data: dtoBerthRegister) => {
+  return api.post("/v1/berth/ke-hoach-tau-cap-ben", data);
 };
 
 // Xem kế hoạch bến
@@ -139,7 +139,6 @@ export const getService = (shipKey?: string) => {
   }
   return api.get(url);
 };
-
 
 export const updateService = (id: string, data: dtoUpdateVesselService) => {
   return api.put(`/v1/berth/dich-vu-tau/${id}`, data);

@@ -18,6 +18,7 @@ interface AutoCompleteShipProps {
   style?: React.CSSProperties;
   className?: string;
   label?: string;
+  allowClear?: boolean;
   onChange?: (value: string) => void;
   onSelectShip?: (selectedShip: ShipData) => void;
 }
@@ -28,6 +29,7 @@ const CSelectShipCode: React.FC<AutoCompleteShipProps> = ({
   disabled,
   style,
   className,
+  allowClear,
   label,
   onChange,
   onSelectShip,
@@ -88,6 +90,7 @@ const CSelectShipCode: React.FC<AutoCompleteShipProps> = ({
           value: ship.shipCD,
           label: ship.shipCD,
         }))}
+        allowClear={allowClear}
         filterOption={(inputValue, option) => {
           if (!option?.value) return false;
           return option.value

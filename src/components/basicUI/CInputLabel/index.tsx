@@ -58,9 +58,16 @@ const CInputLabel: React.FC<InputWithLabelProps> = ({
           className="input-field"
         />
         <div
-          className={`label 
-          ${hasFocus || inputValue || disabled ? "active" : ""} 
-          ${disabled ? "disabled" : ""}`}
+          className={`label
+    ${
+      hasFocus ||
+      (inputValue !== undefined && inputValue !== "") ||
+      (defaultValue !== undefined && defaultValue !== "") ||
+      disabled
+        ? "active"
+        : ""
+    }
+    ${disabled ? "disabled" : ""}`}
         >
           {label}
         </div>
