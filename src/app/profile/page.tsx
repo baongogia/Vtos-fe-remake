@@ -151,6 +151,20 @@ export default function Profile() {
     setIsModalVisible(true);
   };
 
+  useEffect(() => {
+    const blockScroll = () => {
+      document.body.style.overflow = "hidden";
+    };
+    const unblockScroll = () => {
+      document.body.style.overflow = "auto";
+    };
+    blockScroll();
+
+    return () => {
+      unblockScroll();
+    };
+  }, []);
+
   const handleOk = () => {
     setIsModalVisible(false);
   };

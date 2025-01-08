@@ -5,47 +5,68 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import ChooseShip from "@/components/modalChooseShip";
+import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
 import { Ship } from "@/model/ship/ship-definition/ship";
+import {
+  addMaxWeight,
+  deleteMaxWeight,
+  getMaxWeight,
+} from "@/services/ship-planning/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-interface MaxWeight {
-  id: number;
-  cVBay: string;
-  cVRow: string;
-  cLoai: string;
-  maxWeight: number;
-}
+import { toast } from "react-toastify";
 
 function WeightMax() {
   const t = useTranslations("weightMax");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<MaxWeight[]>([]);
-  const [rowData, setRowData] = useState<MaxWeight[]>([
-    { id: 1, cVBay: "01", cVRow: "00", cLoai: "A", maxWeight: 100 },
-    { id: 2, cVBay: "02", cVRow: "00", cLoai: "D", maxWeight: 200 },
-    { id: 3, cVBay: "03", cVRow: "01", cLoai: "T", maxWeight: 300 },
-    { id: 4, cVBay: "01", cVRow: "01", cLoai: "D", maxWeight: 150 },
-    { id: 5, cVBay: "02", cVRow: "01", cLoai: "B", maxWeight: 250 },
-    { id: 6, cVBay: "03", cVRow: "03", cLoai: "C", maxWeight: 200 },
-    { id: 7, cVBay: "04", cVRow: "02", cLoai: "A", maxWeight: 100 },
-    { id: 8, cVBay: "05", cVRow: "04", cLoai: "E", maxWeight: 350 },
-    { id: 9, cVBay: "02", cVRow: "02", cLoai: "B", maxWeight: 400 },
-    { id: 10, cVBay: "06", cVRow: "03", cLoai: "D", maxWeight: 150 },
-    { id: 11, cVBay: "01", cVRow: "01", cLoai: "E", maxWeight: 300 },
-    { id: 12, cVBay: "04", cVRow: "04", cLoai: "A", maxWeight: 100 },
-    { id: 13, cVBay: "05", cVRow: "05", cLoai: "F", maxWeight: 200 },
-    { id: 14, cVBay: "06", cVRow: "01", cLoai: "C", maxWeight: 300 },
-    { id: 15, cVBay: "03", cVRow: "05", cLoai: "B", maxWeight: 150 },
-    { id: 16, cVBay: "07", cVRow: "02", cLoai: "D", maxWeight: 250 },
-    { id: 17, cVBay: "01", cVRow: "03", cLoai: "A", maxWeight: 350 },
-  ]);
+  const [editedRows, setEditedRows] = useState<maxWeight[]>([]);
+  const [rowData, setRowData] = useState<maxWeight[]>([]);
+  const [rowDataTemp, setrowDataTemp] = useState<maxWeight[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const selectedShipKey = JSON.parse(
+    localStorage.getItem("selectedData") || "{}"
+  );
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
+    );
+  }, []);
+
+  const fetchDataCus = useCallback(async () => {
+    try {
+      const searchFilter: any = [];
+      if (selectedShipKey?.shipCD)
+        searchFilter.push({
+          key: "shipCD",
+          type: "ilike",
+          value: selectedShipKey?.shipCD,
+        });
+      const res = await getMaxWeight(searchFilter);
+      const allData = res.data.data;
+      setrowDataTemp(allData);
+      setRowData(allData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  }, [selectedShipKey?.shipCD]);
+
+  useEffect(() => {
+    fetchDataCus();
+  }, [fetchDataCus]);
+
+  const onSelectionChanged = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -79,11 +100,41 @@ function WeightMax() {
     });
   }, []);
 
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      const newRows = editedRows.filter(
+        (row) => !rowDataTemp.some((existing) => existing.id === row.id)
+      );
+
+      try {
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row) => {
+              await addMaxWeight(row);
+            })
+          );
+          toast.success(
+            mes("success.newCustomersAdded", { count: newRows.length })
+          );
+        }
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.cVBay === row.cVBay)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+        fetchDataCus();
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, rowDataTemp, mes, fetchDataCus]);
 
   const addRow = useCallback(() => {
     setIsModalVisible(true);
@@ -91,13 +142,14 @@ function WeightMax() {
 
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: MaxWeight[] = [];
+      const newRows: maxWeight[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           id: rowData.length + i + 1,
-          cVBay: "0",
-          cVRow: "New",
-          cLoai: "New",
+          shipCD: selectedShipKey?.shipCD,
+          cVBay: "",
+          cVRow: "",
+          cLoai: "",
           maxWeight: 0,
         });
       }
@@ -107,25 +159,46 @@ function WeightMax() {
     } else {
       message.error(t("invalidRowCount"));
     }
-  }, [newRowsCount, rowData, t]);
+  }, [newRowsCount, rowData, t, selectedShipKey?.shipCD]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
   }, []);
 
-  const deleteRow = useCallback(() => {
+  const deleteRow = useCallback(async () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
+      const remainingRows = [...rowData];
+
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            await deleteMaxWeight(data.id);
+            fetchDataCus();
+          }
+          const index = remainingRows.findIndex((row) => row.id === data.id);
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+        }
+        setEditedRows((prevEditedRows) =>
+          prevEditedRows.filter(
+            (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
+          )
+        );
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
     } else {
-      message.warning(t("noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes, fetchDataCus]);
 
   if (!isClient) {
     return null;
@@ -140,7 +213,13 @@ function WeightMax() {
   const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
 
   if (!selectedData) {
-    return <ChooseShip onSelectShip={handleSelectShip} />;
+    return (
+      <ChooseShip
+        id="filter-text-boxs"
+        onInput={onFilterTextBoxChanged}
+        onSelectShip={handleSelectShip}
+      />
+    );
   }
 
   return (
@@ -172,17 +251,23 @@ function WeightMax() {
                 marginBottom: 12,
               }}
             >
-              <InputSearch placeholder={t("search")} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-boxs"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
+                rowSelected={rowSelected}
               />
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
+              onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={1}
