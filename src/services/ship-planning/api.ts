@@ -67,3 +67,47 @@ export const addShipInfor = (data: any) => {
 export const updateShipInfor = (id: string, data: any) => {
   return api.put(`/v1/shipPlanning/thong-tin-tau/${id}`, data);
 };
+
+// Trong luong toi da
+export const getMaxWeight = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/shipPlanning/bay-slot?${queryString}`);
+};
+
+export const updateMaxWeight = (id: string, data: any) => {
+  return api.put(`/v1/shipPlanning/bay-slot${id}`, data);
+};
+
+export const addMaxWeight = (data: any) => {
+  return api.post("/v1/shipPlanning/bay-slot", data);
+};
+
+export const deleteMaxWeight = (id: string) => {
+  return api.delete(`/v1/shipPlanning/bay-slot/${id}`);
+};
+
+// Cap nhat danh sach container xuat tau
+
+export const getExportContainer = (
+  cVBay: string,
+  cVRow: string,
+  cVTier: string,
+  isoSztp?: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/shipPlanning/cap-nhat-ds-cont-xuat-tau?${queryString}`;
+  if (cVBay !== undefined) {
+    url += `&cVBay=${cVBay}`;
+  }
+  if (cVRow !== undefined) {
+    url += `&cVRow=${cVRow}`;
+  }
+  if (cVTier !== undefined) {
+    url += `&cVTier=${cVTier}`;
+  }
+  if (isoSztp !== undefined) {
+    url += `&isoSztp=${isoSztp}`;
+  }
+  return api.get(url);
+};

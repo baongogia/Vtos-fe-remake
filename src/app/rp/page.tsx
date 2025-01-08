@@ -19,6 +19,20 @@ export default function Page() {
   >([]);
 
   useEffect(() => {
+    const blockScroll = () => {
+      document.body.style.overflow = "hidden";
+    };
+    const unblockScroll = () => {
+      document.body.style.overflow = "auto";
+    };
+    blockScroll();
+
+    return () => {
+      unblockScroll();
+    };
+  }, []);
+
+  useEffect(() => {
     const initialData = [
       { name: "Page A", uv: 4000, pv: 2400, amt: 2400 },
       { name: "Page B", uv: 3000, pv: 1398, amt: 2210 },

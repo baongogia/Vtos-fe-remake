@@ -308,8 +308,6 @@ const Port: React.FC = () => {
     }
   );
 
-  console.log(changedValues);
-  console.log(editedRows);
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
       // Remove duplicates by cusCDwithin editedRows (keep the latest entry)

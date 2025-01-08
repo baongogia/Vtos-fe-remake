@@ -1,7 +1,22 @@
 "use client";
 import React from "react";
 
+import { useEffect } from "react";
+
 function Page() {
+  useEffect(() => {
+    const blockScroll = () => {
+      document.body.style.overflow = "hidden";
+    };
+    const unblockScroll = () => {
+      document.body.style.overflow = "auto";
+    };
+    blockScroll();
+
+    return () => {
+      unblockScroll();
+    };
+  }, []);
   return (
     <>
       <div className="container-his">
