@@ -6,6 +6,7 @@ import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoUpdateVesselService } from "@/model/berth/ke_hoach/vesselService";
+import { dtoRegisterVessel, dtoRegisterVoyage, dtoUpdateVoyage } from "@/model/berth/ke_hoach/registerVoyage";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -162,11 +163,32 @@ export const getVoys = (shipCD: string, shipYear: string) => {
   return api.get(`/v1/berth/voys?shipCD=${shipCD}&shipYear=${shipYear}`);
 };
 
+export const addRegisterVessel = (data: dtoRegisterVessel) => {
+  return api.post("/v1/berth/register-vessel", data);
+};
+
+export const addRegisterVoyage = (data: dtoRegisterVoyage) => {
+  return api.post("/v1/berth/register-voyage", data);
+};
+
+export const updateDeclareShipAnotherPort = (id: string, data: dtoUpdateVoyage) => {
+  return api.put(`/v1/berth/khai-bao-tau-cap-cang-khac/${id}`, data);
+};
+
+export const deleteVoyage = (id: string) => {
+  return api.delete(`/v1/berth/khai-bao-tau-cap-cang-khac/${id}`);
+};
+
 // get LaneDtl
 export const getLaneDtl = (laneCD?: string) => {
   let url = "/v1/om/lane-dtl-by-cd";
   if (laneCD !== undefined) {
     url += `?laneCD=${laneCD}`;
   }
+  return api.get(url);
+};
+
+export const getTerminal = () => {
+  const url = "/v1/category/terminal";
   return api.get(url);
 };
