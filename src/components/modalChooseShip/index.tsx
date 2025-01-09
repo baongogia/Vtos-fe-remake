@@ -37,6 +37,13 @@ const ChooseShip: React.FC<InputShipProps> = ({
   const [activeTabKey, setActiveTabKey] = useState("1");
   const dispatch = useDispatch();
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
+    );
+  }, []);
+
   const handleDoubleClick = () => {
     const selectedNode = gridRef.current?.api.getSelectedNodes()?.[0];
     if (selectedNode && onSelectShip) {
@@ -102,7 +109,7 @@ const ChooseShip: React.FC<InputShipProps> = ({
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   // Dịch các cột qua i18n
   const [columnDefs] = useState<ColDef[]>([

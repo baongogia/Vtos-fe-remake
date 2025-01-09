@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CBayRowTierSelect from "@/components/basicUI/CapiSelect/TierByBlockSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
@@ -218,7 +219,7 @@ function UpdateListContainerExport() {
     } else {
       message.error(t("invalidRowCount"));
     }
-  }, [newRowsCount, rowData, t]);
+  }, [newRowsCount, t]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
@@ -279,19 +280,22 @@ function UpdateListContainerExport() {
           <>
             <Row gutter={12}>
               <Col className="gutter-row" span={6}>
-                <Cselect
+                <CBayRowTierSelect
+                  type="bay"
                   placeholder={t("chooseBay")}
                   style={{ width: "100%", height: "36px" }}
                 />
               </Col>
               <Col className="gutter-row" span={6}>
-                <Cselect
+                <CBayRowTierSelect
+                  type="row"
                   placeholder={t("chooseRow")}
                   style={{ width: "100%", height: "36px" }}
                 />
               </Col>
               <Col className="gutter-row" span={6}>
-                <Cselect
+                <CBayRowTierSelect
+                  type="tier"
                   placeholder={t("chooseTier")}
                   style={{ width: "100%", height: "36px" }}
                 />

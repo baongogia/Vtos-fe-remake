@@ -12,11 +12,13 @@ import {
   Space,
   TableProps,
 } from "antd";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import Cselect from "@/components/basicUI/Cselect";
 import { useTranslations } from "next-intl";
 import Cbutton from "@/components/basicUI/Cbutton";
+import { getVesselSchedule } from "@/services/om/api";
+import { toast } from "react-toastify";
 
 function ShipPlan() {
   const [value, setValue] = useState(1);
@@ -24,68 +26,32 @@ function ShipPlan() {
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
-  const [data] = useState<Schedule[]>([
-    {
-      shipId: "ABC123",
-      trip: 1001,
-      year: 2024,
-      shipKey: 5001,
-      imVoyNo: 2001,
-      outVoyNo: 3001,
-      serviceIn: "Service_A",
-      shipBrand: "Brand_X",
-      ATB: "2024-10-11T12:00:00",
-      ATD: "2024-10-11T14:00:00",
-    },
-    {
-      shipId: "XYZ456",
-      trip: 1002,
-      year: 2023,
-      shipKey: 5002,
-      imVoyNo: 2002,
-      outVoyNo: 3002,
-      serviceIn: "Service_B",
-      shipBrand: "Brand_Y",
-      ATB: "2023-09-15T08:30:00",
-      ATD: "2023-09-15T10:00:00",
-    },
-    {
-      shipId: "LMN789",
-      trip: 1003,
-      year: 2022,
-      shipKey: 5003,
-      imVoyNo: 2003,
-      outVoyNo: 3003,
-      serviceIn: "Service_C",
-      shipBrand: "Brand_Z",
-      ATB: "2022-07-21T07:45:00",
-      ATD: "2022-07-21T09:15:00",
-    },
-    {
-      shipId: "DEF101",
-      trip: 1004,
-      year: 2021,
-      shipKey: 5004,
-      imVoyNo: 2004,
-      outVoyNo: 3004,
-      serviceIn: "Service_D",
-      shipBrand: "Brand_W",
-      ATB: "2021-06-30T11:00:00",
-      ATD: "2021-06-30T12:30:00",
-    },
-    {
-      shipId: "GHI202",
-      trip: 1005,
-      year: 2020,
-      shipKey: 5005,
-      imVoyNo: 2005,
-      outVoyNo: 3005,
-      serviceIn: "Service_E",
-      shipBrand: "Brand_V",
-      ATB: "2020-05-12T13:15:00",
-      ATD: "2020-05-12T15:00:00",
-    },
-  ]);
+  const selectedShipKey = JSON.parse(
+    localStorage.getItem("selectedData") || "{}"
+  );
+
+  const fetchDataCus = useCallback(async () => {
+    try {
+      const searchFilter: any = [];
+      if (selectedShipKey?.shipCD)
+        searchFilter.push({
+          key: "shipCD",
+          type: "ilike",
+          value: selectedShipKey?.shipCD,
+        });
+      const res = await getVesselSchedule(searchFilter);
+      const allData = res.data.data;
+      setRowData(allData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  }, [selectedShipKey?.shipCD]);
+
+  useEffect(() => {
+    fetchDataCus();
+  }, [fetchDataCus]);
+
+  const [rowData, setRowData] = useState<Schedule[]>([]);
 
   const columns = [
     {
@@ -99,46 +65,45 @@ function ShipPlan() {
     },
     {
       title: "Mã tàu",
-      dataIndex: "shipId",
+      dataIndex: "shipCD",
       key: "shipId",
-      // Enable sorting if you have relevant data, otherwise keep it undefined
       sorter: (a: Schedule, b: Schedule) => a.shipId.localeCompare(b.shipId), // Example sorter, adjust as needed
       width: "315px",
     },
     {
       title: "Chuyến",
-      dataIndex: "trip",
+      dataIndex: "shipVoy",
       key: "trip",
       sorter: (a: Schedule, b: Schedule) => a.trip - b.trip, // Sorting based on string values
       width: "315px",
     },
     {
       title: "Năm",
-      dataIndex: "year",
+      dataIndex: "shipYear",
       key: "year",
-      sorter: (a: Schedule, b: Schedule) => a.year - b.year, // Sorting based on string values
+      sorter: (a: Schedule, b: Schedule) => a.year - b.year,
       width: "315px",
     },
     {
       title: "Key tàu",
       dataIndex: "shipKey",
       key: "shipKey",
-      sorter: (a: Schedule, b: Schedule) => a.shipKey - b.shipKey, // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.shipKey - b.shipKey,
       width: "315px",
     },
     {
       title: "Im-Voy.No",
-      dataIndex: "imVoyNo",
+      dataIndex: "imVoy",
       key: "imVoyNo",
       width: "315px",
-      sorter: (a: Schedule, b: Schedule) => a.imVoyNo - b.imVoyNo, // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.imVoyNo - b.imVoyNo,
     },
     {
       title: "Out-Voy.No",
-      dataIndex: "outVoyNo",
+      dataIndex: "exVoy",
       key: "outVoyNo",
       width: "315px",
-      sorter: (a: Schedule, b: Schedule) => a.outVoyNo - b.outVoyNo, // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.outVoyNo - b.outVoyNo,
     },
     {
       title: "Service in",
@@ -146,29 +111,29 @@ function ShipPlan() {
       key: "serviceIn",
       width: "315px",
       sorter: (a: Schedule, b: Schedule) =>
-        a.serviceIn.localeCompare(b.serviceIn), // Sorting based on number values
+        a.serviceIn.localeCompare(b.serviceIn),
     },
     {
       title: "Hãng tàu",
-      dataIndex: "shipBrand",
+      dataIndex: "oprCD",
       key: "shipBrand",
       width: "315px",
       sorter: (a: Schedule, b: Schedule) =>
-        a.shipBrand.localeCompare(b.shipBrand), // Sorting based on number values
+        a.shipBrand.localeCompare(b.shipBrand),
     },
     {
       title: "ATB",
-      dataIndex: "ATB",
+      dataIndex: "atb",
       key: "ATB",
       width: "315px",
-      sorter: (a: Schedule, b: Schedule) => a.ATB.localeCompare(b.ATB), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.ATB.localeCompare(b.ATB),
     },
     {
       title: "ATD",
-      dataIndex: "ATD",
+      dataIndex: "atd",
       key: "ATD",
       width: "315px",
-      sorter: (a: Schedule, b: Schedule) => a.ATD.localeCompare(b.ATD), // Sorting based on number values
+      sorter: (a: Schedule, b: Schedule) => a.ATD.localeCompare(b.ATD),
     },
   ];
 
@@ -259,10 +224,10 @@ function ShipPlan() {
           <div className="tableHT">
             <Ctable<Schedule>
               columns={columns}
-              dataSource={data}
+              dataSource={rowData}
               onChange={onChange}
               rowClassName={rowClassName}
-              rowKey="shipId" // Set a unique key for each row
+              rowKey="shipId"
               onRow={(record) => ({
                 onClick: () => onRowClick(record),
               })}

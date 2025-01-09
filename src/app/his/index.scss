@@ -85,22 +85,15 @@
     color: white !important;
   }
 }
-// Page
-.container-his {
-  position: relative;
-  width: 100%;
-  height: 101%;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.2),
-    rgba(0, 212, 254, 0.15)
-  );
-}
 // Text styling
 $color1: #61c0c8;
 $color2: #67c2c5;
 $color3: white;
 $color4: #aff1f9;
+$bookAngle: 60deg;
+$speed: 5s;
+$borderColor: #555;
+$bgColor: rgba(29, 165, 186, 0.5);
 
 .title-his {
   font-family: "CoreCircus", sans-serif;
@@ -171,12 +164,6 @@ $color4: #aff1f9;
     url("https://s3-us-west-2.amazonaws.com/s.cdpn.io/209981/333BF4_8_0.ttf")
       format("truetype");
 }
-// Animation
-
-$bookAngle: 60deg;
-$speed: 5s;
-$borderColor: #555;
-$bgColor: rgba(29, 165, 186, 0.5);
 
 // Preload to images
 .imgLoader {
@@ -197,15 +184,29 @@ $bgColor: rgba(29, 165, 186, 0.5);
   }
 }
 
+// Page
+.container-his {
+  position: relative;
+  width: 94.7vw;
+  height: 92.4vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(0, 212, 254, 0.15)
+  );
+}
+
 .container-book {
   position: absolute;
-  top: 77%;
-  left: 72%;
-  transform: translate(-50%, -50%);
+  top: 32%;
+  left: 50%;
   width: 420px;
-  scale: 2.9;
-  border-radius: 4px;
   height: 420px;
+  transform: translate(-50%, -50%);
 }
 
 .title {
@@ -231,7 +232,8 @@ $bgColor: rgba(29, 165, 186, 0.5);
   perspective: 900px;
   rotate: -1deg;
   perspective-origin: center 50px;
-  transform: scale(1.2);
+  scale: 2;
+  transform-origin: center center;
   filter: drop-shadow(0px 10px 5px rgba(0, 0, 0, 0.25));
 }
 
