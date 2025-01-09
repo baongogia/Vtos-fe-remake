@@ -4,20 +4,26 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import ChooseShip from "@/components/modalChooseShip";
-import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
-import { Ship } from "@/model/ship/ship-definition/ship";
+import DefinitionChooseShip from "@/components/modalDefinitionShip";
 import {
-  addMaxWeight,
-  deleteMaxWeight,
-  getMaxWeight,
-} from "@/services/ship-planning/api";
+  selectShipData,
+  updateShipData,
+} from "@/lib/store/slices/shipDataSlice";
+import { ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
+import { useDispatch, useSelector } from "react-redux";
+
+interface MaxWeight {
+  id: number;
+  cVBay: string;
+  cVRow: string;
+  cLoai: string;
+  maxWeight: number;
+}
 
 function WeightMax() {
   const t = useTranslations("weightMax");
@@ -200,26 +206,17 @@ function WeightMax() {
     }
   }, [rowData, mes, fetchDataCus]);
 
+  const storedShipData = useSelector(selectShipData);
+  const dispatch = useDispatch();
+  console.log(storedShipData);
+  const handleSelectShip = (selectedShip: ShipDefinition) => {
+    dispatch(updateShipData(selectedShip));
+  };
+  if (storedShipData.shipData === null) {
+    return <DefinitionChooseShip onSelectShip={handleSelectShip} />;
+  }
   if (!isClient) {
     return null;
-  }
-
-  const handleSelectShip = (selectedShip: Ship) => {
-    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
-    window.location.reload();
-  };
-
-  const storedShipData = localStorage.getItem("selectedData");
-  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
-
-  if (!selectedData) {
-    return (
-      <ChooseShip
-        id="filter-text-boxs"
-        onInput={onFilterTextBoxChanged}
-        onSelectShip={handleSelectShip}
-      />
-    );
   }
 
   return (

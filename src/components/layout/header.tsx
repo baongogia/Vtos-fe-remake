@@ -1,9 +1,15 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import { RootState } from "@/lib/RootReducer";
 import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
+import {
+  clearShipData,
+  selectShipData,
+} from "@/lib/store/slices/shipDataSlice";
 import { logout } from "@/services/sa/api";
 import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { FaRegUser } from "react-icons/fa";
 import { IoMdLogOut, IoMdNotificationsOutline } from "react-icons/io";
 import { IoSettingsOutline } from "react-icons/io5";
@@ -12,23 +18,12 @@ import { toast } from "react-toastify";
 import LocaleSwitcher from "../changeLanguage";
 import ChooseCategory from "../chooseCategory";
 import ChooseShip from "../modalChooseShip";
+import DefinitionChooseShip from "../modalDefinitionShip";
 import "./index.scss";
-import Link from "next/link";
-import { Ship } from "@/model/ship/ship-definition/ship";
-import { clearShipData } from "@/lib/store/slices/shipDataSlice";
-import { RootState } from "@/lib/RootReducer";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
 
-const HeaderMain = ({
-  collapsed,
-  shipInfo,
-  setShipInfo,
-}: {
-  collapsed: boolean;
-  shipInfo?: Ship | null;
-  setShipInfo?: React.Dispatch<React.SetStateAction<Ship | null>>;
-}) => {
+const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
   const t = useTranslations("HeaderMain");
   const sys = useTranslations("SiderSystemAdmin");
   const ca = useTranslations("SiderCategory");
@@ -46,6 +41,7 @@ const HeaderMain = ({
   const [category, setCategory] = useState<string>("");
   const [isShipModalOpen, setIsShipModalOpen] = useState(false);
   const { userProfile } = useSelector((state: RootState) => state.auth);
+  const { shipData } = useSelector(selectShipData);
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
   };
@@ -1125,48 +1121,6 @@ const HeaderMain = ({
       window.removeEventListener("popstate", updateBreadcrumb);
     };
   }, [menuBreadcrumbMap, findBreadcrumbItem]);
-  const loadShipInfo = useCallback(() => {
-    const storageData = localStorage.getItem("selectedData");
-    if (storageData) {
-      try {
-        const parsedData = JSON.parse(storageData);
-        if (
-          parsedData.shipCD &&
-          (!shipInfo || parsedData.shipCD !== shipInfo.shipCD)
-        ) {
-          setShipInfo?.({
-            id: parsedData.id,
-            shipCD: parsedData.shipCD,
-            shipYear: parsedData.shipYear || "",
-            shipVoy: parsedData.shipVoy || "",
-            shipKey: parsedData.shipKey || "",
-            oprCD: parsedData.oprCD || "",
-            etb: parsedData.etb || "",
-            atd: parsedData.atd || "",
-          });
-        }
-      } catch (error) {
-        console.error("Error parsing localStorage data:", error);
-      }
-    }
-  }, [shipInfo, setShipInfo]);
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      loadShipInfo();
-    };
-    // Initial load
-    handleStorageChange();
-
-    // Listen for custom "localStorageUpdate" and "storage" events
-    window.addEventListener("localStorageUpdate", handleStorageChange);
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("localStorageUpdate", handleStorageChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, [loadShipInfo]); // Ensure you don't put unnecessary dependencies here
 
   // Kiểm tra để hiển thị Breadcrumb chỉ với giá trị hợp lệ
   const breadcrumbItems = [
@@ -1198,7 +1152,6 @@ const HeaderMain = ({
       key: "2",
     },
   ];
-
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const showModal = () => {
@@ -1232,7 +1185,7 @@ const HeaderMain = ({
         className="headerS"
       >
         <div className="headerS__title-left">
-          <p>VIETNAM TERMINAL OPERATION SYSTEM</p>
+          <p>VTOS</p>
           <span>
             {window.location.pathname !== "/profile" ? (
               <Breadcrumb items={breadcrumbItems as any[]} />
@@ -1269,7 +1222,7 @@ const HeaderMain = ({
           </div>
         </div>
       </Header>
-      {shipInfo ? (
+      {shipData ? (
         <div
           style={{
             position: "fixed",
@@ -1297,9 +1250,11 @@ const HeaderMain = ({
               cursor: "pointer",
             }}
           >
-            {shipInfo.shipCD
-              ? `${shipInfo.shipCD}/${shipInfo.shipYear}/${shipInfo.shipVoy}`
-              : `Ship planing - ${shipInfo.shipCD}/${shipInfo.shipYear}/${shipInfo.shipVoy}`}
+            {shipData.shipCD
+              ? shipData.shipName
+                ? `${shipData.shipCD}/${shipData.shipName}`
+                : `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
+              : `Ship planing - ${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`}
           </div>
         </div>
       ) : null}
@@ -1311,16 +1266,24 @@ const HeaderMain = ({
       >
         <ChooseCategory />
       </Modal>
-      {isShipModalOpen && (
-        <ChooseShip
-          hasSelected={!!shipInfo?.shipCD}
-          onClose={() => setIsShipModalOpen(false)}
-          onSelectShip={(ship: any) => {
-            setShipInfo?.(ship);
-            setIsShipModalOpen(false);
-          }}
-        />
-      )}
+      {isShipModalOpen &&
+        (shipData?.shipName ? (
+          <DefinitionChooseShip
+            hasSelected={!!shipData?.shipCD}
+            onClose={() => setIsShipModalOpen(false)}
+            onSelectShip={() => {
+              setIsShipModalOpen(false);
+            }}
+          />
+        ) : (
+          <ChooseShip
+            hasSelected={!!shipData?.shipCD}
+            onClose={() => setIsShipModalOpen(false)}
+            onSelectShip={() => {
+              setIsShipModalOpen(false);
+            }}
+          />
+        ))}
     </>
   );
 };

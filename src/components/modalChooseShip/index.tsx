@@ -212,6 +212,13 @@ const ChooseShip: React.FC<InputShipProps> = ({
       children: "Content of Tab Pane 2",
     },
   ];
+  // Search
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
+    );
+  }, []);
 
   return (
     <Modal

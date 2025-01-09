@@ -4,6 +4,7 @@ export interface dtoShipSchedule {
   updatedAt?: string | null;
   shipCD?: string | null;
   shipYear?: string | null;
+  shipName?: string | null;
   shipVoy?: string | null;
   shipKey?: string | null;
   shipArrStatus?: string | null;

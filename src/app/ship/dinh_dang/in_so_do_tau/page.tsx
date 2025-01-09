@@ -1,13 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import "./index.scss";
+import DefinitionChooseShip from "@/components/modalDefinitionShip";
+import {
+  selectShipData,
+  updateShipData,
+} from "@/lib/store/slices/shipDataSlice";
 import { Col, Row } from "antd";
-import ChooseShip from "@/components/modalChooseShip";
-import { Ship } from "@/model/ship/ship-definition/ship";
-import { useEffect, useState } from "react";
-import { IoGridOutline } from "react-icons/io5";
-import { FiBox } from "react-icons/fi";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { FiBox } from "react-icons/fi";
+import { IoGridOutline } from "react-icons/io5";
+import { useDispatch, useSelector } from "react-redux";
+import "./index.scss";
+import { ShipDefinition } from "@/model/ship/ship-definition/ship";
 
 function PrintShipPlan() {
   const t = useTranslations("PrintShipPlan");
@@ -26,14 +31,13 @@ function PrintShipPlan() {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-  const handleSelectShip = (selectedShip: Ship) => {
-    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
-    window.location.reload();
+  const storedShipData = useSelector(selectShipData);
+  const dispatch = useDispatch();
+  const handleSelectShip = (selectedShip: ShipDefinition) => {
+    dispatch(updateShipData(selectedShip));
   };
-  const storedShipData = localStorage.getItem("selectedData");
-  const selectedData1 = storedShipData ? JSON.parse(storedShipData) : null;
-  if (!selectedData1) {
-    return <ChooseShip onSelectShip={handleSelectShip} />;
+  if (storedShipData.shipData === null) {
+    return <DefinitionChooseShip onSelectShip={handleSelectShip} />;
   }
 
   return (
