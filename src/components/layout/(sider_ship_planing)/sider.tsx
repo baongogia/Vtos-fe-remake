@@ -2,7 +2,9 @@
 import SiderComponents from "@/components/(siderComponets)/sider";
 import "@/components/layout/index.scss";
 import { selectPermissions } from "@/lib/store/slices/permissions";
+import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 import { createCategoriesData } from "@/utils/client/createCategoriesData";
+import { getCookieDECODE } from "@/utils/client/getCookie";
 import {
   DesktopOutlined,
   MenuFoldOutlined,
@@ -34,7 +36,7 @@ import {
   AiOutlineTruck,
 } from "react-icons/ai";
 import { FiInfo } from "react-icons/fi";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 const { Sider } = Layout;
 interface ModuleData {
   title: string;
@@ -66,10 +68,7 @@ interface MenuMapping {
 interface SiderMainProps {
   collapsed: boolean;
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
-  clearShipInfo: () => void;
 }
-
-// const categoriesData = {
 //   "Hệ Thống": [
 //     {
 //       icon: <GiTruck />,
@@ -311,11 +310,9 @@ interface SiderMainProps {
 const SiderMain: React.FC<SiderMainProps> = ({
   collapsed,
   setCollapsed,
-  clearShipInfo,
 }: {
   collapsed: boolean;
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
-  clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderShip");
   const selectSider = useSelector(selectPermissions);
@@ -438,7 +435,7 @@ const SiderMain: React.FC<SiderMainProps> = ({
     () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
   );
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-
+  const dispatch = useDispatch();
   useEffect(() => {
     localStorage.setItem("selectedMenuItem", selectedMenuItem);
     // Function to remove circular references
@@ -489,17 +486,50 @@ const SiderMain: React.FC<SiderMainProps> = ({
         localStorage.removeItem(key);
       }
     });
-    localStorage.removeItem("selectedData");
     localStorage.setItem(`activeIndex_${key}`, "0");
     const storageEvent = new Event("localStorageUpdate");
     window.dispatchEvent(storageEvent);
-    clearShipInfo(); // Xóa thông tin tàu hiện tại
+    const newUrl = getCookieDECODE("_url");
+    // Get current URL from browser
+    const currentUrl = window.location.pathname;
+
+    // Extract main sections from URLs
+    const getMainSection = (url: string | null) => {
+      if (!url) return "";
+      const parts = url.split("/");
+      return parts.length >= 3 ? parts[2] : "";
+    };
+
+    const currentSection = getMainSection(currentUrl);
+    const newSection = getMainSection(newUrl);
+
+    // Only clear data if switching between different main sections
+    if (currentSection && newSection && currentSection !== newSection) {
+      dispatch(clearShipData());
+    }
   };
   const handleCategoryClick = (key: string) => {
     setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
     // localStorage.removeItem(`activeIndex_${key}`);
+
     // Xóa activeIndex liên quan
-    clearShipInfo(); // Xóa thông tin tàu hiện tại
+    const newUrl = getCookieDECODE("_url");
+    // Get current URL from browser
+    const currentUrl = window.location.pathname;
+
+    // Extract main sections from URLs
+    const getMainSection = (url: string | null) => {
+      if (!url) return "";
+      const parts = url.split("/");
+      return parts.length >= 3 ? parts[2] : "";
+    };
+
+    const currentSection = getMainSection(currentUrl);
+    const newSection = getMainSection(newUrl);
+    // Only clear data if switching between different main sections
+    if (currentSection && newSection && currentSection !== newSection) {
+      dispatch(clearShipData());
+    }
   };
   return (
     <div>

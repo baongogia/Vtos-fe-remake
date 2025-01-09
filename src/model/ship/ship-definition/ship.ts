@@ -10,3 +10,8 @@ export interface Ship {
   etb: Date;
   atd: Date;
 }
+export interface ShipDefinition {
+  shipCD?: string | null;
+  shipName?: string | null;
+  oprCD?: string | null;
+}

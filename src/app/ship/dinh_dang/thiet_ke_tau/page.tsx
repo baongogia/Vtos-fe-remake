@@ -6,8 +6,11 @@ import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
 import LayoutContent from "@/components/layoutContent";
-import ChooseShip from "@/components/modalChooseShip";
-import { Ship } from "@/model/ship/ship-definition/ship";
+import DefinitionChooseShip from "@/components/modalDefinitionShip";
+import {
+  selectShipData,
+  updateShipData,
+} from "@/lib/store/slices/shipDataSlice";
 import { Col, message, Popconfirm, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import Image from "next/image";
@@ -17,7 +20,9 @@ import { FcUnlock } from "react-icons/fc";
 import { PiRectangleDashedDuotone } from "react-icons/pi";
 import { TbLockFilled } from "react-icons/tb";
 import { TiDelete } from "react-icons/ti";
+import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
+import { ShipDefinition } from "@/model/ship/ship-definition/ship";
 interface BayData {
   bay: string;
   hamTier: number;
@@ -113,13 +118,36 @@ function ShipDesign() {
   };
   // Function to handle the addition of new bay inputs
   const handleAddBay = () => {
+    // Tạo số bay mới dựa trên bay cuối cùng trong danh sách
+    const lastBay = dataBay[dataBay.length - 1]?.bay || "00";
+    let nextBayNumber = parseInt(lastBay);
+
+    // Kiểm tra xem bay hiện tại là cuối của nhóm 3 không (03, 07, 11, etc.)
+    if (nextBayNumber % 4 === 3) {
+      // Nếu là cuối nhóm, tăng lên 2 đơn vị để bắt đầu nhóm mới
+      nextBayNumber += 2;
+    } else {
+      // Nếu không phải cuối nhóm, tăng lên 1 đơn vị
+      nextBayNumber += 1;
+    }
+    const newBayNumber = nextBayNumber.toString().padStart(2, "0");
     const newBay = {
-      bay: `${(dataBay.length + 1).toString().padStart(2, "0")}`,
+      bay: newBayNumber,
       hamTier: 0,
       soKhoang: 0,
     };
     setDataBay((prevDataBay) => [...prevDataBay, newBay]);
     setAddedBays((prev) => [...prev, newBay]); // Lưu vào danh sách các mục đã thêm
+    setIsEditing(newBay.bay);
+    setEditableValue(newBay.bay);
+    setSelectedBay(newBay.bay);
+    // Add setTimeout to ensure DOM has updated before focusing
+    setTimeout(() => {
+      if (editInputRef.current) {
+        editInputRef.current.focus();
+        editInputRef.current.select(); // Optional: selects all text in the input
+      }
+    }, 0);
   };
   // Helper function to load data from localStorage and update states
   const loadBayData = () => {
@@ -349,62 +377,86 @@ function ShipDesign() {
     const tiers = Object.entries(cBayTier[selectedBay] || {});
     const rowsHam = Object.entries(cBayHamRow[selectedBay] || {});
     const tiersHam = Object.entries(cBayHamTier[selectedBay] || {});
-  
+
     // Kiểm tra các input hàng boong
-    const allRowsFilled = Array.from({ length: data.row }).every((_, rowIndex) => {
-      if (isRowSelected(rowIndex)) {
-        return rows.some(([key, value]) => parseInt(key, 10) === rowIndex && value.trim() !== "");
+    const allRowsFilled = Array.from({ length: data.row }).every(
+      (_, rowIndex) => {
+        if (isRowSelected(rowIndex)) {
+          return rows.some(
+            ([key, value]) =>
+              parseInt(key, 10) === rowIndex && value.trim() !== ""
+          );
+        }
+        return true; // Không kiểm tra nếu hàng không được chọn
       }
-      return true; // Không kiểm tra nếu hàng không được chọn
-    });
-  
+    );
+
     // Kiểm tra các input tầng boong
-    const allTiersFilled = Array.from({ length: data.tier }).every((_, tierIndex) => {
-      if (isTierSelected(tierIndex)) {
-        return tiers.some(([key, value]) => parseInt(key, 10) === tierIndex && value.trim() !== "");
+    const allTiersFilled = Array.from({ length: data.tier }).every(
+      (_, tierIndex) => {
+        if (isTierSelected(tierIndex)) {
+          return tiers.some(
+            ([key, value]) =>
+              parseInt(key, 10) === tierIndex && value.trim() !== ""
+          );
+        }
+        return true; // Không kiểm tra nếu tầng không được chọn
       }
-      return true; // Không kiểm tra nếu tầng không được chọn
-    });
-  
+    );
+
     // Kiểm tra các input hàng hầm
-    const allRowsHamFilled = Array.from({ length: dataHam.rowHam }).every((_, rowIndex) => {
-      if (isHamRowSelected(rowIndex)) {
-        return rowsHam.some(([key, value]) => parseInt(key, 10) === rowIndex && value.trim() !== "");
+    const allRowsHamFilled = Array.from({ length: dataHam.rowHam }).every(
+      (_, rowIndex) => {
+        if (isHamRowSelected(rowIndex)) {
+          return rowsHam.some(
+            ([key, value]) =>
+              parseInt(key, 10) === rowIndex && value.trim() !== ""
+          );
+        }
+        return true; // Không kiểm tra nếu hàng không được chọn
       }
-      return true; // Không kiểm tra nếu hàng không được chọn
-    });
-  
+    );
+
     // Kiểm tra các input tầng hầm
-    const allTiersHamFilled = Array.from({ length: dataHam.tierHam }).every((_, tierIndex) => {
-      if (isHamTierSelected(tierIndex)) {
-        return tiersHam.some(([key, value]) => parseInt(key, 10) === tierIndex && value.trim() !== "");
+    const allTiersHamFilled = Array.from({ length: dataHam.tierHam }).every(
+      (_, tierIndex) => {
+        if (isHamTierSelected(tierIndex)) {
+          return tiersHam.some(
+            ([key, value]) =>
+              parseInt(key, 10) === tierIndex && value.trim() !== ""
+          );
+        }
+        return true; // Không kiểm tra nếu tầng không được chọn
       }
-      return true; // Không kiểm tra nếu tầng không được chọn
-    });
-  
+    );
+
     if (!allRowsFilled) {
-      message.warning("Vui lòng điền đầy đủ dữ liệu cho các hàng boong đã chọn.");
+      message.warning(
+        "Vui lòng điền đầy đủ dữ liệu cho các hàng boong đã chọn."
+      );
       return false;
     }
-  
+
     if (!allTiersFilled) {
-      message.warning("Vui lòng điền đầy đủ dữ liệu cho các tầng boong đã chọn.");
+      message.warning(
+        "Vui lòng điền đầy đủ dữ liệu cho các tầng boong đã chọn."
+      );
       return false;
     }
-  
+
     if (!allRowsHamFilled) {
       message.warning("Vui lòng điền đầy đủ dữ liệu cho các hàng hầm đã chọn.");
       return false;
     }
-  
+
     if (!allTiersHamFilled) {
       message.warning("Vui lòng điền đầy đủ dữ liệu cho các tầng hầm đã chọn.");
       return false;
     }
-  
+
     return true;
   };
-  
+
   // Function to update bay configurations from localStorage data
   const updateBayConfigurations = () => {
     // Temporary storage for processing data before setting state
@@ -1084,18 +1136,15 @@ function ShipDesign() {
         blockedDivs.has(key)
       );
     });
-
-  const handleSelectShip = (selectedShip: Ship) => {
-    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
-    window.location.reload();
+  const storedShipData = useSelector(selectShipData);
+  const dispatch = useDispatch();
+  const handleSelectShip = (selectedShip: ShipDefinition) => {
+    dispatch(updateShipData(selectedShip));
   };
-
-  const storedShipData = localStorage.getItem("selectedData");
-  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
-
-  if (!selectedData) {
-    return <ChooseShip onSelectShip={handleSelectShip} />;
+  if (storedShipData.shipData === null) {
+    return <DefinitionChooseShip onSelectShip={handleSelectShip} />;
   }
+
   return (
     <>
       <LayoutContent

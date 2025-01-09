@@ -67,3 +67,9 @@ export const addShipInfor = (data: any) => {
 export const updateShipInfor = (id: string, data: any) => {
   return api.put(`/v1/shipPlanning/thong-tin-tau/${id}`, data);
 };
+
+// Dinh nghia tau
+export const getShipDefinition = () => {
+  const url = "/v1/om/dinh-nghia-tau";
+  return api.get(url);
+};

@@ -205,6 +205,13 @@ const ChooseShip: React.FC<InputShipProps> = ({
       children: "Content of Tab Pane 2",
     },
   ];
+  // Search
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
+    );
+  }, []);
 
   return (
     <Modal
@@ -253,7 +260,11 @@ const ChooseShip: React.FC<InputShipProps> = ({
               style={{ width: "100%", height: "100%" }}
             />
             <div className="modal-container__search">
-              <InputSearch placeholder={t("search")} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-boxs"
+                onInput={onFilterTextBoxChanged}
+              />
             </div>
           </div>
         ) : (

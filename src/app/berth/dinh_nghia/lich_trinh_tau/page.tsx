@@ -2,7 +2,6 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import CSelectLaneCode from "@/components/basicUI/CapiSelect/cSelectLaneCode";
-import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
@@ -10,11 +9,12 @@ import LayoutContent from "@/components/layoutContent";
 import useDebounce from "@/hook/useDebounce";
 import { LaneInfo } from "@/model/berth/dinh_nghia/laneInfo";
 import { getLaneDtl, getOpr } from "@/services/berth/api";
+import { getTerminal } from "@/services/ca/api";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BiTrash } from "react-icons/bi";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { GrNext } from "react-icons/gr";
@@ -52,21 +52,48 @@ function TrainSchedule() {
   // Dữ liệu cho các VesselBlock
   const [vesselData, setVesselData] = useState<VesselBlock[]>([]);
   const [selectedItems, setSelectedItems] = useState<
-    { selecet: string; laneCD: string; cusCD: string }[]
+    { select: string; laneCD: string; cusCD: string }[]
   >([]);
   const [updatedBlocks, setUpdatedBlocks] = useState<VesselBlock[]>([]);
   const [addedBlocks, setAddedBlocks] = useState<VesselBlock[]>([]);
-
+  // Thêm states mới để quản lý ports
+  const [availablePorts, setAvailablePorts] = useState<string[]>([]);
+  // Thêm state để lưu trữ danh sách ports gốc và từ khóa tìm kiếm
+  const [originalPorts, setOriginalPorts] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   console.log(selectedItems);
 
   const fetchData = async () => {
     try {
       const res = await getOpr();
+      const resTerminal = await getTerminal();
       setOprData(res?.data.data);
+
+      // Convert port data format
+      const formattedPorts = resTerminal?.data.data.map(
+        (port: any) => `${port.nationCD} : ${port.portCD} : ${port.portName}`
+      );
+      setOriginalPorts(formattedPorts); // Lưu danh sách gốc
+      setAvailablePorts(formattedPorts);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
+
+  // Hàm xử lý tìm kiếm
+  const handleSearch = (value: string) => {
+    setSearchTerm(value);
+    if (!value.trim()) {
+      setAvailablePorts(originalPorts);
+      return;
+    }
+
+    const filtered = originalPorts.filter((port) =>
+      port.toLowerCase().includes(value.toLowerCase())
+    );
+    setAvailablePorts(filtered);
+  };
+
   useEffect(() => {
     fetchData();
   }, []);
@@ -112,13 +139,13 @@ function TrainSchedule() {
 
           if (existingIndex >= 0) {
             updatedItems[existingIndex] = {
-              selecet: newValue,
+              select: newValue,
               laneCD: laneCD,
               cusCD: data.cusCD, // Cập nhật với giá trị mới
             };
           } else {
             updatedItems.push({
-              selecet: newValue,
+              select: newValue,
               laneCD: laneCD,
               cusCD: data.cusCD,
             });
@@ -255,22 +282,53 @@ function TrainSchedule() {
     // setAddedBlocks([]);
   };
 
-  // Ports
-  const ports = [
-    "BH : MAN : MANAMA",
-    "BH : SIT : SITRAN",
-    "BJ : COO : COTONOW",
-    "BM : BDA : HAMILTON.BEF",
-    "BN : LUM : LUMUT",
-    "DN : MUA : MUARA, BRUNEY",
-    "BN : SER : SERIA",
-    "BN : TSA : TANJONG",
-    "BR : BLM : BELEM",
-    "BR : BRA : PANARAGUA",
-    "BR : FOR : FORTALEZA",
-    "BR : GBD : GUAIBA ISLAND",
-    "BR : IBB : IMBITUBA...",
-  ];
+  const [selectedPorts, setSelectedPorts] = useState<string[]>([]);
+  const [selectedAvailablePorts, setSelectedAvailablePorts] = useState<
+    string[]
+  >([]);
+  const [selectedChosenPorts, setSelectedChosenPorts] = useState<string[]>([]);
+
+  // Thêm handlers cho việc chọn và di chuyển ports
+  const handleAvailablePortSelect = (port: string) => {
+    if (selectedAvailablePorts.includes(port)) {
+      setSelectedAvailablePorts(
+        selectedAvailablePorts.filter((p) => p !== port)
+      );
+    } else {
+      setSelectedAvailablePorts([...selectedAvailablePorts, port]);
+    }
+  };
+
+  const handleSelectedPortSelect = (port: string) => {
+    if (selectedChosenPorts.includes(port)) {
+      setSelectedChosenPorts(selectedChosenPorts.filter((p) => p !== port));
+    } else {
+      setSelectedChosenPorts([...selectedChosenPorts, port]);
+    }
+  };
+
+  const handleMoveDown = () => {
+    if (selectedAvailablePorts.length > 0) {
+      // Lọc ra các ports chưa có trong selectedPorts
+      const newPorts = selectedAvailablePorts.filter(
+        (port) => !selectedPorts.includes(port)
+      );
+
+      // Chỉ thêm các ports không trùng lặp
+      setSelectedPorts([...selectedPorts, ...newPorts]);
+      setSelectedAvailablePorts([]); // Reset selection
+    }
+  };
+
+  const handleMoveUp = () => {
+    if (selectedChosenPorts.length > 0) {
+      setSelectedPorts(
+        selectedPorts.filter((port) => !selectedChosenPorts.includes(port))
+      );
+      setSelectedChosenPorts([]);
+    }
+  };
+
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current?.api.setGridOption(
@@ -639,7 +697,9 @@ function TrainSchedule() {
         }
         content3={
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <CportFpodSelect
+            <CInputLabel
+              value={searchTerm}
+              onChange={(e) => handleSearch(e.target.value)}
               style={{ width: "100%", height: 36 }}
               label="Cảng đích"
             />
@@ -654,8 +714,19 @@ function TrainSchedule() {
                 lineHeight: "1.8",
               }}
             >
-              {ports.map((port, index) => (
-                <div key={index} style={{ whiteSpace: "nowrap" }}>
+              {availablePorts.map((port, index) => (
+                <div
+                  key={index}
+                  style={{
+                    whiteSpace: "nowrap",
+                    padding: "4px",
+                    cursor: "pointer",
+                    backgroundColor: selectedAvailablePorts.includes(port)
+                      ? "#e6f7ff"
+                      : "transparent",
+                  }}
+                  onClick={() => handleAvailablePortSelect(port)}
+                >
                   {port}
                 </div>
               ))}
@@ -671,6 +742,7 @@ function TrainSchedule() {
               <Button
                 type="primary"
                 icon={<FaChevronDown size={20} />}
+                onClick={handleMoveDown}
                 style={{
                   width: "60px",
                   height: "40px",
@@ -682,6 +754,7 @@ function TrainSchedule() {
               <Button
                 type="primary"
                 icon={<FaChevronUp size={20} />}
+                onClick={handleMoveUp}
                 style={{
                   width: "60px",
                   height: "40px",
@@ -703,7 +776,22 @@ function TrainSchedule() {
                 lineHeight: "1.8",
               }}
             >
-              VNHAP
+              {selectedPorts.map((port, index) => (
+                <div
+                  key={index}
+                  style={{
+                    whiteSpace: "nowrap",
+                    padding: "4px",
+                    cursor: "pointer",
+                    backgroundColor: selectedChosenPorts.includes(port)
+                      ? "#e6f7ff"
+                      : "transparent",
+                  }}
+                  onClick={() => handleSelectedPortSelect(port)}
+                >
+                  {port}
+                </div>
+              ))}
             </div>
           </div>
         }
