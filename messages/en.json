@@ -1161,7 +1161,8 @@
     "serviceIn": "Service In",
     "tabArriving": "Ships Arriving",
     "tabDeparting": "Ships Departing",
-    "chooseShipFirst": "You need choose a ship to continue"
+    "chooseShipFirst": "You need choose a ship to continue",
+    "shipKey": "ShipKey"
   },
   "ReportElectricalOutput": {
     "addRows": "Add Rows",

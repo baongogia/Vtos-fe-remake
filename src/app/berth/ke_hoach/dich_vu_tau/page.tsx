@@ -40,19 +40,10 @@ function TrainService() {
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
   const [selectedValue, setSelectedValue] = useState<string>("");
   const [rowData, setRowData] = useState<any[]>([]);
-  // const [editedRows, setEditedRows] = useState<any[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [selectedSolution, setSelectedSolution] = useState("");
-  // const [selectedShip, setSelectedShip] = useState<dtoVesselSchedule>();
-  // const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  // const [rowStatus, setRowStatus] = useState<
-  //   Map<string, { isSaved: boolean; isError: boolean }>
-  // >(new Map());
-  // const [editedRows, setEditedRows] = useState<dtoNoticeVesselServiceDtl[]>([]); // Track các dòng đã được chỉnh sửa
-  // const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const [rowSelected, setRowSelected] = useState<number>(0);
-  // const [RCBCheckbox, setRCBCheckbox] = useState(false);
 
   const fetchAllOptions = useCallback(async () => {
     try {
@@ -88,10 +79,6 @@ function TrainService() {
 
   const fetchDataCus = useCallback(
     async (shipKey?: string, cjModeCD?: string) => {
-      // if (!shipKey) {
-      //   toast.warning(mes("warning.selectShipFirst"), { toastId: "selectShipFirst" });
-      //   return;
-      // }
       try {
         const searchFilter: any = [{ key: "shipKey", type: "ilike", value: shipKey }];
         if (cjModeCD) {
@@ -425,7 +412,6 @@ function TrainService() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  // gap: 12,
                   paddingBottom: 12,
                 }}
                 className=""

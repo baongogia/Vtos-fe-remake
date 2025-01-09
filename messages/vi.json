@@ -1180,7 +1180,8 @@
     "serviceIn": "Thời gian cập bến",
     "tabArriving": "Tàu đến cảng",
     "tabDeparting": "Tàu rời cảng",
-    "chooseShipFirst": "Bạn cần phải chọn tàu để tiếp tục"
+    "chooseShipFirst": "Bạn cần phải chọn tàu để tiếp tục",
+    "shipKey": "ShipKey"
   },
   "ReportElectricalOutput": {
     "enterRowsCount": "Số dòng bạn muốn thêm",
@@ -2219,6 +2220,7 @@
       "processingRows": "Lỗi khi xử lý các hàng: {error}",
       "invalidRowCount": "Vui lòng nhập số lượng dòng hợp lệ để thêm.",
       "deletingRows": "Lỗi khi xóa các hàng: {error}",
+      "deletingDatas": "Lỗi khi xóa dữ liệu: {error}",
       "enterCtnNo": "Vui lòng nhập số container",
       "undefineCtn": "Không tìm thấy thông tin container",
       "undefineData": "Không tìm thấy thông tin",
@@ -2237,9 +2239,11 @@
       "update": "Đã cập nhật thành công {count} dòng!",
       "rowsAdded": "Đã thêm thành công {count} dòng!",
       "rowsDeleted": "Đã xóa thành công các dòng đã chọn!",
+      "dataDeleted": "Đã xóa dữ liệu thành công!",
       "updateInfor": "Cập nhật thông tin thành công!",
       "saveData": "Lưu thông tin thành công!",
-      "enterValidRowsCount": "hàng đã được thêm thành công!"
+      "enterValidRowsCount": "Hàng đã được thêm thành công!",
+      "registerVoyage": "Đã đăng ký chuyến thành công!"
     },
     "info": {
       "noChanges": "Không có dữ liệu bị thay đổi"

@@ -1,0 +1,79 @@
+import React, { useState, useEffect } from "react";
+import { AutoComplete } from "antd";
+import "@/components/styles/CustomSelect.scss";
+
+interface AutoCompleteWithLabelProps {
+  label: string; // Label cho trường input
+  value?: string; // Giá trị hiện tại của input
+  placeholder?: string; // Placeholder của input
+  disabled?: boolean; // Vô hiệu hóa input
+  style?: React.CSSProperties; // Custom style
+  className?: string; // Custom class
+  options: { value: string; label: string }[]; // Dữ liệu cho AutoComplete
+  onChange?: (value: string) => void; // Callback khi giá trị thay đổi
+  onSelect?: (value: string) => void; // Callback khi một lựa chọn được chọn
+}
+
+const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
+  label,
+  value = "",
+  placeholder,
+  disabled,
+  style,
+  className,
+  options,
+  onChange,
+  onSelect,
+}) => {
+  const [inputValue, setInputValue] = useState<string>(value);
+  const [isLabelFloating, setIsLabelFloating] = useState<boolean>(false);
+  const [isFocused, setIsFocused] = useState<boolean>(false);
+
+  useEffect(() => {
+    setIsLabelFloating(!!inputValue);
+  }, [inputValue]);
+
+  return (
+    <div
+      className={`custom-select-container ${
+        isLabelFloating || isFocused ? "focused" : ""
+      } ${disabled ? "disabled" : ""}`}
+    >
+      {/* Floating Label */}
+      <label
+        className={`floating-label ${
+          isLabelFloating || isFocused ? "active" : ""
+        }`}
+      >
+        {label}
+      </label>
+
+      {/* AutoComplete Field */}
+      <AutoComplete
+        className={`custom-auto-complete ${className || ""}`}
+        value={inputValue}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        onChange={(val) => {
+          setInputValue(val);
+          onChange?.(val); // Gọi callback khi giá trị thay đổi
+          setIsLabelFloating(!!val);
+        }}
+        onSelect={(val) => {
+          onSelect?.(val); // Gọi callback khi một lựa chọn được chọn
+        }}
+        disabled={disabled}
+        style={{ height: 36, ...style }}
+        placeholder={placeholder}
+        options={options}
+        filterOption={(inputValue, option) => {
+            return option?.value
+              ? option.value.toLowerCase().includes(inputValue.toLowerCase())
+              : false;
+          }}          
+      />
+    </div>
+  );
+};
+
+export default AutoCompleteWithLabel;
