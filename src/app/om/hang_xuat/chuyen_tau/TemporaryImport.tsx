@@ -18,6 +18,8 @@ import {
   getSeq,
   updateImpToExp,
 } from "@/services/om/api";
+import { getYearOnShipCD } from "@/services/selectTableApi";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -68,6 +70,8 @@ const TemporaryImportForReExport: React.FC = () => {
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [newShipCode, setNewShipCode] = useState([{ shipCD: "" }]);
   const [newArr, setNewArr] = useState([{ shipVoy: "" }]);
+  const [shipYear, setShipYear] = useState([{ shipYear: "" }]);
+
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);
@@ -162,6 +166,7 @@ const TemporaryImportForReExport: React.FC = () => {
           tripExOut: `${row.imVoy || ""}/${row.exVoy || ""}`,
         }));
         setRowData(modifiedData);
+        console.log({ modifiedData });
         if (modifiedData.length <= 0) {
           toast.warning(mes("nofind"));
         } else {
@@ -180,24 +185,48 @@ const TemporaryImportForReExport: React.FC = () => {
       toast.warning("No row selected");
       return;
     }
-
     // Lấy dòng đầu tiên được chọn
     const selectedRow = selectedNodes[0]?.data;
-
     if (!selectedRow?.shipCD || !selectedRow?.shipYear) {
       toast.error("Missing shipCD or shipYear in selected row");
       return;
     }
+  };
 
-    try {
-      // Gọi API getSeq với shipCD và shipYear
-      const response = await getSeq(selectedRow.shipCD, selectedRow.shipYear);
-      const updatedNewArr = response.data;
-
-      // Cập nhật state với kết quả trả về
-      setNewArr(updatedNewArr);
-    } catch (error: any) {
-      toast.error("Failed to fetch sequence", error);
+  const handleCellValueChanged = async (event: any) => {
+    const { colDef, data } = event;
+    if (colDef.field === "newShipKey" && data.newShipKey) {
+      try {
+        // Fetch dữ liệu shipYear dựa trên newShipKey
+        const response = await getYearOnShipCD(data.newShipKey);
+        const updatedShipYear = Array.isArray(response.data.data)
+          ? response.data.data
+          : [];
+        if (data.newShipKey && updatedShipYear[0]?.shipYear) {
+          const seqResponse = await getSeq(
+            data.newShipKey,
+            updatedShipYear[0].shipYear
+          );
+          const updatedNewArr = Array.isArray(seqResponse.data)
+            ? seqResponse.data
+            : [];
+          setNewArr(updatedNewArr);
+        }
+        setShipYear(updatedShipYear);
+      } catch (error: any) {
+        toast.error("Failed to fetch ship year or sequence", error);
+      }
+    }
+    if (colDef.field === "newYear" && data.newYear && data.newShipKey) {
+      try {
+        const seqResponse = await getSeq(data.newShipKey, data.newYear);
+        const updatedNewArr = Array.isArray(seqResponse.data)
+          ? seqResponse.data
+          : [];
+        setNewArr(updatedNewArr);
+      } catch (error: any) {
+        toast.error("Failed to fetch sequence", error);
+      }
     }
   };
 
@@ -285,29 +314,45 @@ const TemporaryImportForReExport: React.FC = () => {
         field: "newShipKey",
         headerName: t("newShipKey"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: newShipCode?.map((item) => item?.shipCD),
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         field: "newYear",
+        cellEditor: SearchableSelectCellEditor,
         headerName: t("newYear"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
         cellEditorParams: {
-          values: [{ shipYear: "2024" }, { shipYear: "2025" }]?.map(
-            (item) => item?.shipYear
-          ),
+          values: shipYear?.map((item) => item?.shipYear) || [],
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       {
         field: "newTrip",
         headerName: t("newTrip"),
+        cellEditor: SearchableSelectCellEditor,
         editable: true,
-        cellEditor: "agSelectCellEditor",
         cellEditorParams: {
           values: newArr?.map((item) => item?.shipVoy),
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
       },
       { field: "tripExOut", headerName: t("tripExOut"), editable: true },
@@ -315,7 +360,7 @@ const TemporaryImportForReExport: React.FC = () => {
       { field: "isLocal", headerName: t("domesticOrForeign"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo2"), editable: true },
-      { field: "bookingNo", headerName: t("cargoType"), editable: true },
+      { field: "cargoTypeCD", headerName: t("cargoType"), editable: true },
       { field: "cCangXD2", headerName: t("cCangXD2"), editable: true },
       { field: "pod2", headerName: t("pod2"), editable: true },
       { field: "fpod2", headerName: t("fpod2"), editable: true },
@@ -338,7 +383,7 @@ const TemporaryImportForReExport: React.FC = () => {
       { field: "dMethodCD", headerName: t("method"), editable: true },
       { field: "transistCD", headerName: t("transitPort"), editable: true },
     ],
-    [t, newArr, newShipCode] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, newArr, newShipCode, shipYear] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
   useEffect(() => {
@@ -645,6 +690,7 @@ const TemporaryImportForReExport: React.FC = () => {
                 gridRef={gridRef}
                 maxRowsVisible={11}
                 onSelectionChanged={handleRowSelection}
+                onCellValueChanged={handleCellValueChanged}
                 columnFlex={0}
               />
             </div>

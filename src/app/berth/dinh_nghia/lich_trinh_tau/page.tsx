@@ -1,132 +1,260 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import LayoutContent from "@/components/layoutContent";
-import React, { useEffect, useState } from "react";
-import { Button, Col, Row } from "antd";
-import "./vessel.scss";
-import { GrNext } from "react-icons/gr";
-import AgGridComponent from "@/components/basicUI/cTableAG";
 import ActionButtons from "@/components/action-button";
-import InputSearch from "@/components/basicUI/InputSearch";
+import CSelectLaneCode from "@/components/basicUI/CapiSelect/cSelectLaneCode";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import Cselect from "@/components/basicUI/Cselect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import { IoMdSave } from "react-icons/io";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
+import useDebounce from "@/hook/useDebounce";
+import { LaneInfo } from "@/model/berth/dinh_nghia/laneInfo";
+import { getLaneDtl, getOpr } from "@/services/berth/api";
+import { CellValueChangedEvent } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Modal, Row } from "antd";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { BiTrash } from "react-icons/bi";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { getLane, getOpr } from "@/services/berth/api";
-interface Lane {
-  laneCD: string;
-  laneName: string;
+import { GrNext } from "react-icons/gr";
+import { IoMdSave } from "react-icons/io";
+import { toast } from "react-toastify";
+import "./vessel.scss";
+import VesselBlock from "./VesselBlock";
+interface Opr {
+  unitKey?: string;
+  select: boolean;
+  cusCD: string;
+  cusName: string;
 }
-// http://localhost:3000/berth/dinh_nghia/lich_trinh_tau
+interface VesselBlock {
+  id?: string;
+  laneCD?: string;
+  portSeq: number;
+  portCD: string;
+  shortP: string;
+  backColor: string;
+  foreColor: string;
+}
 function TrainSchedule() {
-  // Block
-  const VesselBlock = ({
-    name = "",
-    title = "",
-    background = "",
-    isLongBorder = false,
-    style = "",
-  }) => (
-    <div style={{ marginTop: style }} className="vessel_block">
-      <div
-        style={{ backgroundColor: background }}
-        className="vessel_block-name flex-center"
-      >
-        {name}
-      </div>
-      <div className="flex-center">
-        <div className={`vessel_block-border`}></div>
-      </div>
-      <div className="vessel_block-title flex-center">{title}</div>
-      <div className="flex-center">
-        <div
-          className={`vessel_block-border${isLongBorder ? "" : "-back"}`}
-        ></div>
-      </div>
-    </div>
-  );
-
-  const LeftBlock = ({ isLeftBorder = false }) => (
-    <div style={{ marginTop: 19 }} className="vessel_block">
-      <div className="vessel_block-name"></div>
-      <div className="flex-center">
-        <div className="vessel_block-border"></div>
-      </div>
-      <div className="vessel_block-title"></div>
-      <div className="flex-center">
-        <div
-          className={`vessel_block-border${isLeftBorder ? "-left" : "-back"}`}
-        ></div>
-        <div
-          className={`vessel_block-border${isLeftBorder ? "-back" : "-bottom"}`}
-        ></div>
-      </div>
-    </div>
-  );
   // Data
-  const [oprData, setOprData] = useState([]);
-  console.log("oprData", oprData);
-  const [laneData, setLaneData] = useState<Lane[]>([]);
-  const [selectedLaneName, setSelectedLaneName] = useState("");
+  const mes = useTranslations("HandleNotion");
+  const t = useTranslations("TrainSchedule");
+  const gridRef = useRef<AgGridReact>(null);
+  const [isClient, setIsClient] = useState(false);
+  const [oprData, setOprData] = useState<Opr[]>([]);
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [laneCD, setLaneCD] = useState<string>("");
+  const [laneDtl, setLaneDtl] = useState<LaneInfo>();
+  // Dữ liệu cho các VesselBlock
+  const [vesselData, setVesselData] = useState<VesselBlock[]>([]);
+  const [selectedItems, setSelectedItems] = useState<
+    { selecet: string; laneCD: string; cusCD: string }[]
+  >([]);
+  const [updatedBlocks, setUpdatedBlocks] = useState<VesselBlock[]>([]);
+  const [addedBlocks, setAddedBlocks] = useState<VesselBlock[]>([]);
 
-  const fetchData = async (serviceCD?: string) => {
+  console.log(selectedItems);
+
+  const fetchData = async () => {
     try {
-      const res = await getOpr(serviceCD);
-      const lane = await getLane();
+      const res = await getOpr();
       setOprData(res?.data.data);
-      setLaneData(lane?.data.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
-
   useEffect(() => {
     fetchData();
   }, []);
-
-  // Dữ liệu cho các VesselBlock
-  const vesselData = [
-    { name: "DAWD", title: "T", background: "#8080FF" },
-    { name: "MYPKG", title: "P", background: "#80FFFF" },
-    { name: "VNCLN", title: "C", background: "#FFFF00" },
-    { name: "VNHPH", title: "H", background: "#00FF40" },
-    { name: "LUMUT", title: "L", background: "" },
-  ];
+  const onSelectionChanged = useCallback(() => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
   // Table data
   const columnDefs = [
     {
       headerName: "Chọn",
       field: "select",
       sortable: true,
+
       filter: true,
     },
     {
       headerName: "Code",
-      field: "code",
+      field: "cusCD",
       sortable: true,
       filter: true,
+      editable: false,
     },
     {
       headerName: "Name",
-      field: "name",
+      field: "cusName",
       sortable: true,
       filter: true,
+      editable: false,
     },
   ];
 
-  const rowData = [
-    { select: false, code: "YML", name: "YANGMING LINES" },
-    { select: false, code: "MEL", name: "MEL" },
-    { select: false, code: "HAP", name: "HARDSEA AGENCIES PTE LTD" },
-    { select: false, code: "128AEL", name: "AEL FOR 128" },
-    { select: false, code: "128ESL", name: "ESL FOR 128" },
-    { select: false, code: "128GMD", name: "GMD FOR TC128" },
-    { select: false, code: "128HAL", name: "HAL FOR 128" },
-    { select: false, code: "128YCL", name: "YCL FOR 128" },
-    { select: false, code: "128NYK", name: "NYK FOR 128" },
-    { select: false, code: "128OOCL", name: "OOCL FOR 128" },
-  ];
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      const { data, newValue, oldValue } = event;
+
+      if (newValue !== oldValue) {
+        setSelectedItems((prev) => {
+          const updatedItems = [...prev];
+          const existingIndex = updatedItems.findIndex(
+            (item) => item.laneCD === laneCD && item.cusCD === data.cusCD
+          );
+
+          if (existingIndex >= 0) {
+            updatedItems[existingIndex] = {
+              selecet: newValue,
+              laneCD: laneCD,
+              cusCD: data.cusCD, // Cập nhật với giá trị mới
+            };
+          } else {
+            updatedItems.push({
+              selecet: newValue,
+              laneCD: laneCD,
+              cusCD: data.cusCD,
+            });
+          }
+
+          return updatedItems;
+        });
+      }
+    },
+    [laneCD]
+  );
+
+  // interface UpdatedBlock {
+  //   portCD?: string;
+  //   shortP?: string;
+  //   backColor?: string;
+  // }
+
+  const updateBlock = useCallback(
+    (portSeq: number, updatedBlock: Partial<VesselBlock>) => {
+      setVesselData((prevData) => {
+        // Tìm block hiện tại trong vesselData
+        const existingIndex = prevData.findIndex(
+          (block) => block.portSeq === portSeq && block.laneCD === laneCD
+        );
+        console.log(updatedBlock);
+        console.log(prevData);
+
+        if (existingIndex !== -1) {
+          const existingBlock = prevData[existingIndex];
+          console.log(existingBlock);
+
+          if (existingBlock.id) {
+            // Block có ID -> Cập nhật updatedBlocks
+            setUpdatedBlocks((prevUpdated) => {
+              const isAlreadyUpdated = prevUpdated.some(
+                (block) => block.id === existingBlock.id
+              );
+
+              if (!isAlreadyUpdated) {
+                return [...prevUpdated, { ...existingBlock, ...updatedBlock }];
+              }
+
+              return prevUpdated.map((block) =>
+                block.id === existingBlock.id
+                  ? { ...block, ...updatedBlock }
+                  : block
+              );
+            });
+          } else {
+            // Nếu block không có ID, xử lý addedBlocks
+            // Nếu block không có `id`, xử lý trong `addedBlocks`
+            setAddedBlocks((prevAdded) => {
+              const addedIndex = prevAdded.findIndex(
+                (block) =>
+                  block.portSeq === portSeq &&
+                  block.laneCD === existingBlock.laneCD
+              );
+
+              if (addedIndex !== -1) {
+                // Cập nhật block trong `addedBlocks`
+                return prevAdded.map((block, index) =>
+                  index === addedIndex ? { ...block, ...updatedBlock } : block
+                );
+              }
+
+              // Nếu chưa có trong `addedBlocks`, thêm block mới
+              return [...prevAdded, { ...existingBlock, ...updatedBlock }];
+            });
+          }
+
+          // Cập nhật dữ liệu trong vesselData
+          return prevData.map((block, index) =>
+            index === existingIndex ? { ...block, ...updatedBlock } : block
+          );
+        }
+
+        // Nếu block chưa tồn tại trong vesselData, thêm mới
+        const newBlock: VesselBlock = {
+          laneCD,
+          portSeq,
+          portCD: updatedBlock.portCD || "",
+          shortP: updatedBlock.shortP || "",
+          backColor: updatedBlock.backColor || "#FFFFFF",
+          foreColor: updatedBlock.foreColor || "#000000",
+        };
+
+        setAddedBlocks((prevAdded) => {
+          // Kiểm tra trùng lặp trước khi thêm vào addedBlocks
+          const alreadyExists = prevAdded.some(
+            (block) => block.portSeq === portSeq && block.laneCD === laneCD
+          );
+
+          if (!alreadyExists) {
+            return [...prevAdded, newBlock];
+          }
+          return prevAdded;
+        });
+
+        return [...prevData, newBlock];
+      });
+    },
+    [laneCD]
+  );
+
+  // Function to fetch block data dynamically
+  const getBlockData = useCallback(
+    (portSeq: number) => {
+      return (
+        vesselData.find((block) => block.portSeq === portSeq) || {
+          laneCD,
+          portSeq,
+          portCD: "",
+          shortP: "",
+          backColor: "#FFFFFF",
+          foreColor: "#000000",
+        }
+      );
+    },
+    [vesselData, laneCD]
+  );
+
+  const handleSave = () => {
+    console.log("Updated Blocks:", updatedBlocks);
+    console.log("Added Blocks:", addedBlocks);
+
+    // Ví dụ: Gửi dữ liệu lên server
+    // saveData({ updatedBlocks, addedBlocks });
+
+    toast.success("Dữ liệu đã được lưu thành công!");
+
+    // // Sau khi lưu, xóa danh sách cập nhật và thêm mới
+    // setUpdatedBlocks([]);
+    // setAddedBlocks([]);
+  };
+
   // Ports
   const ports = [
     "BH : MAN : MANAMA",
@@ -143,173 +271,267 @@ function TrainSchedule() {
     "BR : GBD : GUAIBA ISLAND",
     "BR : IBB : IMBITUBA...",
   ];
+  // Search
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current?.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  // Handle event
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
+
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: Opr[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          unitKey: `${Date.now()}_${i}`,
+          select: false,
+          cusCD: "",
+          cusName: "",
+        });
+      }
+      setOprData((prev) => [...newRows, ...prev]);
+      setIsModalVisible(false);
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+    } else {
+      toast.error(mes("error.invalidRowCount"));
+    }
+  }, [newRowsCount, mes]);
+
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false);
+  }, []);
+
+  const deleteRow = useCallback(async () => {}, []);
+  const onSave = useCallback(async () => {}, []);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  // Lấy laneCD
+  const debouncedValue = useDebounce(laneCD, 500);
+  // lấy dữ liệu từ laneCD
+  useEffect(() => {
+    const fetchLaneDetails = async (serviceCode?: string) => {
+      try {
+        const laneResponse = await getLaneDtl(serviceCode);
+        const oprResponse = await getOpr(serviceCode);
+
+        if (laneResponse?.data?.data && oprResponse?.data?.data) {
+          const transformedRotation = laneResponse.data.data.rotation.map(
+            (item: any) => ({
+              ...item,
+              portSeq: Number(item.portSeq),
+            })
+          );
+          setUpdatedBlocks([]);
+          setAddedBlocks([]);
+          setLaneDtl(laneResponse.data.data);
+          setVesselData(transformedRotation);
+          setOprData(oprResponse.data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching lane details:", error);
+      }
+    };
+    fetchLaneDetails(debouncedValue);
+  }, [debouncedValue]);
+  console.log(vesselData);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>
-      <div
-        style={{
-          width: "100%",
-          height: 60,
-          backgroundColor: "white",
-          borderRadius: 12,
-          marginBottom: 12,
-          border: "1px solid #ccc",
-          padding: 12,
-          display: "flex",
-          alignItems: "center",
-        }}
-        className=""
+      {/* Modal */}
+      <Modal
+        title={t("title")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
       >
-        <Row
-          style={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
+        <label htmlFor="newRowsCount">{t("placeholder")}:</label>
+        <input
+          type="number"
+          id="newRowsCountt"
+          value={newRowsCount}
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          onChange={(e: any) => {
+            setNewRowsCount(e.target.value);
           }}
-          gutter={12}
-        >
-          <Col span={6}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label="Service Code"
-              options={laneData.map((lane) => ({
-                value: lane.laneCD,
-                label: lane.laneCD,
-              }))}
-              onChange={(value) => {
-                const selectedLane = laneData.find(
-                  (lane) => lane.laneCD === value
-                );
-                setSelectedLaneName(selectedLane?.laneName || "");
-              }}
-            />
-          </Col>
-          <Col span={15}>
-            <CInputLabel
-              style={{ width: "37%", height: 36 }}
-              label="Service Name"
-              value={selectedLaneName}
-            />
-          </Col>
-          <Col
-            style={{ display: "flex", gap: 12, transform: "translateX(30px)" }}
-            span={3}
-          >
-            <Button
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                padding: 16,
-                height: 36,
-                color: "white",
-                backgroundColor: "#5DC9EF",
-              }}
-            >
-              <IoMdSave size={20} />
-              Lưu
-            </Button>
-            <Button
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                padding: 16,
-                height: 36,
-                color: "white",
-                backgroundColor: "#D83232",
-              }}
-            >
-              <BiTrash size={20} />
-              CLear
-            </Button>
-          </Col>
-        </Row>
-      </div>
+          onBlur={(e) => {
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
 
+      {/* Content */}
       <LayoutContent
-        layoutType={2}
+        layoutType={11}
         content1={
-          <>
+          <Row gutter={12}>
+            <Col span={9}>
+              <CSelectLaneCode
+                style={{ width: "100%", height: 36 }}
+                label="Service Code"
+                onChange={(val) => {
+                  setLaneCD(val); // Update the raw value
+                }}
+              />
+            </Col>
+
+            <Col span={9}>
+              <CInputLabel
+                style={{ width: "100%", height: 36 }}
+                label="Service Name"
+                value={laneDtl?.laneName || ""}
+              />
+            </Col>
+
+            <Col
+              style={{
+                display: "flex",
+                gap: 12,
+              }}
+              span={6}
+            >
+              <Button
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  width: "100%",
+                  padding: 16,
+                  height: 36,
+                  color: "white",
+                  backgroundColor: "#5DC9EF",
+                }}
+                onClick={handleSave}
+              >
+                <IoMdSave size={20} />
+                Lưu
+              </Button>
+              <Button
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  padding: 16,
+                  width: "100%",
+                  height: 36,
+                  color: "white",
+                  backgroundColor: "#D83232",
+                }}
+              >
+                <BiTrash size={20} />
+                CLear
+              </Button>
+            </Col>
+          </Row>
+        }
+        content2={
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             {/* Vessel schedule */}
-            <div style={{ height: 395, position: "relative" }}>
+            <div style={{ height: 400, position: "relative" }}>
+              {/* Top */}
               <Row>
-                {vesselData.map((vessel, index) => (
-                  <VesselBlock isLongBorder={true} key={index} {...vessel} />
+                {[1, 2, 3, 4, 5, 6].map((portSeq) => (
+                  <Col key={portSeq} span={4}>
+                    <VesselBlock
+                      {...getBlockData(portSeq)}
+                      laneCD={getBlockData(portSeq).laneCD || ""}
+                      onUpdate={updateBlock}
+                    />
+                  </Col>
                 ))}
-                <div className="vessel_block">
-                  <div className="vessel_block-name"></div>
-                  <div className="flex-center">
-                    <div className="vessel_block-border"></div>
-                  </div>
-                  <div className="vessel_block-title"></div>
-                  <div className="flex-center">
-                    <div
-                      style={{ marginLeft: 12 }}
-                      className="vessel_block-border-bottom"
-                    ></div>
-                  </div>
-                </div>
               </Row>
 
+              {/* Right */}
               <Col
                 style={{
                   float: "right",
                   display: "flex",
                   flexDirection: "column",
+                  height: "65%",
+                  width: "16.7%",
+                  position: "absolute",
+                  right: 0,
+                  top: 70,
                   justifyContent: "space-between",
                 }}
               >
-                {Array(5)
-                  .fill(0)
-                  .map((_, index) => (
-                    <LeftBlock key={index} />
-                  ))}
-                <LeftBlock isLeftBorder={true} />
+                {[7, 8, 9, 10].map((portSeq) => (
+                  <div key={portSeq} style={{ marginBottom: "10px" }}>
+                    <VesselBlock
+                      {...getBlockData(portSeq)}
+                      laneCD={getBlockData(portSeq).laneCD || ""}
+                      onUpdate={updateBlock}
+                    />
+                  </div>
+                ))}
               </Col>
 
-              <Row className="row-end">
-                {Array(3)
-                  .fill(0)
-                  .map((_, index) => (
-                    <VesselBlock key={index} isLongBorder={true} />
-                  ))}
-                <div className="vessel_block">
-                  <div className="vessel_block-name"></div>
-                  <div className="flex-center">
-                    <div className="vessel_block-border"></div>
-                  </div>
-                  <div className="vessel_block-title"></div>
-                  <div className="flex-center">
-                    <div className="vessel_block-border-back"></div>
-                  </div>
-                </div>
-              </Row>
-
-              <Col
+              {/* Bottom */}
+              <Row
                 style={{
-                  float: "left",
                   display: "flex",
                   justifyContent: "flex-end",
-                  flexDirection: "column",
-                  height: "90%",
+                  alignItems: "flex-end",
+                  position: "absolute",
+                  width: "100%",
+                  bottom: 4,
                 }}
               >
-                {Array(3)
-                  .fill(0)
-                  .map((_, index) => (
-                    <LeftBlock key={index} />
-                  ))}
-                <div style={{ marginTop: 19 }} className="vessel_block">
-                  <div className="vessel_block-name flex-center"></div>
-                  <div className="flex-center">
-                    <div className={`vessel_block-border`}></div>
+                {[11, 12, 13, 14, 15].map((portSeq) => (
+                  <Col key={portSeq} span={4}>
+                    <VesselBlock
+                      {...getBlockData(portSeq)}
+                      laneCD={getBlockData(portSeq).laneCD || ""}
+                      onUpdate={updateBlock}
+                    />
+                  </Col>
+                ))}
+              </Row>
+
+              {/* Left */}
+              <Col
+                style={{
+                  float: "right",
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "10%",
+                  width: "16.7%",
+                  position: "absolute",
+                  left: 0,
+                  bottom: 245,
+                  gap: 10,
+                  justifyContent: "space-between",
+                }}
+              >
+                {[16, 17, 18, 19, 20].map((portSeq) => (
+                  <div key={portSeq} style={{ marginBottom: "10px" }}>
+                    <VesselBlock
+                      {...getBlockData(portSeq)}
+                      laneCD={getBlockData(portSeq).laneCD || ""}
+                      onUpdate={updateBlock}
+                    />
                   </div>
-                  <div className="vessel_block-title flex-center"></div>
-                  <div className="flex-center">
-                    <div className={`vessel_block-border-long`}></div>
-                  </div>
-                </div>
+                ))}
               </Col>
 
               {/* VESSEL */}
@@ -379,40 +601,44 @@ function TrainSchedule() {
               </div>
             </div>
             {/* Table */}
-            <div style={{ marginTop: 20 }} className="">
+            <>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch placeholder={"Tìm kiếm..."} />
+                <InputSearch
+                  placeholder="Tìm kiếm..."
+                  id="filter-text-box"
+                  onInput={onFilterTextBoxChanged}
+                />
                 <div
                   style={{
                     display: "flex",
                     justifyContent: "flex-end",
                     gap: "12px",
                   }}
-                  className=""
                 >
                   <ActionButtons
-                    onAdd={() => console.log("Add")}
-                    onDelete={() => console.log("Delete")}
-                    onSave={() => console.log("Save")}
-                    rowSelected={0}
+                    onAdd={addRow}
+                    onDelete={deleteRow}
+                    onSave={onSave}
+                    rowSelected={rowSelected}
+                    hideDelete
+                    hideAdd
                   />
                 </div>
               </div>
               <AgGridComponent
-                rowData={rowData}
+                rowData={oprData}
                 columnDefs={columnDefs}
                 maxRowsVisible={9}
                 columnFlex={1}
-                gridRef={React.createRef()}
+                gridRef={gridRef}
+                onCellValueChanged={onCellValueChanged} // Truyền hàm đã định nghĩa // Truyền laneCD vào hàm
+                onSelectionChanged={onSelectionChanged}
               />
-            </div>
-          </>
+            </>
+          </div>
         }
-        content2={
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: 12 }}
-            className=""
-          >
+        content3={
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <CportFpodSelect
               style={{ width: "100%", height: 36 }}
               label="Cảng đích"

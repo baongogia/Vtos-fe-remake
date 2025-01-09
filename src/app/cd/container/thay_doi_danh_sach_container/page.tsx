@@ -33,11 +33,14 @@ import {
   getLocalSZPT,
   getMethodTable,
   getModeTable,
-  getOPR,
+  getOPRMain,
   getPODTable,
   getPORTCDTable,
   getRow,
   getTLHQTable,
+  getVesselName,
+  getVesselVoy,
+  getYearOnShipCD,
 } from "@/services/selectTableApi";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
@@ -120,13 +123,16 @@ const ContainerListChange: React.FC = () => {
     }
   };
   const [statusOptions] = useState([
-    { code: "F", value: "Full" },
-    { code: "E", value: "Empty" },
+    { value: "F", label: "Full" },
+    { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
     { value: "L", label: "Hàng nội" },
     { value: "F", label: "Hàng ngoại" },
   ]);
+  const [shipCDOptions, setShipCDOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [cntrClassOptions, setCntrClassOptions] = useState<
     { label: string; value: string }[]
@@ -157,6 +163,9 @@ const ContainerListChange: React.FC = () => {
   >([]); //TLHQ
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNoList, setCntrNoList] = useState<string[]>([]);
+  const [ownerOptions, setOwnerOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -172,11 +181,24 @@ const ContainerListChange: React.FC = () => {
   };
   const fetchAllOptions = useCallback(async () => {
     try {
-      const oprCd = await getOPR();
-      const options = oprCd.data.data
-        .filter((item: any) => item.isOpr === true)
-        .map((item: any) => item.cusCD);
+      const response = await getLocalSZPT(); // Gọi API chỉ một lần
+      setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
+      const oprCd = await getOPRMain("opr");
+      const options = oprCd.data.data.map((item: any) => item.cusCD);
       setOprOptions(options);
+
+      const shipCD = await getVesselName();
+      const shipCDs = shipCD.data.map((item: any) => ({
+        label: item.shipName, // Hiển thị tên
+        value: item.shipCD, // Lưu mã
+      }));
+      setShipCDOptions(shipCDs);
+      const ownerOptions = await getOPRMain("owner");
+      const ownerOptionss = ownerOptions.data.data.map((item: any) => ({
+        label: `${item.cusCD}:${item.cusName}`, // Hiển thị tên
+        value: item.cusCD, // Lưu mã
+      }));
+      setOwnerOptions(ownerOptionss);
       const cntrClass = await getCntrClass();
       setCntrClassOptions(
         cntrClass.data.data.map((item: any) => ({
@@ -218,8 +240,8 @@ const ContainerListChange: React.FC = () => {
       const method = await getMethodTable();
       setMethodOptions(
         method.data.data.map((item: any) => ({
-          label: item.mapaName, // Hiển thị tên
-          value: item.mapaCode, // Lưu mã
+          label: item.dMethodName, // Hiển thị tên
+          value: item.dMethodCD, // Lưu mã
         }))
       );
 
@@ -240,6 +262,7 @@ const ContainerListChange: React.FC = () => {
         setCBayOptions([]);
         return;
       }
+
       const cBay = await getBay(selectedBlock, selectedBlock);
       setCBayOptions(cBay.data);
       const searchFilter: any = [];
@@ -404,7 +427,6 @@ const ContainerListChange: React.FC = () => {
           toast.success(mes("successs"));
         }
         setRowData(res.data.data);
-        fetchAllOptions();
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
@@ -488,22 +510,14 @@ const ContainerListChange: React.FC = () => {
     }
   }, [validationErrors]);
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
-
+  const [yearOptions, setYearOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
+  const [voyOptions, setVoyOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
 
   useEffect(() => {
-    const fetchInitialLocalSztp = async () => {
-      try {
-        const response = await getLocalSZPT(); // Gọi API chỉ một lần
-        setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
-      } catch (error) {
-        console.error("Error fetching initial localSztp data:", error);
-      }
-    };
-
-    fetchInitialLocalSztp();
+    fetchAllOptions();
   }, []); // Chỉ gọi một lần khi component được mount
 
   const fetchFilteredLocalSZPTOptions = useCallback(
@@ -515,36 +529,21 @@ const ContainerListChange: React.FC = () => {
     },
     [localSztpOptions]
   );
+  const fetchFilteredShipYearOptions = useCallback(async (shipCD: string) => {
+    if (!shipCD) return [];
+    const res = await getYearOnShipCD(shipCD);
+    return res.data.data.map((item: any) => item.shipYear); // Trả về danh sách localSztp
+  }, []);
 
-  const onCellEditingStarted = async (params: any) => {
-    try {
-      const rowIndex = params.rowIndex; // Xác định hàng hiện tại
-      const oprCD = params.data.oprCD; // Lấy giá trị oprCD của hàng hiện tại
+  const fetchFilteredShipVoyOptions = useCallback(
+    async (shipCD: string, shipYear: string) => {
+      if (!shipCD && !shipYear) return [];
+      const res = await getVesselVoy(shipCD, shipYear);
+      return res.data.data.map((item: any) => item.shipVoy); // Trả về danh sách localSztp
+    },
+    []
+  );
 
-      if (!oprCD) {
-        setRowOptions((prev) => ({ ...prev, [rowIndex]: [] }));
-        return;
-      }
-
-      // Gọi hàm fetch với cache
-      const options = fetchFilteredLocalSZPTOptions(oprCD);
-
-      // Cập nhật tùy chọn cho hàng hiện tại
-      setRowOptions((prev) => {
-        const updatedOptions = { ...prev, [rowIndex]: options };
-
-        // Dừng chỉnh sửa ngay sau khi cập nhật
-        params.api.refreshCells({
-          rowNodes: [params.node],
-          columns: ["localSztp"], // Cột có liên quan
-        });
-
-        return updatedOptions;
-      });
-    } catch (error) {
-      console.error("Lỗi khi xử lý onCellEditingStarted:", error);
-    }
-  };
   useEffect(() => {
     const loadRowOptions = () => {
       const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
@@ -560,17 +559,129 @@ const ContainerListChange: React.FC = () => {
       }
       setRowOptions(newRowOptions); // Cập nhật trạng thái rowOptions
     };
-
+    const loadYearOptions = async () => {
+      const newYearOptions: Record<number, string[]> = {}; // Initialize the record for options
+      for (let i = 0; i < rowData.length; i++) {
+        const row = rowData[i];
+        if (row.shipCD) {
+          try {
+            // Await the asynchronous function to get year options
+            const yearOption = await fetchFilteredShipYearOptions(row.shipCD);
+            newYearOptions[i] = yearOption; // Assign fetched options
+          } catch (error) {
+            console.error(`Error fetching year options for row ${i}:`, error);
+            newYearOptions[i] = []; // Assign an empty array in case of an error
+          }
+        } else {
+          newYearOptions[i] = []; // If no shipYear, assign an empty array
+        }
+      }
+      setYearOptions(newYearOptions); // Update the state with the fetched options
+    };
+    const loadVoyOptions = async () => {
+      const newVoyOptions: Record<number, string[]> = {}; // Initialize the record for options
+      for (let i = 0; i < rowData.length; i++) {
+        const row = rowData[i];
+        if (row.shipCD && row.shipYear) {
+          try {
+            // Await the asynchronous function to get year options
+            const voyOption = await fetchFilteredShipVoyOptions(
+              row.shipCD,
+              row.shipYear
+            );
+            newVoyOptions[i] = voyOption; // Assign fetched options
+          } catch (error) {
+            console.error(`Error fetching year options for row ${i}:`, error);
+            newVoyOptions[i] = []; // Assign an empty array in case of an error
+          }
+        } else {
+          newVoyOptions[i] = []; // If no shipYear, assign an empty array
+        }
+      }
+      setVoyOptions(newVoyOptions); // Update the state with the fetched options
+    };
     if (rowData.length > 0) {
+      loadVoyOptions();
       loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
+      loadYearOptions();
     }
-  }, [rowData, fetchFilteredLocalSZPTOptions]); // Gồm cả rowData và hàm lọc trong dependencies
+  }, [
+    rowData,
+    fetchFilteredLocalSZPTOptions,
+    fetchFilteredShipYearOptions,
+    fetchFilteredShipVoyOptions,
+  ]); // Gồm cả rowData và hàm lọc trong dependencies
+  console.log(changedValues);
 
   const columnDefs = useMemo(
     () => [
-      { field: "shipCD", headerName: t("shipKey"), editable: true },
-      { field: "shipYear", headerName: t("year"), editable: true },
-      { field: "shipVoy", headerName: t("voyage"), editable: true },
+      {
+        field: "shipCD",
+        headerName: t("shipKey"),
+        editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: shipCDOptions,
+          onValueChange: () => {
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
+        valueFormatter: (params: any) => {
+          const found = shipCDOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
+      {
+        field: "shipYear",
+        headerName: t("year"),
+        editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: (params: any) => {
+          // Lấy tùy chọn của hàng hiện tại
+          const rowIndex = params.node.rowIndex;
+          return {
+            values: yearOptions[rowIndex] || [], // Nếu chưa có tùy chọn, trả về mảng rỗng
+            onValueChange: () => {
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
+            },
+          };
+        },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("shipYear")
+            ? { border: "1px solid orange" }
+            : null,
+      },
+      {
+        field: "shipVoy",
+        headerName: t("voyage"),
+        editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: (params: any) => {
+          // Lấy tùy chọn của hàng hiện tại
+          const rowIndex = params.node.rowIndex;
+          return {
+            values: voyOptions[rowIndex] || [], // Nếu chưa có tùy chọn, trả về mảng rỗng
+            onValueChange: () => {
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
+            },
+          };
+        },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("shipVoy")
+            ? { border: "1px solid orange" }
+            : null,
+      },
       {
         field: "cntrNo",
         headerClass: "header-with-asterisk",
@@ -604,8 +715,17 @@ const ContainerListChange: React.FC = () => {
         cellEditorParams: (params: any) => {
           // Lấy tùy chọn của hàng hiện tại
           const rowIndex = params.node.rowIndex;
+
           return {
             values: rowOptions[rowIndex] || [], // Nếu chưa có tùy chọn, trả về mảng rỗng
+            onValueChange: () => {
+              // setSelectedValue(newValue); // Lưu giá trị mới vào state
+              // Dừng chế độ chỉnh sửa khi giá trị được chọn
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
+            },
           };
         },
         cellStyle: (params: any) =>
@@ -623,94 +743,49 @@ const ContainerListChange: React.FC = () => {
         },
       },
       {
-        field: "classMode.className",
+        field: "cntrClassCD",
         headerName: t("class"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: cntrClassOptions.map((cntrClass) => cntrClass.label),
+          values: cntrClassOptions,
         },
-        valueFormatter: (params: { value: string }) => {
+        valueFormatter: (params: any) => {
           const found = cntrClassOptions.find(
-            (cntrClass) => cntrClass.value === params.value
+            (item) => item.value === params.value
           );
           return found ? found.label : params.value;
-        },
-        valueGetter: (params: {
-          data: { classMode: { classCode: string; className: any } };
-        }) => {
-          const found = cntrClassOptions.find(
-            (cntrClass) => cntrClass.value === params.data.classMode?.classCode
-          );
-          return found ? found.label : params.data.classMode?.className;
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { classMode: { className: string; classCode: string } };
-        }) => {
-          const found = cntrClassOptions.find(
-            (cntrClass) => cntrClass.label === params.newValue
-          );
-          if (found) {
-            params.data.classMode.className = found.label;
-            params.data.classMode.classCode = found.value;
-            return true;
-          }
-          return false;
         },
       },
       {
         field: "status",
         headerName: t("fullEmpty"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: statusOptions.map((item) => item.code),
+          values: statusOptions,
         },
         valueFormatter: (params: any) => {
           const found = statusOptions.find(
-            (item) => item.code === params.value
+            (item) => item.value === params.value
           );
-          return found ? found.value : params.value; // Hiển thị value tương ứng
+          return found ? found.label : params.value; // Hiển thị value tương ứng
         },
       },
 
       {
-        field: "stateMode.stateName",
+        field: "cmStatus",
         headerName: t("ctnStatus"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: stateModeOptions.map((stateModee) => stateModee.label),
+          values: stateModeOptions,
         },
         valueFormatter: (params: { value: string }) => {
           const found = stateModeOptions.find(
             (stateModee) => stateModee.value === params.value
           );
           return found ? found.label : params.value;
-        },
-        valueGetter: (params: {
-          data: { stateMode: { stateCode: string; stateName: any } };
-        }) => {
-          const found = stateModeOptions.find(
-            (stateModee) =>
-              stateModee.value === params.data.stateMode?.stateCode
-          );
-          return found ? found.label : params.data.stateMode?.stateName;
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { stateMode: { stateName: string; stateCode: string } };
-        }) => {
-          const found = stateModeOptions.find(
-            (stateModee) => stateModee.label === params.newValue
-          );
-          if (found) {
-            params.data.stateMode.stateName = found.label;
-            params.data.stateMode.stateCode = found.value;
-            return true;
-          }
-          return false;
         },
       },
       {
@@ -734,7 +809,7 @@ const ContainerListChange: React.FC = () => {
         field: "cBay",
         headerName: t("bay"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: cBayOptions,
         },
@@ -743,7 +818,7 @@ const ContainerListChange: React.FC = () => {
         field: "cRow",
         headerName: t("row"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: cRowOptions,
         },
@@ -752,7 +827,7 @@ const ContainerListChange: React.FC = () => {
         field: "cTier",
         headerName: t("tier"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: cTierOptions,
         },
@@ -761,7 +836,7 @@ const ContainerListChange: React.FC = () => {
         field: "cArea",
         headerName: t("region"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: cAreaOptions,
         },
@@ -770,7 +845,7 @@ const ContainerListChange: React.FC = () => {
         field: "portCD",
         headerName: t("loadingPort"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
         },
@@ -779,7 +854,7 @@ const ContainerListChange: React.FC = () => {
         field: "pod",
         headerName: t("dischargePort"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
         },
@@ -788,7 +863,7 @@ const ContainerListChange: React.FC = () => {
         field: "fPod",
         headerName: t("destinationPort"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
         },
@@ -821,40 +896,18 @@ const ContainerListChange: React.FC = () => {
       { field: "cmdWeight", headerName: t("cargoWeight"), editable: true },
       { field: "vgm", headerName: t("vgm"), editable: true },
       {
-        field: "cargoType.description",
+        field: "cargoTypeCD",
         headerName: t("cargoType"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: cargoOptions.map((cargo) => cargo.label),
+          values: cargoOptions,
         },
-        valueFormatter: (params: { value: string }) => {
+        valueFormatter: (params: any) => {
           const found = cargoOptions.find(
-            (cargo) => cargo.value === params.value
+            (item) => item.value === params.value
           );
           return found ? found.label : params.value;
-        },
-        valueGetter: (params: {
-          data: { cargoType: { value: string; description: any } };
-        }) => {
-          const found = cargoOptions.find(
-            (cargo) => cargo.value === params.data.cargoType?.value
-          );
-          return found ? found.label : params.data.cargoType?.description;
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { cargoType: { description: string; value: string } };
-        }) => {
-          const found = cargoOptions.find(
-            (cargo) => cargo.label === params.newValue
-          );
-          if (found) {
-            params.data.cargoType.description = found.label;
-            params.data.cargoType.value = found.value;
-            return true;
-          }
-          return false;
         },
       },
       { field: "temperature", headerName: t("temperature"), editable: true },
@@ -865,9 +918,19 @@ const ContainerListChange: React.FC = () => {
       { field: "oogFront", headerName: t("oogFront"), editable: true },
       { field: "dgCD", headerName: t("hazardCode"), editable: true },
       {
-        field: "customer.cusName",
+        field: "cusCD",
         headerName: t("cargoOwner"),
         editable: true,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: ownerOptions,
+        },
+        valueFormatter: (params: any) => {
+          const found = ownerOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
       { field: "blNo", headerName: t("blNumber"), editable: true },
@@ -877,236 +940,89 @@ const ContainerListChange: React.FC = () => {
       { field: "sealNo2", headerName: t("sealNo2"), editable: true },
       { field: "eirNo", headerName: t("eirNo"), editable: true }, //số lệnh
       {
-        field: "hangngoaiMode.hangngoaiName",
+        field: "isLocal",
         headerName: t("IsLocal"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: hangNoiNgoaiOptions.map((mode) => mode.label), // Sử dụng danh sách label
+          values: hangNoiNgoaiOptions,
         },
-        valueFormatter: (params: { value: string }) => {
+        valueFormatter: (params: any) => {
           const found = hangNoiNgoaiOptions.find(
-            (mode) => mode.value === params.value
+            (item) => item.value === params.value
           );
-          return found ? found.label : params.value; // Hiển thị label dựa trên value
-        },
-        valueGetter: (params: {
-          data: {
-            hangngoaiMode: { hangngoaiCode: string; hangngoaiName: any };
-          };
-        }) => {
-          // Lấy `cjModeName` từ `params.data`
-          const found = hangNoiNgoaiOptions.find(
-            (mode) => mode.value === params.data.hangngoaiMode?.hangngoaiCode
-          );
-          return found ? found.label : params.data.hangngoaiMode?.hangngoaiName;
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { dMode: { cjModeName: string; cjModeCD: string } };
-        }) => {
-          // Khi chỉnh sửa, lưu lại `cjModeName` và `cjModeCD`
-          const found = hangNoiNgoaiOptions.find(
-            (mode) => mode.label === params.newValue
-          );
-          if (found) {
-            params.data.dMode = {
-              cjModeName: found.label,
-              cjModeCD: found.value,
-            };
-            return true;
-          }
-          return false;
+          return found ? found.label : params.value;
         },
       }, //Hàng nội ngoại
       {
-        field: "dMode.cjModeName",
+        field: "cjModeCD",
         headerName: t("dMode"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: modeOptions.map((mode) => mode.label), // Sử dụng danh sách label
+          values: modeOptions,
         },
-        valueFormatter: (params: { value: string }) => {
-          const found = modeOptions.find((mode) => mode.value === params.value);
-          return found ? found.label : params.value; // Hiển thị label dựa trên value
-        },
-        valueGetter: (params: {
-          data: { dMode: { value: string; cjModeName: any } };
-        }) => {
-          // Lấy `cjModeName` từ `params.data`
-          const found = modeOptions.find(
-            (mode) => mode.value === params.data.dMode?.value
-          );
-          return found ? found.label : params.data.dMode?.cjModeName;
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { dMode: { cjModeName: string; cjModeCD: string } };
-        }) => {
-          // Khi chỉnh sửa, lưu lại `cjModeName` và `cjModeCD`
-          const found = modeOptions.find(
-            (mode) => mode.label === params.newValue
-          );
-          if (found) {
-            params.data.dMode = {
-              cjModeName: found.label,
-              cjModeCD: found.value,
-            };
-            return true;
-          }
-          return false;
+        valueFormatter: (params: any) => {
+          const found = modeOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
       }, //phương án
       {
-        field: "dMethod.dMethodName",
+        field: "dMethodCD",
         headerName: t("dMethod"), ////phương án giao nhận
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: methodOptions.map((method) => method.label),
+          values: methodOptions,
         },
-        valueFormatter: (params: { value: string }) => {
+        valueFormatter: (params: any) => {
           const found = methodOptions.find(
-            (method) => method.value === params.value
+            (item) => item.value === params.value
           );
-          return found ? found.label : params.value; // Hiển thị tên nếu có
-        },
-        valueGetter: (params: {
-          data: { dMethod: { value: string; dMethodName: any } };
-        }) => {
-          const found = methodOptions.find(
-            (method) => method.value === params.data.dMethod?.value
-          );
-          return found ? found.value : params.data.dMethod?.dMethodName; // Trả về dMethodCD
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { dMethod: { dMethodName: string; dMethodCD: string } };
-        }) => {
-          const found = methodOptions.find(
-            (method) => method.label === params.newValue
-          );
-          if (found) {
-            params.data.dMethod = {
-              dMethodName: found.label,
-              dMethodCD: found.value,
-            };
-            return true;
-          }
-          return false;
+          return found ? found.label : params.value;
         },
       },
       {
-        field: "dModeOut.cjModeName",
+        field: "cjModeOutCD",
         headerName: t("dModeOut"), //phương án xuất
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: modeOptions.map((mode) => mode.label), // Sử dụng danh sách label
+          values: modeOptions,
         },
-        valueFormatter: (params: { value: string }) => {
-          const found = modeOptions.find((mode) => mode.value === params.value);
-          return found ? found.label : params.value; // Hiển thị label dựa trên value
-        },
-        valueGetter: (params: {
-          data: { dModeOut: { value: string; cjModeName: any } };
-        }) => {
-          const found = modeOptions.find(
-            (mode) => mode.value === params.data.dModeOut?.value
-          );
-          return found ? found.label : params.data.dModeOut?.cjModeName;
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { dModeOut: { cjModeName: string; cjModeCD: string } };
-        }) => {
-          // Khi chỉnh sửa, lưu lại `cjModeName` và `cjModeCD`
-          const found = modeOptions.find(
-            (mode) => mode.label === params.newValue
-          );
-          if (found) {
-            params.data.dModeOut = {
-              cjModeName: found.label,
-              cjModeCD: found.value,
-            };
-            return true;
-          }
-          return false;
+        valueFormatter: (params: any) => {
+          const found = modeOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
       },
       {
-        field: "dMethodOut.dMethodName",
+        field: "dMethodOutCD",
         headerName: t("dMethodOut"), //phương án ra
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: methodOptions.map((method) => method.label),
+          values: methodOptions,
         },
-        valueFormatter: (params: { value: string }) => {
+        valueFormatter: (params: any) => {
           const found = methodOptions.find(
-            (method) => method.value === params.value
+            (item) => item.value === params.value
           );
-          return found ? found.label : params.value; // Hiển thị tên nếu có
-        },
-        valueGetter: (params: {
-          data: { dMethodOut: { dMethodName: string } };
-        }) => {
-          const found = methodOptions.find(
-            (method) => method.label === params.data.dMethodOut?.dMethodName
-          );
-          return found ? found.value : params.data.dMethodOut?.dMethodName; // Trả về dMethodCD
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { dMethodOut: { dMethodName: string; dMethodCD: string } };
-        }) => {
-          const found = methodOptions.find(
-            (method) => method.label === params.newValue
-          );
-          if (found) {
-            params.data.dMethodOut = {
-              dMethodName: found.label,
-              dMethodCD: found.value,
-            };
-            return true;
-          }
-          return false;
+          return found ? found.label : params.value;
         },
       },
       {
         field: "cTLHQ",
         headerName: t("cTLHQ"), //TLHQ
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: cTLHQOptions.map((tlhq) => tlhq.label),
+          values: cTLHQOptions,
         },
         valueFormatter: (params: { value: string }) => {
           const found = cTLHQOptions.find(
             (tlhq) => tlhq.value === params.value
           );
           return found ? found.label : params.value;
-        },
-        valueGetter: (params: { data: { cTLHQ: { value: string } } }) => {
-          const found = cTLHQOptions.find(
-            (tlhq) => tlhq.value === params.data.cTLHQ?.value
-          );
-          return found ? found.label : params.data.cTLHQ;
-        },
-        valueSetter: (params: {
-          newValue: string;
-          data: { cTLHQ: string };
-        }) => {
-          const found = cTLHQOptions.find(
-            (tlhq) => tlhq.label === params.newValue
-          );
-          if (found) {
-            params.data.cTLHQ = found.label;
-            params.data.cTLHQ = found.value;
-            return true;
-          }
-          return false;
         },
       },
       {
@@ -1128,6 +1044,10 @@ const ContainerListChange: React.FC = () => {
     ],
     [
       t,
+      voyOptions,
+      shipCDOptions,
+      yearOptions,
+      ownerOptions,
       hangNoiNgoaiOptions,
       validationErrors,
       cAreaOptions,
@@ -1170,148 +1090,151 @@ const ContainerListChange: React.FC = () => {
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
-      const { newValue, api, node } = event;
+      const { data, newValue, api, node } = event;
       const fieldName: any = event.colDef.field; // Tên trường
       setShipYear(event.data.shipYear);
+      // Update function to modify `changedValues` and `editedRows`
+      const updateRowChanges = (updatedData: Partial<any>) => {
+        // Update rowData
+        setRowData((prev) =>
+          prev.map((row) =>
+            row.cntrNo === event.data.cntrNo ? { ...row, ...updatedData } : row
+          )
+        );
+        // Update changedValues
+        setChangedValues((prev: any) => {
+          if (!id) {
+            return prev;
+          }
+          const index = prev.findIndex((item: any) => item.id === id);
+          if (index !== -1) {
+            const updatedChanges = [...prev];
+            updatedChanges[index].data = {
+              ...updatedChanges[index].data,
+              ...updatedData,
+            };
+            return updatedChanges;
+          } else {
+            return [...prev, { id, data: updatedData }];
+          }
+        });
+
+        // Refresh grid cells to reflect changes
+        api.refreshCells({
+          rowNodes: [node],
+          columns: Object.keys(updatedData),
+        });
+      };
+      if (fieldName === "shipCD") {
+        if (!newValue) {
+          updateRowChanges({ shipYear: null, shipVoy: null }); // Clear dependent fields
+          return;
+        }
+
+        const yearOptions = await fetchFilteredShipYearOptions(newValue);
+        const rowIndex = event.rowIndex ?? -1;
+        if (rowIndex !== -1) {
+          setYearOptions((prev) => ({
+            ...prev,
+            [rowIndex]: yearOptions,
+          }));
+        }
+      }
+
+      if (fieldName === "shipYear") {
+        if (!newValue) {
+          updateRowChanges({ shipVoy: null }); // Clear dependent fields
+          return;
+        }
+
+        const voyOptions = await fetchFilteredShipVoyOptions(
+          data.shipCD,
+          newValue
+        );
+        const rowIndex = event.rowIndex ?? -1;
+        if (rowIndex !== -1) {
+          setVoyOptions((prev) => ({
+            ...prev,
+            [rowIndex]: voyOptions,
+          }));
+        }
+      }
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           // Lấy danh sách localSztp dựa trên giá trị mới của oprCD
           const options = await fetchFilteredLocalSZPTOptions(newValue);
+          const localSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
 
           if (options.length === 0) {
-            // Nếu không có dữ liệu, đặt localSztp về null
-            event.data.localSztp = null;
-
-            // Cập nhật `rowData`
-            setRowData((prevRowData) =>
-              prevRowData.map((row) =>
-                row.id === id ? { ...row, localSztp: null } : row
-              )
-            );
-
-            // Cập nhật `changedValues`
-            setChangedValues((prevChangedValues: any) => {
-              const existingIndex = prevChangedValues.findIndex(
-                (item: any) => item.id === id
+            updateRowChanges({ oprCD: newValue, localSztp });
+            // Thêm "localSztp" vào danh sách lỗi
+            if (!localSztp) {
+              toast.warning(
+                "Không có kích cỡ nội bộ nào phù hợp hãng khai thác ."
               );
-              if (existingIndex !== -1) {
-                const updatedChangedValues = [...prevChangedValues];
-                updatedChangedValues[existingIndex] = {
-                  id,
-                  data: {
-                    ...updatedChangedValues[existingIndex].data,
-                    localSztp: null,
-                  },
-                };
-                return updatedChangedValues;
-              } else {
-                return [
-                  ...prevChangedValues,
-                  { id, data: { localSztp: null } },
-                ];
+              return;
+            }
+            setValidationErrors((prev) => {
+              if (!prev.includes("localSztp")) {
+                return [...prev, "localSztp"];
               }
+              return prev;
             });
-
-            // Làm mới ô dữ liệu trong bảng
-            api.refreshCells({
-              rowNodes: [node],
-              columns: ["localSztp"],
-            });
-            // Hiển thị thông báo
             toast.warning(
               "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
             );
+            return;
           }
+          const rowIndex = event.rowIndex ?? -1; // Default to -1 if rowIndex is null
+          if (rowIndex !== -1) {
+            setRowOptions((prev) => ({
+              ...prev,
+              [rowIndex]: options,
+            }));
+          }
+          // Xóa lỗi "localSztp" nếu trước đó có lỗi
+          setValidationErrors((prev) =>
+            prev.filter((error) => error !== "localSztp")
+          );
+          toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
         } catch (error) {
           console.error("Lỗi khi lấy localSZPTOptions:", error);
+          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
         }
       }
 
       // }
-      let isoSztp: any;
-      if (fieldName === "localSztp") {
-        const searchFilter: any = [];
-        if (event.data.oprCD) {
-          searchFilter.push({
+      if (fieldName === "localSztp" && newValue) {
+        const searchFilter = [
+          {
             key: "oprCD",
             type: FilterOperationType.IContains,
             value: event.data.oprCD,
-          });
-        }
-
-        if (newValue) {
-          searchFilter.push({
+          },
+          {
             key: "localSztp",
             type: FilterOperationType.IContains,
             value: newValue,
-          });
-        }
+          },
+        ];
 
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            if (!validationErrors.includes("localSztp")) {
-              setValidationErrors((prev) => [...prev, "localSztp"]);
-            }
+            updateRowChanges({ isoSztp: null });
+            setValidationErrors((prev) => [...prev, "localSztp"]);
             toast.warning("Kích cỡ nội bộ không tồn tại");
-            isoSztp = "";
-            event.data.isoSztp = null;
-            event.api.refreshCells({
-              rowNodes: [event.node],
-              columns: ["isoSztp"],
-            });
             return;
-          } else if (res.data.data.length === 1) {
-            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
-            setValidationErrors((prev) =>
-              prev.filter((error) => error !== "localSztp")
-            );
-            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
-            const updatedRowData = rowData.map((row) => {
-              if (row.id === event.data.id) {
-                // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
-                return {
-                  ...row,
-                  isoSztp,
-                };
-              }
-              return row;
-            });
-
-            // Cập nhật dữ liệu vào bảng
-            setRowData(updatedRowData);
-            // Cập nhật changedValues
-            setChangedValues((prevChangedValues) => {
-              if (!id || newValue === null || newValue === "") {
-                return prevChangedValues;
-              }
-              const existingIndex = prevChangedValues.findIndex(
-                (item) => item.id === id
-              );
-
-              if (existingIndex !== -1) {
-                const updatedChangedValues = [...prevChangedValues];
-                updatedChangedValues[existingIndex] = {
-                  id,
-                  data: {
-                    ...updatedChangedValues[existingIndex].data,
-                    isoSztp,
-                  },
-                };
-                return updatedChangedValues;
-              } else {
-                return [
-                  ...prevChangedValues,
-                  {
-                    id,
-                    data: { isoSztp },
-                  },
-                ];
-              }
-            });
           }
+
+          const isoSztp = res.data.data[0]?.isoSztp || "";
+          updateRowChanges({ isoSztp });
+          setValidationErrors((prev) =>
+            prev.filter((error) => error !== "localSztp")
+          );
         } catch (error) {
           console.error("Error validating localSztp:", error);
+          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
       // Cập nhật mảng changedValues
@@ -1340,55 +1263,6 @@ const ContainerListChange: React.FC = () => {
 
       // Cập nhật mảng editedRows với các thay đổi theo fieldName
       const updatedRow = { ...event.data };
-
-      if (fieldName === "classMode.className") {
-        const found = cntrClassOptions.find(
-          (classMode) => classMode.label === newValue
-        );
-        if (found) updatedRow.cntrClassCD = found.value;
-      }
-
-      if (fieldName === "stateMode.stateName") {
-        const found = stateModeOptions.find(
-          (stateMode) => stateMode.label === newValue
-        );
-        if (found) updatedRow.cmStatus = found.value;
-      }
-
-      if (fieldName === "cargoType.description") {
-        const found = cargoOptions.find((cargo) => cargo.label === newValue);
-        if (found) updatedRow.cargoTypeCD = found.value;
-      }
-
-      if (fieldName === "hangngoaiMode.hangngoaiName") {
-        const found = hangNoiNgoaiOptions.find(
-          (cargo) => cargo.value === newValue
-        );
-        if (found) updatedRow.isLocal = found.value;
-      }
-
-      if (fieldName === "dMode.cjModeName") {
-        const found = modeOptions.find((mode) => mode.label === newValue);
-        if (found) updatedRow.cjModeCD = found.value;
-      }
-
-      if (fieldName === "dMethod.dMethodName") {
-        const found = methodOptions.find((method) => method.label === newValue);
-        if (found) updatedRow.dMethodCD = found.value;
-      }
-
-      if (fieldName === "dModeOut.cjModeName") {
-        const found = modeOptions.find((modeOut) => modeOut.label === newValue);
-        if (found) updatedRow.cjModeOutCD = found.value;
-      }
-
-      if (fieldName === "dMethodOut.dMethodName") {
-        const found = methodOptions.find(
-          (methodOut) => methodOut.label === newValue
-        );
-        if (found) updatedRow.dMethodOutCD = found.value;
-      }
-
       // Cập nhật mảng editedRows
       setEditedRows((prev) => {
         const existingRow = prev.find((row) => row.id === updatedRow.id);
@@ -1402,19 +1276,16 @@ const ContainerListChange: React.FC = () => {
     },
     [
       // selectedValue,
+      fetchFilteredShipYearOptions,
+      fetchFilteredShipVoyOptions,
       fetchFilteredLocalSZPTOptions,
-      validationErrors,
-      rowData,
-      cntrClassOptions,
-      stateModeOptions,
-      methodOptions,
-      cargoOptions,
-      modeOptions,
-      hangNoiNgoaiOptions,
     ]
   );
   // Lưu các dòng đã chỉnh sửa
   const onSave = useCallback(async () => {
+    if (gridRef.current) {
+      gridRef.current.api.stopEditing();
+    }
     //Kiểm tra tính hợp lệ của từng dòng trước khi lưu
     const invalidRows = editedRows.filter((row) => !validateRowData(row));
     if (invalidRows.length > 0) {
@@ -1433,17 +1304,6 @@ const ContainerListChange: React.FC = () => {
       toast.warning(mes("noChangesToSave"));
       return;
     }
-    // Định nghĩa các tùy chọn tương ứng với các trường có thể thay đổi
-    const fieldOptionsMap: any = {
-      "stateMode.stateName": stateModeOptions,
-      "classMode.className": cntrClassOptions,
-      "cargoType.description": cargoOptions,
-      "hangngoaiMode.hangngoaiName": hangNoiNgoaiOptions,
-      "dMode.cjModeName": modeOptions,
-      "dMethod.dMethodName": methodOptions,
-      "dModeOut.cjModeName": modeOptions,
-      "dMethodOut.dMethodName": methodOptions,
-    };
 
     try {
       await Promise.all(
@@ -1452,48 +1312,6 @@ const ContainerListChange: React.FC = () => {
           const updateData: any = {
             ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
           };
-          // Duyệt qua các trường cần xử lý và chuyển đổi
-          Object.keys(fieldOptionsMap).forEach((fieldName) => {
-            const fieldOptions = fieldOptionsMap[fieldName];
-
-            // Kiểm tra xem trường có trong updateData không và nếu có thì chuyển đổi
-            if (updateData[fieldName]) {
-              const foundOption = fieldOptions.find(
-                (option: any) => option.label === updateData[fieldName]
-              );
-              if (foundOption) {
-                // Chuyển đổi theo các trường yêu cầu
-                switch (fieldName) {
-                  case "stateMode.stateName":
-                    updateData.cmStatus = foundOption.value; // Chuyển thành cmStatus
-                    break;
-                  case "classMode.className":
-                    updateData.cntrClassCD = foundOption.value; // Chuyển thành cntrClassCD
-                    break;
-                  case "cargoType.description":
-                    updateData.cargoTypeCD = foundOption.value; // Chuyển thành cargoTypeCD
-                    break;
-                  case "dMethod.dMethodName":
-                    updateData.dMethodCD = foundOption.value; // Chuyển thành dMethodCD
-                    break;
-                  case "dMethodOut.dMethodName":
-                    updateData.dMethodOutCD = foundOption.value; // Chuyển thành dMethodOutCD
-                    break;
-                  case "dMode.cjModeName":
-                    updateData.cjModeCD = foundOption.value; // Chuyển thành cjModeCD
-                    break;
-                  case "dModeOut.cjModeName":
-                    updateData.cjModeOutCD = foundOption.value; // Chuyển thành cjModeOutCD
-                    break;
-                  case "hangngoaiMode.hangngoaiName":
-                    updateData.isLocal = foundOption.value; // Chuyển thành isLocal
-                    break;
-                }
-                // Xóa trường đã lồng nhau trong đối tượng (nếu cần thiết)
-                delete updateData[fieldName];
-              }
-            }
-          });
           updateData.shipKey = shipKey || null;
           updateData.shipYear = shipYear || null;
           await updateContainerLisstChage(row.id, updateData);
@@ -1519,15 +1337,11 @@ const ContainerListChange: React.FC = () => {
     }
   }, [
     shipYear,
-    cargoOptions,
+    editedRows,
+    fetchData,
+    t,
     changedValues,
-    cntrClassOptions,
-    editedRows.length,
-    hangNoiNgoaiOptions,
-    methodOptions,
-    modeOptions,
     shipKey,
-    stateModeOptions,
     validateRowData,
     mes,
   ]);
@@ -1828,7 +1642,6 @@ const ContainerListChange: React.FC = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
-              onCellEditingStarted={onCellEditingStarted}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}

@@ -24,7 +24,8 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 const DamageType: React.FC = () => {
   const t = useTranslations("DamageType"); // Use translations for ContainerStatus
@@ -129,13 +130,43 @@ const DamageType: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.gnrlCode !== event.data.gnrlCode
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
         );
-        updatedRows.push(event.data);
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.gnrlCode);
@@ -217,7 +248,9 @@ const DamageType: React.FC = () => {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.gnrlCode === row.gnrlCode && existingRow !== row
+            existingRow.gnrlCode === row.gnrlCode &&
+            !row.id &&
+            existingRow !== row
         )
       );
 
@@ -285,19 +318,15 @@ const DamageType: React.FC = () => {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow = {
-                gnrlType: "DCT",
-                gnrlCode: row.gnrlCode,
-                gnrlNm: row.gnrlNm,
-                damageChk: false,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
               };
-              await updateDmgCode(row.id, updatedRow);
+              await updateDmgCode(row.id, updateData);
             })
           );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -321,7 +350,7 @@ const DamageType: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -333,6 +362,7 @@ const DamageType: React.FC = () => {
       const newRows: dtoDmgCode[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           gnrlCode: "",
           gnrlNm: "",
           gnrlType: "DCT",
@@ -358,18 +388,29 @@ const DamageType: React.FC = () => {
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deleteDmgCode(data.id); // Xóa từng khách hàng dựa trên cusID
+            // Xóa thông qua API nếu có id
+            await deleteDmgCode(data.id);
+            fetchDataCus();
           }
+          // Remove from `rowData` by `unitKey`
+          const index = remainingRows.findIndex(
+            (row) => row.unitKey === data.unitKey
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+          // Remove from `editedRows` by `unitKey`
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.gnrlCode === row.gnrlCode)
-        );
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchDataCus();
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })

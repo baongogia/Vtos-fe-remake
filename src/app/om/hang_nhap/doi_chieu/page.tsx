@@ -1,5 +1,33 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { dtoReconcile } from "@/model/om/hang_nhap/Reconcile";
+import { getCntrSztpMap } from "@/services/ca/api";
+import { getListContainerExport } from "@/services/om/api";
+import {
+  getCargoTypeTable,
+  getCntrClass,
+  getDeliveryMethod,
+  getFPODTable,
+  getLocalSZPT,
+  getModeTable,
+  getOPR,
+  getPODTable,
+  getPORTCDTable,
+  getTransitMode,
+} from "@/services/selectTableApi";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Form, Radio } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,21 +35,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import { Form, Button, Radio, Col } from "antd";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import Cselect from "@/components/basicUI/Cselect";
-import InputShip from "@/components/chooseShip";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { toast } from "react-toastify";
-import { getListContainerExport } from "@/services/om/api";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-
 // Định nghĩa interface Reconcile
 interface FormValues {
   shipKeyFromForm?: string;
@@ -30,14 +45,108 @@ interface FormValues {
   oprCD?: string;
   status?: string;
 }
+interface ChangedValue {
+  mId: string; // id là kiểu number
+  data: { [key: string]: string }; // data là đối tượng chứa các trường với giá trị string
+}
+
 const Reconcile: React.FC = () => {
   const t = useTranslations("Reconcile");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
-  const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
+  const [rowData, setRowData] = useState<dtoReconcile[]>([]);
+  const isActionRef = useRef("");
   const gridRef = useRef<AgGridReact>(null);
+  const [fe] = useState([
+    { value: "F", label: "Full" },
+    { value: "E", label: "Empty" },
+  ]);
+  const [hangNoiNgoaiOptions] = useState([
+    { value: "L", label: "Hàng nội" },
+    { value: "F", label: "Hàng ngoại" },
+  ]);
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
+  const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
+  const [podOptions, setPodOptions] = useState<string[]>([]);
+  const [fPodOptions, setFPodOptions] = useState<string[]>([]);
+  const [cargoOptions, setCargoOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [modeOptions, setModeOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án
+  const [methodOptions, setMethodOptions] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án giao nhận
+  const [cntrClassOptions, setCntrClassOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [transitMode, setTransitModes] = useState<
+    { label: string; value: string }[]
+  >([]); //Phương án giao nhận
+  // load dữ liệu khóa ngoại lên table
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const searchOprFilter: any = [];
+      searchOprFilter.push({
+        key: "isOpr",
+        type: "=",
+        value: true,
+      });
+      const oprCd = await getOPR(searchOprFilter);
+      const options = oprCd.data.data.map((item: any) => item.cusCD);
+      // Ensure the special item is always included
+      setOprOptions(options);
+      const portCd = await getPORTCDTable();
+      const ports = portCd.data.map((item: any) => item.portCD);
+      setPortCDOptions(ports);
 
+      const pod = await getPODTable();
+      const pods = pod.data.map((item: any) => item.portCD);
+      setPodOptions(pods);
+
+      const fPod = await getFPODTable();
+      const fPods = fPod.data.map((item: any) => item.portCD);
+      setFPodOptions(fPods);
+
+      const cargoType = await getCargoTypeTable();
+      const cargoTypes = cargoType.data.data.map((item: any) => ({
+        label: item.description, // Hiển thị tên
+        value: item.code, // Lưu mã
+      }));
+      setCargoOptions(cargoTypes);
+      const mode = await getModeTable();
+      const modes = mode.data.data.map((item: any) => ({
+        label: item.cjModeName, // Hiển thị tên
+        value: item.cjModeCD, // Lưu mã
+      }));
+      setModeOptions(modes);
+
+      const method = await getDeliveryMethod();
+      const methods = method.data.data.map((item: any) => ({
+        label: item.dMethodName, // Hiển thị tên
+        value: item.dMethodCD, // Lưu mã
+      }));
+      setMethodOptions(methods);
+
+      const cntrClass = await getCntrClass();
+      const cntrClasss = cntrClass.data.data.map((item: any) => ({
+        label: item.className, // Hiển thị tên
+        value: item.classCode, // Lưu mã
+      }));
+      setCntrClassOptions(cntrClasss);
+
+      const transitMode = await getTransitMode();
+      const transitModes = transitMode.data.data.map((item: any) => ({
+        label: item.transitName, // Hiển thị tên
+        value: item.transitCD, // Lưu mã
+      }));
+      setTransitModes(transitModes);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
   // Fetch data
   const fetchDataCus = useCallback(
     async (
@@ -70,6 +179,219 @@ const Reconcile: React.FC = () => {
     []
   );
 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
+  const [localSztpOptions, setLocalSztpOptions] = useState<
+    { oprCD: string; localSztp: string }[]
+  >([]); // Lưu toàn bộ danh sách localSztp
+
+  useEffect(() => {
+    const fetchInitialLocalSztp = async () => {
+      try {
+        const response = await getLocalSZPT(); // Gọi API chỉ một lần
+        setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
+      } catch (error) {
+        console.error("Error fetching initial localSztp data:", error);
+      }
+    };
+
+    fetchAllOptions();
+    fetchInitialLocalSztp();
+  }, []); // Chỉ gọi một lần khi component được mount
+
+  const fetchFilteredLocalSZPTOptions = useCallback(
+    (oprCD: string) => {
+      if (!oprCD) return [];
+      return localSztpOptions
+        .filter((item) => item.oprCD === oprCD) // Lọc theo oprCD
+        .map((item) => item.localSztp); // Trả về danh sách localSztp
+    },
+    [localSztpOptions]
+  );
+  // Track value changes
+  const onCellValueChanged = useCallback(
+    async (event: CellValueChangedEvent) => {
+      const mId = event.data.mId; // Lấy id của dòng
+      const { data, newValue, api, node } = event;
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Update function to modify `changedValues` and `editedRows`
+      const updateRowChanges = (updatedData: Partial<any>) => {
+        // Update rowData
+        setRowData((prev) =>
+          prev.map((row) =>
+            row.mCntrNo === event.data.mCntrNo
+              ? { ...row, ...updatedData }
+              : row
+          )
+        );
+        // Update changedValues
+        setChangedValues((prev: any) => {
+          if (!mId) {
+            return prev;
+          }
+          const index = prev.findIndex((item: any) => item.mId === mId);
+          if (index !== -1) {
+            const updatedChanges = [...prev];
+            updatedChanges[index].data = {
+              ...updatedChanges[index].data,
+              ...updatedData,
+            };
+            return updatedChanges;
+          } else {
+            return [...prev, { mId, data: updatedData }];
+          }
+        });
+
+        // Refresh grid cells to reflect changes
+        api.refreshCells({
+          rowNodes: [node],
+          columns: Object.keys(updatedData),
+        });
+      };
+      if (
+        (fieldName === "mOprCD" || fieldName === "cOprCD") &&
+        event.oldValue !== newValue
+      ) {
+        try {
+          // Lấy danh sách localSztp dựa trên giá trị mới của oprCD
+          const options = await fetchFilteredLocalSZPTOptions(newValue);
+          const mLocalSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
+          const cLocalSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
+          if (options.length === 0) {
+            if (fieldName === "mOprCD") {
+              updateRowChanges({ mOprCD: newValue, mLocalSztp });
+            } else {
+              updateRowChanges({ cOprCD: newValue, cLocalSztp });
+            }
+
+            // Thêm "localSztp" vào danh sách lỗi
+            if (!mLocalSztp) {
+              toast.warning(
+                "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+              );
+              return;
+            }
+            toast.warning(
+              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+            );
+            return;
+          }
+          const rowIndex = event.rowIndex ?? -1; // Default to -1 if rowIndex is null
+          if (rowIndex !== -1) {
+            setRowOptions((prev) => ({
+              ...prev,
+              [rowIndex]: options,
+            }));
+          }
+          toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+        } catch (error) {
+          console.error("Lỗi khi lấy localSZPTOptions:", error);
+          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+        }
+      }
+
+      // }
+      if (
+        (fieldName === "mLocalSztp" || fieldName === "cLocalSztp") &&
+        newValue
+      ) {
+        const searchFilter = [
+          {
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: event.data.oprCD,
+          },
+          {
+            key: "localSztp",
+            type: FilterOperationType.IContains,
+            value: newValue,
+          },
+        ];
+
+        try {
+          const res = await getCntrSztpMap(searchFilter);
+          if (res.data.data.length <= 0) {
+            if (fieldName === "mLocalSztp") {
+              updateRowChanges({ mIsoSztp: null });
+            } else {
+              updateRowChanges({ cIsoSztp: null });
+            }
+
+            toast.warning("Kích cỡ nội bộ không tồn tại");
+            return;
+          }
+          const mIsoSztp = res.data.data[0]?.isoSztp || "";
+          const cIsoSztp = res.data.data[0]?.isoSztp || "";
+          if (fieldName === "mLocalSztp") {
+            updateRowChanges({ mIsoSztp });
+          } else {
+            updateRowChanges({ cIsoSztp });
+          }
+        } catch (error) {
+          console.error("Error validating localSztp:", error);
+          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
+        }
+      }
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!mId) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.mId === mId
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+              mId, // Always include mId
+              cId: data?.cId, // Include cId if available, default to null
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            {
+              mId,
+              data: {
+                [fieldName]: newValue,
+                mId, // Always include mId
+                cId: data?.cId || null,
+              },
+            },
+          ];
+        }
+      });
+    },
+    [fetchFilteredLocalSZPTOptions]
+  );
+  console.log(changedValues);
+
+  useEffect(() => {
+    const loadRowOptions = () => {
+      const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
+      for (let i = 0; i < rowData.length; i++) {
+        const row = rowData[i];
+        if (row.mOprCD) {
+          // Lọc cục bộ dựa trên dữ liệu đã tải
+          const options = fetchFilteredLocalSZPTOptions(row.mOprCD);
+          newRowOptions[i] = options; // Lưu các tùy chọn vào newRowOptions
+        } else {
+          newRowOptions[i] = []; // Nếu không có oprCD, sử dụng mảng rỗng
+        }
+      }
+      setRowOptions(newRowOptions); // Cập nhật trạng thái rowOptions
+    };
+
+    if (rowData.length > 0) {
+      loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
+    }
+  }, [rowData, fetchFilteredLocalSZPTOptions]); // Gồm cả rowData và hàm lọc trong dependencies
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = form.getFieldValue("shipKey");
     const matchOption = form.getFieldValue("matchOption");
@@ -177,49 +499,81 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: false,
-        field: "mOprID",
+        editable: true,
+        field: "mOprCD",
         headerName: t("operator"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mOprID",
-            "cOprID",
+            "mOprCD",
+            "cOprCD",
             matchOption,
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: oprOptions,
+          // allowAddOption: true, // Cho phép thêm option mới
+          onValueChange: () => {
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
       },
       {
-        editable: false,
-        field: "mLocalSZPT",
+        editable: true,
+        field: "mLocalSztp",
         headerName: t("size"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mLocalSZPT",
-            "cLocalSZPT",
+            "mLocalSztp",
+            "cLocalSztp",
             matchOption,
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: (params: any) => {
+          // Lấy tùy chọn của hàng hiện tại
+          const rowIndex = params.node.rowIndex;
+          return {
+            values: rowOptions[rowIndex] || [], // Nếu chưa có tùy chọn, trả về mảng rỗng
+            onValueChange: () => {
+              // setSelectedValue(newValue); // Lưu giá trị mới vào state
+              // Dừng chế độ chỉnh sửa khi giá trị được chọn
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
+            },
+          };
+        },
       },
       {
         editable: false,
-        field: "mISO_SZTP",
+        field: "mIsoSztp",
         headerName: t("isoSize"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mISO_SZTP",
-            "cISO_SZTP",
+            "mIsoSztp",
+            "cIsoSztp",
             matchOption,
             option
           );
         },
+        valueGetter: (params: any) => {
+          // Tự động cập nhật isoSztp dựa trên localSztp
+          return params.data.mLocalSztp ? params.data.mIsoSztp : null;
+        },
       },
       {
-        editable: false,
+        editable: true,
         field: "mStatus",
         headerName: t("status"),
         cellStyle: (params) => {
@@ -231,53 +585,73 @@ const Reconcile: React.FC = () => {
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: fe,
+        },
+        valueFormatter: (params) => {
+          const found = fe.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "mCMDWeight",
+        editable: true,
+        field: "mCmdWeight",
         headerName: t("cargoWeight"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCMDWeight",
-            "cCMDWeight",
+            "mCmdWeight",
+            "cCmdWeight",
             matchOption,
             option
           );
         },
       },
       {
-        editable: false,
-        field: "mcCangXD",
+        editable: true,
+        field: "mCCangXD",
         headerName: t("cCangXD"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mcCangXD",
-            "cPort_CD",
+            "mCCangXD",
+            "cPortCD",
             matchOption,
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: portCDOptions,
+        },
       },
       {
-        editable: false,
-        field: "mPOD",
+        editable: true,
+        field: "mPod",
         headerName: t("pod"),
         cellStyle: (params) => {
-          return applyTextColor(params, "mPOD", "cPOD", matchOption, option);
+          return applyTextColor(params, "mPod", "cPod", matchOption, option);
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: podOptions,
         },
       },
       {
-        editable: false,
-        field: "mFPOD",
+        editable: true,
+        field: "mFpod",
         headerName: t("fpod"),
         cellStyle: (params) => {
-          return applyTextColor(params, "mFPOD", "cFPOD", matchOption, option);
+          return applyTextColor(params, "mFpod", "cFpod", matchOption, option);
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: fPodOptions,
         },
       },
       {
-        editable: false,
+        editable: true,
         field: "mCntrClass",
         headerName: t("cntrClass"),
         cellStyle: (params) => {
@@ -289,51 +663,89 @@ const Reconcile: React.FC = () => {
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: cntrClassOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cntrClassOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "mDMethod_CD",
+        editable: true,
+        field: "mDMethodCD",
         headerName: t("dMethodCD"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mDMethod_CD",
-            "cDMethod_CD",
+            "mDMethodCD",
+            "cDMethodCD",
             matchOption,
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: methodOptions,
+        },
+        valueFormatter: (params) => {
+          const found = methodOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "mCJMode_CD",
+        editable: true,
+        field: "mCJModeCD",
         headerName: t("cjModeCD"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCJMode_CD",
-            "cCJMode_CD",
+            "mCJModeCD",
+            "cCJModeCD",
             matchOption,
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: modeOptions,
+        },
+        valueFormatter: (params) => {
+          const found = modeOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "mCARGO_TYPE",
+        editable: true,
+        field: "mCargoTypeCD",
         headerName: t("cargoType"),
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCARGO_TYPE",
-            "cCARGO_TYPE",
+            "mCargoTypeCD",
+            "cCargoTypeCD",
             matchOption,
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: cargoOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
+        editable: true,
         field: "mIsLocal",
         headerName: t("isLocal"),
         cellStyle: (params) => {
@@ -345,31 +757,41 @@ const Reconcile: React.FC = () => {
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: hangNoiNgoaiOptions,
+        },
+        valueFormatter: (params) => {
+          const found = hangNoiNgoaiOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "mCLASS",
+        editable: true,
+        field: "mClass",
         headerName: "CLASS",
         cellStyle: (params) => {
           return applyTextColor(
             params,
-            "mCLASS",
-            "cCLASS",
+            "mClass",
+            "cClass",
             matchOption,
             option
           );
         },
       },
       {
-        editable: false,
-        field: "mUNNO",
+        editable: true,
+        field: "mUnno",
         headerName: "UNNO",
         cellStyle: (params) => {
-          return applyTextColor(params, "mUNNO", "cUNNO", matchOption, option);
+          return applyTextColor(params, "mUnno", "cUnno", matchOption, option);
         },
       },
       {
-        editable: false,
+        editable: true,
         field: "mTemperature",
         headerName: t("temperature"),
         cellStyle: (params) => {
@@ -383,7 +805,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: false,
+        editable: true,
         field: "mTransist",
         headerName: t("transistCD"),
         cellStyle: (params) => {
@@ -395,128 +817,423 @@ const Reconcile: React.FC = () => {
             option
           );
         },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: transitMode,
+        },
+        valueFormatter: (params) => {
+          const found = transitMode.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
+        editable: true,
         field: "cCntrNo",
         headerName: t("cntrNo"),
         cellEditorParams: {
           maxLength: 11,
         },
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCntrNo",
+            "cCntrNo",
+            matchOption,
+            option
+          );
+        },
       },
       {
-        editable: false,
-        field: "cOprID",
+        editable: true,
+        field: "cOprCD",
         headerName: t("operator"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mOprCD",
+            "cOprCD",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: oprOptions,
+          // allowAddOption: true, // Cho phép thêm option mới
+          onValueChange: () => {
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
       },
       {
-        editable: false,
-        field: "cLocalSZPT",
+        editable: true,
+        field: "cLocalSztp",
         headerName: t("size"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mLocalSztp",
+            "cLocalSztp",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: (params: any) => {
+          // Lấy tùy chọn của hàng hiện tại
+          const rowIndex = params.node.rowIndex;
+          return {
+            values: rowOptions[rowIndex] || [], // Nếu chưa có tùy chọn, trả về mảng rỗng
+            onValueChange: () => {
+              // setSelectedValue(newValue); // Lưu giá trị mới vào state
+              // Dừng chế độ chỉnh sửa khi giá trị được chọn
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
+            },
+          };
+        },
       },
       {
         editable: false,
-        field: "cISO_SZTP",
+        field: "cIsoSztp",
         headerName: t("isoSize"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mIsoSztp",
+            "cIsoSztp",
+            matchOption,
+            option
+          );
+        },
+        valueGetter: (params: any) => {
+          // Tự động cập nhật isoSztp dựa trên localSztp
+          return params.data.cLocalSztp ? params.data.cIsoSztp : null;
+        },
       },
       {
-        editable: false,
+        editable: true,
         field: "cStatus",
         headerName: t("status"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mStatus",
+            "cStatus",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: fe,
+        },
+        valueFormatter: (params) => {
+          const found = fe.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "cCMDWeight",
+        editable: true,
+        field: "cCmdWeight",
         headerName: t("cmdWeight"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCmdWeight",
+            "cCmdWeight",
+            matchOption,
+            option
+          );
+        },
       },
       {
-        editable: false,
-        field: "cPort_CD",
+        editable: true,
+        field: "cPortCD",
         headerName: t("cCangXD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCCangXD",
+            "cPortCD",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: portCDOptions,
+        },
       },
       {
-        editable: false,
-        field: "cPOD",
+        editable: true,
+        field: "cPod",
         headerName: t("pod"),
+        cellStyle: (params) => {
+          return applyTextColor(params, "mPod", "cPod", matchOption, option);
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: podOptions,
+        },
       },
       {
-        editable: false,
-        field: "cFPOD",
+        editable: true,
+        field: "cFpod",
         headerName: t("fpod"),
+        cellStyle: (params) => {
+          return applyTextColor(params, "mFpod", "cFpod", matchOption, option);
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: fPodOptions,
+        },
       },
       {
-        editable: false,
+        editable: true,
         field: "cCntrClass",
         headerName: t("cntrClass"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCntrClass",
+            "cCntrClass",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: cntrClassOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cntrClassOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "cDMethod_CD",
+        editable: true,
+        field: "cDMethodCD",
         headerName: t("dMethodCD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mDMethodCD",
+            "cDMethodCD",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: methodOptions,
+        },
+        valueFormatter: (params) => {
+          const found = methodOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "cCJMode_CD",
+        editable: true,
+        field: "cCJModeCD",
         headerName: t("cjModeCD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCJModeCD",
+            "cCJModeCD",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: modeOptions,
+        },
+        valueFormatter: (params) => {
+          const found = modeOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "cCARGO_TYPE",
+        editable: true,
+        field: "cCargoTypeCD",
         headerName: t("cargoType"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mCargoTypeCD",
+            "cCargoTypeCD",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: cargoOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cargoOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
+        editable: true,
         field: "cIsLocal",
         headerName: t("isLocal"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mIsLocal",
+            "cIsLocal",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: hangNoiNgoaiOptions,
+        },
+        valueFormatter: (params) => {
+          const found = hangNoiNgoaiOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
-        editable: false,
-        field: "cCLASS",
+        editable: true,
+        field: "cClass",
         headerName: "CLASS",
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mClass",
+            "cClass",
+            matchOption,
+            option
+          );
+        },
       },
       {
-        editable: false,
-        field: "cUNNO",
+        editable: true,
+        field: "cUnno",
         headerName: "UNNO",
+        cellStyle: (params) => {
+          return applyTextColor(params, "mUnno", "cUnno", matchOption, option);
+        },
       },
       {
-        editable: false,
+        editable: true,
         field: "cTemperature",
         headerName: t("temperature"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mTemperature",
+            "cTemperature",
+            matchOption,
+            option
+          );
+        },
       },
       {
-        editable: false,
+        editable: true,
         field: "cTransist",
         headerName: t("transistCD"),
+        cellStyle: (params) => {
+          return applyTextColor(
+            params,
+            "mTransist",
+            "cTransist",
+            matchOption,
+            option
+          );
+        },
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: transitMode,
+        },
+        valueFormatter: (params) => {
+          const found = transitMode.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
       },
-      // Another
-      // editable:false,
-      // fields
-      // { field: "cTerm", headerName: t("cTerm") },
-      // { field: "cbo_cIsLocal", headerName: t("cbo_cIsLocal") },
-      // { field: "cbo_cCARGO_TYPE", headerName: t("cbo_cCARGO_TYPE") },
-      // { field: "cbo_cCJMode_CD", headerName: t("cbo_cCJMode_CD") },
-      // { field: "cbo_cDMethod_CD", headerName: t("cbo_cDMethod_CD") },
-      // { field: "cbo_cCntrClass", headerName: t("cbo_cCntrClass") },
-      // { field: "cbo_mTransist", headerName: t("cbo_mTransist") },
-      // { field: "cbo_mIsLocal", headerName: t("cbo_mIsLocal") },
-      // { field: "cbo_mCARGO_TYPE", headerName: t("cbo_mCARGO_TYPE") },
-      // { field: "mTerm", headerName: t("term") },
-      // { field: "cbo_mCntrClass", headerName: t("cbo_mCntrClass") },
-      // { field: "cbo_mDMethod_CD", headerName: t("cbo_mDMethod_CD") },
-      // { field: "cbo_mCJMode_CD", headerName: t("cbo_mCJMode_CD") },
-      // { field: "cbo_cTransist", headerName: t("cbo_cTransist") },
-      // { field: "mrowguid", headerName: t("mrowguid") },
-      // { field: "crowguid", headerName: t("crowguid") },
-      // { field: "mSealNo", headerName: t("mSealNo") },
-      // { field: "mSealNo1", headerName: t("mSealNo1") },
-      // { field: "mSealNo2", headerName: t("mSealNo2") },
-      // { field: "mHIns_CD", headerName: t("mHIns_CD") },
-      // { field: "mBLNo", headerName: t("mBLNo") },
-      // { field: "cCMStatus", headerName: t("cCMStatus") },
     ],
-    [t, matchOption, option, applyTextColor]
+    [
+      t,
+      matchOption,
+      option,
+      applyTextColor,
+      hangNoiNgoaiOptions,
+      podOptions,
+      portCDOptions,
+      fPodOptions,
+      cargoOptions,
+      transitMode,
+      modeOptions,
+      methodOptions,
+      fe,
+      oprOptions,
+      cntrClassOptions,
+      rowOptions,
+    ]
   );
+
+  const onSave = useCallback(async () => {
+    try {
+      await Promise.all(
+        changedValues.map(async (row: any) => {
+          const updateData: any = {
+            ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+          };
+
+          // Kiểm tra nếu không có bất kỳ thuộc tính nào bắt đầu bằng "m"
+          const hasMKeys = Object.keys(row.data).some(
+            (key) => key.startsWith("m") && key !== "mId"
+          );
+          if (!hasMKeys) {
+            delete updateData.mId; // Xóa `mId` nếu không có thuộc tính khác bắt đầu bằng "m"
+          }
+
+          // Kiểm tra nếu không có bất kỳ thuộc tính nào bắt đầu bằng "c"
+          const hasCKeys = Object.keys(row.data).some(
+            (key) => key.startsWith("c") && key !== "cId"
+          );
+          if (!hasCKeys) {
+            delete updateData.cId; // Xóa `cId` nếu không có thuộc tính khác bắt đầu bằng "c"
+          }
+
+          console.log(updateData);
+
+          // await updateListContainerExport(row.id, updateData);
+        })
+      );
+      toast.success(
+        mes("success.customersUpdated", { count: changedValues.length })
+      );
+
+      isActionRef.current = "action";
+      setChangedValues([]);
+      fetchDataCus();
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.message || error.message || "Unknown error";
+      toast.error(mes("error.processingRows", { error: errorMessage }));
+    }
+  }, [mes, fetchDataCus, changedValues]);
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -652,6 +1369,8 @@ const Reconcile: React.FC = () => {
             <div
               style={{
                 marginBottom: 12,
+                display: "flex",
+                justifyContent: "space-between",
               }}
             >
               <InputSearch
@@ -659,11 +1378,17 @@ const Reconcile: React.FC = () => {
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
               />
+              <ActionButtons
+                onAdd={() => {}}
+                onDelete={() => {}}
+                onSave={onSave}
+              />
             </div>
 
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
+              onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={10}
               columnFlex={0}

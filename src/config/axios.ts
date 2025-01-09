@@ -46,6 +46,13 @@ api.interceptors.request.use(
     }
     config.headers.Authorization = `Bearer ${token}`;
     config.headers["X-Tenant-ID"] = "ITC";
+    // Check if it's a GET request and add default params
+    if (config.method?.toUpperCase() === "GET") {
+      config.params = {
+        ...config.params,
+        limit: process.env.NEXT_PUBLIC_LIMIT_QUERY, // Default limit for GET requests
+      };
+    }
     return config;
   },
   function (error) {

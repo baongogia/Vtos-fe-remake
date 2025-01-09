@@ -25,8 +25,9 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 const Operator: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -128,12 +129,41 @@ const Operator: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.id !== event.data.id);
-        updatedRows.push(event.data);
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
 
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.cusCD);
         const duplicates = allCusIDs.filter(
@@ -144,7 +174,10 @@ const Operator: React.FC = () => {
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+          });
         }
         return updatedRows;
       });
@@ -267,7 +300,7 @@ const Operator: React.FC = () => {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.cusCD === row.cusCD && existingRow !== row
+            existingRow.cusCD === row.cusCD && !row.id && existingRow !== row
         )
       );
 
@@ -296,10 +329,8 @@ const Operator: React.FC = () => {
       try {
         // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
         const invalidRows = editedRows.filter((row) => !validateRowData(row));
-
         if (invalidRows.length > 0) {
           toast.error(mes("error.invalidData"));
-
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
@@ -318,6 +349,7 @@ const Operator: React.FC = () => {
               const filteredRow = Object.fromEntries(
                 Object.entries(row).filter(([_, value]) => value !== "")
               ) as dtoCustomer;
+              delete filteredRow.unitKey; // Không gửi unitKey lên server
               await addCustomer(filteredRow);
             })
           );
@@ -329,30 +361,15 @@ const Operator: React.FC = () => {
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
           await Promise.all(
-            updatedRows.map(async (row: any) => {
-              // Define `row` with the required fields for update
-              const updatedRow = {
-                cusCD: row.cusCD,
-                cusName: row.cusName || "",
-                vat: row.vat || "",
-                tel: row.tel || "",
-                fax: row.fax || "",
-                address: row.address || "",
-                email: row.email || "",
-                isOwner: row.isOwner || false,
-                isLogis: row.isLogis || false,
-                isTrans: row.isTrans || false,
-                isOther: row.isOther || false,
-                isActive: row.isActive || (true && false),
-                isAgency: row.isAgency || true,
-                isOpr: row.isOpr || false,
-                paymentType: row.paymentType || null,
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data,
               };
-              await updateCustomer(row.id, updatedRow);
+              await updateCustomer(row.id, updateData);
             })
           );
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -376,7 +393,7 @@ const Operator: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, t]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -388,6 +405,7 @@ const Operator: React.FC = () => {
       const newRows: dtoCustomer[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
           cusCD: "",
           cusName: "",
           vatCD: "",
@@ -413,7 +431,7 @@ const Operator: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, t]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -441,6 +459,9 @@ const Operator: React.FC = () => {
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
@@ -452,7 +473,7 @@ const Operator: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {

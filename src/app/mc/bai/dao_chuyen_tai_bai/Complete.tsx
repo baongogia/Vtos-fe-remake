@@ -17,7 +17,7 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CcheckBox from "@/components/basicUI/CcheckBox";
-import "./index.scss";
+import "@/app/globals.css";
 
 // Định nghĩa interface Complete
 export interface Complete {

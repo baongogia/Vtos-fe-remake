@@ -124,7 +124,9 @@ function ChassisProductivity() {
                     height: "57px",
                   }}
                 >
-                  <Col span={4}>
+                  <Col
+                    style={{ transform: "translateX(20px)", width: "27.7%" }}
+                  >
                     <InputShip />
                   </Col>
                 </Row>
@@ -141,6 +143,7 @@ function ChassisProductivity() {
                       </Col>
                       <Col className="gutter-row" span={11}>
                         <Form.Item
+                          style={{ margin: 0 }}
                           name="fromDate"
                           rules={[
                             ({ getFieldValue }) => ({
@@ -174,6 +177,7 @@ function ChassisProductivity() {
                       </Col>
                       <Col className="gutter-row" span={11}>
                         <Form.Item
+                          style={{ margin: 0 }}
                           name="toDate"
                           rules={[
                             ({ getFieldValue }) => ({
@@ -216,7 +220,7 @@ function ChassisProductivity() {
                         </div>
                       </Col>
                       <Col className="gutter-row" span={11}>
-                        <Form.Item name="month">
+                        <Form.Item name="month" style={{ margin: 0 }}>
                           <Cselect
                             label="Chọn tháng"
                             style={{ width: "100%", height: "36px" }}
@@ -240,7 +244,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row" span={11}>
-                        <Form.Item name="year">
+                        <Form.Item name="year" style={{ margin: 0 }}>
                           <CdatePicker
                             placeholder="Năm"
                             label="Chọn năm"
@@ -256,7 +260,7 @@ function ChassisProductivity() {
                   <div className="container__section2">
                     <Row gutter={12} className="rows">
                       <Col className="gutter-row" span={6}>
-                        <Form.Item>
+                        <Form.Item style={{ margin: 0 }}>
                           <Cselect
                             label={t("isoSztp")}
                             style={{
@@ -267,7 +271,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row" span={6}>
-                        <Form.Item>
+                        <Form.Item style={{ margin: 0 }}>
                           <Cselect
                             label={t("cargoType")}
                             style={{
@@ -278,7 +282,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row" span={6}>
-                        <Form.Item>
+                        <Form.Item style={{ margin: 0 }}>
                           <Cselect
                             label={t("jobType")}
                             style={{
@@ -289,7 +293,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row" span={6}>
-                        <Form.Item>
+                        <Form.Item style={{ margin: 0 }}>
                           <Cselect
                             label={t("status")}
                             style={{
@@ -307,7 +311,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row col-space" span={6}>
-                        <Form.Item>
+                        <Form.Item style={{ margin: 0 }}>
                           <Cselect
                             mode="multiple"
                             style={{ width: "100%", height: "36px" }}
@@ -335,7 +339,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row col-space" span={6}>
-                        <Form.Item>
+                        <Form.Item style={{ margin: 0 }}>
                           <Cselect
                             label={t("oprCD")}
                             style={{
@@ -346,7 +350,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row col-space" span={6}>
-                        <Form.Item>
+                        <Form.Item style={{ margin: 0 }}>
                           <Cselect
                             label={t("deliveryMethod")}
                             style={{
@@ -365,6 +369,7 @@ function ChassisProductivity() {
                             border: "1px solid #EFB008",
                             borderRadius: "4px",
                             fontWeight: "bold",
+                            width: "100%",
                             backgroundColor: "white",
                             color: "#EFB008",
                             whiteSpace: "nowrap",

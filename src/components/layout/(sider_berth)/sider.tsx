@@ -57,7 +57,6 @@ interface MenuMapping {
 interface SiderMainProps {
   collapsed: boolean;
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
-  clearShipInfo: () => void;
 }
 
 // const jsonData = {
@@ -137,11 +136,9 @@ interface SiderMainProps {
 const SiderBerth: React.FC<SiderMainProps> = ({
   collapsed,
   setCollapsed,
-  clearShipInfo,
 }: {
   collapsed: boolean;
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
-  clearShipInfo: () => void;
 }) => {
   const t = useTranslations("SiderBerth");
   const selectSider = useSelector(selectPermissions);
@@ -284,13 +281,11 @@ const SiderBerth: React.FC<SiderMainProps> = ({
     localStorage.setItem(`activeIndex_${key}`, "0");
     const storageEvent = new Event("localStorageUpdate");
     window.dispatchEvent(storageEvent);
-    clearShipInfo(); // Xóa thông tin tàu hiện tại
   };
   const handleCategoryClick = (key: string) => {
     setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
     // localStorage.removeItem(`activeIndex_${key}`);
     // Xóa activeIndex liên quan
-    clearShipInfo(); // Xóa thông tin tàu hiện tại
   };
 
   return (

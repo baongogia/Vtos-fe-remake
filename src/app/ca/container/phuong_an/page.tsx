@@ -5,7 +5,6 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoMethodDelivery } from "@/model/ca/container/method";
-import { ChangedValue } from "@/model/dtoUpdate";
 import {
   addMethodDelivery,
   deteleMethodDelivery,
@@ -19,7 +18,8 @@ import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 // Define the interface for your dtoMethodDelivery data
 
@@ -114,8 +114,8 @@ function InfoMethod() {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
@@ -171,6 +171,7 @@ function InfoMethod() {
     },
     [rowData]
   );
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -273,7 +274,9 @@ function InfoMethod() {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.cjModeCD === row.cjModeCD && existingRow !== row
+            existingRow.cjModeCD === row.cjModeCD &&
+            !row.id &&
+            existingRow !== row
         )
       );
 
@@ -326,6 +329,7 @@ function InfoMethod() {
               const filteredRow = Object.fromEntries(
                 Object.entries(row).filter(([value]) => value !== "")
               ) as dtoMethodDelivery;
+              delete filteredRow.unitKey;
               await addMethodDelivery(filteredRow);
             })
           );
@@ -370,7 +374,7 @@ function InfoMethod() {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -382,6 +386,7 @@ function InfoMethod() {
       const newRows: dtoMethodDelivery[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           cjModeCD: "",
           cjModeName: "",
           cntrClass: "2",
@@ -433,6 +438,9 @@ function InfoMethod() {
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
@@ -444,7 +452,7 @@ function InfoMethod() {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

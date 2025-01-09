@@ -4,13 +4,14 @@ export interface classMode {
 }
 
 export interface dtoMnfLd {
+  unitKey?: string;
   pol?: string | null;
-  id?: number | null;
+  id?: string | null;
   code?: number;
   quantity: number;
   shipKey?: string | null;
   shipCD?: string | null;
-  shipYear?: number | null;
+  shipYear?: string | null;
   shipVoy?: string | null;
   cntrClass: string;
   cntrNo: string;
@@ -20,8 +21,8 @@ export interface dtoMnfLd {
   fpod?: string | null;
   blNo?: string | null;
   cusCD?: string | null;
-  cWeight?: number | null;
-  cmdWeight?: number | null;
+  cWeight?: string | null;
+  cmdWeight?: string | null;
   cmdCD?: string | null;
   status?: string | null;
   oprCD?: string | null;
@@ -51,7 +52,7 @@ export interface dtoMnfLd {
   sttMnf?: string | null;
   terminalCD: string;
   transistCD: string;
-  vent?: number | null;
+  vent?: string | null;
   ventUnit?: string | null;
   hInsCD: string;
   vgm?: boolean | null;

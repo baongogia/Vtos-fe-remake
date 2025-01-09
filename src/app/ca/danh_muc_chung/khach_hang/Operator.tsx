@@ -25,8 +25,9 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 const Operator: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -233,12 +234,43 @@ const Operator: React.FC = () => {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
   }, [duplicateCusIDs, validationErrors]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.id !== event.data.id);
-        updatedRows.push(event.data);
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
 
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
         // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.cusCD);
         const duplicates = allCusIDs.filter(
@@ -278,7 +310,7 @@ const Operator: React.FC = () => {
         const duplicateRows = uniqueEditedRows.filter((row) =>
           rowDataTemp.some(
             (existingRow) =>
-              existingRow.cusCD === row.cusCD && existingRow !== row
+              existingRow.cusCD === row.cusCD && !row.id && existingRow !== row
           )
         );
         if (duplicateRows.length > 0) {
@@ -306,7 +338,6 @@ const Operator: React.FC = () => {
         try {
           // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
           const invalidRows = editedRows.filter((row) => !validateRowData(row));
-
           if (invalidRows.length > 0) {
             // toast.error(t("error.invalidData"));
             // Đánh dấu lỗi cho các dòng không hợp lệ
@@ -327,6 +358,7 @@ const Operator: React.FC = () => {
                 const filteredRow = Object.fromEntries(
                   Object.entries(row).filter(([_, value]) => value !== "")
                 ) as dtoCustomer;
+                delete filteredRow.unitKey; // Không gửi unitKey lên server
                 await addCustomer(filteredRow);
               })
             );
@@ -334,41 +366,18 @@ const Operator: React.FC = () => {
               t("success.newCustomersAdded", { count: newRows.length })
             );
           }
-
           // Xử lý cập nhật các hàng đã có
           if (updatedRows.length > 0) {
             await Promise.all(
-              updatedRows.map(async (row: any) => {
-                // Define `row` with the required fields for update
-                const updatedRow: dtoCustomer = {
-                  cusCD: row.cusCD,
-                  cusName: row.cusName || null,
-                  vatCD: row.vatCD || null,
-                  tel: row.tel || null,
-                  fax: row.fax || null,
-                  address: row.address || null,
-                  email: row.email || null,
-                  isOwner: row.isOwner || false,
-                  isLogis: row.isLogis || false,
-                  isTrans: row.isTrans || false,
-                  isOther: row.isOther || false,
-                  isActive: row.isActive || (true && false),
-                  isAgency: row.isAgency || false,
-                  isOpr: row.isOpr || true,
-                  paymentType: row.paymentType || null,
+              changedValues.map(async (row: any) => {
+                const updateData: any = {
+                  ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
                 };
-
-                // Remove properties with `null` values
-                Object.keys(updatedRow).forEach((key) => {
-                  if (updatedRow[key as keyof dtoCustomer] === null) {
-                    delete updatedRow[key as keyof dtoCustomer];
-                  }
-                });
-                await updateCustomer(row.id, updatedRow);
+                await updateCustomer(row.id, updateData);
               })
             );
             toast.success(
-              t("success.customersUpdated", { count: updatedRows.length })
+              t("success.customersUpdated", { count: changedValues.length })
             );
           }
 
@@ -392,7 +401,7 @@ const Operator: React.FC = () => {
         toast.info(t("info.noChanges"));
       }
     }
-  }, [editedRows, rowDataTemp, validateRowData, t]);
+  }, [editedRows, rowDataTemp, validateRowData, changedValues, t]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -404,6 +413,7 @@ const Operator: React.FC = () => {
       const newRows: dtoCustomer[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
           cusCD: "",
           cusName: "",
           vatCD: "",
@@ -450,16 +460,20 @@ const Operator: React.FC = () => {
             await deteleCustomer(data.id);
             fetchDataCus();
           }
-          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          // Remove from `rowData` by `unitKey`
           const index = remainingRows.findIndex(
-            (row) => row.cusCD === data.cusCD
+            (row) => row.unitKey === data.unitKey
           );
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+          // Remove from `editedRows` by `unitKey`
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
         setRowData(remainingRows);
-        toast.success(t("success.rowsDeleted"));
+        toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -468,7 +482,7 @@ const Operator: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {

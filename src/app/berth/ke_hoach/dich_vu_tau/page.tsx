@@ -1,248 +1,679 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import Cselect from "@/components/basicUI/Cselect";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Col, Row } from "antd";
-import TextArea from "antd/es/input/TextArea";
+import { dtoUpdateVesselService, dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import { getService, getSolution, updateService } from "@/services/berth/api";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Form, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { BiTrash } from "react-icons/bi";
-import { IoMdSave } from "react-icons/io";
+import { toast } from "react-toastify";
+import "./index.scss";
+import { getModeTable } from "@/services/selectTableApi";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { addNoticeVesselServiceDtl } from "@/services/ca/api";
+import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
+import CTextAreaLabel from "@/components/basicUI/CTextArea";
 
 function TrainService() {
   const t = useTranslations("TrainService");
-  const columnDefs = [
-    {
-      headerName: t("solution"),
-      field: "solution",
-      sortable: true,
-      filter: true,
-    },
-    {
-      headerName: t("quantity"),
-      field: "quantity",
-      sortable: true,
-      filter: true,
-    },
-  ];
+  const mes = useTranslations("HandleNotion");
+  const [noticeVesselServiceCD, setNoticeVesselServiceCD] = useState("");
+  const [shipKey, setShipKey] = useState("");
+  const [dichvutauCD, setDichvutauCD] = useState("");
+  const [serviceForm] = Form.useForm();
+  const [shipInforForm] = Form.useForm();
+  const [isClient, setIsClient] = useState(false);
+  const gridRef = useRef<AgGridReact>(null);
+  const [ship, setShip] = useState<dtoVesselService>();
+  const [methodOptions, setMethodOptions] = useState<string[]>([]);
+  const [selectedValue, setSelectedValue] = useState<string>("");
+  const [rowData, setRowData] = useState<any[]>([]);
+  // const [editedRows, setEditedRows] = useState<any[]>([]);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [selectedSolution, setSelectedSolution] = useState("");
+  // const [selectedShip, setSelectedShip] = useState<dtoVesselSchedule>();
+  // const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  // const [rowStatus, setRowStatus] = useState<
+  //   Map<string, { isSaved: boolean; isError: boolean }>
+  // >(new Map());
+  // const [editedRows, setEditedRows] = useState<dtoNoticeVesselServiceDtl[]>([]); // Track các dòng đã được chỉnh sửa
+  // const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  // const [RCBCheckbox, setRCBCheckbox] = useState(false);
 
-  const rowData = [
-    { solution: "CƯỚC TÀU LAI DẮT", quantity: "2" },
-    { solution: "CƯỚC MỞ NẮP HẦM HÀNG", quantity: "2" },
-    { solution: "CƯỚC BUỘC CỞI DÂY", quantity: "2" },
-  ];
+  const fetchAllOptions = useCallback(async () => {
+    try {
+      const solu = await getModeTable();
+      const solus = solu.data.data.map((item: any) => item.cjModeName);
+      const enhancedPod = ["", ...solus];
+      setMethodOptions(enhancedPod);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
+
+  const fetchOptions = useCallback(
+    async (selectedValue: string) => {
+      try {
+        const searchFilter: any = [];
+        if (selectedValue)
+          searchFilter.push({
+            key: "cjModeName",
+            type: FilterOperationType.IContains,
+            value: selectedValue,
+          });
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    },
+    [selectedValue]
+  );
+
+  useEffect(() => {
+    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
+  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
+
+  const fetchDataCus = useCallback(
+    async (shipKey?: string, cjModeCD?: string) => {
+      // if (!shipKey) {
+      //   toast.warning(mes("warning.selectShipFirst"), { toastId: "selectShipFirst" });
+      //   return;
+      // }
+      try {
+        const searchFilter: any = [{ key: "shipKey", type: "ilike", value: shipKey }];
+        if (cjModeCD) {
+          searchFilter.push({
+            key: "cjModeName",
+            type: FilterOperationType.IContains,
+            value: cjModeCD,
+          });
+          setSelectedSolution(cjModeCD);
+        }
+        const res = await getService(shipKey);
+        if (res.data) {
+          const data = res.data;
+          if (!Array.isArray(data)) {
+            const formattedShip = {
+              id: data?.id,
+              noticeVesselServiceCD: data?.noticeVesselServiceCD,
+              shipKey: data?.shipKey,
+              nationCD: data?.nationCD,
+              tName: data?.tName,
+              agency: data?.agency || "",
+              eta: data?.eta || "",
+              nLoa: data?.nLoa || "",
+              nGrt: data?.nGrt || "",
+              nDwt: data?.nDwt || "",
+              atwd: data?.atwd || "",
+              atwl: data?.atwl || "",
+              atcd: data?.atcd || "",
+              atcl: data?.atcl || "",
+            };
+            setShip(formattedShip);
+            setNoticeVesselServiceCD(formattedShip.noticeVesselServiceCD);
+            setShipKey(formattedShip.shipKey);
+            setDichvutauCD(formattedShip.id);
+            const resSolution = await getSolution(formattedShip.noticeVesselServiceCD);
+            setRowData(resSolution.data.data);
+          } else {
+            toast.error(mes("error.undefineCtn"));
+          }
+        } else {
+          toast.error(mes("error.serverInfor"));
+        }
+        console.log("noticeVesselServiceCD" + noticeVesselServiceCD);
+        console.log("shipKey" + shipKey);
+
+        fetchAllOptions();
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching customer data");
+      }
+    },
+    [mes]
+  );
+
+  // Handle selected rows
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      const { id } = event.data;
+      const fieldName: string = event.colDef.field || "";
+      const newValue = event.newValue;
+  
+      if (fieldName === "cjModeName") {
+        const isValidOption = methodOptions.includes(newValue);
+        if (!isValidOption) {
+          toast.warning("Invalid solution. Please select a valid option.");
+          setRowData((prev) =>
+            prev.map((row) =>
+              row.id === id ? { ...row, cjModeName: event.oldValue } : row
+            )
+          );
+          return;
+        }
+  
+        const isDuplicate = rowData.some(
+          (row) => row.cjModeName === newValue && row.id !== id
+        );
+        if (isDuplicate) {
+          toast.warning("Solution is duplicated. Please choose a unique one.");
+          setRowData((prev) =>
+            prev.map((row) =>
+              row.id === id ? { ...row, cjModeName: event.oldValue } : row
+            )
+          );
+          return;
+        }
+      }
+  
+      if (fieldName === "cjModeSL") {
+        if (isNaN(newValue) || newValue < 0) {
+          toast.warning("Quantity must be a valid positive number.");
+          setRowData((prev) =>
+            prev.map((row) =>
+              row.id === id ? { ...row, cjModeSL: event.oldValue } : row
+            )
+          );
+          return;
+        }
+      }
+  
+      // Update the form state instead of just the table
+      serviceForm.setFieldsValue({
+        [fieldName]: newValue,
+      });
+  
+      // Update the rowData to reflect changes visually on the table
+      setRowData((prev) =>
+        prev.map((row) =>
+          row.id === id ? { ...row, [fieldName]: newValue } : row
+        )
+      );
+    },
+    [methodOptions, rowData, serviceForm]
+  );
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        headerName: t("solution"),
+        field: "cjModeName",
+        sortable: true,
+        editable: (params: any) => !params.data.id,
+        cellEditor: SearchableSelectCellEditor,
+        cellEditorParams: {
+          values: methodOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue);
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
+        },
+        filter: true,
+      },
+      {
+        headerName: t("quantity"),
+        field: "cjModeSL",
+        sortable: true,
+        editable: true,
+        filter: true,
+      },
+    ],
+    [
+      t,
+      methodOptions,
+    ]
+  );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
+    serviceForm.setFieldsValue({ shipKey: selectedShip.shipKey });
+    shipInforForm.setFieldsValue(selectedShip); // Đồng bộ cả form shipInforForm
+  };
+
+  const [createdAtCheck, setDateChecks] = useState({
+    createdAt: false,
+  });
+
+  const handleDateChange = (key: keyof typeof createdAtCheck) => {
+    if (key === "createdAt") {
+      const allSelected = !createdAtCheck.createdAt;
+      setDateChecks({
+        createdAt: allSelected,
+      });
+    }
+  };
+
+  const handleQuery = () => {
+    // Lấy giá trị cntrNo từ form
+    const shipKey = serviceForm.getFieldValue("shipKey");
+
+    if (shipKey) {
+      // Gọi API hoặc logic xử lý với giá trị shipKey
+      fetchDataCus(shipKey, noticeVesselServiceCD);
+      console.log(shipInforForm);
+
+    } else {
+      toast.error("Please enter container number");
+    }
+  };
+
+  // Thêm Modal để nhập số dòng mới
+  const addRow = useCallback(() => {
+    setIsModalVisible(true); // Hiển thị modal
+  }, []);
+
+  // Xử lý khi nhấn OK trên Modal
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: any[] = [];
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          noticeVesselServiceCD: noticeVesselServiceCD,
+          cjModeName: "",
+          cjModeSL: 0,
+          cjModeCD: selectedSolution,
+          isNew: true, // Đánh dấu là dòng mới
+        });
+      }
+      setRowData((prev) => [...newRows, ...prev]); // Thêm dòng mới vào dữ liệu hiện tại
+      setIsModalVisible(false);
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+    } else {
+      toast.error(mes("error.invalidRowCount"));
+    }
+  }, [newRowsCount, noticeVesselServiceCD, mes, selectedSolution]);
+
+  // Xử lý khi nhấn Cancel trên Modal
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false); // Đóng modal
+  }, []);
+
+  useEffect(() => {
+    if (ship && shipInforForm) {
+      shipInforForm.setFieldsValue(ship); // Đồng bộ dữ liệu từ `ship` vào form
+      console.log("Ship info updated in form:", ship); // Debug thông tin ship
+    }
+  }, [ship, shipInforForm]);
+
+  const onSave = useCallback(async () => {
+    const newRows = rowData.filter((row) => row.isNew); // Lấy các dòng mới
+    const formValues = serviceForm.getFieldsValue();
+  const { roiCauRaPhao, filterDateRange, note } = formValues;
+
+  // Chuyển đổi từ filterDateRange thành định dạng Date nếu có
+  let fromDate = undefined;
+  let toDate = undefined;
+  if (filterDateRange && filterDateRange[0] && filterDateRange[1]) {
+    fromDate = filterDateRange[0].toISOString();
+    toDate = filterDateRange[1].toISOString();
+  }
+  const roiCauRaPhaoBoolean = !!roiCauRaPhao;
+
+  const dto: dtoUpdateVesselService = {
+    shipKey: shipKey,
+    roiCauRaPhao: roiCauRaPhaoBoolean,
+    note,
+    fromDate,
+    toDate,
+  };
+  
+    try {
+      // Xử lý thêm mới (POST)
+      if (newRows.length > 0) {
+        await Promise.all(
+          newRows.map(async (row) => {
+            const filteredRow = { ...row }; // Tạo bản sao
+            delete filteredRow.isNew; // Xóa thuộc tính isNew
+            await addNoticeVesselServiceDtl(filteredRow); // API thêm mới
+          })
+        );
+        toast.success(mes("success.addedRows", { count: newRows.length }));
+      }
+
+      // Giả sử bạn có API cập nhật thông tin này
+      await updateService(dichvutauCD, dto); // Lấy id của dòng đầu tiên để update (hoặc có thể xử lý riêng nếu cần)
+
+      // Hiển thị thông báo thành công
+      if (roiCauRaPhaoBoolean && fromDate && toDate) {
+        toast.success(`Đã đăng ký rời tàu ra phao từ ngày ${fromDate} tới ${toDate}`);
+      }
+
+      // Làm mới dữ liệu sau khi lưu
+      setRowData((prevRowData) =>
+        prevRowData.map((row) => ({
+          ...row,
+          isNew: false, // Xóa trạng thái isNew sau khi lưu
+        }))
+      );
+      fetchDataCus(); // Làm mới dữ liệu từ API
+    } catch (error: any) {
+      toast.error(mes("error.saveChanges", { error: error.message }));
+    }
+  }, [rowData, mes, fetchDataCus, serviceForm, dichvutauCD]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  if (!isClient) {
+    return null;
+  }
+
   return (
-    <LayoutContent
-      layoutType={2}
-      content1={
-        <>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
-              paddingBottom: 12,
-            }}
-            className=""
-          >
-            <Row>
-              <Col span={8}>
-                <InputShip />
-              </Col>
-            </Row>
-
-            <Row
-              style={{
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              <Col span={13}>
-                <p className="">{t("services")}</p>
-              </Col>
-              <Col span={8}>
-                <CcheckBox>{t("Departing from Berth to Buoy")}</CcheckBox>
-              </Col>
-              <Col span={3}>
-                <Button
-                  className="btn-query"
-                  type="default"
-                  style={{
-                    padding: "17px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    marginLeft: 25,
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    textAlign: "center",
-                    color: "#EFB008",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                </Button>
-              </Col>
-            </Row>
-
-            <Row gutter={12}>
-              <Col span={6}>
-                <CInputLabel label={t("solution")} />
-              </Col>
-              <Col span={6}>
-                <CInputLabel label={t("quantity")} />
-              </Col>
-              <Col span={6}>
-                <CInputLabel label={t("solution")} />
-              </Col>
-              <Col span={6}>
-                <CInputLabel label={t("quantity")} />
-              </Col>
-            </Row>
-
-            <div style={{ float: "right" }}>
-              <ActionButtons
-                onAdd={() => console.log("Add")}
-                onDelete={() => console.log("Delete")}
-                onSave={() => console.log("Save")}
-                rowSelected={0}
-              />
-            </div>
-
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              maxRowsVisible={10}
-              columnFlex={1}
-              gridRef={React.createRef()}
-            />
-            <TextArea
-              showCount
-              maxLength={200}
-              placeholder={t("notes")}
-              style={{ height: 210, resize: "none" }}
-            />
-          </div>
-        </>
-      }
-      content2={
-        <>
-          <Row gutter={[12, 24]}>
-            <Col span={24} style={{ fontWeight: 600 }}>
-              {t("shipInfo")}
-            </Col>
-            <Col span={24} style={{ fontWeight: 600 }}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("nation")}
-              />
-            </Col>
-            <Col span={24} style={{ fontWeight: 600 }}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("departurePort")}
-              />
-            </Col>
-            <Col span={24} style={{ fontWeight: 600 }}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("destinationPort")}
-              />
-            </Col>
-            <Col span={12} style={{ fontWeight: 600 }}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("shipAgent")}
-              />
-            </Col>
-            <Col span={12} style={{ fontWeight: 600 }}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("ETAp/s")}
-              />
-            </Col>
-            <Col span={24} style={{ fontWeight: 600 }}>
-              <Cselect style={{ width: "100%", height: 36 }} label={t("LOA")} />
-            </Col>
-            <Col span={24} style={{ fontWeight: 600 }}>
-              <Cselect style={{ width: "100%", height: 36 }} label={t("GRT")} />
-            </Col>
-            <Col span={24} style={{ fontWeight: 600 }}>
-              <Cselect style={{ width: "100%", height: 36 }} label={t("DWT")} />
-            </Col>
-            <Col span={12} style={{ fontWeight: 600 }}>
-              <CdatePicker
-                style={{ width: "100%", height: 36 }}
-                label={t("D&TImport")}
-              />
-            </Col>
-            <Col span={12} style={{ fontWeight: 600 }}>
-              <CdatePicker
-                style={{ width: "100%", height: 36 }}
-                label={t("D&TExport")}
-              />
-            </Col>
-            <Col span={12} style={{ fontWeight: 600 }}>
-              <CdatePicker
-                style={{ width: "100%", height: 36 }}
-                label={t("D&TImportLoad")}
-              />
-            </Col>
-            <Col span={12} style={{ fontWeight: 600 }}>
-              <CdatePicker
-                style={{ width: "100%", height: 36 }}
-                label={t("D&TExportLoad")}
-              />
-            </Col>
-            <div
-              style={{
-                fontWeight: 600,
-                display: "flex",
-                justifyContent: "flex-end",
-                width: "100%",
-                paddingRight: 6,
-                gap: 12,
-              }}
-            >
-              <Button
+    <div className="trainService-area">
+      <Modal
+        title={t("rowadd")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
+        <input
+          type="number"
+          id="newRowsCountt"
+          value={newRowsCount}
+          onChange={(e: any) => {
+            // Cho phép người dùng nhập bất kỳ giá trị nào
+            setNewRowsCount(e.target.value);
+          }}
+          onBlur={(e) => {
+            // Khi rời khỏi ô input, kiểm tra giá trị
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+      <Form
+        form={serviceForm}
+        name="validateOnly"
+        layout="vertical"
+        className="antd-form"
+        initialValues={{ shipKey: "" }}
+      >
+        <LayoutContent
+          layoutType={2}
+          content1={
+            <>
+              <div
                 style={{
                   display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  padding: 16,
-                  height: 36,
-                  color: "white",
-                  backgroundColor: "#5DC9EF",
+                  flexDirection: "column",
+                  // gap: 12,
+                  paddingBottom: 12,
                 }}
+                className=""
               >
-                <IoMdSave size={20} />
-                {t("save")}
-              </Button>
-              <Button
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  padding: 16,
-                  height: 36,
-                  color: "white",
-                  backgroundColor: "#D83232",
-                }}
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+                  <Col span={8}>
+                    <Form.Item name="shipKey" style={{ width: "100%" }}>
+                      <InputShip onSelectShip={(selectedShip: dtoVesselSchedule) => {
+                        handleSelectShip(selectedShip);
+                        serviceForm.setFieldsValue({ shipKey: selectedShip.shipKey }); // Đảm bảo form nhận giá trị
+                      }} />
+                    </Form.Item>
+                  </Col>
+                  <Col span={3}>
+                    <Button
+                      className="btn-query"
+                      htmlType="submit"
+                      style={{
+                        padding: "17px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        textAlign: "center",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        width: "100%"
+                      }}
+                      onClick={handleQuery}
+                    >
+                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                    </Button>
+                  </Col>
+                </div>
+                <div style={{ width: "100%", marginBottom: "12px" }}>
+                  <h4>{t("services")}</h4>
+                </div>
+
+                <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "start" }}>
+                  <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                    <div style={{ width: "30%" }}>
+                      <Form.Item name="solution">
+                        <CSolutionSelect
+                          style={{ width: "100%", height: "36px" }}
+                          label={t("solution")} />
+                      </Form.Item>
+                    </div>
+                    <div style={{ width: "26%", alignContent: "center" }}>
+                      <Form.Item name="roiCauRaPhao" valuePropName="checked">
+                        <CcheckBox
+                          checked={createdAtCheck.createdAt}
+                          onChange={() => handleDateChange("createdAt")}
+                        >
+                          {t("unberthToBuoy")}
+                        </CcheckBox>
+                      </Form.Item>
+                    </div>
+                    <div style={{ width: "44%" }}>
+                      <Form.Item name="filterDateRange" style={{ width: "100%" }}>
+                        <CRangePicker
+                          placeholder={[t("fromDate"), t("toDate")]}
+                          className="input-field"
+                          disabled={!createdAtCheck.createdAt} // Disable nếu không check
+                          onChange={(dates) => {
+                            if (dates && dates[0] && dates[1]) {
+                              // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                              const fromDate = dates[0].toISOString();
+                              const toDate = dates[1].toISOString();
+                              // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                              serviceForm.setFieldsValue({
+                                fromDate,
+                                toDate,
+                              });
+                            }
+                          }}
+                        />
+                      </Form.Item>
+                    </div>
+                  </div>
+                  <div>
+                    <ActionButtons
+                      onAdd={addRow}
+                      onDelete={() => console.log("Delete")}
+                      onSave={onSave}
+                      rowSelected={rowSelected}
+                    />
+                  </div>
+                </div>
+
+                <AgGridComponent
+                  rowData={rowData}
+                  columnDefs={columnDefs}
+                  onCellValueChanged={onCellValueChanged}
+                  onSelectionChanged={onSelectionChanged}
+                  maxRowsVisible={10}
+                  columnFlex={1}
+                  gridRef={gridRef}
+                />
+
+                <Form.Item name="note">
+                  <CTextAreaLabel
+                    label={t("notes")}
+                    // defaultValue="Initial value"
+                    rows={4}
+                    onChange={(e) => console.log(e.target.value)}
+                  />
+                </Form.Item>
+              </div>
+            </>
+          }
+          content2={
+            <>
+              <Form
+                form={shipInforForm}
+                name="validateOnly"
+                layout="vertical"
+                className="antd-form"
+                initialValues={{}}
               >
-                <BiTrash size={20} />
-                {t("delete")}
-              </Button>
-            </div>
-          </Row>
-        </>
-      }
-    />
+                {(ship ? [ship] : [{}]).slice(0, 1).map((item, index) => (
+                  <>
+                    <Row gutter={[12, 24]} key={index}>
+                      <Col span={24} style={{ fontWeight: 600 }}>
+                        <h4>{t("shipInfo")}</h4>
+                      </Col>
+                      <Col span={24} style={{ fontWeight: 600 }}>
+                        <Form.Item name="nationCD">
+                          <CInputLabel
+                            style={{ width: "100%", height: 36 }}
+                            label={t("nation")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={24} style={{ fontWeight: 600 }}>
+                        <Form.Item name="">
+                          <CInputLabel
+                            style={{ width: "100%", height: 36 }}
+                            label={t("departurePort")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={24} style={{ fontWeight: 600 }}>
+                        <Form.Item name="tName">
+                          <CInputLabel
+                            style={{ width: "100%", height: 36 }}
+                            label={t("destinationPort")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={12} style={{ fontWeight: 600 }}>
+                        <Form.Item name="agency">
+                          <CInputLabel
+                            style={{ width: "100%", height: 36 }}
+                            label={t("shipAgent")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={12} style={{ fontWeight: 600 }}>
+                        <Form.Item name="eta">
+                          <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
+                            style={{ width: "100%", height: 36 }}
+                            label={t("ETAp/s")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={24} style={{ fontWeight: 600 }}>
+                        <Form.Item name="nLoa">
+                          <CInputLabel
+                            style={{ width: "100%", height: 36 }}
+                            label={t("LOA")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={24} style={{ fontWeight: 600 }}>
+                        <Form.Item name="nGrt">
+                          <CInputLabel
+                            style={{ width: "100%", height: 36 }}
+                            label={t("GRT")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={24} style={{ fontWeight: 600 }}>
+                        <Form.Item name="nDwt">
+                          <CInputLabel
+                            style={{ width: "100%", height: 36 }}
+                            label={t("DWT")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={12} style={{ fontWeight: 600 }}>
+                        <Form.Item name="atwd">
+                          <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
+                            style={{ width: "100%", height: 36 }}
+                            label={t("D&TImport")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={12} style={{ fontWeight: 600 }}>
+                        <Form.Item name="atwl">
+                          <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
+                            style={{ width: "100%", height: 36 }}
+                            label={t("D&TExport")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={12} style={{ fontWeight: 600 }}>
+                        <Form.Item name="atcd">
+                          <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
+                            style={{ width: "100%", height: 36 }}
+                            label={t("D&TImportLoad")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={12} style={{ fontWeight: 600 }}>
+                        <Form.Item name="atcl">
+                          <CdatePicker
+                            format="YYYY-MM-DD HH:mm:ss"
+                            style={{ width: "100%", height: 36 }}
+                            label={t("D&TExportLoad")}
+                            disabled
+                          />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                  </>
+                ))}
+              </Form>
+            </>
+          }
+        />
+      </Form>
+    </div>
   );
 }
 

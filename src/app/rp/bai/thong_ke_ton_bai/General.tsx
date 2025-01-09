@@ -5,11 +5,7 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Col,
-  Row,
-} from "antd";
+import { Button, Col, Row } from "antd";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -21,7 +17,18 @@ import { ModuleRegistry } from "@ag-grid-community/core";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 // import { FiltersToolPanelModule } from "@ag-grid-enterprise/filter-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
-import { Bar, BarChart, CartesianGrid, Legend, Pie, PieChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+} from "recharts";
 import CustomPinnedRowRenderer from "../../thiet_bi/san_luong_co_gioi/CustomPinnedRowRenderer";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
@@ -73,7 +80,6 @@ export interface General {
   totalTEUS: number;
 }
 
-
 function General() {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
@@ -81,7 +87,7 @@ function General() {
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const [rowData] = useState<General[]>(
     Array.from({ length: 10 }, (_, index) => ({
-      blockArea: `Block ${String.fromCharCode(65 + index % 26)}`, // A-Z lặp lại
+      blockArea: `Block ${String.fromCharCode(65 + (index % 26))}`, // A-Z lặp lại
       oprID: `OPR${100 + index}`,
       class: `Class ${index + 1}`,
       shipVoy: `Voy${String(index).padStart(3, "0")}`,
@@ -118,7 +124,9 @@ function General() {
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "blockArea", headerName: t("blockArea"), editable: false,
+        field: "blockArea",
+        headerName: t("blockArea"),
+        editable: false,
         cellRendererSelector: (params: any) => {
           if (params.node.rowPinned) {
             return {
@@ -298,7 +306,6 @@ function General() {
     return {};
   };
 
-
   const sideBar = useMemo(() => {
     return {
       toolPanels: [
@@ -319,7 +326,6 @@ function General() {
     };
   }, [t]);
 
-
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -329,7 +335,6 @@ function General() {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -346,7 +351,7 @@ function General() {
                 <Col span={8}>
                   <div style={{ position: "relative" }}>
                     <div style={{ width: "100%" }}>
-                      <ResponsiveContainer width="100%" height={350}>
+                      <ResponsiveContainer width="100%" height={450}>
                         <PieChart>
                           <defs>
                             <linearGradient
@@ -413,8 +418,20 @@ function General() {
                           <Pie
                             dataKey="value"
                             data={[
-                              { name: "Total BOX", value: rowDataWithTotal[rowDataWithTotal.length - 1].totalBOX, fill: "url(#gradientF20)" },
-                              { name: "Total TEUS", value: rowDataWithTotal[rowDataWithTotal.length - 1].totalTEUS, fill: "url(#gradient40DC)" },
+                              {
+                                name: "Total BOX",
+                                value:
+                                  rowDataWithTotal[rowDataWithTotal.length - 1]
+                                    .totalBOX,
+                                fill: "url(#gradientF20)",
+                              },
+                              {
+                                name: "Total TEUS",
+                                value:
+                                  rowDataWithTotal[rowDataWithTotal.length - 1]
+                                    .totalTEUS,
+                                fill: "url(#gradient40DC)",
+                              },
                             ]}
                             cx="50%"
                             cy="50%"
@@ -430,7 +447,7 @@ function General() {
                       <h4 style={{ textAlign: "center" }}>Total Containers</h4>
                     </div>
                     {/* Chart */}
-                    <ResponsiveContainer width="100%" height={400}>
+                    <ResponsiveContainer width="100%" height={450}>
                       <BarChart data={rowDataWithTotal}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="blockArea" />
@@ -448,7 +465,7 @@ function General() {
                 <Col span={8}>
                   <div style={{ position: "relative" }}>
                     <div style={{ width: "100%" }}>
-                      <ResponsiveContainer width="100%" height={350}>
+                      <ResponsiveContainer width="100%" height={450}>
                         <PieChart>
                           <defs>
                             <linearGradient
@@ -515,8 +532,20 @@ function General() {
                           <Pie
                             dataKey="value"
                             data={[
-                              { name: "Full BOX", value: rowDataWithTotal[rowDataWithTotal.length - 1].fullTotalBOX, fill: "url(#gradientF20)" },
-                              { name: "Full TEUS", value: rowDataWithTotal[rowDataWithTotal.length - 1].fullTotalTEUS, fill: "url(#gradient40DC)" },
+                              {
+                                name: "Full BOX",
+                                value:
+                                  rowDataWithTotal[rowDataWithTotal.length - 1]
+                                    .fullTotalBOX,
+                                fill: "url(#gradientF20)",
+                              },
+                              {
+                                name: "Full TEUS",
+                                value:
+                                  rowDataWithTotal[rowDataWithTotal.length - 1]
+                                    .fullTotalTEUS,
+                                fill: "url(#gradient40DC)",
+                              },
                             ]}
                             cx="50%"
                             cy="50%"
@@ -529,10 +558,12 @@ function General() {
                           <Legend />
                         </PieChart>
                       </ResponsiveContainer>
-                      <h4 style={{ textAlign: "center" }}>Full Containers Total</h4>
+                      <h4 style={{ textAlign: "center" }}>
+                        Full Containers Total
+                      </h4>
                     </div>
                     {/* Chart */}
-                    <ResponsiveContainer width="100%" height={400}>
+                    <ResponsiveContainer width="100%" height={450}>
                       <BarChart data={rowDataWithTotal}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="blockArea" />
@@ -551,7 +582,7 @@ function General() {
                 <Col span={8}>
                   <div style={{ position: "relative" }}>
                     <div style={{ width: "100%" }}>
-                      <ResponsiveContainer width="100%" height={350}>
+                      <ResponsiveContainer width="100%" height={450}>
                         <PieChart>
                           <defs>
                             <linearGradient
@@ -618,8 +649,20 @@ function General() {
                           <Pie
                             dataKey="value"
                             data={[
-                              { name: "Empty BOX", value: rowDataWithTotal[rowDataWithTotal.length - 1].emptyTotalBOX, fill: "url(#gradientF20)" },
-                              { name: "Empty TEUS", value: rowDataWithTotal[rowDataWithTotal.length - 1].emptyTotalTEUS, fill: "url(#gradient40DC)" },
+                              {
+                                name: "Empty BOX",
+                                value:
+                                  rowDataWithTotal[rowDataWithTotal.length - 1]
+                                    .emptyTotalBOX,
+                                fill: "url(#gradientF20)",
+                              },
+                              {
+                                name: "Empty TEUS",
+                                value:
+                                  rowDataWithTotal[rowDataWithTotal.length - 1]
+                                    .emptyTotalTEUS,
+                                fill: "url(#gradient40DC)",
+                              },
                             ]}
                             cx="50%"
                             cy="50%"
@@ -632,10 +675,12 @@ function General() {
                           <Legend />
                         </PieChart>
                       </ResponsiveContainer>
-                      <h4 style={{ textAlign: "center" }}>Empty Containers Total</h4>
+                      <h4 style={{ textAlign: "center" }}>
+                        Empty Containers Total
+                      </h4>
                     </div>
                     {/* Chart */}
-                    <ResponsiveContainer width="100%" height={400}>
+                    <ResponsiveContainer width="100%" height={450}>
                       <BarChart data={rowDataWithTotal}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="blockArea" />
@@ -664,7 +709,13 @@ function General() {
                   className=""
                 >
                   {/* Button */}
-                  <div style={{ display: "flex", justifyContent: "space-between", margin: "12px 0px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      margin: "12px 0px",
+                    }}
+                  >
                     <InputSearch placeholder={t("search")} />
                     <div
                       style={{
@@ -700,7 +751,7 @@ function General() {
                     pinnedBottomRowData={pinnedBottomRowData}
                     sideBar={sideBar}
                     getRowStyle={getRowStyle}
-                  // columnFlex={1}
+                    // columnFlex={1}
                   />
                 </div>
               </>
@@ -712,7 +763,8 @@ function General() {
                 <div className="btn btn-rect" id="custom-switch">
                   <input
                     onClick={() => {
-                      const newMode = toggleViewMode === "chart" ? "doc" : "chart";
+                      const newMode =
+                        toggleViewMode === "chart" ? "doc" : "chart";
                       console.log("Changing mode to: ", newMode);
                       setToggleViewMode(newMode);
                     }}
@@ -733,8 +785,6 @@ function General() {
                 </div>
               </div>
             </div>
-
-
           </>
         }
       />

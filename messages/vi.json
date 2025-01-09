@@ -1179,7 +1179,8 @@
     "outVoyNo": "Chuyến xuất",
     "serviceIn": "Thời gian cập bến",
     "tabArriving": "Tàu đến cảng",
-    "tabDeparting": "Tàu rời cảng"
+    "tabDeparting": "Tàu rời cảng",
+    "chooseShipFirst": "Bạn cần phải chọn tàu để tiếp tục"
   },
   "ReportElectricalOutput": {
     "enterRowsCount": "Số dòng bạn muốn thêm",
@@ -2177,7 +2178,9 @@
     "containerAlert": "Cảnh báo container",
     "containerChangeInOrder": "Thay đổi container trong lệnh",
     "change": "Thay đổi",
-    "container": "Container"
+    "container": "Container",
+    "fromDate": "Từ ngày",
+    "toDate": "Tới ngày"
   },
   "OperatorChange": {
     "shipNo": "Mã tàu",
@@ -2218,6 +2221,7 @@
       "deletingRows": "Lỗi khi xóa các hàng: {error}",
       "enterCtnNo": "Vui lòng nhập số container",
       "undefineCtn": "Không tìm thấy thông tin container",
+      "undefineData": "Không tìm thấy thông tin",
       "serverInfor": "Lỗi khi lấy dữ liệu từ server",
       "uploadData": "Lỗi khi tải dữ liệu container",
       "undefineUpdateID": "Không tìm thấy ID để cập nhật!",
@@ -2321,7 +2325,9 @@
     "transist": "Chuyển cảng",
     "terminalCD": "Cảng giao/nhận",
     "workType": "Loại công việc cổng",
-    "localSztp": "Kích cỡ nội bộ"
+    "localSztp": "Kích cỡ nội bộ",
+    "fromDate": "Từ ngày",
+    "toDate": "Tới ngày"
   },
   "YardOperationChange": {
     "localSztp": "Kích cỡ nội bộ",
@@ -2382,7 +2388,9 @@
     "selectrowdel": "Đã xóa các dòng đã chọn thành công!",
     "norowdel": "Không có dòng nào được chọn để xóa.",
     "noChangesToSave": "Không có thay đổi nào",
-    "errorUpdate": "Lỗi khi cập nhật"
+    "errorUpdate": "Lỗi khi cập nhật",
+    "fromDate": "Từ ngày",
+    "toDate": "Tới ngày"
   },
   "GateOperationChange": {
     "team": "Nhóm",
@@ -2461,11 +2469,7 @@
     "size": "Kích cỡ nội bộ",
     "isoSize": "Kích cỡ ISO",
     "feType": "F/E",
-    "inspectionStatus": "Trạng thái kiểm tra",
-    "inspectionTime": "Thời gian kiểm tra",
     "notes": "Ghi chú",
-    "postRepairStatus": "Trạng thái sau sửa chữa",
-    "postRepairCompletionTime": "Ngày hoàn tất sửa chữa",
     "postRepairNotes": "Ghi chú sau sửa chữa",
     "inYardDate": "Ngày vào bãi",
     "outYardDate": "Ngày ra bãi",
@@ -2480,7 +2484,13 @@
     "cancel": "Hủy",
     "searchCont": "Tìm kiếm cont",
     "pleaseSelectFromDate": "Vui lòng chọn ngày bắt đầu",
-    "pleaseSelectToDate": "Vui lòng chọn ngày kết thúc"
+    "pleaseSelectToDate": "Vui lòng chọn ngày kết thúc",
+    "fromDate": "Từ ngày",
+    "toDate": "Tới ngày",
+    "inspectionStatus": "Tình trạng giám định",
+    "inspectionTime": "Thời gian giám định",
+    "postRepairStatus": "Tình trạng sau sửa chữa",
+    "postRepairCompletionTime": "Thời gian hoàn tất sửa chữa"
   },
   "EmptyManagement": {
     "add": "Thêm dòng mới",
@@ -2605,7 +2615,8 @@
     "iso": "Kích cỡ ISO",
     "validCont": "Container hợp lệ",
     "invalidCont": "Container không hợp lệ!",
-    "updateSuccess": "Cập nhật thành công"
+    "updateSuccess": "Cập nhật thành công",
+    "notFound": "Không tìm thấy số cont với số lệnh này"
   },
   "EmptyContainerReleaseChange": {
     "contInvalid": "Số Container mới không đủ điều kiện",
@@ -2673,9 +2684,9 @@
     "bookingNo": "Số đặt chỗ",
     "blNumber": "Số vận đơn",
     "cargo": "Hàng hóa",
-    "seal": "Số bì",
-    "seal1": "Số bì 1",
-    "seal2": "Số bì 2",
+    "seal": "Số chì",
+    "seal1": "Số chì 1",
+    "seal2": "Số chì 2",
     "orderNum": "Số lệnh",
     "domesticOrForeign": "Hàng Nội/Ngoại",
     "solution": "Phương án",
@@ -2792,9 +2803,9 @@
     "domesticOrForeign": "Hàng nội/ngoại",
     "cargo": "Hàng hóa",
     "cargoOwner": "Chủ hàng",
-    "seal": "Số bì",
-    "seal1": "Số bì 1",
-    "seal2": "Số bì 2",
+    "seal": "Số chì",
+    "seal1": "Số chì 1",
+    "seal2": "Số chì 2",
     "transitMode": "Chế độ quá cảnh",
     "terminalCode": "Mã cảng",
     "dangerousCode": "Mã nguy hiểm",
@@ -2825,7 +2836,8 @@
     "shipOnPosition": "Vị trí tàu",
     "shellStatus": "Tình trạng vỏ",
     "manufactureYear": "Năm sản xuất",
-    "note": "Ghi chú"
+    "note": "Ghi chú",
+    "error": "Không tìm thấy dữ liệu!"
   },
   "LoadingCargo": {
     "close": "Đóng",
@@ -3572,7 +3584,10 @@
     "ttDevice": "TT thiết bị",
     "sealNo": "Số niêm chì",
     "workType": "Loại công việc",
-    "note": "Ghi chú"
+    "note": "Ghi chú",
+    "opr": "Hãng khai thác",
+    "pod": "Cảng xếp",
+    "fpod": "Cảng đích"
   },
   "Allocation2": {
     "shiftNo": "Mã ca",
@@ -3844,7 +3859,7 @@
   },
   "TrainService": {
     "services": "Dịch vụ",
-    "Departing from Berth to Buoy": "Rời cầu ra phao",
+    "unberthToBuoy": "Rời cầu ra phao",
     "truyvan": "Truy vấn",
     "quantity": "Số lượng",
     "solution": "Phương án",
@@ -3862,6 +3877,10 @@
     "D&TExport": "Ngày giờ làm hàng xuất",
     "D&TImportLoad": "Ngày giờ kết thúc làm hàng nhập",
     "D&TExportLoad": "Ngày giờ kết thúc làm hàng xuất",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "rowadd": "Thêm dòng",
+    "rownumber": "Số dòng bạn muốn thêm:",
     "save": "Lưu",
     "delete": "Xóa"
   },
@@ -6030,7 +6049,11 @@
     "max_beam": "Max Beam",
     "please_enter_max_beam": "Vui lòng nhập Max Beam",
     "rounding_service_hours": "Làm tròn giờ dịch vụ",
-    "save": "Lưu"
+    "save": "Lưu",
+    "upate_success": "Cập nhật thành công!",
+    "save_success": "Lưu thành công!",
+    "save_error": "Lưu thất bại",
+    "update_error": "Cập nhật thất bại"
   },
   "getDomesticOrForeignOptions": {
     "local": "Hàng nội",
@@ -6039,8 +6062,17 @@
   "SelectBarge": {
     "addModalTitle": "Thêm dòng mới",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
-    "terminal":"Cảng",
-    "code":"Mã",
+    "terminal": "Cảng",
+    "code": "Mã",
     "description": "Mô tả"
+  },
+  "Setting": {
+    "select": "Chọn",
+    "description": "Diễn giải",
+    "search": "Tìm kiếm..."
+  },
+  "TrainSchedule": {
+    "title": "Thêm Lịch Trình Tàu",
+    "placeholder": "Số dòng bạn muốn thêm"
   }
 }

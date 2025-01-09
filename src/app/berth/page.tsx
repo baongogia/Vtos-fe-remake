@@ -1,7 +1,21 @@
-import React from "react";
-import { GiAnchor } from "react-icons/gi";
+"use client";
+import { Image } from "antd";
+import React, { useEffect } from "react";
 
-export default function page() {
+export default function Page() {
+  useEffect(() => {
+    const blockScroll = () => {
+      document.body.style.overflow = "hidden";
+    };
+    const unblockScroll = () => {
+      document.body.style.overflow = "auto";
+    };
+    blockScroll();
+
+    return () => {
+      unblockScroll();
+    };
+  }, []);
   return (
     <>
       <div
@@ -62,139 +76,169 @@ export default function page() {
         </div>
 
         {/* Title */}
-        <svg
-          style={{ scale: 2.5, top: "46.5%", position: "absolute", zIndex: 10 }}
-          viewBox="0 0 500 20"
-        >
-          <defs>
-            <linearGradient id="gradient1" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="15%" stopColor="#264d90" />
-              <stop offset="95%" stopColor="#1ccee5" />
-            </linearGradient>
-            <linearGradient id="gradient2" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="5%" stopColor="#264d90" />
-              <stop offset="95%" stopColor="#1ccee5" />
-            </linearGradient>
-            <pattern
-              id="wave1"
-              x="0"
-              y="0"
-              width="120"
-              height="20"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                id="wavePath1"
-                d="M-40 9 Q-30 7 -20 9 T0 9 T20 9 T40 9 T60 9 T80 9 T100 9 T120 9 V20 H-40z"
-                mask="url(#mask1)"
-                fill="url(#gradient1)"
-              />
-            </pattern>
-          </defs>
-          <text
-            textAnchor="middle"
-            x="250"
-            y="15"
-            fontSize="17"
-            fill="url(#wave1)"
-            fontWeight={600}
-            style={{
-              textTransform: "uppercase",
-              textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
-            }}
-          >
-            Berth Planning
-          </text>
-          <text
-            textAnchor="middle"
-            x="250"
-            y="15"
-            style={{
-              textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
-              textTransform: "uppercase",
-            }}
-            fontSize="17"
-            fill="url(#gradient2)"
-            fillOpacity="0.9"
-            fontWeight={600}
-          >
-            Berth Planning
-          </text>
-        </svg>
-        {/* Wave */}
-        <svg
+        <div
           style={{
-            scale: 2.5,
+            display: "flex",
+            flexDirection: "column",
+            gap: 0,
             position: "absolute",
-            transform: "rotateX(-110deg)",
-            top: "53.1%",
-            left: 7,
-            zIndex: 10,
+            width: "100%",
+            top: "50%",
+            left: "50%",
+            zIndex: 100,
+            transform: "translate(-50%,-50%)",
           }}
-          viewBox="0 0 500 20"
         >
-          <defs>
-            <linearGradient id="gradient3" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="5%" stopColor="#264d90" />
-              <stop offset="95%" stopColor="#1ccee5" />
-            </linearGradient>
-            <pattern
-              id="wave2"
-              x="0"
-              y="0"
-              width="120"
-              height="20"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                id="wavePath2"
-                d="M-40 9 Q-30 7 -20 9 T0 9 T20 9 T40 9 T60 9 T80 9 T100 9 T120 9 V20 H-40z"
-                mask="url(#mask2)"
-                fill="url(#gradient3)"
+          {/* Title */}
+          <svg
+            style={{
+              scale: 2.5,
+              transform: "translateX(-12px)",
+            }}
+            viewBox="0 0 500 20"
+          >
+            <defs>
+              <linearGradient id="gradient1" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="15%" stopColor="#264d90" />
+                <stop offset="95%" stopColor="#1ccee5" />
+              </linearGradient>
+              <linearGradient id="gradient2" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="5%" stopColor="#264d90" />
+                <stop offset="95%" stopColor="#1ccee5" />
+              </linearGradient>
+              <pattern
+                id="wave1"
+                x="0"
+                y="0"
+                width="120"
+                height="20"
+                patternUnits="userSpaceOnUse"
               >
-                <animateTransform
-                  attributeName="transform"
-                  begin="0s"
-                  dur="1.5s"
-                  type="translate"
-                  from="0,0"
-                  to="40,0"
-                  repeatCount="indefinite"
+                <path
+                  id="wavePath1"
+                  d="M-40 9 Q-30 7 -20 9 T0 9 T20 9 T40 9 T60 9 T80 9 T100 9 T120 9 V20 H-40z"
+                  mask="url(#mask1)"
+                  fill="url(#gradient1)"
                 />
-              </path>
-            </pattern>
-          </defs>
-          <text
-            textAnchor="middle"
-            x="250"
-            y="15"
-            fontSize="17"
-            fill="url(#wave2)"
-            fillOpacity="0.2"
-            fontWeight={600}
-            style={{ textTransform: "uppercase" }}
+              </pattern>
+            </defs>
+            <text
+              textAnchor="middle"
+              x="250"
+              y="15"
+              fontSize="17"
+              fill="url(#wave1)"
+              fontWeight={600}
+              style={{
+                textTransform: "uppercase",
+                textShadow:
+                  "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+              }}
+            >
+              Berth Planning
+            </text>
+            <text
+              textAnchor="middle"
+              x="250"
+              y="15"
+              style={{
+                textShadow:
+                  "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+                textTransform: "uppercase",
+              }}
+              fontSize="17"
+              fill="url(#gradient2)"
+              fillOpacity="0.9"
+              fontWeight={600}
+            >
+              Berth Planning
+            </text>
+          </svg>
+          {/* Wave title*/}
+          <svg
+            style={{
+              scale: 2.5,
+              transform: "rotateX(-110deg) translateX(-12px)",
+            }}
+            viewBox="0 0 500 20"
           >
-            Berth Planning
-          </text>
-          <text
-            textAnchor="middle"
-            x="250"
-            y="15"
-            fontSize="17"
-            style={{ textTransform: "uppercase" }}
-            fill="url(#gradient3)"
-            fillOpacity="0.2"
-            fontWeight={600}
-          >
-            Berth Planning
-          </text>
-        </svg>
+            <defs>
+              <linearGradient id="gradient3" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="5%" stopColor="#264d90" />
+                <stop offset="95%" stopColor="#1ccee5" />
+              </linearGradient>
+              <pattern
+                id="wave2"
+                x="0"
+                y="0"
+                width="120"
+                height="20"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  id="wavePath2"
+                  d="M-40 9 Q-30 7 -20 9 T0 9 T20 9 T40 9 T60 9 T80 9 T100 9 T120 9 V20 H-40z"
+                  mask="url(#mask2)"
+                  fill="url(#gradient3)"
+                >
+                  <animateTransform
+                    attributeName="transform"
+                    begin="0s"
+                    dur="1.5s"
+                    type="translate"
+                    from="0,0"
+                    to="40,0"
+                    repeatCount="indefinite"
+                  />
+                </path>
+              </pattern>
+            </defs>
+            <text
+              textAnchor="middle"
+              x="250"
+              y="15"
+              fontSize="17"
+              fill="url(#wave2)"
+              fillOpacity="0.2"
+              fontWeight={600}
+              style={{ textTransform: "uppercase" }}
+            >
+              Berth Planning
+            </text>
+            <text
+              textAnchor="middle"
+              x="250"
+              y="15"
+              fontSize="17"
+              style={{ textTransform: "uppercase" }}
+              fill="url(#gradient3)"
+              fillOpacity="0.2"
+              fontWeight={600}
+            >
+              Berth Planning
+            </text>
+          </svg>
+        </div>
+
         {/* Anchor */}
         <div
-          style={{ position: "absolute", top: "35%", left: "20%", zIndex: 0 }}
+          style={{
+            position: "absolute",
+            top: "82%",
+            right: "-35%",
+            transform: "translate(-50%,-50%)",
+            zIndex: 0,
+            scale: 0.8,
+            opacity: 0.2,
+          }}
           className="berth_icon"
         >
-          <GiAnchor size={280} />
+          <Image
+            alt=""
+            className="wheel"
+            preview={false}
+            src="https://png.pngtree.com/png-clipart/20230816/original/pngtree-ship-wheel-steering-symbol-vector-icon-wheel-nautical-shipping-vector-picture-image_10845427.png"
+          />
         </div>
       </div>
     </>

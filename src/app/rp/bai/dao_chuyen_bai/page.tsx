@@ -210,7 +210,7 @@ function YardTransferOperations() {
             />
           </Col>
 
-          <Col span={12}>
+          <Col span={13}>
             <Row gutter={[12, 12]}>
               <Col span={8}>
                 <Cselect className="full" label={t("operator")}></Cselect>
@@ -235,7 +235,7 @@ function YardTransferOperations() {
           </Col>
 
           <Col style={{ alignSelf: "flex-start" }} span={3}>
-            <Row>
+            <Row gutter={12}>
               <Col span={24}>
                 <p style={{ fontWeight: 600, marginBottom: 8 }}>
                   {t("transferType")}

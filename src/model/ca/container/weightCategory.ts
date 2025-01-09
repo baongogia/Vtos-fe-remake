@@ -4,6 +4,7 @@ export interface dtoWeightCategory {
   trailerWeight?: string;
   romoocWeight?: string;
   allowedTrailerWeight?: string;
+  unitKey?: string;
   allowedRoomocWeight?: string;
   rmNo?: string | null;
   phoneNumber?: string | null;

@@ -25,7 +25,8 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
+import { ChangedValue } from "@/model/dtoUpdate";
 
 const Chassis: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -125,15 +126,43 @@ const Chassis: React.FC = () => {
   }, [validationErrors]);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter(
-          (row) => row.chzGroup !== event.data.chzGroup
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
         );
-        updatedRows.push(event.data);
 
-        // Detect duplicates by chzGroup all rows
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+        // Detect duplicates by cusCDacross all rows
         const allCusIDs = rowData.map((row) => row.chzGroup);
         const duplicates = allCusIDs.filter(
           (id, index) => allCusIDs.indexOf(id) !== index
@@ -143,7 +172,10 @@ const Chassis: React.FC = () => {
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
 
         if (gridRef.current) {
-          gridRef.current.api.refreshCells({ force: true });
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+          });
         }
         return updatedRows;
       });
@@ -225,7 +257,9 @@ const Chassis: React.FC = () => {
         const duplicateRows = uniqueEditedRows.filter((row) =>
           rowDataTemp.some(
             (existingRow) =>
-              existingRow.chzGroup === row.chzGroup && existingRow !== row
+              existingRow.chzGroup === row.chzGroup &&
+              !row.id &&
+              existingRow !== row
           )
         );
 
@@ -256,10 +290,7 @@ const Chassis: React.FC = () => {
         try {
           // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
           const invalidRows = editedRows.filter((row) => !validateRowData(row));
-
           if (invalidRows.length > 0) {
-            toast.error(mes("error.invalidData"));
-
             // Đánh dấu lỗi cho các dòng không hợp lệ
             setRowData((prevRowData) =>
               prevRowData.map((row) =>
@@ -280,6 +311,7 @@ const Chassis: React.FC = () => {
                 const filteredRow = Object.fromEntries(
                   Object.entries(row).filter(([, value]) => value !== "")
                 ) as dtoChassis;
+                delete filteredRow.unitKey;
                 await addChassis(filteredRow);
               })
             );
@@ -291,25 +323,15 @@ const Chassis: React.FC = () => {
           // Xử lý cập nhật các hàng đã có
           if (updatedRows.length > 0) {
             await Promise.all(
-              updatedRows.map(async (row: any) => {
-                // Define `row` with the required fields for update
-                const updatedRow: dtoChassis = {
-                  chzGroup: row.chzGroup,
-                  groupDESC: row.groupDESC || null,
-                  tareWGT: row.tareWGT || null,
+              changedValues.map(async (row: any) => {
+                const updateData: any = {
+                  ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
                 };
-
-                // Remove properties with `null` values
-                Object.keys(updatedRow).forEach((key) => {
-                  if (updatedRow[key as keyof dtoChassis] === null) {
-                    delete updatedRow[key as keyof dtoChassis];
-                  }
-                });
-                await updateChassis(row.id, updatedRow);
+                await updateChassis(row.id, updateData);
               })
             );
             toast.success(
-              mes("success.customersUpdated", { count: updatedRows.length })
+              mes("success.customersUpdated", { count: changedValues.length })
             );
           }
 
@@ -335,7 +357,7 @@ const Chassis: React.FC = () => {
         toast.info(mes("info.noChanges"));
       }
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Add new rows
   const addRow = useCallback(() => {
@@ -347,6 +369,7 @@ const Chassis: React.FC = () => {
       const newRows: dtoChassis[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`,
           chzGroup: "",
           groupDESC: "",
           tareWGT: 1,
@@ -388,6 +411,9 @@ const Chassis: React.FC = () => {
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));

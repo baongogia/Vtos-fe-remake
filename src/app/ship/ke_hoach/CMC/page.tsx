@@ -1,81 +1,151 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import { Button } from "antd";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import Cselect from "@/components/basicUI/Cselect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
+import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import CRadio from "@/components/basicUI/Cradio";
-import "./index.scss";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import CRadio from "@/components/basicUI/Cradio";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
 import ChooseShip from "@/components/modalChooseShip";
+import {
+  selectShipData,
+  updateShipData,
+} from "@/lib/store/slices/shipDataSlice";
+import { dtoCMC } from "@/model/ship/ke-hoach/CMC";
 import { Ship } from "@/model/ship/ship-definition/ship";
+import { getCMC } from "@/services/ship-planning/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Form, Radio } from "antd";
+import { useTranslations } from "next-intl";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import "./index.scss";
 
-// Định nghĩa interface CMC
-export interface CMC {
-  vBay: number;
-  vRow: number;
-  vTier: number;
-  checkPrint: boolean;
-  operationSequence: string;
-  ctnNum: string;
-  operator: string;
-  status: string;
-  loadingPort: string;
-  destinationPort: string;
-  weight: number;
-  temperature: string;
-  hazardCode: string;
-  isoSize: string;
-  ctnSEQ: string;
-  deviceCode: string;
-  bayTTNum: string;
-  ttDevice: string;
-  sealNo: number;
-  workType: string;
-  note: string;
+interface FormValues {
+  shipKey?: string;
+  shipCD?: string;
+  shipYear?: string;
+  shipVoy?: string;
+  isImport?: boolean;
+  isFull?: boolean;
+  is20?: boolean;
+  oprCD?: string;
+  cVBay?: string;
+  fpod?: string;
+  pod?: string;
 }
 
 const CMC: React.FC = () => {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("CMC");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   // const [isSelected, setIsSelected] = useState(false); // Thêm state để kiểm tra đã chọn
-  const [rowData] = useState<CMC[]>(
-    Array.from({ length: 20 }, (_, index) => ({
-      vBay: index + 1,
-      vRow: index + 1,
-      vTier: index + 1,
-      checkPrint: false,
-      operationSequence: `OpSeq ${index + 1}`,
-      ctnNum: `CTN${index + 1}`,
-      operator: `OP${String.fromCharCode(65 + index)}`,
-      status: "Active",
-      loadingPort: `Port ${String.fromCharCode(65 + index)}`,
-      destinationPort: `Dest ${String.fromCharCode(65 + index)}`,
-      weight: 1000 + index * 10,
-      temperature: `Temp ${index + 1}°C`,
-      hazardCode: `HZ${index + 1}`,
-      isoSize: `ISO${100 + index}`,
-      ctnSEQ: `SEQ${index + 1}`,
-      deviceCode: `DEV${index + 1}`,
-      bayTTNum: `BayTT${index + 1}`,
-      ttDevice: `TT${index + 1}`,
-      sealNo: 100 + index,
-      workType: `WorkType ${String.fromCharCode(65 + index)}`,
-      note: `Note ${index + 1}`,
-    }))
+  const [rowData, setRowData] = useState<dtoCMC[]>([]);
+  const [form] = Form.useForm();
+
+  const fetchData = useCallback(
+    async (
+      shipKey?: string,
+      shipCD?: string,
+      shipYear?: string,
+      shipVoy?: string,
+      isImport?: boolean,
+      isFull?: boolean,
+      is20?: boolean,
+      oprCD?: string,
+      cVBay?: string,
+      fpod?: string,
+      pod?: string
+    ) => {
+      try {
+        const searchFilter: any = [];
+        if (shipKey)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKey,
+          });
+        if (shipCD)
+          searchFilter.push({
+            key: "shipCD",
+            type: "ilike",
+            value: shipCD,
+          });
+        if (shipYear)
+          searchFilter.push({
+            key: "shipYear",
+            type: FilterOperationType.Eq,
+            value: shipYear,
+          });
+        if (shipVoy)
+          searchFilter.push({
+            key: "shipVoy",
+            type: "ilike",
+            value: shipVoy,
+          });
+        const res = await getCMC(
+          searchFilter,
+          isImport,
+          isFull,
+          is20,
+          oprCD,
+          cVBay,
+          fpod,
+          pod
+        );
+        const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+        setRowData(data);
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    []
   );
 
+  const onFinish = (values: FormValues) => {
+    const shipKey = storedShipData.shipData?.shipKey ?? undefined;
+    const shipCD = storedShipData.shipData?.shipCD ?? undefined;
+    const shipYear = storedShipData.shipData?.shipYear ?? undefined;
+    const shipVoy = storedShipData.shipData?.shipVoy ?? undefined;
+    const isImport = activeSelects.import ?? undefined;
+    fetchData(
+      shipKey,
+      shipCD,
+      shipYear,
+      shipVoy,
+      isImport,
+      values.isFull,
+      values.is20,
+      values.oprCD,
+      values.cVBay,
+      values.fpod,
+      values.pod
+    );
+  };
+
   const [activeSelects, setActiveSelects] = useState({
-    import: false,
+    import: true,
     export: false,
   });
 
@@ -84,18 +154,6 @@ const CMC: React.FC = () => {
       import: option === "import",
       export: option === "export",
     });
-  };
-
-  const [sizeChecks, setSizeChecks] = useState({
-    size20: false,
-    size40: false,
-  });
-
-  const handleSizeChange = (key: keyof typeof sizeChecks) => {
-    setSizeChecks((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
   };
 
   const [fullEmptyChecks, setFullEmptyChecks] = useState({
@@ -112,34 +170,39 @@ const CMC: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "vBay", headerName: "V-Bay", editable: true },
-      { field: "vRow", headerName: "V-Row", editable: true },
-      { field: "vTier", headerName: "V-Tier", editable: true },
+      { field: "cVBay", headerName: "V-Bay", editable: true },
+      { field: "cVRow", headerName: "V-Row", editable: true },
+      { field: "cVTier", headerName: "V-Tier", editable: true },
+      //ko biet truong
       { field: "checkPrint", headerName: t("checkPrint"), editable: true },
+      //ko biet truong
       {
         field: "operationSequence",
         headerName: t("operationSequence"),
         editable: true,
       },
-      { field: "ctnNum", headerName: t("ctnNum"), editable: true },
-      { field: "operator", headerName: t("operator"), editable: true },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
-      { field: "loadingPort", headerName: t("loadingPort"), editable: true },
+      { field: "poLoading", headerName: t("loadingPort"), editable: true },
       {
-        field: "destinationPort",
+        field: "fpoDischarge",
         headerName: t("destinationPort"),
         editable: true,
       },
+      //thieu truong
       { field: "weight", headerName: t("weight"), editable: true },
       { field: "temperature", headerName: t("temperature"), editable: true },
+      //thieu truong
       { field: "hazardCode", headerName: t("hazardCode"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "ctnSEQ", headerName: t("ctnSEQ"), editable: true },
-      { field: "deviceCode", headerName: t("deviceCode"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
+      { field: "cntrSeq", headerName: t("ctnSEQ"), editable: true },
+      { field: "equCode", headerName: t("deviceCode"), editable: true },
+      //ko biet truong
       { field: "bayTTNum", headerName: t("bayTTNum"), editable: true },
-      { field: "ttDevice", headerName: t("ttDevice"), editable: true },
+      { field: "equSeq", headerName: t("ttDevice"), editable: true },
       { field: "sealNo", headerName: t("sealNo"), editable: true },
-      { field: "workType", headerName: t("workType"), editable: true },
+      { field: "jobTypeRF", headerName: t("workType"), editable: true },
       { field: "note", headerName: t("note"), editable: true },
     ],
     [t]
@@ -155,20 +218,20 @@ const CMC: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  if (!isClient) {
-    return null; // Tránh render trên server
-  }
+  const dispatch = useDispatch();
+  const storedShipData = useSelector(selectShipData);
+  console.log(storedShipData);
 
   const handleSelectShip = (selectedShip: Ship) => {
-    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
-    window.location.reload();
+    dispatch(updateShipData(selectedShip));
   };
 
-  const storedShipData = localStorage.getItem("selectedData");
-  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
-
-  if (!selectedData) {
+  if (storedShipData.shipData === null) {
     return <ChooseShip onSelectShip={handleSelectShip} />;
+  }
+
+  if (!isClient) {
+    return null; // Tránh render trên server
   }
 
   return (
@@ -176,134 +239,149 @@ const CMC: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <div className="filter-component">
-            {/* Column 1 */}
-            <div className="col1-filter">
-              <div className="filter-with-title">
-                <h3 className="title-filter">{t("direction")}</h3>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    width: "100%",
-                    height: 32,
-                  }}
-                >
-                  <CRadio
-                    value={activeSelects.import}
-                    checked={activeSelects.import}
-                    onChange={() => handleSelectChange("import")}
-                  >
-                    {t("importCargo")}
-                  </CRadio>
-                  <CRadio
-                    value={activeSelects.export}
-                    checked={activeSelects.export}
-                    onChange={() => handleSelectChange("export")}
-                  >
-                    {t("exportCargo")}
-                  </CRadio>
-                </div>
-              </div>
-              <CInputLabel label={t("ctnNum")} />
-            </div>
-
-            {/* Column 2 */}
-            <div className="col2-filter">
-              <Cselect label={`${t("print")}`} className="childSelect-field" />
-              <Cselect label={`${t("crane")}`} className="childSelect-field" />
-              <CRangePicker
-                placeholder={[t("fromDate"), t("toDate")]}
-                className="input-field"
-              />
-            </div>
-
-            {/* Column 3 */}
-            <div className="col2-filter">
-              <CInputLabel label={`${t("workerTeam")}`} />
-              <div style={{ display: "flex", gap: 12 }} className="">
-                <Cselect
-                  label={`${t("bay")}`}
-                  style={{ width: 255 }}
-                  className="childSelect-field"
-                />
-                <Cselect
-                  label="OPR"
-                  style={{ width: 255 }}
-                  className="childSelect-field"
-                />
-              </div>
-              <div style={{ display: "flex", gap: 12 }} className="">
-                <Cselect
-                  label="POD"
-                  style={{ width: 255 }}
-                  className="childSelect-field"
-                />
-                <Cselect
-                  label="FPOD"
-                  style={{ width: 255 }}
-                  className="childSelect-field"
-                />
-              </div>
-            </div>
-
-            <div className="col1-filter">
-              <div style={{ display: "flex", width: "100%" }}>
-                <div style={{ height: 130 }} className="filter-with-title">
-                  <h3 className="title-filter">{t("size")}</h3>
-                  <div className="checkbox-filter">
-                    <CcheckBox
-                      checked={sizeChecks.size20}
-                      onChange={() => handleSizeChange("size20")}
-                    >
-                      20
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={sizeChecks.size40}
-                      onChange={() => handleSizeChange("size40")}
-                    >
-                      {`${"40'"}`}
-                    </CcheckBox>
-                  </div>
-                </div>
+          <Form
+            form={form}
+            onFinish={onFinish}
+            className="from-quey"
+            layout="vertical"
+          >
+            <div className="filter-component">
+              {/* Column 1 */}
+              <div className="col1-filter">
                 <div className="filter-with-title">
-                  <h3 className="title-filter">{t("status")}</h3>
-                  <div className="checkbox-filter">
-                    <CcheckBox
-                      checked={fullEmptyChecks.full}
-                      onChange={() => handleFullEmptyChange("full")}
+                  <h3 className="title-filter">{t("direction")}</h3>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      width: "100%",
+                      height: 32,
+                    }}
+                  >
+                    <CRadio
+                      value={activeSelects.import}
+                      checked={activeSelects.import}
+                      onChange={() => handleSelectChange("import")}
                     >
-                      {t("full")}
-                    </CcheckBox>
-                    <CcheckBox
-                      checked={fullEmptyChecks.empty}
-                      onChange={() => handleFullEmptyChange("empty")}
+                      {t("importCargo")}
+                    </CRadio>
+                    <CRadio
+                      value={activeSelects.export}
+                      checked={activeSelects.export}
+                      onChange={() => handleSelectChange("export")}
                     >
-                      {t("empty")}
-                    </CcheckBox>
+                      {t("exportCargo")}
+                    </CRadio>
                   </div>
                 </div>
+                <CInputLabel label={t("ctnNum")} />
               </div>
-              <div>
-                <Button
-                  className="btn-query"
-                  type="default"
-                  style={{
-                    padding: "12px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    float: "right",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                    marginRight: "14px",
-                  }}
-                >
-                  <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                </Button>
+
+              {/* Column 2 */}
+              <div className="col2-filter">
+                <Cselect
+                  label={`${t("print")}`}
+                  className="childSelect-field"
+                />
+                <Cselect
+                  label={`${t("crane")}`}
+                  className="childSelect-field"
+                />
+                <CRangePicker
+                  placeholder={[t("fromDate"), t("toDate")]}
+                  className="input-field"
+                />
+              </div>
+
+              {/* Column 3 */}
+              <div className="col2-filter">
+                <CInputLabel label={`${t("workerTeam")}`} />
+                <div style={{ display: "flex", gap: 12 }} className="">
+                  <Cselect
+                    label={`${t("bay")}`}
+                    style={{ width: 255 }}
+                    className="childSelect-field"
+                  />
+                  <Form.Item name="oprCD" style={{ margin: 0 }}>
+                    <CoperatorSelect
+                      isOpr
+                      label={t("opr")}
+                      style={{ width: 255 }}
+                      className="childSelect-field"
+                    />
+                  </Form.Item>
+                </div>
+                <div style={{ display: "flex", gap: 12 }} className="">
+                  <Form.Item name="pod" style={{ margin: 0 }}>
+                    <CPodSelect
+                      label={t("pod")}
+                      style={{ width: 255 }}
+                      className="childSelect-field"
+                    />
+                  </Form.Item>
+                  <Form.Item name="fpod" style={{ margin: 0 }}>
+                    <CportFpodSelect
+                      label={t("fpod")}
+                      style={{ width: 255 }}
+                      className="childSelect-field"
+                    />
+                  </Form.Item>
+                </div>
+              </div>
+
+              <div className="col1-filter">
+                <div style={{ display: "flex", width: "100%" }}>
+                  <div style={{ height: 130 }} className="filter-with-title">
+                    <h3 className="title-filter">{t("size")}</h3>
+                    <div className="checkbox-filter">
+                      <Form.Item name="is20" style={{ margin: 0 }}>
+                        <Radio.Group>
+                          <CRadio value="true">20</CRadio>
+                          <CRadio value="false">40</CRadio>
+                        </Radio.Group>
+                      </Form.Item>
+                    </div>
+                  </div>
+                  <div className="filter-with-title">
+                    <h3 className="title-filter">{t("status")}</h3>
+                    <div className="checkbox-filter">
+                      <CcheckBox
+                        checked={fullEmptyChecks.full}
+                        onChange={() => handleFullEmptyChange("full")}
+                      >
+                        {t("full")}
+                      </CcheckBox>
+                      <CcheckBox
+                        checked={fullEmptyChecks.empty}
+                        onChange={() => handleFullEmptyChange("empty")}
+                      >
+                        {t("empty")}
+                      </CcheckBox>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <Button
+                    htmlType="submit"
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "12px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      float: "right",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      marginRight: "14px",
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
+          </Form>
         }
         content2={
           <>

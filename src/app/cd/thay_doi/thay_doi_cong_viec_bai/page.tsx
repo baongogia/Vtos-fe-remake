@@ -407,8 +407,9 @@ const YardOperationChange: React.FC = () => {
             await updateYardOperation(row.id, row.data);
           })
         );
+        const shipKey = form.getFieldValue("shipKey");
         toast.success(t("datasave"));
-        // fetchYardOperation(ship);
+        fetchYardOperation(shipKey);
         setEditedRows([]);
       } catch (error: any) {
         const errorMessage = error.response?.data.message || t("errorUpdate");
@@ -459,6 +460,7 @@ const YardOperationChange: React.FC = () => {
                 <Col className="gutter-row" span={5}>
                   <Form.Item name="date" style={{ margin: 0 }}>
                     <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
                       style={{ width: "100%", height: "36px" }}
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {

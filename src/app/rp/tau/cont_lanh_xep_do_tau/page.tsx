@@ -305,8 +305,8 @@ function ColdContainerLoadingUnloadingReport() {
               style={{
                 padding: "17px",
                 border: "1px solid #EFB008",
+                width: "100%",
                 borderRadius: "4px",
-                marginLeft: 25,
                 fontWeight: "bold",
                 backgroundColor: "white",
                 textAlign: "center",

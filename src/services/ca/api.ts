@@ -13,7 +13,7 @@ import { dtoCommodity } from "@/model/ca/hang_hoa/commodity";
 import { dtoWGroup } from "@/model/ca/hang_hoa/wGroup";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
-const limit = "limit=5000";
+import { dtoNoticeVesselServiceDtl } from "@/model/ca/noticeVesselServiceDtl/noticeVesselServiceDtl";
 //Khách hàng
 export const getCustomer = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -50,7 +50,7 @@ export const deteleChassis = (id: string) => {
 
 //Phương án
 export const getMethodDelivery = () => {
-  return api.get(`/v1/category/delivery-mode?${limit}`);
+  return api.get(`/v1/category/delivery-mode`);
 };
 
 export const addMethodDelivery = (data: dtoMethodDelivery) => {
@@ -208,17 +208,17 @@ export const getTransit = (searchFilter = []) => {
 
 // Trạng thái Container
 export const getStateMode = () => {
-  return api.get(`/v1/category/state-mode?${limit}`);
+  return api.get(`/v1/category/state-mode`);
 };
 
 // Cảng xếp
 export const getCangXep = () => {
-  return api.get(`/v1/category/cang-xep?${limit}`);
+  return api.get(`/v1/category/cang-xep`);
 };
 
 // Hướng (cntr class)
 export const getCntrClass = () => {
-  return api.get(`/v1/category/class-mode?${limit}`);
+  return api.get(`/v1/category/class-mode`);
 };
 
 // Thông tin cảng
@@ -231,4 +231,9 @@ export const updateTerminalInformation = (
   data: dtoTerminalInformation
 ) => {
   return api.put(`/v1/category/terminal-inf/${id}`, data);
+};
+
+// Chi tiết dịch vụ tàu
+export const addNoticeVesselServiceDtl = (data: dtoNoticeVesselServiceDtl) => {
+  return api.post("/v1/category/notice-vessel-service-dtl", data);
 };

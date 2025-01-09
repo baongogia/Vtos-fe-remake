@@ -25,7 +25,7 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "./index.scss";
+import "@/app/globals.css";
 
 const TerminalsList: React.FC = () => {
   const t = useTranslations("TerminalsList"); // Use translations for ContainerStatus
@@ -378,9 +378,9 @@ const TerminalsList: React.FC = () => {
         );
       }
     } else {
-      toast.warning(t("warning.noRowsSelected"));
+      toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, t]);
+  }, [rowData, mes]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(

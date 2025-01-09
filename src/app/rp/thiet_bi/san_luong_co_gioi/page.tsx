@@ -61,7 +61,7 @@ function MechanicalEquipmentProductivity() {
   return (
     <>
       <LayoutContent
-        layoutType={9}
+        layoutType={3}
         content1={
           <>
             <Form
@@ -85,20 +85,13 @@ function MechanicalEquipmentProductivity() {
                     flexDirection: "column",
                     gap: "12px",
                   }}
-                  className=""
                   span={4}
                 >
-                  <Form.Item name="shipKey">
-                    <InputShip
-                      style={{ width: "90% !important" }}
-                      onSelectShip={handleSelectShip}
-                    />
+                  <Form.Item name="shipKey" style={{ margin: 0 }}>
+                    <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
-                  <Form.Item name="cntrNo">
-                    <CInputLabel
-                      style={{ width: "90% !important" }}
-                      label="TÌm kiếm container"
-                    />
+                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                    <CInputLabel label="TÌm kiếm container" />
                   </Form.Item>
                 </Col>
                 <Col
@@ -107,20 +100,21 @@ function MechanicalEquipmentProductivity() {
                     display: "flex",
                     flexDirection: "column",
                   }}
-                  className=""
                   span={10}
                 >
                   <Row gutter={12} className="container__rows">
-                    <Col className="gutter-row" span={1}>
-                      <div>
-                        <Radio
-                          checked={selectedRadio === "cautau"}
-                          onChange={() => handleRadioChange("cautau")}
-                        />
-                      </div>
+                    <Col
+                      style={{ marginTop: 6 }}
+                      className="gutter-row"
+                      span={1}
+                    >
+                      <Radio
+                        checked={selectedRadio === "cautau"}
+                        onChange={() => handleRadioChange("cautau")}
+                      />
                     </Col>
                     <Col className="gutter-row" span={7}>
-                      <Form.Item name="cautau">
+                      <Form.Item name="cautau" style={{ margin: 0 }}>
                         <Cselect
                           label="Cẩu tàu"
                           style={{ width: "100%", height: "36px" }}
@@ -143,7 +137,11 @@ function MechanicalEquipmentProductivity() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={1}>
+                    <Col
+                      style={{ marginTop: 2 }}
+                      className="gutter-row"
+                      span={1}
+                    >
                       <div className="container__radio">
                         <Radio
                           checked={selectedRadio === "xenang"}
@@ -152,7 +150,7 @@ function MechanicalEquipmentProductivity() {
                       </div>
                     </Col>
                     <Col className="gutter-row" span={7}>
-                      <Form.Item name="xenang">
+                      <Form.Item name="xenang" style={{ margin: 0 }}>
                         <Cselect
                           label="Xe Nâng"
                           style={{ width: "100%", height: "36px" }}
@@ -175,7 +173,11 @@ function MechanicalEquipmentProductivity() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col className="gutter-row" span={1}>
+                    <Col
+                      style={{ marginTop: 2 }}
+                      className="gutter-row"
+                      span={1}
+                    >
                       <div className="container__radio">
                         <Radio
                           checked={selectedRadio === "xedaukeo"}
@@ -184,7 +186,7 @@ function MechanicalEquipmentProductivity() {
                       </div>
                     </Col>
                     <Col className="gutter-row" span={7}>
-                      <Form.Item name="xedaukeo">
+                      <Form.Item name="xedaukeo" style={{ margin: 0 }}>
                         <Cselect
                           label="Xe Đầu Kéo"
                           style={{ width: "100%", height: "36px" }}
@@ -210,7 +212,7 @@ function MechanicalEquipmentProductivity() {
                   </Row>
                   <Row gutter={12} className="container__rows">
                     <Col span={8}>
-                      <Form.Item name="teamStaff">
+                      <Form.Item name="teamStaff" style={{ margin: 0 }}>
                         <Cselect
                           label="Tổ đội công nhân"
                           style={{ width: "100%", height: "36px" }}
@@ -224,7 +226,7 @@ function MechanicalEquipmentProductivity() {
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item name="phuongan">
+                      <Form.Item name="phuongan" style={{ margin: 0 }}>
                         <Cselect
                           label="Phương án"
                           style={{ width: "100%", height: "36px" }}
@@ -247,7 +249,7 @@ function MechanicalEquipmentProductivity() {
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item name="cntrClass">
+                      <Form.Item name="cntrClass" style={{ margin: 0 }}>
                         <CntrClassSelect
                           label="Hướng"
                           style={{ width: "100%", height: "36px" }}
@@ -265,8 +267,12 @@ function MechanicalEquipmentProductivity() {
                     flexDirection: "column",
                   }}
                 >
-                  <Row gutter={12} className="container__rows">
-                    <Col className="gutter-row" span={8}>
+                  <Row
+                    style={{ transform: "translateY(6px)" }}
+                    gutter={12}
+                    className="container__rows"
+                  >
+                    <Col className="gutter-row" style={{ height: 36 }} span={8}>
                       <Radio
                         checked={selectedRadioDate === "monthYear"}
                         onChange={() => handleRadioChangeDate("monthYear")}
@@ -295,7 +301,7 @@ function MechanicalEquipmentProductivity() {
                     {selectedRadioDate === "monthYear" && (
                       <>
                         <Col span={12}>
-                          <Form.Item name="month">
+                          <Form.Item name="month" style={{ margin: 0 }}>
                             <Cselect
                               label="Chọn tháng"
                               style={{ width: "100%", height: "36px" }}
@@ -318,7 +324,7 @@ function MechanicalEquipmentProductivity() {
                           </Form.Item>
                         </Col>
                         <Col span={12}>
-                          <Form.Item name="year">
+                          <Form.Item name="year" style={{ margin: 0 }}>
                             <CdatePicker
                               placeholder="Năm"
                               label="Chọn năm"
@@ -333,7 +339,7 @@ function MechanicalEquipmentProductivity() {
                     {selectedRadioDate === "dateRange" && (
                       <>
                         <Col span={12}>
-                          <Form.Item name="fromDate">
+                          <Form.Item name="fromDate" style={{ margin: 0 }}>
                             <CdatePicker
                               placeholder="Từ ngày"
                               label="Từ ngày"
@@ -344,7 +350,7 @@ function MechanicalEquipmentProductivity() {
                           </Form.Item>
                         </Col>
                         <Col span={12}>
-                          <Form.Item name="toDate">
+                          <Form.Item name="toDate" style={{ margin: 0 }}>
                             <CdatePicker
                               placeholder="Đến ngày"
                               showTime
@@ -361,7 +367,7 @@ function MechanicalEquipmentProductivity() {
                     {selectedRadioDate === "caDateRange" && (
                       <>
                         <Col span={6}>
-                          <Form.Item name="caDateRange">
+                          <Form.Item name="caDateRange" style={{ margin: 0 }}>
                             <Cselect
                               label="Ca"
                               style={{ width: "100%", height: "36px" }}
@@ -375,7 +381,7 @@ function MechanicalEquipmentProductivity() {
                           </Form.Item>
                         </Col>
                         <Col span={9}>
-                          <Form.Item name="fromCaDate">
+                          <Form.Item name="fromCaDate" style={{ margin: 0 }}>
                             <CdatePicker
                               placeholder="Từ ngày"
                               label="Từ ngày"
@@ -385,7 +391,7 @@ function MechanicalEquipmentProductivity() {
                           </Form.Item>
                         </Col>
                         <Col span={9}>
-                          <Form.Item name="toCaDate">
+                          <Form.Item name="toCaDate" style={{ margin: 0 }}>
                             <CdatePicker
                               placeholder="Đến ngày"
                               label="Đến ngày"
@@ -408,14 +414,10 @@ function MechanicalEquipmentProductivity() {
             <Tabs
               defaultActiveKey="1"
               items={items}
-              // onChange={handleTabChange}
               tabBarStyle={{ paddingLeft: 12 }}
             />
           </div>
         }
-        // content3={
-        //   <><TotalComponent/></>
-        // }
       />
     </>
   );

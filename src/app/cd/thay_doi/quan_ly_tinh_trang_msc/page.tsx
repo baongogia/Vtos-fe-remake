@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
+import CcontConditionSelect from "@/components/basicUI/CapiSelect/ContConditionSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
@@ -11,13 +12,15 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import SearchContainer from "@/components/SearchContainer";
 import { dtoMscStatus } from "@/model/cd/thay_doi/mscStatus";
-import { getMscStatus } from "@/services/cd/api";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { getMscStatus, updateMscStatus } from "@/services/cd/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, message, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/es/checkbox";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -70,7 +73,8 @@ const MscStatusManagement: React.FC = () => {
       ngayHoanTat: boolean = false,
       tinhTrangCont?: string,
       cntrNo?: string,
-      oprCD?: string
+      oprCD?: string,
+      isoSztp?: string[]
     ) => {
       if (!fromDate) {
         toast.warning(t("pleaseSelectFromDate"));
@@ -82,13 +86,6 @@ const MscStatusManagement: React.FC = () => {
       }
       try {
         const searchFilter: any = [];
-        if (tinhTrangCont) {
-          searchFilter.push({
-            key: "tinhTrangCont",
-            type: FilterOperationType.IContains,
-            value: tinhTrangCont,
-          });
-        }
         if (cntrNo) {
           searchFilter.push({
             key: "cntrNo",
@@ -107,7 +104,9 @@ const MscStatusManagement: React.FC = () => {
           searchFilter,
           fromDate,
           toDate,
-          ngayHoanTat
+          ngayHoanTat,
+          tinhTrangCont,
+          isoSztp
         );
         const data = res.data.data;
         if (data.length <= 0) {
@@ -163,48 +162,60 @@ const MscStatusManagement: React.FC = () => {
       {
         field: "cntrNo",
         headerName: t("containerNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "localSztp", headerName: t("size"), editable: true },
-      { field: "isoSztp", headerName: t("isoSize"), editable: true },
-      { field: "cntrDetail.status", headerName: t("feType"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "localSztp", headerName: t("size"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
+      { field: "cntrDetail.status", headerName: t("feType"), editable: false },
       {
         field: "contConditionBefore",
         headerName: t("inspectionStatus"),
-        editable: true,
+        editable: false,
       },
       {
         field: "inprocessDate",
         headerName: t("inspectionTime"),
         editable: true,
+        cellEditor: DatepickerCellEditor,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : "";
+        },
       },
       { field: "noteBefore", headerName: t("notes"), editable: true },
       {
         field: "contConditionAfter",
         headerName: t("postRepairStatus"),
         editable: true,
+        width: 230,
       },
       {
         field: "completedDate",
         headerName: t("postRepairCompletionTime"),
         editable: true,
-        width: 210,
+        width: 230,
+        cellEditor: DatepickerCellEditor,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : "";
+        },
       },
       {
         field: "noteAfter",
         headerName: t("postRepairNotes"),
         editable: true,
+        width: 230,
       },
       {
         field: "cntrDetail.dateIn",
         headerName: t("inYardDate"),
-        editable: true,
+        editable: false,
       },
       {
         field: "cntrDetail.dateOut",
         headerName: t("outYardDate"),
-        editable: true,
+        editable: false,
       },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
@@ -220,6 +231,7 @@ const MscStatusManagement: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   // Xử lý sự kiện khi thay đổi dữ liệu ô
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
@@ -231,14 +243,62 @@ const MscStatusManagement: React.FC = () => {
       }
       return [...prev, { ...event.data }];
     });
+    const id = event.data.id; // Lấy id, giá trị mới và tên trường
+    const fieldName: any = event.colDef.field;
+    const newValue = event.newValue;
+    setChangedValues((prevChangedValues) => {
+      // Kiểm tra xem id đã có trong mảng chưa
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+
+      if (existingItemIndex !== -1) {
+        // Nếu đã có, cập nhật giá trị của trường tương ứng trong phần data
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        // Nếu chưa có, thêm một đối tượng mới vào mảng
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
   }, []);
 
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
+  const onSave = useCallback(async () => {
+    if (editedRows.length === 0) {
+      toast.warning(mes("noChangesToSave"));
+      return;
+    }
+    if (changedValues.length > 0) {
+      try {
+        await Promise.all(
+          changedValues.map(async (row) => {
+            await updateMscStatus(row.id, row.data);
+          })
+        );
+        toast.success(t("datasave"));
+        fetchData(
+          form.getFieldValue("fromDate"),
+          form.getFieldValue("toDate"),
+          form.getFieldValue("ngayHoanTat")
+        );
+        setEditedRows([]);
+      } catch (error: any) {
+        const errorMessage = error.response?.data.message || t("errorUpdate");
+        toast.error(errorMessage);
+        console.log(error);
+      }
+    } else {
+      console.log("Error when updated.");
+    }
+  }, [editedRows, t, changedValues]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -270,6 +330,7 @@ const MscStatusManagement: React.FC = () => {
                 <Col className="gutter-row" span={10}>
                   <Form.Item name="date" style={{ margin: 0 }}>
                     <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
                       style={{ width: "100%", height: "36px" }}
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {
@@ -346,8 +407,11 @@ const MscStatusManagement: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={5}>
-                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
-                    <CInputLabel label={t("contstatus")} />
+                  <Form.Item name="tinhTrangCont" style={{ margin: 0 }}>
+                    <CcontConditionSelect
+                      style={{ width: "100%", height: "36px" }}
+                      label={t("contstatus")}
+                    />
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={7}>

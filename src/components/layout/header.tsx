@@ -14,23 +14,20 @@ import ChooseCategory from "../chooseCategory";
 import ChooseShip from "../modalChooseShip";
 import "./index.scss";
 import Link from "next/link";
+import { Ship } from "@/model/ship/ship-definition/ship";
+import { clearShipData } from "@/lib/store/slices/shipDataSlice";
+import { RootState } from "@/lib/RootReducer";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
-interface ShipInfo {
-  shipId: string;
-  trip?: number;
-  year?: number;
-  shipName?: string;
-  shipBrand?: string;
-}
+
 const HeaderMain = ({
   collapsed,
   shipInfo,
   setShipInfo,
 }: {
   collapsed: boolean;
-  shipInfo: ShipInfo | null;
-  setShipInfo: React.Dispatch<React.SetStateAction<ShipInfo | null>>;
+  shipInfo?: Ship | null;
+  setShipInfo?: React.Dispatch<React.SetStateAction<Ship | null>>;
 }) => {
   const t = useTranslations("HeaderMain");
   const sys = useTranslations("SiderSystemAdmin");
@@ -48,6 +45,7 @@ const HeaderMain = ({
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
   const [isShipModalOpen, setIsShipModalOpen] = useState(false);
+  const { userProfile } = useSelector((state: RootState) => state.auth);
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
   };
@@ -1133,15 +1131,18 @@ const HeaderMain = ({
       try {
         const parsedData = JSON.parse(storageData);
         if (
-          parsedData.shipId &&
-          (!shipInfo || parsedData.shipId !== shipInfo.shipId)
+          parsedData.shipCD &&
+          (!shipInfo || parsedData.shipCD !== shipInfo.shipCD)
         ) {
-          setShipInfo({
-            shipId: parsedData.shipId,
-            trip: parsedData.trip || "",
-            year: parsedData.year || "",
-            shipName: parsedData.shipName || "",
-            shipBrand: parsedData.shipBrand || "",
+          setShipInfo?.({
+            id: parsedData.id,
+            shipCD: parsedData.shipCD,
+            shipYear: parsedData.shipYear || "",
+            shipVoy: parsedData.shipVoy || "",
+            shipKey: parsedData.shipKey || "",
+            oprCD: parsedData.oprCD || "",
+            etb: parsedData.etb || "",
+            atd: parsedData.atd || "",
           });
         }
       } catch (error) {
@@ -1212,6 +1213,7 @@ const HeaderMain = ({
     try {
       await logout(select.accessToken, select.refreshToken);
       dispatch(clearAuthData());
+      dispatch(clearShipData());
       // Xóa cookies
       document.cookie = "token=; Max-Age=0; path=/;";
       document.cookie = "refreshToken=; Max-Age=0; path=/;";
@@ -1242,7 +1244,7 @@ const HeaderMain = ({
         <div className="headerS__title-right">
           <div className="user">
             <FaRegUser size={20} />
-            <span>nguyenvana@gmail.com</span>
+            <span style={{ fontSize: 16 }}>{userProfile?.email}</span>
           </div>
 
           <LocaleSwitcher />
@@ -1295,9 +1297,9 @@ const HeaderMain = ({
               cursor: "pointer",
             }}
           >
-            {shipInfo.shipName
-              ? `${shipInfo.shipName} - ${shipInfo.shipId}/${shipInfo.year}/${shipInfo.trip}`
-              : `Ship planing - ${shipInfo.shipId}/${shipInfo.trip}/${shipInfo.year}`}
+            {shipInfo.shipCD
+              ? `${shipInfo.shipCD}/${shipInfo.shipYear}/${shipInfo.shipVoy}`
+              : `Ship planing - ${shipInfo.shipCD}/${shipInfo.shipYear}/${shipInfo.shipVoy}`}
           </div>
         </div>
       ) : null}
@@ -1311,10 +1313,10 @@ const HeaderMain = ({
       </Modal>
       {isShipModalOpen && (
         <ChooseShip
-          hasSelected={!!shipInfo?.shipName}
+          hasSelected={!!shipInfo?.shipCD}
           onClose={() => setIsShipModalOpen(false)}
-          onSelectShip={(ship) => {
-            setShipInfo(ship);
+          onSelectShip={(ship: any) => {
+            setShipInfo?.(ship);
             setIsShipModalOpen(false);
           }}
         />

@@ -1,5 +1,6 @@
 export interface dtoCustomer {
   id?: string;
+  unitKey?: string;
   cusCD: string;
   cusName?: string | null;
   staffCD?: string | null;

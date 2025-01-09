@@ -3,6 +3,7 @@ export interface dtoWGroup {
   wGroupCD: string;
   wGroupName: string;
   departmentCD: string;
+  unitKey?: string;
   action: boolean;
   workerGroupType?: string | null;
 }

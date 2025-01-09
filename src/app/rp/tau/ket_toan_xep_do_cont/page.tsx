@@ -32,7 +32,6 @@ function ContainerLoadingUnloadingReconciliation() {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -46,16 +45,20 @@ function ContainerLoadingUnloadingReconciliation() {
             <div style={{ width: "100%" }}>
               <Form>
                 <div style={{ marginBottom: "-1px" }} className="">
-                  <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
-                    <Col >
+                  <div
+                    style={{
+                      display: "flex",
+                      width: "100%",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <Col span={6}>
                       <Form.Item name="statusSelected">
                         <InputShip />
                       </Form.Item>
                     </Col>
-                    <Col >
-                      <Form.Item
-                        name=""
-                      >
+                    <Col>
+                      <Form.Item name="">
                         <Button
                           className="btn-query"
                           htmlType="submit"
@@ -93,8 +96,21 @@ function ContainerLoadingUnloadingReconciliation() {
                       }}
                       gutter={12}
                     > */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                <div style={{ width: "100%", display: "flex", justifyContent: "space-between", textAlign: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "12px",
+                }}
+              >
+                <div
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    textAlign: "center",
+                  }}
+                >
                   <h4>{t("printSelection")}</h4>
                   <Button
                     className="btn-query"
@@ -119,15 +135,13 @@ function ContainerLoadingUnloadingReconciliation() {
                     display: "flex",
                     justifyContent: "space-between",
                     height: "auto",
-                    gap: "12px"
+                    gap: "12px",
                   }}
                   gutter={12}
                 >
                   <div style={{ display: "flex", width: "100%" }}>
                     <Col style={{ width: "25%" }}>
-                      <Form.Item
-                        name="operator"
-                      >
+                      <Form.Item name="operator">
                         <CdatePicker
                           label={t("dischargingCommenced")}
                           disabled
@@ -137,9 +151,7 @@ function ContainerLoadingUnloadingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col style={{ width: "25%" }}>
-                      <Form.Item
-                        name="operator"
-                      >
+                      <Form.Item name="operator">
                         <CdatePicker
                           label={t("dischargingCompleted")}
                           disabled
@@ -153,14 +165,12 @@ function ContainerLoadingUnloadingReconciliation() {
                       type="vertical"
                       style={{
                         height: "36px",
-                        marginTop: "1px"
+                        marginTop: "1px",
                       }}
                     />
                     {/* </Col> */}
                     <Col style={{ width: "25%" }}>
-                      <Form.Item
-                        name="operator"
-                      >
+                      <Form.Item name="operator">
                         <CdatePicker
                           label={t("loadingCommenced")}
                           disabled
@@ -170,9 +180,7 @@ function ContainerLoadingUnloadingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col style={{ width: "25%" }}>
-                      <Form.Item
-                        name="operator"
-                      >
+                      <Form.Item name="operator">
                         <CdatePicker
                           label={t("loadingCompleted")}
                           disabled
@@ -184,9 +192,7 @@ function ContainerLoadingUnloadingReconciliation() {
                   </div>
                   <div style={{ display: "flex", width: "100%" }}>
                     <Col style={{ width: "50%" }}>
-                      <Form.Item
-                        name="operator"
-                      >
+                      <Form.Item name="operator">
                         <CoperatorSelect
                           style={{ width: "100%", height: "36px" }}
                           label={`${t("operator")}`}
@@ -195,7 +201,9 @@ function ContainerLoadingUnloadingReconciliation() {
                           maxTagPlaceholder={(omittedValues) => (
                             <Tooltip
                               overlayStyle={{ pointerEvents: "none" }}
-                              title={omittedValues.map(({ label }) => label).join(", ")}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
                             >
                               <span>+{omittedValues.length} more</span>
                             </Tooltip>
@@ -205,9 +213,7 @@ function ContainerLoadingUnloadingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col style={{ width: "50%" }}>
-                      <Form.Item
-                        name="job"
-                      >
+                      <Form.Item name="job">
                         <CjobTypeSelect
                           mode="multiple"
                           label={t("job")}
@@ -219,7 +225,9 @@ function ContainerLoadingUnloadingReconciliation() {
                           maxTagPlaceholder={(omittedValues) => (
                             <Tooltip
                               overlayStyle={{ pointerEvents: "none" }}
-                              title={omittedValues.map(({ label }) => label).join(", ")}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
                             >
                               <span>+{omittedValues.length} more</span>
                             </Tooltip>
@@ -231,9 +239,7 @@ function ContainerLoadingUnloadingReconciliation() {
                   </div>
                   <div style={{ display: "flex", width: "100%" }}>
                     <Col style={{ width: "50%" }}>
-                      <Form.Item
-                        name="portcd"
-                      >
+                      <Form.Item name="portcd">
                         <CPortSelect
                           style={{ width: "100%", height: "36px" }}
                           label={`${t("loadingPort")}`}
@@ -242,7 +248,9 @@ function ContainerLoadingUnloadingReconciliation() {
                           maxTagPlaceholder={(omittedValues) => (
                             <Tooltip
                               overlayStyle={{ pointerEvents: "none" }}
-                              title={omittedValues.map(({ label }) => label).join(", ")}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
                             >
                               <span>+{omittedValues.length} more</span>
                             </Tooltip>
@@ -252,9 +260,7 @@ function ContainerLoadingUnloadingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col style={{ width: "50%" }}>
-                      <Form.Item
-                        name="pod"
-                      >
+                      <Form.Item name="pod">
                         <CPodSelect
                           style={{ width: "100%", height: "36px" }}
                           label={`${t("dischargePort")}`}
@@ -263,7 +269,9 @@ function ContainerLoadingUnloadingReconciliation() {
                           maxTagPlaceholder={(omittedValues) => (
                             <Tooltip
                               overlayStyle={{ pointerEvents: "none" }}
-                              title={omittedValues.map(({ label }) => label).join(", ")}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
                             >
                               <span>+{omittedValues.length} more</span>
                             </Tooltip>
@@ -275,9 +283,7 @@ function ContainerLoadingUnloadingReconciliation() {
                   </div>
                   <div style={{ display: "flex", width: "100%" }}>
                     <Col style={{ width: "50%" }}>
-                      <Form.Item
-                        name="solutionList"
-                      >
+                      <Form.Item name="solutionList">
                         {/* <Cselect
                           mode="multiple"
                           label={t("solutionList")}
@@ -301,7 +307,9 @@ function ContainerLoadingUnloadingReconciliation() {
                           maxTagPlaceholder={(omittedValues) => (
                             <Tooltip
                               overlayStyle={{ pointerEvents: "none" }}
-                              title={omittedValues.map(({ label }) => label).join(", ")}
+                              title={omittedValues
+                                .map(({ label }) => label)
+                                .join(", ")}
                             >
                               <span>+{omittedValues.length} more</span>
                             </Tooltip>
@@ -311,9 +319,7 @@ function ContainerLoadingUnloadingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col style={{ width: "50%" }}>
-                      <Form.Item
-                        name="remark"
-                      >
+                      <Form.Item name="remark">
                         <CTextAreaLabel
                           label={t("remark")}
                           // defaultValue="Initial value"
@@ -325,7 +331,6 @@ function ContainerLoadingUnloadingReconciliation() {
                   </div>
 
                   {/* </div> */}
-
                 </Row>
               </div>
               {/* </Row>

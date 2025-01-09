@@ -269,12 +269,12 @@ function DangerousGoodsContainerHandoverRecord() {
                 alignItems: "center",
               }}
             >
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={6}>
                 <Form.Item style={{ marginBottom: 0 }}>
                   <InputShip />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={6}>
                 <Form.Item style={{ marginBottom: 0 }}>
                   <Cselect
                     label={t("isoSize")}
@@ -315,6 +315,7 @@ function DangerousGoodsContainerHandoverRecord() {
                     padding: "18px",
                     border: "1px solid #EFB008",
                     borderRadius: "4px",
+                    width: "100%",
                     fontWeight: "bold",
                     backgroundColor: "white",
                     color: "#EFB008",

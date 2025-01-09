@@ -3,7 +3,7 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import { Col, DatePicker, Modal, Row } from "antd";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import React from "react";
 import Cselect from "@/components/basicUI/Cselect";
 import { DatePickerProps } from "antd/lib";
@@ -12,41 +12,39 @@ import { dtoCraneAssignment } from "@/model/berth/ke_hoach/thong-tin-tau-cap-ben
 import { getCraneAssignment } from "@/services/berth/api";
 import { toast } from "react-toastify";
 import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
 
 interface CraneAssignmentProps {
   shipKey: string;
 }
 
 export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
-  const gridRef = React.useRef(null);
+  const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("ShipArrivalInformation");
   const [rowData, setRowData] = useState<dtoCraneAssignment[]>([]);
   const [isClient, setIsClient] = useState(false);
 
-  const fetchDataCus = useCallback(
-    async (shipKey: string) => {
-      try {
-        const res = await getCraneAssignment(shipKey);
-        const data = res.data.data;
-  
-        // Đảm bảo dữ liệu là một mảng
-        if (Array.isArray(data)) {
-          setRowData(data);
-        } else {
-          setRowData([]); // Nếu không phải mảng, đặt thành mảng rỗng
-          console.warn("API did not return an array. Defaulting to empty array.");
-        }
-      } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
-        setRowData([]); // Đảm bảo `rowData` luôn là một mảng
+  const fetchDataCus = useCallback(async () => {
+    try {
+      const res = await getCraneAssignment(shipKey);
+      const data = res.data.data;
+
+      // Đảm bảo dữ liệu là một mảng
+      if (Array.isArray(data)) {
+        setRowData(data);
+      } else {
+        setRowData([]);
+        console.warn("API did not return an array. Defaulting to empty array.");
       }
-    },
-    []
-  );
-  
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+      setRowData([]);
+    }
+  }, []);
+
   useEffect(() => {
     if (shipKey) {
-      fetchDataCus(shipKey); // Trigger data fetch when shipKey changes
+      fetchDataCus();
     }
   }, [shipKey, fetchDataCus]);
 
@@ -62,7 +60,9 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
       { headerName: t("FromDate"), field: "dStartTime" },
       { headerName: t("ToDate"), field: "dEndTime" },
       { headerName: t("IssueDate"), field: "berthDate" },
-    ], [t]);
+    ],
+    [t]
+  );
 
   const columnDefs1 = [
     { headerName: "EQU_NO", field: "equNo" },

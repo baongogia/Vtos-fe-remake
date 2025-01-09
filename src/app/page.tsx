@@ -76,6 +76,12 @@ const Login = () => {
       document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
       document.cookie = `refreshToken=${res.data.refreshToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
       toast.success(t("success"));
+      const { userProfile } = res.data;
+      dispatch(
+        setAuthData({
+          userProfile,
+        })
+      );
       // console.log(res.data.permissions);
       dispatch(setAuthData(res.data));
       setOpenCategory(true);
@@ -187,18 +193,42 @@ const Login = () => {
         </div>
         {/* Form */}
         <div className={`login_form ${openCategory ? "slide" : ""}`}>
-          <p className="login_form__title">
-            <span>vietnam terminal operation system</span>
-          </p>
+          {/* VTOS */}
+          <svg
+            height="100%"
+            width="100%"
+            viewBox="0 0 700 200"
+            preserveAspectRatio="xMidYMid meet"
+            stroke="#3697c7"
+            stroke-width="2"
+            className="text-line"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <text
+              className="login_form__title"
+              x="50%"
+              y="80%"
+              dy=".3em"
+              dominant-baseline="middle"
+              textLength="100%"
+              lengthAdjust="spacingAndGlyphs"
+              text-anchor="middle"
+            >
+              vietnam terminal operation system
+            </text>
+          </svg>
+
           {/* Login form */}
           <Form
             form={signInForm}
             className="antd-form"
+            style={{ display: "flex", flexDirection: "column", gap: 12 }}
             onFinish={(values) => handleLogin(values)}
             onFinishFailed={(errorInfo) => {
               console.log("Failed:", errorInfo);
             }}
           >
+            {/* Login Input */}
             <Form.Item
               name="username"
               rules={[
@@ -208,10 +238,10 @@ const Login = () => {
               normalize={(value) => value.trim()}
               className="antd-form__item"
             >
-              <div className="antd-form__label-container">
+              {/* <div className="antd-form__label-container">
                 <div className="antd-form__label">{"Tên đăng nhập"}</div>
                 <div className="antd-form__required">*</div>
-              </div>
+              </div> */}
               <div className="antd-form__input">
                 <div className="antd-form__input--icon">
                   <IoPersonSharp
@@ -239,10 +269,10 @@ const Login = () => {
               rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
               className="antd-form__item"
             >
-              <div className="antd-form__label-container">
+              {/* <div className="antd-form__label-container">
                 <div className="antd-form__label">{"Mật khẩu"}</div>
                 <div className="antd-form__required">*</div>
-              </div>
+              </div> */}
               <div className="antd-form__input">
                 <div className="antd-form__input--icon">
                   <RiLockPasswordFill
@@ -262,7 +292,7 @@ const Login = () => {
                 </Form.Item>
               </div>
             </Form.Item>
-
+            {/* Forget password */}
             <Link
               className="antd-form__forgot-password"
               style={{ margin: "0 0 8px 0" }}
@@ -270,6 +300,7 @@ const Login = () => {
             >
               Quên mật khẩu?
             </Link>
+            {/* Login button */}
             <Button
               type="primary"
               className="antd-form__submit"

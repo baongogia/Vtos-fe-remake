@@ -228,6 +228,7 @@ function OperatorChange() {
         await updateOperatorOperation(id, data);
       }
       toast.success(t("datasave"));
+      fetchOperatorOperation();
       setEditedRows([]);
     } catch (error) {
       console.error("Error updating rows: ", error);

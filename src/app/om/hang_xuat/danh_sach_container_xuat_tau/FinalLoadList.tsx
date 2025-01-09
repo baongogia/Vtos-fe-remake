@@ -14,7 +14,7 @@ import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrSztpMap, getStateMode } from "@/services/ca/api";
 import {
-  addListCntrDetailsExport,
+  addListCntrDetailsExport2,
   deleteListCntrDetailsExport,
   getCntrDetails,
   updateListContTab3,
@@ -766,7 +766,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                 )
               ) as dtoCntrDetails;
               filteredRow.shipKey = shipKey;
-              await addListCntrDetailsExport(filteredRow);
+              await addListCntrDetailsExport2(filteredRow);
             })
           );
           toast.success(

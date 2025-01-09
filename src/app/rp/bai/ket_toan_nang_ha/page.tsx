@@ -8,21 +8,13 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Col,
-  DatePicker,
-  Form,
-  message,
-  Modal,
-  Row,
-} from "antd";
+import { Button, Col, DatePicker, Form, message, Modal, Row } from "antd";
 import { DatePickerProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { GetProps } from "react-redux";
-import "./index.scss";
+import "@/app/globals.css";
 
 interface Finalization {
   id?: string;
@@ -486,7 +478,7 @@ function HandlingReconciliation() {
                         console.log("Formatted Selected Time: ", dateString);
                       }}
                       onOk={onOk}
-                      style={{ width: "100%", height: "36px" }}
+                      style={{ width: 590, height: "36px" }}
                     />
                   </Form.Item>
                   <Button

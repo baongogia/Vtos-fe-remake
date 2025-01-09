@@ -149,6 +149,7 @@ interface StateMode {
 
 export interface dtoCntrDetails {
   id?: string | null;
+  unitKey?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
   vPos?: string;
@@ -328,6 +329,7 @@ export interface dtoCntrDetails {
 
 export interface dtoAddSoDoHamHang {
   // Add more properties here
+  unitKey?: string;
   vPos?: string;
   cargoTypeCD: string;
   pod: string;

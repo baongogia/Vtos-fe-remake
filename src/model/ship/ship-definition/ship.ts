@@ -1,10 +1,12 @@
 export interface Ship {
-  shipId: string;
-  shipName: string;
-  shipBrand: string;
-  trip: number;
-  year: number;
-  imVoyNo: number;
-  outVoyNo: number;
-  serviceIn: string;
+  id: string;
+  shipCD?: string | null;
+  shipYear?: string | null;
+  shipVoy?: string | null;
+  shipKey?: string | null;
+  oprCD?: string | null;
+  imVoy?: string | null;
+  exVoy?: string | null;
+  etb: Date;
+  atd: Date;
 }

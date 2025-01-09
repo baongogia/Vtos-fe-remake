@@ -1,7 +1,7 @@
 import "@/components/styles/CustomSelect.scss";
 import { getVesselNameBerth } from "@/services/selectTableApi";
 import { Select, SelectProps } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 type MySelectProps = Pick<
   SelectProps,
@@ -43,10 +43,10 @@ const CVesselSelect: React.FC<MySelectProps> = ({
     setIsLabelFloating(!!value || value === null);
   }, [value]);
 
-  const fetchVesselName = async () => {
+  const fetchVesselName = useCallback(async () => {
     try {
       const res = await getVesselNameBerth();
-      const allData = res.data.data;
+      const allData = res.data;
       const formattedData: VesselData[] = allData.map(
         (shipData: { shipCD: string; shipName: string }): VesselData => ({
           shipCD: shipData.shipCD || "",
@@ -57,7 +57,7 @@ const CVesselSelect: React.FC<MySelectProps> = ({
     } catch (error) {
       console.error("Error fetching cargo type data:", error);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchVesselName();

@@ -1,10 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
-import { filterQueryString } from "@/utils/client/filterQueryString ";
-import { SearchFilter } from "../search";
 import { dtoListBerth } from "@/model/berth/dinh_nghia/listBerth";
 import { dtoListBitt } from "@/model/berth/dinh_nghia/listBitt";
 import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
-import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { SearchFilter } from "../search";
+import { dtoUpdateVesselService } from "@/model/berth/ke_hoach/vesselService";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -70,13 +71,17 @@ export const getShipSchedule = (shipKey?: string) => {
   return api.get(url);
 };
 
-export const updateShipSchedule = (id: string, data: dtoVesselSchedule) => {
+export const updateShipSchedule = (id: string, data: any) => {
   return api.put(`/v1/berth/xac-nhan-thong-tin-tau/${id}`, data);
 };
 
+export const backStatusShipSchedule = (id: string, data: any) => {
+  return api.put(`/v1/berth/back-status${id}`, data);
+};
+
 // Đăng ký cầu bến
-export const updateBerthRegister = (id: string, data: dtoBerthRegister) => {
-  return api.put(`/v1/berth/ke-hoach-tau-cap-ben/${id}`, data);
+export const updateBerthRegister = (data: dtoBerthRegister) => {
+  return api.post("/v1/berth/ke-hoach-tau-cap-ben", data);
 };
 
 // Xem kế hoạch bến
@@ -99,15 +104,11 @@ export const getHisVessel = (searchFilter: SearchFilter[] = []) => {
 
 // Thông tin tàu cập bến
 export const getVesselPlan = (shipKey: string) => {
-  return api.get(`/v1/berth/ke-hoach-tau?${shipKey}`);
+  return api.get(`/v1/berth/ke-hoach-tau?shipKey=${shipKey}`);
 };
 
-export const getCraneAssignment = (shipKey?: string) => {
-  let url = "/v1/berth/gan-cau";
-  if (shipKey !== undefined) {
-    url += `?shipKey=${shipKey}`;
-  }
-  return api.get(url);
+export const getCraneAssignment = (shipKey: string) => {
+  return api.get(`/v1/berth/gan-cau?shipKey=${shipKey}`);
 };
 
 export const getShipInformation = (shipCD?: string) => {
@@ -127,5 +128,45 @@ export const getOpr = (serviceCD?: string) => {
 };
 export const getLane = () => {
   const url = "/v1/category/lane";
+  return api.get(url);
+};
+
+// Dịch vụ tàu
+export const getService = (shipKey?: string) => {
+  let url = "/v1/berth/dich-vu-tau";
+  if (shipKey !== undefined) {
+    url += `?shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+
+export const updateService = (id: string, data: dtoUpdateVesselService) => {
+  return api.put(`/v1/berth/dich-vu-tau/${id}`, data);
+};
+
+export const getSolution = (noticeVesselServiceCD?: string) => {
+  let url = "/v1/berth/phuong-an";
+  if (noticeVesselServiceCD !== undefined) {
+    url += `?noticeVesselServiceCD=${noticeVesselServiceCD}`;
+  }
+  return api.get(url);
+};
+
+// Khai báo tàu cập cảng khác
+export const getBerthVessel = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/berth/vessels?${queryString}`);
+};
+
+export const getVoys = (shipCD: string, shipYear: string) => {
+  return api.get(`/v1/berth/voys?shipCD=${shipCD}&shipYear=${shipYear}`);
+};
+
+// get LaneDtl
+export const getLaneDtl = (laneCD?: string) => {
+  let url = "/v1/om/lane-dtl-by-cd";
+  if (laneCD !== undefined) {
+    url += `?laneCD=${laneCD}`;
+  }
   return api.get(url);
 };

@@ -8,7 +8,7 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import "./index.scss";
+import "@/app/globals.css";
 
 // Định nghĩa interface BlockGrading
 export interface BlockGrading {

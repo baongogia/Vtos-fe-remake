@@ -82,14 +82,14 @@
   }
 
   .login_form {
-    width: 26.5vw;
+    width: 30vw;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
     color: #000;
     transition: all 0.5s ease-out;
     opacity: 1;
-    transform: translateX(0);
+    transform: translate(-12px, -45px);
     z-index: 100;
     box-sizing: border-box;
 
@@ -101,17 +101,9 @@
 
     &__title {
       width: 100%;
-      font-size: 1.36vw;
+      font-size: 2.55vw;
       flex-grow: 1;
       font-weight: bold;
-      line-height: 1.5rem;
-      // background-image: url("https://www.porttechnology.org/wp-content/uploads/2023/08/iStock-1477430841-2.jpg");
-      text-shadow: 2px 2px 0px #d5d5d5, 4px 4px 0px rgba(0, 0, 0, 0.2);
-      color: #2c86ff;
-      background-position: center;
-      background-size: cover;
-      -webkit-background-clip: text;
-      background-clip: text;
       text-transform: uppercase;
     }
   }
@@ -164,25 +156,35 @@
     &__input {
       display: flex;
       position: relative;
+      border-color: #0080ff;
       &--icon {
         position: absolute;
-        top: 29%;
-        left: 1%;
         z-index: 10;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 8%;
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+        height: 100%;
+        background-color: #0080ff;
         &-svg {
-          color: #5d8fef;
+          color: #ffffff;
         }
       }
+
       &--text {
         flex-grow: 1;
         font-size: 1.125rem;
         color: #03053d;
-        outline: none;
-        text-indent: 21px;
+        text-indent: 2.3vw;
+
         &-password {
           font-size: 1.125rem;
           border-radius: 10px;
-          padding: 0px 8px 0px 22px;
+          padding: 0;
+          padding-right: 8px;
+          margin: 0;
         }
       }
     }
@@ -221,6 +223,9 @@
       }
     }
   }
+}
+#password {
+  text-indent: 2.3vw;
 }
 // Waves Animation
 .wave-container {
@@ -341,6 +346,39 @@
     }
   }
 }
+// Text animation
+
+.text-line {
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  animation: dash 2s linear forwards, filling 1s ease-in forwards;
+  font-size: 80px;
+}
+
+.text-line text {
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: normal;
+  font-style: normal;
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes filling {
+  0%,
+  90% {
+    fill: #0080ff;
+    fill-opacity: 0;
+  }
+  100% {
+    fill: #0080ff;
+    fill-opacity: 1;
+  }
+}
+
 /* KEYFRAMES */
 @-webkit-keyframes animateBubble {
   0% {
@@ -396,7 +434,7 @@
   }
 }
 
-/* ANIMATIONS */
+/* BUBBLE ANIMATIONS */
 
 .x1 {
   -webkit-animation: animateBubble 25s linear infinite,

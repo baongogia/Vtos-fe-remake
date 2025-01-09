@@ -1,37 +1,146 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CSelectShipCode from "@/components/basicUI/CapiSelect/cSelectShipCode";
+import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
 import { SaveOutlined } from "@ant-design/icons";
-import { Button, Col, Divider, Form, Input, Radio, Row } from "antd";
-import { useState } from "react";
-import "./index.scss";
-import Cselect from "@/components/basicUI/Cselect";
+import { Col, Divider, Form, Input, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
-import CInputLabel from "@/components/basicUI/CInputLabel";
+import { useEffect, useState } from "react";
+import "./index.scss";
+import {
+  addShipInfor,
+  getVesselInfor,
+  updateShipInfor,
+} from "@/services/ship-planning/api";
+import Cbutton from "@/components/basicUI/Cbutton";
+import { toast } from "react-toastify";
+
+interface ShipData {
+  shipCD: string;
+  shipName: string;
+  oprID: string;
+  vesselType: string;
+}
 export default function InformationShip() {
   const [form] = Form.useForm();
-  const [isFormValid, setIsFormValid] = useState(false);
   const t = useTranslations("InformationShip");
-  const handleFormChange = () => {
+  const [isFormValid, setIsFormValid] = useState(false);
+  const [shipData, setShipData] = useState<ShipData>();
+  const [newRowsCount, setNewRowsCount] = useState(0);
+  const [data, setData] = useState<ShipData | any>(shipData);
+  const handleFormSubmit = (value: any) => {
+    console.log(value);
     const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
     const isTouched = form.isFieldsTouched(true);
     setIsFormValid(!hasErrors && isTouched);
   };
+  console.log(isFormValid);
+
+  const handleShipCodeChange = async (shipCode: string) => {
+    if (!shipCode) {
+      form.resetFields();
+      setShipData(undefined);
+      setData({});
+      return;
+    }
+
+    try {
+      const shipInfor = await getVesselInfor(shipCode);
+      const shipDetails = shipInfor?.data;
+      if (shipDetails) {
+        const filteredDetails = Object.entries(shipDetails).reduce(
+          (acc, [key, value]) => {
+            if (value !== null && value !== undefined) {
+              acc[key] = value;
+            }
+            return acc;
+          },
+          {} as Record<string, any>
+        );
+
+        setShipData(filteredDetails as ShipData);
+        setData({ ...filteredDetails, shipCD: shipCode });
+        form.setFieldsValue({
+          shipCode,
+          ...filteredDetails,
+        });
+      } else {
+        form.resetFields();
+        setShipData(undefined);
+        setData({});
+      }
+    } catch (error) {
+      console.error("Error fetching ship data:", error);
+      form.resetFields();
+      setShipData(undefined);
+      setData({});
+    }
+  };
+
+  useEffect(() => {
+    if (shipData) {
+      form.setFieldsValue({
+        ...shipData,
+      });
+    }
+  }, [shipData, form]);
+
+  const handleValuesChange = (changedValues: any, allValues: any) => {
+    setData((prevData: any) => ({
+      ...prevData,
+      ...shipData,
+      ...allValues,
+      dMaxRow: Number(allValues.dMaxRow),
+      hMaxRow: Number(allValues.hMaxRow),
+      iMaxTEU: Number(allValues.iMaxTEU),
+      shipCD: allValues.shipCode,
+    }));
+  };
+
+  const onSave = async () => {
+    if (shipData === undefined) {
+      toast.warning(t("please_select_ship_code"));
+      return;
+    }
+    try {
+      if (data?.id) {
+        const response = await updateShipInfor(data.id, data);
+        if (response.status === 200) {
+          toast.success(t("upate_success"));
+        }
+      } else {
+        const response = await addShipInfor(data);
+        if (response.status === 200) {
+          toast.success(t("save_success"));
+        }
+      }
+    } catch (error) {
+      if (data?.id) {
+        toast.error(t("update_error"));
+      } else {
+        toast.error(t("save_error"));
+      }
+      throw error;
+    }
+  };
 
   return (
-    <>
+    <Form
+      form={form}
+      name="validateOnly"
+      layout="vertical"
+      className="antd-form"
+      onFinish={handleFormSubmit}
+      onValuesChange={handleValuesChange}
+    >
       <LayoutContent
-        layoutType={1}
+        layoutType={12}
         content1={
-          <Form
-            form={form}
-            name="validateOnly"
-            layout="vertical"
-            className="antd-form"
-            onValuesChange={handleFormChange}
-          >
-            <p className="antd-form__firstLabel">{t("ship_infor")}</p>
+          <>
             <Row gutter={12}>
-              <Col span={6}>
+              <Col span={11}>
                 <Form.Item
                   required={false}
                   id="shipCode"
@@ -41,283 +150,254 @@ export default function InformationShip() {
                     { required: true, message: t("please_select_ship_code") },
                   ]}
                 >
-                  <Cselect
-                    label={t("ship_code")}
+                  <CSelectShipCode
+                    placeholder=""
                     allowClear
-                    options={[{ value: "demo", label: "Demo" }]}
+                    label={t("ship_code")}
+                    onChange={(value) => handleShipCodeChange(value)}
                   />
                 </Form.Item>
               </Col>
-              <Col span={6}>
+              <Col span={11}>
                 <Form.Item
                   required={false}
-                  style={{ margin: 0 }}
                   id="shipName"
                   name="shipName"
-                  rules={[
-                    { required: true, message: t("please_enter_ship_name") },
-                  ]}
+                  style={{ margin: 0 }}
                 >
                   <CInputLabel label={t("ship_name")} />
                 </Form.Item>
               </Col>
-            </Row>
-            <Row gutter={[12, 12]}>
-              <Col className="px-3" span={12}>
-                <Divider
-                  style={{ borderColor: "#808080" }}
-                  orientation="left"
-                  orientationMargin="0"
+              <Col span={2}>
+                <Cbutton
+                  onClick={onSave}
+                  style={{ width: "100%", height: 36 }}
+                  origin={{ hoverBgColor: "none" }}
                 >
-                  {t("general_information")}
-                </Divider>
-                <Row gutter={[12, 12]}>
-                  <Col span={12}>
-                    <Form.Item
-                      id="shipType"
-                      required={false}
-                      name="shipType"
-                      style={{ margin: 0 }}
-                      rules={[
-                        {
-                          required: true,
-                          message: t("please_select_ship_type"),
-                        },
-                      ]}
-                    >
-                      <Cselect
-                        label={t("ship_type")}
-                        className="antd-form__input"
-                        options={[{ value: "demo", label: "Demo" }]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="inmarsat"
-                      name="inmarsat"
-                      rules={[
-                        { required: true, message: t("please_enter_inmarsat") },
-                      ]}
-                    >
-                      <CInputLabel
-                        className="antd-form__input"
-                        label={t("inmarsat")}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="shippingLine"
-                      name="shippingLine"
-                      rules={[
-                        {
-                          required: true,
-                          message: t("please_select_shipping_line"),
-                        },
-                      ]}
-                    >
-                      <Cselect
-                        label={t("shipping_line")}
-                        options={[{ value: "demo", label: "Demo" }]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="lloyd"
-                      name="lloyd"
-                      rules={[
-                        { required: true, message: t("please_enter_lloyd") },
-                      ]}
-                    >
-                      <CInputLabel label={t("lloyd")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="nationCD"
-                      name="nationCD"
-                      rules={[
-                        {
-                          required: true,
-                          message: t("please_enter_nation_cd"),
-                        },
-                      ]}
-                    >
-                      <Cselect
-                        label={t("nation_cd")}
-                        options={[{ value: "demo", label: "KR" }]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="callIMO"
-                      name="callIMO"
-                      rules={[
-                        { required: true, message: t("please_select_imo") },
-                      ]}
-                    >
-                      <CInputLabel label={t("imo")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="callSign"
-                      name="callSign"
-                      rules={[
-                        {
-                          required: true,
-                          message: t("please_enter_call_sign"),
-                        },
-                      ]}
-                    >
-                      <CInputLabel label={t("call_sign")} />
-                    </Form.Item>
-                  </Col>
-                </Row>
-              </Col>
-
-              <Col className="px-3" span={12}>
-                <Divider
-                  style={{ borderColor: "#808080" }}
-                  orientation="left"
-                  orientationMargin="0"
-                >
-                  {t("capacity")}
-                </Divider>
-                <Row gutter={[12, 12]}>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="maxTue"
-                      name="maxTue"
-                      rules={[
-                        { required: true, message: t("please_enter_max_tue") },
-                      ]}
-                    >
-                      <CInputLabel label={t("max_tue_teu")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="maxDeck"
-                      name="maxDeck"
-                      rules={[
-                        { required: true, message: t("please_enter_max_deck") },
-                      ]}
-                    >
-                      <CInputLabel label={t("max_deck_teu")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="summerDraft"
-                      name="summerDraft"
-                      rules={[
-                        {
-                          required: true,
-                          message: t("please_enter_summer_draft"),
-                        },
-                      ]}
-                    >
-                      <CInputLabel label={t("summer_draft")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="maxHold"
-                      name="maxHold"
-                      rules={[
-                        { required: true, message: t("please_enter_max_hold") },
-                      ]}
-                    >
-                      <CInputLabel label={t("max_row_hold")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="grt"
-                      name="grt"
-                      rules={[
-                        { required: true, message: t("please_enter_grt") },
-                      ]}
-                    >
-                      <CInputLabel label={t("grt")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="topTier"
-                      name="topTier"
-                      rules={[
-                        {
-                          required: true,
-                          message: t("please_enter_top_tier_height"),
-                        },
-                      ]}
-                    >
-                      <CInputLabel label={t("top_tier_height")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="dwt"
-                      name="dwt"
-                      rules={[
-                        { required: true, message: t("please_enter_dwt") },
-                      ]}
-                    >
-                      <CInputLabel label={t("dwt")} />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      style={{ margin: 0 }}
-                      required={false}
-                      id="maxDefine"
-                      name="maxDefine"
-                      rules={[
-                        {
-                          required: true,
-                          message: t("please_enter_max_define"),
-                        },
-                      ]}
-                    >
-                      <CInputLabel label={t("max_row_define")} />
-                    </Form.Item>
-                  </Col>
-                </Row>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      fontSize: 18,
+                      fontWeight: 500,
+                    }}
+                  >
+                    <SaveOutlined />
+                    {t("save")}
+                  </div>
+                </Cbutton>
               </Col>
             </Row>
+          </>
+        }
+        content2={
+          <Row gutter={[12, 12]}>
+            <Col className="px-3" span={24}>
+              <Divider
+                style={{ borderColor: "#808080" }}
+                orientation="left"
+                orientationMargin="0"
+              >
+                {t("general_information")}
+              </Divider>
+              <Row gutter={[12, 12]}>
+                <Col span={12}>
+                  <Form.Item
+                    id="vesselType"
+                    name="vesselType"
+                    required={false}
+                    style={{ margin: 0 }}
+                  >
+                    <Cselect
+                      label={t("ship_type")}
+                      className="antd-form__input"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="inmarsat"
+                    name="cSoLLVT"
+                  >
+                    <CInputLabel
+                      className="antd-form__input"
+                      label={t("inmarsat")}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="shippingLine"
+                    name="oprID"
+                  >
+                    <Cselect label={t("shipping_line")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="lloyd"
+                    name="cSoDKNT"
+                  >
+                    <CInputLabel label={t("lloyd")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="nationCD"
+                    name="nationCD"
+                  >
+                    <Cselect label={t("nation_cd")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="callIMO"
+                    name="imo"
+                  >
+                    <CInputLabel label={t("imo")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="callSign"
+                    name="callSign"
+                  >
+                    <CInputLabel label={t("call_sign")} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Col>
+            {/* Suc chua */}
+            <Col className="px-3" span={24}>
+              <Divider
+                style={{ borderColor: "#808080" }}
+                orientation="left"
+                orientationMargin="0"
+              >
+                {t("capacity")}
+              </Divider>
+              <Row gutter={[12, 12]}>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="maxTue"
+                    name="iMaxTEU"
+                  >
+                    <CInputLabel
+                      label={t("max_tue_teu")}
+                      className="antd-form__input"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="maxDeck"
+                    name="dMaxRow"
+                  >
+                    <CInputLabel label={t("max_deck_teu")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="summerDraft"
+                    name="dwt"
+                  >
+                    <CInputLabel label={t("summer_draft")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="hMaxRow"
+                    name="hMaxRow"
+                  >
+                    <CInputLabel label={t("max_row_hold")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="grt"
+                    name="nGrt"
+                  >
+                    <CInputLabel label={t("grt")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="topTier"
+                    name="tierHeight"
+                  >
+                    <CInputLabel label={t("top_tier_height")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="dwt"
+                    name="nDwt"
+                  >
+                    <CInputLabel label={t("dwt")} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    style={{ margin: 0 }}
+                    required={false}
+                    id="maxDefine"
+                    name="maxDefine"
+                  >
+                    <input
+                      type="number"
+                      id="newRowsCountt"
+                      value={newRowsCount}
+                      onChange={(e: any) => {
+                        setNewRowsCount(e.target.value);
+                      }}
+                      onBlur={(e) => {
+                        const value = Number(e.target.value);
+                        setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+                      }}
+                      placeholder={t("max_row_define")}
+                      style={{
+                        width: "100%",
+                        borderRadius: 6,
+                        height: 36,
+                        textIndent: 8,
+                      }}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Col>
+          </Row>
+        }
+        content3={
+          <>
             <Row gutter={24}>
-              <Col className="px-3" span={12}>
+              <Col className="px-3" span={24}>
                 <Divider
                   style={{ borderColor: "#808080" }}
                   orientation="left"
@@ -331,10 +411,7 @@ export default function InformationShip() {
                       style={{ margin: 0 }}
                       required={false}
                       id="loa"
-                      name="loa"
-                      rules={[
-                        { required: true, message: t("please_enter_loa") },
-                      ]}
+                      name="nLoa"
                     >
                       <CInputLabel label={t("loa_m")} />
                     </Form.Item>
@@ -344,13 +421,7 @@ export default function InformationShip() {
                       style={{ margin: 0 }}
                       required={false}
                       id="antennaHeight"
-                      name="antennaHeight"
-                      rules={[
-                        {
-                          required: true,
-                          message: t("please_enter_antenna_height"),
-                        },
-                      ]}
+                      name="antenHeight"
                     >
                       <CInputLabel label={t("antenna_height_m")} />
                     </Form.Item>
@@ -360,12 +431,9 @@ export default function InformationShip() {
                       style={{ margin: 0 }}
                       required={false}
                       id="lob"
-                      name="lob"
-                      rules={[
-                        { required: true, message: t("please_enter_lob") },
-                      ]}
+                      name="nLBP"
                     >
-                      <CInputLabel label={t("lob_m")} />
+                      <CInputLabel label={"LBP"} />
                     </Form.Item>
                   </Col>
                   <Col span={12}>
@@ -373,10 +441,7 @@ export default function InformationShip() {
                       style={{ margin: 0 }}
                       required={false}
                       id="depth"
-                      name="depth"
-                      rules={[
-                        { required: true, message: t("please_enter_depth") },
-                      ]}
+                      name="deepHeight"
                     >
                       <CInputLabel label={t("depth")} />
                     </Form.Item>
@@ -386,10 +451,7 @@ export default function InformationShip() {
                       style={{ margin: 0 }}
                       required={false}
                       id="maxBeam"
-                      name="maxBeam"
-                      rules={[
-                        { required: true, message: t("please_enter_max_beam") },
-                      ]}
+                      name="nMaxBeam"
                     >
                       <CInputLabel label={t("max_beam")} />
                     </Form.Item>
@@ -397,7 +459,7 @@ export default function InformationShip() {
                 </Row>
               </Col>
 
-              <Col className="px-3" span={12}>
+              <Col className="px-3" span={24}>
                 <Divider
                   style={{ borderColor: "#808080" }}
                   orientation="left"
@@ -405,7 +467,7 @@ export default function InformationShip() {
                 >
                   {t("rounding_service_hours")}
                 </Divider>
-                <Form.Item style={{ margin: 0 }} required={false}>
+                <Form.Item style={{ marginBottom: 12 }} required={false}>
                   <Radio.Group defaultValue={"0H"}>
                     <Radio id="0h" value="0H">
                       {"0H"}
@@ -418,27 +480,14 @@ export default function InformationShip() {
                     </Radio>
                   </Radio.Group>
                 </Form.Item>
-                <Form.Item>
-                  <Input.TextArea />
+                <Form.Item name={"note"} style={{ margin: 0 }} required={false}>
+                  <Input.TextArea style={{ height: 200 }} />
                 </Form.Item>
               </Col>
             </Row>
-            <div className="antd-form__save">
-              <Button
-                onClick={() => {
-                  form.submit();
-                }}
-                disabled={!isFormValid}
-              >
-                <span>
-                  <SaveOutlined />
-                </span>
-                {t("save")}
-              </Button>
-            </div>
-          </Form>
+          </>
         }
       />
-    </>
+    </Form>
   );
 }

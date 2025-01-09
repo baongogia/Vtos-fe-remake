@@ -12,6 +12,14 @@ const initialState = {
   scope: "profile email",
   permissions: [],
   listModule: [],
+  userProfile: {
+    userName: "",
+    fullName: "",
+    email: "",
+    phone: "",
+    group: [],
+    birthDay: "",
+  },
 };
 
 const authSlice = createSlice({
@@ -29,6 +37,7 @@ const authSlice = createSlice({
         scope,
         permissions,
         listModule,
+        userProfile,
       } = action.payload;
       state.accessToken = accessToken;
       state.refreshToken = refreshToken;
@@ -39,6 +48,7 @@ const authSlice = createSlice({
       state.scope = scope;
       state.permissions = permissions;
       state.listModule = listModule;
+      state.userProfile = userProfile;
     },
     clearAuthData: (state) => {
       state.accessToken = "";
@@ -50,6 +60,14 @@ const authSlice = createSlice({
       state.scope = "";
       state.permissions = [];
       state.listModule = [];
+      state.userProfile = {
+        userName: "",
+        fullName: "",
+        email: "",
+        phone: "",
+        group: [],
+        birthDay: "",
+      };
     },
   },
 });

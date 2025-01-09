@@ -1,18 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { Ship } from "@/model/ship/ship-definition/ship";
-import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
+import { getVesselSchedule } from "@/services/om/api";
+import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import type { InputProps } from "antd";
 import { Modal, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { IoWarning } from "react-icons/io5";
 import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
-import { IoWarning } from "react-icons/io5";
+import { useDispatch } from "react-redux";
+import { updateShipData } from "@/lib/store/slices/shipDataSlice";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: Ship) => void;
@@ -31,19 +35,32 @@ const ChooseShip: React.FC<InputShipProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(true);
   const [hasFlipped, setHasFlipped] = useState(false);
   const [activeTabKey, setActiveTabKey] = useState("1");
+  const dispatch = useDispatch();
 
-  const handleDoubleClick = (event: RowDoubleClickedEvent) => {
-    const selectedData = event.data;
-    if (onSelectShip) {
-      onSelectShip(selectedData);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
+    );
+  }, []);
+
+  const handleDoubleClick = () => {
+    const selectedNode = gridRef.current?.api.getSelectedNodes()?.[0];
+    if (selectedNode && onSelectShip) {
+      onSelectShip(selectedNode.data);
+      dispatch(updateShipData(selectedNode.data));
+      localStorage.setItem("selectedData", JSON.stringify(selectedNode.data));
+      setIsModalOpen(false);
+    } else {
+      setIsFlipped(true);
     }
-    setIsModalOpen(false);
   };
 
   const handleOk = () => {
     const selectedNode = gridRef.current?.api.getSelectedNodes()?.[0];
     if (selectedNode && onSelectShip) {
       onSelectShip(selectedNode.data);
+      dispatch(updateShipData(selectedNode.data));
       localStorage.setItem("selectedData", JSON.stringify(selectedNode.data));
       setIsModalOpen(false);
     } else {
@@ -73,161 +90,101 @@ const ChooseShip: React.FC<InputShipProps> = ({
     setActiveTabKey(key);
   };
 
-  const [rowData] = useState<Ship[]>([
-    {
-      shipId: "S001",
-      shipName: "Titanic",
-      year: 1912,
-      trip: 1,
-      shipBrand: "White Star Line",
-      imVoyNo: 123,
-      outVoyNo: 456,
-      serviceIn: "1912-04-10",
-    },
-    {
-      shipId: "S002",
-      shipName: "Queen Mary",
-      shipBrand: "Cunard Line",
-      trip: 2,
-      year: 1936,
-      imVoyNo: 124,
-      outVoyNo: 457,
-      serviceIn: "1936-05-27",
-    },
-    {
-      shipId: "S003",
-      shipName: "Oasis of the Seas",
-      shipBrand: "Royal Caribbean",
-      trip: 3,
-      year: 2009,
-      imVoyNo: 125,
-      outVoyNo: 458,
-      serviceIn: "2009-12-05",
-    },
-    {
-      shipId: "S004",
-      shipName: "Symphony of the Seas",
-      shipBrand: "Royal Caribbean",
-      trip: 4,
-      year: 2018,
-      imVoyNo: 126,
-      outVoyNo: 459,
-      serviceIn: "2018-03-31",
-    },
-    {
-      shipId: "S005",
-      shipName: "Allure of the Seas",
-      shipBrand: "Royal Caribbean",
-      trip: 5,
-      year: 2010,
-      imVoyNo: 127,
-      outVoyNo: 460,
-      serviceIn: "2010-12-01",
-    },
-    {
-      shipId: "S006",
-      shipName: "Harmony of the Seas",
-      shipBrand: "Royal Caribbean",
-      trip: 6,
-      year: 2016,
-      imVoyNo: 128,
-      outVoyNo: 461,
-      serviceIn: "2016-05-29",
-    },
-    {
-      shipId: "S007",
-      shipName: "Norwegian Bliss",
-      shipBrand: "Norwegian Cruise Line",
-      trip: 7,
-      year: 2018,
-      imVoyNo: 129,
-      outVoyNo: 462,
-      serviceIn: "2018-05-21",
-    },
-    {
-      shipId: "S008",
-      shipName: "Norwegian Joy",
-      shipBrand: "Norwegian Cruise Line",
-      trip: 8,
-      year: 2017,
-      imVoyNo: 130,
-      outVoyNo: 463,
-      serviceIn: "2017-06-27",
-    },
-    {
-      shipId: "S009",
-      shipName: "Celebrity Edge",
-      shipBrand: "Celebrity Cruises",
-      trip: 9,
-      year: 2018,
-      imVoyNo: 131,
-      outVoyNo: 464,
-      serviceIn: "2018-12-09",
-    },
-    {
-      shipId: "S010",
-      shipName: "Celebrity Apex",
-      shipBrand: "Celebrity Cruises",
-      trip: 10,
-      year: 2020,
-      imVoyNo: 132,
-      outVoyNo: 465,
-      serviceIn: "2020-06-01",
-    },
-  ]);
+  const [rowData, setRowData] = useState<Ship[]>([]);
+
+  const fetchData = useCallback(async () => {
+    try {
+      const res = await getVesselSchedule();
+      const data = res.data.data.map((item: Ship) => ({
+        ...item,
+        // atb: dayjs(item?.atb).format("DD/MM/YYYY hh:mm:ss A")
+        etbFormat: dayjs(item.etb).format("DD/MM/YYYY hh:mm:ss A"),
+        atdFormat: dayjs(item.atd).format("DD/MM/YYYY hh:mm:ss A"),
+      }));
+      setRowData(data);
+    } catch (error) {
+      console.log(error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
   // Dịch các cột qua i18n
   const [columnDefs] = useState<ColDef[]>([
     {
       headerName: t("shipId"),
-      field: "shipId",
+      field: "shipCD",
       width: 150,
       editable: false,
       sortable: true,
     },
     {
-      headerName: t("shipName"),
-      field: "shipName",
-      sortable: true,
-      editable: false,
-    },
-    {
       headerName: t("year"),
-      field: "year",
-      width: 100,
+      field: "shipYear",
+      width: 130,
       editable: false,
       sortable: true,
     },
     {
       headerName: t("trip"),
-      field: "trip",
+      field: "shipVoy",
       width: 150,
       editable: false,
       sortable: true,
     },
     {
-      headerName: t("shipBrand"),
-      field: "shipBrand",
-      sortable: true,
+      headerName: t("shipKey"),
+      field: "shipKey",
+      width: 150,
       editable: false,
+      sortable: true,
     },
     {
       headerName: t("imVoyNo"),
-      field: "imVoyNo",
-      width: 150,
+      field: "imVoy",
+      width: 200,
       sortable: true,
       editable: false,
     },
     {
       headerName: t("outVoyNo"),
-      field: "outVoyNo",
-      width: 150,
+      field: "exVoy",
+      width: 200,
       sortable: true,
       editable: false,
     },
     {
+      //chua co
       headerName: t("serviceIn"),
       field: "serviceIn",
       width: 200,
+      sortable: true,
+      editable: false,
+    },
+    {
+      headerName: t("shipBrand"),
+      field: "oprCD",
+      sortable: true,
+      editable: false,
+    },
+    {
+      // chua co
+      headerName: "ATB",
+      field: "atb",
+      sortable: true,
+      editable: false,
+    },
+    {
+      headerName: "ATD",
+      field: "atd",
+      sortable: true,
+      editable: false,
+    },
+    {
+      headerName: "ETB",
+      field: "etbFormat",
       sortable: true,
       editable: false,
     },
@@ -262,7 +219,7 @@ const ChooseShip: React.FC<InputShipProps> = ({
         isFlipped ? (
           <div className="warning">
             <IoWarning size={20} />
-            <div className="">You need choose a ship to continue</div>
+            <div className="">{t("chooseShipFirst")}</div>
           </div>
         ) : (
           t("selectShip")
@@ -303,7 +260,11 @@ const ChooseShip: React.FC<InputShipProps> = ({
               style={{ width: "100%", height: "100%" }}
             />
             <div className="modal-container__search">
-              <InputSearch placeholder={t("search")} />
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-boxs"
+                onInput={onFilterTextBoxChanged}
+              />
             </div>
           </div>
         ) : (

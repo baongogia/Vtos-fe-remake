@@ -1,7 +1,20 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 
 function Page() {
+  useEffect(() => {
+    const blockScroll = () => {
+      document.body.style.overflow = "hidden";
+    };
+    const unblockScroll = () => {
+      document.body.style.overflow = "auto";
+    };
+    blockScroll();
+
+    return () => {
+      unblockScroll();
+    };
+  }, []);
   return (
     <div className="container-edi">
       <div className="hex center">
@@ -39,7 +52,7 @@ function Page() {
 
       {/* Title */}
       <svg
-        style={{ scale: 1.5, top: "46.5%", position: "absolute" }}
+        style={{ scale: 1.5, top: "50%", position: "absolute" }}
         viewBox="0 0 500 20"
       >
         <defs>
@@ -103,7 +116,7 @@ function Page() {
           scale: 1.5,
           position: "absolute",
           transform: "rotateX(-110deg)",
-          top: "50.4%",
+          top: "53.8%",
           left: 90,
         }}
         viewBox="0 0 500 20"

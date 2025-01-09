@@ -16,7 +16,7 @@ import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { IoMdSave } from "react-icons/io";
-import "./index.scss";
+import "@/app/globals.css";
 
 // Định nghĩa interface YardConfigure
 export interface YardConfigure {
