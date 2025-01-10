@@ -8,12 +8,13 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
-import { getVesselPlan } from "@/services/berth/api";
-import { Col, Divider, Form, Row } from "antd";
+import { getVesselPlan, updateShipPlan } from "@/services/berth/api";
+import { Button, Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { SaveOutlined } from "@ant-design/icons";
 
 interface ShipPlanProps {
   shipKey: string;
@@ -22,12 +23,19 @@ interface ShipPlanProps {
 const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("ShipArrivalInformation");
-  // const [ship, setShip] = useState<dtoShipPlan | undefined>(undefined);
   const [form] = Form.useForm();
+  const [vesselScheduleID, setVesselScheduleID] = useState("");
+  const [oprCD, setOprCD] = useState("");
+  const [isFormValid, setIsFormValid] = useState(false);
+
   const fetchData = useCallback(async () => {
     try {
       const res = await getVesselPlan(shipKey);
       const data = res.data;
+      setVesselScheduleID(data.id);
+      setOprCD(data.oprCD);
+      console.log("id " + vesselScheduleID + "-" + "oprCD " + oprCD);
+
       form.setFieldsValue(data);
       if (data <= 0) {
         toast.warning(mes("nofind"));
@@ -38,6 +46,70 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
       console.log(error);
     }
   }, [shipKey]);
+
+  const handleSave = async () => {
+    try {
+      const formData = form.getFieldsValue();
+      // const vermassId = vermassID;
+      // const cntrDetailId = cntrDetailID;
+      if (vesselScheduleID) {
+        await updateShipPlan(vesselScheduleID, {
+          ...formData,
+          imVoy: formData.imVoy,
+          exVoy: formData.exVoy,
+          laneCD: formData.laneCD,
+          outLane: formData.outLane,
+          berthNo: formData.berthNo,
+          alongside: formData.alongside,
+          oprCD: oprCD,
+          agency: formData.agency,
+          topTier: formData.topTier,
+          fromPos: formData.fromPos,
+          loadQty: formData.loadQty,
+          bbQty: formData.bbQty,
+          disQty: formData.disQty,
+          shiftQty: formData.shiftQty,
+          tsQty: formData.tsQty,
+          yardOpen: formData.yardOpen,
+          yardClose: formData.yardClose,
+          btr: formData.btr,
+          eta: formData.eta,
+          etb: formData.etb,
+          etw: formData.etw,
+          etc: formData.etc,
+          ata: formData.ata,
+          atw: formData.atw,
+          berthDate: formData.berthDate,
+          atc: formData.atc,
+          atd: formData.atd,
+          atcd: formData.atcd,
+          atwl: formData.atwl,
+          etd: formData.etd,
+          pilotOff: formData.pilotOff,
+          pilotOn: formData.pilotOn,
+          gpcm: formData.gpcm,
+          fromGpcm: formData.fromGpcm,
+          toGpcm: formData.toGpcm,
+          remark: formData.remark,
+          terminalCD: formData.terminalCD,
+        });
+
+        await toast.success(mes("success.updateInfor"));
+      } else {
+        toast.error(mes("error.undefineUpdateID"));
+      }
+    } catch (error: any) {
+      toast.error(
+        mes("error.updateInfor") + (error.response?.data || error.message)
+      );
+    }
+  };
+
+  const handleFormChange = () => {
+    const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
+    const isTouched = form.isFieldsTouched(false);
+    setIsFormValid(!hasErrors && isTouched);
+  };
 
   useEffect(() => {
     if (shipKey) {
@@ -52,6 +124,7 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
         name="validateOnly"
         layout="vertical"
         className="antd-form"
+        onValuesChange={handleFormChange}
       >
         <div style={{ display: "flex", gap: 16 }}>
           <Row gutter={[12, 12]} style={{ width: "50%" }}>
@@ -326,6 +399,19 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
             </Form.Item>
           </Col>
         </Row>
+        <div className="antd-form__save">
+          <Button
+            // className="!border-none !w-[103px] !h[40px] !text-white !font-semibold !text-lg"
+            onClick={handleSave}
+            htmlType="submit"
+            disabled={!isFormValid}
+          >
+            <span>
+              <SaveOutlined />
+            </span>
+            {t("save")}
+          </Button>
+        </div>
       </Form>
     </div>
   );

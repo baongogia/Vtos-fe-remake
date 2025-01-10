@@ -24,7 +24,7 @@ function ShipArrivalInformation() {
   const [selectedShipVoy, setSelectedShipVoy] = useState<string>("");
   const [shipKey, setShipKey] = useState("");
   const [shipCD, setShipCD] = useState("");
-
+  
   const fetchData = useCallback(async () => {
     try {
       const res = await getShipKey(

@@ -1,6 +1,13 @@
 export interface dtoShipPlan {
+  id?: number;
   imVoy?: string | null;
   exVoy?: string | null;
+  laneCD?: string | null;
+  outLane?: string | null;
+  berthNo?: string | null;
+  alongside?: string | null;
+  oprCD?: string | null;
+  agency?: string | null;
   topTier?: string | null;
   fromPos?: string | null;
   loadQty?: string | null;
@@ -23,6 +30,11 @@ export interface dtoShipPlan {
   atcd?: Date | null;
   atwl?: Date | null;
   etd?: Date | null;
-  pilotOn?: Date | null;
   pilotOff?: Date | null;
+  pilotOn?: Date | null;
+  gpcm?: string | null;
+  fromGpcm?: Date | null;
+  toGpcm?: Date | null;
+  remark?: string | null;
+  terminalCD?: string | null;
 }
