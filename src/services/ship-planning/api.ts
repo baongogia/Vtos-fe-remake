@@ -73,3 +73,8 @@ export const getShipDefinition = () => {
   const url = "/v1/om/dinh-nghia-tau";
   return api.get(url);
 };
+//Thiết kế tàu
+export const getShipDesign = (shipCD: string) => {
+  const url = `/v1/shipPlanning/bay?shipCD=${shipCD}`;
+  return api.get(url);
+};

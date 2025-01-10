@@ -1,3 +1,4 @@
+import useDebounce from "@/hook/useDebounce";
 import { Col, ColorPicker, Dropdown, Input, Menu } from "antd";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -27,7 +28,7 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
   laneCD,
   portCD = "",
   shortP = "",
-  backColor = "",
+  backColor = "#FFFFFF",
   isLongBorder = false,
   isLeftBorder = false,
   onUpdate,
@@ -37,37 +38,41 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
 }) => {
   const [dropdownVisible, setDropdownVisible] = useState(false);
 
-  // Trạng thái dữ liệu của block
+  // Khởi tạo blockData với màu mặc định
   const [blockData, setBlockData] = useState({
     portSeq,
     laneCD,
     portCD,
     shortP,
-    backColor,
+    backColor: backColor || "#FFFFFF",
     foreColor: "#000000",
   });
 
+  // Tạo state riêng cho giá trị input
+  const [inputValue, setInputValue] = useState({ key: "", value: "" });
+
+  // Sử dụng useDebounce
+  const debouncedValue = useDebounce(inputValue, 500);
+
   // Sử dụng useCallback để giữ tham chiếu ổn định.e
   const handleChange = useCallback((key: string, value: string) => {
-    setBlockData((prev) => {
-      let updatedValue = value;
+    // Cập nhật UI ngay lập tức
+    const updatedValue =
+      key === "portCD"
+        ? value.slice(0, 5).toUpperCase()
+        : key === "shortP"
+        ? value.slice(0, 1).toUpperCase()
+        : value;
 
-      // Giới hạn portCD
-      if (key === "portCD") {
-        updatedValue = updatedValue.slice(0, 5).toUpperCase(); // Giới hạn 5 ký tự, viết hoa
-      }
+    setBlockData((prev) => ({
+      ...prev,
+      [key]: updatedValue,
+    }));
 
-      // Giới hạn shortP
-      if (key === "shortP") {
-        updatedValue = updatedValue.slice(0, 1).toUpperCase(); // Giới hạn 1 ký tự, viết hoa
-      }
-
-      const updatedData = { ...prev, [key]: updatedValue };
-
-      // Cập nhật dữ liệu, nhưng không gọi onUpdate tại đây
-      return updatedData;
-    });
+    // Set giá trị để debounce
+    setInputValue({ key, value });
   }, []);
+
   useEffect(() => {
     setBlockData({
       portSeq,
@@ -78,10 +83,23 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
       foreColor: blockData.foreColor || "#000000",
     });
   }, [portCD, shortP, backColor, blockData.foreColor, portSeq, laneCD]);
-  const handleBlur = useCallback(() => {
-    // Gọi onUpdate khi mất focus
-    onUpdate(portSeq, blockData);
-  }, [blockData, onUpdate, portSeq]);
+
+  // Theo dõi sự thay đổi của debouncedValue để gọi onUpdate
+  useEffect(() => {
+    if (debouncedValue.value) {
+      const updatedValue =
+        debouncedValue.key === "portCD"
+          ? debouncedValue.value.slice(0, 5).toUpperCase()
+          : debouncedValue.key === "shortP"
+          ? debouncedValue.value.slice(0, 1).toUpperCase()
+          : debouncedValue.value;
+
+      onUpdate(portSeq, {
+        ...blockData,
+        [debouncedValue.key]: updatedValue,
+      });
+    }
+  }, [debouncedValue]);
 
   const RenderColorPicker = React.memo(
     ({
@@ -151,7 +169,6 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
           <Input
             value={blockData.portCD}
             onChange={(e) => handleChange("portCD", e.target.value)}
-            onBlur={handleBlur}
             style={{
               backgroundColor: "transparent",
               border: "none",
@@ -182,7 +199,7 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
             border: "none",
             outline: "none",
             textAlign: "center",
-            color: blockData.foreColor,
+            color: "#000000",
           }}
         />
       </div>
