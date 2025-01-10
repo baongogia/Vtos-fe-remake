@@ -6,7 +6,12 @@ import { dtoBerthRegister } from "@/model/berth/ke_hoach/berthRegister";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoUpdateVesselService } from "@/model/berth/ke_hoach/vesselService";
-import { dtoRegisterVessel, dtoRegisterVoyage, dtoUpdateVoyage } from "@/model/berth/ke_hoach/registerVoyage";
+import {
+  dtoRegisterVessel,
+  dtoRegisterVoyage,
+  dtoUpdateVoyage,
+} from "@/model/berth/ke_hoach/registerVoyage";
+import { LaneSchedule } from "@/model/berth/dinh_nghia/shipSchedule";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -132,6 +137,20 @@ export const getLane = () => {
   return api.get(url);
 };
 
+//ADD new lịch trình tàu
+export const addNewShipSchedule = (data: LaneSchedule) => {
+  return api.post("/v1/berth/lich-trinh-tau", data);
+};
+
+//FPOD
+export const getFpodByLane = (serviceCD?: string) => {
+  let url = "/v1/berth/lane-fpod";
+  if (serviceCD !== undefined) {
+    url += `?serviceCD=${serviceCD}`;
+  }
+  return api.get(url);
+};
+
 // Dịch vụ tàu
 export const getService = (shipKey?: string) => {
   let url = "/v1/berth/dich-vu-tau";
@@ -171,7 +190,10 @@ export const addRegisterVoyage = (data: dtoRegisterVoyage) => {
   return api.post("/v1/berth/register-voyage", data);
 };
 
-export const updateDeclareShipAnotherPort = (id: string, data: dtoUpdateVoyage) => {
+export const updateDeclareShipAnotherPort = (
+  id: string,
+  data: dtoUpdateVoyage
+) => {
   return api.put(`/v1/berth/khai-bao-tau-cap-cang-khac/${id}`, data);
 };
 

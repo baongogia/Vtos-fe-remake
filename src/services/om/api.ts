@@ -582,3 +582,8 @@ export const getVessel = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/vessel?${queryString}`);
 };
+
+//Đối chiếu hàng nhập
+export const updateImportReconcile = (data: any) => {
+  return api.put(`/v1/om/manifest-sbp`, data);
+};

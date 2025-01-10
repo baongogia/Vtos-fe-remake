@@ -23,6 +23,7 @@ import { TiDelete } from "react-icons/ti";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
 import { ShipDefinition } from "@/model/ship/ship-definition/ship";
+import { getShipDesign } from "@/services/ship-planning/api";
 interface BayData {
   bay: string;
   hamTier: number;
@@ -104,7 +105,26 @@ function ShipDesign() {
       setDataHam((prevDataHam) => ({ ...prevDataHam, tierHam: hamTier }));
     }
   }, [hamTier]);
+  const shipData = useSelector(selectShipData);
+  const [shipCD, setShipCD] = useState<string>("");
 
+  useEffect(() => {
+    if (shipData.shipData?.shipCD) {
+      setShipCD(shipData.shipData.shipCD);
+    }
+  }, [shipData.shipData?.shipCD]);
+
+  const fetchShipDesign = async () => {
+    try {
+      const response = await getShipDesign(shipCD);
+      console.log(response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  useEffect(() => {
+    fetchShipDesign();
+  }, [shipCD]);
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
   const handleChange = (checkedValues: Option[]) => {
     setSelectedValues(checkedValues); // Update selected values based on options

@@ -9,7 +9,10 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { dtoReconcile } from "@/model/om/hang_nhap/Reconcile";
 import { getCntrSztpMap } from "@/services/ca/api";
-import { getListContainerExport } from "@/services/om/api";
+import {
+  getListContainerExport,
+  updateImportReconcile,
+} from "@/services/om/api";
 import {
   getCargoTypeTable,
   getCntrClass,
@@ -370,7 +373,6 @@ const Reconcile: React.FC = () => {
     },
     [fetchFilteredLocalSZPTOptions]
   );
-  console.log(changedValues);
 
   useEffect(() => {
     const loadRowOptions = () => {
@@ -1194,10 +1196,12 @@ const Reconcile: React.FC = () => {
 
   const onSave = useCallback(async () => {
     try {
+      const shipKeyFromForm = form.getFieldValue("shipKey");
       await Promise.all(
         changedValues.map(async (row: any) => {
           const updateData: any = {
             ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+            shipKey: shipKeyFromForm,
           };
 
           // Kiểm tra nếu không có bất kỳ thuộc tính nào bắt đầu bằng "m"
@@ -1215,10 +1219,8 @@ const Reconcile: React.FC = () => {
           if (!hasCKeys) {
             delete updateData.cId; // Xóa `cId` nếu không có thuộc tính khác bắt đầu bằng "c"
           }
-
           console.log(updateData);
-
-          // await updateListContainerExport(row.id, updateData);
+          await updateImportReconcile(updateData);
         })
       );
       toast.success(

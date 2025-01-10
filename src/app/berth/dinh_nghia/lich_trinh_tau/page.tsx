@@ -7,8 +7,12 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import useDebounce from "@/hook/useDebounce";
-import { LaneInfo } from "@/model/berth/dinh_nghia/laneInfo";
-import { getLaneDtl, getOpr } from "@/services/berth/api";
+import {
+  addNewShipSchedule,
+  getFpodByLane,
+  getLaneDtl,
+  getOpr,
+} from "@/services/berth/api";
 import { getTerminal } from "@/services/ca/api";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -48,12 +52,8 @@ function TrainSchedule() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [laneCD, setLaneCD] = useState<string>("");
-  const [laneDtl, setLaneDtl] = useState<LaneInfo>();
   // Dữ liệu cho các VesselBlock
   const [vesselData, setVesselData] = useState<VesselBlock[]>([]);
-  const [selectedItems, setSelectedItems] = useState<
-    { select: string; laneCD: string; cusCD: string }[]
-  >([]);
   const [updatedBlocks, setUpdatedBlocks] = useState<VesselBlock[]>([]);
   const [addedBlocks, setAddedBlocks] = useState<VesselBlock[]>([]);
   // Thêm states mới để quản lý ports
@@ -61,7 +61,29 @@ function TrainSchedule() {
   // Thêm state để lưu trữ danh sách ports gốc và từ khóa tìm kiếm
   const [originalPorts, setOriginalPorts] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  console.log(selectedItems);
+
+  const [selectedPorts, setSelectedPorts] = useState<string[]>([]);
+  const [selectedAvailablePorts, setSelectedAvailablePorts] = useState<
+    string[]
+  >([]);
+  const [selectedChosenPorts, setSelectedChosenPorts] = useState<string[]>([]);
+  // Thêm 2 state mới
+  const [addedOpr, setAddedOpr] = useState<
+    { select: string; laneCD: string; cusCD: string }[]
+  >([]);
+  const [updatedOpr, setUpdatedOpr] = useState<
+    { select: string; laneCD: string; cusCD: string }[]
+  >([]);
+  // Thêm state mới để lưu trữ dữ liệu gốc
+  const [originalOprData, setOriginalOprData] = useState<Opr[]>([]);
+
+  // Add new states for FPOD tracking
+  const [originalFpodData, setOriginalFpodData] = useState<string[]>([]);
+  const [addedFpod, setAddedFpod] = useState<string[]>([]);
+  const [updatedFpod, setUpdatedFpod] = useState<string[]>([]);
+
+  // Add new state for tracking service name changes
+  const [serviceName, setServiceName] = useState<string>("");
 
   const fetchData = async () => {
     try {
@@ -128,34 +150,72 @@ function TrainSchedule() {
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      const { data, newValue, oldValue } = event;
+      const { data, newValue } = event;
 
-      if (newValue !== oldValue) {
-        setSelectedItems((prev) => {
-          const updatedItems = [...prev];
-          const existingIndex = updatedItems.findIndex(
-            (item) => item.laneCD === laneCD && item.cusCD === data.cusCD
-          );
+      const newItem = {
+        select: newValue,
+        laneCD: laneCD,
+        cusCD: data.cusCD,
+      };
+      // Tìm item trong dữ liệu ban đầu từ API
+      const originalItem = originalOprData.find(
+        (item) => item.cusCD === data.cusCD
+      );
+      if (originalItem) {
+        if (originalItem.select === false && newValue === true) {
+          // Nếu ban đầu là false và chuyển thành true -> thêm vào addedOpr
+          setAddedOpr((prev) => {
+            // Xóa khỏi updatedOpr nếu tồn tại
+            setUpdatedOpr((updatedItems) =>
+              updatedItems.filter(
+                (item) => !(item.cusCD === data.cusCD && item.laneCD === laneCD)
+              )
+            );
 
-          if (existingIndex >= 0) {
-            updatedItems[existingIndex] = {
-              select: newValue,
-              laneCD: laneCD,
-              cusCD: data.cusCD, // Cập nhật với giá trị mới
-            };
-          } else {
-            updatedItems.push({
-              select: newValue,
-              laneCD: laneCD,
-              cusCD: data.cusCD,
-            });
-          }
+            // Kiểm tra xem item đã tồn tại trong addedOpr chưa
+            const existingIndex = prev.findIndex(
+              (item) => item.cusCD === data.cusCD && item.laneCD === laneCD
+            );
+            if (existingIndex >= 0) return prev;
 
-          return updatedItems;
-        });
+            // Cập nhật oprData
+            setOprData((prevOprData) =>
+              prevOprData.map((item) =>
+                item.cusCD === data.cusCD ? { ...item, select: newValue } : item
+              )
+            );
+
+            return [...prev, newItem];
+          });
+        } else if (originalItem.select === true && newValue === false) {
+          // Nếu ban đầu là true và chuyển thành false -> thêm vào updatedOpr
+          setUpdatedOpr((prev) => {
+            // Xóa khỏi addedOpr nếu tồn tại
+            setAddedOpr((addedItems) =>
+              addedItems.filter(
+                (item) => !(item.cusCD === data.cusCD && item.laneCD === laneCD)
+              )
+            );
+
+            // Kiểm tra xem item đã tồn tại trong updatedOpr chưa
+            const existingIndex = prev.findIndex(
+              (item) => item.cusCD === data.cusCD && item.laneCD === laneCD
+            );
+            if (existingIndex >= 0) return prev;
+
+            // Cập nhật oprData
+            setOprData((prevOprData) =>
+              prevOprData.map((item) =>
+                item.cusCD === data.cusCD ? { ...item, select: newValue } : item
+              )
+            );
+
+            return [...prev, newItem];
+          });
+        }
       }
     },
-    [laneCD]
+    [laneCD, originalOprData]
   );
 
   // interface UpdatedBlock {
@@ -172,7 +232,7 @@ function TrainSchedule() {
           (block) => block.portSeq === portSeq && block.laneCD === laneCD
         );
         console.log(updatedBlock);
-        console.log(prevData);
+        console.log(existingIndex);
 
         if (existingIndex !== -1) {
           const existingBlock = prevData[existingIndex];
@@ -204,6 +264,7 @@ function TrainSchedule() {
                   block.portSeq === portSeq &&
                   block.laneCD === existingBlock.laneCD
               );
+              console.log(addedIndex);
 
               if (addedIndex !== -1) {
                 // Cập nhật block trong `addedBlocks`
@@ -211,6 +272,7 @@ function TrainSchedule() {
                   index === addedIndex ? { ...block, ...updatedBlock } : block
                 );
               }
+              console.log(existingBlock);
 
               // Nếu chưa có trong `addedBlocks`, thêm block mới
               return [...prevAdded, { ...existingBlock, ...updatedBlock }];
@@ -268,25 +330,43 @@ function TrainSchedule() {
     [vesselData, laneCD]
   );
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    console.log("Updated OPR:", updatedOpr);
+    console.log("Added OPR:", addedOpr);
     console.log("Updated Blocks:", updatedBlocks);
     console.log("Added Blocks:", addedBlocks);
+    console.log("Added FPOD:", addedFpod);
+    console.log("Removed FPOD:", updatedFpod);
+    // Prepare oprs data from addedOpr and updatedOpr
+    // Validate required fields
+    if (!laneCD) {
+      toast.error("Vui lòng chọn Service Code!");
+      return;
+    }
 
-    // Ví dụ: Gửi dữ liệu lên server
-    // saveData({ updatedBlocks, addedBlocks });
-
-    toast.success("Dữ liệu đã được lưu thành công!");
-
-    // // Sau khi lưu, xóa danh sách cập nhật và thêm mới
-    // setUpdatedBlocks([]);
-    // setAddedBlocks([]);
+    if (!serviceName) {
+      toast.error("Vui lòng nhập Service Name!");
+      return;
+    }
+    const oprs = addedOpr.map((opr) => opr.cusCD);
+    const dataAdd = {
+      laneCD: laneCD,
+      laneName: serviceName,
+      laneDtl: addedBlocks,
+      oprs: oprs,
+      fpods: addedFpod,
+    };
+    if (vesselData.length <= 0) {
+      await addNewShipSchedule(dataAdd);
+      toast.success("Dữ liệu đã được lưu thành công!");
+      setAddedBlocks([]);
+      setUpdatedBlocks([]);
+      setAddedOpr([]);
+      setUpdatedOpr([]);
+      setAddedFpod([]);
+      setUpdatedFpod([]);
+    }
   };
-
-  const [selectedPorts, setSelectedPorts] = useState<string[]>([]);
-  const [selectedAvailablePorts, setSelectedAvailablePorts] = useState<
-    string[]
-  >([]);
-  const [selectedChosenPorts, setSelectedChosenPorts] = useState<string[]>([]);
 
   // Thêm handlers cho việc chọn và di chuyển ports
   const handleAvailablePortSelect = (port: string) => {
@@ -309,21 +389,48 @@ function TrainSchedule() {
 
   const handleMoveDown = () => {
     if (selectedAvailablePorts.length > 0) {
-      // Lọc ra các ports chưa có trong selectedPorts
-      const newPorts = selectedAvailablePorts.filter(
-        (port) => !selectedPorts.includes(port)
-      );
+      const convertedPorts = selectedAvailablePorts.map((port) => {
+        const [nationCD, portCD] = port.split(" : ");
+        return `${nationCD}${portCD}`.trim();
+      });
 
-      // Chỉ thêm các ports không trùng lặp
-      setSelectedPorts([...selectedPorts, ...newPorts]);
-      setSelectedAvailablePorts([]); // Reset selection
+      // Compare with original data and update tracking arrays
+      convertedPorts.forEach((port) => {
+        if (!originalFpodData.includes(port)) {
+          // If port wasn't in original data, add to addedFpod
+          setAddedFpod((prev) => {
+            if (!prev.includes(port)) {
+              return [...prev, port];
+            }
+            return prev;
+          });
+        }
+      });
+
+      setSelectedPorts((prev) => [...prev, ...convertedPorts]);
+      setSelectedAvailablePorts([]);
     }
   };
 
   const handleMoveUp = () => {
     if (selectedChosenPorts.length > 0) {
-      setSelectedPorts(
-        selectedPorts.filter((port) => !selectedChosenPorts.includes(port))
+      selectedChosenPorts.forEach((port) => {
+        if (originalFpodData.includes(port)) {
+          // If removing a port that was in original data, track in updatedFpod
+          setUpdatedFpod((prev) => {
+            if (!prev.includes(port)) {
+              return [...prev, port];
+            }
+            return prev;
+          });
+        } else {
+          // If removing a newly added port, remove from addedFpod
+          setAddedFpod((prev) => prev.filter((p) => p !== port));
+        }
+      });
+
+      setSelectedPorts((prev) =>
+        prev.filter((port) => !selectedChosenPorts.includes(port))
       );
       setSelectedChosenPorts([]);
     }
@@ -382,19 +489,29 @@ function TrainSchedule() {
       try {
         const laneResponse = await getLaneDtl(serviceCode);
         const oprResponse = await getOpr(serviceCode);
-
+        const fpodResponse = await getFpodByLane(serviceCode);
         if (laneResponse?.data?.data && oprResponse?.data?.data) {
-          const transformedRotation = laneResponse.data.data.rotation.map(
-            (item: any) => ({
-              ...item,
-              portSeq: Number(item.portSeq),
-            })
+          // Tạo deep copy của dữ liệu gốc
+          const originalData = JSON.parse(
+            JSON.stringify(oprResponse.data.data)
           );
+          setOriginalOprData(originalData);
           setUpdatedBlocks([]);
           setAddedBlocks([]);
-          setLaneDtl(laneResponse.data.data);
-          setVesselData(transformedRotation);
+          setVesselData(laneResponse.data.data.rotation);
           setOprData(oprResponse.data.data);
+          setSelectedPorts(fpodResponse?.data || []);
+          setServiceName(laneResponse.data.data.laneName || "");
+        }
+        if (fpodResponse?.data) {
+          // Store original FPOD data
+          const originalFpod = [...fpodResponse.data];
+          setOriginalFpodData(originalFpod);
+          setSelectedPorts(originalFpod);
+
+          // Reset tracking arrays when loading new data
+          setAddedFpod([]);
+          setUpdatedFpod([]);
         }
       } catch (error) {
         console.error("Error fetching lane details:", error);
@@ -407,6 +524,11 @@ function TrainSchedule() {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
+
+  // Add handler for service name changes
+  const handleServiceNameChange = (value: string) => {
+    setServiceName(value);
+  };
 
   if (!isClient) {
     return null;
@@ -457,7 +579,8 @@ function TrainSchedule() {
               <CInputLabel
                 style={{ width: "100%", height: 36 }}
                 label="Service Name"
-                value={laneDtl?.laneName || ""}
+                value={serviceName}
+                onChange={(e) => handleServiceNameChange(e.target.value)}
               />
             </Col>
 
