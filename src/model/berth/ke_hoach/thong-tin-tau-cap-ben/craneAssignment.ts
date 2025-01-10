@@ -5,3 +5,11 @@ export interface dtoCraneAssignment {
   equNo?: string | null;
   berthDate?: Date | null;
 }
+
+export interface dtoCraneAssignmentStatus {
+  equNo: string;
+  detail: string;
+  workingPeriod: string;
+  dStartTime: Date;
+  dEndTime: Date | null;
+}

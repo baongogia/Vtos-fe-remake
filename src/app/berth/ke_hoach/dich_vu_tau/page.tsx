@@ -8,7 +8,7 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { dtoUpdateVesselService, dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
+import { dtoVesselService } from "@/model/berth/ke_hoach/vesselService";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import { getService, getSolution, updateService } from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -23,8 +23,8 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { addNoticeVesselServiceDtl } from "@/services/ca/api";
-import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
+import moment from "moment";
 
 function TrainService() {
   const t = useTranslations("TrainService");
@@ -144,7 +144,7 @@ function TrainService() {
       const { id } = event.data;
       const fieldName: string = event.colDef.field || "";
       const newValue = event.newValue;
-  
+
       if (fieldName === "cjModeName") {
         const isValidOption = methodOptions.includes(newValue);
         if (!isValidOption) {
@@ -156,7 +156,7 @@ function TrainService() {
           );
           return;
         }
-  
+
         const isDuplicate = rowData.some(
           (row) => row.cjModeName === newValue && row.id !== id
         );
@@ -170,7 +170,7 @@ function TrainService() {
           return;
         }
       }
-  
+
       if (fieldName === "cjModeSL") {
         if (isNaN(newValue) || newValue < 0) {
           toast.warning("Quantity must be a valid positive number.");
@@ -182,12 +182,12 @@ function TrainService() {
           return;
         }
       }
-  
+
       // Update the form state instead of just the table
       serviceForm.setFieldsValue({
         [fieldName]: newValue,
       });
-  
+
       // Update the rowData to reflect changes visually on the table
       setRowData((prev) =>
         prev.map((row) =>
@@ -311,25 +311,17 @@ function TrainService() {
   const onSave = useCallback(async () => {
     const newRows = rowData.filter((row) => row.isNew); // Lấy các dòng mới
     const formValues = serviceForm.getFieldsValue();
-  const { roiCauRaPhao, filterDateRange, note } = formValues;
+    const { roiCauRaPhao, filterDateRange } = formValues;
 
-  // Chuyển đổi từ filterDateRange thành định dạng Date nếu có
-  let fromDate = undefined;
-  let toDate = undefined;
-  if (filterDateRange && filterDateRange[0] && filterDateRange[1]) {
-    fromDate = filterDateRange[0].toISOString();
-    toDate = filterDateRange[1].toISOString();
-  }
-  const roiCauRaPhaoBoolean = !!roiCauRaPhao;
+    // Chuyển đổi từ filterDateRange thành định dạng Date nếu có
+    let fromDate = undefined;
+    let toDate = undefined;
+    if (filterDateRange && filterDateRange[0] && filterDateRange[1]) {
+      fromDate = filterDateRange[0].toISOString();
+      toDate = filterDateRange[1].toISOString();
+    }
+    const roiCauRaPhaoBoolean = !!roiCauRaPhao;
 
-  const dto: dtoUpdateVesselService = {
-    shipKey: shipKey,
-    roiCauRaPhao: roiCauRaPhaoBoolean,
-    note,
-    fromDate,
-    toDate,
-  };
-  
     try {
       // Xử lý thêm mới (POST)
       if (newRows.length > 0) {
@@ -343,12 +335,26 @@ function TrainService() {
         toast.success(mes("success.addedRows", { count: newRows.length }));
       }
 
-      // Giả sử bạn có API cập nhật thông tin này
-      await updateService(dichvutauCD, dto); // Lấy id của dòng đầu tiên để update (hoặc có thể xử lý riêng nếu cần)
+      // Xử lý lưu (PUT)
+      const formData = serviceForm.getFieldsValue();
+      // await updateService(dichvutauCD, dto); // Lấy id của dòng đầu tiên để update (hoặc có thể xử lý riêng nếu cần)
+
+      await updateService(dichvutauCD, {
+        ...formData,
+        shipKey: shipKey,
+        roiCauRaPhao: roiCauRaPhaoBoolean,
+        note: formData.note,
+        fromDate: formData.fromDate,
+        toDate: formData.toDate,
+      });
+
+      // Định dạng ngày
+      const formattedFromDate = moment(fromDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
+      const formattedToDate = moment(toDate).format("DD/MM/YYYY"); // Định dạng thành DD/MM/YYYY
 
       // Hiển thị thông báo thành công
       if (roiCauRaPhaoBoolean && fromDate && toDate) {
-        toast.success(`Đã đăng ký rời tàu ra phao từ ngày ${fromDate} tới ${toDate}`);
+        toast.success(`Đã đăng ký rời tàu ra phao từ ngày ${formattedFromDate} tới ${formattedToDate}`);
       }
 
       // Làm mới dữ liệu sau khi lưu
@@ -419,10 +425,12 @@ function TrainService() {
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
                   <Col span={8}>
                     <Form.Item name="shipKey" style={{ width: "100%" }}>
-                      <InputShip onSelectShip={(selectedShip: dtoVesselSchedule) => {
-                        handleSelectShip(selectedShip);
-                        serviceForm.setFieldsValue({ shipKey: selectedShip.shipKey }); // Đảm bảo form nhận giá trị
-                      }} />
+                      <InputShip
+                        onSelectShip={(selectedShip: dtoVesselSchedule) => {
+                          handleSelectShip(selectedShip);
+                          // serviceForm.setFieldsValue({ shipKey: selectedShip.shipKey }); // Đảm bảo form nhận giá trị
+                        }}
+                      />
                     </Form.Item>
                   </Col>
                   <Col span={3}>
@@ -453,14 +461,14 @@ function TrainService() {
 
                 <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "start" }}>
                   <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-                    <div style={{ width: "30%" }}>
+                    {/* <div style={{ width: "30%" }}>
                       <Form.Item name="solution">
                         <CSolutionSelect
                           style={{ width: "100%", height: "36px" }}
                           label={t("solution")} />
                       </Form.Item>
-                    </div>
-                    <div style={{ width: "26%", alignContent: "center" }}>
+                    </div> */}
+                    <div style={{ width: "28%", alignContent: "center" }}>
                       <Form.Item name="roiCauRaPhao" valuePropName="checked">
                         <CcheckBox
                           checked={createdAtCheck.createdAt}
@@ -470,7 +478,7 @@ function TrainService() {
                         </CcheckBox>
                       </Form.Item>
                     </div>
-                    <div style={{ width: "44%" }}>
+                    <div style={{ width: "63%" }}>
                       <Form.Item name="filterDateRange" style={{ width: "100%" }}>
                         <CRangePicker
                           placeholder={[t("fromDate"), t("toDate")]}

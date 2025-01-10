@@ -6001,7 +6001,16 @@
     "AntennaHeight": "Chiều cao ăng-ten",
     "Width": "Chiều rộng",
     "Depth": "Chiều sâu",
-    "CraneAlongSide": "Cẩu dọc theo tàu"
+    "CraneAlongSide": "Cẩu dọc theo tàu",
+    "EQU_NO": "Số thiết bị",
+    "Working_Period": "Thời gian làm việc",
+    "Detail": "Chi tiết",
+    "dStartTime": "Thời gian bắt đầu",
+    "dEndTime": "Thời gian kết thúc",
+    "save":"Lưu",
+    "query":"Truy vấn",
+    "fromDate":"Từ ngày",
+    "toDate":"Đến ngày"
   },
   "InformationShip": {
     "ship_infor": "Thông tin tàu",

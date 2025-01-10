@@ -12,6 +12,8 @@ import {
   dtoUpdateVoyage,
 } from "@/model/berth/ke_hoach/registerVoyage";
 import { LaneSchedule } from "@/model/berth/dinh_nghia/shipSchedule";
+import { dtoShipPlan } from "@/model/berth/ke_hoach/thong-tin-tau-cap-ben/shipPlan";
+import { dtoCraneAssignment } from "@/model/berth/ke_hoach/thong-tin-tau-cap-ben/craneAssignment";
 
 //Danh sách bến
 export const getListBerth = (searchFilter: SearchFilter[] = []) => {
@@ -124,6 +126,19 @@ export const getShipInformation = (shipCD?: string) => {
   }
   return api.get(url);
 };
+
+export const getCraneAssignmentStatus = (fromDate: string, toDate: string, equNo: string) => {
+  return api.get(`/v1/berth/thong-tin-ke-hoach-thiet-bi?fromDate=${fromDate}&toDate=${toDate}&equNo=${equNo}`);
+};
+
+export const updateShipPlan = (id: string, data: dtoShipPlan) => {
+  return api.put(`/v1/berth/thong-tin-tau-cap-ben/${id}`, data);
+};
+
+export const updateCraneAssignment = (id: string, data: dtoCraneAssignment) => {
+  return api.put(`/v1/berth/gan-cau/${id}`, data);
+};
+
 // Lịch trình tàu
 export const getOpr = (serviceCD?: string) => {
   let url = "/v1/berth/opr";

@@ -5960,7 +5960,16 @@
     "AntennaHeight": "Antenna Height",
     "Width": "Width",
     "Depth": "Depth",
-    "CraneAlongSide": "Crane along Side"
+    "CraneAlongSide": "Crane along Side",
+    "EQU_NO": "Equipment Number",
+    "Working_Period": "Working Period",
+    "Detail": "Detail",
+    "dStartTime": "Start Time",
+    "dEndTime": "End Time",
+    "save":"Save",
+    "query":"Query",
+    "fromDate":"From date",
+    "toDate":"To date"
   },
   "InformationShip": {
     "ship_infor": "Ship Information",
