@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FaRegUser } from "react-icons/fa";
-import { IoMdLogOut, IoMdNotificationsOutline } from "react-icons/io";
+import { IoMdLogOut } from "react-icons/io";
 import { IoSettingsOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -20,10 +20,17 @@ import ChooseCategory from "../chooseCategory";
 import ChooseShip from "../modalChooseShip";
 import DefinitionChooseShip from "../modalDefinitionShip";
 import "./index.scss";
+import { AppDispatch } from "@/lib/store";
+import { toggleDarkMode } from "@/lib/store/slices/darkModeSlice";
+import {
+  enable as enableDarkMode,
+  disable as disableDarkMode,
+} from "darkreader";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
-
 const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
+  const DEG = Math.PI / 180;
   const t = useTranslations("HeaderMain");
   const sys = useTranslations("SiderSystemAdmin");
   const ca = useTranslations("SiderCategory");
@@ -42,10 +49,13 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
   const [isShipModalOpen, setIsShipModalOpen] = useState(false);
   const { userProfile } = useSelector((state: RootState) => state.auth);
   const { shipData } = useSelector(selectShipData);
+  const dispatch = useDispatch<AppDispatch>();
+  const isDarkMode = useSelector(
+    (state: RootState) => state.darkMode.isDarkMode
+  );
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
   };
-  const dispatch = useDispatch();
   const menuBreadcrumbMap = useMemo(
     () => [
       {
@@ -1175,6 +1185,57 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
       toast.error(error.response?.data?.message);
     }
   };
+  // Toggle Button
+
+  const rotate = ({ x, y }: { x: number; y: number }, a: number) => {
+    const { sin, cos } = Math;
+    return {
+      x: x * cos(a) - y * sin(a),
+      y: x * sin(a) + y * cos(a),
+    };
+  };
+
+  const translate = (
+    { x, y }: { x: number; y: number },
+    tx: number,
+    ty: number
+  ) => {
+    return {
+      x: x + tx,
+      y: y + ty,
+    };
+  };
+
+  useEffect(() => {
+    const rays = document.querySelectorAll<SVGPathElement>(".rays path");
+    rays.forEach((ray, i) => {
+      const p0 = translate(rotate({ x: 0, y: -28 }, i * 45 * DEG), 32, 32);
+      const p1 = translate(rotate({ x: 0, y: -16 }, i * 45 * DEG), 32, 32);
+      ray.removeAttribute("transform-origin");
+      ray.removeAttribute("transform");
+      ray.setAttribute("d", `M${p0.x} ${p0.y} L${p1.x} ${p1.y}`);
+    });
+  }, []);
+
+  useEffect(() => {
+    const moonShadow = document.querySelector(".moon-shadow");
+
+    if (isDarkMode) {
+      moonShadow?.removeAttribute("data-darkreader-inline-fill");
+      moonShadow?.setAttribute("fill", "rgb(0, 0, 0)"); // Màu đen khi bật Dark Mode
+      enableDarkMode({
+        brightness: 100,
+        contrast: 95,
+        sepia: 10,
+        mode: 1,
+      });
+    } else {
+      disableDarkMode();
+      moonShadow?.setAttribute("fill", "rgb(234, 229, 221)"); // Màu mặc định
+    }
+    return () => disableDarkMode();
+  }, [isDarkMode]);
+
   return (
     <>
       <Header
@@ -1195,14 +1256,15 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
           </span>
         </div>
         <div className="headerS__title-right">
+          {/* User email */}
           <div className="user">
             <FaRegUser size={20} />
             <span style={{ fontSize: 16 }}>{userProfile?.email}</span>
           </div>
-
+          {/* Language */}
           <LocaleSwitcher />
-
           <div className="icon">
+            {/* Settings */}
             <Dropdown
               menu={{ items }}
               trigger={["click"]}
@@ -1211,7 +1273,81 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
             >
               <IoSettingsOutline size={20} className="icon-setting" />
             </Dropdown>
-            <IoMdNotificationsOutline size={20} />
+
+            {/* Toggle dark mode  */}
+            <div className={`toggle-darkmode ${isDarkMode ? "darkmode" : ""}`}>
+              <input
+                className="darkmode-checkbox"
+                id="darkMode"
+                type="checkbox"
+                checked={isDarkMode}
+                onClick={() => dispatch(toggleDarkMode())}
+              />
+              <label
+                style={{
+                  height: 0,
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+                htmlFor="darkMode"
+              >
+                <svg className="darkmode-icon" viewBox="0 0 64 64">
+                  <clipPath id="sun">
+                    <circle cx="32" cy="32" r="12" />
+                  </clipPath>
+                  <circle className="sun" cx="32" cy="32" r="12" />
+                  <circle
+                    className="moon-shadow"
+                    cx="60"
+                    cy="32"
+                    r="12"
+                    clip-path="url(#sun)"
+                  />
+                  <circle className="sun-stroke" cx="32" cy="32" r="12" />
+                  <g className="rays">
+                    <path d="M 32,4 l0,12" />
+                    <path
+                      d="M 32,4 l0,12"
+                      transform="rotate(45)"
+                      transform-origin="50% 50%"
+                    />
+                    <path
+                      d="M 32,4 l0,12"
+                      transform="rotate(90)"
+                      transform-origin="50% 50%"
+                    />
+                    <path
+                      d="M 32,4 l0,12"
+                      transform="rotate(135)"
+                      transform-origin="50% 50%"
+                    />
+                    <path
+                      d="M 32,4 l0,12"
+                      transform="rotate(180)"
+                      transform-origin="50% 50%"
+                    />
+                    <path
+                      d="M 32,4 l0,12"
+                      transform="rotate(225)"
+                      transform-origin="50% 50%"
+                    />
+                    <path
+                      d="M 32,4 l0,12"
+                      transform="rotate(270)"
+                      transform-origin="50% 50%"
+                    />
+                    <path
+                      d="M 32,4 l0,12"
+                      transform="rotate(315)"
+                      transform-origin="50% 50%"
+                    />
+                  </g>
+                </svg>
+              </label>
+            </div>
+
+            {/* Log out  */}
             <IoMdLogOut
               size={20}
               onClick={handleLogOut}
@@ -1228,10 +1364,6 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
             position: "fixed",
             top: "25px",
             left: "880px",
-            // display: "flex",
-            // justifyContent: "center",
-            // alignItems: "center",
-            // margin: collapsed ? "0px 16px 0px 250px" : "0px 16px",
           }}
           onClick={handleOpenShipModal}
         >
@@ -1239,13 +1371,8 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
             style={{
               display: "flex",
               alignItems: "center",
-              // padding: "6px 10px",
-              // backgroundColor: "#13A4D9",
               opacity: "0.8",
-              // border: "1px solid #5DC9EF",
               color: "white",
-              // borderBottomLeftRadius: "10px",
-              // borderBottomRightRadius: "10px",
               fontSize: "16px",
               cursor: "pointer",
             }}

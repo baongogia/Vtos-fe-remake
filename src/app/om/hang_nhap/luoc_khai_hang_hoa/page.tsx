@@ -29,7 +29,7 @@ import {
   getOPR,
   getPODTable,
   getPORTCDTable,
-  getTransitMode
+  getTransitMode,
 } from "@/services/selectTableApi";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";

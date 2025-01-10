@@ -6,6 +6,19 @@ import authReducer from "./store/slices/loginSlice";
 import permissionsReducer from "./store/slices/permissions";
 import siderReducer from "./store/slices/breadcrumb";
 import shipReducer from "./store/slices/shipDataSlice";
+import darkModeReducer from "./store/slices/darkModeSlice";
+import persistReducer from "redux-persist/es/persistReducer";
+import storage from "redux-persist/lib/storage";
+
+const darkModePersistConfig = {
+  key: "darkMode",
+  storage,
+};
+
+const persistedDarkModeReducer = persistReducer(
+  darkModePersistConfig,
+  darkModeReducer
+);
 
 const rootReducer = combineReducers({
   counter: counterReducer,
@@ -15,6 +28,7 @@ const rootReducer = combineReducers({
   permissions: permissionsReducer,
   sider: siderReducer,
   ship: shipReducer,
+  darkMode: persistedDarkModeReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

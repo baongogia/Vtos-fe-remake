@@ -81,19 +81,20 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("TemporaryLoadList");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]); // Track các dòng đã được chỉnh sửa
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedValue, setSelectedValue] = useState<string>("");
-  const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
+  const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [data] = useState([
@@ -124,7 +125,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [fPodOptions, setFPodOptions] = useState<string[]>([]);
-
+  const [localSztpOptions, setLocalSztpOptions] = useState<
+    { oprCD: string; localSztp: string }[]
+  >([]);
   const fetchAllOptions = useCallback(async () => {
     try {
       const oprCd = await getOPR();
@@ -132,15 +135,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         .filter((item: any) => item.isOpr === true)
         .map((item: any) => item.cusCD);
       // Ensure the special item is always included
-      const enhancedOptions = ["", ...options];
-      setOprOptions(enhancedOptions);
+      setOprOptions(options);
       // Phương án giao nhận
       const method = await getDeliveryMethod();
       const methods = method.data.data.map((item: any) => ({
         label: item.dMethodName, // Hiển thị tên
         value: item.dMethodCD, // Lưu mã
       }));
-      const enhancedMethods = [{ value: null, lable: "" }, ...methods];
+      const enhancedMethods = [...methods];
       setMethodOptions(enhancedMethods);
 
       const cargoType = await getCargoTypeTable();
@@ -148,7 +150,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         label: item.description, // Hiển thị tên
         value: item.code, // Lưu mã
       }));
-      const enhancedCargoTypess = [{ value: null, lable: "" }, ...cargoTypes];
+      const enhancedCargoTypess = [...cargoTypes];
       setCargoOptions(enhancedCargoTypess);
       // Phương án
       const mode = await getModeTable();
@@ -156,7 +158,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         label: item.cjModeName, // Hiển thị tên
         value: item.cjModeCD, // Lưu mã
       }));
-      const enhancedModes = [{ value: null, lable: "" }, ...modes];
+      const enhancedModes = [...modes];
       setModeOptions(enhancedModes);
       const transitMode = await getTransitMode();
       setTransitModes(
@@ -167,17 +169,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       );
       const portCd = await getPORTCDTable();
       const ports = portCd.data.map((item: any) => item.portCD);
-      const enhancedPort = ["", ...ports];
+      const enhancedPort = [...ports];
       setPortCDOptions(enhancedPort);
 
       const pod = await getPODTable();
       const pods = pod.data.map((item: any) => item.portCD);
-      const enhancedPod = ["", ...pods];
+      const enhancedPod = [...pods];
       setPodOptions(enhancedPod);
 
       const fPod = await getFPODTable();
       const fPods = fPod.data.map((item: any) => item.portCD);
-      const enhancedfPod = ["", ...fPods];
+      const enhancedfPod = [...fPods];
       setFPodOptions(enhancedfPod);
       const searchFilter: any = [];
       searchFilter.push({
@@ -190,7 +192,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         label: item.gnrlNm, // Hiển thị tên
         value: item.gnrlCode, // Lưu mã
       }));
-      const enhancedDmgs = [{ value: null, label: "" }, ...dmgs];
+      const enhancedDmgs = [...dmgs];
       setDmgOptions(enhancedDmgs);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -200,7 +202,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const fetchOptions = useCallback(async (selectedValue: string) => {
     try {
       if (!selectedValue) {
-        setLocalSZPTOptions([]);
         return;
       }
       const searchFilter: any = [];
@@ -210,18 +211,59 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           type: FilterOperationType.IContains,
           value: selectedValue,
         });
-      const localSztp = await getLocalSZPT(searchFilter);
-      const localSZPTs = localSztp.data.data.map((item: any) => item.localSztp);
-      // Ensure the special item is always included
-      const enhancedOptions = ["", ...localSZPTs];
-      setLocalSZPTOptions(enhancedOptions);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   }, []);
+
   useEffect(() => {
     fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
   }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
+
+  useEffect(() => {
+    const fetchInitialLocalSztp = async () => {
+      try {
+        const response = await getLocalSZPT(); // Gọi API chỉ một lần
+        setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
+      } catch (error) {
+        console.error("Error fetching initial localSztp data:", error);
+      }
+    };
+
+    fetchAllOptions();
+    fetchInitialLocalSztp();
+  }, [fetchAllOptions]); // Chỉ gọi một lần khi component được mount
+
+  const fetchFilteredLocalSZPTOptions = useCallback(
+    (oprCD: string) => {
+      if (!oprCD) return [];
+      return localSztpOptions
+        .filter((item) => item.oprCD === oprCD) // Lọc theo oprCD
+        .map((item) => item.localSztp); // Trả về danh sách localSztp
+    },
+    [localSztpOptions]
+  );
+
+  useEffect(() => {
+    const loadRowOptions = () => {
+      const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
+      for (let i = 0; i < rowData.length; i++) {
+        const row = rowData[i];
+        if (row.oprCD) {
+          // Lọc cục bộ dựa trên dữ liệu đã tải
+          const options = fetchFilteredLocalSZPTOptions(row.oprCD);
+          newRowOptions[i] = options; // Lưu các tùy chọn vào newRowOptions
+        } else {
+          newRowOptions[i] = []; // Nếu không có oprCD, sử dụng mảng rỗng
+        }
+      }
+      setRowOptions(newRowOptions); // Cập nhật trạng thái rowOptions
+    };
+
+    if (rowData.length > 0) {
+      loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
+    }
+  }, [rowData, fetchFilteredLocalSZPTOptions]);
 
   const fetchData = useCallback(
     async (
@@ -356,7 +398,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("containerNumber"), data.cntrNo, true, "cntrNo")) {
+      if (!validateField(t("containerNumber"), data.cntrNo, true)) {
         newErrors.push("cntrNo");
         isValid = false;
       }
@@ -435,75 +477,145 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     }
   }, [validationErrors]);
 
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
-
   // Track value changes
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
+      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const { newValue, api, node } = event;
       const fieldName: any = event.colDef.field; // Tên trường
-      const newValue = event.newValue; // Giá trị mới
-      // Kiểm tra và cập nhật selectedValue với giá trị `oprCD` hiện tại
-      if (event.data.oprCD) {
-        setSelectedValue(event.data.oprCD);
-      } else {
-        setSelectedValue(""); // Nếu không có giá trị thì xóa selectedValue
+      // Update function to modify `changedValues` and `editedRows`
+      const updateRowChanges = (updatedData: Partial<any>) => {
+        // Update rowData
+        setRowData((prev) =>
+          prev.map((row) =>
+            row.cntrNo === event.data.cntrNo ? { ...row, ...updatedData } : row
+          )
+        );
+        // Update changedValues
+        setChangedValues((prev: any) => {
+          if (!id) {
+            return prev;
+          }
+          const index = prev.findIndex((item: any) => item.id === id);
+          if (index !== -1) {
+            const updatedChanges = [...prev];
+            updatedChanges[index].data = {
+              ...updatedChanges[index].data,
+              ...updatedData,
+            };
+            return updatedChanges;
+          } else {
+            return [...prev, { id, data: updatedData }];
+          }
+        });
+
+        setEditedRows((prev) => {
+          // Kiểm tra hàng đã tồn tại bằng cách so sánh unitKey
+          const existingRowIndex = prev.findIndex(
+            (row) => row.unitKey === event.data.unitKey
+          );
+
+          // Cập nhật giá trị mới cho hàng hiện tại
+          const updatedRow = { ...event.data, ...updatedData };
+
+          if (existingRowIndex !== -1) {
+            // Nếu đã tồn tại, cập nhật hàng hiện có
+            const updatedRows = [...prev];
+            updatedRows[existingRowIndex] = updatedRow;
+            return updatedRows;
+          }
+
+          // Nếu chưa tồn tại, thêm hàng mới vào danh sách
+          return [...prev, updatedRow];
+        });
+        // Refresh grid cells to reflect changes
+        api.refreshCells({
+          rowNodes: [node],
+          columns: Object.keys(updatedData),
+        });
+      };
+      if (fieldName === "oprCD" && event.oldValue !== newValue) {
+        try {
+          // Lấy danh sách localSztp dựa trên giá trị mới của oprCD
+          const options = await fetchFilteredLocalSZPTOptions(newValue);
+          const localSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
+
+          if (options.length === 0) {
+            updateRowChanges({ oprCD: newValue, localSztp });
+            // Thêm "localSztp" vào danh sách lỗi
+            if (!localSztp) {
+              toast.warning(
+                "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+              );
+              return;
+            }
+            setValidationErrors((prev) => {
+              if (!prev.includes("localSztp")) {
+                return [...prev, "localSztp"];
+              }
+              return prev;
+            });
+            toast.warning(
+              "Không có kích cỡ nội bộ nào phù hợp với OPR được chọn"
+            );
+            return;
+          }
+          const rowIndex = event.rowIndex ?? -1; // Default to -1 if rowIndex is null
+          if (rowIndex !== -1) {
+            setRowOptions((prev) => ({
+              ...prev,
+              [rowIndex]: options,
+            }));
+          }
+          // Xóa lỗi "localSztp" nếu trước đó có lỗi
+          setValidationErrors((prev) =>
+            prev.filter((error) => error !== "localSztp")
+          );
+          toast.success("Danh sách localSztp đã được cập nhật theo OPR mới");
+        } catch (error) {
+          console.error("Lỗi khi lấy localSZPTOptions:", error);
+          toast.error("Có lỗi xảy ra khi lấy kích cỡ nội bộ");
+        }
       }
-      let isoSztp: any;
-      if (fieldName === "localSztp") {
-        const searchFilter: any = [];
-        if (event.data.oprCD) {
-          searchFilter.push({
+
+      // }
+      if (fieldName === "localSztp" && newValue) {
+        const searchFilter = [
+          {
             key: "oprCD",
             type: FilterOperationType.IContains,
             value: event.data.oprCD,
-          });
-        }
-
-        if (newValue) {
-          searchFilter.push({
+          },
+          {
             key: "localSztp",
             type: FilterOperationType.IContains,
             value: newValue,
-          });
-        }
+          },
+        ];
 
         try {
           const res = await getCntrSztpMap(searchFilter);
           if (res.data.data.length <= 0) {
-            if (!validationErrors.includes("localSztp")) {
-              setValidationErrors((prev) => [...prev, "localSztp"]);
-            }
+            updateRowChanges({ isoSztp: null });
+            setValidationErrors((prev) => [...prev, "localSztp"]);
             toast.warning("Kích cỡ nội bộ không tồn tại");
             return;
-          } else {
-            // Xóa lỗi "localSztp" nếu kích cỡ nội bộ tồn tại
-            setValidationErrors((prev) =>
-              prev.filter((error) => error !== "localSztp")
-            );
-            isoSztp = res.data.data[0].isoSztp || ""; // Cập nhật giá trị isoSztp trực tiếp trên bảng
-            const updatedRowData = rowData.map((row) => {
-              if (row.id === event.data.id) {
-                // Kiểm tra dựa trên ID hoặc một khóa xác định duy nhất
-                return {
-                  ...row,
-                  isoSztp,
-                };
-              }
-              return row;
-            });
-
-            // Cập nhật dữ liệu vào bảng
-            setRowData(updatedRowData);
           }
+
+          const isoSztp = res.data.data[0]?.isoSztp || "";
+          updateRowChanges({ isoSztp });
+          setValidationErrors((prev) =>
+            prev.filter((error) => error !== "localSztp")
+          );
         } catch (error) {
           console.error("Error validating localSztp:", error);
+          toast.error("Có lỗi xảy ra khi xác thực kích cỡ nội bộ");
         }
       }
-
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
-        if (!id || newValue === null || newValue === "") {
+        if (!id) {
           return prevChangedValues;
         }
         const existingItemIndex = prevChangedValues.findIndex(
@@ -527,16 +639,15 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           ];
         }
       });
-
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.code !== event.data.code);
-        updatedRows.push(event.data);
+        const updatedRows = prev.filter((row) => row.unitKey !== unitKey);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
 
-        // Detect duplicates by cusID across all rows
-        const allCusIDs = rowData.map((row) => row.code);
-        const duplicates = allCusIDs
-          .filter((id, index) => allCusIDs.indexOf(id) !== index)
-          .map(String);
+        // Detect duplicates by cusCDacross all rows
+        const allCusIDs = rowData.map((row) => row.cntrNo);
+        const duplicates = allCusIDs.filter(
+          (id, index) => allCusIDs.indexOf(id) !== index
+        );
 
         // Update duplicateCusIDs with only duplicate IDs
         setDuplicateCusIDs(Array.from(new Set(duplicates)));
@@ -547,7 +658,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         return updatedRows;
       });
     },
-    [rowData]
+    [fetchFilteredLocalSZPTOptions, rowData]
   );
 
   const columnDefs: ColDef[] = useMemo(
@@ -563,6 +674,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null, // Trả về null nếu không có lỗi
         field: "cntrNo",
         headerClass: "header-with-asterisk",
+      },
+      {
+        headerName: t("bookingNumber"),
+        editable: true,
+        field: "bookNo",
       },
       {
         headerName:
@@ -589,11 +705,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         filter: true,
       },
       {
-        headerName: t("bookingNumber"),
-        editable: true,
-        field: "bookNo",
-      },
-      {
         headerName:
           t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
         editable: true,
@@ -604,8 +715,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         },
         field: "localSztp",
         cellEditor: SearchableSelectCellEditor,
-        cellEditorParams: {
-          values: localSZPTOptions,
+        cellEditorParams: (params: any) => {
+          const rowIndex = params.node.rowIndex;
+          return {
+            values: rowOptions[rowIndex] || [],
+            onValueChange: () => {
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
+            },
+          };
         },
         filter: true,
       },
@@ -613,7 +733,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("isoSize") + (validationErrors.includes("isoSztp") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
-        editable: true,
+        editable: false,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
@@ -631,9 +751,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         field: "status",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: data.map((item) => item.code), // Sử dụng code để lưu trữ
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = data.find((item) => item.code === params.value);
@@ -650,9 +778,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           params.data.isError && validationErrors.includes("cCangXD")
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         field: "cCangXD",
         headerClass: "header-with-asterisk",
@@ -665,9 +801,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           params.data.isError && validationErrors.includes("pod")
             ? { border: "1px solid orange" }
             : null,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         field: "pod",
         headerClass: "header-with-asterisk",
@@ -681,9 +825,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           params.data.isError && validationErrors.includes("fpod")
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         field: "fpod",
         headerClass: "header-with-asterisk",
@@ -729,13 +881,21 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         editable: true,
         field: "cjModeCD",
         headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cjModeCD")
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         cellEditorParams: {
           values: modeOptions.map((item) => item.value),
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = modeOptions.find((item) => item.value === params.value);
@@ -753,9 +913,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null, // Trả về null nếu không có lỗi
         field: "dMethodCD",
         headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: methodOptions.map((item) => item.value),
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = methodOptions.find(
@@ -780,9 +948,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null, // Trả về null nếu không có lỗi
         field: "cargoTypeCD",
         headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: cargoOptions.map((item) => item.value),
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = cargoOptions.find(
@@ -826,9 +1002,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null, // Trả về null nếu không có lỗi
         field: "isLocal",
         headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: hangNoiNgoaiOptions.map((item) => item.value),
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = hangNoiNgoaiOptions.find(
@@ -861,9 +1045,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null, // Trả về null nếu không có lỗi
         field: "transistCD",
         headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: transitMode.map((item) => item.value),
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = transitMode.find((item) => item.value === params.value);
@@ -881,9 +1073,17 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null, // Trả về null nếu không có lỗi
         field: "terminalCD",
         headerClass: "header-with-asterisk",
-        cellEditor: "agSelectCellEditor",
+        cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: dmgOptions.map((item) => item.value),
+          onValueChange: (newValue: string) => {
+            setSelectedValue(newValue); // Lưu giá trị mới vào state
+            // Dừng chế độ chỉnh sửa khi giá trị được chọn
+            const focusedCell = gridRef.current?.api.getFocusedCell();
+            if (focusedCell) {
+              gridRef.current?.api.stopEditing();
+            }
+          },
         },
         valueFormatter: (params) => {
           const found = dmgOptions.find((item) => item.value === params.value);
@@ -894,7 +1094,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     [
       t,
       data,
-      localSZPTOptions,
+      oprOptions,
       duplicateCusIDs,
       validationErrors,
       methodOptions,
@@ -906,6 +1106,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       portCDOptions,
       podOptions,
       fPodOptions,
+      rowOptions,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
@@ -1017,6 +1218,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   }, [
     editedRows,
     rowDataTemp,
+    shipCD,
+    shipKey,
+    shipVoy,
+    shipYear,
     validateRowData,
     validationErrors,
     mes,
@@ -1121,7 +1326,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, fetchData]);
+  }, [rowData, mes, fetchData, shipKey]);
 
   if (!isClient) {
     return null;

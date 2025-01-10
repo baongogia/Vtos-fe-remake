@@ -85,7 +85,6 @@ function GateInOut() {
                         alignItems: "center",
                         color: selectedMethod === "IN" ? "#fff" : "#ccc",
                       }}
-                      className=""
                     >
                       {t("enterGate")}
                     </div>
@@ -132,14 +131,19 @@ function GateInOut() {
           <Col
             style={{
               display: "flex",
-              flexDirection: "column",
               justifyContent: "center",
               alignItems: "center",
+              gap: 12,
+              fontWeight: 600,
             }}
             span={2}
           >
             <p>{t("orderOverdue")}</p>
-            <Switch />
+            <Switch
+              style={{
+                border: "1.5px solid #5dc9ef",
+              }}
+            />
           </Col>
         </Row>
       }

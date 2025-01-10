@@ -135,3 +135,68 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
     }
   }
 }
+// Dark mode
+.toggle-darkmode {
+  --bg: #f4f4f4;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  cursor: pointer;
+  transition: background 400ms ease;
+
+  &.darkmode {
+    --bg: #222;
+  }
+}
+
+/** light mode */
+.darkmode-icon {
+  width: 35px;
+  height: 35px;
+  .moon-shadow {
+    transition: cx 400ms ease;
+  }
+
+  .rays {
+    transition: stroke-dashoffset 400ms ease;
+    stroke-dashoffset: 24;
+    stroke-dasharray: 12;
+  }
+
+  .sun {
+    fill: rgb(255, 204, 0);
+    cursor: pointer;
+  }
+
+  .moon-shadow {
+    fill: #1c375c;
+  }
+
+  .rays,
+  .sun-stroke {
+    stroke: #fff;
+    fill: none;
+  }
+}
+
+/** dark mode */
+.darkmode-checkbox:checked ~ label {
+  cursor: pointer;
+  scale: 1.5;
+  transition: all 0.3s ease;
+  .darkmode-icon {
+    .moon-shadow {
+      cx: 40;
+    }
+
+    .rays {
+      stroke-dashoffset: 12;
+      stroke-dasharray: 12;
+    }
+  }
+}
+
+.darkmode-checkbox {
+  display: none;
+}
