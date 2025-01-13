@@ -11,6 +11,9 @@ import {
   selectShipData,
   updateShipData,
 } from "@/lib/store/slices/shipDataSlice";
+import { ShipDefinition } from "@/model/ship/ship-definition/ship";
+import { BayData } from "@/model/ship/ship-definition/shipInfo";
+import { addShipDesign, getShipDesign } from "@/services/ship-planning/api";
 import { Col, message, Popconfirm, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import Image from "next/image";
@@ -22,20 +25,14 @@ import { TbLockFilled } from "react-icons/tb";
 import { TiDelete } from "react-icons/ti";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
-import { ShipDefinition } from "@/model/ship/ship-definition/ship";
-import { getShipDesign } from "@/services/ship-planning/api";
-interface BayData {
-  bay: string;
-  hamTier: number;
-  soKhoang: number;
-}
+import { toast } from "react-toastify";
 
 interface SavedData {
   cBay: string;
   cloai: string;
   cRow: string;
   cTier: string;
-  posxios: string;
+  position: string;
   DG?: boolean; // Optional property for danger
   HI?: boolean; // Optional property for high
   RF?: boolean; // Optional property for snow
@@ -49,32 +46,32 @@ function ShipDesign() {
   const [selectedValues, setSelectedValues] = useState<any>([]);
   const data = { row: 24, tier: 17 };
   const dataNap = { rowNap: 118, tierNap: 2 };
-  const [dataBay, setDataBay] = useState([
-    { bay: "01", hamTier: 5, soKhoang: 1 },
-    { bay: "02", hamTier: 5, soKhoang: 1 },
-    { bay: "03", hamTier: 5, soKhoang: 1 },
-    { bay: "05", hamTier: 5, soKhoang: 2 },
-    { bay: "06", hamTier: 5, soKhoang: 2 },
-    { bay: "07", hamTier: 5, soKhoang: 2 },
-    { bay: "09", hamTier: 5, soKhoang: 3 },
-    { bay: "10", hamTier: 5, soKhoang: 3 },
-    { bay: "11", hamTier: 5, soKhoang: 3 },
-    { bay: "13", hamTier: 5, soKhoang: 4 },
-    { bay: "14", hamTier: 5, soKhoang: 4 },
-    { bay: "15", hamTier: 5, soKhoang: 4 },
-    { bay: "17", hamTier: 5, soKhoang: 5 },
-    { bay: "18", hamTier: 5, soKhoang: 5 },
-    { bay: "19", hamTier: 5, soKhoang: 5 },
-    { bay: "21", hamTier: 5, soKhoang: 6 },
-    { bay: "22", hamTier: 5, soKhoang: 6 },
-    { bay: "23", hamTier: 5, soKhoang: 6 },
-    { bay: "25", hamTier: 5, soKhoang: 7 },
-    { bay: "26", hamTier: 5, soKhoang: 7 },
-    { bay: "27", hamTier: 5, soKhoang: 7 },
-    { bay: "29", hamTier: 5, soKhoang: 8 },
-    { bay: "30", hamTier: 5, soKhoang: 8 },
-    { bay: "31", hamTier: 5, soKhoang: 8 },
-  ]);
+  const [dataBay, setDataBay] = useState<BayData[]>([]);
+  // { bay: "01", hamTier: 5, soKhoang: 1 },
+  // { bay: "02", hamTier: 5, soKhoang: 1 },
+  // { bay: "03", hamTier: 5, soKhoang: 1 },
+  // { bay: "05", hamTier: 5, soKhoang: 2 },
+  // { bay: "06", hamTier: 5, soKhoang: 2 },
+  // { bay: "07", hamTier: 5, soKhoang: 2 },
+  // { bay: "09", hamTier: 5, soKhoang: 3 },
+  // { bay: "10", hamTier: 5, soKhoang: 3 },
+  // { bay: "11", hamTier: 5, soKhoang: 3 },
+  // { bay: "13", hamTier: 5, soKhoang: 4 },
+  // { bay: "14", hamTier: 5, soKhoang: 4 },
+  // { bay: "15", hamTier: 5, soKhoang: 4 },
+  // { bay: "17", hamTier: 5, soKhoang: 5 },
+  // { bay: "18", hamTier: 5, soKhoang: 5 },
+  // { bay: "19", hamTier: 5, soKhoang: 5 },
+  // { bay: "21", hamTier: 5, soKhoang: 6 },
+  // { bay: "22", hamTier: 5, soKhoang: 6 },
+  // { bay: "23", hamTier: 5, soKhoang: 6 },
+  // { bay: "25", hamTier: 5, soKhoang: 7 },
+  // { bay: "26", hamTier: 5, soKhoang: 7 },
+  // { bay: "27", hamTier: 5, soKhoang: 7 },
+  // { bay: "29", hamTier: 5, soKhoang: 8 },
+  // { bay: "30", hamTier: 5, soKhoang: 8 },
+  // { bay: "31", hamTier: 5, soKhoang: 8 },
+  // ]);
   // const [tempBays, setTempBays] = useState<{ bay: string }[]>([]);
   const options: Option[] = [
     { label: "Boong", value: "boong" },
@@ -82,9 +79,15 @@ function ShipDesign() {
     { label: "Nắp Hầm", value: "nap_ham" },
   ];
   const [blockedDivs, setBlockedDivs] = useState<Set<string>>(new Set());
-  const [selectedBay, setSelectedBay] = useState<string>(dataBay[0].bay || "");
-  const [hamTier, setHamTier] = useState<number | null>(dataBay[0].hamTier);
-  const [soKhoang, setSoKhoang] = useState<number | null>(dataBay[0].soKhoang);
+  const [selectedBay, setSelectedBay] = useState<string>(
+    dataBay[0]?.bayAmount || ""
+  );
+  const [hamTier, setHamTier] = useState<number | null>(
+    dataBay[0]?.maxHoldTier || null
+  );
+  const [soKhoang, setSoKhoang] = useState<number | null>(
+    dataBay[0]?.hatchAmount || null
+  );
   const [isDragging, setIsDragging] = useState(false); // Trạng thái đang kéo chuột
   const [dragStart, setDragStart] = useState<string | null>(null); // Vị trí bắt đầu kéo
 
@@ -108,23 +111,21 @@ function ShipDesign() {
   const shipData = useSelector(selectShipData);
   const [shipCD, setShipCD] = useState<string>("");
 
-  useEffect(() => {
-    if (shipData.shipData?.shipCD) {
-      setShipCD(shipData.shipData.shipCD);
-    }
-  }, [shipData.shipData?.shipCD]);
-
   const fetchShipDesign = async () => {
     try {
-      const response = await getShipDesign(shipCD);
-      console.log(response.data);
+      if (shipData.shipData?.shipCD) {
+        setShipCD(shipData.shipData.shipCD);
+      }
+      const response = await getShipDesign(shipData.shipData?.shipCD || "");
+      // console.log(response.data);
+      setDataBay(response.data);
     } catch (error) {
       console.log(error);
     }
   };
   useEffect(() => {
     fetchShipDesign();
-  }, [shipCD]);
+  }, [shipCD, shipData.shipData?.shipCD]);
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
   const handleChange = (checkedValues: Option[]) => {
     setSelectedValues(checkedValues); // Update selected values based on options
@@ -136,10 +137,11 @@ function ShipDesign() {
     console.log("radio checked", e.target.value);
     setValue(e.target.value);
   };
+
   // Function to handle the addition of new bay inputs
   const handleAddBay = () => {
     // Tạo số bay mới dựa trên bay cuối cùng trong danh sách
-    const lastBay = dataBay[dataBay.length - 1]?.bay || "00";
+    const lastBay = dataBay[dataBay.length - 1]?.bayAmount || "00";
     let nextBayNumber = parseInt(lastBay);
 
     // Kiểm tra xem bay hiện tại là cuối của nhóm 3 không (03, 07, 11, etc.)
@@ -152,15 +154,16 @@ function ShipDesign() {
     }
     const newBayNumber = nextBayNumber.toString().padStart(2, "0");
     const newBay = {
-      bay: newBayNumber,
-      hamTier: 0,
-      soKhoang: 0,
+      bayAmount: newBayNumber,
+      maxHoldTier: 0,
+      hatchAmount: 0,
+      uniqueKey: `${Date.now()}`,
     };
     setDataBay((prevDataBay) => [...prevDataBay, newBay]);
     setAddedBays((prev) => [...prev, newBay]); // Lưu vào danh sách các mục đã thêm
-    setIsEditing(newBay.bay);
-    setEditableValue(newBay.bay);
-    setSelectedBay(newBay.bay);
+    setIsEditing(newBay.bayAmount);
+    setEditableValue(newBay.bayAmount);
+    setSelectedBay(newBay.bayAmount);
     // Add setTimeout to ensure DOM has updated before focusing
     setTimeout(() => {
       if (editInputRef.current) {
@@ -188,7 +191,7 @@ function ShipDesign() {
               data.cloai === "ham" ||
               data.cloai === "nap_ham"
           )
-          .map((data) => data.posxios)
+          .map((data) => data.position)
       )
     );
 
@@ -196,25 +199,25 @@ function ShipDesign() {
       new Set(
         selectedBayData
           .filter((data) => data.cloai === "block")
-          .map((data) => data.posxios)
+          .map((data) => data.position)
       )
     );
 
     setDangeredDivs(
       new Set(
-        selectedBayData.filter((data) => data.DG).map((data) => data.posxios)
+        selectedBayData.filter((data) => data.DG).map((data) => data.position)
       )
     );
 
     setHighedDivs(
       new Set(
-        selectedBayData.filter((data) => data.HI).map((data) => data.posxios)
+        selectedBayData.filter((data) => data.HI).map((data) => data.position)
       )
     );
 
     setSnowedDivs(
       new Set(
-        selectedBayData.filter((data) => data.RF).map((data) => data.posxios)
+        selectedBayData.filter((data) => data.RF).map((data) => data.position)
       )
     );
   };
@@ -236,10 +239,10 @@ function ShipDesign() {
       localStorage.getItem("ship-design") || "[]"
     );
 
-    // Filter to include only data from the selected bay and matching posxios prefixes
+    // Filter to include only data from the selected bay and matching position prefixes
     const dataToCopy: SavedData[] = localStorageData.filter(
       (data: SavedData) => {
-        const posxiosPrefix = data.posxios.split("-")[0]; // Get prefix from posxios
+        const posxiosPrefix = data.position.split("-")[0]; // Get prefix from position
 
         return (
           data.cBay === selectedBay && selectedValues.includes(posxiosPrefix)
@@ -492,12 +495,12 @@ function ShipDesign() {
 
     // Iterate through cBay to categorize data into respective bay configurations based on cloai
     cBay.forEach((data) => {
-      const { cBay: bay, cRow, cTier, posxios } = data;
+      const { cBay: bay, cRow, cTier, position } = data;
 
-      if (!bay || !posxios) return; // Ensure bay and posxios exist
-      const type = posxios.split("-")[0];
-      const posValue = parseInt(posxios.split("-").pop() || "0", 10);
-      const posKey = parseInt(posxios.split("-")[1], 10);
+      if (!bay || !position) return; // Ensure bay and position exist
+      const type = position.split("-")[0];
+      const posValue = parseInt(position.split("-").pop() || "0", 10);
+      const posKey = parseInt(position.split("-")[1], 10);
 
       if (type === "boong") {
         if (cRow) {
@@ -552,7 +555,7 @@ function ShipDesign() {
     updateBayConfigurations();
   }, []);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validateInputs()) return; // Stop if validation fails
     saveBayData();
     const allBayData: SavedData[] = JSON.parse(
@@ -562,9 +565,21 @@ function ShipDesign() {
     console.log("Added Bays:", addedBays);
     console.log("Edited Bays:", editedBays);
     console.log("Deleted Bays:", deletedBays);
+    try {
+      const dataBayAmount: any = {
+        bays: addedBays,
+      };
+      if (dataBayAmount.bays.length > 0) {
+        await addShipDesign(shipCD, dataBayAmount); 
+        setAddedBays([]);
+        toast.success("Thêm thông tin sơ đồ tàu thành công");
+      }
+    } catch (error) {
+      console.log(error);
+    }
 
     // Reset lists after saving
-    setAddedBays([]);
+
     setEditedBays([]);
     setDeletedBays([]);
   };
@@ -625,111 +640,134 @@ function ShipDesign() {
                 data.cloai === "ham" ||
                 data.cloai === "nap_ham"
             )
-            .map((data) => data.posxios)
+            .map((data) => data.position)
         )
       );
       setBlockedDivs(
         new Set(
           selectedBayData
             .filter((data) => data.cloai === "block")
-            .map((data) => data.posxios)
+            .map((data) => data.position)
         )
       );
       setDangeredDivs(
         new Set(
-          selectedBayData.filter((data) => data.DG).map((data) => data.posxios)
+          selectedBayData.filter((data) => data.DG).map((data) => data.position)
         )
       );
       setHighedDivs(
         new Set(
-          selectedBayData.filter((data) => data.HI).map((data) => data.posxios)
+          selectedBayData.filter((data) => data.HI).map((data) => data.position)
         )
       );
       setSnowedDivs(
         new Set(
-          selectedBayData.filter((data) => data.RF).map((data) => data.posxios)
+          selectedBayData.filter((data) => data.RF).map((data) => data.position)
         )
       );
     }
   }, []);
+  const createSavedDataEntry = (
+    key: string,
+    cloai: string,
+    DG: boolean,
+    HI: boolean,
+    RF: boolean
+  ): SavedData | null => {
+    const [section, tierIndex, rowIndex] = key.split("-");
+    const cRow =
+      section === "ham"
+        ? cBayHamRow[selectedBay]?.[parseInt(rowIndex, 10)] || ""
+        : cBayRow[selectedBay]?.[parseInt(rowIndex, 10)] || "";
+    const cTier =
+      section === "ham"
+        ? cBayHamTier[selectedBay]?.[parseInt(tierIndex, 10)] || ""
+        : cBayTier[selectedBay]?.[parseInt(tierIndex, 10)] || "";
+
+    // Bỏ qua nếu cả cRow và cTier đều trống
+    if (!cRow && !cTier) {
+      return null;
+    }
+
+    return {
+      cBay: selectedBay,
+      cloai: cloai,
+      cRow: cRow,
+      cTier: cTier,
+      position: key,
+      DG: DG,
+      HI: HI,
+      RF: RF,
+    };
+  };
   // Function to save data for the selected bay
   const saveBayData = () => {
     // Prepare new `savedData` for the current selected bay
     const savedData: SavedData[] = [];
 
-    // Helper function to create a saved data entry
-    const createSavedDataEntry = (
+    // Hàm trợ giúp để thêm các mục hợp lệ
+    const addValidEntry = (
       key: string,
       cloai: string,
       DG: boolean,
       HI: boolean,
       RF: boolean
-    ): SavedData => {
-      const [section, tierIndex, rowIndex] = key.split("-");
-      const cRow =
-        section === "ham"
-          ? cBayHamRow[selectedBay]?.[parseInt(rowIndex, 10)] || ""
-          : cBayRow[selectedBay]?.[parseInt(rowIndex, 10)] || "";
-      const cTier =
-        section === "ham"
-          ? cBayHamTier[selectedBay]?.[parseInt(tierIndex, 10)] || ""
-          : cBayTier[selectedBay]?.[parseInt(tierIndex, 10)] || "";
-
-      return {
-        cBay: selectedBay,
-        cloai: cloai, // Store section type or 'block'
-        cRow: cRow,
-        cTier: cTier,
-        posxios: key,
-        DG: DG,
-        HI: HI,
-        RF: RF,
-      };
+    ) => {
+      if (!key) return; // Bỏ qua nếu key không xác định
+      const entry = createSavedDataEntry(key, cloai, DG, HI, RF);
+      if (entry) {
+        savedData.push(entry);
+      }
     };
 
-    // Add entries for selected positions
+    // Thêm các mục cho vị trí đã chọn (selected)
     selectedDivs.forEach((key) => {
+      if (!key) return; // Bỏ qua nếu key không xác định
       const [section] = key.split("-");
-      savedData.push(createSavedDataEntry(key, section, false, false, false));
+      addValidEntry(key, section, false, false, false);
     });
 
-    // Add entries for dangered positions
+    // Thêm các mục cho vị trí nguy hiểm (danger)
     dangeredDivs.forEach((key) => {
+      if (!key) return; // Bỏ qua nếu key không xác định
       const [section] = key.split("-");
-      savedData.push(createSavedDataEntry(key, section, true, false, false));
+      addValidEntry(key, section, true, false, false);
     });
 
-    // Add entries for high priority positions
+    // Thêm các mục cho vị trí ưu tiên cao (high)
     highedDivs.forEach((key) => {
+      if (!key) return; // Bỏ qua nếu key không xác định
       const [section] = key.split("-");
-      savedData.push(createSavedDataEntry(key, section, false, true, false));
+      addValidEntry(key, section, false, true, false);
     });
 
-    // Add entries for snow positions
+    // Thêm các mục cho vị trí lạnh (snow/RF)
     snowedDivs.forEach((key) => {
+      if (!key) return; // Bỏ qua nếu key không xác định
       const [section] = key.split("-");
-      savedData.push(createSavedDataEntry(key, section, false, false, true));
+      addValidEntry(key, section, false, false, true);
     });
 
-    // Add entries for blocked positions with `cloai` set to 'block'
+    // Thêm các mục cho vị trí đã khóa (blocked)
     blockedDivs.forEach((key) => {
-      savedData.push(createSavedDataEntry(key, "block", false, false, false));
+      if (!key) return; // Bỏ qua nếu key không xác định
+      addValidEntry(key, "block", false, false, false);
     });
 
-    // Retrieve current data and update it
+    // Lấy dữ liệu hiện tại từ localStorage
     const allBayData: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design") || "[]"
     );
 
-    // Filter out data that belongs to `selectedBay` in `allBayData`
+    // Lọc bỏ dữ liệu thuộc về bay đang chọn trong allBayData
     const updatedAllBayData = allBayData.filter(
       (data) => data.cBay !== selectedBay
     );
 
-    // Add the updated `savedData` for `selectedBay` back to `allBayData`
+    // Thêm dữ liệu đã cập nhật của bay hiện tại vào allBayData
     updatedAllBayData.push(...savedData);
 
-    // Store all data under a single "ship-design" key
+    // Lưu tất cả dữ liệu vào localStorage với key "ship-design"
     localStorage.setItem("ship-design", JSON.stringify(updatedAllBayData));
   };
 
@@ -737,19 +775,19 @@ function ShipDesign() {
 
   const handleBayClick = (bayItem: BayData) => {
     if (!validateInputs()) return; // Stop if validation fails
-    setSelectedBay(bayItem.bay);
-    setHamTier(bayItem.hamTier);
-    setSoKhoang(bayItem.soKhoang);
+    setSelectedBay(bayItem.bayAmount);
+    setHamTier(bayItem.maxHoldTier);
+    setSoKhoang(bayItem.hatchAmount);
     setDataHam((prevDataHam) => ({
       ...prevDataHam,
-      tierHam: bayItem.hamTier,
+      tierHam: bayItem.maxHoldTier,
     }));
 
     const allBayData: SavedData[] = JSON.parse(
       localStorage.getItem("ship-design") || "[]"
     );
     const selectedBayData = allBayData.filter(
-      (data) => data.cBay === bayItem.bay
+      (data) => data.cBay === bayItem.bayAmount
     );
 
     setSelectedDivs(
@@ -761,29 +799,29 @@ function ShipDesign() {
               data.cloai === "ham" ||
               data.cloai === "nap_ham"
           )
-          .map((data) => data.posxios)
+          .map((data) => data.position)
       )
     );
     setBlockedDivs(
       new Set(
         selectedBayData
           .filter((data) => data.cloai === "block")
-          .map((data) => data.posxios)
+          .map((data) => data.position)
       )
     );
     setDangeredDivs(
       new Set(
-        selectedBayData.filter((data) => data.DG).map((data) => data.posxios)
+        selectedBayData.filter((data) => data.DG).map((data) => data.position)
       )
     );
     setHighedDivs(
       new Set(
-        selectedBayData.filter((data) => data.HI).map((data) => data.posxios)
+        selectedBayData.filter((data) => data.HI).map((data) => data.position)
       )
     );
     setSnowedDivs(
       new Set(
-        selectedBayData.filter((data) => data.RF).map((data) => data.posxios)
+        selectedBayData.filter((data) => data.RF).map((data) => data.position)
       )
     );
 
@@ -815,7 +853,7 @@ function ShipDesign() {
   //     if (newDivSet.has(key)) {
   //       newDivSet.delete(key); // Remove if it already exists
   //     } else {
-  //       newDivSet.add(key); // Add if it doesn’t exist
+  //       newDivSet.add(key); // Add if it doesn't exist
   //     }
   //     return newDivSet;
   //   });
@@ -975,23 +1013,78 @@ function ShipDesign() {
   }, []);
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    field: "hamTier" | "soKhoang"
+    field: "maxHoldTier" | "hatchAmount"
   ) => {
     const value = parseInt(e.target.value, 10);
     if (!isNaN(value)) {
-      field === "hamTier" ? setHamTier(value) : setSoKhoang(value);
+      if (field === "maxHoldTier") {
+        setHamTier(value);
+      } else {
+        setSoKhoang(value);
+      }
+
+      // Cập nhật trực tiếp vào dataBay
+      setDataBay((prevDataBay) =>
+        prevDataBay.map((bayItem) =>
+          bayItem.bayAmount === selectedBay
+            ? {
+                ...bayItem,
+                [field]: value, // Cập nhật hamTier hoặc soKhoang
+              }
+            : bayItem
+        )
+      );
+
+      // Phân loại hành động: setAddedBays hoặc setEditedBays
+      const bayItem = dataBay.find((bay) => bay.bayAmount === selectedBay);
+      if (bayItem) {
+        if (bayItem.uniqueKey) {
+          setAddedBays((prev) =>
+            prev.map((addedBay) =>
+              addedBay.uniqueKey === bayItem.uniqueKey
+                ? {
+                    ...addedBay,
+                    [field]: value, // Cập nhật giá trị tương ứng
+                  }
+                : addedBay
+            )
+          );
+        } else {
+          setEditedBays((prev) =>
+            prev.some((editBay) => editBay.bayAmount === selectedBay)
+              ? prev.map((editBay) =>
+                  editBay.bayAmount === selectedBay
+                    ? {
+                        ...editBay,
+                        [field]: value, // Cập nhật giá trị
+                      }
+                    : editBay
+                )
+              : [
+                  ...prev,
+                  {
+                    ...bayItem,
+                    [field]: value, // Thêm mục mới vào editedBays
+                  },
+                ]
+          );
+        }
+      }
     }
   };
 
   const handleInputKeyDown = (
     e: React.KeyboardEvent<HTMLInputElement>,
-    field: "hamTier" | "soKhoang"
+    field: "maxHoldTier" | "hatchAmount"
   ) => {
     if (e.key === "Enter" && selectedBay) {
       setDataBay((prevDataBay) =>
         prevDataBay.map((bayItem) =>
-          bayItem.bay === selectedBay
-            ? { ...bayItem, [field]: field === "hamTier" ? hamTier : soKhoang }
+          bayItem.bayAmount === selectedBay
+            ? {
+                ...bayItem,
+                [field]: field === "maxHoldTier" ? hamTier : soKhoang,
+              }
             : bayItem
         )
       );
@@ -999,15 +1092,16 @@ function ShipDesign() {
   };
   useEffect(() => {
     if (selectedBay) {
-      const bayData = dataBay.find((bay) => bay.bay === selectedBay);
+      const bayData = dataBay.find((bay) => bay.bayAmount === selectedBay);
       if (bayData) {
-        setHamTier(bayData.hamTier);
-        setSoKhoang(bayData.soKhoang);
+        setHamTier(bayData.maxHoldTier);
+        setSoKhoang(bayData.hatchAmount);
       }
     }
   }, [selectedBay, dataBay]);
   const [isEditing, setIsEditing] = useState<string | null>(null); // Bay đang chỉnh sửa
   const [editableValue, setEditableValue] = useState<string>(""); // Giá trị đang chỉnh sửa
+  const [editableValueBay, setEditableValueBay] = useState<BayData>(); // Giá trị đang chỉnh sửa
   const editInputRef = useRef<HTMLInputElement>(null);
 
   const handleEditClick = (bay: string, value: string) => {
@@ -1017,37 +1111,115 @@ function ShipDesign() {
       editInputRef.current?.focus(); // Focus vào input khi chỉnh sửa
     }, 0);
   };
+  const handleBayChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    bayItem: any
+  ) => {
+    const newValue = e.target.value;
+    setEditableValueBay(bayItem);
+    setEditableValue(newValue); // Cập nhật giá trị mới cho input
+  };
+
+  const handleEditBlur = () => {
+    handleSaveEdit(); // Gọi hàm lưu chỉnh sửa
+  };
 
   const handleSaveEdit = () => {
+    // console.log("Editable Value:", editableValue);
+    // console.log("Editable Value Bay:", editableValueBay);
+    // console.log("Is Editing:", isEditing);
+
     if (isEditing) {
-      // Kiểm tra nếu giá trị mới không trùng với các giá trị bay khác
+      if (!editableValue.trim()) {
+        message.warning("Vui lòng nhập số bay hợp lệ.");
+        return;
+      }
+
+      // Kiểm tra trùng lặp số bay
       const isDuplicate = dataBay.some(
-        (bayItem) => bayItem.bay === editableValue && bayItem.bay !== isEditing
+        (bayItem) => bayItem.bayAmount === editableValue.trim()
       );
+
       if (isDuplicate) {
         message.warning("Bay đã tồn tại. Vui lòng nhập bay khác.");
         return;
       }
 
-      // Cập nhật bay nếu không trùng
-      setDataBay((prevDataBay) =>
-        prevDataBay.map((bayItem) =>
-          bayItem.bay === isEditing
-            ? { ...bayItem, bay: editableValue }
+      console.log("Before update:", dataBay);
+
+      let updatedDataBay = [...dataBay];
+      let updatedAddedBays = [...addedBays];
+
+      // Nếu có `uniqueKey`, kiểm tra và cập nhật trong `addedBays`
+      if (editableValueBay?.uniqueKey) {
+        const existsInAddedBays = addedBays.some(
+          (bayItem) => bayItem.uniqueKey === editableValueBay.uniqueKey
+        );
+
+        if (existsInAddedBays) {
+          // Cập nhật `addedBays` nếu đã tồn tại
+          updatedAddedBays = addedBays.map((bayItem) =>
+            bayItem.uniqueKey === editableValueBay.uniqueKey
+              ? {
+                  ...bayItem,
+                  bayAmount: editableValue.trim(),
+                  maxHoldTier: hamTier || 0,
+                  hatchAmount: soKhoang || 0,
+                }
+              : bayItem
+          );
+          updatedDataBay = dataBay.map((bayItem) =>
+            bayItem.uniqueKey === editableValueBay.uniqueKey
+              ? {
+                  ...bayItem,
+                  bayAmount: editableValue.trim(),
+                  maxHoldTier: hamTier || 0,
+                  hatchAmount: soKhoang || 0,
+                }
+              : bayItem
+          );
+        } else {
+          // Thêm mới vào `addedBays` nếu chưa tồn tại
+          updatedAddedBays.push({
+            ...editableValueBay,
+            bayAmount: editableValue.trim(),
+          });
+        }
+      } else if (editableValueBay?.id) {
+        // Nếu không có `uniqueKey` nhưng có `id`, cập nhật trong `dataBay`
+        updatedDataBay = dataBay.map((bayItem) =>
+          bayItem.id === editableValueBay.id
+            ? {
+                ...bayItem,
+                bayAmount: editableValue.trim(),
+                maxHoldTier: hamTier || 0,
+                hatchAmount: soKhoang || 0,
+              }
             : bayItem
-        )
-      );
-      // Lưu phiên bản chỉnh sửa vào danh sách editedBays
-      const editedBay = dataBay.find((bayItem) => bayItem.bay === isEditing);
-      if (editedBay) {
-        setEditedBays((prev) => [
-          ...prev,
-          { ...editedBay, bay: editableValue },
-        ]);
+        );
       }
-      setSelectedBay(editableValue); // Duy trì bay đã chọn sau khi lưu
+
+      setDataBay(updatedDataBay);
+      setAddedBays(updatedAddedBays);
+      console.log("Updated dataBay:", updatedDataBay);
+      console.log("Updated addedBays:", updatedAddedBays);
+
+      // Thêm vào `editedBays` nếu có `id`
+      if (editableValueBay?.id) {
+        const editedBay = updatedDataBay.find(
+          (bayItem) => bayItem.id === editableValueBay.id
+        );
+        if (editedBay) {
+          setEditedBays((prev) => [
+            ...prev.filter((item) => item.id !== editedBay.id), // Tránh trùng lặp
+            editedBay,
+          ]);
+        }
+      }
+
+      setSelectedBay(editableValue.trim()); // Cập nhật bay đã chọn
+      setIsEditing(null); // Tắt chế độ chỉnh sửa sau khi lưu
     }
-    setIsEditing(null); // Tắt chế độ chỉnh sửa sau khi lưu
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -1056,9 +1228,11 @@ function ShipDesign() {
     }
   };
   const handleDeleteBay = (bayToDelete: string) => {
-    const deletedBay = dataBay.find((bayItem) => bayItem.bay === bayToDelete);
+    const deletedBay = dataBay.find(
+      (bayItem) => bayItem.bayAmount === bayToDelete
+    );
     setDataBay((prevDataBay) =>
-      prevDataBay.filter((bayItem) => bayItem.bay !== bayToDelete)
+      prevDataBay.filter((bayItem) => bayItem.bayAmount !== bayToDelete)
     );
 
     if (deletedBay) {
@@ -1066,7 +1240,7 @@ function ShipDesign() {
     }
 
     if (selectedBay === bayToDelete) {
-      setSelectedBay(dataBay.length > 1 ? dataBay[0].bay : "");
+      setSelectedBay(dataBay.length > 1 ? dataBay[0].bayAmount : "");
     }
   };
 
@@ -1225,30 +1399,38 @@ function ShipDesign() {
                   <Col key={index} span={8}>
                     <input
                       type="text"
-                      placeholder={`Bay ${bayItem.bay}`}
+                      placeholder={`Bay ${bayItem.bayAmount}`}
                       className={`row-bay ${
-                        selectedBay === bayItem.bay ? "selected" : ""
+                        selectedBay === bayItem.bayAmount ? "selected" : ""
                       }`}
                       value={
-                        isEditing === bayItem.bay ? editableValue : bayItem.bay
+                        isEditing === bayItem.bayAmount
+                          ? editableValue
+                          : bayItem.bayAmount
                       }
-                      readOnly={isEditing !== bayItem.bay} // Chỉ mở khóa khi là bay đang chỉnh sửa
-                      ref={isEditing === bayItem.bay ? editInputRef : null} // Ref dùng cho input đang chỉnh sửa
-                      onChange={(e) => setEditableValue(e.target.value)}
+                      readOnly={isEditing !== bayItem.bayAmount} // Chỉ mở khóa khi là bay đang chỉnh sửa
+                      ref={
+                        isEditing === bayItem.bayAmount ? editInputRef : null
+                      } // Ref dùng cho input đang chỉnh sửa
+                      onChange={(e) => handleBayChange(e, bayItem)} // Gọi hàm có truyền cả `bayItem`
+                      onBlur={handleEditBlur} // Gọi hàm khi mất focus
                       onClick={() => handleBayClick(bayItem)}
                       onKeyDown={handleKeyDown} // Kiểm tra phím Enter
                     />
-                    {selectedBay === bayItem.bay && (
+                    {selectedBay === bayItem.bayAmount && (
                       <>
                         <FaPencilAlt
                           className="edit-icon"
                           onClick={() =>
-                            handleEditClick(bayItem.bay, bayItem.bay)
+                            handleEditClick(
+                              bayItem.bayAmount,
+                              bayItem.bayAmount
+                            )
                           }
                         />
                         <Popconfirm
                           title="Bạn có chắc chắn muốn xóa không?"
-                          onConfirm={() => handleDeleteBay(bayItem.bay)}
+                          onConfirm={() => handleDeleteBay(bayItem.bayAmount)}
                           okText="Có"
                           cancelText="Không"
                         >
@@ -1298,16 +1480,16 @@ function ShipDesign() {
                 key={`hamTier-${hamTier}`}
                 value={hamTier !== null ? hamTier.toString() : ""}
                 style={{ width: "105px" }}
-                onChange={(e) => handleInputChange(e, "hamTier")}
-                onKeyDown={(e) => handleInputKeyDown(e, "hamTier")}
+                onChange={(e) => handleInputChange(e, "maxHoldTier")}
+                onKeyDown={(e) => handleInputKeyDown(e, "maxHoldTier")}
               />
               <CInputLabel
                 label="Số khoang"
                 key={`soKhoang-${soKhoang}`}
                 value={soKhoang !== null ? soKhoang.toString() : ""}
                 style={{ width: "105px" }}
-                onChange={(e) => handleInputChange(e, "soKhoang")}
-                onKeyDown={(e) => handleInputKeyDown(e, "soKhoang")}
+                onChange={(e) => handleInputChange(e, "hatchAmount")}
+                onKeyDown={(e) => handleInputKeyDown(e, "hatchAmount")}
               />
             </div>
 

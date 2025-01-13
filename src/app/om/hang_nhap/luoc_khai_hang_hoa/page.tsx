@@ -32,6 +32,7 @@ import {
   getTransitMode,
 } from "@/services/selectTableApi";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+import usePasteHandler from "@/utils/client/usePasteHandler";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -432,7 +433,7 @@ const ProductManifest: React.FC = () => {
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           // Lấy danh sách localSztp dựa trên giá trị mới của oprCD
-          const options = await fetchFilteredLocalSZPTOptions(newValue);
+          const options = await newValue;
           const localSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
 
           if (options.length === 0) {
@@ -659,9 +660,9 @@ const ProductManifest: React.FC = () => {
         filter: true,
       },
       {
-        field:
-          "localSztp" + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
-        headerName: t("size"),
+        field: "localSztp",
+        headerName:
+          t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: (params: any) => {
@@ -937,7 +938,6 @@ const ProductManifest: React.FC = () => {
   }, []);
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      console.log(editedRows);
       const uniqueEditedRows = editedRows.reduce((acc, row) => {
         const exists = acc.some(
           (r) => r.cntrNo === row.cntrNo // So sánh theo cntrNo
@@ -1167,6 +1167,68 @@ const ProductManifest: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+  usePasteHandler(
+    () => rowData, // Hàm lấy dữ liệu hiện tại
+    (newData) => {
+      setRowData(newData); // Cập nhật dữ liệu mới
+      // console.log("Dữ liệu sau khi paste:", newData);
+      // Kiểm tra và thêm vào `editedRows`
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => editedItem.cntrNo === newItem.cntrNo
+          );
+
+          if (existingIndex !== -1) {
+            // Nếu mục đã tồn tại, cập nhật
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            // Nếu mục chưa tồn tại, thêm vào
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        // console.log("editedRows sau khi cập nhật:", updatedEditedRows);
+        return updatedEditedRows;
+      });
+    }, // Hàm cập nhật dữ liệu
+    gridRef, // Tham chiếu tới bảng
+    (changes) => {
+      // console.log("Danh sách các thay đổi khi paste:", changes);
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          // Bỏ qua các mục không có id
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            // Nếu id đã tồn tại, cập nhật data
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            // Nếu id chưa tồn tại, thêm vào danh sách
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
   if (!isClient) {
     return null;
   }

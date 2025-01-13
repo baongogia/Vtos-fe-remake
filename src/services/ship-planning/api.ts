@@ -2,6 +2,7 @@
 import api from "@/config/axios";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
+import { BayData } from "@/model/ship/ship-definition/shipInfo";
 
 // Thiết lập quy luật
 export const getShipRule = (searchFilter: SearchFilter[] = []) => {
@@ -77,4 +78,16 @@ export const getShipDefinition = () => {
 export const getShipDesign = (shipCD: string) => {
   const url = `/v1/shipPlanning/bay?shipCD=${shipCD}`;
   return api.get(url);
+};
+
+//ADD Sơ đồ bay
+export const addShipDesign = (shipCD: string, data: BayData) => {
+  const url = `/v1/shipPlanning/bay/${shipCD}`;
+  return api.post(url, data);
+};
+
+// Lấy số lượng bay tối đa
+export const getWeightMax = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/shipPlanning/bay-slot?${queryString}`);
 };
