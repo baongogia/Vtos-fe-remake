@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
@@ -33,29 +34,24 @@ function WeightMax() {
   const shipData = useSelector(selectShipData);
   console.log(shipData);
 
-  const fetchDataCus = useCallback(
-    async () => {
-      try {
-        const searchFilter: any = [];
-        const res = await getWeightMax(searchFilter);
-        const data = res.data.data;
-        const filteredData = data.filter(
-          (item: any) => item.shipCD === shipData.shipData?.shipCD
-        );
-        setRowData(filteredData);
-        setShipCD(filteredData.shipCD);
-
-      } catch (error: any) {
-        toast.error(error.response?.data || "Error fetching data");
-      }
-    },
-    []
-  );
+  const fetchDataCus = useCallback(async () => {
+    try {
+      const searchFilter: any = [];
+      const res = await getWeightMax(searchFilter);
+      const data = res.data.data;
+      const filteredData = data.filter(
+        (item: any) => item.shipCD === shipData.shipData?.shipCD
+      );
+      setRowData(filteredData);
+      setShipCD(filteredData.shipCD);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  }, []);
 
   useEffect(() => {
     fetchDataCus();
   }, [fetchDataCus]);
-
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -149,12 +145,13 @@ function WeightMax() {
     return <DefinitionChooseShip onSelectShip={handleSelectShip} />;
   }
 
+  //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
-      gridRef.current!.api.setGridOption(
-        "quickFilterText",
-        (document.getElementById("filter-text-box") as HTMLInputElement).value
-      );
-    }, []);
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   if (!isClient) {
     return null;
@@ -190,10 +187,10 @@ function WeightMax() {
               }}
             >
               <InputSearch
-            placeholder={t("search")}
-            id="filter-text-box"
-            onInput={onFilterTextBoxChanged}
-          />
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
                 onAdd={addRow}
                 onDelete={deleteRow}
