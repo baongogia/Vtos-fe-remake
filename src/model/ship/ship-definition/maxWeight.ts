@@ -1,9 +1,8 @@
 export interface maxWeight {
-  unitKey?: string;
+  id?: string;
   shipCD: string;
-  id: number;
   cVBay: string;
   cVRow: string;
   cLoai: string;
-  maxWeight: number;
+  maxWeight?: number | null;
 }

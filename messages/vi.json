@@ -2452,7 +2452,9 @@
     "startDate": "Ngày bắt đầu",
     "endDate": "Ngày kết thúc",
     "errorUpdate": "Cập nhật thất bại!",
-    "noChangesToSave": "Không có thay đổi nào"
+    "noChangesToSave": "Không có thay đổi nào",
+    "fromDate":"Từ ngày",
+    "toDate":"Đến ngày"
   },
   "MscStatusManagement": {
     "add": "Thêm dòng mới",

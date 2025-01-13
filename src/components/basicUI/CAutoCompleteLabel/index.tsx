@@ -6,6 +6,7 @@ interface AutoCompleteWithLabelProps {
   label: string; // Label cho trường input
   value?: string; // Giá trị hiện tại của input
   placeholder?: string; // Placeholder của input
+  defaultValue?: string; // Placeholder của input
   disabled?: boolean; // Vô hiệu hóa input
   style?: React.CSSProperties; // Custom style
   className?: string; // Custom class
@@ -16,7 +17,8 @@ interface AutoCompleteWithLabelProps {
 
 const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
   label,
-  value = "",
+  defaultValue,
+  value,
   placeholder,
   disabled,
   style,
@@ -25,7 +27,7 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
   onChange,
   onSelect,
 }) => {
-  const [inputValue, setInputValue] = useState<string>(value);
+  const [inputValue, setInputValue] = useState(value);
   const [isLabelFloating, setIsLabelFloating] = useState<boolean>(false);
   const [isFocused, setIsFocused] = useState<boolean>(false);
 
@@ -33,25 +35,21 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
     setIsLabelFloating(!!inputValue);
   }, [inputValue]);
 
+  useEffect(() => {
+    setInputValue(value || ""); // Đồng bộ giá trị props với state nội bộ
+  }, [value]);  
+
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || isFocused ? "focused" : ""
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
-      {/* Floating Label */}
-      <label
-        className={`floating-label ${
-          isLabelFloating || isFocused ? "active" : ""
-        }`}
-      >
-        {label}
-      </label>
-
-      {/* AutoComplete Field */}
+      {label && <label className="floating-label">{label}</label>}
       <AutoComplete
         className={`custom-auto-complete ${className || ""}`}
         value={inputValue}
+        defaultValue={defaultValue}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         onChange={(val) => {
@@ -65,12 +63,13 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
         disabled={disabled}
         style={{ height: 36, ...style }}
         placeholder={placeholder}
+        optionFilterProp="label"
         options={options}
         filterOption={(inputValue, option) => {
-            return option?.value
-              ? option.value.toLowerCase().includes(inputValue.toLowerCase())
-              : false;
-          }}          
+          return option?.value
+            ? option.value.toLowerCase().includes(inputValue.toLowerCase())
+            : false;
+        }}
       />
     </div>
   );
