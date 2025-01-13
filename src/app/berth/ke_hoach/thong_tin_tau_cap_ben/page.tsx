@@ -8,7 +8,7 @@ import LayoutContent from "@/components/layoutContent";
 import { Col, Row, Tabs, TabsProps } from "antd";
 import { useTranslations } from "next-intl";
 import CraneAssignment from "./CraneAssignment";
-import DockPlan from "./DockPlan";
+// import DockPlan from "./DockPlan";
 import ShipInformation from "./ShipInformation";
 import ShipPlan from "./ShipPlan";
 import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
@@ -56,13 +56,13 @@ function ShipArrivalInformation() {
       label: t("craneAssignment"),
       children: <CraneAssignment shipKey={shipKey} />,
     },
+    // {
+    //   key: "3",
+    //   label: t("dockPlan"),
+    //   children: <DockPlan />,
+    // },
     {
       key: "3",
-      label: t("dockPlan"),
-      children: <DockPlan />,
-    },
-    {
-      key: "4",
       label: t("shipInformation"),
       children: <ShipInformation shipCD={shipCD} />,
     },

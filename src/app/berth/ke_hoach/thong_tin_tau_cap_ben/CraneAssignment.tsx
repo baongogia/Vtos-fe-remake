@@ -14,15 +14,16 @@ import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { Dayjs } from "dayjs";
+import "./index.scss";
 
 interface CraneAssignmentProps {
   shipKey: string;
 }
 
 interface FormValues {
-  equNo: string;
   fromDate: string | Dayjs;
   toDate: string | Dayjs;
+  equNo: string;
 }
 
 export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
@@ -52,12 +53,11 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   }, [shipKey]);
 
   const fetchCraneAssignmentStatus = useCallback(async (
-    equNo: string,
     fromDate: string,
     toDate: string,
+    equNo: string,
   ) => {
     try {
-
       const responseCraneAssignmentStatus = await getCraneAssignmentStatus(fromDate, toDate, equNo);
       const data = responseCraneAssignmentStatus.data?.data;
 
@@ -81,22 +81,22 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("Select"), field: "chon" },
-      { headerName: t("DeviceCode"), field: "equNo" },
-      { headerName: t("FromDate"), field: "dStartTime" },
-      { headerName: t("ToDate"), field: "dEndTime" },
-      { headerName: t("IssueDate"), field: "berthDate" },
+      { field: "chon", headerName: t("Select"), editable: true },
+      { field: "equNo", headerName: t("DeviceCode"), editable: true },
+      { field: "dStartTime", headerName: t("FromDate"), editable: true },
+      { field: "dEndTime", headerName: t("ToDate"), editable: true },
+      { field: "berthDate", headerName: t("IssueDate"), editable: true },
     ],
     [t]
   );
 
   const columnDefs1: ColDef[] = useMemo(
     () => [
-      { headerName: t("EQU_NO"), field: "equNo" },
-      { headerName: t("Working_Period"), field: "workingPeriod" },
-      { headerName: t("Detail"), field: "detail" },
-      { headerName: t("dStartTime"), field: "dStartTime" },
-      { headerName: t("dEndTime"), field: "dEndTime" },
+      { field: "equNo", headerName: t("EQU_NO"), },
+      { field: "workingPeriod", headerName: t("Working_Period"), },
+      { field: "detail", headerName: t("Detail"), },
+      { field: "dStartTime", headerName: t("dStartTime"), },
+      { field: "dEndTime", headerName: t("dEndTime"), },
     ],
     [t]
   );
@@ -117,48 +117,6 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
     setIsModalVisible(false);
   };
 
-  // const onRowSelect = async () => {
-  //   // const selectedRows = gridRef?.current?.api?.getSelectedRows();
-  //   if (!gridRef?.current) {
-  //     console.error("gridRef is not attached.");
-  //     return;
-  //   }
-
-  //   const selectedRows = gridRef.current?.api.getSelectedRows(); // Lấy các dòng được chọn
-  //   console.log("Selected Rows:", selectedRows);
-
-  //   if (!selectedRows || selectedRows.length === 0) {
-  //     toast.warning("No row selected.");
-  //     return;
-  //   }
-
-  //   const rowData = selectedRows[0]; // Chỉ lấy dòng đầu tiên (vì chỉ chọn 1 dòng)
-  //   const equNo = rowData.equNo;
-  //   const fromDate = rowData.dStartTime;
-  //   const toDate = rowData.dEndTime;
-  //   if (fromDate && toDate && equNo) {
-  //     try {
-  //       // Gọi API với các tham số từ dòng được chọn
-  //       const response = await getCraneAssignmentStatus(fromDate, toDate, equNo);
-  //       const data = response.data?.data;
-
-  //       // Cập nhật dữ liệu cho rowData1
-  //       if (Array.isArray(data)) {
-  //         setRowData1(data);
-  //       } else {
-  //         setRowData1([]);
-  //         console.warn("API for rowData1 did not return an array. Defaulting to empty array.");
-  //       }
-  //     } catch (error: any) {
-  //       toast.error(error.response?.data || "Error fetching Crane Assignment Status data");
-  //       setRowData1([]);
-  //     }
-  //   } else {
-  //     toast.warning("Missing required fields from selected row.");
-  //     setRowData1([]);
-  //   }
-  // };
-
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -168,7 +126,7 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
   }
 
   return (
-    <>
+    <div className="shipArrivalInformation_area">
       <div
         className=""
         style={{
@@ -197,12 +155,7 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
           >
             <Row style={{ marginBottom: 12, width: "100%" }} gutter={12}>
               <Col style={{ width: "45%" }}>
-                <Form.Item name="equNo">
-                  <CEquipmentSelect className="full" label={t("g/cCode")} />
-                </Form.Item>
-              </Col>
-              <Col style={{ width: "45%" }}>
-                <Form.Item name="equNo">
+                <Form.Item name="">
                   <CRangePicker
                     placeholder={[t("fromDate"), t("toDate")]}
                     className="input-field"
@@ -219,6 +172,11 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
                       }
                     }}
                   />
+                </Form.Item>
+              </Col>
+              <Col style={{ width: "45%" }}>
+                <Form.Item name="equNo">
+                  <CEquipmentSelect className="full" label={t("g/cCode")} />
                 </Form.Item>
               </Col>
               <div style={{ width: "10%" }}>
@@ -258,8 +216,7 @@ export default function CraneAssignment({ shipKey }: CraneAssignmentProps) {
         maxRowsVisible={12}
         columnFlex={1}
         rowSelection="single"
-      // onSelectionChanged={onRowSelect} // Gọi hàm khi thay đổi dòng được chọn
       />
-    </>
+    </div>
   );
 }

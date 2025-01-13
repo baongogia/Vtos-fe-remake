@@ -4,12 +4,6 @@ import React, { useEffect, useState } from "react";
 import "@/components/styles/CustomSelect.scss";
 import { getEquipment } from "@/services/selectTableApi";
 
-interface CustomSelectProps extends MySelectProps {
-  isEquNo?: boolean;
-  isEquType1?: boolean;
-  label?: string;
-}
-
 type MySelectProps = Pick<
   SelectProps,
   | "value"
@@ -22,21 +16,16 @@ type MySelectProps = Pick<
   | "className"
   | "defaultValue"
   | "allowClear"
-  | "maxTagCount"
-  | "maxTagPlaceholder"
->;
-
-type EquipmentData = {
-  id: string;
-  equNo: string;
-  equType1: string;
-  block: string;
-  bay: string;
-  row: string;
-  tier: string;
+> & {
+  label?: string;
 };
 
-const CEquipmentSelect: React.FC<CustomSelectProps> = ({
+type EquipmentData = {
+  equNo: string;
+  equType1: string;
+};
+
+const CEquipmentSelect: React.FC<MySelectProps> = ({
   value,
   defaultValue,
   onChange,
@@ -46,14 +35,11 @@ const CEquipmentSelect: React.FC<CustomSelectProps> = ({
   showSearch = true,
   className,
   mode,
-  isEquNo,
-  isEquType1,
   label,
-  maxTagCount,
-  maxTagPlaceholder,
 }) => {
   const [equipmentList, setEquipmentList] = useState<EquipmentData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
@@ -63,6 +49,12 @@ const CEquipmentSelect: React.FC<CustomSelectProps> = ({
     try {
       const res = await getEquipment();
       const allData = res.data.data;
+      // const formattedData: EquipmentData[] = allData.map(
+      //   (equip: { equNo: string; equType1: string }): EquipmentData => ({
+      //     equNo: equip.equNo || "",
+      //     equType1: equip.equType1 || "",
+      //   })
+      // );
       setEquipmentList(allData);
     } catch (error) {
       console.error("Error fetching equipment data:", error);
@@ -71,15 +63,12 @@ const CEquipmentSelect: React.FC<CustomSelectProps> = ({
 
   useEffect(() => {
     fetchEquipment();
-  }, [isEquNo, isEquType1]);
-
-  const [isFocused, setIsFocused] = useState(false);
+  }, []);
 
   return (
     <div
-      className={`custom-select-container ${
-        isLabelFloating || defaultValue || isFocused ? "focused" : ""
-      } ${disabled ? "disabled" : ""}`}
+      className={`custom-select-container ${isLabelFloating || defaultValue || isFocused ? "focused" : ""
+        } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
@@ -88,8 +77,8 @@ const CEquipmentSelect: React.FC<CustomSelectProps> = ({
         className={`custom-select ${className || ""}`}
         value={value}
         onChange={(val, option) => {
-          onChange?.(val, option);
           setIsLabelFloating(!!val || val === null);
+          onChange?.(val === null ? null : val, option);
         }}
         placeholder={placeholder}
         disabled={disabled}
@@ -100,24 +89,13 @@ const CEquipmentSelect: React.FC<CustomSelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: "", label: "*" },
-          ...equipmentList.map((equipment, index) => {
-            let label;
-            if (isEquNo) {
-              label = equipment.equNo;
-            }
-            if (isEquType1) {
-              label = equipment.equType1;
-            }
-            return {
-              key: `${equipment.id}-${index}`,
-              value: equipment.id,
-              label,
-            };
-          }),
+          // { key: "0", value: null, label: "*" },
+          ...equipmentList.map((equip, index) => ({
+            key: `${equip.equNo}-${index}`,
+            value: equip.equNo,
+            label: equip.equNo,
+          })),
         ]}
-        maxTagCount={maxTagCount}
-        maxTagPlaceholder={maxTagPlaceholder}
       />
     </div>
   );

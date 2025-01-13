@@ -118,7 +118,10 @@ const ShipPlan: React.FC<ShipPlanProps> = ({ shipKey }) => {
   }, [shipKey, fetchData]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div 
+    className="shipArrivalInformation_area" 
+    style={{ display: "flex", flexDirection: "column", gap: 16 }}
+    >
       <Form
         form={form}
         name="validateOnly"

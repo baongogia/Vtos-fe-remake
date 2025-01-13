@@ -43,6 +43,7 @@ const DeclareShipAnotherPort: React.FC = () => {
       shipVoy: selectedShip.shipVoy,
     });
     setVessel(selectedShip);
+    // await fetchDataCus(); // Gọi hàm fetch để cập nhật dữ liệu
   };
 
   const fetchDataCus = useCallback(async () => {
@@ -93,10 +94,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                 ); // Lấy giá trị lớn nhất của shipVoy
 
                 const nextShipVoy = maxShipVoy + 1; // shipVoy mới
-                setVoy(nextShipVoy.toString()); // Cập nhật giá trị `voy`
-                form.setFieldsValue({
-                  shipVoy: nextShipVoy, // Gán giá trị mặc định
-                });
+                const nextVoy = nextShipVoy.toString();
 
                 // Cập nhật danh sách voyOptions cho dropdown
                 const voyDropdownOptions = dataVoys.map((item: any) => ({
@@ -104,9 +102,19 @@ const DeclareShipAnotherPort: React.FC = () => {
                   label: item.shipVoy.toString(),
                 }));
                 setVoyOptions(voyDropdownOptions);
-              } else {
+
+                setVoy(nextVoy); // Cập nhật state
                 form.setFieldsValue({
-                  shipVoy: 1, // Gán shipVoy mặc định là 1 nếu không có dữ liệu
+                  shipVoy: nextVoy, // Đồng bộ với form
+                });
+                console.log("nextVoy" + nextVoy);
+
+
+              } else {
+                const defaultVoy = "1"; // Giá trị mặc định
+                setVoy(defaultVoy);
+                form.setFieldsValue({
+                  shipVoy: defaultVoy,
                 });
               }
             } else {
@@ -163,6 +171,10 @@ const DeclareShipAnotherPort: React.FC = () => {
   useEffect(() => {
     fetchDataCus();
   }, [form.getFieldValue("shipName"), form.getFieldValue("shipYear"), fetchDataCus]);
+
+  useEffect(() => {
+    form.setFieldsValue({ shipVoy: voy });
+  }, [voy, form]);
 
   const onChange: CheckboxProps["onChange"] = (e) => {
     console.log(`checked = ${e.target.checked}`);
@@ -303,10 +315,12 @@ const DeclareShipAnotherPort: React.FC = () => {
                               <Form.Item name="shipVoy">
                                 <AutoCompleteWithLabel
                                   label={t("shipVoy")}
-                                  value={voy} // Hiển thị số mới `nextShipVoy`
+                                  value={form.getFieldValue("shipVoy")} // Đồng bộ giá trị trực tiếp từ form
                                   options={voyOptions} // Dữ liệu dropdown
-                                  onChange={(value) => setValueSelect(value)} // Lưu giá trị khi thay đổi
-                                  onSelect={(value) => console.log(value)
+                                  onChange={(value) => {
+                                    setValueSelect(value);
+                                    form.setFieldsValue({ shipVoy: value }); // Cập nhật form khi thay đổi
+                                  }} onSelect={(value) => console.log(value)
                                   } // In ra giá trị được chọn
                                 // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
                                 />
