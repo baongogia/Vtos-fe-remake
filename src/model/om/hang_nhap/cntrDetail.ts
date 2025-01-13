@@ -337,7 +337,7 @@ export interface dtoAddSoDoHamHang {
   cntrNo: string;
   shipKey: string;
   shipCD?: string | null;
-  shipYear?: string | null;
+  shipYear?: number | null;
   shipVoy?: string | null;
   etb?: Date | null;
   vBerthDate?: Date | null;

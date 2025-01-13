@@ -210,9 +210,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
         if (rowNode) {
           // Loại bỏ \r và khoảng trắng thừa trước khi thêm vào clipboard
-          rowData[rowIndex][colField] = (rowNode.data[colField] || "")
-            .replace(/\r/g, "") // Loại bỏ ký tự \r
-            .trim(); // Loại bỏ khoảng trắng thừa
+          rowData[rowIndex][colField] = rowNode.data[colField] || "";
+          // .replace(/\r/g, "") // Loại bỏ ký tự \r
+          // .trim(); // Loại bỏ khoảng trắng thừa
         }
       });
 
@@ -227,7 +227,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           .filter((cellId) => cellId.startsWith(`${rowKey}-`)) // Chỉ lấy các ô thuộc dòng này
           .map((cellId) => {
             const [, colField] = cellId.split("-");
-            return (row[colField] || "").trim(); // Loại bỏ khoảng trắng
+            return row[colField] || "";
           });
 
         clipboardData.push(rowValues.join("\t")); // Kết hợp các ô trong hàng bằng tab
