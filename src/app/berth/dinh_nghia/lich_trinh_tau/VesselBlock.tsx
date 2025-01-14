@@ -68,7 +68,6 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
       ...prev,
       [key]: updatedValue,
     }));
-
     // Set giá trị để debounce
     setInputValue({ key, value });
   }, []);
@@ -86,7 +85,11 @@ const VesselBlock: React.FC<VesselBlockProps> = ({
 
   // Theo dõi sự thay đổi của debouncedValue để gọi onUpdate
   useEffect(() => {
-    if (debouncedValue.value) {
+    if (
+      debouncedValue.key === "portCD" ||
+      debouncedValue.key === "shortP" ||
+      debouncedValue.value
+    ) {
       const updatedValue =
         debouncedValue.key === "portCD"
           ? debouncedValue.value.slice(0, 5).toUpperCase()

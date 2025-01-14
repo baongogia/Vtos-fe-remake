@@ -155,33 +155,28 @@ const TransitContainer: React.FC = () => {
     }
   }, []);
 
-  const fetchOptions = useCallback(
-    async (selectedValue: string) => {
-      try {
-        if (!selectedValue) {
-          setLocalSZPTOptions([]);
-          return;
-        }
-        const searchFilter: any = [];
-        if (selectedValue)
-          searchFilter.push({
-            key: "oprCD",
-            type: FilterOperationType.IContains,
-            value: selectedValue,
-          });
-        const localSztp = await getLocalSZPT(searchFilter);
-        const localSZPTs = localSztp.data.data.map(
-          (item: any) => item.localSztp
-        );
-        // Ensure the special item is always included
-        const enhancedOptions = [...localSZPTs];
-        setLocalSZPTOptions(enhancedOptions);
-      } catch (error) {
-        console.error("Error fetching data:", error);
+  const fetchOptions = useCallback(async (selectedValue: string) => {
+    try {
+      if (!selectedValue) {
+        setLocalSZPTOptions([]);
+        return;
       }
-    },
-    [selectedValue]
-  );
+      const searchFilter: any = [];
+      if (selectedValue)
+        searchFilter.push({
+          key: "oprCD",
+          type: FilterOperationType.IContains,
+          value: selectedValue,
+        });
+      const localSztp = await getLocalSZPT(searchFilter);
+      const localSZPTs = localSztp.data.data.map((item: any) => item.localSztp);
+      // Ensure the special item is always included
+      const enhancedOptions = [...localSZPTs];
+      setLocalSZPTOptions(enhancedOptions);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, []);
   useEffect(() => {
     fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
   }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
@@ -449,7 +444,7 @@ const TransitContainer: React.FC = () => {
         return updatedRows;
       });
     },
-    [rowData, selectedValue]
+    [rowData, validationErrors]
   );
 
   const columnDefs: ColDef[] = useMemo(
@@ -673,7 +668,6 @@ const TransitContainer: React.FC = () => {
       cBlockOptions,
       cRowOptions,
       cTierOptions,
-      duplicateCusIDs,
       validationErrors,
       podOptions,
       portCDOptions,
@@ -832,6 +826,7 @@ const TransitContainer: React.FC = () => {
     mes,
     fetchDataCus,
     changedValues,
+    rowData,
   ]);
 
   // Thêm Modal để nhập số dòng mới
@@ -891,7 +886,13 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, selectedShipKey?.shipKey]);
+  }, [
+    newRowsCount,
+    mes,
+    selectedShipKey?.shipKey,
+    selectedShipKey?.shipCD,
+    selectedShipKey?.shipVoy,
+  ]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -929,7 +930,7 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",

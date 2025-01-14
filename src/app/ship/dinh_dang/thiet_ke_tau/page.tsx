@@ -13,7 +13,12 @@ import {
 } from "@/lib/store/slices/shipDataSlice";
 import { ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
-import { addShipDesign, getShipDesign } from "@/services/ship-planning/api";
+import {
+  addShipDesign,
+  deleteShipDesign,
+  getShipDesign,
+  updateShipDesign,
+} from "@/services/ship-planning/api";
 import { Col, message, Popconfirm, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import Image from "next/image";
@@ -26,16 +31,17 @@ import { TiDelete } from "react-icons/ti";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
 import { toast } from "react-toastify";
+import { BayDesgin } from "@/model/enums";
 
 interface SavedData {
   cBay: string;
-  cloai: string;
+  cLoai: string;
   cRow: string;
   cTier: string;
   position: string;
-  DG?: boolean; // Optional property for danger
-  HI?: boolean; // Optional property for high
-  RF?: boolean; // Optional property for snow
+  cCntDg?: boolean; // Optional property for danger
+  cCntHc?: boolean; // Optional property for high
+  cntRf?: boolean; // Optional property for snow
 }
 interface Option {
   label: string;
@@ -47,36 +53,11 @@ function ShipDesign() {
   const data = { row: 24, tier: 17 };
   const dataNap = { rowNap: 118, tierNap: 2 };
   const [dataBay, setDataBay] = useState<BayData[]>([]);
-  // { bay: "01", hamTier: 5, soKhoang: 1 },
-  // { bay: "02", hamTier: 5, soKhoang: 1 },
-  // { bay: "03", hamTier: 5, soKhoang: 1 },
-  // { bay: "05", hamTier: 5, soKhoang: 2 },
-  // { bay: "06", hamTier: 5, soKhoang: 2 },
-  // { bay: "07", hamTier: 5, soKhoang: 2 },
-  // { bay: "09", hamTier: 5, soKhoang: 3 },
-  // { bay: "10", hamTier: 5, soKhoang: 3 },
-  // { bay: "11", hamTier: 5, soKhoang: 3 },
-  // { bay: "13", hamTier: 5, soKhoang: 4 },
-  // { bay: "14", hamTier: 5, soKhoang: 4 },
-  // { bay: "15", hamTier: 5, soKhoang: 4 },
-  // { bay: "17", hamTier: 5, soKhoang: 5 },
-  // { bay: "18", hamTier: 5, soKhoang: 5 },
-  // { bay: "19", hamTier: 5, soKhoang: 5 },
-  // { bay: "21", hamTier: 5, soKhoang: 6 },
-  // { bay: "22", hamTier: 5, soKhoang: 6 },
-  // { bay: "23", hamTier: 5, soKhoang: 6 },
-  // { bay: "25", hamTier: 5, soKhoang: 7 },
-  // { bay: "26", hamTier: 5, soKhoang: 7 },
-  // { bay: "27", hamTier: 5, soKhoang: 7 },
-  // { bay: "29", hamTier: 5, soKhoang: 8 },
-  // { bay: "30", hamTier: 5, soKhoang: 8 },
-  // { bay: "31", hamTier: 5, soKhoang: 8 },
-  // ]);
-  // const [tempBays, setTempBays] = useState<{ bay: string }[]>([]);
+  const { DECK, COVER, HOLD } = BayDesgin;
   const options: Option[] = [
-    { label: "Boong", value: "boong" },
-    { label: "Hầm", value: "ham" },
-    { label: "Nắp Hầm", value: "nap_ham" },
+    { label: "Boong", value: DECK },
+    { label: "Hầm", value: HOLD },
+    { label: "Nắp Hầm", value: COVER },
   ];
   const [blockedDivs, setBlockedDivs] = useState<Set<string>>(new Set());
   const [selectedBay, setSelectedBay] = useState<string>(
@@ -119,6 +100,7 @@ function ShipDesign() {
       const response = await getShipDesign(shipData.shipData?.shipCD || "");
       // console.log(response.data);
       setDataBay(response.data);
+      setSelectedBay(response.data[0]?.bayAmount || "");
     } catch (error) {
       console.log(error);
     }
@@ -187,9 +169,7 @@ function ShipDesign() {
         selectedBayData
           .filter(
             (data) =>
-              data.cloai === "boong" ||
-              data.cloai === "ham" ||
-              data.cloai === "nap_ham"
+              data.cLoai === DECK || data.cLoai === HOLD || data.cLoai === COVER
           )
           .map((data) => data.position)
       )
@@ -198,26 +178,32 @@ function ShipDesign() {
     setBlockedDivs(
       new Set(
         selectedBayData
-          .filter((data) => data.cloai === "block")
+          .filter((data) => data.cLoai === "block")
           .map((data) => data.position)
       )
     );
 
     setDangeredDivs(
       new Set(
-        selectedBayData.filter((data) => data.DG).map((data) => data.position)
+        selectedBayData
+          .filter((data) => data.cCntDg)
+          .map((data) => data.position)
       )
     );
 
     setHighedDivs(
       new Set(
-        selectedBayData.filter((data) => data.HI).map((data) => data.position)
+        selectedBayData
+          .filter((data) => data.cCntHc)
+          .map((data) => data.position)
       )
     );
 
     setSnowedDivs(
       new Set(
-        selectedBayData.filter((data) => data.RF).map((data) => data.position)
+        selectedBayData
+          .filter((data) => data.cntRf)
+          .map((data) => data.position)
       )
     );
   };
@@ -493,7 +479,7 @@ function ShipDesign() {
       localStorage.getItem("ship-design") || "[]"
     );
 
-    // Iterate through cBay to categorize data into respective bay configurations based on cloai
+    // Iterate through cBay to categorize data into respective bay configurations based on cLoai
     cBay.forEach((data) => {
       const { cBay: bay, cRow, cTier, position } = data;
 
@@ -502,7 +488,7 @@ function ShipDesign() {
       const posValue = parseInt(position.split("-").pop() || "0", 10);
       const posKey = parseInt(position.split("-")[1], 10);
 
-      if (type === "boong") {
+      if (type === DECK) {
         if (cRow) {
           if (!tempCBayRow[bay]) tempCBayRow[bay] = {};
           tempCBayRow[bay][posValue] = cRow;
@@ -513,7 +499,7 @@ function ShipDesign() {
             tempCBayTier[bay][posKey] = cTier;
           }
         }
-      } else if (type === "ham") {
+      } else if (type === HOLD) {
         if (cRow) {
           if (!tempCBayHamRow[bay]) tempCBayHamRow[bay] = {};
           tempCBayHamRow[bay][posValue] = cRow;
@@ -569,10 +555,28 @@ function ShipDesign() {
       const dataBayAmount: any = {
         bays: addedBays,
       };
+      const dataBayAmountUpdate: any = {
+        bays: editedBays,
+      };
+      const dataBayAmountDelete: any = {
+        bayHatchIds: deletedBays,
+      };
+      // console.log(dataBayAmountDelete);
+
       if (dataBayAmount.bays.length > 0) {
-        await addShipDesign(shipCD, dataBayAmount); 
+        await addShipDesign(shipCD, dataBayAmount);
         setAddedBays([]);
         toast.success("Thêm thông tin sơ đồ tàu thành công");
+      }
+      if (dataBayAmountUpdate.bays.length > 0) {
+        await updateShipDesign(shipCD, dataBayAmountUpdate);
+        setEditedBays([]);
+        toast.success("Cập nhật thông tin sơ đồ tàu thành công");
+      }
+      if (dataBayAmountDelete.bayHatchIds.length > 0) {
+        await deleteShipDesign(dataBayAmountDelete);
+        setDeletedBays([]);
+        toast.success("Xóa thông tin sơ đồ tàu thành công");
       }
     } catch (error) {
       console.log(error);
@@ -636,9 +640,9 @@ function ShipDesign() {
           selectedBayData
             .filter(
               (data) =>
-                data.cloai === "boong" ||
-                data.cloai === "ham" ||
-                data.cloai === "nap_ham"
+                data.cLoai === DECK ||
+                data.cLoai === HOLD ||
+                data.cLoai === COVER
             )
             .map((data) => data.position)
         )
@@ -646,58 +650,64 @@ function ShipDesign() {
       setBlockedDivs(
         new Set(
           selectedBayData
-            .filter((data) => data.cloai === "block")
+            .filter((data) => data.cLoai === "block")
             .map((data) => data.position)
         )
       );
       setDangeredDivs(
         new Set(
-          selectedBayData.filter((data) => data.DG).map((data) => data.position)
+          selectedBayData
+            .filter((data) => data.cCntDg)
+            .map((data) => data.position)
         )
       );
       setHighedDivs(
         new Set(
-          selectedBayData.filter((data) => data.HI).map((data) => data.position)
+          selectedBayData
+            .filter((data) => data.cCntHc)
+            .map((data) => data.position)
         )
       );
       setSnowedDivs(
         new Set(
-          selectedBayData.filter((data) => data.RF).map((data) => data.position)
+          selectedBayData
+            .filter((data) => data.cntRf)
+            .map((data) => data.position)
         )
       );
     }
   }, []);
   const createSavedDataEntry = (
     key: string,
-    cloai: string,
-    DG: boolean,
-    HI: boolean,
-    RF: boolean
+    cLoai: string,
+    cCntDg: boolean,
+    cCntHc: boolean,
+    cntRf: boolean
   ): SavedData | null => {
     const [section, tierIndex, rowIndex] = key.split("-");
     const cRow =
-      section === "ham"
+      section === HOLD
         ? cBayHamRow[selectedBay]?.[parseInt(rowIndex, 10)] || ""
         : cBayRow[selectedBay]?.[parseInt(rowIndex, 10)] || "";
     const cTier =
-      section === "ham"
+      section === HOLD
         ? cBayHamTier[selectedBay]?.[parseInt(tierIndex, 10)] || ""
         : cBayTier[selectedBay]?.[parseInt(tierIndex, 10)] || "";
 
-    // Bỏ qua nếu cả cRow và cTier đều trống
-    if (!cRow && !cTier) {
-      return null;
-    }
+    // // Bỏ qua nếu cả cRow và cTier đều trống
+    // if (!cRow && !cTier) {
+    //   return null;
+    // }
 
     return {
       cBay: selectedBay,
-      cloai: cloai,
+      cLoai: cLoai,
       cRow: cRow,
       cTier: cTier,
       position: key,
-      DG: DG,
-      HI: HI,
-      RF: RF,
+      cCntDg: cCntDg,
+      cCntHc: cCntHc,
+      cntRf: cntRf,
     };
   };
   // Function to save data for the selected bay
@@ -708,13 +718,13 @@ function ShipDesign() {
     // Hàm trợ giúp để thêm các mục hợp lệ
     const addValidEntry = (
       key: string,
-      cloai: string,
-      DG: boolean,
-      HI: boolean,
-      RF: boolean
+      cLoai: string,
+      cCntDg: boolean,
+      cCntHc: boolean,
+      cntRf: boolean
     ) => {
       if (!key) return; // Bỏ qua nếu key không xác định
-      const entry = createSavedDataEntry(key, cloai, DG, HI, RF);
+      const entry = createSavedDataEntry(key, cLoai, cCntDg, cCntHc, cntRf);
       if (entry) {
         savedData.push(entry);
       }
@@ -741,7 +751,7 @@ function ShipDesign() {
       addValidEntry(key, section, false, true, false);
     });
 
-    // Thêm các mục cho vị trí lạnh (snow/RF)
+    // Thêm các mục cho vị trí lạnh (snow/cntRf)
     snowedDivs.forEach((key) => {
       if (!key) return; // Bỏ qua nếu key không xác định
       const [section] = key.split("-");
@@ -763,7 +773,6 @@ function ShipDesign() {
     const updatedAllBayData = allBayData.filter(
       (data) => data.cBay !== selectedBay
     );
-
     // Thêm dữ liệu đã cập nhật của bay hiện tại vào allBayData
     updatedAllBayData.push(...savedData);
 
@@ -795,9 +804,7 @@ function ShipDesign() {
         selectedBayData
           .filter(
             (data) =>
-              data.cloai === "boong" ||
-              data.cloai === "ham" ||
-              data.cloai === "nap_ham"
+              data.cLoai === DECK || data.cLoai === HOLD || data.cLoai === COVER
           )
           .map((data) => data.position)
       )
@@ -805,23 +812,29 @@ function ShipDesign() {
     setBlockedDivs(
       new Set(
         selectedBayData
-          .filter((data) => data.cloai === "block")
+          .filter((data) => data.cLoai === "block")
           .map((data) => data.position)
       )
     );
     setDangeredDivs(
       new Set(
-        selectedBayData.filter((data) => data.DG).map((data) => data.position)
+        selectedBayData
+          .filter((data) => data.cCntDg)
+          .map((data) => data.position)
       )
     );
     setHighedDivs(
       new Set(
-        selectedBayData.filter((data) => data.HI).map((data) => data.position)
+        selectedBayData
+          .filter((data) => data.cCntHc)
+          .map((data) => data.position)
       )
     );
     setSnowedDivs(
       new Set(
-        selectedBayData.filter((data) => data.RF).map((data) => data.position)
+        selectedBayData
+          .filter((data) => data.cntRf)
+          .map((data) => data.position)
       )
     );
 
@@ -1121,6 +1134,7 @@ function ShipDesign() {
   };
 
   const handleEditBlur = () => {
+    setIsEditing(null);
     handleSaveEdit(); // Gọi hàm lưu chỉnh sửa
   };
 
@@ -1135,15 +1149,15 @@ function ShipDesign() {
         return;
       }
 
-      // Kiểm tra trùng lặp số bay
-      const isDuplicate = dataBay.some(
-        (bayItem) => bayItem.bayAmount === editableValue.trim()
-      );
+      // // Kiểm tra trùng lặp số bay
+      // const isDuplicate = dataBay.some(
+      //   (bayItem) => bayItem.bayAmount === editableValue.trim()
+      // );
 
-      if (isDuplicate) {
-        message.warning("Bay đã tồn tại. Vui lòng nhập bay khác.");
-        return;
-      }
+      // if (isDuplicate) {
+      //   message.warning("Bay đã tồn tại. Vui lòng nhập bay khác.");
+      //   return;
+      // }
 
       console.log("Before update:", dataBay);
 
@@ -1236,7 +1250,7 @@ function ShipDesign() {
     );
 
     if (deletedBay) {
-      setDeletedBays((prev) => [...prev, deletedBay]); // Lưu vào danh sách các mục đã xóa
+      setDeletedBays((prev) => [...prev, deletedBay.id]); // Lưu vào danh sách các mục đã xóa
     }
 
     if (selectedBay === bayToDelete) {
@@ -1285,7 +1299,7 @@ function ShipDesign() {
 
   const isRowSelected = (rowIndex: number) =>
     Array.from({ length: data.tier }).some((_, tierIndex) => {
-      const key = `boong-${tierIndex}-${rowIndex}`;
+      const key = `${DECK}-${tierIndex}-${rowIndex}`;
       return (
         selectedDivs.has(key) ||
         dangeredDivs.has(key) ||
@@ -1297,7 +1311,7 @@ function ShipDesign() {
 
   const isTierSelected = (tierIndex: number) =>
     Array.from({ length: data.row }).some((_, rowIndex) => {
-      const key = `boong-${tierIndex}-${rowIndex}`;
+      const key = `${DECK}-${tierIndex}-${rowIndex}`;
       return (
         selectedDivs.has(key) ||
         dangeredDivs.has(key) ||
@@ -1309,7 +1323,7 @@ function ShipDesign() {
 
   const isHamRowSelected = (rowIndex: number) =>
     Array.from({ length: dataHam.tierHam }).some((_, tierIndex) => {
-      const key = `ham-${tierIndex}-${rowIndex}`;
+      const key = `${HOLD}-${tierIndex}-${rowIndex}`;
       return (
         selectedDivs.has(key) ||
         dangeredDivs.has(key) ||
@@ -1321,7 +1335,7 @@ function ShipDesign() {
 
   const isHamTierSelected = (tierIndex: number) =>
     Array.from({ length: dataHam.rowHam }).some((_, rowIndex) => {
-      const key = `ham-${tierIndex}-${rowIndex}`;
+      const key = `${HOLD}-${tierIndex}-${rowIndex}`;
       return (
         selectedDivs.has(key) ||
         dangeredDivs.has(key) ||
@@ -1624,7 +1638,7 @@ function ShipDesign() {
                   {Array.from({ length: data.tier }).map((_, tierIndex) => (
                     <div key={tierIndex} className="tier">
                       {Array.from({ length: data.row }).map((_, rowIndex) => {
-                        const key = `boong-${tierIndex}-${rowIndex}`;
+                        const key = `${DECK}-${tierIndex}-${rowIndex}`;
                         return (
                           <div
                             key={rowIndex}
@@ -1705,7 +1719,7 @@ function ShipDesign() {
               {Array.from({ length: dataNap.tierNap }).map((_, tierIndex) => (
                 <div key={tierIndex} className="tier">
                   {Array.from({ length: dataNap.rowNap }).map((_, rowIndex) => {
-                    const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                    const key = `${COVER}-${tierIndex}-${rowIndex}`;
                     return (
                       <div
                         key={rowIndex}
@@ -1739,7 +1753,7 @@ function ShipDesign() {
                       <div key={tierIndex} className="tier">
                         {Array.from({ length: dataHam.rowHam }).map(
                           (_, rowIndex) => {
-                            const key = `ham-${tierIndex}-${rowIndex}`;
+                            const key = `${HOLD}-${tierIndex}-${rowIndex}`;
                             return (
                               <div
                                 key={rowIndex}

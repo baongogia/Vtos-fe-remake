@@ -6,6 +6,7 @@ import { getLane } from "@/services/selectTableApi";
 
 // Define the LaneData type
 interface LaneData {
+  id: string;
   laneCD: string;
   laneName: string;
 }
@@ -44,6 +45,7 @@ const CSelectLaneCode: React.FC<AutoCompleteShipProps> = ({
       const res = await getLane();
       const allData = res.data.data;
       const formattedData: LaneData[] = allData.map((lane: any) => ({
+        id: lane.id,
         laneCD: lane.laneCD || "",
         laneName: lane.laneName || "",
       }));
