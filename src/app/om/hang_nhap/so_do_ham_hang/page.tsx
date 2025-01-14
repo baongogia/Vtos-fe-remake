@@ -1594,6 +1594,7 @@ const StowageBayPlan: React.FC = () => {
                     backgroundColor: "white",
                     color: "#5DC9EF",
                   }}
+                  onClick={handleExport}
                   onMouseEnter={(e) => {
                     const icon = e.currentTarget.querySelector("svg");
                     if (icon) icon.style.color = "white";
@@ -1603,11 +1604,7 @@ const StowageBayPlan: React.FC = () => {
                     if (icon) icon.style.color = "#EFB008";
                   }}
                 >
-                  <AiOutlineExport
-                    onClick={handleExport}
-                    color="#EFB008"
-                    size={20}
-                  />{" "}
+                  <AiOutlineExport color="#EFB008" size={20} />{" "}
                   {t("exportExcel")}
                 </Button>
 
