@@ -3909,8 +3909,8 @@
   },
   "ViewDockPlan": {
     "Vessel": "Tàu",
-    "fromday": "Từ ngày",
-    "today": "Đến ngày",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
     "type": "Loại",
     "shipBrand": "Hãng tàu",
     "truyvan": "Truy vấn",
@@ -3924,7 +3924,12 @@
     "maBen": "Mã bến",
     "Yard": "Bến cảng",
     "Berth": "Bến tàu",
-    "notes": "Ghi chú"
+    "notes": "Ghi chú",
+    "laneCD": "Dịch vụ nhập cảng", 
+    "outLane": "Dịch vụ xuất cảng", 
+    "yardClose": "Thời gian đóng tại SP-ITC", 
+    "yardOpen": "Mở bãi", 
+    "terminalCD":"Cảng giao nhận"
   },
   "LogFollowUp": {
     "opr": "Hãng khai thác",

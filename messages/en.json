@@ -3888,8 +3888,8 @@
   },
   "ViewDockPlan": {
     "Vessel": "Vessel",
-    "fromday": "From Date",
-    "today": "To Date",
+    "fromDate": "From Date",
+    "toDate": "To Date",
     "type": "Type",
     "shipBrand": "Ship Brand",
     "truyvan": "Query",
@@ -3903,7 +3903,12 @@
     "maBen": "Berth Code",
     "Yard": "Yard",
     "Berth": "Berth",
-    "notes": "Notes"
+    "notes": "Notes",
+    "laneCD": "Service in",
+    "outLane": "Service out",
+    "yardClose": "Close time at SP-ITC",
+    "yardOpen": "Yard open",
+    "terminalCD": "Receiving terminal"
   },
   "LogFollowUp": {
     "opr": "Operator",
@@ -5966,10 +5971,10 @@
     "Detail": "Detail",
     "dStartTime": "Start Time",
     "dEndTime": "End Time",
-    "save":"Save",
-    "query":"Query",
-    "fromDate":"From date",
-    "toDate":"To date"
+    "save": "Save",
+    "query": "Query",
+    "fromDate": "From date",
+    "toDate": "To date"
   },
   "InformationShip": {
     "ship_infor": "Ship Information",

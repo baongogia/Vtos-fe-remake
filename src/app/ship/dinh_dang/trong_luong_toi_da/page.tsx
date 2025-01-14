@@ -10,9 +10,10 @@ import {
   selectShipData,
   updateShipData,
 } from "@/lib/store/slices/shipDataSlice";
+import { ChangedValue } from "@/model/dtoUpdate";
 import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
 import { ShipDefinition } from "@/model/ship/ship-definition/ship";
-import { getWeightMax } from "@/services/ship-planning/api";
+import { getWeightMax, updateWeightMax } from "@/services/ship-planning/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputNumber, message, Modal } from "antd";
@@ -31,6 +32,7 @@ function WeightMax() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [shipCD, setShipCD] = useState("");
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const shipData = useSelector(selectShipData);
   console.log(shipData);
 
@@ -44,6 +46,7 @@ function WeightMax() {
       );
       setRowData(filteredData);
       setShipCD(filteredData.shipCD);
+      
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
@@ -52,6 +55,44 @@ function WeightMax() {
   useEffect(() => {
     fetchDataCus();
   }, [fetchDataCus]);
+
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    const id = event.data.id; // Lấy id của dòng
+    const fieldName: keyof maxWeight = event.colDef.field as keyof maxWeight; // Tên trường
+    const newValue = event.newValue; // Giá trị mới
+  
+    // Cập nhật mảng changedValues
+    setChangedValues((prevChangedValues) => {
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+  
+      if (existingItemIndex !== -1) {
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
+  
+    // Cập nhật danh sách các dòng đã chỉnh sửa
+    setEditedRows((prev) => {
+      const existingRow = prev.find((row) => row.id === event.data.id);
+      if (existingRow) {
+        return prev.map((row) =>
+          row.id === event.data.id ? { ...event.data } : row
+        );
+      }
+      return [...prev, { ...event.data }];
+    });
+  }, []);  
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -73,23 +114,27 @@ function WeightMax() {
     setIsClient(true);
   }, []);
 
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find((row) => row.id === event.data.id);
-      if (existingRow) {
-        return prev.map((row) =>
-          row.id === event.data.id ? { ...event.data } : row
-        );
+  // Lưu các dòng đã chỉnh sửa
+    const onSave = useCallback(async () => {
+      if (editedRows.length === 0) {
+        toast.warning(mes("noChangesToSave"));
+        return;
       }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
-
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
+      try {
+        changedValues.map(async (row) => {
+          const updateData: any = {
+            ...row.data,
+          };
+          // console.log(row);
+          
+          await updateWeightMax(row.id, updateData);
+          toast.success(mes("successUpdate"));
+        });
+      } catch (error) {
+        console.error("Error updating rows: ", error);
+        toast.error(mes("errorUpdate"));
+      }
+    }, [editedRows]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -105,7 +150,7 @@ function WeightMax() {
           cVBay: "0",
           cVRow: "0",
           cLoai: "0",
-          maxWeight: 0,
+          maxWeight: "0",
         });
       }
       setRowData((prev) => [...newRows, ...prev]);
@@ -147,11 +192,12 @@ function WeightMax() {
 
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+      gridRef.current!.api.setGridOption(
+        "quickFilterText",
+        (document.getElementById("filter-text-box") as HTMLInputElement).value
+      );
+    }, []);
+  
 
   if (!isClient) {
     return null;
