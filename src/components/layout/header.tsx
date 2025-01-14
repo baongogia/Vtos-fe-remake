@@ -22,10 +22,7 @@ import DefinitionChooseShip from "../modalDefinitionShip";
 import "./index.scss";
 import { AppDispatch } from "@/lib/store";
 import { toggleDarkMode } from "@/lib/store/slices/darkModeSlice";
-import {
-  enable as enableDarkMode,
-  disable as disableDarkMode,
-} from "darkreader";
+
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
@@ -1216,26 +1213,6 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
       ray.setAttribute("d", `M${p0.x} ${p0.y} L${p1.x} ${p1.y}`);
     });
   }, []);
-
-  useEffect(() => {
-    const moonShadow = document.querySelector(".moon-shadow");
-
-    if (isDarkMode) {
-      moonShadow?.removeAttribute("data-darkreader-inline-fill");
-      moonShadow?.setAttribute("fill", "rgb(0, 0, 0)"); // Màu đen khi bật Dark Mode
-      enableDarkMode({
-        brightness: 100,
-        contrast: 95,
-        sepia: 10,
-        mode: 1,
-      });
-    } else {
-      disableDarkMode();
-      moonShadow?.setAttribute("fill", "rgb(234, 229, 221)"); // Màu mặc định
-    }
-    return () => disableDarkMode();
-  }, [isDarkMode]);
-
   return (
     <>
       <Header

@@ -86,7 +86,7 @@ const TerminalsList: React.FC = () => {
       { field: "groupBerth", headerName: t("group"), editable: true },
       { field: "note", headerName: t("note"), editable: true },
     ],
-    [t, duplicateCusIDs]
+    [t, duplicateCusIDs, validationErrors]
   );
 
   const validateRowData = useCallback(
@@ -316,7 +316,7 @@ const TerminalsList: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchData]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues, fetchData]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -348,7 +348,7 @@ const TerminalsList: React.FC = () => {
     } else {
       toast.error(mes("error.enterValidRowsCount"));
     }
-  }, [newRowsCount, rowData]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
