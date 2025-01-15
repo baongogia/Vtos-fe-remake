@@ -8,10 +8,12 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import useDebounce from "@/hook/useDebounce";
 import {
+  addLaneShipSchedule,
   addNewShipSchedule,
   getFpodByLane,
   getLaneDtl,
   getOpr,
+  updateLaneSchedule,
 } from "@/services/berth/api";
 import { getTerminal } from "@/services/ca/api";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
@@ -22,7 +24,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BiTrash } from "react-icons/bi";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { GrNext } from "react-icons/gr";
-import { IoMdSave } from "react-icons/io";
+// import { IoMdSave } from "react-icons/io";
 import { toast } from "react-toastify";
 import "./vessel.scss";
 import VesselBlock from "./VesselBlock";
@@ -43,6 +45,7 @@ interface VesselBlock {
 }
 function TrainSchedule() {
   // Data
+  let newAdd = "";
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("TrainSchedule");
   const gridRef = useRef<AgGridReact>(null);
@@ -52,6 +55,7 @@ function TrainSchedule() {
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [laneCD, setLaneCD] = useState<string>("");
+  const [laneId, setLaneId] = useState<string>("");
   // Dữ liệu cho các VesselBlock
   const [vesselData, setVesselData] = useState<VesselBlock[]>([]);
   const [updatedBlocks, setUpdatedBlocks] = useState<VesselBlock[]>([]);
@@ -84,7 +88,53 @@ function TrainSchedule() {
 
   // Add new state for tracking service name changes
   const [serviceName, setServiceName] = useState<string>("");
+  // Lấy laneCD
+  const debouncedValue = useDebounce(laneCD, 500);
+  // lấy dữ liệu từ laneCD
 
+  const fetchLaneDetails = async (serviceCode?: string) => {
+    try {
+      const laneResponse = await getLaneDtl(serviceCode);
+      newAdd = laneResponse.data.data.laneName;
+
+      const oprResponse = await getOpr(serviceCode);
+      const fpodResponse = await getFpodByLane(serviceCode);
+      if (laneResponse?.data?.data && oprResponse?.data?.data) {
+        // Tạo deep copy của dữ liệu gốc
+        const originalData = JSON.parse(JSON.stringify(oprResponse.data.data));
+        setOriginalOprData(originalData);
+        setAddedBlocks([]);
+        setUpdatedBlocks([]);
+        setAddedOpr([]);
+        setUpdatedOpr([]);
+        setAddedFpod([]);
+        setUpdatedFpod([]);
+        setVesselData(laneResponse.data.data.rotation);
+        setOprData(oprResponse.data.data);
+        setSelectedPorts(fpodResponse?.data || []);
+        setServiceName(laneResponse.data.data.laneName || "");
+      }
+      if (fpodResponse?.data) {
+        // Store original FPOD data
+        const originalFpod = [...fpodResponse.data];
+        setOriginalFpodData(originalFpod);
+        setSelectedPorts(originalFpod);
+
+        // Reset tracking arrays when loading new data
+        setAddedFpod([]);
+        setUpdatedFpod([]);
+      }
+    } catch (error) {
+      console.error("Error fetching lane details:", error);
+    }
+  };
+  useEffect(() => {
+    fetchLaneDetails(debouncedValue);
+  }, [debouncedValue]);
+
+  const handleClear = () => {
+    fetchLaneDetails("");
+  };
   const fetchData = async () => {
     try {
       const res = await getOpr();
@@ -331,12 +381,12 @@ function TrainSchedule() {
   );
 
   const handleSave = async () => {
-    console.log("Updated OPR:", updatedOpr);
-    console.log("Added OPR:", addedOpr);
-    console.log("Updated Blocks:", updatedBlocks);
-    console.log("Added Blocks:", addedBlocks);
-    console.log("Added FPOD:", addedFpod);
-    console.log("Removed FPOD:", updatedFpod);
+    // console.log("Updated OPR:", updatedOpr);
+    // console.log("Added OPR:", addedOpr);
+    // console.log("Updated Blocks:", updatedBlocks);
+    // console.log("Added Blocks:", addedBlocks);
+    // console.log("Added FPOD:", addedFpod);
+    // console.log("Removed FPOD:", updatedFpod);
     // Prepare oprs data from addedOpr and updatedOpr
     // Validate required fields
     if (!laneCD) {
@@ -349,6 +399,7 @@ function TrainSchedule() {
       return;
     }
     const oprs = addedOpr.map((opr) => opr.cusCD);
+    const oprsUpdate = updatedOpr.map((opr) => opr.cusCD);
     const dataAdd = {
       laneCD: laneCD,
       laneName: serviceName,
@@ -356,15 +407,44 @@ function TrainSchedule() {
       oprs: oprs,
       fpods: addedFpod,
     };
-    if (vesselData.length <= 0) {
-      await addNewShipSchedule(dataAdd);
-      toast.success("Dữ liệu đã được lưu thành công!");
+    const dataAddByLane = {
+      laneCD: laneCD,
+      laneDtl: addedBlocks,
+      oprs: oprs,
+      fpods: addedFpod,
+    };
+    const dataUpdate = {
+      laneCD: laneCD,
+      laneName: serviceName,
+      laneDtl: updatedBlocks,
+      oprs: oprsUpdate,
+      fpods: updatedFpod,
+    };
+    console.log(dataAddByLane);
+    console.log(newAdd);
+
+    try {
+      if (newAdd === null) {
+        await addNewShipSchedule(dataAdd);
+        toast.success("Dữ liệu đã được thêm thành công!");
+        newAdd = "A";
+      } else if (addedBlocks.length > 0) {
+        await addLaneShipSchedule(dataAddByLane);
+        toast.success("Dữ liệu đã được thêm mới thành công!");
+      }
+      if (updatedBlocks.length > 0) {
+        await updateLaneSchedule(laneId, dataUpdate);
+        toast.success("Dữ liệu đã được update thành công!");
+      }
       setAddedBlocks([]);
       setUpdatedBlocks([]);
       setAddedOpr([]);
       setUpdatedOpr([]);
       setAddedFpod([]);
       setUpdatedFpod([]);
+      fetchLaneDetails(laneCD);
+    } catch (error: any) {
+      toast.error(error.response.data.message);
     }
   };
 
@@ -473,53 +553,13 @@ function TrainSchedule() {
   }, []);
 
   const deleteRow = useCallback(async () => {}, []);
-  const onSave = useCallback(async () => {}, []);
+  // const onSave = useCallback(async () => {}, []);
 
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-
-  // Lấy laneCD
-  const debouncedValue = useDebounce(laneCD, 500);
-  // lấy dữ liệu từ laneCD
-  useEffect(() => {
-    const fetchLaneDetails = async (serviceCode?: string) => {
-      try {
-        const laneResponse = await getLaneDtl(serviceCode);
-        const oprResponse = await getOpr(serviceCode);
-        const fpodResponse = await getFpodByLane(serviceCode);
-        if (laneResponse?.data?.data && oprResponse?.data?.data) {
-          // Tạo deep copy của dữ liệu gốc
-          const originalData = JSON.parse(
-            JSON.stringify(oprResponse.data.data)
-          );
-          setOriginalOprData(originalData);
-          setUpdatedBlocks([]);
-          setAddedBlocks([]);
-          setVesselData(laneResponse.data.data.rotation);
-          setOprData(oprResponse.data.data);
-          setSelectedPorts(fpodResponse?.data || []);
-          setServiceName(laneResponse.data.data.laneName || "");
-        }
-        if (fpodResponse?.data) {
-          // Store original FPOD data
-          const originalFpod = [...fpodResponse.data];
-          setOriginalFpodData(originalFpod);
-          setSelectedPorts(originalFpod);
-
-          // Reset tracking arrays when loading new data
-          setAddedFpod([]);
-          setUpdatedFpod([]);
-        }
-      } catch (error) {
-        console.error("Error fetching lane details:", error);
-      }
-    };
-    fetchLaneDetails(debouncedValue);
-  }, [debouncedValue]);
-  console.log(vesselData);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -529,7 +569,6 @@ function TrainSchedule() {
   const handleServiceNameChange = (value: string) => {
     setServiceName(value);
   };
-
   if (!isClient) {
     return null;
   }
@@ -572,6 +611,7 @@ function TrainSchedule() {
                 onChange={(val) => {
                   setLaneCD(val); // Update the raw value
                 }}
+                onSelectLane={(lane) => setLaneId(lane?.id)}
               />
             </Col>
 
@@ -591,7 +631,7 @@ function TrainSchedule() {
               }}
               span={6}
             >
-              <Button
+              {/* <Button
                 style={{
                   display: "flex",
                   justifyContent: "center",
@@ -606,7 +646,7 @@ function TrainSchedule() {
               >
                 <IoMdSave size={20} />
                 Lưu
-              </Button>
+              </Button> */}
               <Button
                 style={{
                   display: "flex",
@@ -618,10 +658,17 @@ function TrainSchedule() {
                   color: "white",
                   backgroundColor: "#D83232",
                 }}
+                onClick={handleClear}
               >
                 <BiTrash size={20} />
                 CLear
               </Button>
+              <ActionButtons
+                onAdd={addRow}
+                onDelete={deleteRow}
+                onSave={handleSave}
+                rowSelected={rowSelected}
+              />
             </Col>
           </Row>
         }
@@ -789,22 +836,6 @@ function TrainSchedule() {
                   id="filter-text-box"
                   onInput={onFilterTextBoxChanged}
                 />
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    gap: "12px",
-                  }}
-                >
-                  <ActionButtons
-                    onAdd={addRow}
-                    onDelete={deleteRow}
-                    onSave={onSave}
-                    rowSelected={rowSelected}
-                    hideDelete
-                    hideAdd
-                  />
-                </div>
               </div>
               <AgGridComponent
                 rowData={oprData}

@@ -127,8 +127,14 @@ export const getShipInformation = (shipCD?: string) => {
   return api.get(url);
 };
 
-export const getCraneAssignmentStatus = (fromDate: string, toDate: string, equNo: string) => {
-  return api.get(`/v1/berth/thong-tin-ke-hoach-thiet-bi?fromDate=${fromDate}&toDate=${toDate}&equNo=${equNo}`);
+export const getCraneAssignmentStatus = (
+  fromDate: string,
+  toDate: string,
+  equNo: string
+) => {
+  return api.get(
+    `/v1/berth/thong-tin-ke-hoach-thiet-bi?fromDate=${fromDate}&toDate=${toDate}&equNo=${equNo}`
+  );
 };
 
 export const updateShipPlan = (id: string, data: dtoShipPlan) => {
@@ -155,6 +161,15 @@ export const getLane = () => {
 //ADD new lịch trình tàu
 export const addNewShipSchedule = (data: LaneSchedule) => {
   return api.post("/v1/berth/lich-trinh-tau", data);
+};
+//update lịch trình tàu
+export const updateLaneSchedule = (id: string, data: LaneSchedule) => {
+  return api.put(`/v1/berth/lich-trinh-tau/${id}`, data);
+};
+
+//add lịch trình tàu by lane
+export const addLaneShipSchedule = (data: LaneSchedule) => {
+  return api.post(`/v1/berth/up-lich-trinh-tau`, data);
 };
 
 //FPOD
