@@ -35,6 +35,7 @@ interface AgGridComponentProps {
   maxRowsVisible?: number; // Prop to limit the number of visible rows
   columnFlex?: number; // New prop to allow users to define flex
   rowSelection?: "single" | "multiple";
+  gridHeight?: string | number;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -44,9 +45,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onRowDoubleClicked,
   onSelectionChanged,
   gridRef,
-  maxRowsVisible = 11,
+  // maxRowsVisible = 11,
   columnFlex = 0, // The flex value passed by the user
   rowSelection = "multiple",
+  gridHeight = "500px",
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -104,9 +106,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       <div
         style={{
           width: "100%",
-          overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
-          overflowX: "auto", // Enable horizontal scroll
-          maxHeight: `${maxRowsVisible * 56}px`,
+          height: gridHeight,
+          overflow: "auto",
         }}
         className={"ag-theme-quartz"}
       >
