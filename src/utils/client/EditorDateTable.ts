@@ -23,7 +23,7 @@ export class DatepickerCellEditor implements ICellEditorComp {
       if (!isNaN(date.getTime())) {
         value = date.toISOString(); // Giữ nguyên ISO đầy đủ, bao gồm "Z"
       } else {
-        value = new Date().toISOString(); // Trả về ngày hiện tại nếu giá trị không hợp lệ
+        value = ""; // Trả về ngày hiện tại nếu giá trị không hợp lệ
       }
     }
 
@@ -57,7 +57,7 @@ export class DatepickerCellEditor implements ICellEditorComp {
     const value = this.eInput.value;
     // Nếu giá trị không hợp lệ, trả về ngày hiện tại
     if (!value) {
-      return new Date().toISOString(); // Trả về ngày hiện tại nếu không có giá trị
+      return ""; // Trả về ngày hiện tại nếu không có giá trị
     }
     // return value; // Trả về giá trị hợp lệ (ISO 8601)
     const date = new Date(value);

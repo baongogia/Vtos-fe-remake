@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { getCntrClass } from "@/services/ca/api";
 import { Select, SelectProps } from "antd";
 import React, { useEffect, useState } from "react";
@@ -45,20 +46,21 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
     try {
       const res = await getCntrClass();
       const allData = res.data.data;
-      const formattedData: CntrClassData[] = allData.map(
-        (cntrClass: {
-          classCode: string;
-          className: string;
-        }): CntrClassData => ({
+  
+      // Format và sắp xếp dữ liệu theo classCode
+      const formattedData: CntrClassData[] = allData
+        .map((cntrClass: { classCode: string; className: string }): CntrClassData => ({
           className: cntrClass.className || "",
           classCode: cntrClass.classCode || "",
-        })
-      );
+        }))
+        .sort((a: any, b: any) => a.classCode.localeCompare(b.classCode)); // Sắp xếp theo classCode
+  
       setCntrClass(formattedData);
     } catch (error) {
       console.error("Error fetching operator data:", error);
     }
   };
+  
 
   useEffect(() => {
     fetchCntrClass();
@@ -89,7 +91,7 @@ const CntrClassSelect: React.FC<MySelectProps> = ({
         mode={mode}
         optionFilterProp="label"
         options={[
-          { key: "0", value: null, label: "*" },
+          // { key: "0", value: null, label: "*" },
           ...cntrClass.map((cntrClass, index) => ({
             key: `${cntrClass.classCode}-${index}`,
             value: cntrClass.classCode,

@@ -87,7 +87,6 @@ const InternalNote: React.FC = () => {
         headerName: t("specialWarnCHK"),
         editable: false,
       },
-      { field: "note", headerName: t("notes"), editable: false },
       { field: "vessel.shipName", headerName: t("shipName"), editable: false },
       { field: "shipYear", headerName: t("year"), editable: false },
       { field: "shipVoy", headerName: t("voyage"), editable: false },

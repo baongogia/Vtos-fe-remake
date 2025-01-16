@@ -2148,7 +2148,7 @@
     "yardOperationChange": "Yard Operation Change",
     "vesselOperationChange": "Vessel Operation Change",
     "operatorChange": "Operator Change",
-    "mscStatusManagement": "MSC Status Management",
+    "mscStatusManagement": "Status Management",
     "emptyManagement": "Empty Management",
     "internalNote": "Internal Note",
     "containerListChange": "Container List Change",
@@ -2256,7 +2256,7 @@
     "orderNumber": "Order Number",
     "operator": "Operator",
     "isoSize": "ISO Size",
-    "solution": "Solution",
+    "solution": "Delivery and Receipt solution",
     "workType": "Work Type",
     "gateIn": "Gate In",
     "gateOut": "Gate Out",
@@ -2553,7 +2553,7 @@
     "entryDate": "Entry Date",
     "exitDate": "Exit Date",
     "blNo": "BL No",
-    "damageStatus": "Damage Status",
+    "damageStatus": "Shell Status",
     "specialWarnCHK": "specialWarnCHK",
     "searchCont": "Input Container"
   },
@@ -2651,11 +2651,11 @@
     "vgm": "VGM",
     "cargoType": "Cargo Type",
     "temperature": "Temperature",
-    "oogTop": "OOG Top",
-    "oogLeft": "OOG Left",
-    "oogRight": "OOG Right",
-    "oogBack": "OOG Back",
-    "oogFront": "OOG Front",
+    "oogTop": "OOG_TOP",
+    "oogLeft": "OOG_LEFT",
+    "oogRight": "OOG_RIGHT",
+    "oogBack": "OOG_BACK",
+    "oogFront": "OOG_FRONT",
     "hazardCode": "Hazard Code",
     "cargoOwner": "Cargo Owner",
     "bookingNo": "Booking Number",
@@ -2698,10 +2698,10 @@
     "dMethod": "D Method",
     "dModeOut": "D Mode Out",
     "dMethodOut": "D Method Out",
-    "cTLHQ": "C TLHQ",
-    "cXBay": "C XBay",
-    "cXRow": "C XRow",
-    "cXTier": "C XTier",
+    "cTLHQ": "TLHQ",
+    "cXBay": "Bay",
+    "cXRow": "Row",
+    "cXTier": "Tier",
     "note": "Note",
     "datasave": "Update success",
     "searchCont": "Search for container"
@@ -6051,5 +6051,15 @@
   "TrainSchedule": {
     "title": "Add New Train Schedule",
     "placeholder": "Number of rows want to add"
+  },
+  "Direction": {
+    "code":"Code",
+    "name": "Name",
+    "search":"Search..."
+  },
+  "LoadingGuidelines": {
+    "code":"Code",
+    "name": "Name",
+    "search":"Search..."
   }
 }

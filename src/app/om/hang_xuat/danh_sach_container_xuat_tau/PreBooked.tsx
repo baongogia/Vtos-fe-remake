@@ -1131,6 +1131,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                       onDelete={deleteRow}
                       onSave={onSave}
                       rowSelected={rowSelected}
+                      hideDelete ={true}
+                      hideAdd ={true}
                     />
                   </div>
                 </div>

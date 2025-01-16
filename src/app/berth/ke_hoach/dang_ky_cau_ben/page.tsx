@@ -32,9 +32,10 @@ import {
 import { ISelectCellEditorParams } from "ag-grid-community";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { toast } from "react-toastify";
-import { updateBerthRegister } from "@/services/berth/api";
+import { addBerthRegister } from "@/services/berth/api";
 import "@/app/globals.css";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 
 const BerthRegister: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -42,10 +43,13 @@ const BerthRegister: React.FC = () => {
 
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoBerthRegister[]>([]); // Track các dòng đã được chỉnh sửa
-  const [rowData, setRowData] = useState<dtoBerthRegister[]>([]);
+  const [rowData, setRowData] = useState<any[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
+  const [form] = Form.useForm();
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [terminalOptions, setTerminalOptions] = useState<string[]>([]);
@@ -55,6 +59,9 @@ const BerthRegister: React.FC = () => {
   const [shipNameOptions, setShipNameOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  const [rowStatus, setRowStatus] = useState<
+    Map<string, { isSaved: boolean; isError: boolean }>
+  >(new Map());
   const [berthCDOptions, setBerthCDOptions] = useState<string[]>([]);
   const [bitCDOptions, setBitCDOptions] = useState<string[]>([]);
   const [selectedBitCD, setSelectedBitCDBitCD] = useState<string>(""); // Lưu giá trị bitCD
@@ -115,74 +122,111 @@ const BerthRegister: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, [selectedBitCD]);
+
   useEffect(() => {
     fetchAllOptions();
   }, [fetchAllOptions]);
 
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     const gridElement = document.querySelector(".ag-body-viewport");
-  //     const gridElement2 = document.querySelector(".ag-center-cols-viewport");
-  //     (gridElement2 as HTMLElement).style.overflow = "hidden";
-  //     if (gridElement && gridElement2) {
-  //       clearInterval(interval);
-  //       const handleFocusChange = () => {
-  //         if (gridElement.classList.contains("ag-has-focus")) {
-  //           (gridElement2 as HTMLElement).style.overflow = "hidden";
-  //         } else {
-  //           (gridElement2 as HTMLElement).style.overflow = "";
-  //         }
-  //       };
-  //       const observer = new MutationObserver(() => {
-  //         handleFocusChange();
-  //       });
-  //       observer.observe(gridElement, {
-  //         attributes: true,
-  //         attributeFilter: ["class"],
-  //       });
-  //       handleFocusChange(); // Kiểm tra trạng thái ban đầu
-  //       return () => {
-  //         observer.disconnect();
-  //         (gridElement2 as HTMLElement).style.overflow = ""; // Khôi phục trạng thái mặc định
-  //       };
-  //     }
-  //   }, 100);
+  const validateRowData = useCallback(
+    (data: dtoBerthRegister): boolean => {
+      const currentStatus = rowStatus.get(data.shipCD || "") || {
+        isSaved: false,
+        isError: false,
+      };
 
-  //   return () => clearInterval(interval);
-  // }, []);
+      // Skip validation if the row is already saved
+      if (currentStatus.isSaved) {
+        return true;
+      }
 
-  // useEffect(() => {
-  //   const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+      let isValid = true;
+      const newErrors: string[] = [];
 
-  //   // Override scrollIntoView
-  //   HTMLElement.prototype.scrollIntoView = function () {
-  //     console.log("scrollIntoView prevented");
-  //   };
+      // Apply validation checks
+      if (!validateField(t("shipCode"), data.shipCD, true)) {
+        newErrors.push("shipCD");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField(t("operator"), data.oprCD, true)) {
+        newErrors.push("oprCD");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField(t("dockCode"), data.berthNo, true)) {
+        newErrors.push("berthNo");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField(t("serviceIn"), data.laneCD, true)) {
+        newErrors.push("laneCD");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField(t("ImVou"), data.imVoy, true)) {
+        newErrors.push("imVoy");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField(t("ExVoy"), data.exVoy, true)) {
+        newErrors.push("exVoy");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField("ETA", data.eta, true)) {
+        newErrors.push("eta");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField("ETB", data.etb, true)) {
+        newErrors.push("etb");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField("ETW", data.etw, true)) {
+        newErrors.push("etw");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField("ETD", data.etd, true)) {
+        newErrors.push("etd");
+        isValid = false;
+      }
 
-  //   // Override các hành vi khác (nếu có)
-  //   const originalScrollBy = window.scrollBy;
-  //   window.scrollBy = function () {
-  //     console.log("scrollBy prevented");
-  //   };
+      setValidationErrors(newErrors);
 
-  //   const originalScrollTo = window.scrollTo;
-  //   window.scrollTo = function () {
-  //     console.log("scrollTo prevented");
-  //   };
+      setRowStatus((prevStatus) =>
+        new Map(prevStatus).set(data.shipCD || "", {
+          isSaved: isValid,
+          isError: !isValid,
+        })
+      );
 
-  //   return () => {
-  //     // Phục hồi hành vi mặc định
-  //     HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
-  //     window.scrollBy = originalScrollBy;
-  //     window.scrollTo = originalScrollTo;
-  //   };
-  // }, []);
+      // Update rowData with validation result
+      setRowData((prevRowData) =>
+        prevRowData.map((row) =>
+          row.shipCD === data.shipCD
+            ? { ...row, isError: !isValid, isSaved: isValid }
+            : row
+        )
+      );
+
+      return isValid;
+    },
+    [t, rowStatus]
+  );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
+    }
+  }, [validationErrors]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
         field: "shipCD",
-        headerName: t("shipCode"),
+        headerName: t("shipCode") + (validationErrors.includes("shipCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -195,6 +239,10 @@ const BerthRegister: React.FC = () => {
             }
           },
         } as ISelectCellEditorParams,
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("shipCD")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "shipName",
@@ -221,8 +269,8 @@ const BerthRegister: React.FC = () => {
       { field: "shipVoy", headerName: t("voyage"), editable: true },
       {
         field: "oprCD",
-        headerName: t("operator"),
-        editable: true,
+        headerName: t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
+        editable: false,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
@@ -233,11 +281,15 @@ const BerthRegister: React.FC = () => {
             }
           },
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("oprCD")
+            ? { border: "1px solid orange" }
+            : null,
       },
       { field: "callNo", headerName: t("callOn"), editable: true },
       {
         field: "berthNo",
-        headerName: t("dockCode"),
+        headerName: t("dockCode") + (validationErrors.includes("berthNo") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -249,6 +301,10 @@ const BerthRegister: React.FC = () => {
             }
           },
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("berthNo")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "bittCD",
@@ -283,7 +339,7 @@ const BerthRegister: React.FC = () => {
       { field: "fromPos", headerName: t("fromPOS"), editable: true },
       {
         field: "laneCD",
-        headerName: t("serviceIn"),
+        headerName: t("serviceIn") + (validationErrors.includes("laneCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -295,6 +351,10 @@ const BerthRegister: React.FC = () => {
             }
           },
         } as ISelectCellEditorParams,
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("laneCD")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "outLane",
@@ -313,17 +373,25 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "imVoy",
-        headerName: t("ImVou"),
+        headerName: t("ImVou") + (validationErrors.includes("imVoy") ? " ⚠️" : ""),
         editable: true,
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("imVoy")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "exVoy",
-        headerName: t("ExVoy"),
+        headerName: t("ExVoy") + (validationErrors.includes("exVoy") ? " ⚠️" : ""),
         editable: true,
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("exVoy")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "eta",
-        headerName: "ETA",
+        headerName: "ETA" + (validationErrors.includes("eta") ? " ⚠️" : ""),
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
@@ -334,10 +402,14 @@ const BerthRegister: React.FC = () => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("eta")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "etb",
-        headerName: "ETB",
+        headerName: "ETB" + (validationErrors.includes("etb") ? " ⚠️" : ""),
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
@@ -348,10 +420,14 @@ const BerthRegister: React.FC = () => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("etb")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "etw",
-        headerName: "ETW",
+        headerName: "ETW" + (validationErrors.includes("etw") ? " ⚠️" : ""),
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
@@ -362,10 +438,14 @@ const BerthRegister: React.FC = () => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("etw")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "etd",
-        headerName: "ETD",
+        headerName: "ETD" + (validationErrors.includes("etd") ? " ⚠️" : ""),
         editable: true,
         cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
         cellEditorParams: {
@@ -376,6 +456,10 @@ const BerthRegister: React.FC = () => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("etd")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "terminalCD",
@@ -397,6 +481,7 @@ const BerthRegister: React.FC = () => {
       shipNameOptions,
       berthCDOptions,
       bitCDOptions,
+      validationErrors
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
@@ -436,12 +521,12 @@ const BerthRegister: React.FC = () => {
             prev.map((row) =>
               row.shipCD === event.data.shipCD
                 ? {
-                    ...row,
-                    shipName: newValue, // Update shipName based on response
-                    shipVoy: res.data.shipVoy,
-                    oprCD: res.data.oprCD,
-                    id: res.data.id,
-                  }
+                  ...row,
+                  shipName: newValue, // Update shipName based on response
+                  shipVoy: (Number(res.data.shipVoy) + 1).toString(),
+                  oprCD: res.data.oprCD,
+                  id: res.data.id,
+                }
                 : row
             )
           );
@@ -457,30 +542,30 @@ const BerthRegister: React.FC = () => {
               prev.map((row) =>
                 row.shipCD === event.data.shipCD
                   ? {
-                      ...row,
-                      shipCD: res.data.shipCD,
-                      shipName: newValue,
-                      shipVoy: res.data.shipVoy,
-                      oprCD: res.data.oprCD,
-                      id: res.data.id,
-                    }
+                    ...row,
+                    shipCD: res.data.shipCD,
+                    shipName: newValue,
+                    shipVoy: (Number(res.data.shipVoy) + 1).toString(),
+                    oprCD: res.data.oprCD,
+                    id: res.data.id,
+                  }
                   : row
               )
             );
           }
         }
-        if (fieldName === "oprCD") {
-          setRowData((prev) =>
-            prev.map((row) =>
-              row.shipCD === event.data.shipCD
-                ? {
-                    ...row,
-                    oprCD: newValue !== "" ? newValue : event.oldValue,
-                  }
-                : row
-            )
-          );
-        }
+        // if (fieldName === "oprCD") {
+        //   setRowData((prev) =>
+        //     prev.map((row) =>
+        //       row.shipCD === event.data.shipCD
+        //         ? {
+        //           ...row,
+        //           oprCD: newValue !== "" ? newValue : event.oldValue,
+        //         }
+        //         : row
+        //     )
+        //   );
+        // }
 
         if (fieldName === "berthNo") {
           setSelectedBitCDBitCD(newValue); // Store the selected berth code
@@ -492,9 +577,9 @@ const BerthRegister: React.FC = () => {
             prev.map((row) =>
               row.shipCD === event.data.shipCD
                 ? {
-                    ...row,
-                    fromPos: target ? target.fromPos : "", // Ensure target exists
-                  }
+                  ...row,
+                  fromPos: target ? target.fromPos : "", // Ensure target exists
+                }
                 : row
             )
           );
@@ -519,31 +604,6 @@ const BerthRegister: React.FC = () => {
     [chooseYear, bitCDData]
   );
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(async () => {
-    gridRef.current?.api.stopEditing();
-    try {
-      editedRows.map(async (row: any) => {
-        const updateData: any = Object.fromEntries(
-          Object.entries(row)
-            .filter(
-              ([key, value]) => key !== "id" && value !== "" && value !== null
-            )
-            .map(([key, value]) => [
-              key,
-              key === "shipYear" ? Number(value) : value, // Convert shipYear to a number
-            ])
-        );
-        await updateBerthRegister(updateData);
-        toast.success(mes("success.saveData"));
-      });
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || error.message || "Unknown error";
-      toast.error("Không thành công", errorMessage);
-    }
-  }, [editedRows, mes]);
-
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
@@ -552,7 +612,7 @@ const BerthRegister: React.FC = () => {
   // Xử lý khi nhấn OK trên Modal
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: dtoBerthRegister[] = [];
+      const newRows: any[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
           shipCD: "",
@@ -575,6 +635,7 @@ const BerthRegister: React.FC = () => {
           etd: "",
           terminalCD: "",
           remark: "",
+          isNew: true, // Đánh dấu là dòng mới
         });
       }
       setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
@@ -584,6 +645,57 @@ const BerthRegister: React.FC = () => {
       message.error(mes("error.enterValidRowsCount"));
     }
   }, [newRowsCount, chooseYear, mes]);
+
+  // Lưu các dòng đã chỉnh sửa
+  const onSave = useCallback(async () => {
+    const newRows = rowData.filter((row) => row.isNew); // Lấy các dòng mới
+
+    try {
+
+      const invalidRows = editedRows.filter((row) => !validateRowData(row));
+
+      if (invalidRows.length > 0) {
+        // toast.error(mes("error.invalidData"));
+        // Đánh dấu lỗi cho các dòng không hợp lệ
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            invalidRows.some((invalidRow) => invalidRow.shipCD === row.shipCD)
+              ? { ...row, isError: true, isSaved: false }
+              : row
+          )
+        );
+        return; // Dừng lại nếu có lỗi
+      }
+      if (validationErrors.length > 0) {
+        console.log(validationErrors);
+        toast.warning(`Sữa lỗi ${validationErrors} trước khi lưu`);
+        return;
+      }
+
+      if (newRows.length > 0) {
+        await Promise.all(
+          newRows.map(async (row) => {
+            const filteredRow = { ...row }; // Tạo bản sao
+            delete filteredRow.isNew; // Xóa thuộc tính isNew
+            await addBerthRegister(filteredRow); // API thêm mới
+          })
+        );
+        toast.success(mes("success.addedRows", { count: newRows.length }));
+      }
+
+      // Làm mới dữ liệu sau khi lưu
+      setRowData((prevRowData) =>
+        prevRowData.map((row) => ({
+          ...row,
+          isNew: false, // Xóa trạng thái isNew sau khi lưu
+        }))
+      );
+
+      // fetchDataCus(); // Làm mới dữ liệu từ API
+    } catch (error: any) {
+      toast.error(mes("error.saveChanges", { error: error.message }));
+    }
+  }, [rowData, mes, form, validateRowData, validationErrors]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -640,7 +752,7 @@ const BerthRegister: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form initialValues={{ year: dayjs() }} className="">
+            <Form form={form} initialValues={{ year: dayjs() }} className="">
               <Row gutter={24}>
                 <Col className="gutter-row" span={12}>
                   <Form.Item name="month">
