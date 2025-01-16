@@ -106,3 +106,20 @@ export const deleteShipDesign = (data: any) => {
 export const updateWeightMax = (id: string, data: any) => {
   return api.put(`/v1/shipPlanning/bay-slot/${id}`, data);
 };
+
+//get bay slot
+export const getBayDetail = (shipCD: string, bayAmount: string) => {
+  return api.get(
+    `/v1/shipPlanning/bay-design?shipCD=${shipCD}&bayAmount=${bayAmount}`
+  );
+};
+
+//add baydesign
+export const addBayDesign = (shipCD: string, data: BayData) => {
+  return api.post(`/v1/shipPlanning/bay-design/${shipCD}`, data);
+};
+
+//update baydesign
+export const updateBayDesign = (shipCD: string, data: BayData) => {
+  return api.put(`/v1/shipPlanning/bay-design/${shipCD}`, data);
+};
