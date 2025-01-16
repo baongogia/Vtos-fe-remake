@@ -232,7 +232,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
     fetchAllOptions();
     fetchInitialLocalSztp();
-  }, [fetchAllOptions]); // Chỉ gọi một lần khi component được mount
+  }, []); // Chỉ gọi một lần khi component được mount
 
   const fetchFilteredLocalSZPTOptions = useCallback(
     (oprCD: string) => {
@@ -371,7 +371,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       values.isLocal,
       values.status
     );
-    fetchAllOptions();
   };
 
   const onFilterTextBoxChanged = useCallback(() => {
@@ -398,7 +397,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("containerNumber"), data.cntrNo, true)) {
+      if (!validateField(t("containerNumber"), data.cntrNo, true, "cntrNo")) {
         newErrors.push("cntrNo");
         isValid = false;
       }
@@ -668,10 +667,12 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           t("containerNumber") +
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         editable: true,
-        cellStyle: (params) =>
-          params.data.isError && validationErrors.includes("cntrNo")
-            ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+        cellStyle: (params) => {
+          // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
+          return duplicateCusIDs.includes(params.value)
+            ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
+            : null;
+        },
         field: "cntrNo",
         headerClass: "header-with-asterisk",
       },
@@ -708,11 +709,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerName:
           t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
         editable: true,
-        cellStyle: (params) => {
-          return duplicateCusIDs.includes(params.value)
-            ? { border: "1px solid red", backgroundColor: "#ffe6e6" }
-            : null;
-        },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("localSztp")
+            ? { border: "1px solid orange" }
+            : null,
         field: "localSztp",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: (params: any) => {
@@ -753,7 +753,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         field: "status",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: data.map((item) => item.code), // Sử dụng code để lưu trữ
+          values: data, // Sử dụng code để lưu trữ
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -887,7 +887,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         cellEditorParams: {
-          values: modeOptions.map((item) => item.value),
+          values: modeOptions,
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -915,7 +915,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerClass: "header-with-asterisk",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: methodOptions.map((item) => item.value),
+          values: methodOptions,
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -950,7 +950,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerClass: "header-with-asterisk",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: cargoOptions.map((item) => item.value),
+          values: cargoOptions,
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -1004,7 +1004,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerClass: "header-with-asterisk",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: hangNoiNgoaiOptions.map((item) => item.value),
+          values: hangNoiNgoaiOptions,
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -1047,7 +1047,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerClass: "header-with-asterisk",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: transitMode.map((item) => item.value),
+          values: transitMode,
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -1075,7 +1075,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         headerClass: "header-with-asterisk",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: dmgOptions.map((item) => item.value),
+          values: dmgOptions,
           onValueChange: (newValue: string) => {
             setSelectedValue(newValue); // Lưu giá trị mới vào state
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
@@ -1123,16 +1123,42 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   //handle Save
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
+      const uniqueEditedRows = editedRows.reduce((acc, row) => {
+        const exists = acc.some(
+          (r) => r.cntrNo === row.cntrNo // So sánh theo cntrNo
+        );
+        if (!exists) acc.push(row); // Thêm vào nếu chưa tồn tại
+        return acc;
+      }, [] as dtoMnfLd[]);
+
+      const duplicateRows = uniqueEditedRows.filter((row) =>
+        rowDataTemp.some(
+          (existingRow) =>
+            existingRow.cntrNo === row.cntrNo && // So sánh cntrNo
+            !row.id &&
+            existingRow !== row // Đảm bảo không phải cùng tham chiếu
+        )
+      );
+      if (duplicateRows.length > 0) {
+        setValidationErrors(
+          duplicateRows.map((row) => mes("duplicateID", { id: row.cntrNo }))
+        );
+        toast.error(mes("error.duplicateIDs"));
+        return;
+      }
+
+      // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
         (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
       );
+
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
           (existing) => existing.cntrNo === row.cntrNo
         );
-        if (isUpdated && !updatedRowIds.has(row.cntrNo ?? "")) {
-          updatedRowIds.add(row.cntrNo ?? "");
+        if (isUpdated && !updatedRowIds.has(row.cntrNo)) {
+          updatedRowIds.add(row.cntrNo);
           return true;
         }
         return false;
