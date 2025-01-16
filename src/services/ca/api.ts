@@ -14,6 +14,7 @@ import { dtoWGroup } from "@/model/ca/hang_hoa/wGroup";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoNoticeVesselServiceDtl } from "@/model/ca/noticeVesselServiceDtl/noticeVesselServiceDtl";
+import { dtoHandlInst } from "@/model/ca/container/handlInst";
 //Khách hàng
 export const getCustomer = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -236,4 +237,21 @@ export const updateTerminalInformation = (
 // Chi tiết dịch vụ tàu
 export const addNoticeVesselServiceDtl = (data: dtoNoticeVesselServiceDtl) => {
   return api.post("/v1/category/notice-vessel-service-dtl", data);
+};
+
+// Chỉ dẫn xếp dỡ
+export const getLoadingGuidelines = () => {
+  return api.get(`/v1/om/handl-inst`);
+};
+
+export const addLoadingGuidelines = (data: dtoHandlInst) => {
+  return api.post("/v1/om/handl-inst", data);
+};
+
+export const updateLoadingGuidelines = (id: string, data: dtoHandlInst) => {
+  return api.put(`/v1/om/handl-inst/${id}`, data);
+};
+
+export const deleteLoadingGuidelines = (id: string) => {
+  return api.delete(`/v1/om/handl-inst/${id}`);
 };

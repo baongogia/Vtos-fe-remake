@@ -173,7 +173,9 @@ const SiderCate: React.FC<SiderMainProps> = ({
       title: t("terminalInformation"),
     },
 
+    chi_dan_xep_do: { icon: <IoCarOutline />, title: t("loading_guidelines") },
     phuong_tien: { icon: <IoCarOutline />, title: t("transport") },
+    huong: { icon: <IoCarOutline />, title: t("direction") },
     phuong_thuc: { icon: <AiOutlineBuild />, title: t("method") },
     phuong_an: { icon: <AiOutlineSolution />, title: t("plan") },
     kich_co: { icon: <AiOutlineCompass />, title: t("map_size") },

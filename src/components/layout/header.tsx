@@ -113,6 +113,18 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
       },
       ////Container
       {
+        menu: "/ca/container/chi_dan_xep_do",
+        moduleName: "Category",
+        category: ca("title_group_2"),
+        subCategoryName: ca("loading_guidelines"),
+      },
+      {
+        menu: "/ca/container/huong",
+        moduleName: "Category",
+        category: ca("title_group_2"),
+        subCategoryName: ca("direction"),
+      },
+      {
         menu: "/ca/container/phuong_thuc",
         moduleName: "Category",
         category: ca("title_group_2"),

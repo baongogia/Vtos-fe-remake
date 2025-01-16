@@ -11,7 +11,7 @@ export const validateField = (
   type: "string" | "number" | "boolean" = "string"
 ): boolean => {
   if (required && (!value || value.trim() === "")) {
-    toast.error(`${field} không được để trống `);
+    // toast.error(`${field} không được để trống `);
     return false;
   }
 

@@ -54,7 +54,8 @@ const LoadConditionSelect: React.FC<MySelectProps> = ({
 
       const res = await getDmgCode(searchFilter);
       const allData = res.data.data;
-      setCondition(allData);
+      const formattedData: dtoLoadConditionSelect[] = allData.sort((a: any, b: any) => a.gnrlCode.localeCompare(b.gnrlCode)); // Sắp xếp theo classCode
+      setCondition(formattedData);
     } catch (error) {
       console.error("Error fetching operator data:", error);
     }

@@ -88,7 +88,7 @@ export const backStatusShipSchedule = (id: string, data: any) => {
 };
 
 // Đăng ký cầu bến
-export const updateBerthRegister = (data: dtoBerthRegister) => {
+export const addBerthRegister = (data: dtoBerthRegister) => {
   return api.post("/v1/berth/ke-hoach-tau-cap-ben", data);
 };
 
