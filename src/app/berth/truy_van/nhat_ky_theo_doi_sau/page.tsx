@@ -1,9 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CselectVesselType from "@/components/basicUI/CapiSelect/VesselTypeSelect";
 import CRangePicker from "@/components/basicUI/CrangePicker";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
@@ -278,6 +277,7 @@ function LogFollowUp() {
               <Col span={6}>
                 <Form.Item name="date" style={{ margin: 0 }}>
                   <CRangePicker
+                  placeholder={[t("fromDate"), t("toDate")]}
                     style={{ width: "100%", height: "36px" }}
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {
@@ -309,14 +309,10 @@ function LogFollowUp() {
               </Col>
               <Col span={5}>
                 <Form.Item name="vesselType" style={{ margin: 0 }}>
-                  <Cselect
+                  <CselectVesselType
                     style={{ width: "100%", height: 36 }}
                     label={t("type")}
-                    options={[
-                      { value: null, label: "*" },
-                      { value: "1", label: "Bãi" },
-                      { value: "2", label: "Sà lan" },
-                    ]}
+                    
                   />
                 </Form.Item>
               </Col>
@@ -347,13 +343,12 @@ function LogFollowUp() {
       }
       content2={
         <>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
             <InputSearch
               placeholder={t("search")}
               id="filter-text-box"
               onInput={onFilterTextBoxChanged}
             />
-            <ActionButtons />
           </div>
           <AgGridComponent
             rowData={rowData}

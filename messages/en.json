@@ -3770,6 +3770,8 @@
     "meterFrom": "From meter",
     "meterTo": "To meter",
     "note": "Note",
+    "addRow": "Add new row",
+    "query":"Query",
     "error": {
       "notDeleteRow": "No rows selected to delete."
     },
@@ -3825,7 +3827,12 @@
     "toPos": "To POS (m)",
     "backInput": "Back Input",
     "save": "Save",
-    "search": "Search..."
+    "search": "Search...",
+    "chooseDate": "Select Date",
+    "chooseDatePlaceholder": "Select Date...",
+    "noValue": "No Value",
+    "stepConstraint": "Invalid date values. Please ensure the order: ATA ≤ ATB ≤ ATW ≤ ATWL ≤ ATC ≤ ATCD ≤ ATD.",
+    "unknownError": "Unknown error"
   },
   "DeclareShipAnotherPort": {
     "fillIn": "Please enter ",

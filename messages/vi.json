@@ -593,6 +593,7 @@
     "enterRowsCount": "Số dòng bạn muốn thêm"
   },
   "ProductManifest": {
+    "exportExcel": "Nhập Excel",
     "localSztp": "Kích cỡ nội bộ",
     "fpod": "Cảng đích",
     "cargoTypeCD": "Loại hàng",
@@ -3797,7 +3798,9 @@
     "bittCode": "Mã Bitt",
     "meterFrom": "Từ mét",
     "meterTo": "Đến mét",
-    "note": "Ghi chú"
+    "note": "Ghi chú",
+    "addRow": "Thêm dòng mới",
+    "query":"Truy vấn"
   },
   "BerthRegister": {
     "enterRowsCount": "Số dòng bạn muốn thêm: ",
@@ -3848,7 +3851,12 @@
     "toPos": "Đến vị trí (m)",
     "backInput": "Quay về trước",
     "save": "Lưu",
-    "search": "Tìm kiếm..."
+    "search": "Tìm kiếm...",
+    "chooseDate": "Chọn ngày",
+    "chooseDatePlaceholder": "Chọn ngày...",
+    "noValue": "Chưa có giá trị",
+    "stepConstraint": "Giá trị ngày không hợp lệ. Vui lòng đảm bảo thứ tự: ATA ≤ ATB ≤ ATW ≤ ATWL ≤ ATC ≤ ATCD ≤ ATD.",
+    "unknownError": "Không rõ lỗi"
   },
   "DeclareShipAnotherPort": {
     "fillIn": "Vui lòng nhập ",
@@ -3940,7 +3948,7 @@
     "shipName": "Tên tàu",
     "shipVoy": "Chuyến nhập/xuất",
     "callSign": "Hô hiệu",
-    "nation": "Quốc gia",
+    "nation": "Quốc tịch",
     "agency": "Đại lý",
     "pilotOn": "P/S",
     "dwt": "Mớn nước",
@@ -5985,7 +5993,7 @@
     "DeviceCode": "Mã thiết bị",
     "FromDate": "Từ ngày",
     "ToDate": "Đến ngày",
-    "IssueDate": "Ngày cấp",
+    "IssueDate": "Ngày cập",
     "CraneAssignmentStatus": "Tình trạng gán cẩu",
     "g/cCode": "Mã G/C",
     "DelayReason": "Lý do trì hoãn",

@@ -21,6 +21,7 @@ import { dtoRegisterVessel, dtoRegisterVoyage } from "@/model/berth/ke_hoach/reg
 import CLaneSelect from "@/components/basicUI/CapiSelect/LaneSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import useDebounce from "@/hook/useDebounce";
+import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
 
 const DeclareShipAnotherPort: React.FC = () => {
   const t = useTranslations("DeclareShipAnotherPort"); // Use translations for ContainerStatus
@@ -308,7 +309,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                                 name="shipYear"
                                 initialValue={dayjs().year()} // Set giá trị mặc định là năm hiện tại
                               >
-                                <CInputLabel label={t("shipYear")} type="number" />
+                                <CInputNumberLabel label={t("shipYear")} />
                               </Form.Item>
                             </Col>
                             <Col className="gutter-row" span={12}>

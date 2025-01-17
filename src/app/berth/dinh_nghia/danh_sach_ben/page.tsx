@@ -316,7 +316,7 @@ const TerminalsList: React.FC = () => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues, fetchData]);
+  }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -370,7 +370,7 @@ const TerminalsList: React.FC = () => {
           (row) => !selectedData.some((data) => data.berthCD === row.berthCD)
         );
         setRowData(remainingRows);
-        toast.success(mes("success.rowsDeleted"));
+        toast.success(mes("success.dataDeleted"));
         fetchData();
       } catch (error: any) {
         toast.error(

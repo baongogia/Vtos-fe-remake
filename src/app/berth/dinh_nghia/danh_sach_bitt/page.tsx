@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
-import CberthSelect from "@/components/basicUI/CapiSelect/BerthSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { dtoListBitt } from "@/model/berth/dinh_nghia/listBitt";
@@ -28,6 +27,8 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
+import InputSearch from "@/components/basicUI/InputSearch";
+import usePasteHandler from "@/utils/client/usePasteHandler";
 
 const BittList: React.FC = () => {
   const mes = useTranslations("HandleNotion");
@@ -58,9 +59,9 @@ const BittList: React.FC = () => {
     }
   }, []);
 
-  const fetchData = async (berthCD?: string) => {
+  const fetchData = async () => {
     try {
-      const res = await getListBitt(berthCD);
+      const res = await getListBitt();
       setRowData(res.data.data);
       setrowDataTemp(res.data.data);
     } catch (error: any) {
@@ -69,8 +70,8 @@ const BittList: React.FC = () => {
   };
 
   const onFinish = () => {
-    const berthCD = form.getFieldValue("berthCD");
-    fetchData(berthCD);
+    // const berthCD = form.getFieldValue("berthCD");
+    fetchData();
   };
 
   useEffect(() => {
@@ -232,6 +233,7 @@ const BittList: React.FC = () => {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
+            existingRow.berthCD === row.berthCD &&
             existingRow.bittCD === row.bittCD && existingRow !== row
         )
       );
@@ -245,7 +247,7 @@ const BittList: React.FC = () => {
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.bittCD === row.bittCD)
+        (row) => !rowDataTemp.some((existing) => existing.berthCD === row.berthCD && existing.bittCD === row.bittCD)
       );
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
@@ -280,13 +282,14 @@ const BittList: React.FC = () => {
         if (newRows.length > 0) {
           await Promise.all(
             newRows.map(async (row) => {
-              // Filter out empty or undefined values from the row
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(
-                  ([, value]) => value !== undefined && value !== ""
-                )
-              ) as dtoListBitt;
-              await addListBitt(filteredRow);
+              // // Filter out empty or undefined values from the row
+              // const filteredRow = Object.fromEntries(
+              //   Object.entries(row).filter(
+              //     ([, value]) => value !== undefined && value !== ""
+              //   )
+              // ) as dtoListBitt;
+              console.log(row);
+              await addListBitt(row);
             })
           );
           toast.success(
@@ -392,6 +395,77 @@ const BittList: React.FC = () => {
     }
   }, [rowData, mes]);
 
+  //tìm kiếm all col
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  usePasteHandler(
+    () => rowData, // Hàm lấy dữ liệu hiện tại
+    (newData) => {
+      setRowData(newData); // Cập nhật dữ liệu mới
+      // console.log("Dữ liệu sau khi paste:", newData);
+      // Kiểm tra và thêm vào `editedRows`
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => editedItem.id === newItem.id
+          );
+
+          if (existingIndex !== -1) {
+            // Nếu mục đã tồn tại, cập nhật
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            // Nếu mục chưa tồn tại, thêm vào
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        // console.log("editedRows sau khi cập nhật:", updatedEditedRows);
+        return updatedEditedRows;
+      });
+    }, // Hàm cập nhật dữ liệu
+    gridRef, // Tham chiếu tới bảng
+    (changes) => {
+      // console.log("Danh sách các thay đổi khi paste:", changes);
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          // Bỏ qua các mục không có id
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            // Nếu id đã tồn tại, cập nhật data
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            // Nếu id chưa tồn tại, thêm vào danh sách
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -399,7 +473,7 @@ const BittList: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <Modal
-        title="Thêm dòng mới"
+        title={t("addRow")}
         visible={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
@@ -433,12 +507,17 @@ const BittList: React.FC = () => {
               layout="vertical"
             >
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <Form.Item name="berthCD" style={{ margin: 0 }}>
+                {/* <Form.Item name="berthCD" style={{ margin: 0 }}>
                   <CberthSelect
                     style={{ width: "321px", height: "36px" }}
                     label={`${t("dockCode")}`}
                   />
-                </Form.Item>
+                </Form.Item> */}
+                <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
                 <div style={{ display: "flex" }}>
                   <ActionButtons
                     onAdd={addRow}
@@ -462,7 +541,7 @@ const BittList: React.FC = () => {
                       marginLeft: "12px",
                     }}
                   >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
                   </Button>
                 </div>
               </div>
@@ -473,7 +552,7 @@ const BittList: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={14}
+              maxRowsVisible={13}
               columnFlex={1}
             />
           </>

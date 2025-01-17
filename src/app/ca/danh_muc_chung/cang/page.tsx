@@ -157,6 +157,14 @@ const Port: React.FC = () => {
           params.data.isError && validationErrors.includes("nationCD")
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
+        valueSetter: (params) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.nationCD = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
       {
         field: "portName",

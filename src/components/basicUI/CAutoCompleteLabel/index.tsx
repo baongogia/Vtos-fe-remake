@@ -37,7 +37,9 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
 
   useEffect(() => {
     setInputValue(value || ""); // Đồng bộ giá trị props với state nội bộ
-  }, [value]);  
+  }, [value]);
+
+  const hasOptions = options && options.length > 0; // Kiểm tra nếu có danh sách dữ liệu
 
   return (
     <div
@@ -46,31 +48,34 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
-      <AutoComplete
-        className={`custom-auto-complete ${className || ""}`}
-        value={inputValue}
-        defaultValue={defaultValue}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-        onChange={(val) => {
-          setInputValue(val);
-          onChange?.(val); // Gọi callback khi giá trị thay đổi
-          setIsLabelFloating(!!val);
-        }}
-        onSelect={(val) => {
-          onSelect?.(val); // Gọi callback khi một lựa chọn được chọn
-        }}
-        disabled={disabled}
-        style={{ height: 36, ...style }}
-        placeholder={placeholder}
-        optionFilterProp="label"
-        options={options}
-        filterOption={(inputValue, option) => {
-          return option?.value
-            ? option.value.toLowerCase().includes(inputValue.toLowerCase())
-            : false;
-        }}
-      />
+      <div className={`auto-complete-wrapper ${hasOptions ? "has-options" : ""}`}>
+        <AutoComplete
+          className={`custom-auto-complete ${className || ""}`}
+          value={inputValue}
+          defaultValue={defaultValue}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          onChange={(val) => {
+            setInputValue(val);
+            onChange?.(val); // Gọi callback khi giá trị thay đổi
+            setIsLabelFloating(!!val);
+          }}
+          onSelect={(val) => {
+            onSelect?.(val); // Gọi callback khi một lựa chọn được chọn
+          }}
+          disabled={disabled}
+          style={{ height: 36, ...style }}
+          placeholder={placeholder}
+          optionFilterProp="label"
+          options={options}
+          filterOption={(inputValue, option) => {
+            return option?.value
+              ? option.value.toLowerCase().includes(inputValue.toLowerCase())
+              : false;
+          }}
+        />
+        {hasOptions && <span className="dropdown-arrow"></span>}
+      </div>
     </div>
   );
 };
