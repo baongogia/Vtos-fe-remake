@@ -8,19 +8,28 @@ export const excelUtils = {
     columns,
     data,
     fileName,
-    decorated = false, // Flag to control header decoration
+    decorated = false,
   }: {
-    columns: any[]; // Column definitions
-    data: any[]; // Table data
-    fileName: string; // Output file name
-    decorated?: boolean; // Whether to apply header decoration
+    columns: any[];
+    data: any[];
+    fileName: string;
+    decorated?: boolean;
   }) => {
-    console.log(columns);
     const flattenColumns = (columns: any[]) => {
-      const flattened: { field: string; headerName: string }[] = [];
+      const flattened: {
+        field: string;
+        headerName: string;
+        valueFormatter?: (params: any) => string;
+        values?: any[];
+      }[] = [];
       columns.forEach((col) => {
         if (col.field && col.headerName) {
-          flattened.push({ field: col.field, headerName: col.headerName });
+          flattened.push({
+            field: col.field,
+            headerName: col.headerName,
+            valueFormatter: col.valueFormatter, // Include valueFormatter if defined
+            values: col.cellEditorParams?.values || [], // Extract value-label pairs
+          });
         }
         if (col.children) {
           flattened.push(...flattenColumns(col.children));
@@ -29,9 +38,11 @@ export const excelUtils = {
       return flattened;
     };
 
-    // Flatten columns and extract field names and headers
+    // Flatten columns and extract necessary properties
     const flattenedColumns = flattenColumns(columns);
-    const headers = flattenedColumns.map(({ headerName }) => headerName); // For display in Excel
+
+    // Extract headers and fields
+    const headers = flattenedColumns.map(({ headerName }) => headerName);
     const fields = flattenedColumns.map(({ field }) => field);
 
     // Initialize ExcelJS workbook and worksheet
@@ -40,9 +51,10 @@ export const excelUtils = {
 
     // Add headers (display headers)
     const headerRow = worksheet.addRow(headers);
+    headerRow.height = 25;
 
     if (decorated) {
-      // Apply light blue color decoration to header row only
+      // Apply light blue color decoration to header row
       headerRow.eachCell((cell) => {
         cell.fill = {
           type: "pattern",
@@ -62,8 +74,21 @@ export const excelUtils = {
 
     // Add data rows using the fields
     data.forEach((row, rowIndex) => {
-      const rowData = fields.map((field) => row[field] || "");
+      const rowData = fields.map((field, columnIndex) => {
+        const value = row[field];
+        const column = flattenedColumns[columnIndex];
+
+        // If valueFormatter exists, use it to format the value
+        if (column.valueFormatter) {
+          return column.valueFormatter({ value });
+        }
+
+        // Fallback to raw value if no formatter is available
+        return value ?? "";
+      });
+
       const dataRow = worksheet.addRow(rowData);
+      dataRow.height = 25;
 
       if (decorated) {
         // Apply alternating row colors and borders
@@ -95,60 +120,107 @@ export const excelUtils = {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
       saveAs(blob, fileName);
+      // console.log("Export Complete:", fileName);
     });
   },
 
+  // Modified import function to map labels back to values
   importToAdd: async ({
     file,
     columns,
-    existingData,
     onSuccess,
     onError,
   }: {
     file: File;
-    columns: { field: string; headerName: string }[];
+    columns: ColDef[];
     existingData: any[];
     onSuccess: (newData: any[]) => void;
     onError: (error: Error) => void;
   }) => {
     try {
-      // Load the Excel file using ExcelJS
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(await file.arrayBuffer());
-
-      const worksheet = workbook.worksheets[0]; // read first sheet
-
-      // Extract headers from the first row of the worksheet
+      const worksheet = workbook.worksheets[0]; // First sheet
       const headers = worksheet.getRow(1).values as string[];
 
-      // Create a dynamic field mapping based on headers and columns
+      // Create a field mapping from headers
       const fieldMapping = headers.reduce((acc, header, index) => {
         const column = columns.find((col) => col.headerName === header);
-        if (column) {
-          acc[index] = column.field;
-        }
+        if (column && column.field) acc[index] = column;
         return acc;
-      }, {} as Record<number, string>);
+      }, {} as Record<number, ColDef>);
 
-      // Parse the remaining rows and map them to the corresponding fields
+      // Create a reverse lookup map for labels to values
+      const labelToValueMap: Record<string, Record<string | number, any>> = {};
+      columns.forEach((col) => {
+        if (
+          col.cellEditorParams?.values &&
+          Array.isArray(col.cellEditorParams.values)
+        ) {
+          // Safely initialize the field in labelToValueMap
+          if (!labelToValueMap[col.field!]) {
+            labelToValueMap[col.field!] = {};
+          }
+
+          try {
+            col.cellEditorParams.values.forEach((item: any) => {
+              if (item?.label == null || item?.value == null) {
+                // console.warn(
+                //   `Invalid value at index ${index} in cellEditorParams.values:`,
+                //   item
+                // );
+              } else {
+                labelToValueMap[col.field!][item.label] = item.value;
+              }
+            });
+            // console.log("Column Definition:", col);
+            // console.log(
+            //   "cellEditorParams.values:",
+            //   col.cellEditorParams?.values
+            // );
+          } catch (error) {
+            console.error(
+              `Error processing cellEditorParams.values for column ${col.field}:`,
+              error
+            );
+          }
+        } else {
+          // console.warn(
+          //   `Invalid or missing cellEditorParams.values for column:`,
+          //   col
+          // );
+        }
+      });
+
       const newData: any[] = [];
       worksheet.eachRow((row, rowIndex) => {
-        if (rowIndex === 1) return; //
+        if (rowIndex === 1) return;
+
         const rowData: any = {};
         row.eachCell((cell, colIndex) => {
-          const field = fieldMapping[colIndex];
+          const column = fieldMapping[colIndex];
+          const field = column?.field;
+          const cellValue = cell.value ?? "";
+
           if (field) {
-            rowData[field] = cell.value;
+            // Convert label to value using the reverse lookup map
+            if (
+              typeof cellValue === "string" &&
+              labelToValueMap[field] &&
+              cellValue in labelToValueMap[field]
+            ) {
+              rowData[field] = labelToValueMap[field][cellValue];
+            } else {
+              rowData[field] = cellValue;
+            }
           }
         });
+        // Add unitKey to each row
+        rowData.unitKey = `${Date.now()}_${Math.random()}`;
         newData.push(rowData);
       });
-      const existingIds = new Set(existingData.map((item) => item.cntrNo));
-      const filteredData = newData.filter(
-        (item) => !existingIds.has(item.cntrNo)
-      );
 
-      onSuccess(filteredData);
+      onSuccess(newData);
     } catch (error) {
       onError(error as Error);
     }
@@ -161,7 +233,11 @@ export const excelUtils = {
     onError,
   }: {
     file: File;
-    columns: { field: string; headerName: string }[];
+    columns: {
+      field: string;
+      headerName: string;
+      cellEditorParams?: { values: { value: string; label: string }[] };
+    }[];
     onSuccess: (newData: any[]) => void;
     onError: (error: Error) => void;
   }) => {
@@ -177,22 +253,41 @@ export const excelUtils = {
       const fieldMapping = headers.reduce((acc, header, index) => {
         const column = columns.find((col) => col.headerName === header);
         if (column) {
-          acc[index] = column.field; // Map column index to field
+          acc[index] = {
+            field: column.field,
+            valueMapping: column.cellEditorParams?.values.reduce(
+              (map, pair) => {
+                map[pair.label] = pair.value; // Map label to value
+                return map;
+              },
+              {} as Record<string, string>
+            ), // Create a label-to-value mapping
+          };
         }
         return acc;
-      }, {} as Record<number, string>);
+      }, {} as Record<number, { field: string; valueMapping?: Record<string, string> }>);
 
       // Parse the remaining rows and map them to the corresponding fields
       const newData: any[] = [];
       worksheet.eachRow((row, rowIndex) => {
-        if (rowIndex === 1) return;
+        if (rowIndex === 1) return; // Skip header row
         const rowData: any = {};
         row.eachCell((cell, colIndex) => {
-          const field = fieldMapping[colIndex];
-          if (field) {
-            rowData[field] = cell.value;
+          const mapping = fieldMapping[colIndex];
+          if (mapping) {
+            if (mapping.valueMapping && typeof cell.value === "string") {
+              // Convert label to value using the mapping if it exists
+              rowData[mapping.field] =
+                mapping.valueMapping[cell.value] ?? cell.value;
+            } else {
+              // Directly use the cell value if no mapping is required
+              rowData[mapping.field] = cell.value;
+            }
           }
         });
+        // Add unitKey to each row
+        rowData.unitKey = `${Date.now()}_${Math.random()}`;
+
         newData.push(rowData);
       });
 

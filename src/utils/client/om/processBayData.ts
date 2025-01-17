@@ -1,13 +1,15 @@
+import { BayDesign } from "@/model/enums";
+
 interface SavedData {
   PODischarge?: string;
   cBay: string;
-  cloai: string;
+  cLoai: string;
   cRow: string;
   cTier: string;
-  posxios: string;
-  DG?: boolean;
-  HI?: boolean;
-  RF?: boolean;
+  position: string;
+  cCntDg?: boolean;
+  cCntHc?: boolean;
+  cntRf?: boolean;
 }
 
 export const getProcessedBayData = (data: SavedData[]) => {
@@ -15,14 +17,14 @@ export const getProcessedBayData = (data: SavedData[]) => {
   const tempCBayTier: { [bay: string]: { [pos: number]: string } } = {};
   const tempCBayHamRow: { [bay: string]: { [pos: number]: string } } = {};
   const tempCBayHamTier: { [bay: string]: { [pos: number]: string } } = {};
+  const { DECK, HOLD } = BayDesign;
+  data.forEach(({ cBay, cRow, cTier, position }) => {
+    if (!cBay || !position) return;
+    const type = position.split("-")[0];
+    const posValue = parseInt(position.split("-").pop() || "0", 10);
+    const posKey = parseInt(position.split("-")[1], 10);
 
-  data.forEach(({ cBay, cRow, cTier, posxios }) => {
-    if (!cBay || !posxios) return;
-    const type = posxios.split("-")[0];
-    const posValue = parseInt(posxios.split("-").pop() || "0", 10);
-    const posKey = parseInt(posxios.split("-")[1], 10);
-
-    if (type === "boong") {
+    if (type === DECK) {
       if (cRow) {
         if (!tempCBayRow[cBay]) tempCBayRow[cBay] = {};
         tempCBayRow[cBay][posValue] = cRow;
@@ -33,7 +35,7 @@ export const getProcessedBayData = (data: SavedData[]) => {
           tempCBayTier[cBay][posKey] = cTier;
         }
       }
-    } else if (type === "ham") {
+    } else if (type === HOLD) {
       if (cRow) {
         if (!tempCBayHamRow[cBay]) tempCBayHamRow[cBay] = {};
         tempCBayHamRow[cBay][posValue] = cRow;

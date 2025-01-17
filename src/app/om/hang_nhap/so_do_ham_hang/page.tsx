@@ -41,7 +41,7 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Modal, Row } from "antd";
+import { Button, Col, Form, Modal, Row, Upload } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -1294,6 +1294,36 @@ const StowageBayPlan: React.FC = () => {
       decorated: true, // Enable decoration (color for table)
     });
   };
+  const handleImportToAdd = useCallback(
+    async (file: File) => {
+      if (!file) {
+        toast.warning("Please select a file to import.");
+        return;
+      }
+
+      try {
+        await excelUtils.importToAdd({
+          file, // Pass the file directly
+          columns: columnDefs, // Use columnDefs from state
+          existingData: rowData, // Use rowData from state
+          onSuccess: (newData: any[]) => {
+            setRowData((prevData) => [...prevData, ...newData]); // enable to add data
+            // setRowData(newData); // enable to replace all data
+            toast.success(`${newData.length} rows imported successfully.`);
+          },
+          onError: (error: Error) => {
+            console.error("Error importing file:", error);
+            toast.error("Failed to import data. Please check the file format.");
+          },
+        });
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        toast.error("An unexpected error occurred during import.");
+      }
+    },
+    [columnDefs, rowData]
+  );
+
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
@@ -1376,7 +1406,7 @@ const StowageBayPlan: React.FC = () => {
           if (data.id) {
             // Xóa thông qua API nếu có id
             await deleteListCntrDetailsExport(data.id);
-            fetchDataCus();
+            // fetchDataCus();
           }
           // Remove from `rowData` by `unitKey`
           const index = remainingRows.findIndex(
@@ -1392,6 +1422,7 @@ const StowageBayPlan: React.FC = () => {
           );
         }
         isActionRef.current = "action";
+        fetchDataCus();
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
       } catch (error: any) {
@@ -1608,30 +1639,40 @@ const StowageBayPlan: React.FC = () => {
                   {t("exportExcel")}
                 </Button>
 
-                <Button
-                  className="btn-add"
-                  type="primary"
-                  style={{
-                    padding: "18px",
-                    border: "1px solid #5DC9EF",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    backgroundColor: "white",
-                    color: "#5DC9EF",
-                  }}
-                  onMouseEnter={(e) => {
-                    const icon = e.currentTarget.querySelector("svg");
-                    if (icon) icon.style.color = "white";
-                  }}
-                  onMouseLeave={(e) => {
-                    const icon = e.currentTarget.querySelector("svg");
-                    if (icon) icon.style.color = "#39BF2D";
+                <Upload
+                  accept=".xlsx, .xls"
+                  showUploadList={false}
+                  beforeUpload={(file) => {
+                    handleImportToAdd(file);
+                    return false;
                   }}
                 >
-                  <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                  {t("importExcel")}
-                </Button>
+                  <Button
+                    className="btn-add"
+                    type="primary"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #5DC9EF",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      textTransform: "uppercase",
+                      backgroundColor: "white",
+                      color: "#5DC9EF",
+                    }}
+                    onMouseEnter={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "white";
+                    }}
+                    onMouseLeave={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "#39BF2D";
+                    }}
+                  >
+                    <AiOutlineImport color="#39BF2D" size={20} />{" "}
+                    {t("importExcel")}
+                  </Button>
+                </Upload>
+
                 <div
                   style={{ height: "37px" }}
                   className="vertical-divider"

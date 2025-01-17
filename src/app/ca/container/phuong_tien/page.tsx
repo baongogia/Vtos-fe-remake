@@ -34,6 +34,7 @@ const Transportation = () => {
   const [rowDataTemp, setrowDataTemp] = useState<dtoWeightCategory[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const [loading, setLoading] = useState(false); // Thêm state loading
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -41,12 +42,15 @@ const Transportation = () => {
 
   const fetchDataCus = async () => {
     try {
+      setLoading(true); // Bật trạng thái loading
       const res = await getWeightCategory();
       const allData = res.data.data; // Retrieve all data
       setrowDataTemp(allData);
       setRowData(allData);
     } catch (error: any) {
       toast.error(error.response.data);
+    } finally {
+      setLoading(false); // Tắt trạng thái loading
     }
   };
   // usePasteHandler(
@@ -285,69 +289,69 @@ const Transportation = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
- // Sử dụng hook để hỗ trợ dán dữ liệu
- usePasteHandler(
-  () => rowData, // Hàm lấy dữ liệu hiện tại
-  (newData) => {
-    setRowData(newData); // Cập nhật dữ liệu mới
-    // console.log("Dữ liệu sau khi paste:", newData);
-    // Kiểm tra và thêm vào `editedRows`
-    setEditedRows((prevEditedRows) => {
-      const updatedEditedRows = [...prevEditedRows];
+  // Sử dụng hook để hỗ trợ dán dữ liệu
+  usePasteHandler(
+    () => rowData, // Hàm lấy dữ liệu hiện tại
+    (newData) => {
+      setRowData(newData); // Cập nhật dữ liệu mới
+      // console.log("Dữ liệu sau khi paste:", newData);
+      // Kiểm tra và thêm vào `editedRows`
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
 
-      newData.forEach((newItem) => {
-        const existingIndex = updatedEditedRows.findIndex(
-          (editedItem) => editedItem.licensePlate === newItem.licensePlate
-        );
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) => editedItem.licensePlate === newItem.licensePlate
+          );
 
-        if (existingIndex !== -1) {
-          // Nếu mục đã tồn tại, cập nhật
-          updatedEditedRows[existingIndex] = {
-            ...updatedEditedRows[existingIndex],
-            ...newItem,
-          };
-        } else {
-          // Nếu mục chưa tồn tại, thêm vào
-          updatedEditedRows.push(newItem);
-        }
+          if (existingIndex !== -1) {
+            // Nếu mục đã tồn tại, cập nhật
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            // Nếu mục chưa tồn tại, thêm vào
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        // console.log("editedRows sau khi cập nhật:", updatedEditedRows);
+        return updatedEditedRows;
       });
+    }, // Hàm cập nhật dữ liệu
+    gridRef, // Tham chiếu tới bảng
+    (changes) => {
+      // console.log("Danh sách các thay đổi khi paste:", changes);
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
 
-      // console.log("editedRows sau khi cập nhật:", updatedEditedRows);
-      return updatedEditedRows;
-    });
-  }, // Hàm cập nhật dữ liệu
-  gridRef, // Tham chiếu tới bảng
-  (changes) => {
-    // console.log("Danh sách các thay đổi khi paste:", changes);
-    setChangedValues((prevChangedValues) => {
-      const updatedChanges = [...prevChangedValues];
+        changes.forEach((newChange) => {
+          // Bỏ qua các mục không có id
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
 
-      changes.forEach((newChange) => {
-        // Bỏ qua các mục không có id
-        if (!newChange.id) return;
-        const existingIndex = updatedChanges.findIndex(
-          (change) => change.id === newChange.id
-        );
+          if (existingIndex !== -1) {
+            // Nếu id đã tồn tại, cập nhật data
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            // Nếu id chưa tồn tại, thêm vào danh sách
+            updatedChanges.push(newChange);
+          }
+        });
 
-        if (existingIndex !== -1) {
-          // Nếu id đã tồn tại, cập nhật data
-          updatedChanges[existingIndex] = {
-            ...updatedChanges[existingIndex],
-            data: {
-              ...updatedChanges[existingIndex].data,
-              ...newChange.data,
-            },
-          };
-        } else {
-          // Nếu id chưa tồn tại, thêm vào danh sách
-          updatedChanges.push(newChange);
-        }
+        return updatedChanges;
       });
-
-      return updatedChanges;
-    });
-  }
-);
+    }
+  );
   const onSave = useCallback(async () => {
     // if (gridRef.current) {
     //   gridRef.current.api.stopEditing();
@@ -634,6 +638,7 @@ const Transportation = () => {
               gridRef={gridRef}
               maxRowsVisible={14}
               columnFlex={0}
+              loading={loading} // Truyền trạng thái loading
             />
           </>
         }

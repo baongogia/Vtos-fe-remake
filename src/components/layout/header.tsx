@@ -23,7 +23,6 @@ import "./index.scss";
 import { AppDispatch } from "@/lib/store";
 import { toggleDarkMode } from "@/lib/store/slices/darkModeSlice";
 
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
 const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
@@ -50,7 +49,19 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
   const isDarkMode = useSelector(
     (state: RootState) => state.darkMode.isDarkMode
   );
+  const [shipModalType, setShipModalType] = useState<string>("");
+
   const handleOpenShipModal = () => {
+    const currentPath = window.location.pathname;
+
+    if (currentPath.includes("/ship/dinh_dang")) {
+      setShipModalType("DefinitionChooseShip");
+    } else if (currentPath.includes("/ship/ke_hoach")) {
+      setShipModalType("ChooseShip");
+    } else {
+      setShipModalType("");
+    }
+
     setIsShipModalOpen(true);
   };
   const menuBreadcrumbMap = useMemo(
@@ -1366,11 +1377,15 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
               cursor: "pointer",
             }}
           >
-            {shipData.shipCD
-              ? shipData.shipName
-                ? `${shipData.shipCD}/${shipData.shipName}`
-                : `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
-              : `Ship planing - ${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`}
+            {shipModalType === "DefinitionChooseShip"
+              ? shipData.shipCD
+                ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
+                : "Definition Ship Planning"
+              : shipModalType === "ChooseShip"
+              ? shipData.shipCD
+                ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
+                : "Choose Ship Planning"
+              : "Ship Planning"}
           </div>
         </div>
       ) : null}
@@ -1382,24 +1397,20 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
       >
         <ChooseCategory />
       </Modal>
-      {isShipModalOpen &&
-        (shipData?.shipName ? (
-          <DefinitionChooseShip
-            hasSelected={!!shipData?.shipCD}
-            onClose={() => setIsShipModalOpen(false)}
-            onSelectShip={() => {
-              setIsShipModalOpen(false);
-            }}
-          />
-        ) : (
-          <ChooseShip
-            hasSelected={!!shipData?.shipCD}
-            onClose={() => setIsShipModalOpen(false)}
-            onSelectShip={() => {
-              setIsShipModalOpen(false);
-            }}
-          />
-        ))}
+      {isShipModalOpen && shipModalType === "DefinitionChooseShip" && (
+        <DefinitionChooseShip
+          hasSelected={!!shipData?.shipCD}
+          onClose={() => setIsShipModalOpen(false)}
+          onSelectShip={() => setIsShipModalOpen(false)}
+        />
+      )}
+      {isShipModalOpen && shipModalType === "ChooseShip" && (
+        <ChooseShip
+          hasSelected={!!shipData?.shipCD}
+          onClose={() => setIsShipModalOpen(false)}
+          onSelectShip={() => setIsShipModalOpen(false)}
+        />
+      )}
     </>
   );
 };

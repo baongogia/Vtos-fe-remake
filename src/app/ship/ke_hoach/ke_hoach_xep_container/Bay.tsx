@@ -21,16 +21,17 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
+import { BayDesign } from "@/model/enums";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
-  cloai: string;
+  cLoai: string;
   cRow: string;
   cTier: string;
-  posxios: string;
-  DG?: boolean;
-  HI?: boolean;
-  RF?: boolean;
+  position: string;
+  cCntDg?: boolean;
+  cCntHc?: boolean;
+  cntRf?: boolean;
 }
 
 export interface SavedDataGC extends SavedData {
@@ -68,6 +69,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   setRowData,
 }) => {
   const dispatch = useDispatch();
+  const { DECK, COVER, HOLD } = BayDesign;
   const [form] = Form.useForm();
   const [dataBay] = useState([
     { bay: "01", hamTier: 5, soKhoang: 1 },
@@ -118,15 +120,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
     bay: string;
     tier: number;
     row: number;
-    type: "boong" | "ham";
+    type: typeof DECK | typeof HOLD;
   } | null>(null);
   const [temporarySelection, setTemporarySelection] = useState<
-    { bay: string; tier: number; row: number; type: "boong" | "ham" }[]
+    { bay: string; tier: number; row: number; type: typeof DECK | typeof HOLD }[]
   >([]);
 
   // Bắt đầu kéo chuột
   const handleDragStart = useCallback(
-    (bay: string, tier: number, row: number, type: "boong" | "ham") => {
+    (bay: string, tier: number, row: number, type: typeof DECK | typeof HOLD) => {
       // Logic kéo chuột
       if (selectedAction === "Profile" && selectedBlock !== null) {
         setIsDragging(true);
@@ -147,7 +149,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     bay: string,
     tier: number,
     row: number,
-    type: "boong" | "ham"
+    type: typeof DECK | typeof HOLD
   ) => {
     if (isDragging && dragStart) {
       // const startTier = Math.max(dragStart.tier, tier);
@@ -360,7 +362,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     const tempSnowedDivsMap: { [bay: string]: Set<string> } = {};
 
     allBayData.forEach((data) => {
-      const { cBay, cloai, posxios, DG, HI, RF } = data;
+      const { cBay, cLoai, position, cCntDg, cCntHc, cntRf } = data;
 
       if (!tempSelectedDivsMap[cBay]) tempSelectedDivsMap[cBay] = new Set();
       if (!tempBlockedDivsMap[cBay]) tempBlockedDivsMap[cBay] = new Set();
@@ -368,20 +370,20 @@ const BayContainer: React.FC<BayContainerProps> = ({
       if (!tempHighedDivsMap[cBay]) tempHighedDivsMap[cBay] = new Set();
       if (!tempSnowedDivsMap[cBay]) tempSnowedDivsMap[cBay] = new Set();
 
-      if (cloai === "boong" || cloai === "ham" || cloai === "nap_ham") {
-        tempSelectedDivsMap[cBay].add(posxios);
+      if (cLoai === DECK || cLoai === HOLD || cLoai === COVER) {
+        tempSelectedDivsMap[cBay].add(position);
       }
-      if (cloai === "block") {
-        tempBlockedDivsMap[cBay].add(posxios);
+      if (cLoai === "block") {
+        tempBlockedDivsMap[cBay].add(position);
       }
-      if (DG) {
-        tempDangeredDivsMap[cBay].add(posxios);
+      if (cCntDg) {
+        tempDangeredDivsMap[cBay].add(position);
       }
-      if (HI) {
-        tempHighedDivsMap[cBay].add(posxios);
+      if (cCntHc) {
+        tempHighedDivsMap[cBay].add(position);
       }
-      if (RF) {
-        tempSnowedDivsMap[cBay].add(posxios);
+      if (cntRf) {
+        tempSnowedDivsMap[cBay].add(position);
       }
     });
 
@@ -654,22 +656,22 @@ const BayContainer: React.FC<BayContainerProps> = ({
     bay: string,
     tier: number,
     row: number,
-    cellType: "boong" | "ham"
+    cellType: typeof DECK | typeof HOLD
   ) => {
-    const posxios = `${cellType}-${tier}-${row}`;
-    // console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${posxios}`);
+    const position = `${cellType}-${tier}-${row}`;
+    // console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${position}`);
     // console.log("Aaaa", allBayDataGC);
 
     const cellData = allBayDataGC.find(
-      (data) => data.cBay === bay && data.posxios === posxios
+      (data) => data.cBay === bay && data.position === position
     );
     // console.log("Dữ liệu ô đã chọn:", cellData);
     if (cellData) {
-      const { cRow, cTier, cloai } = cellData;
-      // Nếu cloai là "block", không cho phép thao tác
-      if (cloai === "block") {
+      const { cRow, cTier, cLoai } = cellData;
+      // Nếu cLoai là "block", không cho phép thao tác
+      if (cLoai === "block") {
         // console.log(
-        //   `Vị trí ${posxios} bị khóa (cloai === "block"). Không lưu.`
+        //   `Vị trí ${position} bị khóa (cLoai === "block"). Không lưu.`
         // );
         return;
       }
@@ -695,8 +697,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
           foundItem?.poDischarge === rowSelected[counterCnter]?.pod
         ) {
           // console.log("Cntr", rowSelected[counterCnter]?.cntrNo);
-          // const posxios = `${bay}-${cRow}-${cTier}`;
-          // console.log("Vị trí", posxios);
+          // const position = `${bay}-${cRow}-${cTier}`;
+          // console.log("Vị trí", position);
           // Thêm thông tin vào mảng tmpPos
           const cntr = rowSelected[counterCnter]?.cntrNo;
           setTmpPos((prev) => [
@@ -780,7 +782,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           }
           isUpdated = true;
           // console.log(
-          //   `Cập nhật cntrSeq = 1 trong container20 cho vị trí ${posxios}`
+          //   `Cập nhật cntrSeq = 1 trong container20 cho vị trí ${position}`
           // );
         }
 
@@ -837,7 +839,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           }
           isUpdated = true;
           // console.log(
-          //   `Cập nhật cntrSeq = 1 trong container40IncrementedData cho vị trí ${posxios}`
+          //   `Cập nhật cntrSeq = 1 trong container40IncrementedData cho vị trí ${position}`
           // );
         }
 
@@ -883,7 +885,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
         // Hàm kiểm tra trùng lặp trong container20Data và container40Data
         const isDuplicateInContainers = (
-          posxios: string,
+          position: string,
           cRow: string,
           cTier: string,
           isTwoCnt: boolean
@@ -892,7 +894,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             // Nếu là container 20, kiểm tra vị trí với cùng cRow và cTier trong container20
             return container20.some(
               (item) =>
-                item.posxios === posxios &&
+                item.position === position &&
                 item.cBay === bay &&
                 item.cRow === cRow &&
                 item.cTier === cTier
@@ -934,10 +936,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
             // Nếu không tìm thấy cặp bay, kiểm tra trực tiếp trong container40
             return (
-              container20.some((item) => item.posxios === posxios) ||
+              container20.some((item) => item.position === position) ||
               container40.some(
                 (item) =>
-                  item.posxios === posxios &&
+                  item.position === position &&
                   item.cBay === bay &&
                   item.cRow === cRow &&
                   item.cTier === cTier
@@ -948,7 +950,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         // Nếu isFourCnt và vị trí trùng lặp, không lưu
         if (
           isDuplicateInContainers(
-            posxios,
+            position,
             cRow,
             cTier,
             cntStatus[bay]?.isTwoCnt
@@ -956,14 +958,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
         ) {
           // console.log(
           //   isDuplicateInContainers(
-          //     posxios,
+          //     position,
           //     cRow,
           //     cTier,
           //     cntStatus[bay]?.isTwoCnt
           //   )
           // );
 
-          // console.log(`Vị trí ${posxios} đã tồn tại. Không lưu.`);
+          // console.log(`Vị trí ${position} đã tồn tại. Không lưu.`);
           return;
         }
 
@@ -1006,7 +1008,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         } else if (cntStatus[bay]?.isTwoCnt) {
           if (isDuplicateInContainer40(bay, cRow, cTier)) {
             // console.log(
-            //   `Vị trí ${posxios} đã tồn tại trong container40IncrementedData hoặc container40DecrementedData. Không lưu.`
+            //   `Vị trí ${position} đã tồn tại trong container40IncrementedData hoặc container40DecrementedData. Không lưu.`
             // );
             return;
           }
@@ -1018,7 +1020,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         }
       }
     } else {
-      // console.log(`Không có dữ liệu cho Bay ${bay} tại Vị trí ${posxios}`);
+      // console.log(`Không có dữ liệu cho Bay ${bay} tại Vị trí ${position}`);
     }
   };
   // console.log({ tmpPos });
@@ -1066,10 +1068,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
     // Kiểm tra xem ô có nằm trong container20 hoặc container40 không
     const isInContainer20 = container20.some(
-      (item) => item.cBay === bay && item.posxios === cellKey
+      (item) => item.cBay === bay && item.position === cellKey
     );
     const isInContainer40Inc = container40IncrementedData.some(
-      (item) => item.cBay === bay && item.posxios === cellKey
+      (item) => item.cBay === bay && item.position === cellKey
     );
 
     if (isInContainer20 || isInContainer40Inc) {
@@ -1077,10 +1079,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
       // Gán dữ liệu vào form
       const selectedData =
         container20.find(
-          (item) => item.cBay === bay && item.posxios === cellKey
+          (item) => item.cBay === bay && item.position === cellKey
         ) ||
         container40IncrementedData.find(
-          (item) => item.cBay === bay && item.posxios === cellKey
+          (item) => item.cBay === bay && item.position === cellKey
         );
       // console.log(selectedData);
 
@@ -1191,10 +1193,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
     // Kiểm tra xem ô có nằm trong container20 hoặc container40 không
     const isInContainer20 = container20.some(
-      (item) => item.cBay === bay && item.posxios === cellKey
+      (item) => item.cBay === bay && item.position === cellKey
     );
     const isInContainer40Inc = container40IncrementedData.some(
-      (item) => item.cBay === bay && item.posxios === cellKey
+      (item) => item.cBay === bay && item.position === cellKey
     );
 
     if (isInContainer20 || isInContainer40Inc) {
@@ -1207,10 +1209,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
       setContextMenuVisible(false);
     }
   };
-  const deleteFromContainer = (bay: string, posxios: string) => {
+  const deleteFromContainer = (bay: string, position: string) => {
     // Xóa khỏi container20
     setContainer20((prev) =>
-      prev.filter((item) => !(item.cBay === bay && item.posxios === posxios))
+      prev.filter((item) => !(item.cBay === bay && item.position === position))
     );
 
     // Chuyển đổi cBay từ chuỗi sang số, trừ 1, và chuyển lại thành chuỗi
@@ -1220,12 +1222,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
     // Xóa khỏi container40
     setContainer40((prev) =>
       prev.filter(
-        (item) => !(item.cBay === decrementedBay && item.posxios === posxios)
+        (item) => !(item.cBay === decrementedBay && item.position === position)
       )
     );
 
     // console.log(
-    //   `Đã xóa profile tại Bay ${bay} (Key: ${posxios}) và Bay đã chuyển đổi ${decrementedBay}`
+    //   `Đã xóa profile tại Bay ${bay} (Key: ${position}) và Bay đã chuyển đổi ${decrementedBay}`
     // );
   };
 
@@ -1586,7 +1588,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                   Array.from({
                                     length: data.tier,
                                   }).some((_, tierIndex) => {
-                                    const key = `boong-${tierIndex}-${rowIndex}`;
+                                    const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                     return (
                                       selectedDivsMap[selectedBay]?.has(key) ||
                                       blockedDivsMap[selectedBay]?.has(key) ||
@@ -1605,7 +1607,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                   >
                                     {Array.from({ length: data.tier }).map(
                                       (_, tierIndex) => {
-                                        const key = `boong-${tierIndex}-${rowIndex}`;
+                                        const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                         const isSelected =
                                           selectedDivsMap[selectedBay]?.has(
                                             key
@@ -1634,7 +1636,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                           Array.from({
                                             length: data.row,
                                           }).some((_, rowIndex) => {
-                                            const key = `boong-${tierIndex}-${rowIndex}`;
+                                            const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                             return (
                                               selectedDivsMap[selectedBay]?.has(
                                                 key
@@ -1680,7 +1682,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                 selectedBay,
                                                 tierIndex,
                                                 rowIndex,
-                                                "boong"
+                                                DECK
                                               )
                                             }
                                             onMouseUp={handleDragEnd}
@@ -1689,7 +1691,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                 selectedBay,
                                                 tierIndex,
                                                 rowIndex,
-                                                "boong"
+                                                DECK
                                               )
                                             } // Cập nhật vùng tạm khi kéo
                                             onContextMenu={(e) => {
@@ -1737,12 +1739,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                               {container20.some(
                                                 (item) =>
                                                   item.cBay === selectedBay &&
-                                                  item.posxios === key
+                                                  item.position === key
                                               ) ? (
                                                 container20.map(
                                                   (item) =>
                                                     item.cBay === selectedBay &&
-                                                    item.posxios === key && (
+                                                    item.position === key && (
                                                       <>
                                                         <div
                                                           style={{
@@ -1852,12 +1854,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                               ) : container40IncrementedData.some(
                                                   (item) =>
                                                     item.cBay === selectedBay &&
-                                                    item.posxios === key
+                                                    item.position === key
                                                 ) ? (
                                                 container40IncrementedData.map(
                                                   (item) =>
                                                     item.cBay === selectedBay &&
-                                                    item.posxios === key && (
+                                                    item.position === key && (
                                                       <>
                                                         <div
                                                           style={{
@@ -1967,7 +1969,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                               ) : container40DecrementedData.some(
                                                   (item) =>
                                                     item.cBay === selectedBay &&
-                                                    item.posxios === key
+                                                    item.position === key
                                                 ) ? (
                                                 <div
                                                   style={{
@@ -2039,7 +2041,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                           const rowHasSelectedOrBlockedCells = Array.from({
                             length: dataNap.tierNap,
                           }).some((_, tierIndex) => {
-                            const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                            const key = `${COVER}-${tierIndex}-${rowIndex}`;
                             return (
                               selectedDivsMap[selectedBay]?.has(key) ||
                               blockedDivsMap[selectedBay]?.has(key)
@@ -2049,11 +2051,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
                           return rowHasSelectedOrBlockedCells ? (
                             <div
                               className="modal-column"
-                              key={`nap_ham-row-${rowIndex}`}
+                              key={`${COVER}-row-${rowIndex}`}
                             >
                               {Array.from({ length: dataNap.tierNap }).map(
                                 (_, tierIndex) => {
-                                  const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                                  const key = `${COVER}-${tierIndex}-${rowIndex}`;
                                   return (
                                     <div
                                       key={key}
@@ -2085,7 +2087,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                               const rowHasSelectedOrBlockedCells = Array.from({
                                 length: data.tier,
                               }).some((_, tierIndex) => {
-                                const key = `boong-${tierIndex}-${rowIndex}`;
+                                const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                 return (
                                   selectedDivsMap[selectedBay]?.has(key) ||
                                   blockedDivsMap[selectedBay]?.has(key) ||
@@ -2105,7 +2107,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                       dataBay.find((b) => b.bay === selectedBay)
                                         ?.hamTier || 0,
                                   }).map((_, tierIndex) => {
-                                    const key = `ham-${tierIndex}-${rowIndex}`;
+                                    const key = `${HOLD}-${tierIndex}-${rowIndex}`;
                                     const isSelected =
                                       selectedDivsMap[selectedBay]?.has(key);
                                     const isBlocked =
@@ -2145,7 +2147,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                             selectedBay,
                                             tierIndex,
                                             rowIndex,
-                                            "ham"
+                                            HOLD
                                           )
                                         }
                                         onMouseUp={handleDragEnd}
@@ -2154,7 +2156,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                             selectedBay,
                                             tierIndex,
                                             rowIndex,
-                                            "ham"
+                                            HOLD
                                           )
                                         }
                                         className={`modal-cell ${
@@ -2182,12 +2184,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                           {container20.some(
                                             (item) =>
                                               item.cBay === selectedBay &&
-                                              item.posxios === key
+                                              item.position === key
                                           ) ? (
                                             container20.map(
                                               (item) =>
                                                 item.cBay === selectedBay &&
-                                                item.posxios === key && (
+                                                item.position === key && (
                                                   <>
                                                     <div
                                                       style={{
@@ -2290,12 +2292,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                           ) : container40IncrementedData.some(
                                               (item) =>
                                                 item.cBay === selectedBay &&
-                                                item.posxios === key
+                                                item.position === key
                                             ) ? (
                                             container40IncrementedData.map(
                                               (item) =>
                                                 item.cBay === selectedBay &&
-                                                item.posxios === key && (
+                                                item.position === key && (
                                                   <>
                                                     <div
                                                       style={{
@@ -2398,7 +2400,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                           ) : container40DecrementedData.some(
                                               (item) =>
                                                 item.cBay === selectedBay &&
-                                                item.posxios === key
+                                                item.position === key
                                             ) ? (
                                             <div
                                               style={{

@@ -12,7 +12,7 @@ import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
-  addListContainerExport,
+  createListContainerExport,
   deleteListContainerExport,
   getLkhh,
   updateListContainerExport,
@@ -31,13 +31,14 @@ import {
   getPORTCDTable,
   getTransitMode,
 } from "@/services/selectTableApi";
+import { excelUtils } from "@/utils/client/excelUtils";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Modal, Row } from "antd";
+import { Button, Col, Form, Modal, Row, Upload } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -46,7 +47,11 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import {
+  AiOutlineExport,
+  AiOutlineImport,
+  AiOutlineLoading3Quarters,
+} from "react-icons/ai";
 import { toast } from "react-toastify";
 const ProductManifest: React.FC = () => {
   // Translations
@@ -66,6 +71,10 @@ const ProductManifest: React.FC = () => {
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
+  const [localSztpOptions, setLocalSztpOptions] = useState<
+    { oprCD: string; localSztp: string }[]
+  >([]); // Lưu toàn bộ danh sách localSztp
+
   const [fe] = useState([
     { value: "F", label: "Full" },
     { value: "E", label: "Empty" },
@@ -314,7 +323,23 @@ const ProductManifest: React.FC = () => {
         newErrors.push("cWeight");
         isValid = false;
       }
-
+      // Apply validation checks
+      if (!validateField(t("dMethodCD"), data.dMethodCD, true)) {
+        newErrors.push("dMethodCD");
+        isValid = false;
+      } // Apply validation checks
+      if (!validateField(t("transistCD"), data.transistCD, true)) {
+        newErrors.push("transistCD");
+        isValid = false;
+      }
+      if (!validateField(t("feType"), data.status, true)) {
+        newErrors.push("status");
+        isValid = false;
+      }
+      if (!validateField(t("cjModeCD"), data.cjModeCD, true)) {
+        newErrors.push("cjModeCD");
+        isValid = false;
+      }
       setValidationErrors(newErrors);
 
       setRowStatus((prevStatus) =>
@@ -345,9 +370,6 @@ const ProductManifest: React.FC = () => {
   }, [validationErrors]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
-  const [localSztpOptions, setLocalSztpOptions] = useState<
-    { oprCD: string; localSztp: string }[]
-  >([]); // Lưu toàn bộ danh sách localSztp
 
   useEffect(() => {
     const fetchInitialLocalSztp = async () => {
@@ -433,7 +455,7 @@ const ProductManifest: React.FC = () => {
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
         try {
           // Lấy danh sách localSztp dựa trên giá trị mới của oprCD
-          const options = await newValue;
+          const options = await fetchFilteredLocalSZPTOptions(newValue);
           const localSztp = options.length > 0 ? options[0] : null; // Take the first localSztp as default
 
           if (options.length === 0) {
@@ -556,34 +578,6 @@ const ProductManifest: React.FC = () => {
     [fetchFilteredLocalSZPTOptions, rowData]
   );
 
-  const onCellEditingStarted = async (params: any) => {
-    try {
-      const rowIndex = params.rowIndex; // Xác định hàng hiện tại
-      const oprCD = params.data.oprCD; // Lấy giá trị oprCD của hàng hiện tại
-
-      if (!oprCD) {
-        setRowOptions((prev) => ({ ...prev, [rowIndex]: [] }));
-        return;
-      }
-
-      // Gọi hàm fetch với cache
-      const options = await fetchFilteredLocalSZPTOptions(oprCD);
-      // Cập nhật tùy chọn cho hàng hiện tại
-      setRowOptions((prev) => {
-        const updatedOptions = { ...prev, [rowIndex]: options };
-
-        // Dừng chỉnh sửa ngay sau khi cập nhật
-        params.api.refreshCells({
-          rowNodes: [params.node],
-          columns: ["localSztp"], // Cột có liên quan
-        });
-
-        return updatedOptions;
-      });
-    } catch (error) {
-      console.error("Lỗi khi xử lý onCellEditingStarted:", error);
-    }
-  };
   useEffect(() => {
     const loadRowOptions = () => {
       const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
@@ -696,7 +690,9 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "status",
-        headerName: t("feType"),
+        headerName:
+          t("feType") + (validationErrors.includes("status") ? " ⚠️" : ""),
+        headerClass: "header-with-asterisk",
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -706,6 +702,10 @@ const ProductManifest: React.FC = () => {
           const found = fe.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("status")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "cWeight",
@@ -755,13 +755,18 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "cjModeCD",
-        // headerClass: "header-with-asterisk",
-        headerName: t("cjModeCD"),
+        headerClass: "header-with-asterisk",
+        headerName:
+          t("cjModeCD") + (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: modeOptions,
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("cjModeCD")
+            ? { border: "1px solid orange" }
+            : null,
         valueFormatter: (params) => {
           const found = modeOptions.find((item) => item.value === params.value);
           return found ? found.label : params.value;
@@ -769,8 +774,10 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "dMethodCD",
-        // headerClass: "header-with-asterisk",
-        headerName: t("dMethodCD"),
+        headerClass: "header-with-asterisk",
+        headerName:
+          t("dMethodCD") +
+          (validationErrors.includes("dMethodCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -782,6 +789,10 @@ const ProductManifest: React.FC = () => {
           );
           return found ? found.label : params.value;
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("dMethodCD")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "cusCD",
@@ -876,6 +887,7 @@ const ProductManifest: React.FC = () => {
       { field: "sttMnf", headerName: t("sttMnf"), editable: true },
       {
         field: "transistCD",
+        headerClass: "header-with-asterisk",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: transitMode,
@@ -884,8 +896,14 @@ const ProductManifest: React.FC = () => {
           const found = transitMode.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
-        headerName: t("transistCD"),
+        headerName:
+          t("transistCD") +
+          (validationErrors.includes("transistCD") ? " ⚠️" : ""),
         editable: true,
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("transistCD")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "terminalCD",
@@ -1002,7 +1020,7 @@ const ProductManifest: React.FC = () => {
                 Object.entries(row).filter(([, value]) => value !== null)
               ) as dtoMnfLd;
               delete filteredRow.unitKey; // Không gửi unitKey lên server
-              await addListContainerExport(filteredRow);
+              await createListContainerExport(filteredRow);
             })
           );
           toast.success(
@@ -1133,7 +1151,6 @@ const ProductManifest: React.FC = () => {
           if (data.id) {
             // Xóa thông qua API nếu có id
             await deleteListContainerExport(data.id);
-            fetchDataCus();
           }
           // Remove from `rowData` by `unitKey`
           const index = remainingRows.findIndex(
@@ -1167,6 +1184,57 @@ const ProductManifest: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+  const handleExport = () => {
+    excelUtils.exportToExcelSimple({
+      columns: columnDefs, // Pass column definitions
+      data: rowData, // Pass table data
+      fileName: "OOGContainerHandoverRecord.xlsx",
+      decorated: true, // Enable decoration (color for table)
+    });
+  };
+  const handleImportToAdd = useCallback(
+    async (file: File) => {
+      if (!file) {
+        toast.warning("Please select a file to import.");
+        return;
+      }
+
+      try {
+        await excelUtils.importToAdd({
+          file, // Pass the file directly
+          columns: columnDefs, // Use columnDefs from state
+          existingData: rowData, // Use rowData from state
+          onSuccess: (newData: any[]) => {
+            setRowData((prevData) => [
+              ...prevData,
+              ...newData.map((row) => ({
+                ...row,
+                shipKey: selectedShipKey,
+              })),
+            ]); // enable to add data
+            // setRowData(newData); // enable to replace all data
+            // Append the new data to editedRows
+            setEditedRows((prevEditedRows) => [
+              ...prevEditedRows,
+              ...newData.map((row) => ({
+                ...row,
+                shipKey: selectedShipKey,
+              })),
+            ]);
+            toast.success(`${newData.length} rows imported successfully.`);
+          },
+          onError: (error: Error) => {
+            console.error("Error importing file:", error);
+            toast.error("Failed to import data. Please check the file format.");
+          },
+        });
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        toast.error("An unexpected error occurred during import.");
+      }
+    },
+    [columnDefs, rowData]
+  );
   usePasteHandler(
     () => rowData, // Hàm lấy dữ liệu hiện tại
     (newData) => {
@@ -1325,12 +1393,86 @@ const ProductManifest: React.FC = () => {
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
               />
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-                rowSelected={rowSelected}
-              />
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: "12px",
+                }}
+                className=""
+              >
+                <Button
+                  className="btn-add"
+                  type="primary"
+                  style={{
+                    padding: "18px",
+                    border: "1px solid #5DC9EF",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    textTransform: "uppercase",
+                    backgroundColor: "white",
+                    color: "#5DC9EF",
+                  }}
+                  onClick={handleExport}
+                  onMouseEnter={(e) => {
+                    const icon = e.currentTarget.querySelector("svg");
+                    if (icon) icon.style.color = "white";
+                  }}
+                  onMouseLeave={(e) => {
+                    const icon = e.currentTarget.querySelector("svg");
+                    if (icon) icon.style.color = "#EFB008";
+                  }}
+                >
+                  <AiOutlineExport color="#EFB008" size={20} />{" "}
+                  {t("exportExcel")}
+                </Button>
+
+                <Upload
+                  accept=".xlsx, .xls"
+                  showUploadList={false}
+                  beforeUpload={(file) => {
+                    handleImportToAdd(file);
+                    return false;
+                  }}
+                >
+                  <Button
+                    className="btn-add"
+                    type="primary"
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #5DC9EF",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      textTransform: "uppercase",
+                      backgroundColor: "white",
+                      color: "#5DC9EF",
+                    }}
+                    onMouseEnter={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "white";
+                    }}
+                    onMouseLeave={(e) => {
+                      const icon = e.currentTarget.querySelector("svg");
+                      if (icon) icon.style.color = "#39BF2D";
+                    }}
+                  >
+                    <AiOutlineImport color="#39BF2D" size={20} />{" "}
+                    {t("importExcel")}
+                  </Button>
+                </Upload>
+
+                <div
+                  style={{ height: "37px" }}
+                  className="vertical-divider"
+                ></div>
+
+                <ActionButtons
+                  onAdd={addRow}
+                  onDelete={deleteRow}
+                  onSave={onSave}
+                  rowSelected={rowSelected}
+                />
+              </div>
             </div>
 
             <AgGridComponent
@@ -1338,7 +1480,6 @@ const ProductManifest: React.FC = () => {
               columnDefs={columnDefs}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
-              onCellEditingStarted={onCellEditingStarted}
               gridRef={gridRef}
               maxRowsVisible={15}
             />

@@ -6,11 +6,13 @@ import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
 import LayoutContent from "@/components/layoutContent";
+import Loading from "@/components/LoadingPage";
 import DefinitionChooseShip from "@/components/modalDefinitionShip";
 import {
   selectShipData,
   updateShipData,
 } from "@/lib/store/slices/shipDataSlice";
+import { BayDesign } from "@/model/enums";
 import { ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
@@ -32,9 +34,8 @@ import { PiRectangleDashedDuotone } from "react-icons/pi";
 import { TbLockFilled } from "react-icons/tb";
 import { TiDelete } from "react-icons/ti";
 import { useDispatch, useSelector } from "react-redux";
-import "./index.scss";
 import { toast } from "react-toastify";
-import { BayDesgin } from "@/model/enums";
+import "./index.scss";
 
 interface SavedData {
   cBay: string;
@@ -56,13 +57,14 @@ function ShipDesign() {
   const data = { row: 24, tier: 17 };
   const dataNap = { rowNap: 118, tierNap: 2 };
   const [dataBay, setDataBay] = useState<BayData[]>([]);
-  const { DECK, COVER, HOLD } = BayDesgin;
+  const { DECK, COVER, HOLD } = BayDesign;
   const options: Option[] = [
     { label: "Boong", value: DECK },
     { label: "Hầm", value: HOLD },
     { label: "Nắp Hầm", value: COVER },
   ];
   const [blockedDivs, setBlockedDivs] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(false); // Thêm state loading
   const [selectedBay, setSelectedBay] = useState<string>(
     dataBay[0]?.bayAmount || ""
   );
@@ -99,10 +101,13 @@ function ShipDesign() {
     try {
       if (shipData.shipData?.shipCD) {
         setShipCD(shipData.shipData.shipCD);
+        const response = await getShipDesign(shipData.shipData?.shipCD || "");
+        setLoadedBays([]);
+        setShipDesignData([]);
+        setInitialBayData([]);
+        setDataBay(response.data);
+        setSelectedBay(response.data[0]?.bayAmount || "");
       }
-      const response = await getShipDesign(shipData.shipData?.shipCD || "");
-      setDataBay(response.data);
-      setSelectedBay(response.data[0]?.bayAmount || "");
     } catch (error) {
       console.log(error);
     }
@@ -141,7 +146,7 @@ function ShipDesign() {
   };
   useEffect(() => {
     fetchBayDetail(selectedBay);
-  }, [selectedBay, shipDesignData]);
+  }, [selectedBay, shipDesignData, shipCD]);
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
   const handleChange = (checkedValues: Option[]) => {
     setSelectedValues(checkedValues); // Update selected values based on options
@@ -188,60 +193,6 @@ function ShipDesign() {
       }
     }, 0);
   };
-  // Helper function to load data from localStorage and update states
-  const loadBayData = () => {
-    const selectedBayData = shipDesignData.filter(
-      (data) => data.cBay === selectedBay
-    );
-
-    setSelectedDivs(
-      new Set(
-        selectedBayData
-          .filter(
-            (data) =>
-              data.cLoai === DECK || data.cLoai === HOLD || data.cLoai === COVER
-          )
-          .map((data) => data.position)
-      )
-    );
-
-    setBlockedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cLoai === "block")
-          .map((data) => data.position)
-      )
-    );
-
-    setDangeredDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cCntDg)
-          .map((data) => data.position)
-      )
-    );
-
-    setHighedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cCntHc)
-          .map((data) => data.position)
-      )
-    );
-
-    setSnowedDivs(
-      new Set(
-        selectedBayData
-          .filter((data) => data.cntRf)
-          .map((data) => data.position)
-      )
-    );
-  };
-
-  // Call loadBayData on component mount and whenever `selectedBay` changes
-  useEffect(() => {
-    loadBayData();
-  }, [selectedBay]);
 
   const [copiedData, setCopiedData] = useState<SavedData[]>([]); // State to store copied data
 
@@ -289,11 +240,12 @@ function ShipDesign() {
     );
 
     updatedData.push(...newData);
+
     setShipDesignData(updatedData);
 
     console.log("Data pasted into bay:", selectedBay, newData);
     message.success("Data pasted successfully.");
-    loadBayData();
+    updateBayState(selectedBay, updatedData);
     updateBayConfigurations(shipDesignData);
   };
 
@@ -557,7 +509,7 @@ function ShipDesign() {
   const handleSave = async () => {
     if (!validateInputs()) return; // Stop if validation fails
     const DesignData = saveBayData(shipDesignData);
-
+    localStorage.setItem("ship-design-main", JSON.stringify(DesignData));
     const baysToAdd: any = [];
     const baysToUpdate: any = [];
 
@@ -579,17 +531,17 @@ function ShipDesign() {
           fetchedBayData.length === initialBay.fetchedBayData.length;
         console.log("isSameLength", isSameLength);
         if (!isSameLength) {
-          baysToUpdate.push({ bayAmount: bay.cBay, fetchedBayData: [bay] });
+          baysToUpdate.push(bay);
         }
       }
     });
 
-    console.log("Bays to add:", baysToAdd);
-    console.log("Bays to update:", baysToUpdate);
-    // localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
-    console.log("Added Bays:", addedBays);
-    console.log("Edited Bays:", editedBays);
-    console.log("Deleted Bays:", deletedBays);
+    // console.log("Bays to add:", baysToAdd);
+    // console.log("Bays to update:", baysToUpdate);
+    // // localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
+    // console.log("Added Bays:", addedBays);
+    // console.log("Edited Bays:", editedBays);
+    // console.log("Deleted Bays:", deletedBays);
     try {
       const dataBayAmount: any = {
         bays: addedBays,
@@ -606,7 +558,7 @@ function ShipDesign() {
       const dataUpdateBayDesgin: any = {
         bays: baysToUpdate,
       };
-
+      setLoading(true);
       if (dataBayAmount.bays.length > 0) {
         await addShipDesign(shipCD, dataBayAmount);
         setAddedBays([]);
@@ -627,7 +579,7 @@ function ShipDesign() {
         toast.success("Thêm bay mới thành công.");
       }
 
-      if (baysToUpdate.length > 0) {
+      if (baysToUpdate.length >= 0) {
         await updateBayDesign(shipCD, dataUpdateBayDesgin);
         toast.success("Cập nhật bay thành công.");
       }
@@ -637,6 +589,8 @@ function ShipDesign() {
       fetchBayDetail(dataBay[0]?.bayAmount || "");
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
     // Reset lists after saving
 
@@ -1681,6 +1635,9 @@ function ShipDesign() {
         }
         content2={
           <div className="scroll-container">
+            {loading && (
+              <Loading fullscreen={true} message="Saving ship design..." />
+            )}
             <div className="position_top_or_bottom">
               <div>
                 {Array.from({ length: data.row }).map((_, rowIndex) => (
@@ -1827,7 +1784,9 @@ function ShipDesign() {
                                 onMouseUp={handleMouseUp}
                                 className={`item1 ${
                                   tempSelectedDivs.has(key)
-                                    ? "temp-selected"
+                                    ? `temp-selected ${
+                                        isDelete ? "delete-active" : ""
+                                      }` // Vùng tạm thời
                                     : blockedDivs.has(key)
                                     ? "blocked"
                                     : selectedDivs.has(key)
