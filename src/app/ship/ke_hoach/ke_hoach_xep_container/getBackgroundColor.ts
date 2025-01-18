@@ -1,3 +1,4 @@
+import { BayDesign } from "@/model/enums";
 import { SavedData, SavedDataGC } from "./Bay";
 
 interface BlockData {
@@ -8,7 +9,7 @@ interface BlockData {
 
 export const getBackgroundColor = (
   bay: string,
-  posxios: string,
+  position: string,
   container20: SavedData[],
   container40IncrementedData: SavedDataGC[],
   container40DecrementedData: SavedDataGC[],
@@ -18,7 +19,7 @@ export const getBackgroundColor = (
     bay: string;
     tier: number;
     row: number;
-    type: "boong" | "ham";
+    type: BayDesign.DECK | BayDesign.HOLD;
   }[] // Thêm `type` để nhận biết
 ): string => {
   // Hằng số màu
@@ -32,7 +33,7 @@ export const getBackgroundColor = (
   // Kiểm tra nếu ô nằm trong vùng kéo chọn tạm thời
   const isTemporarySelected = temporarySelection?.some(
     (cell) =>
-      cell.bay === bay && `${cell.type}-${cell.tier}-${cell.row}` === posxios // Tạo `posxios` tương ứng
+      cell.bay === bay && `${cell.type}-${cell.tier}-${cell.row}` === position // Tạo `position` tương ứng
   );
   if (isTemporarySelected) {
     return TEMPORARY_SELECTION_COLOR; // Màu nền cho vùng kéo chọn
@@ -40,7 +41,7 @@ export const getBackgroundColor = (
 
   // Kiểm tra trong container20
   const container20Item = container20.find(
-    (item) => item.cBay === bay && item.posxios === posxios
+    (item) => item.cBay === bay && item.position === position
   );
   if (container20Item) {
     const blockColor = blockData.find(
@@ -55,7 +56,7 @@ export const getBackgroundColor = (
 
   // Kiểm tra trong container40IncrementedData
   const incrementedItem = container40IncrementedData.find(
-    (item) => item.cBay === bay && item.posxios === posxios
+    (item) => item.cBay === bay && item.position === position
   );
   if (incrementedItem) {
     const blockColor = blockData.find(
@@ -70,7 +71,7 @@ export const getBackgroundColor = (
 
   // Kiểm tra trong container40DecrementedData
   const decrementedItem = container40DecrementedData.find(
-    (item) => item.cBay === bay && item.posxios === posxios
+    (item) => item.cBay === bay && item.position === position
   );
   if (decrementedItem) {
     // const blockColor = blockData.find(

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
-import { getModalVessel } from "@/services/om/api";
+import { getModalVessel2 } from "@/services/om/api";
 import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import type { InputProps } from "antd";
@@ -10,12 +10,12 @@ import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
+import { MdChangeCircle } from "react-icons/md";
 import { toast } from "react-toastify";
 import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
-import { MdChangeCircle } from "react-icons/md";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: dtoVesselSchedule) => void;
@@ -28,11 +28,13 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
   const [inputValue, setInputValue] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
+  const [rowDataTab2, setRowDataTab2] = useState<dtoVesselSchedule[]>([]);
+  const [loading, setLoading] = useState(false); // Thêm state loading
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
-      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
+      (document.getElementById("filter-text-boxss") as HTMLInputElement).value
     );
   }, []);
 
@@ -46,12 +48,18 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
 
   const fetchDataCus = useCallback(async () => {
     try {
+      setLoading(true); // Bật trạng thái loading
       const searchFilter: any = [];
-      const res = await getModalVessel(searchFilter);
+      const res = await getModalVessel2(searchFilter, true);
+      const res2 = await getModalVessel2(searchFilter, false);
       const allData = res.data.data; // Retrieve all data
+      const allData2 = res2.data.data; // Retrieve all data
       setRowData(allData);
+      setRowDataTab2(allData2);
     } catch (error: any) {
       toast.error(error.response.data);
+    } finally {
+      setLoading(false); // Tắt trạng thái loading
     }
   }, []);
 
@@ -176,6 +184,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
             maxRowsVisible={8}
             rowSelection="single"
             onRowDoubleClicked={handleDoubleClick}
+            loading={loading} // Truyền trạng thái loading
           />
         </>
       ),
@@ -183,7 +192,19 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
     {
       key: "2",
       label: t("tabDeparting"),
-      children: "Content of Tab Pane 2",
+      children: (
+        <>
+          <AgGridComponent
+            rowData={rowDataTab2}
+            columnDefs={columnDefs}
+            gridRef={gridRef}
+            maxRowsVisible={8}
+            rowSelection="single"
+            onRowDoubleClicked={handleDoubleClick}
+            loading={loading} // Truyền trạng thái loading
+          />
+        </>
+      ),
     },
   ];
 
@@ -234,7 +255,7 @@ const InputShip: React.FC<InputShipProps> = ({ onSelectShip, disabled }) => {
           <div className="modal-container__search">
             <InputSearch
               placeholder={t("search")}
-              id="filter-text-boxs"
+              id="filter-text-boxss"
               onInput={onFilterTextBoxChanged}
             />
           </div>

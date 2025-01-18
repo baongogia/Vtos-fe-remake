@@ -30,12 +30,13 @@ import {
   getPORTCDTable,
   getTransitMode,
 } from "@/services/selectTableApi";
+import { excelUtils } from "@/utils/client/excelUtils";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, InputNumber, Modal, Radio, Row } from "antd";
+import { Button, Col, Form, InputNumber, Modal, Radio, Row, Upload } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -88,7 +89,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [selectedValue, setSelectedValue] = useState<string>("");
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -97,9 +97,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [data] = useState([
-    { code: "F", value: "Full" },
-    { code: "E", value: "Empty" },
+  const [fe] = useState([
+    { value: "F", label: "Full" },
+    { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
     { value: "L", label: "Hàng nội" },
@@ -128,6 +128,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]);
+  const isActionRef = useRef("");
   const fetchAllOptions = useCallback(async () => {
     try {
       const oprCd = await getOPR();
@@ -198,28 +199,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       console.error("Error fetching data:", error);
     }
   }, []);
-
-  const fetchOptions = useCallback(async (selectedValue: string) => {
-    try {
-      if (!selectedValue) {
-        return;
-      }
-      const searchFilter: any = [];
-      if (selectedValue)
-        searchFilter.push({
-          key: "oprCD",
-          type: FilterOperationType.IContains,
-          value: selectedValue,
-        });
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
-  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
-
   useEffect(() => {
     const fetchInitialLocalSztp = async () => {
       try {
@@ -341,13 +320,18 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           cjMode
         );
         const data = res.data.data.data;
-        if (data.length <= 0) {
-          toast.warning(mes("nofind"));
-        } else {
-          toast.success(mes("successs"));
-        }
         setRowData(data);
         setrowDataTemp(data);
+        if (isActionRef.current !== "action") {
+          if (data.length <= 0) {
+            toast.warning(mes("nofind")); // Không tìm thấy
+          } else {
+            toast.success(mes("successs")); // Tải dữ liệu thành công
+          }
+        }
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        setChangedValues([]);
         setContCount(res.data.sumCont);
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
@@ -358,6 +342,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = shipKey;
+    isActionRef.current = "";
     fetchData(
       shipKeyFromForm,
       values.contType,
@@ -694,8 +679,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -753,19 +737,11 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         field: "status",
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
-          values: data, // Sử dụng code để lưu trữ
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
-            // Dừng chế độ chỉnh sửa khi giá trị được chọn
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
+          values: fe, // Sử dụng code để lưu trữ
         },
         valueFormatter: (params) => {
-          const found = data.find((item) => item.code === params.value);
-          return found ? found.value : params.value; // Hiển thị value tương ứng
+          const found = fe.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
         headerClass: "header-with-asterisk",
       },
@@ -781,8 +757,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -804,8 +779,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -828,8 +802,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -888,8 +861,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             : null, // Trả về null nếu không có lỗi
         cellEditorParams: {
           values: modeOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -916,8 +888,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: methodOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -951,8 +922,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: cargoOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -1005,8 +975,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: hangNoiNgoaiOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -1048,8 +1017,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: transitMode,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -1076,8 +1044,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: dmgOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
+          onValueChange: () => {
             // Dừng chế độ chỉnh sửa khi giá trị được chọn
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
@@ -1093,7 +1060,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     ],
     [
       t,
-      data,
+      fe,
       oprOptions,
       duplicateCusIDs,
       validationErrors,
@@ -1148,21 +1115,9 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       }
 
       // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
-      const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
         (row) => !rowDataTemp.some((existing) => existing.cntrNo === row.cntrNo)
       );
-
-      const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.cntrNo === row.cntrNo
-        );
-        if (isUpdated && !updatedRowIds.has(row.cntrNo)) {
-          updatedRowIds.add(row.cntrNo);
-          return true;
-        }
-        return false;
-      });
 
       try {
         // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
@@ -1178,11 +1133,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
             )
           );
           return; // Dừng lại nếu có lỗi
-        }
-        if (validationErrors.length > 0) {
-          console.log(validationErrors);
-          toast.warning(`Sữa lỗi ${validationErrors} trước khi lưu`);
-          return;
         }
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
@@ -1204,7 +1154,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
         }
 
         // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
+        if (changedValues.length > 0) {
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {
@@ -1218,7 +1168,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           );
           setChangedValues([]);
           toast.success(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: changedValues.length })
           );
         }
 
@@ -1230,8 +1180,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               : row
           )
         );
+        isActionRef.current = "action";
         setEditedRows([]);
         setDuplicateCusIDs([]);
+        setChangedValues([]);
         fetchData(shipKey);
       } catch (error: any) {
         const errorMessage =
@@ -1265,6 +1217,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
       const newRows: dtoMnfLd[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
+          unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
           quantity: 0,
           blNo: "",
           cntrNo: "",
@@ -1332,18 +1285,30 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deleteListContainerExport(data.id); // Xóa từng khách hàng dựa trên cusID
+            // Xóa thông qua API nếu có id
+            await deleteListContainerExport(data.id);
+            fetchData();
           }
+          // Remove from `rowData` by `unitKey`
+          const index = remainingRows.findIndex(
+            (row) => row.unitKey === data.unitKey
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+
+          // Remove from `editedRows` by `unitKey`
+          setEditedRows((prevEditedRows) =>
+            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          );
         }
-        const remainingRows = rowData.filter(
-          (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
-        );
+        isActionRef.current = "action";
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchData(shipKey);
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -1352,8 +1317,44 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, fetchData, shipKey]);
+  }, [rowData, mes]);
+  const handleExport = () => {
+    excelUtils.exportToExcelSimple({
+      columns: columnDefs, // Pass column definitions
+      data: rowData, // Pass table data
+      fileName: "danhsachcontainerxuattau.xlsx",
+      decorated: true, // Enable decoration
+    });
+  };
+  const handleImportToAdd = useCallback(
+    async (file: File) => {
+      if (!file) {
+        toast.warning("Please select a file to import.");
+        return;
+      }
 
+      try {
+        await excelUtils.importToAdd({
+          file, // Pass the file directly
+          columns: columnDefs, // Use columnDefs from state
+          existingData: rowData, // Use rowData from state
+          onSuccess: (newData: any[]) => {
+            setRowData((prevData) => [...prevData, ...newData]); // enable to add data
+            // setRowData(newData); // enable to replace all data
+            toast.success(`${newData.length} rows imported successfully.`);
+          },
+          onError: (error: Error) => {
+            console.error("Error importing file:", error);
+            toast.error("Failed to import data. Please check the file format.");
+          },
+        });
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        toast.error("An unexpected error occurred during import.");
+      }
+    },
+    [columnDefs, rowData]
+  );
   if (!isClient) {
     return null;
   }
@@ -1603,6 +1604,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                       backgroundColor: "white",
                       color: "#5DC9EF",
                     }}
+                    onClick={handleExport}
                     onMouseEnter={(e) => {
                       const icon = e.currentTarget.querySelector("svg");
                       if (icon) icon.style.color = "white";
@@ -1616,30 +1618,40 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                     {t("exportExcel")}
                   </Button>
 
-                  <Button
-                    className="btn-add"
-                    type="primary"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                      backgroundColor: "white",
-                      color: "#5DC9EF",
-                    }}
-                    onMouseEnter={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "white";
-                    }}
-                    onMouseLeave={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "#39BF2D";
+                  <Upload
+                    accept=".xlsx, .xls"
+                    showUploadList={false}
+                    beforeUpload={(file) => {
+                      handleImportToAdd(file);
+                      return false;
                     }}
                   >
-                    <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                    {t("importExcel")}
-                  </Button>
+                    <Button
+                      className="btn-add"
+                      type="primary"
+                      style={{
+                        padding: "18px",
+                        border: "1px solid #5DC9EF",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        textTransform: "uppercase",
+                        backgroundColor: "white",
+                        color: "#5DC9EF",
+                      }}
+                      onMouseEnter={(e) => {
+                        const icon = e.currentTarget.querySelector("svg");
+                        if (icon) icon.style.color = "white";
+                      }}
+                      onMouseLeave={(e) => {
+                        const icon = e.currentTarget.querySelector("svg");
+                        if (icon) icon.style.color = "#39BF2D";
+                      }}
+                    >
+                      <AiOutlineImport color="#39BF2D" size={20} />{" "}
+                      {t("importExcel")}
+                    </Button>
+                  </Upload>
+
                   <div
                     style={{ height: "37px" }}
                     className="vertical-divider"

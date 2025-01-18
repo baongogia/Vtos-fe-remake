@@ -43,6 +43,7 @@ interface AgGridComponentProps {
   headerHeight?: any;
   sideBar?: any;
   onGridReady?: (params: any) => void; // Thêm prop onGridReady
+  loading?: boolean; // Prop để quản lý trạng thái loading
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -62,7 +63,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   pinnedBottomRowData = [],
   headerHeight,
   sideBar = {},
-  onGridReady,
+  loading = false, // Prop để quản lý trạng thái loading
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -72,16 +73,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   useEffect(() => {
     setTotalRows(rowData.length);
   }, [rowData]);
-
+  // Quản lý trạng thái loading khi nhận props mới
   const [startCell, setStartCell] = useState<{
     rowIndex: number;
     colField: string;
   } | null>(null);
-  // const [endCell, setEndCell] = useState<{
-  //   rowIndex: number;
-  //   colField: string;
-  // } | null>(null);
-
+  // Xử lý sự kiện Grid Ready
   // Hàm xử lý sự kiện chuột được nhấn xuống trên ô
   const handleMouseDown = (event: any) => {
     // Kiểm tra xem sự kiện có chứa thông tin về rowIndex và colField hay không
@@ -323,6 +320,16 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     return [sttColumn, ...columnDefs];
   }, [columnDefs]);
 
+  const overlayLoadingTemplate = `
+  <div class="containerr">
+    <div class="loading-wave">
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+      <div class="loading-bar"></div>
+    </div>
+  </div>
+`;
   const rowHeight = 36;
 
   const gridHeight = useMemo(() => {
@@ -371,7 +378,11 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           pinnedBottomRowData={pinnedBottomRowData}
           animateRows={true}
           sideBar={sideBar}
-          onGridReady={onGridReady}
+          onGridReady={(params) => {
+            if (loading) params.api.showLoadingOverlay();
+            else params.api.hideOverlay();
+          }}
+          overlayLoadingTemplate={overlayLoadingTemplate} // Updated loading template
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(
             "Nodata"
           )}</span>`} // Thêm nội dung khi không có dữ liệu

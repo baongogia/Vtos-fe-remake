@@ -36,7 +36,7 @@ const ChooseShip: React.FC<InputShipProps> = ({
   const [hasFlipped, setHasFlipped] = useState(false);
   const [activeTabKey, setActiveTabKey] = useState("1");
   const dispatch = useDispatch();
-
+  
   const handleDoubleClick = () => {
     const selectedNode = gridRef.current?.api.getSelectedNodes()?.[0];
     if (selectedNode && onSelectShip) {

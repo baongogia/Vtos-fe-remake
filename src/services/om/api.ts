@@ -263,6 +263,9 @@ export const addListContExportTab2 = (data: dtoMnfLd) => {
 export const updateListContainerExport = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/lkhh/${id}`, data);
 };
+export const createListContainerExport = (data: dtoMnfLd) => {
+  return api.post(`/v1/om/lkhh`, data);
+};
 
 export const deleteListContainerExport = (id: string) => {
   return api.delete(`/v1/om/mnf-ld/${id}`);
@@ -324,7 +327,21 @@ export const getModalVessel = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/all-vessel-schedule?${queryString}`);
 };
-
+export const getModalVessel2 = (
+  searchFilter = [],
+  isBeforeArrive: boolean,
+  shipYear?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/list-vessel-selected?${queryString}`;
+  if (isBeforeArrive !== undefined) {
+    url += `&isBeforeArrive=${isBeforeArrive}`;
+  }
+  if (shipYear !== undefined) {
+    url += `&shipYear=${JSON.stringify(shipYear)}`;
+  }
+  return api.get(url);
+};
 export const getOneCntrDetails = (id: string) => {
   return api.get(`/v1/om/all-cntr-detail/${id}`);
 };

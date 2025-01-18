@@ -8,16 +8,17 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
+import { BayDesign } from "@/model/enums";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
-  cloai: string;
+  cLoai: string;
   cRow: string;
   cTier: string;
-  posxios: string;
-  DG?: boolean;
-  HI?: boolean;
-  RF?: boolean;
+  position: string;
+  cCntDg?: boolean;
+  cCntHc?: boolean;
+  cntRf?: boolean;
 }
 
 export interface SavedDataGC extends SavedData {
@@ -79,7 +80,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
     { id: "KRINC", bgColor: "#408080" },
     { id: "HKHKG", bgColor: "#FF8000" },
   ];
-
+  const { DECK, COVER, HOLD } = BayDesign;
   // Tòa độ của tất cat bay
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
@@ -127,7 +128,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
     const tempSnowedDivsMap: { [bay: string]: Set<string> } = {};
 
     filteredBayData.forEach((data) => {
-      const { cBay, cloai, posxios, DG, HI, RF } = data;
+      const { cBay, cLoai, position, cCntDg, cCntHc, cntRf } = data;
 
       if (!tempSelectedDivsMap[cBay]) tempSelectedDivsMap[cBay] = new Set();
       if (!tempBlockedDivsMap[cBay]) tempBlockedDivsMap[cBay] = new Set();
@@ -135,20 +136,20 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
       if (!tempHighedDivsMap[cBay]) tempHighedDivsMap[cBay] = new Set();
       if (!tempSnowedDivsMap[cBay]) tempSnowedDivsMap[cBay] = new Set();
 
-      if (cloai === "boong" || cloai === "ham" || cloai === "nap_ham") {
-        tempSelectedDivsMap[cBay].add(posxios);
+      if (cLoai === DECK || cLoai === HOLD || cLoai === COVER) {
+        tempSelectedDivsMap[cBay].add(position);
       }
-      if (cloai === "block") {
-        tempBlockedDivsMap[cBay].add(posxios);
+      if (cLoai === "block") {
+        tempBlockedDivsMap[cBay].add(position);
       }
-      if (DG) {
-        tempDangeredDivsMap[cBay].add(posxios);
+      if (cCntDg) {
+        tempDangeredDivsMap[cBay].add(position);
       }
-      if (HI) {
-        tempHighedDivsMap[cBay].add(posxios);
+      if (cCntHc) {
+        tempHighedDivsMap[cBay].add(position);
       }
-      if (RF) {
-        tempSnowedDivsMap[cBay].add(posxios);
+      if (cntRf) {
+        tempSnowedDivsMap[cBay].add(position);
       }
     });
 
@@ -267,7 +268,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                           const tierHasSelectedOrBlockedCells = Array.from({
                             length: data.tier,
                           }).some((_, tierIndex) => {
-                            const key = `boong-${tierIndex}-${rowIndex}`;
+                            const key = `${DECK}-${tierIndex}-${rowIndex}`;
                             return (
                               selectedDivsMap[selectedBay]?.has(key) ||
                               blockedDivsMap[selectedBay]?.has(key) ||
@@ -286,7 +287,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                             >
                               {Array.from({ length: data.tier }).map(
                                 (_, tierIndex) => {
-                                  const key = `boong-${tierIndex}-${rowIndex}`;
+                                  const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                   const isSelected =
                                     selectedDivsMap[selectedBay]?.has(key);
                                   const isBlocked =
@@ -311,7 +312,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                     Array.from({
                                       length: data.row,
                                     }).some((_, rowIndex) => {
-                                      const key = `boong-${tierIndex}-${rowIndex}`;
+                                      const key = `${DECK}-${tierIndex}-${rowIndex}`;
                                       return (
                                         selectedDivsMap[selectedBay]?.has(
                                           key
@@ -366,12 +367,12 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                         {getContainer20.some(
                                           (item) =>
                                             item.cBay === selectedBay &&
-                                            item.posxios === key
+                                            item.position === key
                                         ) ? (
                                           getContainer20.map(
                                             (item) =>
                                               item.cBay === selectedBay &&
-                                              item.posxios === key && (
+                                              item.position === key && (
                                                 <>
                                                   <div
                                                     style={{
@@ -474,12 +475,12 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                         ) : getContainer40IncrementedData.some(
                                             (item) =>
                                               item.cBay === selectedBay &&
-                                              item.posxios === key
+                                              item.position === key
                                           ) ? (
                                           getContainer40IncrementedData.map(
                                             (item) =>
                                               item.cBay === selectedBay &&
-                                              item.posxios === key && (
+                                              item.position === key && (
                                                 <>
                                                   <div
                                                     style={{
@@ -582,7 +583,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                         ) : getContainer40DecrementedData.some(
                                             (item) =>
                                               item.cBay === selectedBay &&
-                                              item.posxios === key
+                                              item.position === key
                                           ) ? (
                                           <div
                                             style={{
@@ -648,7 +649,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                     const rowHasSelectedOrBlockedCells = Array.from({
                       length: dataNap.tierNap,
                     }).some((_, tierIndex) => {
-                      const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                      const key = `${COVER}-${tierIndex}-${rowIndex}`;
                       return (
                         selectedDivsMap[selectedBay]?.has(key) ||
                         blockedDivsMap[selectedBay]?.has(key)
@@ -662,7 +663,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                       >
                         {Array.from({ length: dataNap.tierNap }).map(
                           (_, tierIndex) => {
-                            const key = `nap_ham-${tierIndex}-${rowIndex}`;
+                            const key = `${COVER}-${tierIndex}-${rowIndex}`;
                             return (
                               <div
                                 key={key}
@@ -692,7 +693,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                         const rowHasSelectedOrBlockedCells = Array.from({
                           length: data.tier,
                         }).some((_, tierIndex) => {
-                          const key = `boong-${tierIndex}-${rowIndex}`;
+                          const key = `${DECK}-${tierIndex}-${rowIndex}`;
                           return (
                             selectedDivsMap[selectedBay]?.has(key) ||
                             blockedDivsMap[selectedBay]?.has(key) ||
@@ -712,7 +713,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                 dataBay.find((b) => b.bay === selectedBay)
                                   ?.hamTier || 0,
                             }).map((_, tierIndex) => {
-                              const key = `ham-${tierIndex}-${rowIndex}`;
+                              const key = `${HOLD}-${tierIndex}-${rowIndex}`;
                               const isSelected =
                                 selectedDivsMap[selectedBay]?.has(key);
                               const isBlocked =
@@ -770,12 +771,12 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                     {getContainer20.some(
                                       (item) =>
                                         item.cBay === selectedBay &&
-                                        item.posxios === key
+                                        item.position === key
                                     ) ? (
                                       getContainer20.map(
                                         (item) =>
                                           item.cBay === selectedBay &&
-                                          item.posxios === key && (
+                                          item.position === key && (
                                             <>
                                               <div
                                                 style={{
@@ -878,12 +879,12 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                     ) : getContainer40IncrementedData.some(
                                         (item) =>
                                           item.cBay === selectedBay &&
-                                          item.posxios === key
+                                          item.position === key
                                       ) ? (
                                       getContainer40IncrementedData.map(
                                         (item) =>
                                           item.cBay === selectedBay &&
-                                          item.posxios === key && (
+                                          item.position === key && (
                                             <>
                                               <div
                                                 style={{
@@ -986,7 +987,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                     ) : getContainer40DecrementedData.some(
                                         (item) =>
                                           item.cBay === selectedBay &&
-                                          item.posxios === key
+                                          item.position === key
                                       ) ? (
                                       <div
                                         style={{
