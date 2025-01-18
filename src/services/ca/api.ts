@@ -15,6 +15,7 @@ import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { dtoNoticeVesselServiceDtl } from "@/model/ca/noticeVesselServiceDtl/noticeVesselServiceDtl";
 import { dtoHandlInst } from "@/model/ca/container/handlInst";
+import { dtoClassMode } from "@/model/ca/container/classMode";
 //Khách hàng
 export const getCustomer = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -220,6 +221,18 @@ export const getCangXep = () => {
 // Hướng (cntr class)
 export const getCntrClass = () => {
   return api.get(`/v1/category/class-mode`);
+};
+
+export const addCntrClass = (data: dtoClassMode) => {
+  return api.post("/v1/category/class-mode", data);
+};
+
+export const updateCntrClass = (id: string, data: dtoClassMode) => {
+  return api.put(`/v1/category/class-mode/${id}`, data);
+};
+
+export const deleteCntrClass = (id: string) => {
+  return api.delete(`/v1/category/class-mode/${id}`);
 };
 
 // Thông tin cảng

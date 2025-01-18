@@ -34,13 +34,20 @@ export const deleteListBerth = (id: string) => {
 };
 
 //Danh mục bitt
-export const getListBitt = (berthCD?: string) => {
-  let url = "/v1/berth/danh-muc-bitt";
-  if (berthCD !== undefined) {
-    url += `?berthCD=${berthCD}`;
-  }
-  return api.get(url);
+// export const getListBitt = (berthCD?: string) => {
+//   let url = "/v1/berth/danh-muc-bitt";
+//   if (berthCD !== undefined) {
+//     url += `?berthCD=${berthCD}`;
+//   }
+//   return api.get(url);
+// };
+
+export const getListBitt = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/berth/danh-muc-bitt?${queryString}`);
 };
+
+
 
 export const addListBitt = (data: dtoListBitt) => {
   return api.post("/v1/berth/danh-muc-bitt", data);

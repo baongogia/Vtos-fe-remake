@@ -16,7 +16,6 @@ import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import InputSearch from "@/components/basicUI/InputSearch";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import "./index.scss";
 import { FaBackward } from "react-icons/fa";
@@ -190,10 +189,37 @@ const ConfirmShipInformation: React.FC = () => {
     // Cập nhật giá trị ngày vào state
     const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null; // Chỉ cập nhật nếu có giá trị
     // Cập nhật giá trị ngày vào state (chuyển dayjs thành string nếu cần thiết)
+
+
+    // Lấy giá trị hiện tại của các bước
+    const updatedValues = {
+      ...values,
+      [stepKey]: updatedValue,
+    };
+    // Kiểm tra ràng buộc thứ tự
+    const steps = [
+      updatedValues.step3, // ATA
+      updatedValues.step4, // ATB
+      updatedValues.step5, // ATW
+      updatedValues.step6, // ATWL
+      updatedValues.step7, // ATC
+      updatedValues.step8, // ATCD
+      updatedValues.step9, // ATD
+    ];
+
+    // Kiểm tra từng cặp ngày
+    for (let i = 0; i < steps.length - 1; i++) {
+      if (steps[i] && steps[i + 1] && dayjs(steps[i]).isAfter(dayjs(steps[i + 1]))) {
+        toast.error(t("stepConstraint"));
+        return;
+      }
+    }
+
     setValues((prev) => ({
       ...prev,
       [stepKey]: updatedValue,
     }));
+
     const stepFieldMappingEntry = stepFieldMapping.find(
       (item) => item.step === step - 1
     );
@@ -230,7 +256,11 @@ const ConfirmShipInformation: React.FC = () => {
   };
 
   const handleBackInput = () => {
-    // setValues((prev) => ({ ...prev, [stepKey]: null }));
+    // Kiểm tra nếu bước hiện tại là etb hoặc etd thì không cho quay lại
+    if (currentStep === 1 || currentStep === 2) {
+      toast.warning("Không thể quay lại bước ETB hoặc ETD.");
+      return;
+    }
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
@@ -335,13 +365,13 @@ const ConfirmShipInformation: React.FC = () => {
       if (response && response.status === 200) {
         toast.success(mes("success.updateInfor"));
       } else {
-        throw new Error(response?.data?.message || "Không rõ lỗi");
+        throw new Error(response?.data?.message || t("unknownError"));
       }
     } catch (error: any) {
       console.error("Lỗi khi cập nhật lịch tàu:", error);
       toast.error(
         mes("error.updateInfor") +
-          (error.response?.data?.message || error.message || "Không rõ lỗi")
+        (error.response?.data?.message || error.message || t("unknownError"))
       );
     }
   };
@@ -356,10 +386,10 @@ const ConfirmShipInformation: React.FC = () => {
       <CdatePicker
         value={currentValue ? dayjs(currentValue) : null} // Đảm bảo chuyển đổi về `dayjs` nếu có giá trị
         // value={currentValue || null} // Sử dụng dayjs để đảm bảo giá trị hợp lệ
-        label="Chọn ngày"
+        label={t("chooseDate")}
         showTime
         format="DD-MM-YYYY HH:mm:ss"
-        placeholder="Chọn ngày..."
+        placeholder={t("chooseDatePlaceholder")}
         style={{ width: "100%", height: "36px", border: "none" }}
         onChange={(date: any) => handleDateChange(step + 1, date)} // Truyền số bước (step + 1)
       />
@@ -367,49 +397,26 @@ const ConfirmShipInformation: React.FC = () => {
       <span>
         {currentValue
           ? dayjs(currentValue).format("DD/MM/YYYY hh:mm:ss A")
-          : "Chưa có giá trị"}
+          : t("noValue")}
       </span> // Chuyển đổi ngày thành string khi hiển thị
     );
   };
 
   const stepFieldMapping = [
-    { step: 0, field: "etb" },
-    { step: 1, field: "etd" },
-    { step: 2, field: "ata", value: "A" },
-    { step: 3, field: "atb", value: "B" },
-    { step: 4, field: "atw", value: "W" },
-    { step: 5, field: "atwl" },
-    { step: 6, field: "atc" },
-    { step: 7, field: "atcd", value: "C" },
-    { step: 8, field: "atd", value: "D" },
+    { step: 0, field: "etb", title: "ETB" },
+    { step: 1, field: "etd", title: "ETD" },
+    { step: 2, field: "ata", title: "ATA (Arrive)", value: "A" },
+    { step: 3, field: "atb", title: "ATB (Berth)", value: "B" },
+    { step: 4, field: "atw", title: "ATSD (Start Discharging)", value: "W" },
+    { step: 5, field: "atwl", title: "ATFD (Finish Discharging)" },
+    { step: 6, field: "atc", title: "ATSL (Start Loading)" },
+    { step: 7, field: "atcd", title: "ATFL (Finish Loading)", value: "C" },
+    { step: 8, field: "atd", title: "ATD (Depart)", value: "D" },
   ];
-
-  // const getFieldForStep = (step: number) => {
-  //   const mapping = stepFieldMapping.find((item) => item.step === step);
-  //   return mapping ? mapping.field : null;
-  // };
-
-  //   // Ví dụ: Lấy giá trị từ form cho step hiện tại
-  // const currentField = getFieldForStep(currentStep);
-  // const currentFieldValue = shipScheduleForm.getFieldValue(currentField);
-
-  // const handleStepChange = (value: any) => {
-  //   const field = getFieldForStep(currentStep);
-  //   if (field) {
-  //     shipScheduleForm.setFieldsValue({ [field]: value });
-  //   }
-  // };
 
   useEffect(() => {
     setLastCompletedStep();
   }, [values]);
-
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -480,11 +487,6 @@ const ConfirmShipInformation: React.FC = () => {
                       marginBottom: "12px",
                     }}
                   >
-                    <InputSearch
-                      placeholder={t("search")}
-                      id="filter-text-box"
-                      onInput={onFilterTextBoxChanged}
-                    />
                   </div>
                   <AgGridComponent
                     rowData={rowData}
@@ -507,7 +509,7 @@ const ConfirmShipInformation: React.FC = () => {
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-            // onValuesChange={handleFormChange}
+          // onValuesChange={handleFormChange}
           >
             <Row gutter={[12, 12]}>
               <div className="titleForm">
@@ -519,7 +521,7 @@ const ConfirmShipInformation: React.FC = () => {
                     direction="vertical"
                     current={currentStep}
                     items={stepFieldMapping.map((item, index) => ({
-                      title: item.field.toUpperCase(), // Hiển thị tên trường (ETB, ETD, ...)
+                      title: item.title,
                       description: renderDescription(index),
                     }))}
                   />
