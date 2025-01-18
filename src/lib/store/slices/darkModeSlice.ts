@@ -1,11 +1,14 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
+import {
+  enable as enableDarkMode,
+  disable as disableDarkMode,
+} from "darkreader";
 
-interface DarkModeState {
-  isDarkMode: boolean;
-}
-
-const initialState: DarkModeState = {
-  isDarkMode: false,
+const initialState = {
+  isDarkMode:
+    typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem("isDarkMode") || "false")
+      : false,
 };
 
 const darkModeSlice = createSlice({
@@ -14,13 +17,46 @@ const darkModeSlice = createSlice({
   reducers: {
     toggleDarkMode: (state) => {
       state.isDarkMode = !state.isDarkMode;
+      localStorage.setItem("isDarkMode", JSON.stringify(state.isDarkMode)); // Lưu trạng thái
+
+      const moonShadow = document.querySelector(".moon-shadow");
+      if (state.isDarkMode) {
+        moonShadow?.removeAttribute("data-darkreader-inline-fill");
+        moonShadow?.setAttribute("fill", "rgb(0, 0, 0)");
+        enableDarkMode({
+          brightness: 100,
+          contrast: 95,
+          sepia: 10,
+          mode: 1,
+        });
+      } else {
+        disableDarkMode();
+        moonShadow?.setAttribute("fill", "rgb(234, 229, 221)");
+      }
     },
-    setDarkMode: (state, action: PayloadAction<boolean>) => {
-      state.isDarkMode = action.payload;
+    initializeDarkMode: (state) => {
+      const savedDarkMode = JSON.parse(
+        localStorage.getItem("isDarkMode") || "false"
+      );
+      state.isDarkMode = savedDarkMode;
+
+      const moonShadow = document.querySelector(".moon-shadow");
+      if (savedDarkMode) {
+        moonShadow?.removeAttribute("data-darkreader-inline-fill");
+        moonShadow?.setAttribute("fill", "rgb(0, 0, 0)");
+        enableDarkMode({
+          brightness: 100,
+          contrast: 95,
+          sepia: 10,
+          mode: 1,
+        });
+      } else {
+        disableDarkMode();
+        moonShadow?.setAttribute("fill", "rgb(234, 229, 221)");
+      }
     },
   },
 });
 
-export const { toggleDarkMode, setDarkMode } = darkModeSlice.actions;
-
+export const { toggleDarkMode, initializeDarkMode } = darkModeSlice.actions;
 export default darkModeSlice.reducer;

@@ -1,5 +1,5 @@
 "use client";
-import SiderReport from "@/components/layout/(sider_report)/sider";
+// import SiderReport from "@/components/layout/(sider_report)/sider";
 import HeaderMain from "@/components/layout/header";
 import LoadingTruck from "@/components/loading";
 import { selectPermissions } from "@/lib/store/slices/permissions";
@@ -11,6 +11,7 @@ import { useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./index.scss";
+import NewSiderRP from "@/components/layout/(sider_report)/newsider";
 
 const { Content } = Layout;
 
@@ -55,7 +56,8 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
     console.log("Permission cookie is missing.");
     router.push("/");
   }
-  const rsnames = permissions.permission.map((perm) => perm.props.rsname);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const rsnames = permissions.permission.map((perm: any) => perm.props.rsname);
   // Kiểm tra nếu URL có tồn tại trong permissions không
   const hasPermission =
     rsnames.some((rsname) => url.startsWith(`/${rsname}`)) ||
@@ -106,9 +108,8 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       }}
     >
       <Layout>
-        <SiderReport collapsed={collapsed} setCollapsed={setCollapsed} />
         <Layout>
-          <HeaderMain collapsed={collapsed} />
+          <HeaderMain collapsed={collapsed} Component={NewSiderRP} />
           <Content
             style={{
               margin: collapsed ? "12px 16px 24px 12px" : "12px 12px",

@@ -85,7 +85,6 @@ export default function Page() {
             width: "100%",
             top: "50%",
             left: "50%",
-            zIndex: 100,
             transform: "translate(-50%,-50%)",
           }}
         >
@@ -158,7 +157,7 @@ export default function Page() {
           <svg
             style={{
               scale: 2.5,
-              transform: "rotateX(-110deg) translateX(-12px)",
+              transform: "rotateX(-110deg) translate(-12px, 3.4px)",
             }}
             viewBox="0 0 500 20"
           >

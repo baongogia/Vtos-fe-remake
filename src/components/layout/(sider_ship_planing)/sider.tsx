@@ -1,20 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import SiderComponents from "@/components/(siderComponets)/sider";
-import "@/components/layout/index.scss";
-import { selectPermissions } from "@/lib/store/slices/permissions";
-import { clearShipData } from "@/lib/store/slices/shipDataSlice";
-import { createCategoriesData } from "@/utils/client/createCategoriesData";
-import { getCookieDECODE } from "@/utils/client/getCookie";
-import {
-  DesktopOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-} from "@ant-design/icons";
-import { Button, Layout, Menu } from "antd";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import Link from "next/link";
+"use client";
 import React, { useEffect, useState } from "react";
+import SiderComponents2 from "@/components/siderComponents/sider";
+import "./index.scss";
+import { DesktopOutlined } from "@ant-design/icons";
 import {
   AiOutlineApartment,
   AiOutlineBook,
@@ -36,19 +24,7 @@ import {
   AiOutlineTruck,
 } from "react-icons/ai";
 import { FiInfo } from "react-icons/fi";
-import { useDispatch, useSelector } from "react-redux";
-const { Sider } = Layout;
-interface ModuleData {
-  title: string;
-  icon: JSX.Element;
-  link: string | null;
-}
-
-interface CategoryData {
-  icon: JSX.Element;
-  title: string;
-  link: string;
-}
+import { useTranslations } from "next-intl";
 
 interface GroupMapping {
   [key: string]: {
@@ -57,270 +33,38 @@ interface GroupMapping {
     order: number;
   };
 }
-
 interface MenuMapping {
   [key: string]: {
     icon: JSX.Element;
     title: string;
+    group?: string;
+    link?: string;
   };
 }
 
-interface SiderMainProps {
-  collapsed: boolean;
-  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
-}
-//   "Hệ Thống": [
-//     {
-//       icon: <GiTruck />,
-//       title: "Thiết Lập Quy Luật",
-//       link: "/ship/he_thong/thiet_lap_quy_luat",
-//     },
-//   ],
-//   "Định Dạng": [
-//     {
-//       icon: <GiBus />,
-//       title: "Thông tin sơ đồ",
-//       link: "/ship/dinh_dang/thong_tin_so_do",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "Thiết kế tàu",
-//       link: "/ship/dinh_dang/thiet_ke_tau",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "Trọng lượng tối đa",
-//       link: "/ship/dinh_dang/trong_luong_toi_da",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "In sơ đồ tàu",
-//       link: "/ship/dinh_dang/in_so_do_tau",
-//     },
-//   ],
-//   "Kế Hoạch": [
-//     {
-//       icon: <GiTruck />,
-//       title: "Kế hoạch tàu",
-//       link: "/ship/ke_hoach/ke_hoach_tau",
-//     },
-//     {
-//       icon: <GiCarWheel />,
-//       title: "Kế hoạch dỡ container",
-//       link: "/ship/ke_hoach/ke_hoach_do_container",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "Kế hoạch xếp container",
-//       link: "/ship/ke_hoach/ke_hoach_xep_container",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "Thống kê kế hoạch xếp dỡ",
-//       link: "/ship/ke_hoach/thong_ke_ke_hoach_xep_do",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "Gán cẩu",
-//       link: "/ship/ke_hoach/gan_cau",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "Cập nhật danh sách container xuất tàu",
-//       link: "/ship/ke_hoach/cap_nhat_danh_sach_container_xuat_tau",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "In kế hoạch",
-//       link: "/ship/ke_hoach/in_ke_hoach",
-//     },
-//     {
-//       icon: <GiBus />,
-//       title: "CMC",
-//       link: "/ship/ke_hoach/CMC",
-//     },
-//   ],
-//   "Pre-Planning": [
-//     { icon: <GiTruck />, title: "Pre-Plan 1", link: "/ship/pre-plan-1" },
-//     { icon: <GiCarWheel />, title: "Pre-Plan 2", link: "/ship/pre-plan-2" },
-//     { icon: <GiBus />, title: "Pre-Plan 3", link: "/ship/pre-plan-3" },
-//   ],
-// };
-
-// const moduleData = {
-//   "Hệ Thống": {
-//     title: "Hệ Thống",
-//     icon: <PieChartOutlined />,
-//     link: null,
-//   },
-//   "Định Dạng": {
-//     title: "Định Dạng",
-//     icon: <DesktopOutlined />,
-//     link: null,
-//   },
-//   "Thông tin tàu": {
-//     title: "Thông tin tàu", // Moved to position 3
-//     icon: <FiInfo />,
-//     link: "/ship/thong_tin_tau",
-//   },
-//   "Kế Hoạch": {
-//     title: "Kế Hoạch", // Moved to position 4
-//     icon: <UserOutlined />,
-//     link: null,
-//   },
-//   "Pre-Planning": {
-//     title: "Pre-Planning", // Moved to position 5
-//     icon: <TeamOutlined />,
-//     link: null,
-//   },
-// };
-// const jsonData = {
-//   permission: [
-//     {
-//       props: {
-//         rsname: "ship/thiet_lap_quy_luat",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     // {
-//     //   props:{rsname: "ship/dinh_dang/thong_tin_so_do",
-//     //   scopes: ["view", "update", "create", "delete"],
-//     // }},
-
-//     {
-//       props: {
-//         rsname: "ship/dinh_dang/thiet_ke_tau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/dinh_dang/trong_luong_toi_da",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/dinh_dang/in_so_do_tau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/thong_tin_tau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/ke_hoach/ke_hoach_tau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/ke_hoach/ke_hoach_do_container",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/ke_hoach/ke_hoach_xep_container",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/ke_hoach/thong_ke_ke_hoach_xep_do",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/ke_hoach/gan_cau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/ke_hoach/cap_nhat_danh_sach_container_xuat_tau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/ke_hoach/in_ke_hoach",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/ke_hoach/CMC",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/pre_planning/so_do_pre_plan",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/pre_planning/danh_sach_pre_plan",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/pre_planning/group_container_xuat_tau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "ship/pre_planning/ke_hoach_pre_plan",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "OM/dinh_dang/thietketau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "YAD/dinh_dang/thietketau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     {
-//       props: {
-//         rsname: "CT/dinh_dang/thietketau",
-//         scopes: ["view", "update", "create", "delete"],
-//       },
-//     },
-//     // Các phân hệ khác có thể tiếp tục thêm ở đây...
-//   ],
-// };
-
-// Danh sách các mục với icon và title thay thế
-
-const SiderMain: React.FC<SiderMainProps> = ({
-  collapsed,
-  setCollapsed,
-}: {
-  collapsed: boolean;
-  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
-}) => {
+export default function SiderMain() {
+  const [openMenu, setOpenMenu] = useState(false);
+  useEffect(() => {
+    const handleBodyClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest(".menu-container")) {
+        setOpenMenu(false);
+      }
+    };
+    document.body.addEventListener("click", handleBodyClick);
+    return () => {
+      document.body.removeEventListener("click", handleBodyClick);
+    };
+  }, []);
+  const handleToggleMenu = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    setOpenMenu((prev) => !prev);
+  };
   const t = useTranslations("SiderShip");
-  const selectSider = useSelector(selectPermissions);
-  const { permissions } = selectSider;
   const menuMapping: MenuMapping = {
     thiet_lap_quy_luat: {
       icon: <AiOutlineHome />,
-      title: t("thiet_lap_quy_luat"), // Dịch tiêu đề
+      title: t("thiet_lap_quy_luat"),
     },
     thiet_ke_tau: {
       icon: <AiOutlineEdit />,
@@ -383,7 +127,6 @@ const SiderMain: React.FC<SiderMainProps> = ({
       title: t("so_do_pre_plan"),
     },
   };
-
   const groupMapping: GroupMapping = {
     thiet_lap_quy_luat: {
       title: t("thiet_lap_quy_luat"),
@@ -412,229 +155,127 @@ const SiderMain: React.FC<SiderMainProps> = ({
     },
   };
 
-  const { categoriesData, moduleData } = createCategoriesData(
-    permissions,
-    groupMapping,
-    menuMapping,
-    "ship"
-  ) as {
-    categoriesData: { [key: string]: CategoryData[] };
-    moduleData: { [key: string]: ModuleData };
-  };
-  const defaultSelectedMenuItem = Object.keys(groupMapping).find(
-    (key) => groupMapping[key].order === 0
-  );
-
-  // Lấy title từ groupMapping nếu tìm thấy
-  const defaultTitle = defaultSelectedMenuItem
-    ? groupMapping[defaultSelectedMenuItem].title
-    : "";
-
-  // Sử dụng giá trị từ localStorage hoặc defaultTitle
-  const [selectedMenuItem, setSelectedMenuItem] = useState<string>(
-    () => localStorage.getItem("selectedMenuItem") || defaultTitle || ""
-  );
-  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-  const dispatch = useDispatch();
-  useEffect(() => {
-    localStorage.setItem("selectedMenuItem", selectedMenuItem);
-    // Function to remove circular references
-    function removeCircularReferences() {
-      const seen = new WeakSet(); // Track seen objects to avoid circular references
-      return function (key: string, value: any) {
-        // Check if the value is an object
-        if (typeof value === "object" && value !== null) {
-          if (seen.has(value)) {
-            return; // Skip objects already seen to prevent circular references
-          }
-          seen.add(value);
-        }
-        // Filter out any specific non-serializable properties like _context or Provider
-        if (key === "_context" || key === "Provider") {
-          return undefined;
-        }
-        return value;
-      };
-    }
-    const storageEvent = new Event("localStorageUpdate");
-    window.dispatchEvent(storageEvent);
-    try {
-      // Use the removeCircularReferences function to handle circular structures
-      const dataToStore = JSON.stringify(
-        categoriesData,
-        removeCircularReferences()
-      );
-      localStorage.setItem("categoriesData", dataToStore);
-    } catch (error) {
-      console.error("Error saving categoriesData to localStorage:", error);
-    }
-  }, [selectedMenuItem, categoriesData]);
-
-  const handleMouseEnter = (key: string) => {
-    setHoveredItem(key);
-  };
-
-  const handleMouseLeave = () => {
-    setHoveredItem(null);
-  };
-  const handleClick = (key: string) => {
-    document.cookie = `_url=${moduleData[key].link}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
-    setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
-    // localStorage.removeItem(`activeIndex_${key}`); // Xóa activeIndex liên quan
-    Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith("activeIndex_")) {
-        localStorage.removeItem(key);
-      }
-    });
-    localStorage.setItem(`activeIndex_${key}`, "0");
-    const storageEvent = new Event("localStorageUpdate");
-    window.dispatchEvent(storageEvent);
-    const newUrl = getCookieDECODE("_url");
-    // Get current URL from browser
-    const currentUrl = window.location.pathname;
-
-    // Extract main sections from URLs
-    const getMainSection = (url: string | null) => {
-      if (!url) return "";
-      const parts = url.split("/");
-      return parts.length >= 3 ? parts[2] : "";
-    };
-
-    const currentSection = getMainSection(currentUrl);
-    const newSection = getMainSection(newUrl);
-
-    // Only clear data if switching between different main sections
-    if (currentSection && newSection && currentSection !== newSection) {
-      dispatch(clearShipData());
-    }
-  };
-  const handleCategoryClick = (key: string) => {
-    setSelectedMenuItem(key); // Cập nhật selectedMenuItem khi click
-    // localStorage.removeItem(`activeIndex_${key}`);
-
-    // Xóa activeIndex liên quan
-    const newUrl = getCookieDECODE("_url");
-    // Get current URL from browser
-    const currentUrl = window.location.pathname;
-
-    // Extract main sections from URLs
-    const getMainSection = (url: string | null) => {
-      if (!url) return "";
-      const parts = url.split("/");
-      return parts.length >= 3 ? parts[2] : "";
-    };
-
-    const currentSection = getMainSection(currentUrl);
-    const newSection = getMainSection(newUrl);
-    // Only clear data if switching between different main sections
-    if (currentSection && newSection && currentSection !== newSection) {
-      dispatch(clearShipData());
-    }
-  };
   return (
-    <div>
-      <Sider
-        trigger={null}
-        collapsible
-        collapsed={collapsed}
-        className={!collapsed ? "sider" : "siderMain"}
+    <div
+      className={`menu-container ${openMenu ? "oppenned" : ""}`}
+      style={{
+        position: "relative",
+        transition: "flex-basis 0.3s ease",
+        flexBasis: openMenu ? "0%" : "4.5%",
+        marginRight: openMenu ? 0 : 12,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        color: "white",
+        marginLeft: 12,
+      }}
+    >
+      {/* Menu trượt */}
+      <div
+        className={`menu-slide ${openMenu ? "open" : ""}`}
         style={{
-          background: "#fff",
-          textAlign: "center",
-          minWidth: `${collapsed ? "71px" : "250px !important"}`,
-          height: "100vh",
-          position: "relative", // Quan trọng cho layout
-          zIndex: "1000",
+          height: 500,
+          zIndex: 2,
+          width: "calc(100vw - 32px)",
+          backgroundColor: "rgba(0, 0, 0, 0.6)",
+          background:
+            "linear-gradient(to right,rgba(20, 56, 79, 0.76),rgba(4, 120, 140, 0.76))",
+          boxShadow: "0 3px 5px rgba(0, 0, 0, .65)",
+          transform: "translate(2px, -0vh)",
+          padding: 12,
+          borderBottomLeftRadius: 10,
+          borderBottomRightRadius: 10,
+          position: "absolute",
+          left: 0,
+          top: openMenu ? "87%" : "-802%",
+          transition: "all 0.5s ease",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            position: "relative", // Để đảm bảo SiderComponents không bị ngắt kết nối
-          }}
-          onMouseLeave={handleMouseLeave} // Xử lý khi rời khỏi toàn bộ khu vực
-        >
-          <div>
-            <div className="logo-layout">
+        <div style={{ width: "100%", height: "100%", position: "relative" }}>
+          {/* Element */}
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              padding: 12,
+              opacity: openMenu ? 1 : 0,
+            }}
+          >
+            <SiderComponents2
+              setOpenMenu={setOpenMenu}
+              phanhe="ship"
+              menuMapping={menuMapping}
+              groupMapping={groupMapping}
+            />
+          </div>
+
+          {/* Button */}
+          <div
+            style={{
+              zIndex: 3,
+              position: "absolute",
+              top: "110%",
+              width: 100,
+              height: 100,
+              borderRadius: "10%",
+              transition: "transform 0.3s ease",
+            }}
+            onClick={handleToggleMenu}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                position: "relative",
+              }}
+            >
               <div
                 style={{
-                  textAlign: "right",
-                  flexGrow: "1",
-                  paddingRight: `${!collapsed ? "20px" : ""}`,
+                  width: 50,
+                  height: 50,
+                  position: "absolute",
+                  rotate: openMenu ? "0deg" : "-8deg",
+                  transition: "all 0.5s ease",
+                  animationDelay: "0.5s",
+                  left: -10,
                 }}
               >
-                <Image
-                  src="/assets/logo/logo CEH.png"
-                  width={110}
-                  height={35.24}
-                  alt="CEHSOFT Logo"
-                  style={{ display: `${collapsed ? "none" : ""}` }}
-                />
+                <div className={`object ${openMenu ? "active" : ""}`}>
+                  <div className="object-rope"></div>
+                  <div className="object-shape">
+                    {/* Hitbox */}
+                    <div
+                      style={{
+                        width: 90,
+                        height: 90,
+                        borderRadius: 14,
+                        backgroundColor: "#2a3663",
+                        opacity: 0.85,
+                        transform: "translateX(-2.7px)",
+                        cursor: "pointer",
+                      }}
+                      className="hitbox"
+                    >
+                      <div
+                        style={{
+                          transform: "translate(-45px, -45px)",
+                        }}
+                      >
+                        <div id="container">
+                          <div className="square"></div>
+                          <div className="square"></div>
+                          <div className="square"></div>
+                          <div className="square"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <Button
-                type="text"
-                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                onClick={() => setCollapsed(!collapsed)}
-                style={{
-                  fontSize: "16px",
-                  width: 64,
-                  height: 64,
-                  padding: "10px 0px ",
-                }}
-              />
             </div>
-            <Menu
-              theme="light"
-              style={{ width: `${collapsed ? "71px" : "249px"}` }}
-              defaultSelectedKeys={["1"]}
-              selectedKeys={[selectedMenuItem]}
-              mode="inline"
-            >
-              {Object.keys(moduleData).map((key) => (
-                <Menu.Item
-                  key={key}
-                  icon={moduleData[key].icon}
-                  onMouseEnter={() => {
-                    if (moduleData[key].link === null) handleMouseEnter(key);
-                  }}
-                >
-                  <Link
-                    href={
-                      categoriesData[key]?.[0]?.link ||
-                      moduleData[key].link ||
-                      "/default"
-                    }
-                    onClick={() => handleClick(key)}
-                  >
-                    <p>{moduleData[key].title}</p>
-                  </Link>
-                </Menu.Item>
-              ))}
-            </Menu>
           </div>
         </div>
-      </Sider>
-      {hoveredItem && (
-        <div
-          className={`sider-submenu ${hoveredItem ? "slide-in" : "slide-out"}`}
-          style={{
-            display: collapsed ? "block" : "none",
-            borderRadius: "0px 12px 12px 0px",
-          }}
-          onMouseEnter={() => setHoveredItem(hoveredItem)} // Giữ trạng thái khi hover vào SiderComponents
-          onMouseLeave={handleMouseLeave} // Đặt lại trạng thái khi rời khỏi
-        >
-          <SiderComponents
-            categories={categoriesData[hoveredItem]}
-            titleIcon={moduleData[hoveredItem]?.icon}
-            titleText={moduleData[hoveredItem]?.title}
-            selectedMenuItem={hoveredItem}
-            onCategoryClick={handleCategoryClick} // Truyền hàm xuống
-          />
-        </div>
-      )}
+      </div>
     </div>
   );
-};
-
-export default SiderMain;
+}

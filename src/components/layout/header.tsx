@@ -9,7 +9,7 @@ import { logout } from "@/services/sa/api";
 import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FaRegUser } from "react-icons/fa";
 import { IoMdLogOut } from "react-icons/io";
 import { IoSettingsOutline } from "react-icons/io5";
@@ -21,11 +21,19 @@ import ChooseShip from "../modalChooseShip";
 import DefinitionChooseShip from "../modalDefinitionShip";
 import "./index.scss";
 import { AppDispatch } from "@/lib/store";
-import { toggleDarkMode } from "@/lib/store/slices/darkModeSlice";
+import {
+  initializeDarkMode,
+  toggleDarkMode,
+} from "@/lib/store/slices/darkModeSlice";
+
+interface HeaderMainProps {
+  collapsed?: boolean;
+  Component?: React.ComponentType; // Hoặc JSX.Element nếu là element trực tiếp
+}
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
-const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
+const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
   const DEG = Math.PI / 180;
   const t = useTranslations("HeaderMain");
   const sys = useTranslations("SiderSystemAdmin");
@@ -1227,6 +1235,10 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
   };
 
   useEffect(() => {
+    dispatch(initializeDarkMode());
+  }, [dispatch]);
+
+  useEffect(() => {
     const rays = document.querySelectorAll<SVGPathElement>(".rays path");
     rays.forEach((ray, i) => {
       const p0 = translate(rotate({ x: 0, y: -28 }, i * 45 * DEG), 32, 32);
@@ -1236,128 +1248,246 @@ const HeaderMain = ({ collapsed }: { collapsed: boolean }) => {
       ray.setAttribute("d", `M${p0.x} ${p0.y} L${p1.x} ${p1.y}`);
     });
   }, []);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    const particles = 60;
+    const minRadius = 5;
+    const maxRadius = 20;
+    const speed = 0.001;
+    const x = width / particles;
+
+    // Bubbles
+    const Bubbles = Array.from({ length: particles }, (_, i) => ({
+      x: i * x,
+      y: height * Math.random(),
+      r: minRadius + Math.random() * (maxRadius - minRadius),
+      speed: 10 * Math.random(),
+      alpha: 0.5,
+    }));
+
+    const bubble = () => {
+      c.width = width;
+      c.height = height;
+
+      Bubbles.forEach((b) => {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
+
+        b.alpha = 0.5 * (b.y / height);
+        b.speed += speed;
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+        ctx.stroke();
+        ctx.fillStyle = `hsla(203, 75%, 69%, ${b.alpha})`;
+        ctx.fill();
+
+        b.y -= b.speed;
+
+        if (b.y < 0) {
+          b.y = height;
+          b.speed = Math.random() * 5;
+        }
+      });
+    };
+
+    const draw = () => {
+      bubble();
+      requestAnimationFrame(draw);
+    };
+
+    const resizeCanvas = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      c.width = width;
+      c.height = height;
+      draw();
+    };
+
+    // Initialize
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    return () => {
+      window.removeEventListener("resize", resizeCanvas);
+    };
+  }, []);
+
   return (
     <>
-      <Header
+      <div
         style={{
-          padding: 0,
-          margin: collapsed ? "0px 16px 0px 12px" : "0px 12px",
+          display: "flex",
+          zIndex: 5,
+          paddingBottom: "1.5vh",
         }}
-        className="headerS"
       >
-        <div className="headerS__title-left">
-          <p>VTOS</p>
-          <span>
-            {window.location.pathname !== "/profile" ? (
-              <Breadcrumb items={breadcrumbItems as any[]} />
-            ) : (
-              <Breadcrumb items={[{ title: "User Profile" }]} />
-            )}
-          </span>
-        </div>
-        <div className="headerS__title-right">
-          {/* User email */}
-          <div className="user">
-            <FaRegUser size={20} />
-            <span style={{ fontSize: 16 }}>{userProfile?.email}</span>
-          </div>
-          {/* Language */}
-          <LocaleSwitcher />
-          <div className="icon">
-            {/* Settings */}
-            <Dropdown
-              menu={{ items }}
-              trigger={["click"]}
-              placement="bottomRight"
-              arrow={{ pointAtCenter: true }}
-            >
-              <IoSettingsOutline size={20} className="icon-setting" />
-            </Dropdown>
+        {/* Select menu */}
+        {Component && <Component />}
 
-            {/* Toggle dark mode  */}
-            <div className={`toggle-darkmode ${isDarkMode ? "darkmode" : ""}`}>
-              <input
-                className="darkmode-checkbox"
-                id="darkMode"
-                type="checkbox"
-                checked={isDarkMode}
-                onClick={() => dispatch(toggleDarkMode())}
-              />
-              <label
-                style={{
-                  height: 0,
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-                htmlFor="darkMode"
-              >
-                <svg className="darkmode-icon" viewBox="0 0 64 64">
-                  <clipPath id="sun">
-                    <circle cx="32" cy="32" r="12" />
-                  </clipPath>
-                  <circle className="sun" cx="32" cy="32" r="12" />
-                  <circle
-                    className="moon-shadow"
-                    cx="60"
-                    cy="32"
-                    r="12"
-                    clip-path="url(#sun)"
-                  />
-                  <circle className="sun-stroke" cx="32" cy="32" r="12" />
-                  <g className="rays">
-                    <path d="M 32,4 l0,12" />
-                    <path
-                      d="M 32,4 l0,12"
-                      transform="rotate(45)"
-                      transform-origin="50% 50%"
-                    />
-                    <path
-                      d="M 32,4 l0,12"
-                      transform="rotate(90)"
-                      transform-origin="50% 50%"
-                    />
-                    <path
-                      d="M 32,4 l0,12"
-                      transform="rotate(135)"
-                      transform-origin="50% 50%"
-                    />
-                    <path
-                      d="M 32,4 l0,12"
-                      transform="rotate(180)"
-                      transform-origin="50% 50%"
-                    />
-                    <path
-                      d="M 32,4 l0,12"
-                      transform="rotate(225)"
-                      transform-origin="50% 50%"
-                    />
-                    <path
-                      d="M 32,4 l0,12"
-                      transform="rotate(270)"
-                      transform-origin="50% 50%"
-                    />
-                    <path
-                      d="M 32,4 l0,12"
-                      transform="rotate(315)"
-                      transform-origin="50% 50%"
-                    />
-                  </g>
-                </svg>
-              </label>
-            </div>
-
-            {/* Log out  */}
-            <IoMdLogOut
-              size={20}
-              onClick={handleLogOut}
+        <Header
+          style={{
+            padding: 0,
+            flex: 1,
+            zIndex: 3,
+            transition: "all 0.3s ease",
+            position: "relative",
+            overflow: "hidden",
+            margin: collapsed ? "0px 16px 0px 0px" : "0px 12px",
+          }}
+          className="headerS"
+        >
+          <div className="headerS__title-left">
+            <div className="breadcrumb title-breadcrumb"></div>
+            <p
               style={{
-                cursor: "pointer",
+                zIndex: 20,
+                textShadow: `1px 1px 0px #d5d5d5,
+      2px 2px 0px rgba(0, 0, 0, 0.2)`,
               }}
-            />
+            >
+              VTOS
+            </p>
+            <span
+              style={{
+                zIndex: 20,
+                fontWeight: 600,
+              }}
+            >
+              {window.location.pathname !== "/profile" ? (
+                <Breadcrumb items={breadcrumbItems as any[]} />
+              ) : (
+                <Breadcrumb items={[{ title: "User Profile" }]} />
+              )}
+            </span>
           </div>
-        </div>
-      </Header>
+          <div style={{ zIndex: 40 }} className="headerS__title-right">
+            {/* User email */}
+            <div className="user">
+              <FaRegUser size={20} />
+              <span style={{ fontSize: 16 }}>{userProfile?.email}</span>
+            </div>
+            {/* Language */}
+            <LocaleSwitcher />
+            <div className="icon">
+              {/* Settings */}
+              <Dropdown
+                menu={{ items }}
+                trigger={["click"]}
+                placement="bottomRight"
+                arrow={{ pointAtCenter: true }}
+              >
+                <IoSettingsOutline size={20} className="icon-setting" />
+              </Dropdown>
+
+              {/* Toggle dark mode  */}
+              <div
+                className={`toggle-darkmode ${isDarkMode ? "darkmode" : ""}`}
+              >
+                <input
+                  className="darkmode-checkbox"
+                  id="darkMode"
+                  type="checkbox"
+                  checked={isDarkMode}
+                  onClick={() => dispatch(toggleDarkMode())}
+                />
+                <label
+                  style={{
+                    height: 0,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                  htmlFor="darkMode"
+                >
+                  <svg className="darkmode-icon" viewBox="0 0 64 64">
+                    <clipPath id="sun">
+                      <circle cx="32" cy="32" r="12" />
+                    </clipPath>
+                    <circle className="sun" cx="32" cy="32" r="12" />
+                    <circle
+                      className="moon-shadow"
+                      cx="60"
+                      cy="32"
+                      r="12"
+                      clip-path="url(#sun)"
+                    />
+                    <circle className="sun-stroke" cx="32" cy="32" r="12" />
+                    <g className="rays">
+                      <path d="M 32,4 l0,12" />
+                      <path
+                        d="M 32,4 l0,12"
+                        transform="rotate(45)"
+                        transform-origin="50% 50%"
+                      />
+                      <path
+                        d="M 32,4 l0,12"
+                        transform="rotate(90)"
+                        transform-origin="50% 50%"
+                      />
+                      <path
+                        d="M 32,4 l0,12"
+                        transform="rotate(135)"
+                        transform-origin="50% 50%"
+                      />
+                      <path
+                        d="M 32,4 l0,12"
+                        transform="rotate(180)"
+                        transform-origin="50% 50%"
+                      />
+                      <path
+                        d="M 32,4 l0,12"
+                        transform="rotate(225)"
+                        transform-origin="50% 50%"
+                      />
+                      <path
+                        d="M 32,4 l0,12"
+                        transform="rotate(270)"
+                        transform-origin="50% 50%"
+                      />
+                      <path
+                        d="M 32,4 l0,12"
+                        transform="rotate(315)"
+                        transform-origin="50% 50%"
+                      />
+                    </g>
+                  </svg>
+                </label>
+              </div>
+
+              {/* Log out  */}
+              <IoMdLogOut
+                size={20}
+                onClick={handleLogOut}
+                style={{
+                  cursor: "pointer",
+                }}
+              />
+
+              <canvas
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  left: 0,
+                  width: "100%",
+                  zIndex: -1,
+                }}
+                ref={canvasRef}
+                id="bubbles"
+              ></canvas>
+            </div>
+          </div>
+        </Header>
+      </div>
       {shipData ? (
         <div
           style={{
