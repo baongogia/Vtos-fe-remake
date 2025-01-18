@@ -17,8 +17,6 @@ function Page() {
           rgba(255, 255, 255, 0.2),
           rgba(0, 212, 254, 0.01)
         )`,
-          width: "100%",
-          height: "100%",
         }}
         className="container-om"
       >
@@ -105,7 +103,7 @@ function Page() {
           position: "absolute",
           transform: "rotateX(-110deg)",
           top: "50.5%",
-          left: 100,
+          left: 20,
         }}
         viewBox="0 0 500 20"
       >

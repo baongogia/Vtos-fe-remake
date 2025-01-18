@@ -47,7 +47,7 @@
     "terminal": "Cảng",
     "loading_guidelines": "Chỉ dẫn xếp dỡ",
     "transport": "Phương tiện",
-    "direction":"Hướng",
+    "direction": "Hướng",
     "method": "Phương thức",
     "plan": "Phương án",
     "map_size": "Kích cỡ",
@@ -2456,8 +2456,8 @@
     "endDate": "Ngày kết thúc",
     "errorUpdate": "Cập nhật thất bại!",
     "noChangesToSave": "Không có thay đổi nào",
-    "fromDate":"Từ ngày",
-    "toDate":"Đến ngày"
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày"
   },
   "MscStatusManagement": {
     "add": "Thêm dòng mới",
@@ -3800,7 +3800,7 @@
     "meterTo": "Đến mét",
     "note": "Ghi chú",
     "addRow": "Thêm dòng mới",
-    "query":"Truy vấn"
+    "query": "Truy vấn"
   },
   "BerthRegister": {
     "enterRowsCount": "Số dòng bạn muốn thêm: ",
@@ -3935,11 +3935,11 @@
     "Yard": "Bến cảng",
     "Berth": "Bến tàu",
     "notes": "Ghi chú",
-    "laneCD": "Dịch vụ nhập cảng", 
-    "outLane": "Dịch vụ xuất cảng", 
-    "yardClose": "Thời gian đóng tại SP-ITC", 
-    "yardOpen": "Mở bãi", 
-    "terminalCD":"Cảng giao nhận"
+    "laneCD": "Dịch vụ nhập cảng",
+    "outLane": "Dịch vụ xuất cảng",
+    "yardClose": "Thời gian đóng tại SP-ITC",
+    "yardOpen": "Mở bãi",
+    "terminalCD": "Cảng giao nhận"
   },
   "LogFollowUp": {
     "opr": "Hãng khai thác",
@@ -6024,10 +6024,10 @@
     "Detail": "Chi tiết",
     "dStartTime": "Thời gian bắt đầu",
     "dEndTime": "Thời gian kết thúc",
-    "save":"Lưu",
-    "query":"Truy vấn",
-    "fromDate":"Từ ngày",
-    "toDate":"Đến ngày"
+    "save": "Lưu",
+    "query": "Truy vấn",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày"
   },
   "InformationShip": {
     "ship_infor": "Thông tin tàu",
@@ -6106,13 +6106,13 @@
     "placeholder": "Số dòng bạn muốn thêm"
   },
   "Direction": {
-    "code":"Mã",
-    "name":"Tên",
-    "search":"Tìm kiếm ..."
+    "code": "Mã",
+    "name": "Tên",
+    "search": "Tìm kiếm ..."
   },
   "LoadingGuidelines": {
-    "code":"Mã",
-    "name":"Tên",
-    "search":"Tìm kiếm ..."
+    "code": "Mã",
+    "name": "Tên",
+    "search": "Tìm kiếm ..."
   }
 }

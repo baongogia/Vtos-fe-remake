@@ -70,13 +70,14 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
 ///////////////////////////HEADER//////////////////////////
 @import url("https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap");
 .headerS {
-  background-color: #5dc9ef !important;
+  background-color: #02b8fa !important;
+  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.4);
+  height: 68px !important;
   border-radius: 0px 0px 10px 10px;
   -webkit-border-radius: 0px 0px 10px 10px;
   -moz-border-radius: 0px 0px 10px 10px;
   -ms-border-radius: 0px 0px 10px 10px;
   -o-border-radius: 0px 0px 10px 10px;
-  height: 68px !important;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -87,6 +88,7 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
     gap: 5px;
     padding-left: 12px;
     margin-bottom: 20px;
+
     li.ant-breadcrumb-separator {
       color: white !important;
     }
@@ -135,6 +137,7 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
     }
   }
 }
+
 // Dark mode
 .toggle-darkmode {
   --bg: #f4f4f4;
@@ -199,4 +202,59 @@ aside.ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-collapsed {
 
 .darkmode-checkbox {
   display: none;
+}
+
+// Header css
+$greenSeaweed: rgba(2, 128, 144, 1);
+$blueQueen: rgba(69, 105, 144, 1);
+
+.title-breadcrumb {
+  overflow: hidden;
+  padding: 40px 30px 30px 30px;
+  border-radius: 10px;
+  position: absolute;
+  top: -52%;
+  left: -59%;
+  z-index: 1;
+  rotate: -180deg;
+  width: 78%;
+  transform: translate(-50%, -50%);
+  transition: transform 300ms, box-shadow 300ms;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-top-left-radius: 40%;
+    border-top-right-radius: 45%;
+    border-bottom-left-radius: 35%;
+    border-bottom-right-radius: 40%;
+    box-shadow: 0 3 3px rgba(0, 0, 0, 0.7);
+    z-index: -1;
+  }
+
+  &::before {
+    left: 40%;
+    bottom: -130%;
+    background-color: rgba($blueQueen, 0.15);
+    animation: wawes 8s infinite linear;
+  }
+
+  &::after {
+    left: 35%;
+    bottom: -125%;
+    background-color: rgba($greenSeaweed, 0.2);
+    animation: wawes 9s infinite;
+  }
+}
+
+@keyframes wawes {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }

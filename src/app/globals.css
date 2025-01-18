@@ -30,3 +30,7 @@
   outline: none;
   /* Loại bỏ viền mặc định */
 }
+
+.ant-layout {
+  height: 100vh !important;
+}

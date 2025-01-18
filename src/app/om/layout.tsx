@@ -104,9 +104,8 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       }}
     >
       <Layout>
-        <SiderOM collapsed={collapsed} setCollapsed={setCollapsed} />
         <Layout>
-          <HeaderMain collapsed={collapsed} />
+          <HeaderMain collapsed={collapsed} Component={SiderOM} />
           <Content
             style={{
               margin: collapsed ? "12px 16px 24px 12px" : "12px 12px",

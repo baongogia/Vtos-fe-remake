@@ -17,7 +17,7 @@ export default function Page() {
   }, []);
   const containerBlock = () => {
     return (
-      <div className="wrapper ">
+      <div className="wrapper-yard ">
         <div className="face front">
           <div className="groove groove-1"></div>
           <div className="groove groove-2"></div>

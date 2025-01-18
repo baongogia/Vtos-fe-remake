@@ -117,7 +117,7 @@ function Page() {
           position: "absolute",
           transform: "rotateX(-110deg)",
           top: "53.8%",
-          left: 90,
+          left: 13,
         }}
         viewBox="0 0 500 20"
       >
