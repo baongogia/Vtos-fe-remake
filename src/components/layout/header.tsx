@@ -21,10 +21,10 @@ import ChooseShip from "../modalChooseShip";
 import DefinitionChooseShip from "../modalDefinitionShip";
 import "./index.scss";
 import { AppDispatch } from "@/lib/store";
-import {
-  initializeDarkMode,
-  toggleDarkMode,
-} from "@/lib/store/slices/darkModeSlice";
+// import {
+//   initializeDarkMode,
+//   toggleDarkMode,
+// } from "@/lib/store/slices/darkModeSlice";
 
 interface HeaderMainProps {
   collapsed?: boolean;
@@ -1234,9 +1234,9 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
     };
   };
 
-  useEffect(() => {
-    dispatch(initializeDarkMode());
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(initializeDarkMode());
+  // }, [dispatch]);
 
   useEffect(() => {
     const rays = document.querySelectorAll<SVGPathElement>(".rays path");
@@ -1398,7 +1398,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
                   id="darkMode"
                   type="checkbox"
                   checked={isDarkMode}
-                  onClick={() => dispatch(toggleDarkMode())}
+                  // onClick={() => dispatch(toggleDarkMode())}
                 />
                 <label
                   style={{
