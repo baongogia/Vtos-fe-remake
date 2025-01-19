@@ -92,7 +92,7 @@ const Login = () => {
       toast.error(t("failed"));
     }
   };
- 
+
   return (
     <div className="page-container">
       {/* Ship background */}
@@ -183,9 +183,7 @@ const Login = () => {
               <Divider type="vertical" className="antd-box__divider" />
               <div className="antd-box__title">
                 <p className="antd-box__text">Chọn phân hệ</p>
-                <p className="antd-box__text-sub">
-                  Vui lòng chọn phân hệ muốn truy cập
-                </p>
+                <p className="antd-box__text-sub"></p>
               </div>
               <ChooseCategory />
             </div>
