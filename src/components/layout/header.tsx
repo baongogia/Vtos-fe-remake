@@ -9,7 +9,7 @@ import { logout } from "@/services/sa/api";
 import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FaRegUser } from "react-icons/fa";
 import { IoMdLogOut } from "react-icons/io";
 import { IoSettingsOutline } from "react-icons/io5";
@@ -75,34 +75,28 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
   const menuBreadcrumbMap = useMemo(
     () => [
       {
-        menu: "/sa",
+        menu: "/sa/nguoi_dung",
         moduleName: "System Administrators",
-        category: "",
+        category: sys("title_group_1"),
         subCategoryName: "",
       },
       {
-        menu: "/sa/quan_tri_he_thong/nguoi_dung",
+        menu: "/sa/nhom_nguoi_dung",
         moduleName: "System Administrators",
-        category: sys("system_administrator"),
-        subCategoryName: sys("title_group_1"),
+        category: sys("title_group_2"),
+        subCategoryName: "",
       },
       {
-        menu: "/sa/quan_tri_he_thong/nhom_nguoi_dung",
+        menu: "/sa/phan_quyen",
         moduleName: "System Administrators",
-        category: sys("system_administrator"),
-        subCategoryName: sys("title_group_2"),
+        category: sys("title_group_3"),
+        subCategoryName: "",
       },
       {
-        menu: "/sa/quan_tri_he_thong/phan_quyen",
+        menu: "/sa/cau_hinh_menu",
         moduleName: "System Administrators",
-        category: sys("system_administrator"),
-        subCategoryName: sys("title_group_3"),
-      },
-      {
-        menu: "/sa/quan_tri_he_thong/cau_hinh_menu",
-        moduleName: "System Administrators",
-        category: sys("system_administrator"),
-        subCategoryName: sys("title_group_4"),
+        category: sys("title_group_4"),
+        subCategoryName: "",
       },
       ////////////Category
       {
@@ -434,17 +428,17 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
         subCategoryName: mc("stuffingUnstuffing"),
       },
       {
-        menu: "/mc/truy_van/truy_van_thong_tin_container",
+        menu: "/mc/truy_van",
         moduleName: "Monitoring and Control",
         category: mc("title_group_5"),
-        subCategoryName: mc("container_query_infor"),
+        subCategoryName: "",
       },
 
       {
-        menu: "/mc/cong/cong_viec_cong",
+        menu: "/mc/cong",
         moduleName: "Monitoring and Control",
         category: mc("title_group_6"),
-        subCategoryName: mc("job_gate"),
+        subCategoryName: "",
       },
       {
         menu: "/mc/thiet_bi/gan_dau_keo",
@@ -1255,78 +1249,78 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
     });
   }, []);
 
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  // const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  useEffect(() => {
-    const c = canvasRef.current;
-    if (!c) return;
+  // useEffect(() => {
+  //   const c = canvasRef.current;
+  //   if (!c) return;
 
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
+  //   const ctx = c.getContext("2d");
+  //   if (!ctx) return;
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    const particles = 60;
-    const minRadius = 5;
-    const maxRadius = 20;
-    const speed = 0.001;
-    const x = width / particles;
+  //   let width = window.innerWidth;
+  //   let height = window.innerHeight;
+  //   const particles = 60;
+  //   const minRadius = 5;
+  //   const maxRadius = 20;
+  //   const speed = 0.001;
+  //   const x = width / particles;
 
-    // Bubbles
-    const Bubbles = Array.from({ length: particles }, (_, i) => ({
-      x: i * x,
-      y: height * Math.random(),
-      r: minRadius + Math.random() * (maxRadius - minRadius),
-      speed: 10 * Math.random(),
-      alpha: 0.5,
-    }));
+  //   // Bubbles
+  //   const Bubbles = Array.from({ length: particles }, (_, i) => ({
+  //     x: i * x,
+  //     y: height * Math.random(),
+  //     r: minRadius + Math.random() * (maxRadius - minRadius),
+  //     speed: 10 * Math.random(),
+  //     alpha: 0.5,
+  //   }));
 
-    const bubble = () => {
-      c.width = width;
-      c.height = height;
+  //   const bubble = () => {
+  //     c.width = width;
+  //     c.height = height;
 
-      Bubbles.forEach((b) => {
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
+  //     Bubbles.forEach((b) => {
+  //       ctx.beginPath();
+  //       ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
 
-        b.alpha = 0.5 * (b.y / height);
-        b.speed += speed;
+  //       b.alpha = 0.5 * (b.y / height);
+  //       b.speed += speed;
 
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
-        ctx.stroke();
-        ctx.fillStyle = `hsla(203, 75%, 69%, ${b.alpha})`;
-        ctx.fill();
+  //       ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+  //       ctx.stroke();
+  //       ctx.fillStyle = `hsla(203, 75%, 69%, ${b.alpha})`;
+  //       ctx.fill();
 
-        b.y -= b.speed;
+  //       b.y -= b.speed;
 
-        if (b.y < 0) {
-          b.y = height;
-          b.speed = Math.random() * 5;
-        }
-      });
-    };
+  //       if (b.y < 0) {
+  //         b.y = height;
+  //         b.speed = Math.random() * 5;
+  //       }
+  //     });
+  //   };
 
-    const draw = () => {
-      bubble();
-      requestAnimationFrame(draw);
-    };
+  //   const draw = () => {
+  //     bubble();
+  //     requestAnimationFrame(draw);
+  //   };
 
-    const resizeCanvas = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      c.width = width;
-      c.height = height;
-      draw();
-    };
+  //   const resizeCanvas = () => {
+  //     width = window.innerWidth;
+  //     height = window.innerHeight;
+  //     c.width = width;
+  //     c.height = height;
+  //     draw();
+  //   };
 
-    // Initialize
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+  //   // Initialize
+  //   resizeCanvas();
+  //   window.addEventListener("resize", resizeCanvas);
 
-    return () => {
-      window.removeEventListener("resize", resizeCanvas);
-    };
-  }, []);
+  //   return () => {
+  //     window.removeEventListener("resize", resizeCanvas);
+  //   };
+  // }, []);
 
   return (
     <>
@@ -1355,12 +1349,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
           className="headerS"
         >
           <div className="headerS__title-left">
-            <div className="breadcrumb title-breadcrumb"></div>
+            <div className="breadcrumb"></div>
             <p
               style={{
                 zIndex: 20,
                 textShadow: `1px 1px 0px #d5d5d5,
-      2px 2px 0px rgba(0, 0, 0, 0.2)`,
+     2px 2px 0px rgba(0, 0, 0, 0.2)`,
               }}
             >
               VTOS
@@ -1377,6 +1371,9 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
                 <Breadcrumb items={[{ title: "User Profile" }]} />
               )}
             </span>
+            <div className="stripe"></div>
+            <div className="stripe-light"></div>
+            <div className="stripe-light-2"></div>
           </div>
           <div style={{ zIndex: 40 }} className="headerS__title-right">
             {/* User email */}
@@ -1481,17 +1478,17 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
                 }}
               />
 
-              <canvas
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "100%",
-                  zIndex: -1,
-                }}
-                ref={canvasRef}
-                id="bubbles"
-              ></canvas>
+              {/* <canvas
+               style={{
+                 position: "absolute",
+                 bottom: 0,
+                 left: 0,
+                 width: "100%",
+                 zIndex: -1,
+               }}
+               ref={canvasRef}
+               id="bubbles"
+             ></canvas> */}
             </div>
           </div>
         </Header>

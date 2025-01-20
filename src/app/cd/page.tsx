@@ -2,6 +2,27 @@
 import React from "react";
 
 function Page() {
+  React.useEffect(() => {
+    // Hàm để chặn cuộn
+    const preventScroll = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    // Thêm các sự kiện để chặn cuộn
+    document.body.style.overflow = "hidden";
+    window.addEventListener("scroll", preventScroll, { passive: false });
+    window.addEventListener("wheel", preventScroll, { passive: false });
+    window.addEventListener("touchmove", preventScroll, { passive: false });
+
+    // Dọn dẹp khi component bị unmount
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("scroll", preventScroll);
+      window.removeEventListener("wheel", preventScroll);
+      window.removeEventListener("touchmove", preventScroll);
+    };
+  }, []);
   return (
     <div className="container-cd">
       <svg className="cd-svg" viewBox="0 0 960 300">
