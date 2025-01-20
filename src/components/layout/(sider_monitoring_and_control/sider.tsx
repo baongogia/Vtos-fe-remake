@@ -117,6 +117,14 @@ export default function SiderMC() {
       icon: <AiOutlineTruck />,
       title: t("truckAllocate"),
     },
+    truy_van_thong_tin_container: {
+      icon: <AiOutlineSearch />,
+      title: t("container_query_infor"),
+    },
+    cong_viec_cong: {
+      title: t("job_gate"),
+      icon: <AiOutlineHome />,
+    },
   };
   const groupMapping: GroupMapping = {
     bai: {

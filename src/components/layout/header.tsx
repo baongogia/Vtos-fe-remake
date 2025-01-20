@@ -75,28 +75,34 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
   const menuBreadcrumbMap = useMemo(
     () => [
       {
-        menu: "/sa/nguoi_dung",
+        menu: "/sa",
         moduleName: "System Administrators",
-        category: sys("title_group_1"),
+        category: "",
         subCategoryName: "",
       },
       {
-        menu: "/sa/nhom_nguoi_dung",
+        menu: "/sa/quan_tri_he_thong/nguoi_dung",
         moduleName: "System Administrators",
-        category: sys("title_group_2"),
-        subCategoryName: "",
+        category: sys("system_administrator"),
+        subCategoryName: sys("title_group_1"),
       },
       {
-        menu: "/sa/phan_quyen",
+        menu: "/sa/quan_tri_he_thong/nhom_nguoi_dung",
         moduleName: "System Administrators",
-        category: sys("title_group_3"),
-        subCategoryName: "",
+        category: sys("system_administrator"),
+        subCategoryName: sys("title_group_2"),
       },
       {
-        menu: "/sa/cau_hinh_menu",
+        menu: "/sa/quan_tri_he_thong/phan_quyen",
         moduleName: "System Administrators",
-        category: sys("title_group_4"),
-        subCategoryName: "",
+        category: sys("system_administrator"),
+        subCategoryName: sys("title_group_3"),
+      },
+      {
+        menu: "/sa/quan_tri_he_thong/cau_hinh_menu",
+        moduleName: "System Administrators",
+        category: sys("system_administrator"),
+        subCategoryName: sys("title_group_4"),
       },
       ////////////Category
       {
@@ -428,17 +434,17 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
         subCategoryName: mc("stuffingUnstuffing"),
       },
       {
-        menu: "/mc/truy_van",
+        menu: "/mc/truy_van/truy_van_thong_tin_container",
         moduleName: "Monitoring and Control",
         category: mc("title_group_5"),
-        subCategoryName: "",
+        subCategoryName: mc("container_query_infor"),
       },
 
       {
-        menu: "/mc/cong",
+        menu: "/mc/cong/cong_viec_cong",
         moduleName: "Monitoring and Control",
         category: mc("title_group_6"),
-        subCategoryName: "",
+        subCategoryName: mc("job_gate"),
       },
       {
         menu: "/mc/thiet_bi/gan_dau_keo",
