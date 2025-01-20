@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "./index.scss";
 import { getUser } from "@/services/sa/api";
 import { toast } from "react-toastify";
@@ -28,118 +28,26 @@ interface User {
 
 export default function Profile() {
   const t = useTranslations("Profile");
-  // Animation
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const particles = useRef<Particle[]>([]);
-  const speed = 5;
-  const period = 1000;
-
-  class Particle {
-    x: number;
-    y: number;
-    speed: { x: number; y: number };
-    color: string;
-
-    constructor(
-      x: number,
-      y: number,
-      speed: { x: number; y: number },
-      color: string
-    ) {
-      this.x = x;
-      this.y = y;
-      this.speed = speed;
-      this.color = color;
-    }
-
-    update(ctx: CanvasRenderingContext2D) {
-      ctx.strokeStyle = this.color;
-      ctx.lineWidth = 1;
-      ctx.lineCap = "round";
-
-      ctx.beginPath();
-      ctx.moveTo(this.x, this.y);
-      this.x += this.speed.x;
-      this.y += this.speed.y;
-      ctx.lineTo(this.x, this.y);
-      ctx.stroke();
-
-      const angle = Math.atan2(this.speed.y, this.speed.x);
-      const magnitude = Math.sqrt(this.speed.x ** 2 + this.speed.y ** 2);
-      const options = [angle + Math.PI / 4, angle - Math.PI / 4];
-      const choice = Math.floor(Math.random() * options.length);
-
-      if (Math.random() < 0.05) {
-        this.speed.x = Math.cos(options[choice]) * magnitude;
-        this.speed.y = Math.sin(options[choice]) * magnitude;
-      }
-    }
-  }
-
-  const clearCanvas = (
-    ctx: CanvasRenderingContext2D,
-    width: number,
-    height: number
-  ) => {
-    ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
-    ctx.fillRect(0, 0, width, height);
-  };
-
-  const pulse = () => {
-    setTimeout(pulse, period);
-    const h = Math.random() * (210 - 150) + 150;
-
-    for (let i = 0; i < 56; i++) {
-      particles.current.push(
-        new Particle(
-          window.innerWidth / 2,
-          window.innerHeight / 2,
-          {
-            x: Math.cos((i / 8) * 2 * Math.PI) * speed,
-            y: Math.sin((i / 8) * 2 * Math.PI) * speed,
-          },
-          `hsl(${h}, 100%, 50%)`
-        )
-      );
-    }
-  };
-
-  const animate = (
-    ctx: CanvasRenderingContext2D,
-    canvas: HTMLCanvasElement
-  ) => {
-    const updateFrame = () => {
-      requestAnimationFrame(updateFrame);
-      clearCanvas(ctx, canvas.width, canvas.height);
-
-      for (let i = 0; i < particles.current.length; i++) {
-        particles.current[i].update(ctx);
-        if (
-          particles.current[i].x < 0 ||
-          particles.current[i].x > canvas.width ||
-          particles.current[i].y < 0 ||
-          particles.current[i].y > canvas.height
-        ) {
-          particles.current.splice(i, 1);
-        }
-      }
+  React.useEffect(() => {
+    // Hàm để chặn cuộn
+    const preventScroll = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
     };
-    updateFrame();
-  };
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas) {
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+    // Thêm các sự kiện để chặn cuộn
+    document.body.style.overflow = "hidden";
+    window.addEventListener("scroll", preventScroll, { passive: false });
+    window.addEventListener("wheel", preventScroll, { passive: false });
+    window.addEventListener("touchmove", preventScroll, { passive: false });
 
-        pulse();
-        animate(ctx, canvas);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Dọn dẹp khi component bị unmount
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("scroll", preventScroll);
+      window.removeEventListener("wheel", preventScroll);
+      window.removeEventListener("touchmove", preventScroll);
+    };
   }, []);
 
   // Get user data
@@ -150,20 +58,6 @@ export default function Profile() {
   const showModal = () => {
     setIsModalVisible(true);
   };
-
-  useEffect(() => {
-    const blockScroll = () => {
-      document.body.style.overflow = "hidden";
-    };
-    const unblockScroll = () => {
-      document.body.style.overflow = "auto";
-    };
-    blockScroll();
-
-    return () => {
-      unblockScroll();
-    };
-  }, []);
 
   const handleOk = () => {
     setIsModalVisible(false);
@@ -223,16 +117,15 @@ export default function Profile() {
   };
 
   return (
-    <div style={{ position: "relative", width: "100vw", height: "50vh" }}>
-      {/* Canvas Background Animation */}
-      <canvas
-        ref={canvasRef}
-        style={{
-          display: "block",
-          position: "absolute",
-          zIndex: 0,
-        }}
-      />
+    <div
+      className="pro-bg"
+      style={{ position: "relative", width: "100vw", height: "100vh" }}
+    >
+      <div className="box">
+        <div className="wave -one"></div>
+        <div className="wave -two"></div>
+        <div className="wave -three"></div>
+      </div>
       {/* Loading when fetch user data */}
       {userData.length === 0 ? (
         <LoadingTruck />

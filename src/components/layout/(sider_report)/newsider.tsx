@@ -219,7 +219,6 @@ export default function NewSiderRP() {
         position: "relative",
         transition: "flex-basis 0.3s ease",
         flexBasis: openMenu ? "0%" : "102px",
-        // marginRight: openMenu ? 0 : "5vw",
         width: 100,
         display: "flex",
         justifyContent: "center",

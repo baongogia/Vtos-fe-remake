@@ -186,8 +186,8 @@ export default function SiderOM() {
       style={{
         position: "relative",
         transition: "flex-basis 0.3s ease",
-        flexBasis: openMenu ? "0%" : "4.5%",
-        marginRight: openMenu ? 0 : 12,
+        flexBasis: openMenu ? "0%" : "102px",
+
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
