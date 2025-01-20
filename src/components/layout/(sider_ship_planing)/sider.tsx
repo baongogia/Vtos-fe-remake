@@ -246,9 +246,9 @@ export default function SiderMain() {
                     <div
                       style={{
                         width: 90,
-                        height: 90,
+                        height: 75,
                         borderRadius: 14,
-                        backgroundColor: "#2a3663",
+                        background: `linear-gradient(to bottom left, #0d47a1 70%, #1e88e5)`,
                         opacity: 0.85,
                         transform: "translateX(-2.7px)",
                         cursor: "pointer",
