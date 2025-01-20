@@ -3680,8 +3680,9 @@
     "rowadd": "Add rows"
   },
   "SiderShip": {
+    "he_thong": "System",
     "thiet_lap_quy_luat": "Rule Setting",
-    "thiet_ke_tau": "Ship Design",
+    "thiet_ke_tau": "Rule Setting",
     "trong_luong_toi_da": "Maximum Weight",
     "in_so_do_tau": "Print Ship Diagram",
     "ke_hoach_tau": "Ship Planning",
@@ -3771,7 +3772,7 @@
     "meterTo": "To meter",
     "note": "Note",
     "addRow": "Add new row",
-    "query":"Query",
+    "query": "Query",
     "error": {
       "notDeleteRow": "No rows selected to delete."
     },
@@ -6060,13 +6061,13 @@
     "placeholder": "Number of rows want to add"
   },
   "Direction": {
-    "code":"Code",
+    "code": "Code",
     "name": "Name",
-    "search":"Search..."
+    "search": "Search..."
   },
   "LoadingGuidelines": {
-    "code":"Code",
+    "code": "Code",
     "name": "Name",
-    "search":"Search..."
+    "search": "Search..."
   }
 }
