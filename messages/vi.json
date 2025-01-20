@@ -2771,6 +2771,8 @@
     "warningMessage": "Nội dung cảnh báo"
   },
   "SiderMC": {
+    "job_gate": "Công việc cổng",
+    "container_query_infor": "Truy vấn thông tin container",
     "yardJob": "Công Việc Tại Bãi",
     "shiftingYard": "Đảo Chuyển Tại Bãi",
     "yardMonitor": "Giám Sát Bãi",
@@ -3659,6 +3661,7 @@
     "open": "Mở"
   },
   "SiderSystemAdmin": {
+    "system_administrator": "Quản trị hệ thống",
     "title_group_1": "Người dùng",
     "title_group_2": "Nhóm người dùng",
     "title_group_3": "Phân quyền",
