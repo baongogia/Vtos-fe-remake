@@ -774,7 +774,7 @@ function TrainSchedule() {
                 }}
                 className=""
               >
-                <div className="container">
+                <div style={{ zIndex: 1 }} className="container">
                   <div className="ship">
                     <svg
                       width="145"

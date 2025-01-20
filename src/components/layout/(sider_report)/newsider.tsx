@@ -43,6 +43,7 @@ import {
 import { TbShip } from "react-icons/tb";
 import SiderComponents2 from "@/components/siderComponents/sider";
 import { useTranslations } from "next-intl";
+import { PiStackLight } from "react-icons/pi";
 interface GroupMapping {
   [key: string]: {
     title: string;
@@ -217,8 +218,9 @@ export default function NewSiderRP() {
       style={{
         position: "relative",
         transition: "flex-basis 0.3s ease",
-        flexBasis: openMenu ? "0%" : "4.5%",
-        marginRight: openMenu ? 0 : 12,
+        flexBasis: openMenu ? "0%" : "102px",
+        // marginRight: openMenu ? 0 : "5vw",
+        width: 100,
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
@@ -312,18 +314,7 @@ export default function NewSiderRP() {
                       }}
                       className="hitbox"
                     >
-                      <div
-                        style={{
-                          transform: "translate(-45px, -45px)",
-                        }}
-                      >
-                        <div id="container">
-                          <div className="square"></div>
-                          <div className="square"></div>
-                          <div className="square"></div>
-                          <div className="square"></div>
-                        </div>
-                      </div>
+                      <PiStackLight color="#fff" size={60} />
                     </div>
                   </div>
                 </div>
