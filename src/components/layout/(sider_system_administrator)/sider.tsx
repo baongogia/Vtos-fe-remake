@@ -46,40 +46,27 @@ export default function SiderSA() {
     setOpenMenu((prev) => !prev);
   };
   const t = useTranslations("SiderSystemAdmin");
+
   const menuMapping: MenuMapping = {
-    // nguoi_dung: { icon: <AiOutlineUser />, title: t("title_group_1") },
-    // nhom_nguoi_dung: {
-    //   icon: <AiOutlineUsergroupAdd />,
-    //   title: t("title_group_2"),
-    // },
-    // phan_quyen: { icon: <AiOutlineLock />, title: t("title_group_3") },
-    // cau_hinh_menu: {
-    //   icon: <AiOutlineSetting />,
-    //   title: t("title_group_4"),
-    // },
+    nguoi_dung: { icon: <AiOutlineUser />, title: t("title_group_1") },
+    nhom_nguoi_dung: {
+      icon: <AiOutlineUsergroupAdd />,
+      title: t("title_group_2"),
+    },
+    phan_quyen: { icon: <AiOutlineLock />, title: t("title_group_3") },
+    cau_hinh_menu: {
+      icon: <AiOutlineSetting />,
+      title: t("title_group_4"),
+    },
   };
   const groupMapping: GroupMapping = {
-    nguoi_dung: {
-      title: t("title_group_1"),
+    quan_tri_he_thong: {
+      title: t("system_administrator"),
       icon: <AiOutlineUser />,
       order: 1,
     },
-    nhom_nguoi_dung: {
-      title: t("title_group_2"),
-      icon: <AiOutlineUsergroupAdd />,
-      order: 2,
-    },
-    phan_quyen: {
-      title: t("title_group_3"),
-      icon: <AiOutlineLock />,
-      order: 3,
-    },
-    cau_hinh_menu: {
-      title: t("title_group_4"),
-      icon: <AiOutlineSetting />,
-      order: 4,
-    },
   };
+
   return (
     <div
       className={`menu-container ${openMenu ? "oppenned" : ""}`}
