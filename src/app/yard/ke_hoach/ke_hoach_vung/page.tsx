@@ -148,7 +148,7 @@ const RegionalPlan: React.FC = () => {
                 form={form}
                 // layout="inline"
               >
-                <h4 className="title">{t("setting")}</h4>
+                <h4 className="title-t">{t("setting")}</h4>
                 <div className="vessel-schedule">
                   <Row gutter={12} className="filter-area">
                     <Col span={8}>
@@ -332,7 +332,7 @@ const RegionalPlan: React.FC = () => {
           }
           content2={
             <>
-              <h4 className="title">{t("areaList")}</h4>
+              <h4 className="title-t">{t("areaList")}</h4>
               <AgGridComponent
                 rowData={areaListData}
                 columnDefs={columnDefsAreaList}
@@ -355,7 +355,7 @@ const RegionalPlan: React.FC = () => {
                 form={form}
                 // layout="inline"
               >
-                <h4 className="title">{t("settingList")}</h4>
+                <h4 className="title-t">{t("settingList")}</h4>
                 <Row gutter={12} className="filter-area">
                   <Col span={8}>
                     <Form.Item name="shipCode">

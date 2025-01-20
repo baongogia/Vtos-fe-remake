@@ -6,7 +6,7 @@ import { AiOutlineHome } from "react-icons/ai";
 import { IoIosFiling } from "react-icons/io";
 import { MdOutlineHomeRepairService } from "react-icons/md";
 import { GiCrane, GiOpenGate, GiWeight } from "react-icons/gi";
-import { PiShippingContainerLight } from "react-icons/pi";
+import { PiShippingContainerLight, PiStackLight } from "react-icons/pi";
 import { SiPolywork } from "react-icons/si";
 import { BiSlideshow } from "react-icons/bi";
 import { IoWarningOutline } from "react-icons/io5";
@@ -181,18 +181,7 @@ export default function SiderHisViewer() {
                       }}
                       className="hitbox"
                     >
-                      <div
-                        style={{
-                          transform: "translate(-45px, -45px)",
-                        }}
-                      >
-                        <div id="container">
-                          <div className="square"></div>
-                          <div className="square"></div>
-                          <div className="square"></div>
-                          <div className="square"></div>
-                        </div>
-                      </div>
+                      <PiStackLight color="#fff" size={60} />
                     </div>
                   </div>
                 </div>

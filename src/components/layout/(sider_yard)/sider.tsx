@@ -17,6 +17,7 @@ import { GiFactory } from "react-icons/gi";
 import { FaBoxes, FaDumbbell } from "react-icons/fa";
 import { BsMap } from "react-icons/bs";
 import { useTranslations } from "next-intl";
+import { PiStackLight } from "react-icons/pi";
 
 interface GroupMapping {
   [key: string]: {
@@ -211,18 +212,7 @@ export default function SiderYard() {
                       }}
                       className="hitbox"
                     >
-                      <div
-                        style={{
-                          transform: "translate(-45px, -45px)",
-                        }}
-                      >
-                        <div id="container">
-                          <div className="square"></div>
-                          <div className="square"></div>
-                          <div className="square"></div>
-                          <div className="square"></div>
-                        </div>
-                      </div>
+                      <PiStackLight color="#fff" size={60} />
                     </div>
                   </div>
                 </div>

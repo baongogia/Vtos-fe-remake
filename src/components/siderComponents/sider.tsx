@@ -205,7 +205,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
 
       let width = canvas.offsetWidth;
       let height = canvas.offsetHeight;
-      const particles = 50;
+      const particles = 60;
       const minRadius = 2;
       const maxRadius = 5;
       const speed = 0.005;
@@ -286,7 +286,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
           }
         });
       }
-    }, 200);
+    }, 100);
 
     updateSelector(); // Update ngay khi effect chạy
     window.addEventListener("resize", updateSelector);
@@ -379,6 +379,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
         height: "100%",
         position: "relative",
         transform: "translateY(-5%)",
+        zIndex: 10,
       }}
     >
       <div className="container">
@@ -386,7 +387,11 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
           {/* Group */}
           <div className="wrapper">
             <nav className="tabs" ref={tabsRef}>
-              <div className="selector" ref={selectorRef}></div>
+              <div
+                style={{ transitionDuration: "300ms" }}
+                className="selector"
+                ref={selectorRef}
+              ></div>
               {Object.keys(moduleData).map((groupKey, index) => (
                 <>
                   <a

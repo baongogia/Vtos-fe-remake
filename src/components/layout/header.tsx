@@ -1329,6 +1329,8 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
           display: "flex",
           zIndex: 5,
           paddingBottom: "1.5vh",
+          justifyContent: "flex-start",
+          alignItems: "stretch",
         }}
       >
         {/* Select menu */}
