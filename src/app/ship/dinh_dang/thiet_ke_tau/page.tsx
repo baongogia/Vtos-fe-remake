@@ -7,13 +7,8 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRadio from "@/components/basicUI/Cradio";
 import LayoutContent from "@/components/layoutContent";
 import Loading from "@/components/LoadingPage";
-import DefinitionChooseShip from "@/components/modalDefinitionShip";
-import {
-  selectShipData,
-  updateShipData,
-} from "@/lib/store/slices/shipDataSlice";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { BayDesign } from "@/model/enums";
-import { ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
   addBayDesign,
@@ -33,7 +28,7 @@ import { FcUnlock } from "react-icons/fc";
 import { PiRectangleDashedDuotone } from "react-icons/pi";
 import { TbLockFilled } from "react-icons/tb";
 import { TiDelete } from "react-icons/ti";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
 
@@ -46,6 +41,10 @@ interface SavedData {
   cCntDg?: boolean; // Optional property for danger
   cCntHc?: boolean; // Optional property for high
   cntRf?: boolean; // Optional property for snow
+}
+interface GroupedBay {
+  bay: string;
+  arr: BayData[];
 }
 interface Option {
   label: string;
@@ -505,15 +504,21 @@ function ShipDesign() {
     setCBayHamRow(tempCBayHamRow);
     setCBayHamTier(tempCBayHamTier);
   };
-
   const handleSave = async () => {
-    if (!validateInputs()) return; // Stop if validation fails
-    const DesignData = saveBayData(shipDesignData);
-    localStorage.setItem("ship-design-main", JSON.stringify(DesignData));
-    const baysToAdd: any = [];
-    const baysToUpdate: any = [];
+    // Kiểm tra dữ liệu đầu vào trước khi tiếp tục
+    if (!validateInputs()) return;
 
-    DesignData.forEach((bay) => {
+    // Lưu dữ liệu của bay hiện tại và lấy dữ liệu sơ đồ tàu đã được cập nhật
+    const updatedShipDesignData = saveBayData(shipDesignData);
+
+    // Danh sách quản lý các thay đổi của các bay
+    const baysToAdd: any[] = []; // Danh sách bay mới cần thêm
+    const baysToUpdate: any[] = []; // Danh sách bay cần cập nhật
+    const changedBayIds: string[] = []; // ID của các bay có  không thay đổi
+    const groupedBayData: GroupedBay[] = []; // Dữ liệu bay được nhóm
+
+    // Nhóm và xử lý các bay để cập nhật hoặc thêm mới
+    updatedShipDesignData.forEach((bay) => {
       const initialBay = initialBayData.find(
         (item) => item.bayAmount === bay.cBay && item.fetchedBayData.length > 0
       );
@@ -522,16 +527,22 @@ function ShipDesign() {
         // Bay mới chưa có trong dữ liệu ban đầu (add)
         baysToAdd.push(bay);
       } else {
-        // Bay đã có trong dữ liệu ban đầu, kiểm tra sự khác biệt
-        // Bay đã có trong dữ liệu ban đầu, kiểm tra sự khác biệt
-        const fetchedBayData = DesignData.filter(
+        // Bay đã tồn tại => kiểm tra sự khác biệt
+        const fetchedBayData = updatedShipDesignData.filter(
           (item) => item.cBay === bay.cBay
         );
+
         const isSameLength =
           fetchedBayData.length === initialBay.fetchedBayData.length;
-        console.log("isSameLength", isSameLength);
+        console.log(initialBay.bayAmount);
+
+        console.log(fetchedBayData);
+        console.log(isSameLength);
+
         if (!isSameLength) {
-          baysToUpdate.push(bay);
+          baysToUpdate.push(bay); // Thêm vào danh sách cần cập nhật
+        } else if (!changedBayIds.includes(initialBay.bayAmount)) {
+          changedBayIds.push(initialBay.bayAmount); // Lưu ID của các bay không thay đổi
         }
       }
     });
@@ -539,9 +550,61 @@ function ShipDesign() {
     // console.log("Bays to add:", baysToAdd);
     // console.log("Bays to update:", baysToUpdate);
     // // localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
+    // console.log(changedBayIds);
     // console.log("Added Bays:", addedBays);
     // console.log("Edited Bays:", editedBays);
     // console.log("Deleted Bays:", deletedBays);
+
+    // Tìm các bay bị thiếu dựa trên dữ liệu ban đầu
+    const findMissingBayAmounts = (): string[] => {
+      // Lấy tất cả các cBay từ data
+      const updatedBayIds = new Set(baysToUpdate.map((item) => item.cBay));
+
+      // Tìm các bayAmount không có trong data dựa trên cBay
+      return initialBayData
+        .filter((bay) =>
+          bay.fetchedBayData.every(
+            (fetched: any) => !updatedBayIds.has(fetched.cBay)
+          )
+        )
+        .map((bay) => bay.bayAmount);
+    };
+
+    const missingBayAmounts = findMissingBayAmounts();
+    // Nhóm dữ liệu theo `cBay`
+    baysToUpdate.forEach((item: any) => {
+      const existingBay = groupedBayData.find(
+        (bay: any) => bay.bay === item.cBay
+      );
+      if (existingBay) {
+        existingBay.arr.push(item);
+      } else {
+        groupedBayData.push({
+          bay: item.cBay,
+          arr: [item],
+        });
+      }
+    });
+
+    const missingChangedBays = missingBayAmounts.filter(
+      (item) => !changedBayIds.includes(item)
+    );
+    // Nhóm lại dữ liệu bay sau khi xử lý
+    missingChangedBays.forEach((missingBay) => {
+      const existingBay = groupedBayData.find(
+        (group) => group.bay === missingBay
+      );
+      if (!existingBay) {
+        groupedBayData.push({
+          bay: missingBay,
+          arr: [],
+        });
+      }
+    });
+
+    // // Log the updated result for debugging
+    // console.log("Final Result:", groupedBayData);
+
     try {
       const dataBayAmount: any = {
         bays: addedBays,
@@ -556,8 +619,10 @@ function ShipDesign() {
         bays: baysToAdd,
       };
       const dataUpdateBayDesgin: any = {
-        bays: baysToUpdate,
+        bays: groupedBayData,
       };
+      console.log(dataUpdateBayDesgin);
+
       setLoading(true);
       if (dataBayAmount.bays.length > 0) {
         await addShipDesign(shipCD, dataBayAmount);
@@ -1360,14 +1425,6 @@ function ShipDesign() {
         blockedDivs.has(key)
       );
     });
-  const storedShipData = useSelector(selectShipData);
-  const dispatch = useDispatch();
-  const handleSelectShip = (selectedShip: ShipDefinition) => {
-    dispatch(updateShipData(selectedShip));
-  };
-  if (storedShipData.shipData === null) {
-    return <DefinitionChooseShip onSelectShip={handleSelectShip} />;
-  }
 
   return (
     <>

@@ -10,6 +10,7 @@ import useDebounce from "@/hook/useDebounce";
 import {
   addLaneShipSchedule,
   addNewShipSchedule,
+  deleteLane,
   getFpodByLane,
   getLaneDtl,
   getOpr,
@@ -51,7 +52,7 @@ function TrainSchedule() {
   const gridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
   const [oprData, setOprData] = useState<Opr[]>([]);
-  const [rowSelected, setRowSelected] = useState<number>(0);
+  // const [rowSelected, setRowSelected] = useState<number>(0);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [laneCD, setLaneCD] = useState<string>("");
@@ -133,6 +134,9 @@ function TrainSchedule() {
   }, [debouncedValue]);
 
   const handleClear = () => {
+    setLaneCD("");
+    setLaneId("");
+    setServiceName("");
     fetchLaneDetails("");
   };
   const fetchData = async () => {
@@ -169,10 +173,10 @@ function TrainSchedule() {
   useEffect(() => {
     fetchData();
   }, []);
-  const onSelectionChanged = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    setRowSelected(selectedNodes ? selectedNodes.length : 0);
-  }, []);
+  // const onSelectionChanged = useCallback(() => {
+  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  //   setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  // }, []);
   // Table data
   const columnDefs = [
     {
@@ -420,19 +424,29 @@ function TrainSchedule() {
       oprs: oprsUpdate,
       fpods: updatedFpod,
     };
-    console.log(dataAddByLane);
-    console.log(newAdd);
+    // console.log(dataUpdate);
+    // console.log(oprs);
+    // console.log(addedFpod);
+    // console.log(updatedFpod);
 
     try {
       if (newAdd === null) {
         await addNewShipSchedule(dataAdd);
         toast.success("Dữ liệu đã được thêm thành công!");
         newAdd = "A";
-      } else if (addedBlocks.length > 0) {
+      } else if (
+        addedBlocks.length > 0 ||
+        addedFpod.length > 0 ||
+        oprs.length > 0
+      ) {
         await addLaneShipSchedule(dataAddByLane);
         toast.success("Dữ liệu đã được thêm mới thành công!");
       }
-      if (updatedBlocks.length > 0) {
+      if (
+        updatedBlocks.length > 0 ||
+        updatedFpod.length > 0 ||
+        oprsUpdate.length > 0
+      ) {
         await updateLaneSchedule(laneId, dataUpdate);
         toast.success("Dữ liệu đã được update thành công!");
       }
@@ -552,8 +566,23 @@ function TrainSchedule() {
     setIsModalVisible(false);
   }, []);
 
-  const deleteRow = useCallback(async () => {}, []);
-  // const onSave = useCallback(async () => {}, []);
+  const deleteRow = useCallback(async () => {
+    if (!laneId) {
+      toast.error("Vui lòng chọn Service Code!");
+      return;
+    }
+    try {
+      await deleteLane(laneId);
+      setLaneCD(""); // Đặt giá trị của CSelectLaneCode về rỗng
+      setLaneId(""); // Đặt ID liên quan về rỗng
+      setServiceName(""); // Đặt Service Name về rỗng
+      fetchLaneDetails(""); // Reset các dữ liệu liên quan
+      toast.success("Dữ liệu đã được xóa thành công!");
+    } catch (error: any) {
+      console.log(error);
+      toast.error("Dữ liệu không được xóa!");
+    }
+  }, [laneId]);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -608,6 +637,7 @@ function TrainSchedule() {
               <CSelectLaneCode
                 style={{ width: "100%", height: 36 }}
                 label="Service Code"
+                value={laneCD}
                 onChange={(val) => {
                   setLaneCD(val); // Update the raw value
                 }}
@@ -667,7 +697,7 @@ function TrainSchedule() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={handleSave}
-                rowSelected={rowSelected}
+                rowSelected={"cảng này"}
               />
             </Col>
           </Row>
@@ -844,7 +874,7 @@ function TrainSchedule() {
                 columnFlex={1}
                 gridRef={gridRef}
                 onCellValueChanged={onCellValueChanged} // Truyền hàm đã định nghĩa // Truyền laneCD vào hàm
-                onSelectionChanged={onSelectionChanged}
+                // onSelectionChanged={onSelectionChanged}
               />
             </>
           </div>

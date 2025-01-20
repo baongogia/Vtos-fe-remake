@@ -5,21 +5,18 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import DefinitionChooseShip from "@/components/modalDefinitionShip";
 import {
-  selectShipData,
-  updateShipData,
+  selectShipData
 } from "@/lib/store/slices/shipDataSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
-import { ShipDefinition } from "@/model/ship/ship-definition/ship";
 import { getWeightMax, updateWeightMax } from "@/services/ship-planning/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputNumber, message, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
 function WeightMax() {
@@ -179,16 +176,6 @@ function WeightMax() {
     }
   }, [rowData, t]);
 
-  const storedShipData = useSelector(selectShipData);
-  const dispatch = useDispatch();
-  console.log(storedShipData);
-  const handleSelectShip = (selectedShip: ShipDefinition) => {
-    dispatch(updateShipData(selectedShip));
-  };
-
-  if (storedShipData.shipData === null) {
-    return <DefinitionChooseShip onSelectShip={handleSelectShip} />;
-  }
 
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {

@@ -6,7 +6,7 @@ import authReducer from "./store/slices/loginSlice";
 import permissionsReducer from "./store/slices/permissions";
 import siderReducer from "./store/slices/breadcrumb";
 import shipReducer from "./store/slices/shipDataSlice";
-import darkModeReducer from "./store/slices/darkModeSlice";
+// import darkModeReducer from "./store/slices/darkModeSlice";
 
 const rootReducer = combineReducers({
   counter: counterReducer,
@@ -14,7 +14,6 @@ const rootReducer = combineReducers({
   dtoCntrDetails: dtoCntrDetailsReducer,
   auth: authReducer,
   permissions: permissionsReducer,
-  darkMode: darkModeReducer,
   sider: siderReducer,
   ship: shipReducer,
 });

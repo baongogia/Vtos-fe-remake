@@ -35,8 +35,9 @@ const ChooseShip: React.FC<InputShipProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(true);
   const [hasFlipped, setHasFlipped] = useState(false);
   const [activeTabKey, setActiveTabKey] = useState("1");
+  const [loading, setLoading] = useState(false); // Thêm state loading
   const dispatch = useDispatch();
-  
+
   const handleDoubleClick = () => {
     const selectedNode = gridRef.current?.api.getSelectedNodes()?.[0];
     if (selectedNode && onSelectShip) {
@@ -87,6 +88,7 @@ const ChooseShip: React.FC<InputShipProps> = ({
 
   const fetchData = useCallback(async () => {
     try {
+      setLoading(true);
       const res = await getVesselSchedule();
       const data = res.data.data.map((item: Ship) => ({
         ...item,
@@ -97,6 +99,8 @@ const ChooseShip: React.FC<InputShipProps> = ({
       setRowData(data);
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -195,6 +199,7 @@ const ChooseShip: React.FC<InputShipProps> = ({
             maxRowsVisible={8}
             rowSelection="single"
             onRowDoubleClicked={handleDoubleClick}
+            loading={loading}
           />
         </>
       ),

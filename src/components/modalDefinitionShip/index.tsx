@@ -32,6 +32,7 @@ const DefinitionChooseShip: React.FC<InputShipProps> = ({
   const [isFlipped, setIsFlipped] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(true);
   const [hasFlipped, setHasFlipped] = useState(false);
+  const [loading, setLoading] = useState(false); // Thêm state loading
   const dispatch = useDispatch();
 
   const handleDoubleClick = () => {
@@ -78,11 +79,14 @@ const DefinitionChooseShip: React.FC<InputShipProps> = ({
 
   const fetchData = useCallback(async () => {
     try {
+      setLoading(true);
       const res = await getShipDefinition();
       const data = res.data;
       setRowData(data);
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -176,6 +180,7 @@ const DefinitionChooseShip: React.FC<InputShipProps> = ({
               columnFlex={1}
               rowSelection="single"
               onRowDoubleClicked={handleDoubleClick}
+              loading={loading}
             />
           </div>
         ) : (

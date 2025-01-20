@@ -28,9 +28,9 @@ import {
   getCargoTypeTable,
   getFPODTable,
   getLocalSZPT,
-  getOPR,
+  getOPRByShipKey,
   getPODTable,
-  getPORTCDTable,
+  getPORTCDTable
 } from "@/services/selectTableApi";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -113,13 +113,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
 
   const fetchAllOptions = useCallback(async () => {
     try {
-      const oprCd = await getOPR();
-      const options = oprCd.data.data
-        .filter((item: any) => item.isOpr === true)
-        .map((item: any) => item.cusCD);
-      // Ensure the special item is always included
-      const enhancedOptions = ["", ...options];
-      setOprOptions(enhancedOptions);
       const deliRes = await getDeliveryMethod();
       setMethodOptions(deliRes.data.data.map((item: any) => item.dMethodCD));
       const cargoType = await getCargoTypeTable();
@@ -263,6 +256,10 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
           toast.success(mes("successs"));
         }
         setRowData(data);
+        const oprCd = await getOPRByShipKey(shipKey);
+        const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
+        // Ensure the special item is always included
+        setOprOptions(options);
         setrowDataTemp(data);
         setContCount(res.data.sumCont);
       } catch (error: any) {
@@ -1131,8 +1128,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                       onDelete={deleteRow}
                       onSave={onSave}
                       rowSelected={rowSelected}
-                      hideDelete ={true}
-                      hideAdd ={true}
+                      hideDelete={true}
+                      hideAdd={true}
                     />
                   </div>
                 </div>

@@ -4,6 +4,7 @@ import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import {
   clearShipData,
   selectShipData,
+  updateShipData,
 } from "@/lib/store/slices/shipDataSlice";
 import { logout } from "@/services/sa/api";
 import { Breadcrumb, Dropdown, Layout, MenuProps, Modal } from "antd";
@@ -21,6 +22,7 @@ import ChooseShip from "../modalChooseShip";
 import DefinitionChooseShip from "../modalDefinitionShip";
 import "./index.scss";
 import { AppDispatch } from "@/lib/store";
+import { Ship, ShipDefinition } from "@/model/ship/ship-definition/ship";
 // import {
 //   initializeDarkMode,
 //   toggleDarkMode,
@@ -54,22 +56,10 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
   const { userProfile } = useSelector((state: RootState) => state.auth);
   const { shipData } = useSelector(selectShipData);
   const dispatch = useDispatch<AppDispatch>();
-  const isDarkMode = useSelector(
-    (state: RootState) => state.darkMode.isDarkMode
-  );
+
   const [shipModalType, setShipModalType] = useState<string>("");
 
   const handleOpenShipModal = () => {
-    const currentPath = window.location.pathname;
-
-    if (currentPath.includes("/ship/dinh_dang")) {
-      setShipModalType("DefinitionChooseShip");
-    } else if (currentPath.includes("/ship/ke_hoach")) {
-      setShipModalType("ChooseShip");
-    } else {
-      setShipModalType("");
-    }
-
     setIsShipModalOpen(true);
   };
   const menuBreadcrumbMap = useMemo(
@@ -1248,6 +1238,38 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
       ray.setAttribute("d", `M${p0.x} ${p0.y} L${p1.x} ${p1.y}`);
     });
   }, []);
+  //Info and modal ship
+  useEffect(() => {
+    const currentPath = window.location.pathname;
+    // console.log(currentPath);
+    // console.log(currentPath.includes("/ship/dinh_dang"));
+
+    if (currentPath.includes("/ship/dinh_dang")) {
+      setShipModalType("DefinitionChooseShip");
+      if (shipData?.shipVoy) {
+        dispatch(clearShipData());
+      }
+    } else if (currentPath.includes("/ship/ke_hoach")) {
+      setShipModalType("ChooseShip");
+      if (!shipData?.shipVoy) {
+        dispatch(clearShipData());
+      }
+    } else {
+      setShipModalType("");
+    }
+    if (shipData === null) {
+      setIsShipModalOpen(true);
+    }
+  }, [shipData]);
+
+  const handleSelectShipDefinition = (selectedShip: ShipDefinition) => {
+    dispatch(updateShipData(selectedShip));
+    setIsShipModalOpen(false);
+  };
+  const handleSelectShip = (selectedShip: Ship) => {
+    dispatch(updateShipData(selectedShip));
+    setIsShipModalOpen(false);
+  };
 
   // const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -1394,7 +1416,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
                 <IoSettingsOutline size={20} className="icon-setting" />
               </Dropdown>
 
-              {/* Toggle dark mode  */}
+              {/* Toggle dark mode 
               <div
                 className={`toggle-darkmode ${isDarkMode ? "darkmode" : ""}`}
               >
@@ -1467,7 +1489,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
                     </g>
                   </svg>
                 </label>
-              </div>
+              </div> */}
 
               {/* Log out  */}
               <IoMdLogOut
@@ -1499,6 +1521,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
             position: "fixed",
             top: "25px",
             left: "880px",
+            zIndex: 1000,
           }}
           onClick={handleOpenShipModal}
         >
@@ -1514,7 +1537,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
           >
             {shipModalType === "DefinitionChooseShip"
               ? shipData.shipCD
-                ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
+                ? `${shipData.shipCD}/${shipData.shipName}`
                 : "Definition Ship Planning"
               : shipModalType === "ChooseShip"
               ? shipData.shipCD
@@ -1536,14 +1559,14 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
         <DefinitionChooseShip
           hasSelected={!!shipData?.shipCD}
           onClose={() => setIsShipModalOpen(false)}
-          onSelectShip={() => setIsShipModalOpen(false)}
+          onSelectShip={handleSelectShipDefinition}
         />
       )}
       {isShipModalOpen && shipModalType === "ChooseShip" && (
         <ChooseShip
           hasSelected={!!shipData?.shipCD}
           onClose={() => setIsShipModalOpen(false)}
-          onSelectShip={() => setIsShipModalOpen(false)}
+          onSelectShip={handleSelectShip}
         />
       )}
     </>

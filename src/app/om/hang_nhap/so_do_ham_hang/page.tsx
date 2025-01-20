@@ -33,10 +33,13 @@ import {
   getMethodTable,
   getModeTable,
   getOPR,
+  getOPRByShipKey,
   getPODTable,
   getPORTCDTable,
   getTransitMode,
 } from "@/services/selectTableApi";
+import { excelUtils } from "@/utils/client/excelUtils";
+import usePasteHandler from "@/utils/client/usePasteHandler";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -57,8 +60,6 @@ import {
 } from "react-icons/ai";
 import { toast } from "react-toastify";
 import { SearchableSelectCellEditor } from "../../../../utils/client/selectTable";
-import usePasteHandler from "@/utils/client/usePasteHandler";
-import { excelUtils } from "@/utils/client/excelUtils";
 
 interface FormValues {
   cargoTypeCD?: string;
@@ -126,16 +127,6 @@ const StowageBayPlan: React.FC = () => {
   // load dữ liệu khóa ngoại lên table
   const fetchAllOptions = useCallback(async () => {
     try {
-      const searchOprFilter: any = [];
-      searchOprFilter.push({
-        key: "isOpr",
-        type: "=",
-        value: true,
-      });
-      const oprCd = await getOPR(searchOprFilter);
-      const options = oprCd.data.data.map((item: any) => item.cusCD);
-      // Ensure the special item is always included
-      setOprOptions(options);
       const searchOwnweFilter: any = [];
       searchOwnweFilter.push({
         key: "isOwner",
@@ -256,6 +247,10 @@ const StowageBayPlan: React.FC = () => {
           });
         const res = await getCntrDetails(searchFilter);
         const allData = res.data.data.data;
+        const oprCd = await getOPRByShipKey(selectedShipKey?.shipKey);
+        const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
+        // Ensure the special item is always included
+        setOprOptions(options);
         const blNoCounts: Record<string, number> = {};
         allData.forEach((item: dtoCntrDetails) => {
           if (item.blNo) {

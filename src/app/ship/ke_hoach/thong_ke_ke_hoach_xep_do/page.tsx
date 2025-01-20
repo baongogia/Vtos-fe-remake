@@ -1,5 +1,14 @@
 "use client";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Tabs } from "antd";
+import { TabsProps } from "antd/lib";
+import { useTranslations } from "next-intl";
+import { useMemo, useRef, useState } from "react";
+import EmptyContainer from "./EmptyContainer";
+import FullContainer from "./FullContainer";
 
 // Define the HandlingPlanStatistic type
 interface HandlingPlanStatistic {
@@ -12,17 +21,6 @@ interface HandlingPlanStatistic {
   projectedQuantity: number;
   remainingQuantity: number;
 }
-import { Tabs } from "antd";
-import React, { useMemo, useRef, useState } from "react";
-import { TabsProps } from "antd/lib";
-import { useTranslations } from "next-intl";
-import EmptyContainer from "./EmptyContainer";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import FullContainer from "./FullContainer";
-import { Ship } from "@/model/ship/ship-definition/ship";
-import ChooseShip from "@/components/modalChooseShip";
 
 export default function HandlingPlanStatistic() {
   const t = useTranslations("HandlingPlanStatistic");
@@ -169,17 +167,7 @@ export default function HandlingPlanStatistic() {
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
-  const handleSelectShip = (selectedShip: Ship) => {
-    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
-    window.location.reload();
-  };
-
-  const storedShipData = localStorage.getItem("selectedData");
-  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
-
-  if (!selectedData) {
-    return <ChooseShip onSelectShip={handleSelectShip} />;
-  }
+ 
   return (
     <LayoutContent
       layoutType={3}

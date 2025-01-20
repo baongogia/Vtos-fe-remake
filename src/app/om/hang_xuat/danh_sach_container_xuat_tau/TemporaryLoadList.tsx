@@ -25,7 +25,7 @@ import {
   getFPODTable,
   getLocalSZPT,
   getModeTable,
-  getOPR,
+  getOPRByShipKey,
   getPODTable,
   getPORTCDTable,
   getTransitMode,
@@ -36,7 +36,16 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, InputNumber, Modal, Radio, Row, Upload } from "antd";
+import {
+  Button,
+  Col,
+  Form,
+  InputNumber,
+  Modal,
+  Radio,
+  Row,
+  Upload,
+} from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -131,12 +140,6 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const isActionRef = useRef("");
   const fetchAllOptions = useCallback(async () => {
     try {
-      const oprCd = await getOPR();
-      const options = oprCd.data.data
-        .filter((item: any) => item.isOpr === true)
-        .map((item: any) => item.cusCD);
-      // Ensure the special item is always included
-      setOprOptions(options);
       // Phương án giao nhận
       const method = await getDeliveryMethod();
       const methods = method.data.data.map((item: any) => ({
@@ -320,6 +323,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           cjMode
         );
         const data = res.data.data.data;
+        const oprCd = await getOPRByShipKey(shipKey);
+        const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
+        // Ensure the special item is always included
+        setOprOptions(options);
         setRowData(data);
         setrowDataTemp(data);
         if (isActionRef.current !== "action") {
