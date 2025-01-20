@@ -66,6 +66,10 @@ export default function SiderMain() {
       icon: <AiOutlineHome />,
       title: t("thiet_lap_quy_luat"),
     },
+    thong_tin_tau: {
+      title: t("thong_tin_tau"),
+      icon: <FiInfo />,
+    },
     thiet_ke_tau: {
       icon: <AiOutlineEdit />,
       title: t("thiet_ke_tau"),
@@ -128,30 +132,25 @@ export default function SiderMain() {
     },
   };
   const groupMapping: GroupMapping = {
-    thiet_lap_quy_luat: {
-      title: t("thiet_lap_quy_luat"),
+    he_thong: {
+      title: t("he_thong"),
       icon: <DesktopOutlined />,
       order: 1,
     },
     dinh_dang: {
       title: t("dinh_dang"),
       icon: <AiOutlineCodepen />,
-      order: 3,
-    },
-    thong_tin_tau: {
-      title: t("thong_tin_tau"),
-      icon: <FiInfo />,
       order: 2,
     },
     ke_hoach: {
       title: t("ke_hoach"),
       icon: <AiOutlineSchedule />,
-      order: 4,
+      order: 3,
     },
     pre_planning: {
       title: t("pre_planning"),
       icon: <AiOutlineCalculator />,
-      order: 5,
+      order: 4,
     },
   };
 

@@ -550,16 +550,16 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
         subCategoryName: "",
       },
       {
-        menu: "/ship/thiet_lap_quy_luat",
+        menu: "/ship/he_thong/thiet_lap_quy_luat",
         moduleName: "Ship Planning",
-        category: ship("thiet_lap_quy_luat"),
-        subCategoryName: "",
+        category: ship("he_thong"),
+        subCategoryName: ship("thiet_lap_quy_luat"),
       },
       {
-        menu: "/ship/thong_tin_tau",
+        menu: "/ship/dinh_dang/thong_tin_tau",
         moduleName: "Ship Planning",
-        category: ship("thong_tin_tau"),
-        subCategoryName: "",
+        category: ship("dinh_dang"),
+        subCategoryName: ship("thong_tin_tau"),
       },
       {
         menu: "/ship/dinh_dang/trong_luong_toi_da",

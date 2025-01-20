@@ -55,6 +55,10 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
     categoriesData: { [key: string]: CategoryData[] };
     moduleData: { [key: string]: ModuleData };
   };
+
+  console.log({ categoriesData });
+  console.log({ moduleData });
+
   // Default state
   const [activeGroup, setActiveGroup] = useState<string>(() => {
     const storedActiveGroup = localStorage.getItem("activeGroup");
@@ -95,7 +99,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
     } else if (phanhe === "om") {
       defaultHoveredKey = "Hàng nhập";
     } else if (phanhe === "ship") {
-      defaultHoveredKey = "Thiết Lập Quy Luật";
+      defaultHoveredKey = "Hệ thống";
     } else if (phanhe === "yard") {
       defaultHoveredKey = "Định nghĩa";
     } else {
