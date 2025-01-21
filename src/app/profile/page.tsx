@@ -140,7 +140,7 @@ export default function Profile() {
                 className="profile__header-back"
                 onClick={() => window.history.back()}
               >
-                <IoMdArrowRoundBack size={40} color="#4e00c2" />
+                <IoMdArrowRoundBack size={40} color="#fff" />
               </div>
               {/* Modal forgot password */}
               <Modal

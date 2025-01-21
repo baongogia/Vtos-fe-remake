@@ -134,31 +134,17 @@
   display: grid;
   place-content: center;
   text-shadow: 0 1px 0 #000;
-  --border-angle: 0turn;
+  --border-angle: 45deg; /* Sử dụng deg thay vì turn để rõ ràng hơn */
   --main-bg: conic-gradient(
     from var(--border-angle),
-    rgb(15, 50, 72, 0.5),
-    rgb(18, 62, 89, 0.5) 5%,
-    rgb(17, 45, 82, 0.5) 60%,
-    rgb(7, 23, 102, 0.5) 95%
+    rgba(0, 157, 255, 0.612) 0%,
+    rgba(0, 157, 255, 0.5) 20%,
+    rgba(4, 71, 159, 0.5) 50%,
+    rgba(9, 61, 172, 0.443) 80%,
+    rgba(0, 157, 255, 0.612) 100%
   );
-  border: solid 4px transparent;
-  --gradient-border: conic-gradient(
-    from var(--border-angle),
-    transparent 25%,
-    rgb(0, 217, 255),
-    rgb(0, 115, 255) 99%,
-    transparent
-  );
-  background: var(--main-bg) padding-box, var(--gradient-border) border-box,
-    var(--main-bg) border-box;
-  background-position: center center;
-  animation: bg-spin 3s linear infinite;
-  @keyframes bg-spin {
-    to {
-      --border-angle: 1turn;
-    }
-  }
+  border: solid 1px white;
+  background: var(--main-bg);
 }
 
 .section-card {
