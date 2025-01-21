@@ -4,7 +4,18 @@
     "email": "tienganhas@gmail.com",
     "category": "Choose category",
     "profile": "Profile",
-    "choose": "Choose Category"
+    "choose": "Choose Category",
+    "systemAdministrators": "System Administrators",
+    "categoryModule": "Category",
+    "operationManagement": "Operation Management",
+    "monitoringNControl": "Monitoring and Control",
+    "yardPlanning": "Yard Planning",
+    "shipPlanning": "Ship Planning",
+    "changeData": "Change Data",
+    "berthPlanning": "Berth Planning",
+    "hisViewer": "His Viewer",
+    "electronicDataInterchange": "Electronic Data Interchange",
+    "statisticalReport": "Statistical Report"
   },
   "Profile": {
     "changepass": "Change password"
@@ -2298,7 +2309,8 @@
     "selectrowdel": "Selected rows deleted successfully!",
     "norowdel": "No rows selected to delete.",
     "fromDate": "From Date",
-    "toDate": "To Date"
+    "toDate": "To Date",
+    "outGateDate": "Completion Date"
   },
   "YardOperationChange": {
     "localSztp": "Local size",
@@ -2796,7 +2808,18 @@
     "shellStatus": "Shell Status",
     "manufactureYear": "Manufacture Year",
     "note": "Note",
-    "error": "Data not found"
+    "error": "Data not found",
+    "warning": {
+      "notEmptyBlock": "Block cannot be empty",
+      "deleteBerthInDate": "Please clear the entry date before proceeding",
+      "deleteBerthOutDate": "Please clear the exit date before proceeding",
+      "chooseBerthInDate": "Please select the entry date before proceeding",
+      "chooseBerthOutDate": "Please select the exit date before proceeding",
+      "notStackingOldLife": "Cannot set Stacking status in an old lifecycle"
+    },
+    "confirm":"Confirmation",
+    "confirmSave": "Are you sure you want to save the changes?",
+    "save":"Save"
   },
   "LoadingCargo": {
     "close": "Close",
@@ -6061,7 +6084,8 @@
   },
   "TrainSchedule": {
     "title": "Add New Train Schedule",
-    "placeholder": "Number of rows want to add"
+    "placeholder": "Number of rows want to add",
+    "thisLane": "this"
   },
   "Direction": {
     "code": "Code",

@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { DatePicker } from "antd";
 import type { RangePickerProps } from "antd/es/date-picker";
 import "./index.scss";
+import "@/components/styles/CustomSelect.scss";
 
 const { RangePicker } = DatePicker;
 
@@ -15,7 +16,10 @@ type MyRangePickerProps = Pick<
   | "format"
   | "showTime"
   | "className"
->;
+  | "defaultValue"
+> & {
+  label?: string; // Label hiển thị
+};
 
 const CRangePicker: React.FC<MyRangePickerProps> = ({
   value,
@@ -26,11 +30,24 @@ const CRangePicker: React.FC<MyRangePickerProps> = ({
   style,
   format = "YYYY-MM-DD HH:mm",
   showTime = { format: "HH:mm" },
+  defaultValue,
+  label,
 }) => {
+  const [isLabelFloating, setIsLabelFloating] = useState(false);
+  useEffect(() => {
+    // Sử dụng Boolean để đảm bảo giá trị là boolean
+    setIsLabelFloating(Boolean(value || value === null || disabled));
+  }, [value, disabled]);
+
   return (
-    <div className="range-container">
-      <div  className="text">
+    <div
+      // className="range-container"
+      className={`custom-select-container ${isLabelFloating ? "focused" : ""} ${disabled ? "disabled" : ""
+        }`}
+    >
+      {label && <label className="floating-label">{label}</label>}
       <RangePicker
+        defaultValue={defaultValue}
         className={className}
         value={value}
         onChange={onChange}
@@ -40,8 +57,6 @@ const CRangePicker: React.FC<MyRangePickerProps> = ({
         format={format}
         showTime={showTime}
       />
-      </div>
-      
     </div>
 
   );

@@ -220,7 +220,7 @@ const CMC: React.FC = () => {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div className="CMC-area" style={{ width: "100%", height: "100%" }}>
       <LayoutContent
         layoutType={3}
         content1={
@@ -233,31 +233,65 @@ const CMC: React.FC = () => {
             <div className="filter-component">
               {/* Column 1 */}
               <div className="col1-filter">
-                <div className="filter-with-title">
-                  <h3 className="title-filter">{t("direction")}</h3>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      width: "100%",
-                      height: 32,
-                    }}
-                  >
-                    <CRadio
-                      value={activeSelects.import}
-                      checked={activeSelects.import}
-                      onChange={() => handleSelectChange("import")}
+
+                <div style={{ display: "flex", width: "100%", gap: "12px" }}>
+                  <div className="filter-with-title">
+                    <h3 className="title-filter">{t("direction")}</h3>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "7px",
+                        // justifyContent: "space-between",
+                        // width: "100%",
+                      }}
                     >
-                      {t("importCargo")}
-                    </CRadio>
-                    <CRadio
-                      value={activeSelects.export}
-                      checked={activeSelects.export}
-                      onChange={() => handleSelectChange("export")}
-                    >
-                      {t("exportCargo")}
-                    </CRadio>
+                      <Radio.Group className="checkbox-filter">
+                      <CRadio
+                        value={activeSelects.import}
+                        checked={activeSelects.import}
+                        onChange={() => handleSelectChange("import")}
+                      >
+                        {t("importCargo")}
+                      </CRadio>
+                      <CRadio
+                        value={activeSelects.export}
+                        checked={activeSelects.export}
+                        onChange={() => handleSelectChange("export")}
+                      >
+                        {t("exportCargo")}
+                      </CRadio>
+                      </Radio.Group>
+                    </div>
                   </div>
+                    <div className="filter-with-title">
+                      <h3 className="title-filter">{t("status")}</h3>
+                      <div className="checkbox-filter">
+                        <CcheckBox
+                          checked={fullEmptyChecks.full}
+                          onChange={() => handleFullEmptyChange("full")}
+                        >
+                          {t("full")}
+                        </CcheckBox>
+                        <CcheckBox
+                          checked={fullEmptyChecks.empty}
+                          onChange={() => handleFullEmptyChange("empty")}
+                        >
+                          {t("empty")}
+                        </CcheckBox>
+                      </div>
+                    </div>
+                    <div className="filter-with-title" >
+                      <h3 className="title-filter">{t("size")}</h3>
+                      <div>
+                        <Form.Item name="is20" style={{ margin: 0 }}>
+                          <Radio.Group className="checkbox-filter">
+                            <CRadio value="true">20</CRadio>
+                            <CRadio value="false">40</CRadio>
+                          </Radio.Group>
+                        </Form.Item>
+                      </div>
+                    </div>
                 </div>
                 <CInputLabel label={t("ctnNum")} />
               </div>
@@ -280,53 +314,73 @@ const CMC: React.FC = () => {
 
               {/* Column 3 */}
               <div className="col2-filter">
+                <div style={{ display: "flex", gap: 12, width: "100%" }}>
                 <CInputLabel label={`${t("workerTeam")}`} />
-                <div style={{ display: "flex", gap: 12 }} className="">
-                  <Cselect
-                    label={`${t("bay")}`}
-                    style={{ width: 255 }}
-                    className="childSelect-field"
-                  />
-                  <Form.Item name="oprCD" style={{ margin: 0 }}>
-                    <CoperatorSelect
-                      isOpr
-                      label={t("opr")}
-                      style={{ width: 255 }}
-                      className="childSelect-field"
-                    />
-                  </Form.Item>
+                <div>
+                  <Button
+                    htmlType="submit"
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "12px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      float: "right",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      height: "36px",
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                  </Button>
                 </div>
-                <div style={{ display: "flex", gap: 12 }} className="">
-                  <Form.Item name="pod" style={{ margin: 0 }}>
-                    <CPodSelect
-                      label={t("pod")}
-                      style={{ width: 255 }}
-                      className="childSelect-field"
-                    />
-                  </Form.Item>
-                  <Form.Item name="fpod" style={{ margin: 0 }}>
-                    <CportFpodSelect
-                      label={t("fpod")}
-                      style={{ width: 255 }}
-                      className="childSelect-field"
-                    />
-                  </Form.Item>
+                </div>
+                
+                <div style={{ display: "flex", gap: 12, width: "100%" }} className="">
+                  <div style={{ width: "50%" }}>
+                    <Form.Item name="oprCD" style={{ margin: 0 }}>
+                      <Cselect
+                        label={t("bay")}
+                        className="childSelect-field"
+                      />
+                    </Form.Item>
+                  </div>
+                  <div style={{ width: "50%" }}>
+                    <Form.Item name="oprCD" style={{ margin: 0 }}>
+                      <CoperatorSelect
+                        isOpr
+                        label={t("opr")}
+                        className="childSelect-field"
+                        style={{ height: "36px" }}
+                      />
+                    </Form.Item>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 12, width: "100%" }} className="">
+                  <div style={{ width: "50%" }}>
+                    <Form.Item name="pod" style={{ margin: 0 }}>
+                      <CPodSelect
+                        label={t("pod")}
+                        className="childSelect-field"
+                      />
+                    </Form.Item>
+                  </div>
+                  <div style={{ width: "50%" }}>
+                    <Form.Item name="fpod" style={{ margin: 0 }}>
+                      <CportFpodSelect
+                        label={t("fpod")}
+                        className="childSelect-field"
+                      />
+                    </Form.Item>
+                  </div>
                 </div>
               </div>
 
-              <div className="col1-filter">
-                <div style={{ display: "flex", width: "100%" }}>
-                  <div style={{ height: 130 }} className="filter-with-title">
-                    <h3 className="title-filter">{t("size")}</h3>
-                    <div className="checkbox-filter">
-                      <Form.Item name="is20" style={{ margin: 0 }}>
-                        <Radio.Group>
-                          <CRadio value="true">20</CRadio>
-                          <CRadio value="false">40</CRadio>
-                        </Radio.Group>
-                      </Form.Item>
-                    </div>
-                  </div>
+              
+{/*
+              <div className="col3-filter">
+                 <div style={{ display: "flex", width: "100%", gap: "12px" }}>
                   <div className="filter-with-title">
                     <h3 className="title-filter">{t("status")}</h3>
                     <div className="checkbox-filter">
@@ -344,27 +398,20 @@ const CMC: React.FC = () => {
                       </CcheckBox>
                     </div>
                   </div>
+                  <div className="filter-with-title" >
+                    <h3 className="title-filter">{t("size")}</h3>
+                    <div>
+                      <Form.Item name="is20" style={{ margin: 0 }}>
+                        <Radio.Group className="checkbox-filter">
+                          <CRadio value="true">20</CRadio>
+                          <CRadio value="false">40</CRadio>
+                        </Radio.Group>
+                      </Form.Item>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <Button
-                    htmlType="submit"
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "12px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      float: "right",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      marginRight: "14px",
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                  </Button>
-                </div>
-              </div>
+                
+              </div> */}
             </div>
           </Form>
         }

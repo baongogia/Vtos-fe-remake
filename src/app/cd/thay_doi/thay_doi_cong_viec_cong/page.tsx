@@ -2,6 +2,7 @@
 "use client";
 import ActionButtons from "@/components/action-button";
 import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -15,8 +16,9 @@ import { getTransitMode } from "@/services/selectTableApi";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, Row } from "antd";
+import { Button, Col, Form } from "antd";
 import dayjs, { Dayjs } from "dayjs";
+import moment from "moment";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -27,6 +29,10 @@ import React, {
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import "./index.scss";
+import Cbutton from "@/components/basicUI/Cbutton";
+import SearchContainer from "@/components/SearchContainer";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
 interface FormValues {
   shipKeyFromForm?: string;
@@ -35,6 +41,7 @@ interface FormValues {
   toDate?: string | Dayjs;
   cntrNo?: string;
   gateJob?: string;
+  cntrNoList?: string[];
 }
 
 const VesselOperationChange: React.FC = () => {
@@ -42,6 +49,10 @@ const VesselOperationChange: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoGateOperation[]>([]); // Track các dòng đã được chỉnh sửa
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("VesselOperationChange");
+  const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  const [shipKey, setShipKey] = useState("");
+  const [cntrNoList, setCntrNoList] = useState<string[]>([]);
+
   const [transitMode, setTransitModes] = useState<
     { label: string; value: string }[]
   >([]);
@@ -52,7 +63,8 @@ const VesselOperationChange: React.FC = () => {
       fromDate?: string,
       toDate?: string,
       cntrNo?: string,
-      gateJob?: string
+      gateJob?: string,
+      cntrNoList?: string[],
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -66,6 +78,13 @@ const VesselOperationChange: React.FC = () => {
             type: "ilike",
             value: shipKeyFromForm,
           });
+        if (cntrNoList && cntrNoList.length > 0) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.InStrings, // Thay bằng kiểu phù hợp nếu `FilterOperationType` tồn tại
+            value: cntrNoList,
+          });
+        }
         const res = await getGateOperation(
           searchFilter,
           fromDate,
@@ -95,6 +114,7 @@ const VesselOperationChange: React.FC = () => {
   );
 
   const handleSelectShip = (selectedShip: any) => {
+    setShipKey(selectedShip.shipKey);
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
@@ -107,7 +127,8 @@ const VesselOperationChange: React.FC = () => {
       fromDate,
       toDate,
       values.cntrNo,
-      values.gateJob
+      values.gateJob,
+      cntrNoList
     );
   };
   const [rowData, setRowData] = useState<dtoGateOperation[]>([]);
@@ -272,6 +293,30 @@ const VesselOperationChange: React.FC = () => {
     }
   }, [editedRows, t, changedValues]);
 
+  const [outGateDate, setOutGateDate] = useState({
+    createdAt: false,
+  });
+
+  const handleDateChange = (key: keyof typeof outGateDate) => {
+    if (key === "createdAt") {
+      const allSelected = !outGateDate.createdAt;
+      setOutGateDate({
+        createdAt: allSelected,
+      });
+    }
+  };
+
+  const toggleModal = () => {
+    if (isSearchContainerOpen) {
+      setIsSearchContainerOpen(true);
+      setTimeout(() => {
+        setIsSearchContainerOpen(false);
+      }, 500);
+    } else {
+      setIsSearchContainerOpen(true);
+    }
+  };
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -293,17 +338,35 @@ const VesselOperationChange: React.FC = () => {
               layout="vertical"
             >
               {/* Input */}
-              <Row gutter={12} align="middle" style={{ height: "50px" }}>
-                <Col className="gutter-row" span={6}>
+              <div style={{ width: "100%", display: "flex", gap: "12px" }}>
+                <Col className="gutter-row" style={{ width: "21%" }}>
                   <Form.Item name="shipKey" style={{ margin: 0 }}>
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={6}>
-                  <Form.Item name="date" style={{ margin: 0 }}>
+
+                <Col className="gutter-row" style={{ width: "9%" }}>
+                  <Form.Item name="roiCauRaPhao" valuePropName="checked">
+                    <CcheckBox
+                      checked={outGateDate.createdAt}
+                      onChange={() => handleDateChange("createdAt")}
+                    >
+                      {t("outGateDate")}
+                    </CcheckBox>
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" style={{ width: "21%" }}>
+                  <Form.Item name="date" style={{ margin: 0 }}
+                    initialValue={[
+                      moment().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
+                      moment().endOf("day"),   // Giá trị mặc định: 23:59 ngày hiện tại
+                    ]}
+                  >
                     <CRangePicker
+                      // label={t("fromDate")}
                       placeholder={[t("fromDate"), t("toDate")]}
                       style={{ width: "100%", height: "36px" }}
+                      disabled={!outGateDate.createdAt} // Disable nếu không check
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {
                           // Lấy giá trị fromDate và toDate dưới dạng ISO string
@@ -323,12 +386,12 @@ const VesselOperationChange: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={5}>
+                <Col className="gutter-row" style={{ width: "21%" }}>
                   <Form.Item name="cntrNo" style={{ margin: 0 }}>
                     <CInputLabel label={t("contnumber")} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={5}>
+                <Col className="gutter-row" style={{ width: "21%" }}>
                   <Form.Item name="gateJob" style={{ margin: 0 }}>
                     <CjobTypeSelect
                       style={{ width: "100%", height: "36px" }}
@@ -337,11 +400,10 @@ const VesselOperationChange: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={2}>
+                <Col className="gutter-row" style={{ width: "8%" }}>
                   <Button
                     htmlType="submit"
                     className="btn-query"
-                    type="default"
                     style={{
                       padding: "17px",
                       border: "1px solid #EFB008",
@@ -352,12 +414,58 @@ const VesselOperationChange: React.FC = () => {
                       color: "#EFB008",
                       whiteSpace: "nowrap",
                       flexShrink: 0,
+                      width: "100%",
                     }}
                   >
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
                 </Col>
-              </Row>
+                <div
+                  style={{
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    float: "left",
+                    backgroundColor: "white",
+                    display: "flex"
+                  }}
+                >
+                  <Cbutton
+                    origin={{
+                      bgcolor: "#FFF",
+                      color: "#5DC9EF",
+                      hoverBgColor: "#5DC9EF",
+                      hoverColor: "#fff",
+                      border: "1px solid #5DC9EF",
+                    }}
+                    onClick={toggleModal}
+                  >
+                    {t("searchCont")}
+                  </Cbutton>
+                  <SearchContainer
+                    isOpen={shipKey ? isSearchContainerOpen : false}
+                    onClose={() => setIsSearchContainerOpen(false)}
+                    onSubmit={(data) => {
+                      setCntrNoList(data);
+                      setIsSearchContainerOpen(false);
+                      form.submit();
+                    }}
+                  />
+                  <span
+                    style={{
+                      paddingLeft: "4px",
+                      paddingRight: "12px",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "black",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    ({cntrNoList.length} cont)
+                  </span>
+                </div>
+              </div>
             </Form>
           </div>
         }
