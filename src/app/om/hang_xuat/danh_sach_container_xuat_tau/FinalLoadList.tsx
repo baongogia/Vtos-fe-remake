@@ -24,10 +24,10 @@ import {
   getDMGTable,
   getFPODTable,
   getLocalSZPT,
-  getOPR,
+  getOPRByShipKey,
   getPODTable,
   getPORTCDTable,
-  getTransitMode,
+  getTransitMode
 } from "@/services/selectTableApi";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -121,13 +121,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
   const fetchAllOptions = useCallback(async () => {
     try {
-      const oprCd = await getOPR();
-      const options = oprCd.data.data
-        .filter((item: any) => item.isOpr === true)
-        .map((item: any) => item.cusCD);
-      // Ensure the special item is always included
-      const enhancedOptions = ["", ...options];
-      setOprOptions(enhancedOptions);
       const cargoType = await getCargoTypeTable();
       const cargoTypes = cargoType.data.data.map((item: any) => ({
         label: item.description, // Hiển thị tên
@@ -289,6 +282,10 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       } else {
         toast.success(mes("successs"));
       }
+      const oprCd = await getOPRByShipKey(shipKey);
+      const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
+      // Ensure the special item is always included
+      setOprOptions(options);
       setRowData(data);
       setrowDataTemp(data);
       setContCount(res.data.sumCont);

@@ -3,12 +3,10 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import LayoutContent from "@/components/layoutContent";
 import { Card, Col, Radio, Row } from "antd";
-import { RiFileExcel2Line, RiFilePdfLine } from "react-icons/ri";
-import React, { useState } from "react";
-import { IoIosCloseCircle, IoMdSave } from "react-icons/io";
 import { useTranslations } from "next-intl";
-import { Ship } from "@/model/ship/ship-definition/ship";
-import ChooseShip from "@/components/modalChooseShip";
+import { useState } from "react";
+import { IoIosCloseCircle, IoMdSave } from "react-icons/io";
+import { RiFileExcel2Line, RiFilePdfLine } from "react-icons/ri";
 
 // Khai báo kiểu cho các key của checkboxStates
 type CheckboxKey =
@@ -104,18 +102,7 @@ function PrintPlan() {
     }
   };
 
-  // Choose ship
-  const handleSelectShip = (selectedShip: Ship) => {
-    localStorage.setItem("selectedData", JSON.stringify(selectedShip));
-    window.location.reload();
-  };
-
-  const storedShipData = localStorage.getItem("selectedData");
-  const selectedData = storedShipData ? JSON.parse(storedShipData) : null;
-
-  if (!selectedData) {
-    return <ChooseShip onSelectShip={handleSelectShip} />;
-  }
+  
 
   return (
     <LayoutContent

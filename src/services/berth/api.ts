@@ -47,8 +47,6 @@ export const getListBitt = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/berth/danh-muc-bitt?${queryString}`);
 };
 
-
-
 export const addListBitt = (data: dtoListBitt) => {
   return api.post("/v1/berth/danh-muc-bitt", data);
 };
@@ -250,4 +248,9 @@ export const getLaneDtl = (laneCD?: string) => {
 export const getTerminal = () => {
   const url = "/v1/category/terminal";
   return api.get(url);
+};
+
+//delete lane
+export const deleteLane = (id: string) => {
+  return api.delete(`/v1/berth/lich-trinh-tau/${id}`);
 };

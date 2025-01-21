@@ -21,7 +21,7 @@ type ActionButtonsProps = {
   hideSave?: boolean;
   hideDelete?: boolean;
   // onQuery: () => void; // Thêm hàm cho nút Truy vấn
-  rowSelected?: number;
+  rowSelected?: string | number | undefined;
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = React.memo(

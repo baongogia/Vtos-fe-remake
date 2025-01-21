@@ -11,13 +11,10 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
-import ChooseShip from "@/components/modalChooseShip";
 import {
-  selectShipData,
-  updateShipData,
+  selectShipData
 } from "@/lib/store/slices/shipDataSlice";
 import { dtoCMC } from "@/model/ship/ke-hoach/CMC";
-import { Ship } from "@/model/ship/ship-definition/ship";
 import { getCMC } from "@/services/ship-planning/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -32,7 +29,7 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
 
@@ -58,7 +55,7 @@ const CMC: React.FC = () => {
   // const [isSelected, setIsSelected] = useState(false); // Thêm state để kiểm tra đã chọn
   const [rowData, setRowData] = useState<dtoCMC[]>([]);
   const [form] = Form.useForm();
-
+  const storedShipData = useSelector(selectShipData);
   const fetchData = useCallback(
     async (
       shipKey?: string,
@@ -217,18 +214,6 @@ const CMC: React.FC = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
-  const dispatch = useDispatch();
-  const storedShipData = useSelector(selectShipData);
-  console.log(storedShipData);
-
-  const handleSelectShip = (selectedShip: Ship) => {
-    dispatch(updateShipData(selectedShip));
-  };
-
-  if (storedShipData.shipData === null) {
-    return <ChooseShip onSelectShip={handleSelectShip} />;
-  }
 
   if (!isClient) {
     return null; // Tránh render trên server

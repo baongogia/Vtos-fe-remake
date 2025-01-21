@@ -226,7 +226,8 @@ const BerthRegister: React.FC = () => {
     () => [
       {
         field: "shipCD",
-        headerName: t("shipCode") + (validationErrors.includes("shipCD") ? " ⚠️" : ""),
+        headerName:
+          t("shipCode") + (validationErrors.includes("shipCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -269,7 +270,8 @@ const BerthRegister: React.FC = () => {
       { field: "shipVoy", headerName: t("voyage"), editable: true },
       {
         field: "oprCD",
-        headerName: t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
+        headerName:
+          t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
         editable: false,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -289,7 +291,8 @@ const BerthRegister: React.FC = () => {
       { field: "callNo", headerName: t("callOn"), editable: true },
       {
         field: "berthNo",
-        headerName: t("dockCode") + (validationErrors.includes("berthNo") ? " ⚠️" : ""),
+        headerName:
+          t("dockCode") + (validationErrors.includes("berthNo") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -339,7 +342,8 @@ const BerthRegister: React.FC = () => {
       { field: "fromPos", headerName: t("fromPOS"), editable: true },
       {
         field: "laneCD",
-        headerName: t("serviceIn") + (validationErrors.includes("laneCD") ? " ⚠️" : ""),
+        headerName:
+          t("serviceIn") + (validationErrors.includes("laneCD") ? " ⚠️" : ""),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
@@ -373,7 +377,8 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "imVoy",
-        headerName: t("ImVou") + (validationErrors.includes("imVoy") ? " ⚠️" : ""),
+        headerName:
+          t("ImVou") + (validationErrors.includes("imVoy") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params: any) =>
           params.data.isError && validationErrors.includes("imVoy")
@@ -382,7 +387,8 @@ const BerthRegister: React.FC = () => {
       },
       {
         field: "exVoy",
-        headerName: t("ExVoy") + (validationErrors.includes("exVoy") ? " ⚠️" : ""),
+        headerName:
+          t("ExVoy") + (validationErrors.includes("exVoy") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params: any) =>
           params.data.isError && validationErrors.includes("exVoy")
@@ -481,7 +487,7 @@ const BerthRegister: React.FC = () => {
       shipNameOptions,
       berthCDOptions,
       bitCDOptions,
-      validationErrors
+      validationErrors,
     ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
 
@@ -521,12 +527,12 @@ const BerthRegister: React.FC = () => {
             prev.map((row) =>
               row.shipCD === event.data.shipCD
                 ? {
-                  ...row,
-                  shipName: newValue, // Update shipName based on response
-                  shipVoy: (Number(res.data.shipVoy) + 1).toString(),
-                  oprCD: res.data.oprCD,
-                  id: res.data.id,
-                }
+                    ...row,
+                    shipName: newValue, // Update shipName based on response
+                    shipVoy: (Number(res.data.shipVoy) + 1).toString(),
+                    oprCD: res.data.oprCD,
+                    id: res.data.id,
+                  }
                 : row
             )
           );
@@ -542,13 +548,13 @@ const BerthRegister: React.FC = () => {
               prev.map((row) =>
                 row.shipCD === event.data.shipCD
                   ? {
-                    ...row,
-                    shipCD: res.data.shipCD,
-                    shipName: newValue,
-                    shipVoy: (Number(res.data.shipVoy) + 1).toString(),
-                    oprCD: res.data.oprCD,
-                    id: res.data.id,
-                  }
+                      ...row,
+                      shipCD: res.data.shipCD,
+                      shipName: newValue,
+                      shipVoy: (Number(res.data.shipVoy) + 1).toString(),
+                      oprCD: res.data.oprCD,
+                      id: res.data.id,
+                    }
                   : row
               )
             );
@@ -577,9 +583,9 @@ const BerthRegister: React.FC = () => {
             prev.map((row) =>
               row.shipCD === event.data.shipCD
                 ? {
-                  ...row,
-                  fromPos: target ? target.fromPos : "", // Ensure target exists
-                }
+                    ...row,
+                    fromPos: target ? target.fromPos : "", // Ensure target exists
+                  }
                 : row
             )
           );
@@ -651,7 +657,6 @@ const BerthRegister: React.FC = () => {
     const newRows = rowData.filter((row) => row.isNew); // Lấy các dòng mới
 
     try {
-
       const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
       if (invalidRows.length > 0) {

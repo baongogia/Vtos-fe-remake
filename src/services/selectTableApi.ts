@@ -16,6 +16,11 @@ export const getOPR = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/category/customer?${queryString}`);
 };
 
+//Hãng khai thác by ShipKey
+export const getOPRByShipKey = (shipKey: string) => {
+  return api.get(`/v1/om/opr?shipKey=${shipKey}`);
+};
+
 //Kích thước nội bộ
 export const getLocalSZPT = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);

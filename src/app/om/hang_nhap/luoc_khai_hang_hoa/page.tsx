@@ -27,6 +27,7 @@ import {
   getMethodTable,
   getModeTable,
   getOPR,
+  getOPRByShipKey,
   getPODTable,
   getPORTCDTable,
   getTransitMode,
@@ -120,16 +121,6 @@ const ProductManifest: React.FC = () => {
   // load dữ liệu khóa ngoại lên table
   const fetchAllOptions = useCallback(async () => {
     try {
-      const searchOprFilter: any = [];
-      searchOprFilter.push({
-        key: "isOpr",
-        type: "=",
-        value: true,
-      });
-      const oprCd = await getOPR(searchOprFilter);
-      const options = oprCd.data.data.map((item: any) => item.cusCD);
-      // Ensure the special item is always included
-      setOprOptions(options);
       const searchOwnweFilter: any = [];
       searchOwnweFilter.push({
         key: "isOwner",
@@ -243,6 +234,11 @@ const ProductManifest: React.FC = () => {
           });
         const res = await getLkhh(searchFilter);
         const allData = res.data.data;
+        const oprCd = await getOPRByShipKey(selectedShipKey);
+        const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
+        // Ensure the special item is always included
+        setOprOptions(options);
+
         // Tính toán quantity dựa trên blNo
         const blNoCounts: Record<string, number> = {};
         allData.forEach((item: dtoMnfLd) => {
@@ -270,7 +266,7 @@ const ProductManifest: React.FC = () => {
         setDuplicateCusIDs([]);
         setChangedValues([]);
       } catch (error: any) {
-        toast.error(error.response?.data || "Failed to fetch data");
+        toast.error(error.response?.data || "Failed to fetch dataaa");
       }
     },
     [mes, selectedShipKey]
