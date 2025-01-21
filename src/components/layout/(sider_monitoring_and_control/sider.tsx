@@ -174,7 +174,6 @@ export default function SiderMC() {
         justifyContent: "center",
         alignItems: "center",
         color: "white",
-        marginLeft: 12,
       }}
     >
       {/* Menu trượt */}
@@ -183,12 +182,11 @@ export default function SiderMC() {
         style={{
           height: 500,
           zIndex: 2,
-          width: "calc(100vw - 32px)",
+          width: "calc(100vw)",
           backgroundColor: "rgba(0, 0, 0, 0.6)",
           background:
             "linear-gradient(to right,rgba(20, 56, 79, 0.76),rgba(4, 120, 140, 0.76))",
           boxShadow: "0 3px 5px rgba(0, 0, 0, .65)",
-          transform: "translate(2px, -0vh)",
           padding: 12,
           borderBottomLeftRadius: 10,
           borderBottomRightRadius: 10,

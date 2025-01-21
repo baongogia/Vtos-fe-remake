@@ -62,6 +62,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
   };
+  console.log(collapsed);
   const menuBreadcrumbMap = useMemo(
     () => [
       {
@@ -1366,7 +1367,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
             transition: "all 0.3s ease",
             position: "relative",
             overflow: "hidden",
-            margin: collapsed ? "0px 16px 0px 0px" : "0px 12px",
+            // margin: collapsed ? "0px 16px 0px 0px" : "0px 12px",
           }}
           className="headerS"
         >
@@ -1416,7 +1417,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
                 <IoSettingsOutline size={20} className="icon-setting" />
               </Dropdown>
 
-              {/* Toggle dark mode 
+              {/* Toggle dark mode
               <div
                 className={`toggle-darkmode ${isDarkMode ? "darkmode" : ""}`}
               >
