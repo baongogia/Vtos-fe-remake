@@ -2719,6 +2719,8 @@
     "warningMessage": "Warning Message"
   },
   "SiderMC": {
+    "job_gate": "Gate Job",
+    "container_query_infor": "Container Information Query",
     "yardJob": "Yard Job",
     "shiftingYard": "Shifting In Yard",
     "yardMonitor": "Yard Monitor",
@@ -3624,6 +3626,7 @@
     "open": "Open"
   },
   "SiderSystemAdmin": {
+    "system_administrator": "System Administrator",
     "title_group_1": "Users",
     "title_group_2": "User Groups",
     "title_group_3": "Permissions",
