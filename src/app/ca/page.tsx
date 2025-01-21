@@ -26,13 +26,13 @@ export default function Page() {
   return (
     <>
       <div className="background-wrap">
-        <div className="bubble x1"></div>
+        {/* <div className="bubble x1"></div>
         <div className="bubble x2"></div>
         <div className="bubble x3"></div>
         <div className="bubble x4"></div>
         <div className="bubble x6"></div>
         <div className="bubble x7"></div>
-        <div className="bubble x10"></div>
+        <div className="bubble x10"></div> */}
         <div className="cover-wrapper__container">
           {/* Title */}
           <svg
@@ -102,7 +102,7 @@ export default function Page() {
               scale: 3,
               position: "absolute",
               transform: "rotateX(-110deg)",
-              top: "54.1%",
+              top: "57.5%",
               left: 7,
             }}
             viewBox="0 0 500 20"
