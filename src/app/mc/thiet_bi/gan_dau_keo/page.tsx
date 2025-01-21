@@ -96,28 +96,30 @@ function TruckAllocation() {
     <LayoutContent
       layoutType={1}
       content1={
-        <Row gutter={24}>
-          <Col span={12}>
-            <h2 className="titleD">{t("tractorTruckTitle")}</h2>
-            <AgGridComponent
-              rowData={tractorTruckData}
-              columnDefs={tractorTruckColumnDefs}
-              gridRef={tractorTruckGridRef}
-              maxRowsVisible={14}
-              columnFlex={1}
-            />
-          </Col>
-          <Col span={12}>
-            <h2 className="titleD">{t("jettyTitle")}</h2>
-            <AgGridComponent
-              rowData={jettyData}
-              columnDefs={jettyColumnDefs}
-              gridRef={jettyGridRef}
-              maxRowsVisible={14}
-              columnFlex={1}
-            />
-          </Col>
-        </Row>
+        <>
+          <Row gutter={24}>
+            <Col span={12}>
+              <h2 className="titleD">{t("tractorTruckTitle")}</h2>
+              <AgGridComponent
+                rowData={tractorTruckData}
+                columnDefs={tractorTruckColumnDefs}
+                gridRef={tractorTruckGridRef}
+                maxRowsVisible={14}
+                columnFlex={1}
+              />
+            </Col>
+            <Col span={12}>
+              <h2 className="titleD">{t("jettyTitle")}</h2>
+              <AgGridComponent
+                rowData={jettyData}
+                columnDefs={jettyColumnDefs}
+                gridRef={jettyGridRef}
+                maxRowsVisible={14}
+                columnFlex={1}
+              />
+            </Col>
+          </Row>
+        </>
       }
     />
   );

@@ -21,7 +21,7 @@ import {
 import {
   addListContExportTab2,
   deleteListContainerExport,
-  getListContainerExportParams,
+  getListContainerExportParams2,
   updateListContainerExport,
 } from "@/services/om/api";
 import {
@@ -30,7 +30,7 @@ import {
   getLocalSZPT,
   getOPRByShipKey,
   getPODTable,
-  getPORTCDTable
+  getPORTCDTable,
 } from "@/services/selectTableApi";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -183,10 +183,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       cargoTypeCD?: string,
       fpod?: string,
       contSize?: string,
-      cjMode?: string,
       isLocal?: string,
-      status?: string,
-      statusSelected?: number
+      status?: string
     ) => {
       if (!shipKey) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -194,12 +192,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       }
       try {
         const searchFilter: any = [];
-        if (shipKey)
-          searchFilter.push({
-            key: "shipKey",
-            type: "ilike",
-            value: shipKey,
-          });
         if (bookingNo) {
           searchFilter.push({
             key: "bookingNo",
@@ -242,12 +234,11 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
             value: status,
           });
         }
-        const res = await getListContainerExportParams(
+        const res = await getListContainerExportParams2(
           searchFilter,
           contType,
           contSize,
-          statusSelected,
-          cjMode
+          shipKey
         );
         const data = res.data.data.data;
         if (data.length <= 0) {
@@ -280,8 +271,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       values.fpod,
       values.contSize,
       values.cjMode,
-      values.isLocal,
-      values.status
+      values.isLocal
     );
     fetchAllOptions();
   };
@@ -593,6 +583,13 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
     ],
     [
       t,
+      data,
+      fPodOptions,
+      hangNoiNgoaiOptions,
+      oprOptions,
+      podOptions,
+      portCDOptions,
+      validationErrors,
       methodOptions,
       modeOptions,
       transitOptions,

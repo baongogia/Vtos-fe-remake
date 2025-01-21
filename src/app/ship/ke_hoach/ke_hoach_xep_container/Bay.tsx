@@ -22,6 +22,8 @@ import { toast } from "react-toastify";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
 import { BayDesign } from "@/model/enums";
+import { getBayDesignByShipCD } from "@/services/ship-planning/api";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -99,6 +101,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
   ]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
+  const shipData = useSelector(selectShipData);
+
   // Tòa độ của tất cat bay
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
@@ -123,12 +127,22 @@ const BayContainer: React.FC<BayContainerProps> = ({
     type: typeof DECK | typeof HOLD;
   } | null>(null);
   const [temporarySelection, setTemporarySelection] = useState<
-    { bay: string; tier: number; row: number; type: typeof DECK | typeof HOLD }[]
+    {
+      bay: string;
+      tier: number;
+      row: number;
+      type: typeof DECK | typeof HOLD;
+    }[]
   >([]);
 
   // Bắt đầu kéo chuột
   const handleDragStart = useCallback(
-    (bay: string, tier: number, row: number, type: typeof DECK | typeof HOLD) => {
+    (
+      bay: string,
+      tier: number,
+      row: number,
+      type: typeof DECK | typeof HOLD
+    ) => {
       // Logic kéo chuột
       if (selectedAction === "Profile" && selectedBlock !== null) {
         setIsDragging(true);
@@ -296,15 +310,23 @@ const BayContainer: React.FC<BayContainerProps> = ({
       });
     }
   };
+  const [bayDesign, setBayDesign] = useState<any>([]);
+  useEffect(() => {
+    const getBayDesign = async () => {
+      if (!shipData.shipData?.shipCD) return;
+      const res = await getBayDesignByShipCD(shipData.shipData.shipCD);
+      setBayDesign(res.data.data);
+    };
+    getBayDesign();
+  }, [shipData.shipData?.shipCD]);
   // Kiểm tra lại cntStatus khi có thay đổi
   // useEffect(() => {
   //   console.log("Current cntStatus:", cntStatus);
   // }, [cntStatus]);
   useEffect(() => {
+    // console.log({ bayDesign });
     // Load saved data from localStorage, assuming cBay is an array of SavedData objects
-    const cBay: SavedData[] = JSON.parse(
-      localStorage.getItem("ship-design-main") || "[]"
-    );
+    const cBay: SavedData[] = bayDesign;
     //Hàm lấy ra các tòa độ của Bay
     const processedData = getProcessedBayData(cBay);
     // Set the state with sorted data
@@ -312,7 +334,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     setCBayTier(processedData.tempCBayTier); // Store with position-based keys
     setCBayHamRow(processedData.tempCBayHamRow);
     setCBayHamTier(processedData.tempCBayHamTier); // Store with position-based keys
-  }, []);
+  }, [bayDesign]);
 
   const [selectedDivsMap, setSelectedDivsMap] = useState<{
     [bay: string]: Set<string>;
@@ -331,9 +353,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   }>({});
 
   useEffect(() => {
-    const allBayData: SavedData[] = JSON.parse(
-      localStorage.getItem("ship-design-main") || "[]"
-    );
+    const allBayData: SavedData[] = bayDesign;
     const uniqueBays = Array.from(new Set(allBayData.map((item) => item.cBay)));
     // Create an order map based on dataBay
     const bayOrderMap = dataBay.reduce((acc, { bay }, index) => {
@@ -393,7 +413,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     setDangeredDivsMap(tempDangeredDivsMap);
     setHighedDivsMap(tempHighedDivsMap);
     setSnowedDivsMap(tempSnowedDivsMap);
-  }, [dataBay]);
+  }, [dataBay, COVER, DECK, HOLD, bayDesign]);
   // Group bays into pairs
   const bayPairs = useMemo(() => {
     const pairs = [];
@@ -411,12 +431,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
   );
   // console.log({ bayPairs });
 
-  const allBayDataGC: Omit<SavedDataGC, "poDischarge">[] = JSON.parse(
-    localStorage.getItem("ship-design-main") || "[]"
-  ).map((item: SavedDataGC) => ({
-    ...item,
-    poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
-  }));
+  const allBayDataGC: Omit<SavedDataGC, "poDischarge">[] = bayDesign.map(
+    (item: SavedDataGC) => ({
+      ...item,
+      poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
+    })
+  );
 
   const [GC_WORK, setGC_WORK] = useState([
     {

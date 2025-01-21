@@ -432,7 +432,7 @@ function TrainSchedule() {
     try {
       if (newAdd === null) {
         await addNewShipSchedule(dataAdd);
-        toast.success("Dữ liệu đã được thêm thành công!");
+        toast.success(mes("success.saveData"));
         newAdd = "A";
       } else if (
         addedBlocks.length > 0 ||
@@ -440,7 +440,7 @@ function TrainSchedule() {
         oprs.length > 0
       ) {
         await addLaneShipSchedule(dataAddByLane);
-        toast.success("Dữ liệu đã được thêm mới thành công!");
+        toast.success(mes("success.saveData"));
       }
       if (
         updatedBlocks.length > 0 ||
@@ -448,7 +448,7 @@ function TrainSchedule() {
         oprsUpdate.length > 0
       ) {
         await updateLaneSchedule(laneId, dataUpdate);
-        toast.success("Dữ liệu đã được update thành công!");
+        toast.success(mes("success.saveData"));
       }
       setAddedBlocks([]);
       setUpdatedBlocks([]);
@@ -577,12 +577,12 @@ function TrainSchedule() {
       setLaneId(""); // Đặt ID liên quan về rỗng
       setServiceName(""); // Đặt Service Name về rỗng
       fetchLaneDetails(""); // Reset các dữ liệu liên quan
-      toast.success("Dữ liệu đã được xóa thành công!");
+      toast.success(mes("success.dataDeleted"));
     } catch (error: any) {
       console.log(error);
-      toast.error("Dữ liệu không được xóa!");
+      toast.error(mes("error.deletingDatas", { error: error }));
     }
-  }, [laneId]);
+  }, [laneId, mes]);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -697,7 +697,7 @@ function TrainSchedule() {
                 onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={handleSave}
-                rowSelected={"cảng này"}
+                rowSelected={t("thisLane")}
               />
             </Col>
           </Row>

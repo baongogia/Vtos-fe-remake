@@ -547,13 +547,13 @@ function ShipDesign() {
       }
     });
 
-    // console.log("Bays to add:", baysToAdd);
-    // console.log("Bays to update:", baysToUpdate);
-    // // localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
-    // console.log(changedBayIds);
-    // console.log("Added Bays:", addedBays);
-    // console.log("Edited Bays:", editedBays);
-    // console.log("Deleted Bays:", deletedBays);
+    console.log("Bays to add:", baysToAdd);
+    console.log("Bays to update:", baysToUpdate);
+    // localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
+    console.log(changedBayIds);
+    console.log("Added Bays:", addedBays);
+    console.log("Edited Bays:", editedBays);
+    console.log("Deleted Bays:", deletedBays);
 
     // Tìm các bay bị thiếu dựa trên dữ liệu ban đầu
     const findMissingBayAmounts = (): string[] => {
@@ -562,10 +562,13 @@ function ShipDesign() {
 
       // Tìm các bayAmount không có trong data dựa trên cBay
       return initialBayData
-        .filter((bay) =>
-          bay.fetchedBayData.every(
-            (fetched: any) => !updatedBayIds.has(fetched.cBay)
-          )
+        .filter(
+          (bay) =>
+            // Bỏ qua nếu fetchedBayData rỗng
+            bay.fetchedBayData.length > 0 &&
+            bay.fetchedBayData.every(
+              (fetched: any) => !updatedBayIds.has(fetched.cBay)
+            )
         )
         .map((bay) => bay.bayAmount);
     };

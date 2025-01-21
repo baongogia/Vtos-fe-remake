@@ -123,3 +123,8 @@ export const addBayDesign = (shipCD: string, data: BayData) => {
 export const updateBayDesign = (shipCD: string, data: BayData) => {
   return api.put(`/v1/shipPlanning/bay-design/${shipCD}`, data);
 };
+
+//get baydesignByShipCD
+export const getBayDesignByShipCD = (shipCD: string) => {
+  return api.get(`/v1/shipPlanning/all-bay-design?shipCD=${shipCD}`);
+};
