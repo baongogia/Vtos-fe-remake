@@ -1,17 +1,5 @@
 "use client";
 import React from "react";
-import {
-  AiOutlineCluster,
-  AiOutlineInbox,
-  AiOutlineLineChart,
-  AiOutlineMobile,
-  AiOutlinePrinter,
-  AiOutlineRedo,
-  AiOutlineTool,
-  AiOutlineTruck,
-  AiOutlineUpload,
-  AiOutlineVideoCamera,
-} from "react-icons/ai";
 
 function Page() {
   React.useEffect(() => {

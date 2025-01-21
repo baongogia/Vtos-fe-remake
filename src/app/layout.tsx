@@ -12,7 +12,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const locale = await getLocale();
-  console.log(locale);
+  // console.log(locale);
 
   // Providing all messages to the client
   // side is the easiest way to get started

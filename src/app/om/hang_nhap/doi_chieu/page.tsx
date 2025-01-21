@@ -173,8 +173,15 @@ const Reconcile: React.FC = () => {
           oprCD || "",
           status || ""
         );
-
-        setRowData(res.data.data);
+        const allData = res.data.data;
+        setRowData(allData);
+        if (isActionRef.current !== "action") {
+          if (allData.length <= 0) {
+            toast.warning(mes("nofind")); // Không tìm thấy
+          } else {
+            toast.success(mes("successs")); // Tải dữ liệu thành công
+          }
+        }
       } catch (error: any) {
         toast.error(error.response.data || "Lỗi khi tải dữ liệu.");
       }
@@ -829,7 +836,7 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: false,
         field: "cCntrNo",
         headerName: t("cntrNo"),
         cellEditorParams: {
@@ -846,7 +853,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cOprCD",
         headerName: t("operator"),
         cellStyle: (params) => {
@@ -872,7 +884,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cLocalSztp",
         headerName: t("size"),
         cellStyle: (params) => {
@@ -920,7 +937,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cStatus",
         headerName: t("status"),
         cellStyle: (params) => {
@@ -942,7 +964,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cCmdWeight",
         headerName: t("cmdWeight"),
         cellStyle: (params) => {
@@ -956,7 +983,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cPortCD",
         headerName: t("cCangXD"),
         cellStyle: (params) => {
@@ -974,7 +1006,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cPod",
         headerName: t("pod"),
         cellStyle: (params) => {
@@ -986,7 +1023,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cFpod",
         headerName: t("fpod"),
         cellStyle: (params) => {
@@ -998,7 +1040,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cCntrClass",
         headerName: t("cntrClass"),
         cellStyle: (params) => {
@@ -1022,7 +1069,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cDMethodCD",
         headerName: t("dMethodCD"),
         cellStyle: (params) => {
@@ -1046,7 +1098,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cCJModeCD",
         headerName: t("cjModeCD"),
         cellStyle: (params) => {
@@ -1068,7 +1125,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cCargoTypeCD",
         headerName: t("cargoType"),
         cellStyle: (params) => {
@@ -1092,7 +1154,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cIsLocal",
         headerName: t("isLocal"),
         cellStyle: (params) => {
@@ -1116,7 +1183,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cClass",
         headerName: "CLASS",
         cellStyle: (params) => {
@@ -1130,7 +1202,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cUnno",
         headerName: "UNNO",
         cellStyle: (params) => {
@@ -1138,7 +1215,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cTemperature",
         headerName: t("temperature"),
         cellStyle: (params) => {
@@ -1152,7 +1234,12 @@ const Reconcile: React.FC = () => {
         },
       },
       {
-        editable: true,
+        editable: (params: any) => {
+          if (!params.data.cCntrNo) {
+            return false;
+          }
+          return true;
+        },
         field: "cTransist",
         headerName: t("transistCD"),
         cellStyle: (params) => {

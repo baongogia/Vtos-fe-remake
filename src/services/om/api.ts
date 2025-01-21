@@ -484,6 +484,26 @@ export const getListContainerExportParams = (
   }
   return api.get(url);
 };
+//ds container xuất tàu tab 2 prebooked
+export const getListContainerExportParams2 = (
+  searchFilter: SearchFilter[] = [],
+  contType?: string,
+  contSize?: string,
+  shipKey?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/reserved?${queryString}`;
+  if (contType !== undefined) {
+    url += `&contType=${contType}`;
+  }
+  if (contSize !== undefined) {
+    url += `&contSize=${contSize}`;
+  }
+  if (shipKey !== undefined) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
 
 export const getEmptyToExport = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);

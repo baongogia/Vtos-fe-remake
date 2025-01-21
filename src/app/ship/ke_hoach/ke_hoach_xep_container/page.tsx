@@ -1279,8 +1279,8 @@ export default function ContainerLoadingPlan() {
           <Draggable
             handle={`.draggable-handle ${isAnimating ? "hidden" : ""}`}
             defaultPosition={{
-              x: window.innerWidth / 2 - 500,
-              y: window.innerHeight - 2300,
+              x: window.innerWidth / 2 - 300,
+              y: window.innerHeight - 1700,
             }}
           >
             <div

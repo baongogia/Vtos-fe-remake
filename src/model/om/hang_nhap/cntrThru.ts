@@ -1,12 +1,13 @@
 export interface dtoCntrThru {
   id?: string | null;
+  unitKey?: string | null;
   code?: number | null;
   shipKey: string | null;
   cntrClass: string | null;
   cntrNo: string | null;
   shipCD?: string | null;
   vPos?: string | null;
-  shipYear?: number | null;
+  shipYear?: string | number | null;
   shipVoy?: string | null;
   cVBay?: string | null;
   cVRow?: string | null;
