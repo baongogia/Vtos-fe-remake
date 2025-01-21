@@ -80,9 +80,9 @@ export default function Page() {
             fontSize="17"
             fill="url(#wave1)"
             fontWeight={600}
-            style={{
-              textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
-            }}
+            // style={{
+            //   textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            // }}
           >
             Ship Planning
           </text>
@@ -90,9 +90,9 @@ export default function Page() {
             textAnchor="middle"
             x="250"
             y="15"
-            style={{
-              textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
-            }}
+            // style={{
+            //   textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            // }}
             fontSize="17"
             fill="url(#gradient2)"
             fillOpacity="0.9"
@@ -143,7 +143,7 @@ export default function Page() {
               </path>
             </pattern>
           </defs>
-          <text
+          {/* <text
             textAnchor="middle"
             x="250"
             y="15"
@@ -164,7 +164,7 @@ export default function Page() {
             fontWeight={600}
           >
             Ship Planning
-          </text>
+          </text> */}
         </svg>
       </div>
 

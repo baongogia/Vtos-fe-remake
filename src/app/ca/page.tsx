@@ -73,8 +73,8 @@ export default function Page() {
               fontWeight={600}
               style={{
                 textTransform: "uppercase",
-                textShadow:
-                  "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+                // textShadow:
+                //   "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
               }}
             >
               Category
@@ -84,8 +84,8 @@ export default function Page() {
               x="250"
               y="15"
               style={{
-                textShadow:
-                  "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+                // textShadow:
+                //   "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
                 textTransform: "uppercase",
               }}
               fontSize="17"
@@ -138,7 +138,7 @@ export default function Page() {
                 </path>
               </pattern>
             </defs>
-            <text
+            {/* <text
               textAnchor="middle"
               x="250"
               y="15"
@@ -161,7 +161,7 @@ export default function Page() {
               fontWeight={600}
             >
               Category
-            </text>
+            </text> */}
           </svg>
         </div>
       </div>

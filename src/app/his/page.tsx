@@ -28,7 +28,7 @@ function Page() {
     <>
       <div className="container-his">
         {/* Book */}
-        <div className="container-book">
+        {/* <div className="container-book">
           <div className="book">
             <div className="gap"></div>
             <div className="pages">
@@ -60,7 +60,7 @@ function Page() {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         <h1
           style={{ textWrap: "nowrap" }}

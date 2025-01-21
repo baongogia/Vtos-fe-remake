@@ -11,17 +11,10 @@ export default function Page() {
   return (
     <>
       <div className="background-wrap">
-        <div className="bubble x1"></div>
-        <div className="bubble x2"></div>
-        <div className="bubble x3"></div>
-        <div className="bubble x4"></div>
-        <div className="bubble x6"></div>
-        <div className="bubble x7"></div>
-        <div className="bubble x10"></div>
         <div className="cover-wrapper__container">
           {/* Title */}
           <svg
-            style={{ scale: 3, top: "46.5%", position: "absolute" }}
+            style={{ scale: 3, top: "40.5%", position: "absolute" }}
             viewBox="0 0 500 20"
           >
             <defs>
@@ -58,8 +51,8 @@ export default function Page() {
               fontWeight={600}
               style={{
                 textTransform: "uppercase",
-                textShadow:
-                  "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+                // textShadow:
+                //   "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
               }}
             >
               System Administrator
@@ -69,8 +62,8 @@ export default function Page() {
               x="250"
               y="15"
               style={{
-                textShadow:
-                  "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+                // textShadow:
+                //   "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
                 textTransform: "uppercase",
               }}
               fontSize="10"
@@ -123,30 +116,6 @@ export default function Page() {
                 </path>
               </pattern>
             </defs>
-            <text
-              textAnchor="middle"
-              x="250"
-              y="15"
-              fontSize="10"
-              fill="url(#wave2)"
-              fillOpacity="0.2"
-              fontWeight={600}
-              style={{ textTransform: "uppercase" }}
-            >
-              System Administrator
-            </text>
-            <text
-              textAnchor="middle"
-              x="250"
-              y="15"
-              fontSize="10"
-              style={{ textTransform: "uppercase" }}
-              fill="url(#gradient3)"
-              fillOpacity="0.2"
-              fontWeight={600}
-            >
-              System Administrator
-            </text>
           </svg>
         </div>
       </div>

@@ -104,6 +104,8 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
       defaultHoveredKey = "Định nghĩa";
     } else if (phanhe === "sa") {
       defaultHoveredKey = "Quản trị hệ thống";
+    } else if (phanhe === "berth") {
+      defaultHoveredKey = "Định nghĩa";
     } else {
       defaultHoveredKey = getDefaultCategoryKey();
     }

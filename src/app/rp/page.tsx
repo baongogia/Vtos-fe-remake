@@ -64,7 +64,7 @@ export default function Page() {
         }}
         className=""
       >
-        <ResponsiveContainer width="100%" height={300} style={{ opacity: 0.7 }}>
+        {/* <ResponsiveContainer width="100%" height={300} style={{ opacity: 0.7 }}>
           <BarChart
             key={Math.random()}
             width={500}
@@ -153,7 +153,7 @@ export default function Page() {
               animationEasing="ease" // Hiệu ứng easing
             />
           </AreaChart>
-        </ResponsiveContainer>
+        </ResponsiveContainer> */}
       </div>
       {/* Title */}
       <svg
@@ -194,7 +194,7 @@ export default function Page() {
           fontWeight={600}
           style={{
             textTransform: "uppercase",
-            textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            // textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
           }}
         >
           Statistical Report
@@ -204,7 +204,7 @@ export default function Page() {
           x="250"
           y="15"
           style={{
-            textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            // textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
             textTransform: "uppercase",
           }}
           fontSize="17"
@@ -257,7 +257,7 @@ export default function Page() {
             </path>
           </pattern>
         </defs>
-        <text
+        {/* <text
           textAnchor="middle"
           x="250"
           y="15"
@@ -280,7 +280,7 @@ export default function Page() {
           fontWeight={600}
         >
           Statistical Report
-        </text>
+        </text> */}
       </svg>
     </div>
   );

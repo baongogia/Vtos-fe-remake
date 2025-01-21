@@ -25,7 +25,7 @@ function Page() {
   }, []);
   return (
     <>
-      <div
+      {/* <div
         style={{
           background: `linear-gradient(
           135deg,
@@ -50,7 +50,7 @@ function Page() {
             ))}
           </div>
         </div>
-      </div>
+      </div> */}
       {/* Title */}
       <svg
         style={{ scale: 1.5, top: "46.5%", position: "absolute" }}
@@ -90,7 +90,7 @@ function Page() {
           fontWeight={600}
           style={{
             textTransform: "uppercase",
-            textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            // textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
           }}
         >
           Operation Management
@@ -100,7 +100,7 @@ function Page() {
           x="250"
           y="15"
           style={{
-            textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            // textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
             textTransform: "uppercase",
           }}
           fontSize="17"
@@ -153,7 +153,7 @@ function Page() {
             </path>
           </pattern>
         </defs>
-        <text
+        {/* <text
           textAnchor="middle"
           x="250"
           y="15"
@@ -176,7 +176,7 @@ function Page() {
           fontWeight={600}
         >
           Operation Management
-        </text>
+        </text> */}
       </svg>
     </>
   );
