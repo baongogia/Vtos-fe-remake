@@ -4,14 +4,25 @@
     "email": "nguyenvana@gmail.com",
     "category": "Chọn phân hệ",
     "profile": "Hồ sơ",
-    "choose": "Chọn phân hệ"
+    "choose": "Chọn phân hệ",
+    "systemAdministrators": "Quản trị viên hệ thống",
+    "categoryModule": "Danh mục",
+    "operationManagement": "Quản lý vận hành",
+    "monitoringNControl": "Giám sát và Kiểm soát",
+    "yardPlanning": "Lập kế hoạch bãi",
+    "shipPlanning": "Lập kế hoạch tàu",
+    "changeData": "Thay đổi dữ liệu",
+    "berthPlanning": "Lập kế hoạch cầu cảng",
+    "hisViewer": "Trình xem lịch sử",
+    "electronicDataInterchange": "Trao đổi dữ liệu điện tử",
+    "statisticalReport": "Báo cáo thống kê"
   },
   "Profile": {
     "changepass": "Thay đổi mật khẩu"
   },
   "ActionButtons": {
     "add": "Thêm dòng",
-    "delete": "Xóa dòng",
+    "delete": "Xóa",
     "save": "Lưu",
     "confirmDelete": "Bạn có chắc chắn muốn xóa",
     "item": "mục ?",
@@ -2271,6 +2282,7 @@
     "searchCont": "Tìm kiếm cont"
   },
   "VesselOperationChange": {
+    "searchCont": "Tìm kiếm cont",
     "containerNumber": "Số container",
     "timeIn": "Xe vào",
     "timeOut": "Xe ra",
@@ -2334,7 +2346,8 @@
     "workType": "Loại công việc cổng",
     "localSztp": "Kích cỡ nội bộ",
     "fromDate": "Từ ngày",
-    "toDate": "Tới ngày"
+    "toDate": "Tới ngày",
+    "outGateDate": "Ngày ra cổng"
   },
   "YardOperationChange": {
     "localSztp": "Kích cỡ nội bộ",
@@ -2848,7 +2861,18 @@
     "shellStatus": "Tình trạng vỏ",
     "manufactureYear": "Năm sản xuất",
     "note": "Ghi chú",
-    "error": "Không tìm thấy dữ liệu!"
+    "error": "Không tìm thấy dữ liệu!",
+    "warning": {
+      "notEmptyBlock": "Block không được bỏ trống",
+      "deleteBerthInDate": "Vui lòng xóa ngày vào bãi trước khi ghi nhận",
+      "deleteBerthOutDate": "Vui lòng xóa ngày ra bãi trước khi ghi nhận",
+      "chooseBerthInDate": "Vui lòng chọn ngày vào bãi trước khi ghi nhận",
+      "chooseBerthOutDate": "Vui lòng chọn ngày ra bãi trước khi ghi nhận",
+      "notStackingOldLife": "Không được để trạng thái Stacking ở vòng đời cũ"
+    },
+    "confirm":"Xác nhận",
+    "confirmSave": "Bạn có chắc chắn muốn lưu các thay đổi không?",
+    "save":"Lưu"
   },
   "LoadingCargo": {
     "close": "Đóng",
@@ -6107,7 +6131,8 @@
   },
   "TrainSchedule": {
     "title": "Thêm Lịch Trình Tàu",
-    "placeholder": "Số dòng bạn muốn thêm"
+    "placeholder": "Số dòng bạn muốn thêm",
+    "thisLane": "cảng này"
   },
   "Direction": {
     "code": "Mã",

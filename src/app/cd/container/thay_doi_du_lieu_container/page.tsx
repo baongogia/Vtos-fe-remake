@@ -39,6 +39,7 @@ import BayWithBlockSelect from "@/components/basicUI/CapiSelect/BayWithBlockSele
 import RowByBlockSelect from "@/components/basicUI/CapiSelect/RowbyBlockSelect";
 const ContainerDataChange = () => {
   const t = useTranslations("ContainerDataChange");
+  const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const [rowData, setRowData] = useState<ChangeListDataContainer>();
   const [blockValueChange, setBlockValueChange] = useState("");
@@ -48,6 +49,8 @@ const ContainerDataChange = () => {
   const [currentIndex, setCurrentIndex] = useState(-1); // Trạng thái để lưu index hiện tại
   const [isChecked, setIsChecked] = useState(false); // State to track checkbox status
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isConfirmModalVisible, setIsConfirmModalVisible] = useState(false);
+  const [currentFormValues, setCurrentFormValues] = useState<any>(null);
   const handleCheckboxChange = () => {
     setIsChecked(!isChecked); // Toggle checkbox state
   };
@@ -146,16 +149,16 @@ const ContainerDataChange = () => {
   };
   const handleSubmit = (value: ChangeListDataContainer) => {
     if (value.cBlock === null) {
-      toast.warning("Block không được bỏ trống");
+      toast.warning(t("notEmptyBlock"));
       return;
     }
     if (value.cmStatus === "B" || value.cmStatus === "R") {
       if (value.dateIn !== null) {
-        toast.warning("Vui lòng xóa ngày vào bãi trước khi ghi nhận");
+        toast.warning(t("deleteBerthInDate"));
         return;
       }
       if (value.dateOut !== null) {
-        toast.warning("Vui lòng xóa ngày ra bãi trước khi ghi nhận");
+        toast.warning(t("deleteBerthOutDate"));
         return;
       }
     }
@@ -166,26 +169,26 @@ const ContainerDataChange = () => {
       value.cmStatus === "O"
     ) {
       if (value.dateIn === null) {
-        toast.warning("Vui lòng chọn ngày vào bãi trước khi ghi nhận");
+        toast.warning(t("chooseBerthInDate"));
         return;
       }
       if (value.dateOut !== null) {
-        toast.warning("Vui lòng xóa ngày ra bãi trước khi ghi nhận");
+        toast.warning(t("deleteBerthOutDate"));
         return;
       }
       if (value.cmStatus === "S" && currentIndex !== maxIndex) {
-        toast.warning("Không được để trạng thái Stacking ở vòng đời cũ");
+        toast.warning(t("notStackingOldLife"));
         return;
       }
     }
 
     if (value.cmStatus === "D") {
       if (value.dateIn === null) {
-        toast.warning("Vui lòng chọn ngày vào bãi trước khi ghi nhận");
+        toast.warning(t("chooseBerthInDate"));
         return;
       }
       if (value.dateOut === null) {
-        toast.warning("Vui lòng chọn ngày ra bãi trước khi ghi nhận");
+        toast.warning(t("chooseBerthOutDate"));
         return;
       }
     }
@@ -206,7 +209,7 @@ const ContainerDataChange = () => {
     try {
       const { id, ...rest } = value;
       await updateChangeDataCntr(id, rest);
-      toast.success("Update successfu");
+      toast.success(mes("successUpdate"));
     } catch (error: any) {
       if (error.response.data.message === "GateMonitor not found") {
         toast.error(t("error"));
@@ -1026,7 +1029,7 @@ const ContainerDataChange = () => {
                     <Col span={24}>
                       {" "}
                       <div className="antd-form__save">
-                        <Button
+                        {/* <Button
                           // className="!border-none !w-[103px] !h[40px] !text-white !font-semibold !text-lg"
                           onClick={() => {
                             form.submit();
@@ -1038,14 +1041,51 @@ const ContainerDataChange = () => {
                             <SaveOutlined />
                           </span>
                           Lưu
+                        </Button> */}
+                        <Button
+                          onClick={() => {
+                            form
+                              .validateFields()
+                              .then((values) => {
+                                setCurrentFormValues(values); // Lưu giá trị form tạm thời
+                                setIsConfirmModalVisible(true); // Hiển thị modal xác nhận
+                              })
+                              .catch((errorInfo) => {
+                                console.error("Validation failed:", errorInfo);
+                              });
+                          }}
+                        >
+                          <span>
+                            <SaveOutlined />
+                          </span>
+                          {t("save")}
                         </Button>
+
                       </div>
                     </Col>
                   </Row>
                 </Col>
               </Row>
             </section>
+            <Modal
+              visible={isConfirmModalVisible}
+              title={t("confirm")}
+              onCancel={() => setIsConfirmModalVisible(false)}
+              onOk={() => {
+                // Gọi hàm xử lý lưu
+                form.submit();
+                setIsConfirmModalVisible(false);
+                setIsSubmitting(true);
+                handleSubmit(currentFormValues);
+              }}
+              okText={t("confirm")}
+              cancelText={t("cancel")}
+            >
+              <p>{t("confirmSave")}</p>
+            </Modal>
+
           </Form>
+
         }
       />
     </div>

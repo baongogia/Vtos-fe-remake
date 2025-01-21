@@ -3,6 +3,7 @@
 import ActionButtons from "@/components/action-button";
 import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
+import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -23,9 +24,10 @@ import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Row } from "antd";
+import { Button, Col, Form } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import utc from "dayjs/plugin/utc";
+import moment from "moment";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -199,7 +201,7 @@ const YardOperationChange: React.FC = () => {
         headerName: t("containerNumber"),
         editable: false,
       },
-      { field: "isoSztp", headerName: t("isoSize"), editable: false },
+      // { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "localSztp", headerName: t("localSztp"), editable: false },
       { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "cFE", headerName: t("feType"), editable: false },
@@ -421,6 +423,19 @@ const YardOperationChange: React.FC = () => {
     }
   }, [editedRows, t, changedValues]);
 
+  const [outGateDate, setOutGateDate] = useState({
+      createdAt: false,
+    });
+  
+    const handleDateChange = (key: keyof typeof outGateDate) => {
+      if (key === "createdAt") {
+        const allSelected = !outGateDate.createdAt;
+        setOutGateDate({
+          createdAt: allSelected,
+        });
+      }
+    };
+
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -451,17 +466,36 @@ const YardOperationChange: React.FC = () => {
               className="from-quey"
               layout="vertical"
             >
-              <Row gutter={12} align="middle">
-                <Col className="gutter-row" span={5}>
+              {/* Input */}
+              <div style={{ width: "100%", display: "flex", gap: "12px" }}>
+                <Col className="gutter-row" style={{ width: "21%" }}>
                   <Form.Item name="shipKey" style={{ margin: 0 }}>
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={5}>
-                  <Form.Item name="date" style={{ margin: 0 }}>
+
+                <Col className="gutter-row" style={{ width: "9%" }}>
+                  <Form.Item name="roiCauRaPhao" valuePropName="checked">
+                    <CcheckBox
+                      checked={outGateDate.createdAt}
+                      onChange={() => handleDateChange("createdAt")}
+                    >
+                      {t("outGateDate")}
+                    </CcheckBox>
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" style={{ width: "21%" }}>
+                  <Form.Item name="date" style={{ margin: 0 }}
+                    initialValue={[
+                      moment().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
+                      moment().endOf("day"),   // Giá trị mặc định: 23:59 ngày hiện tại
+                    ]}
+                  >
                     <CRangePicker
+                      // label={t("fromDate")}
                       placeholder={[t("fromDate"), t("toDate")]}
                       style={{ width: "100%", height: "36px" }}
+                      disabled={!outGateDate.createdAt} // Disable nếu không check
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {
                           // Lấy giá trị fromDate và toDate dưới dạng ISO string
@@ -481,19 +515,39 @@ const YardOperationChange: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={5}>
-                  <Form.Item name="yardJob" style={{ margin: 0 }}>
-                    <CjobTypeSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("job")}`}
-                      isNameYard
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={5}>
+                <Col className="gutter-row" style={{ width: "21%" }}>
                   <Form.Item name="cntrNo" style={{ margin: 0 }}>
                     <CInputLabel label={t("contnumber")} />
                   </Form.Item>
+                </Col>
+                <Col className="gutter-row" style={{ width: "21%" }}>
+                  <Form.Item name="gateJob" style={{ margin: 0 }}>
+                    <CjobTypeSelect
+                      style={{ width: "100%", height: "36px" }}
+                      label={`${t("job")}`}
+                      isNameGate
+                    />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" style={{ width: "8%" }}>
+                  <Button
+                    htmlType="submit"
+                    className="btn-query"
+                    style={{
+                      padding: "17px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      textAlign: "center",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      width: "100%",
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                  </Button>
                 </Col>
                 <Col
                   className="gutter-row"
@@ -536,27 +590,8 @@ const YardOperationChange: React.FC = () => {
                   >
                     ({cntrNo.length} cont)
                   </span>
-                  <Button
-                    htmlType="submit"
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "17px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      marginLeft: "8px",
-                      backgroundColor: "white",
-                      textAlign: "center",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
                 </Col>
-              </Row>
+              </div>
             </Form>
           </div>
         }
