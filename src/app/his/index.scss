@@ -172,16 +172,16 @@ $bgColor: rgba(29, 165, 186, 0.5);
   width: 1px;
   height: 1px;
 
-  @keyframes preLoad {
-    @for $i from 0 through 4 {
-      #{$i * 10}% {
-        background-color: red;
-      }
-    }
-    100% {
-      display: none;
-    }
-  }
+  // @keyframes preLoad {
+  //   @for $i from 0 through 4 {
+  //     #{$i * 10}% {
+  //       background-color: red;
+  //     }
+  //   }
+  //   100% {
+  //     display: none;
+  //   }
+  // }
 }
 
 // Page
@@ -308,13 +308,13 @@ $bgColor: rgba(29, 165, 186, 0.5);
     }
   }
 
-  @keyframes nextPage {
-    @for $i from 0 through 4 {
-      #{$i * 20}% {
-        background-color: $bgColor;
-      }
-    }
-  }
+  // @keyframes nextPage {
+  //   @for $i from 0 through 4 {
+  //     #{$i * 20}% {
+  //       background-color: $bgColor;
+  //     }
+  //   }
+  // }
 }
 
 .gap {
@@ -423,52 +423,52 @@ $bgColor: rgba(29, 165, 186, 0.5);
   }
 }
 
-@keyframes nextFlip1 {
-  @for $i from 0 through 4 {
-    #{$i * 20}% {
-      background-color: $bgColor;
-      background-position: -178px -2px;
-      transform: rotateY(0deg);
-    }
-    #{10+($i * 20)}% {
-      background-color: $bgColor;
-      background-position: -210px -2px;
-      transform: rotateY(180deg);
-    }
-  }
-}
+// @keyframes nextFlip1 {
+//   @for $i from 0 through 4 {
+//     #{$i * 20}% {
+//       background-color: $bgColor;
+//       background-position: -178px -2px;
+//       transform: rotateY(0deg);
+//     }
+//     #{10+($i * 20)}% {
+//       background-color: $bgColor;
+//       background-position: -210px -2px;
+//       transform: rotateY(180deg);
+//     }
+//   }
+// }
 
-@for $i from 2 through 6 {
-  @keyframes nextFlip#{$i} {
-    @for $j from 0 through 4 {
-      #{$j * 20}% {
-        background-color: $bgColor;
-        background-position: #{-148 + (($i - 2) * 30)}px -2px;
-        transform: rotateY(0deg);
-      }
-      #{((10 + ($j * 20)) + (($i - 1) * 0.5))}% {
-        background-color: $bgColor;
-        background-position: #{-238 - (($i - 2) * 30)}px -2px;
-        transform: rotateY(180deg);
-      }
-    }
-  }
-}
+// @for $i from 2 through 6 {
+//   @keyframes nextFlip#{$i} {
+//     @for $j from 0 through 4 {
+//       #{$j * 20}% {
+//         background-color: $bgColor;
+//         background-position: #{-148 + (($i - 2) * 30)}px -2px;
+//         transform: rotateY(0deg);
+//       }
+//       #{((10 + ($j * 20)) + (($i - 1) * 0.5))}% {
+//         background-color: $bgColor;
+//         background-position: #{-238 - (($i - 2) * 30)}px -2px;
+//         transform: rotateY(180deg);
+//       }
+//     }
+//   }
+// }
 
-@keyframes nextFlip7 {
-  @for $i from 0 through 4 {
-    #{$i * 20}% {
-      background-position: -2px -2px;
-      background-color: $bgColor;
-      transform: rotateY(0deg);
-    }
-    #{13+($i * 20)}% {
-      background-position: -388px -2px;
-      background-color: $bgColor;
-      transform: rotateY(180deg);
-    }
-  }
-}
+// @keyframes nextFlip7 {
+//   @for $i from 0 through 4 {
+//     #{$i * 20}% {
+//       background-position: -2px -2px;
+//       background-color: $bgColor;
+//       transform: rotateY(0deg);
+//     }
+//     #{13+($i * 20)}% {
+//       background-position: -388px -2px;
+//       background-color: $bgColor;
+//       transform: rotateY(180deg);
+//     }
+//   }
+// }
 
 .twitterLink {
   position: fixed;

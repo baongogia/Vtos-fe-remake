@@ -110,7 +110,7 @@ export default function Page() {
 
   return (
     <div id="no-darkreader" data-darkreader-ignore className="container-yard">
-      <div id="background-wrap">
+      {/* <div id="background-wrap">
         <div className="bubble x1">{containerBlock()}</div>
         <div className="bubble x2">{containerBlock()}</div>
         <div className="bubble x3">{containerBlock()}</div>
@@ -121,7 +121,7 @@ export default function Page() {
         <div className="bubble x8">{containerBlock()}</div>
         <div className="bubble x9">{containerBlock()}</div>
         <div className="bubble x10">{containerBlock()}</div>
-      </div>
+      </div> */}
       {/* Title */}
       <svg
         style={{ scale: 2.5, top: "46.5%", position: "absolute" }}
@@ -161,7 +161,7 @@ export default function Page() {
           fontWeight={600}
           style={{
             textTransform: "uppercase",
-            textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            // textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
           }}
         >
           Yard Planning
@@ -171,7 +171,7 @@ export default function Page() {
           x="250"
           y="15"
           style={{
-            textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
+            // textShadow: "4px 4px 0px #d5d5d5, 7px 7px 0px rgba(0, 0, 0, 0.2)",
             textTransform: "uppercase",
           }}
           fontSize="17"
@@ -224,7 +224,7 @@ export default function Page() {
             </path>
           </pattern>
         </defs>
-        <text
+        {/* <text
           textAnchor="middle"
           x="250"
           y="15"
@@ -247,7 +247,7 @@ export default function Page() {
           fontWeight={600}
         >
           Yard Planning
-        </text>
+        </text> */}
       </svg>
     </div>
   );

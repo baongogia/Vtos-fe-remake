@@ -87,8 +87,13 @@
 }
 // Page
 .container-mc {
-  width: 95.8vw;
-  height: 86vh;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(0, 233, 254, 0.3)
+  );
+  width: 100%;
+  height: 90vh;
   margin: 0.3vh auto 0vh 0.3vh;
   display: grid;
   position: relative;
