@@ -1184,7 +1184,7 @@ const ProductManifest: React.FC = () => {
     excelUtils.exportToExcelSimple({
       columns: columnDefs, // Pass column definitions
       data: rowData, // Pass table data
-      fileName: "OOGContainerHandoverRecord.xlsx",
+      fileName: "Mẫu-lược-khai-hàng-hóa.xlsx",
       decorated: true, // Enable decoration (color for table)
     });
   };
