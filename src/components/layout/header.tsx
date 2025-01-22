@@ -1398,6 +1398,35 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
             <div className="stripe-light"></div>
             <div className="stripe-light-2"></div>
           </div>
+          {shipData ? (
+            <div
+              style={{
+                zIndex: 1000,
+              }}
+              onClick={handleOpenShipModal}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  opacity: "0.8",
+                  color: "white",
+                  fontSize: "16px",
+                  cursor: "pointer",
+                }}
+              >
+                {shipModalType === "DefinitionChooseShip"
+                  ? shipData.shipCD
+                    ? `${shipData.shipCD}/${shipData.shipName}`
+                    : "Definition Ship Planning"
+                  : shipModalType === "ChooseShip"
+                  ? shipData.shipCD
+                    ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
+                    : "Choose Ship Planning"
+                  : "Ship Planning"}
+              </div>
+            </div>
+          ) : null}
           <div style={{ zIndex: 40 }} className="headerS__title-right">
             {/* User email */}
             <div className="user">
@@ -1516,38 +1545,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
           </div>
         </Header>
       </div>
-      {shipData ? (
-        <div
-          style={{
-            position: "fixed",
-            top: "25px",
-            left: "880px",
-            zIndex: 1000,
-          }}
-          onClick={handleOpenShipModal}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              opacity: "0.8",
-              color: "white",
-              fontSize: "16px",
-              cursor: "pointer",
-            }}
-          >
-            {shipModalType === "DefinitionChooseShip"
-              ? shipData.shipCD
-                ? `${shipData.shipCD}/${shipData.shipName}`
-                : "Definition Ship Planning"
-              : shipModalType === "ChooseShip"
-              ? shipData.shipCD
-                ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
-                : "Choose Ship Planning"
-              : "Ship Planning"}
-          </div>
-        </div>
-      ) : null}
       <Modal
         title={t("choose")}
         open={isModalOpen}

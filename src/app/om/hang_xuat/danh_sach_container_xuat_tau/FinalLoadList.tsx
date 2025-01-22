@@ -27,8 +27,9 @@ import {
   getOPRByShipKey,
   getPODTable,
   getPORTCDTable,
-  getTransitMode
+  getTransitMode,
 } from "@/services/selectTableApi";
+import { excelUtils } from "@/utils/client/excelUtils";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -43,11 +44,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  AiOutlineExport,
-  AiOutlineImport,
-  AiOutlineLoading3Quarters,
-} from "react-icons/ai";
+import { AiOutlineExport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 interface FinalLoadListProps {
@@ -80,6 +77,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [selectedValue, setSelectedValue] = useState<string>("");
   const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
+  const isActionRef = useRef("");
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -277,10 +275,12 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         contType
       );
       const data = res.data.data.data;
-      if (data.length <= 0) {
-        toast.warning(mes("nofind"));
-      } else {
-        toast.success(mes("successs"));
+      if (isActionRef.current !== "action") {
+        if (data.length <= 0) {
+          toast.warning(mes("nofind")); // Không tìm thấy
+        } else {
+          toast.success(mes("successs")); // Tải dữ liệu thành công
+        }
       }
       const oprCd = await getOPRByShipKey(shipKey);
       const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
@@ -303,6 +303,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
 
   const onFinish = (values: FormValues) => {
     const shipKeyFromForm = shipKey;
+    isActionRef.current = "";
     fetchData(
       shipKeyFromForm,
       values.contType,
@@ -798,6 +799,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
               : row
           )
         );
+        isActionRef.current = "action";
         setEditedRows([]);
         setDuplicateCusIDs([]);
         fetchData(shipKey);
@@ -809,7 +811,15 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchData]);
+  }, [
+    editedRows,
+    rowDataTemp,
+    validateRowData,
+    mes,
+    fetchData,
+    changedValues,
+    shipKey,
+  ]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -884,9 +894,10 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         const remainingRows = rowData.filter(
           (row) => !selectedData.some((data) => data.cntrNo === row.cntrNo)
         );
+        isActionRef.current = "action";
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));
-        fetchData();
+        fetchData(shipKey);
       } catch (error: any) {
         toast.error(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -895,7 +906,15 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, shipKey]);
+  const handleExport = () => {
+    excelUtils.exportToExcelSimple({
+      columns: columnDefs, // Pass column definitions
+      data: rowData, // Pass table data
+      fileName: "Danh-sach-tai-xuong-cuoi-cung.xlsx",
+      decorated: true, // Enable decoration (color for table)
+    });
+  };
 
   if (!isClient) {
     return null;
@@ -1142,6 +1161,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                       backgroundColor: "white",
                       color: "#5DC9EF",
                     }}
+                    onClick={handleExport}
                     onMouseEnter={(e) => {
                       const icon = e.currentTarget.querySelector("svg");
                       if (icon) icon.style.color = "white";
@@ -1154,32 +1174,6 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                     <AiOutlineExport color="#EFB008" size={20} />{" "}
                     {t("exportExcel")}
                   </Button>
-
-                  <Button
-                    className="btn-add"
-                    type="primary"
-                    style={{
-                      padding: "18px",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                      backgroundColor: "white",
-                      color: "#5DC9EF",
-                    }}
-                    onMouseEnter={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "white";
-                    }}
-                    onMouseLeave={(e) => {
-                      const icon = e.currentTarget.querySelector("svg");
-                      if (icon) icon.style.color = "#39BF2D";
-                    }}
-                  >
-                    <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                    {t("importExcel")}
-                  </Button>
-
                   <div
                     style={{ height: "37px" }}
                     className="vertical-divider"

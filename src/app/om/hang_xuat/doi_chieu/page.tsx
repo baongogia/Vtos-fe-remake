@@ -1,5 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import SearchContainer from "@/components/SearchContainer";
+import ActionButtons from "@/components/action-button";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import Cbutton from "@/components/basicUI/Cbutton";
+import Cselect from "@/components/basicUI/Cselect";
+import InputSearch from "@/components/basicUI/InputSearch";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputShip from "@/components/chooseShip";
+import LayoutContent from "@/components/layoutContent";
+import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import { reconcileExport } from "@/services/om/api";
+import { getMethodTable, getModeTable } from "@/services/selectTableApi";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Col, Divider, Form, message, Radio, Row } from "antd";
+import { RadioChangeEvent } from "antd/lib";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,31 +25,11 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
-import { message, Button, Radio, Col, Row, Form, Divider } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import InputSearch from "@/components/basicUI/InputSearch";
-import Cselect from "@/components/basicUI/Cselect";
-import InputShip from "@/components/chooseShip";
 import {
-  AiOutlineExport,
-  AiOutlineImport,
-  AiOutlineLoading3Quarters,
+  AiOutlineLoading3Quarters
 } from "react-icons/ai";
 import { IoIosSave } from "react-icons/io";
-import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { toast } from "react-toastify";
-import { reconcileExport } from "@/services/om/api";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import SearchContainer from "@/components/SearchContainer";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import Cbutton from "@/components/basicUI/Cbutton";
-import { RadioChangeEvent } from "antd/lib";
-import { getMethodTable, getModeTable } from "@/services/selectTableApi";
 
 interface FormValues {
   shipKey?: string;
@@ -357,6 +355,7 @@ const OMReconcile: React.FC = () => {
                 <Col className="gutter-row" span={8}>
                   <Form.Item style={{ margin: 0 }} name="oprCD">
                     <CoperatorSelect
+                      isOpr={true}
                       label={t("kt")}
                       style={{ width: "100%", height: "36px" }}
                     />
@@ -536,7 +535,7 @@ const OMReconcile: React.FC = () => {
                 }}
                 className=""
               >
-                <Button
+                {/* <Button
                   className="btn-add"
                   type="primary"
                   style={{
@@ -588,7 +587,7 @@ const OMReconcile: React.FC = () => {
                 <div
                   style={{ height: "37px" }}
                   className="vertical-divider"
-                ></div>
+                ></div> */}
 
                 <ActionButtons rowSelected={rowSelected} />
               </div>

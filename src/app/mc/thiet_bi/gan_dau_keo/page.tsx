@@ -5,17 +5,20 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row } from "antd";
 import { useTranslations } from "next-intl"; // Assuming you're using next-intl for translations
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./index.scss";
+import {
+  getTableGanDauKeoTab1,
+  getTableGanDauKeoTab2,
+} from "@/services/mc/api";
 interface TractorTruck {
-  tractorTruckID: string;
-  tractorTruckIDName: string;
-  status: boolean;
+  id: string;
+  equNo: string;
 }
 interface Jetty {
-  jettyID: string;
-  jettyName: string;
-  status: boolean;
+  id: string;
+  equNo: string;
+  assign: boolean;
 }
 
 function TruckAllocation() {
@@ -23,74 +26,52 @@ function TruckAllocation() {
   const tractorTruckGridRef = useRef<AgGridReact>(null);
   const jettyGridRef = useRef<AgGridReact>(null);
 
+  const [tractorTruckData, setTractorTruckData] = useState<TractorTruck[]>([]);
+  const [jettyData, setJettyData] = useState<Jetty[]>([]);
+
+  const fetchData = async () => {
+    try {
+      const response = await getTableGanDauKeoTab1();
+      setTractorTruckData(response.data.data);
+      const response2 = await getTableGanDauKeoTab2();
+      setJettyData(response2.data.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  useEffect(() => {
+    fetchData();
+  }, []);
   // Define column definitions for each table
   // Define column definitions for each table using useMemo
   const tractorTruckColumnDefs: ColDef[] = useMemo(
     () => [
       {
         headerName: t("tractorTruckID"),
-        field: "tractorTruckID",
+        field: "id",
         editable: false,
       },
       {
         headerName: t("tractorTruckIDName"),
-        field: "tractorTruckIDName",
+        field: "equNo",
         editable: false,
       },
-      { headerName: t("status"), field: "status" },
     ],
     [t]
   );
 
   const jettyColumnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("jettyID"), field: "jettyID", editable: false },
+      { headerName: t("jettyID"), field: "id", editable: false },
       {
         headerName: t("jettyName"),
-        field: "jettyName",
+        field: "equNo",
         editable: false,
       },
-      { headerName: t("status"), field: "status" },
+      { headerName: t("status"), field: "assign" },
     ],
     [t]
   );
-
-  // Example row data (replace with actual data fetching logic if necessary)
-  const tractorTruckData: TractorTruck[] = [
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-  ];
-
-  const jettyData: Jetty[] = [
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-  ];
 
   return (
     <LayoutContent

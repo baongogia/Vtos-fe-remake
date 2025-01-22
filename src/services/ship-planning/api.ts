@@ -128,3 +128,8 @@ export const updateBayDesign = (shipCD: string, data: BayData) => {
 export const getBayDesignByShipCD = (shipCD: string) => {
   return api.get(`/v1/shipPlanning/all-bay-design?shipCD=${shipCD}`);
 };
+
+//get dữ liệu cảng đích
+export const getDestinationPod = (shipKey: string) => {
+  return api.get(`/v1/shipPlanning/pod?shipKey=${shipKey}`);
+};

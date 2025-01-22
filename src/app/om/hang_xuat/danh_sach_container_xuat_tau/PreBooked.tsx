@@ -32,6 +32,7 @@ import {
   getPODTable,
   getPORTCDTable,
 } from "@/services/selectTableApi";
+import { excelUtils } from "@/utils/client/excelUtils";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -46,11 +47,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  AiOutlineExport,
-  AiOutlineImport,
-  AiOutlineLoading3Quarters,
-} from "react-icons/ai";
+import { AiOutlineExport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
 interface PreBookedProps {
@@ -824,6 +821,15 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       toast.warning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
+
+  const handleExport = () => {
+    excelUtils.exportToExcelSimple({
+      columns: columnDefs, // Pass column definitions
+      data: rowData, // Pass table data
+      fileName: "Đã-đặt-trước.xlsx",
+      decorated: true, // Enable decoration (color for table)
+    });
+  };
   if (!isClient) {
     return null;
   }
@@ -1052,6 +1058,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                     <Button
                       className="btn-add"
                       type="primary"
+                      onClick={handleExport}
                       style={{
                         padding: "18px",
                         border: "1px solid #5DC9EF",
@@ -1072,31 +1079,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                     >
                       <AiOutlineExport color="#EFB008" size={20} />{" "}
                       {t("exportExcel")}
-                    </Button>
-
-                    <Button
-                      className="btn-add"
-                      type="primary"
-                      style={{
-                        padding: "18px",
-                        border: "1px solid #5DC9EF",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        textTransform: "uppercase",
-                        backgroundColor: "white",
-                        color: "#5DC9EF",
-                      }}
-                      onMouseEnter={(e) => {
-                        const icon = e.currentTarget.querySelector("svg");
-                        if (icon) icon.style.color = "white";
-                      }}
-                      onMouseLeave={(e) => {
-                        const icon = e.currentTarget.querySelector("svg");
-                        if (icon) icon.style.color = "#39BF2D";
-                      }}
-                    >
-                      <AiOutlineImport color="#39BF2D" size={20} />{" "}
-                      {t("importExcel")}
                     </Button>
                     <div
                       style={{ height: "37px" }}

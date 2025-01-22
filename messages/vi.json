@@ -604,7 +604,7 @@
     "enterRowsCount": "Số dòng bạn muốn thêm"
   },
   "ProductManifest": {
-    "exportExcel": "Nhập Excel",
+    "exportExcel": "Xuất Excel",
     "localSztp": "Kích cỡ nội bộ",
     "fpod": "Cảng đích",
     "cargoTypeCD": "Loại hàng",
@@ -2870,9 +2870,9 @@
       "chooseBerthOutDate": "Vui lòng chọn ngày ra bãi trước khi ghi nhận",
       "notStackingOldLife": "Không được để trạng thái Stacking ở vòng đời cũ"
     },
-    "confirm":"Xác nhận",
+    "confirm": "Xác nhận",
     "confirmSave": "Bạn có chắc chắn muốn lưu các thay đổi không?",
-    "save":"Lưu"
+    "save": "Lưu"
   },
   "LoadingCargo": {
     "close": "Đóng",

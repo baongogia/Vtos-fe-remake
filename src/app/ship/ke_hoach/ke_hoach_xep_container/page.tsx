@@ -29,6 +29,8 @@ import {
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { setDetails } from "@/lib/store/slices/cntrDetailsSlice";
 import { toast } from "react-toastify";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { getDestinationPod } from "@/services/ship-planning/api";
 interface BlockData {
   id: string;
   bgColor: string;
@@ -72,6 +74,21 @@ export default function ContainerLoadingPlan() {
     //     ? "below 1px linear-gradient(transparent, #0005)"
     //     : "",
   });
+  const { shipData } = useSelector(selectShipData);
+  const [destinationPod, setDestinationPod] = useState<any[]>([]);
+  const fetchDestinationPod = async () => {
+    try {
+      if (!shipData?.shipKey) return;
+      const response = await getDestinationPod(shipData.shipKey);
+      setDestinationPod(response.data);
+    } catch (error) {
+      console.error("Error fetching destination pod:", error);
+    }
+  };
+  console.log({ destinationPod });
+  useEffect(() => {
+    fetchDestinationPod();
+  }, [shipData?.shipKey]);
   // Function to handle block click
   const handleBlockClick = (block: BlockData) => {
     // if (selectedAction === "Profile") {
@@ -943,6 +960,7 @@ export default function ContainerLoadingPlan() {
       },
     },
   ]);
+
   dispatch(setDetails(rowData));
   const [rowSelected, setRowSelected] = useState();
   const onSelectionChanged = useCallback(() => {
@@ -1279,8 +1297,8 @@ export default function ContainerLoadingPlan() {
           <Draggable
             handle={`.draggable-handle ${isAnimating ? "hidden" : ""}`}
             defaultPosition={{
-              x: window.innerWidth / 2 - 300,
-              y: window.innerHeight - 1700,
+              x: window.innerWidth / 2 - 800 / 2, // Giảm kích thước đối tượng theo chiều ngang
+              y: window.innerHeight / 2 - 3700 / 2, // Giảm kích thước đối tượng theo chiều dọc
             }}
           >
             <div
@@ -1299,7 +1317,11 @@ export default function ContainerLoadingPlan() {
                 <Col span={12}>
                   <Cselect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder="VNHAP"
+                    label="Cảng đích"
+                    options={destinationPod.map((item) => ({
+                      label: item.pod,
+                      value: item.pod,
+                    }))}
                   />
                 </Col>
                 <Col span={6}>
