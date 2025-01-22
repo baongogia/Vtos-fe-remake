@@ -56,8 +56,8 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
     moduleData: { [key: string]: ModuleData };
   };
 
-  console.log({ categoriesData });
-  console.log({ moduleData });
+  // console.log({ categoriesData });
+  // console.log({ moduleData });
 
   // Default state
   const [activeGroup, setActiveGroup] = useState<string>(() => {
@@ -117,9 +117,9 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
     return defaultHoveredKey;
   });
 
-  console.log({ activeGroup, hoveredItem });
-  console.log({ categoriesData });
-  console.log(Object.keys(categoriesData)[0]);
+  // console.log({ activeGroup, hoveredItem });
+  // console.log({ categoriesData });
+  // console.log(Object.keys(categoriesData)[0]);
 
   useEffect(() => {
     const activeGroupKey = Object.keys(groupMapping).find(
@@ -131,7 +131,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
       categoriesData[activeGroupKey] &&
       hoveredItem !== activeGroupKey
     ) {
-      console.log("Syncing hoveredItem with activeGroup:", activeGroupKey);
+      // console.log("Syncing hoveredItem with activeGroup:", activeGroupKey);
       setHoveredItem(activeGroupKey); // Đồng bộ hoveredItem với activeGroup
     }
   }, [activeGroup, groupMapping, categoriesData, hoveredItem]);
@@ -143,7 +143,7 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
       (group) => group.title === activeGroup
     );
     if (!isValidActiveGroup) {
-      console.log("Resetting activeGroup to default:", defaultGroupKey);
+      // console.log("Resetting activeGroup to default:", defaultGroupKey);
       setActiveGroup(defaultGroupKey);
     }
   }, [groupMapping, activeGroup]); // Chỉ chạy khi groupMapping thay đổi

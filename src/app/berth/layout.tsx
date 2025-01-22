@@ -5,7 +5,7 @@ import LoadingTruck from "@/components/loading";
 import { selectPermissions } from "@/lib/store/slices/permissions";
 import { getCookieDECODE } from "@/utils/client/getCookie";
 import { ConfigProvider, Layout, theme } from "antd";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
@@ -23,6 +23,18 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const [url, setUrl] = useState<string>(window.location.pathname); // Khởi tạo state để lưu URL hiện tại
   const savedSubmodule = getCookieDECODE("submodule");
+  const [loading, setLoading] = useState(false); // Trạng thái hiển thị LoadingTruck
+  const pathname = usePathname(); // Lấy URL hiện tại
+  useEffect(() => {
+    // Bật LoadingTruck khi route thay đổi
+    setLoading(true);
+
+    const timer = setTimeout(() => {
+      setLoading(false); // Tắt LoadingTruck sau 500ms hoặc khi dữ liệu tải xong
+    }, 500);
+
+    return () => clearTimeout(timer); // Cleanup timer
+  }, [pathname]);
   useEffect(() => {
     const handleLocationChange = () => {
       setUrl(window.location.pathname); // Cập nhật URL khi có sự thay đổi
@@ -80,7 +92,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
     }
   }, [collapsed, ready]);
 
-  if (!ready) {
+  if (!ready || loading) {
     // Render loader hoặc trang trắng trong khi trạng thái collapsed đang được tải
     return (
       <div>

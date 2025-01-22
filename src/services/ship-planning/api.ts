@@ -133,3 +133,48 @@ export const getBayDesignByShipCD = (shipCD: string) => {
 export const getDestinationPod = (shipKey: string) => {
   return api.get(`/v1/shipPlanning/pod?shipKey=${shipKey}`);
 };
+
+// get dữ liệu vùng
+export const getAreaFilter = () => {
+  return api.get("/v1/om/area-order-by");
+};
+
+//get dữ liệu theo block
+export const getBlockByPOD = (
+  shipKey: string,
+  shipCD: string,
+  shipYear: string,
+  shipVoy: string,
+  pod: string
+) => {
+  return api.get(
+    `/v1/shipPlanning/c-block?shipKey=${shipKey}&shipCD=${shipCD}&shipYear=${shipYear}&shipVoy =${shipVoy}&pod=${pod}`
+  );
+};
+
+//get dữ liệu theo bay
+export const getBayByBlock = (
+  shipKey: string,
+  shipCD: string,
+  shipYear: string,
+  shipVoy: string,
+  block: string,
+  pod: string
+) => {
+  return api.get(
+    `/v1/shipPlanning/c-bay?shipKey=${shipKey}&shipCD=${shipCD}&shipYear=${shipYear}&shipVoy =${shipVoy}&block=${block}&pod=${pod}`
+  );
+};
+
+//get danh sách cntr xuất tàu
+export const getDestinationPodByShipCD = (
+  isoSztp: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/shipPlanning/container-export-list${queryString}`;
+  if (isoSztp !== undefined) {
+    url += `&isoSztp=${isoSztp}`;
+  }
+  return api.get(url);
+};

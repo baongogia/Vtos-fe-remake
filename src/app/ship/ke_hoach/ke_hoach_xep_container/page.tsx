@@ -6,7 +6,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Col, Popover, Row, Tooltip } from "antd";
+import { Button, Col, Form, Popover, Row, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Draggable from "react-draggable";
@@ -30,15 +30,36 @@ import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { setDetails } from "@/lib/store/slices/cntrDetailsSlice";
 import { toast } from "react-toastify";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { getDestinationPod } from "@/services/ship-planning/api";
+import {
+  getAreaFilter,
+  getBayByBlock,
+  getBlockByPOD,
+  getDestinationPod,
+  getDestinationPodByShipCD,
+} from "@/services/ship-planning/api";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import InputSearch from "@/components/basicUI/InputSearch";
+import { useForm } from "antd/lib/form/Form";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 interface BlockData {
   id: string;
   bgColor: string;
   color?: string;
 }
+interface FormValues {
+  shipKey: string;
+  pod: string;
+  block: string;
+  bay: string;
+  area: string;
+  cPosition: string;
+  isoSztp: string;
+}
 
 export default function ContainerLoadingPlan() {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("ContainerLoadingPlan");
+  const isActionRef = useRef("");
   const dispatch = useDispatch();
   const [activeButton, setActiveButton] = useState<string | null>(null);
   const gridRef = useRef<AgGridReact>(null);
@@ -47,7 +68,7 @@ export default function ContainerLoadingPlan() {
   const modalRef = useRef<HTMLDivElement>(null);
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
-
+  const [form] = useForm();
   const blockData: BlockData[] = [
     { id: "VNDAD", bgColor: "#FF80FF" },
     { id: "VNHAP", bgColor: "#00FF00" },
@@ -76,19 +97,145 @@ export default function ContainerLoadingPlan() {
   });
   const { shipData } = useSelector(selectShipData);
   const [destinationPod, setDestinationPod] = useState<any[]>([]);
-  const fetchDestinationPod = async () => {
+  const [blockDataFilter, setBlockDataFilter] = useState<any[]>([]);
+  const [bayDataFilter, setBayDataFilter] = useState<any[]>([]);
+  const [podValue, setPodValue] = useState<string | null>(null);
+  const [blockalue, setBlockalue] = useState<string | null>(null);
+  const [areaData, setAreaData] = useState<any[]>([]);
+  const fetchDataFilter = async () => {
     try {
       if (!shipData?.shipKey) return;
       const response = await getDestinationPod(shipData.shipKey);
+      const res = await getAreaFilter();
+      setAreaData(res.data);
       setDestinationPod(response.data);
     } catch (error) {
       console.error("Error fetching destination pod:", error);
     }
   };
-  console.log({ destinationPod });
+  const fetchBlock = async () => {
+    try {
+      if (
+        !shipData?.shipKey ||
+        !shipData?.shipCD ||
+        !shipData?.shipYear ||
+        !shipData?.shipVoy ||
+        !podValue
+      )
+        return;
+      const response = await getBlockByPOD(
+        shipData.shipKey,
+        shipData.shipCD,
+        shipData.shipYear,
+        shipData.shipVoy,
+        podValue || ""
+      );
+      setBlockDataFilter(response.data);
+    } catch (error) {
+      console.error("Error fetching destination pod:", error);
+    }
+  };
+  const fetchBay = async () => {
+    try {
+      if (
+        !shipData?.shipKey ||
+        !shipData?.shipCD ||
+        !shipData?.shipYear ||
+        !shipData?.shipVoy ||
+        !blockalue ||
+        !podValue
+      )
+        return;
+      const response = await getBayByBlock(
+        shipData.shipKey,
+        shipData.shipCD,
+        shipData.shipYear,
+        shipData.shipVoy,
+        blockalue || "",
+        podValue || ""
+      );
+      setBayDataFilter(response.data);
+    } catch (error) {
+      console.error("Error fetching destination pod:", error);
+    }
+  };
   useEffect(() => {
-    fetchDestinationPod();
+    fetchBay();
+  }, [podValue, blockalue]);
+  useEffect(() => {
+    fetchBlock();
+  }, [podValue]);
+  useEffect(() => {
+    fetchDataFilter();
   }, [shipData?.shipKey]);
+  const fetchListDataCntr = useCallback(
+    async (
+      shipKey: string,
+      pod: string,
+      area: string,
+      block: string,
+      bay: string,
+      cPosition: string,
+      isoSztp: string
+    ) => {
+      if (!shipKey) return;
+
+      try {
+        const searchFilter: any = [];
+        if (shipKey)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKey,
+          });
+        if (pod)
+          searchFilter.push({
+            key: "pod",
+            type: FilterOperationType.IContains,
+            value: pod,
+          });
+        if (area)
+          searchFilter.push({
+            key: "cArea",
+            type: FilterOperationType.IContains,
+            value: area,
+          });
+        if (bay)
+          searchFilter.push({
+            key: "cBay",
+            type: FilterOperationType.IContains,
+            value: bay,
+          });
+        const res = await getDestinationPodByShipCD(isoSztp, searchFilter);
+        const allData = res.data.data;
+        setRowData(allData);
+        if (isActionRef.current !== "action") {
+          if (allData.length <= 0) {
+            toast.warning(mes("nofind")); // Không tìm thấy
+          } else {
+            toast.success(mes("successs")); // Tải dữ liệu thành công
+          }
+        }
+      } catch (error: any) {
+        toast.error(error.response?.data || "Failed to fetch dataaa");
+      }
+    },
+    [mes]
+  );
+
+  const handleQuery = (value: FormValues) => {
+    isActionRef.current = "";
+    form.setFieldsValue({ shipKey: shipData?.shipKey });
+    fetchListDataCntr(
+      shipData?.shipKey || "",
+      value.pod,
+      value.area,
+      value.block,
+      value.bay,
+      value.cPosition,
+      value.isoSztp
+    );
+  };
   // Function to handle block click
   const handleBlockClick = (block: BlockData) => {
     // if (selectedAction === "Profile") {
@@ -619,346 +766,346 @@ export default function ContainerLoadingPlan() {
     }
   };
   const [rowData, setRowData] = useState<dtoCntrDetails[]>([
-    {
-      id: "101",
-      cntrNo: "XTOI1111112",
-      cXBay: "03",
-      cXRow: "02",
-      cXTier: "86",
-      oprCD: "POS",
-      isoSztp: "20G0",
-      status: "F",
-      dMode: {
-        cjModeName: "ĐI Đii",
-      },
-      cmdWeight: "12",
-      cWeight: null,
-      cargoTypeCD: "GP",
-      temperature: null,
-      cntrClassCD: "N/A",
-      unno: "N/A",
-      cBlock: "B1",
-      cBay: "01",
-      cRow: "06",
-      cTier: "03",
-      cArea: null,
-      note: "Nồ nô",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "102",
-      cntrNo: "PONX0000019",
-      cXBay: "03",
-      cXRow: "03",
-      cXTier: "88",
-      oprCD: "MAE",
-      isoSztp: "40G0",
-      status: "L",
-      dMode: {
-        cjModeName: "Đang vận chuyển",
-      },
-      cmdWeight: "20",
-      cWeight: "19.8",
-      cargoTypeCD: "RE",
-      temperature: "5",
-      cntrClassCD: "A",
-      unno: "UN1202",
-      cBlock: "B2",
-      cBay: "02",
-      cRow: "07",
-      cTier: "02",
-      cArea: "A1",
-      note: "Hàng đông lạnh",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "103",
-      cntrNo: "XTOI1111116",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
-      oprCD: "COS",
-      isoSztp: "20R0",
-      status: "D",
-      dMode: {
-        cjModeName: "Xuất hàng",
-      },
-      cmdWeight: "15",
-      cWeight: "14.5",
-      cargoTypeCD: "GP",
-      temperature: null,
-      cntrClassCD: "B",
-      unno: "UN1075",
-      cBlock: "B3",
-      cBay: "03",
-      cRow: "08",
-      cTier: "01",
-      cArea: "A2",
-      note: "Đầy tải",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "104",
-      cntrNo: "XTOI1111117",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
-      oprCD: "ONE",
-      isoSztp: "20T0",
-      status: "F",
-      dMode: {
-        cjModeName: "Đang xếp",
-      },
-      cmdWeight: "10",
-      cWeight: null,
-      cargoTypeCD: "GP",
-      temperature: null,
-      cntrClassCD: "N/A",
-      unno: "N/A",
-      cBlock: "B4",
-      cBay: "04",
-      cRow: "09",
-      cTier: "03",
-      cArea: "A3",
-      note: "Hàng thường",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "105",
-      cntrNo: "XTOI1111118",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
-      oprCD: "HAP",
-      isoSztp: "40G0",
-      status: "L",
-      dMode: {
-        cjModeName: "Hoàn tất",
-      },
-      cmdWeight: "25",
-      cWeight: "24.7",
-      cargoTypeCD: "RE",
-      temperature: "-18",
-      cntrClassCD: "C",
-      unno: "UN1203",
-      cBlock: "B5",
-      cBay: "05",
-      cRow: "10",
-      cTier: "02",
-      cArea: "A4",
-      note: "Hàng lạnh",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "106",
-      cntrNo: "XTOI1111119",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
-      oprCD: "MSC",
-      isoSztp: "20G0",
-      status: "F",
-      dMode: {
-        cjModeName: "Đang kiểm tra",
-      },
-      cmdWeight: "14",
-      cWeight: "13.9",
-      cargoTypeCD: "GP",
-      temperature: null,
-      cntrClassCD: "N/A",
-      unno: "N/A",
-      cBlock: "B6",
-      cBay: "06",
-      cRow: "11",
-      cTier: "01",
-      cArea: "A5",
-      note: "Đang chờ xử lý",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "107",
-      cntrNo: "XTOI1111120",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
-      oprCD: "YML",
-      isoSztp: "40R0",
-      status: "D",
-      dMode: {
-        cjModeName: "Hủy bỏ",
-      },
-      cmdWeight: "18",
-      cWeight: "17.8",
-      cargoTypeCD: "GP",
-      temperature: null,
-      cntrClassCD: "N/A",
-      unno: "UN1263",
-      cBlock: "B7",
-      cBay: "07",
-      cRow: "12",
-      cTier: "02",
-      cArea: "A6",
-      note: "Hủy chuyến",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "108",
-      cntrNo: "XTOI1111121",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
-      oprCD: "CMA",
-      isoSztp: "40T0",
-      status: "F",
-      dMode: {
-        cjModeName: "Đang sửa chữa",
-      },
-      cmdWeight: "22",
-      cWeight: null,
-      cargoTypeCD: "GP",
-      temperature: null,
-      cntrClassCD: "N/A",
-      unno: "UN3082",
-      cBlock: "B8",
-      cBay: "08",
-      cRow: "13",
-      cTier: "03",
-      cArea: "A7",
-      note: "Đã hoàn tất",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "109",
-      cntrNo: "XTOI1111122",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
-      oprCD: "HMM",
-      isoSztp: "20R0",
-      status: "L",
-      dMode: {
-        cjModeName: "Chờ xử lý",
-      },
-      cmdWeight: "19",
-      cWeight: null,
-      cargoTypeCD: "RE",
-      temperature: "-5",
-      cntrClassCD: "D",
-      unno: "UN3373",
-      cBlock: "B9",
-      cBay: "09",
-      cRow: "14",
-      cTier: "01",
-      cArea: "A8",
-      note: "Đóng kín",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
-    {
-      id: "110",
-      cntrNo: "XTOI1111123",
-      cXBay: null,
-      cXRow: null,
-      cXTier: null,
-      oprCD: "ZIM",
-      isoSztp: "40G0",
-      status: "F",
-      dMode: {
-        cjModeName: "Đã hoàn thành",
-      },
-      cmdWeight: "21",
-      cWeight: "20.5",
-      cargoTypeCD: "GP",
-      temperature: null,
-      cntrClassCD: "E",
-      unno: "UN1965",
-      cBlock: "B10",
-      cBay: "10",
-      cRow: "15",
-      cTier: "02",
-      cArea: "A9",
-      note: "Hàng hóa thường",
-      pod: "VNSGN",
-      portCD: "VNSGN",
-      fPod: "VNSGN",
-      dgCD: "111",
-      vesselSchedule: {
-        shipCD: "MMM",
-        shipYear: 2023,
-        shipVoy: "0001",
-      },
-    },
+    // {
+    //   id: "101",
+    //   cntrNo: "XTOI1111112",
+    //   cXBay: "03",
+    //   cXRow: "02",
+    //   cXTier: "86",
+    //   oprCD: "POS",
+    //   isoSztp: "20G0",
+    //   status: "F",
+    //   dMode: {
+    //     cjModeName: "ĐI Đii",
+    //   },
+    //   cmdWeight: "12",
+    //   cWeight: null,
+    //   cargoTypeCD: "GP",
+    //   temperature: null,
+    //   cntrClassCD: "N/A",
+    //   unno: "N/A",
+    //   cBlock: "B1",
+    //   cBay: "01",
+    //   cRow: "06",
+    //   cTier: "03",
+    //   cArea: null,
+    //   note: "Nồ nô",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "102",
+    //   cntrNo: "PONX0000019",
+    //   cXBay: "03",
+    //   cXRow: "03",
+    //   cXTier: "88",
+    //   oprCD: "MAE",
+    //   isoSztp: "40G0",
+    //   status: "L",
+    //   dMode: {
+    //     cjModeName: "Đang vận chuyển",
+    //   },
+    //   cmdWeight: "20",
+    //   cWeight: "19.8",
+    //   cargoTypeCD: "RE",
+    //   temperature: "5",
+    //   cntrClassCD: "A",
+    //   unno: "UN1202",
+    //   cBlock: "B2",
+    //   cBay: "02",
+    //   cRow: "07",
+    //   cTier: "02",
+    //   cArea: "A1",
+    //   note: "Hàng đông lạnh",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "103",
+    //   cntrNo: "XTOI1111116",
+    //   cXBay: null,
+    //   cXRow: null,
+    //   cXTier: null,
+    //   oprCD: "COS",
+    //   isoSztp: "20R0",
+    //   status: "D",
+    //   dMode: {
+    //     cjModeName: "Xuất hàng",
+    //   },
+    //   cmdWeight: "15",
+    //   cWeight: "14.5",
+    //   cargoTypeCD: "GP",
+    //   temperature: null,
+    //   cntrClassCD: "B",
+    //   unno: "UN1075",
+    //   cBlock: "B3",
+    //   cBay: "03",
+    //   cRow: "08",
+    //   cTier: "01",
+    //   cArea: "A2",
+    //   note: "Đầy tải",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "104",
+    //   cntrNo: "XTOI1111117",
+    //   cXBay: null,
+    //   cXRow: null,
+    //   cXTier: null,
+    //   oprCD: "ONE",
+    //   isoSztp: "20T0",
+    //   status: "F",
+    //   dMode: {
+    //     cjModeName: "Đang xếp",
+    //   },
+    //   cmdWeight: "10",
+    //   cWeight: null,
+    //   cargoTypeCD: "GP",
+    //   temperature: null,
+    //   cntrClassCD: "N/A",
+    //   unno: "N/A",
+    //   cBlock: "B4",
+    //   cBay: "04",
+    //   cRow: "09",
+    //   cTier: "03",
+    //   cArea: "A3",
+    //   note: "Hàng thường",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "105",
+    //   cntrNo: "XTOI1111118",
+    //   cXBay: null,
+    //   cXRow: null,
+    //   cXTier: null,
+    //   oprCD: "HAP",
+    //   isoSztp: "40G0",
+    //   status: "L",
+    //   dMode: {
+    //     cjModeName: "Hoàn tất",
+    //   },
+    //   cmdWeight: "25",
+    //   cWeight: "24.7",
+    //   cargoTypeCD: "RE",
+    //   temperature: "-18",
+    //   cntrClassCD: "C",
+    //   unno: "UN1203",
+    //   cBlock: "B5",
+    //   cBay: "05",
+    //   cRow: "10",
+    //   cTier: "02",
+    //   cArea: "A4",
+    //   note: "Hàng lạnh",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "106",
+    //   cntrNo: "XTOI1111119",
+    //   cXBay: null,
+    //   cXRow: null,
+    //   cXTier: null,
+    //   oprCD: "MSC",
+    //   isoSztp: "20G0",
+    //   status: "F",
+    //   dMode: {
+    //     cjModeName: "Đang kiểm tra",
+    //   },
+    //   cmdWeight: "14",
+    //   cWeight: "13.9",
+    //   cargoTypeCD: "GP",
+    //   temperature: null,
+    //   cntrClassCD: "N/A",
+    //   unno: "N/A",
+    //   cBlock: "B6",
+    //   cBay: "06",
+    //   cRow: "11",
+    //   cTier: "01",
+    //   cArea: "A5",
+    //   note: "Đang chờ xử lý",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "107",
+    //   cntrNo: "XTOI1111120",
+    //   cXBay: null,
+    //   cXRow: null,
+    //   cXTier: null,
+    //   oprCD: "YML",
+    //   isoSztp: "40R0",
+    //   status: "D",
+    //   dMode: {
+    //     cjModeName: "Hủy bỏ",
+    //   },
+    //   cmdWeight: "18",
+    //   cWeight: "17.8",
+    //   cargoTypeCD: "GP",
+    //   temperature: null,
+    //   cntrClassCD: "N/A",
+    //   unno: "UN1263",
+    //   cBlock: "B7",
+    //   cBay: "07",
+    //   cRow: "12",
+    //   cTier: "02",
+    //   cArea: "A6",
+    //   note: "Hủy chuyến",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "108",
+    //   cntrNo: "XTOI1111121",
+    //   cXBay: null,
+    //   cXRow: null,
+    //   cXTier: null,
+    //   oprCD: "CMA",
+    //   isoSztp: "40T0",
+    //   status: "F",
+    //   dMode: {
+    //     cjModeName: "Đang sửa chữa",
+    //   },
+    //   cmdWeight: "22",
+    //   cWeight: null,
+    //   cargoTypeCD: "GP",
+    //   temperature: null,
+    //   cntrClassCD: "N/A",
+    //   unno: "UN3082",
+    //   cBlock: "B8",
+    //   cBay: "08",
+    //   cRow: "13",
+    //   cTier: "03",
+    //   cArea: "A7",
+    //   note: "Đã hoàn tất",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "109",
+    //   cntrNo: "XTOI1111122",
+    //   cXBay: null,
+    //   cXRow: null,
+    //   cXTier: null,
+    //   oprCD: "HMM",
+    //   isoSztp: "20R0",
+    //   status: "L",
+    //   dMode: {
+    //     cjModeName: "Chờ xử lý",
+    //   },
+    //   cmdWeight: "19",
+    //   cWeight: null,
+    //   cargoTypeCD: "RE",
+    //   temperature: "-5",
+    //   cntrClassCD: "D",
+    //   unno: "UN3373",
+    //   cBlock: "B9",
+    //   cBay: "09",
+    //   cRow: "14",
+    //   cTier: "01",
+    //   cArea: "A8",
+    //   note: "Đóng kín",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
+    // {
+    //   id: "110",
+    //   cntrNo: "XTOI1111123",
+    //   cXBay: null,
+    //   cXRow: null,
+    //   cXTier: null,
+    //   oprCD: "ZIM",
+    //   isoSztp: "40G0",
+    //   status: "F",
+    //   dMode: {
+    //     cjModeName: "Đã hoàn thành",
+    //   },
+    //   cmdWeight: "21",
+    //   cWeight: "20.5",
+    //   cargoTypeCD: "GP",
+    //   temperature: null,
+    //   cntrClassCD: "E",
+    //   unno: "UN1965",
+    //   cBlock: "B10",
+    //   cBay: "10",
+    //   cRow: "15",
+    //   cTier: "02",
+    //   cArea: "A9",
+    //   note: "Hàng hóa thường",
+    //   pod: "VNSGN",
+    //   portCD: "VNSGN",
+    //   fPod: "VNSGN",
+    //   dgCD: "111",
+    //   vesselSchedule: {
+    //     shipCD: "MMM",
+    //     shipYear: 2023,
+    //     shipVoy: "0001",
+    //   },
+    // },
   ]);
 
   dispatch(setDetails(rowData));
@@ -1009,14 +1156,10 @@ export default function ContainerLoadingPlan() {
         key: "containerNumber",
       },
       {
-        field: "position",
+        field: "vPos",
         headerName: t("position"),
         editable: false,
-        key: "position",
-        valueGetter: (params: any) => {
-          const { cXBay, cXRow, cXTier } = params.data;
-          return [cXBay, cXRow, cXTier].filter(Boolean).join("-");
-        },
+        key: "vPos",
       },
       {
         field: "oprCD",
@@ -1032,7 +1175,7 @@ export default function ContainerLoadingPlan() {
       },
       { field: "status", headerName: t("fe"), editable: false, key: "fe" },
       {
-        field: "dMode.cjModeName",
+        field: "deliveryMode",
         headerName: t("handlingInstructions"),
         editable: false,
         key: "handlingInstructions",
@@ -1050,7 +1193,7 @@ export default function ContainerLoadingPlan() {
         key: "weightGroup",
       },
       {
-        field: "cargoTypeCD",
+        field: "cargoType",
         headerName: t("cargoType"),
         editable: false,
         key: "cargoType",
@@ -1062,21 +1205,17 @@ export default function ContainerLoadingPlan() {
         key: "temperature",
       },
       {
-        field: "cntrClassCD",
+        field: "class",
         headerName: t("classCode"),
         editable: false,
-        key: "classCode",
+        key: "class",
       },
       { field: "unno", headerName: t("unno"), editable: false, key: "unno" },
       {
-        field: "yardPosition",
+        field: "cPosition",
         headerName: t("yardPosition"),
         editable: false,
-        key: "yardPosition",
-        valueGetter: (params: any) => {
-          const { cBlock, cBay, cRow, cTier } = params.data;
-          return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
-        },
+        key: "cPosition",
       },
       {
         field: "cBlock",
@@ -1138,17 +1277,18 @@ export default function ContainerLoadingPlan() {
 
     return (
       <Col span={4}>
-        <Cbutton
-          style={{ width: "100%" }}
-          origin={{
-            bgcolor: "#E8F7FD",
-            border: isActive ? "1px solid #FF0000" : "1px solid #5DC9EF",
-            color: isActive ? "#FF0000" : "#5DC9EF",
+        <div
+          style={{
+            textAlign: "center",
+            borderColor: isActive ? "#D83232" : "",
+            color: isActive ? "#D83232" : "",
+            backgroundColor: isActive ? "#F5F5F5" : "",
           }}
+          className={`selectBlock ${isActive ? "active" : ""}`}
           onClick={handleClick}
         >
           {title}
-        </Cbutton>
+        </div>
       </Col>
     );
   };
@@ -1171,6 +1311,13 @@ export default function ContainerLoadingPlan() {
     const count40Port = count40[port] || 0;
     return `${port}: ${count20Port}/${count40Port}`;
   });
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <>
       {/* Menu */}
@@ -1303,63 +1450,136 @@ export default function ContainerLoadingPlan() {
           >
             <div
               ref={modalRef}
+              style={{ position: "relative" }}
               className={`draggable-modal draggable-handle`}
               onClick={(e) => e.stopPropagation()}
             >
               <div
                 onClick={toggleModal}
-                style={{ float: "right", cursor: "pointer" }}
+                style={{
+                  position: "absolute",
+                  cursor: "pointer",
+                  top: "5px",
+                  right: "5px",
+                }}
                 className=""
               >
                 <IoMdClose size={20} />
               </div>
-              <Row style={{ marginTop: "30px" }} gutter={12}>
-                <Col span={12}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    label="Cảng đích"
-                    options={destinationPod.map((item) => ({
-                      label: item.pod,
-                      value: item.pod,
-                    }))}
-                  />
-                </Col>
-                <Col span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Area"
-                  />
-                </Col>
-                <Col span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Position"
-                  />
-                </Col>
-              </Row>
+              <Form form={form} onFinish={handleQuery}>
+                <Row gutter={12}>
+                  <Col span={12}>
+                    <Form.Item name="pod">
+                      <Cselect
+                        style={{ width: "100%", height: "36px" }}
+                        label="Cảng đích"
+                        onChange={(value) => {
+                          setPodValue(value);
+                        }}
+                        options={destinationPod.map((item) => ({
+                          label: item.pod,
+                          value: item.pod,
+                        }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item name="area">
+                      <Cselect
+                        style={{ width: "100%", height: "36px" }}
+                        label="Area"
+                        options={[
+                          { label: "*", value: null },
+                          ...areaData.map((item) => ({
+                            label: item.area,
+                            value: item.area,
+                          })),
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
 
-              <Row style={{ marginTop: "12px" }} gutter={12}>
+                  <Col span={6}>
+                    <Form.Item name="cPosition">
+                      <CInputLabel
+                        style={{ width: "100%", height: "36px" }}
+                        label="Position"
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+
+                <Row gutter={12}>
+                  <Col span={12}>
+                    <Row gutter={6}>
+                      {select("All")}
+                      {select("20'")}
+                      {select("20H")}
+                      {select("40'")}
+                      {select("40H")}
+                      {select("45'")}
+                    </Row>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item name="block">
+                      <Cselect
+                        style={{ width: "100%", height: "36px" }}
+                        label="Block"
+                        onChange={(value) => {
+                          setBlockalue(value);
+                        }}
+                        options={blockDataFilter.map((item) => ({
+                          label: item.cBlock,
+                          value: item.cBlock,
+                        }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item name="bay">
+                      <Cselect
+                        style={{ width: "100%", height: "36px" }}
+                        label="Bay"
+                        options={bayDataFilter.map((item) => ({
+                          label: item.cBay,
+                          value: item.cBay,
+                        }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </Form>
+              <Row style={{ marginTop: "12px" }}>
                 <Col span={12}>
-                  <Row gutter={12}>
-                    {select("All")}
-                    {select("20'")}
-                    {select("20H")}
-                    {select("40'")}
-                    {select("40H")}
-                    {select("45'")}
-                  </Row>
+                  {" "}
+                  <InputSearch
+                    placeholder={t("search")}
+                    id="filter-text-box"
+                    onInput={onFilterTextBoxChanged}
+                  />{" "}
                 </Col>
-                <Col span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Block"
-                  />
-                </Col>
-                <Col span={6}>
-                  <Cselect
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder="Bay"
-                  />
+                <Col span={12} style={{ textAlign: "right" }}>
+                  {" "}
+                  <Button
+                    className="btn-query"
+                    onClick={() => {
+                      form.submit();
+                    }}
+                    type="default"
+                    style={{
+                      width: "30%",
+                      padding: "17px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                  </Button>
                 </Col>
               </Row>
 

@@ -2817,9 +2817,9 @@
       "chooseBerthOutDate": "Please select the exit date before proceeding",
       "notStackingOldLife": "Cannot set Stacking status in an old lifecycle"
     },
-    "confirm":"Confirmation",
+    "confirm": "Confirmation",
     "confirmSave": "Are you sure you want to save the changes?",
-    "save":"Save"
+    "save": "Save"
   },
   "LoadingCargo": {
     "close": "Close",
@@ -3601,7 +3601,7 @@
     "weight": "Weight",
     "openVesselList": "Open Vessel List",
     "containerNumber": "Container Number",
-    "position": "Position",
+    "position": "Position Ship",
     "operator": "Operator",
     "isoSize": "ISO Size",
     "fe": "Full/Empty",
@@ -3610,7 +3610,7 @@
     "weightGroup": "Weight Group",
     "cargoClass": "Cargo Class",
     "temperature": "Temperature",
-    "classCode": "Class Code",
+    "classCode": "CLASS",
     "unno": "UN Number",
     "yardPosition": "Yard Position",
     "block": "Block",
@@ -3618,7 +3618,9 @@
     "row": "Row",
     "tier": "Tier",
     "area": "Area",
-    "notes": "Notes"
+    "notes": "Notes",
+    "search": "Search",
+    "truyvan": "Query"
   },
   "TerminalInformation": {
     "plsinput": "Please input the",
