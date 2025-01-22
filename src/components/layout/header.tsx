@@ -35,7 +35,7 @@ interface HeaderMainProps {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const { Header } = Layout;
-const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
+const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const DEG = Math.PI / 180;
   const t = useTranslations("HeaderMain");
   const sys = useTranslations("SiderSystemAdmin");
@@ -62,7 +62,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ collapsed, Component }) => {
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
   };
-  console.log(collapsed);
+  // console.log(collapsed);
   const menuBreadcrumbMap = useMemo(
     () => [
       {

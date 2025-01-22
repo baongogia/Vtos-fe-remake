@@ -311,11 +311,25 @@ const BayContainer: React.FC<BayContainerProps> = ({
     }
   };
   const [bayDesign, setBayDesign] = useState<any>([]);
+  const [allBayDataGC, setAllBayDataGC] = useState<
+    Omit<SavedDataGC, "poDischarge">[]
+  >(
+    bayDesign.map((item: SavedDataGC) => ({
+      ...item,
+      poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
+    }))
+  );
   useEffect(() => {
     const getBayDesign = async () => {
       if (!shipData.shipData?.shipCD) return;
       const res = await getBayDesignByShipCD(shipData.shipData.shipCD);
       setBayDesign(res.data.data);
+      setAllBayDataGC(
+        res.data.data.map((item: SavedDataGC) => ({
+          ...item,
+          poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
+        }))
+      );
     };
     getBayDesign();
   }, [shipData.shipData?.shipCD]);
@@ -431,12 +445,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
   );
   // console.log({ bayPairs });
 
-  const allBayDataGC: Omit<SavedDataGC, "poDischarge">[] = bayDesign.map(
-    (item: SavedDataGC) => ({
-      ...item,
-      poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
-    })
-  );
+  // const allBayDataGC: Omit<SavedDataGC, "poDischarge">[] = bayDesign.map(
+  //   (item: SavedDataGC) => ({
+  //     ...item,
+  //     poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
+  //   })
+  // );
 
   const [GC_WORK, setGC_WORK] = useState([
     {
@@ -564,7 +578,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
     // Cập nhật state matchingItems
     setMatchingItems(foundItems);
-  }, []); // Chạy lại nếu GC_WORK hoặc allBayDataGC thay đổi
+  }, [allBayDataGC]); // Chạy lại nếu GC_WORK hoặc allBayDataGC thay đổi
 
   // console.log({ matchingItems });
 

@@ -1,100 +1,128 @@
 // Block
+:root {
+  --backgound-color: #e8f7fd;
+  --text-color: #5dc9ef;
+}
 .select_block {
-    position: relative;
-    display: inline-block;
-    text-decoration: none;
-    text-transform: uppercase;
-    transition: all 0.5s;
-    letter-spacing: 2.5px;
-    overflow: hidden;
-  }
-  
-  .select_block:hover {
-    box-shadow: 0 0 5px var(--bgColor), 0 0 15px var(--bgColor),
-      0 0 15px var(--bgColor), 0 0 15px var(--bgColor);
-  }
-  
-  .select_block span {
-    position: absolute;
-    display: block;
-  }
-  // Span
-  .top {
-    top: 0;
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: all 0.5s;
+  letter-spacing: 2.5px;
+  overflow: hidden;
+}
+
+.select_block:hover {
+  box-shadow: 0 0 5px var(--bgColor), 0 0 15px var(--bgColor),
+    0 0 15px var(--bgColor), 0 0 15px var(--bgColor);
+}
+
+.select_block span {
+  position: absolute;
+  display: block;
+}
+
+// Span
+.top {
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, black);
+  animation: animate1 1s linear infinite;
+}
+
+.right {
+  top: -100%;
+  right: 0;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, black);
+  animation: animate2 1s linear infinite;
+  animation-delay: 0.25s;
+}
+
+.bottom {
+  bottom: 0;
+  right: -100%;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(270deg, transparent, black);
+  animation: animate3 1s linear infinite;
+  animation-delay: 0.5s;
+}
+
+.left {
+  bottom: -100%;
+  left: 0;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(360deg, transparent, black);
+  animation: animate4 1s linear infinite;
+  animation-delay: 0.75s;
+}
+.ant-form-item {
+  margin-bottom: 12px;
+}
+.selectBlock {
+  width: 100%;
+  background-color: var(--backgound-color);
+  padding: 9px;
+  cursor: pointer;
+  color: var(--text-color);
+  border: 1px solid var(--text-color);
+  text-align: center;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.selectBlock:hover {
+  background-color: var(--text-color);
+  color: var(--backgound-color);
+}
+
+.selectBlock.active:hover {
+  background-color: none !important;
+}
+
+// Keyframes
+@keyframes animate1 {
+  0% {
     left: -100%;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, black);
-    animation: animate1 1s linear infinite;
   }
-  
-  .right {
+  50%,
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes animate2 {
+  0% {
     top: -100%;
-    right: 0;
-    width: 2px;
-    height: 100%;
-    background: linear-gradient(180deg, transparent, black);
-    animation: animate2 1s linear infinite;
-    animation-delay: 0.25s;
   }
-  
-  .bottom {
-    bottom: 0;
+  50%,
+  100% {
+    top: 100%;
+  }
+}
+
+@keyframes animate3 {
+  0% {
     right: -100%;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(270deg, transparent, black);
-    animation: animate3 1s linear infinite;
-    animation-delay: 0.5s;
   }
-  
-  .left {
+  50%,
+  100% {
+    right: 100%;
+  }
+}
+
+@keyframes animate4 {
+  0% {
     bottom: -100%;
-    left: 0;
-    width: 2px;
-    height: 100%;
-    background: linear-gradient(360deg, transparent, black);
-    animation: animate4 1s linear infinite;
-    animation-delay: 0.75s;
   }
-  
-  // Keyframes
-  @keyframes animate1 {
-    0% {
-      left: -100%;
-    }
-    50%,
-    100% {
-      left: 100%;
-    }
+  50%,
+  100% {
+    bottom: 100%;
   }
-  
-  @keyframes animate2 {
-    0% {
-      top: -100%;
-    }
-    50%,
-    100% {
-      top: 100%;
-    }
-  }
-  
-  @keyframes animate3 {
-    0% {
-      right: -100%;
-    }
-    50%,
-    100% {
-      right: 100%;
-    }
-  }
-  
-  @keyframes animate4 {
-    0% {
-      bottom: -100%;
-    }
-    50%,
-    100% {
-      bottom: 100%;
-    }
-  }
+}
