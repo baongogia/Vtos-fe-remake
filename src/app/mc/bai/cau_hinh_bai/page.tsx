@@ -1,5 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import "@/app/globals.css";
+import ActionButtons from "@/components/action-button";
+import Cbutton from "@/components/basicUI/Cbutton";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { yardConfig } from "@/model/mc/cau-hinh-bai/yardConfig";
+import { getYardConfig, updateYardConfig } from "@/services/mc/api";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { message } from "antd";
+import { useTranslations } from "next-intl";
 import React, {
   useCallback,
   useEffect,
@@ -7,118 +20,56 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, message } from "antd";
-import ActionButtons from "@/components/action-button";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import LayoutContent from "@/components/layoutContent";
-import { useTranslations } from "next-intl";
-import Cbutton from "@/components/basicUI/Cbutton";
 import { IoMdSave } from "react-icons/io";
-import "@/app/globals.css";
-
-// Định nghĩa interface YardConfigure
-export interface YardConfigure {
-  ChangeID: number;
-  selected: boolean; // Chọn
-  conditionCode: string; // Mã điều kiện
-  description: string; // Diễn giải
-}
+import { toast } from "react-toastify";
 
 const YardConfigure: React.FC = () => {
-  const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<YardConfigure[]>([]); // Track các dòng đã được chỉnh sửa
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const gridRef = useRef<AgGridReact>(null);
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("YardConfigure");
+  const [isClient, setIsClient] = useState(false);
+  const [editedRows, setEditedRows] = useState<yardConfig[]>([]);
+  const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<yardConfig[]>([]);
 
-  const [rowData, setRowData] = useState<YardConfigure[]>([
-    {
-      ChangeID: 1,
-      selected: true,
-      conditionCode: "COND001",
-      description: "Condition for fragile items",
-    },
-    {
-      ChangeID: 2,
-      selected: false,
-      conditionCode: "COND002",
-      description: "Condition for hazardous materials",
-    },
-    {
-      ChangeID: 3,
-      selected: true,
-      conditionCode: "COND003",
-      description: "Condition for temperature-sensitive products",
-    },
-    {
-      ChangeID: 4,
-      selected: false,
-      conditionCode: "COND004",
-      description: "Condition for oversized items",
-    },
-    {
-      ChangeID: 5,
-      selected: true,
-      conditionCode: "COND005",
-      description: "Condition for high-value items",
-    },
-    {
-      ChangeID: 6,
-      selected: false,
-      conditionCode: "COND006",
-      description: "Condition for perishable goods",
-    },
-    {
-      ChangeID: 7,
-      selected: true,
-      conditionCode: "COND007",
-      description: "Condition for flammable substances",
-    },
-    {
-      ChangeID: 8,
-      selected: false,
-      conditionCode: "COND008",
-      description: "Condition for electronic devices",
-    },
-    {
-      ChangeID: 9,
-      selected: true,
-      conditionCode: "COND009",
-      description: "Condition for heavy machinery",
-    },
-    {
-      ChangeID: 10,
-      selected: false,
-      conditionCode: "COND010",
-      description: "Condition for confidential documents",
-    },
-  ]);
+  const fetchData = useCallback(async () => {
+    const searchFilter: any = [];
+    const res = await getYardConfig(searchFilter);
+    setRowData(res.data.data);
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "selected",
+        field: "cfgChk",
         headerName: t("selected"),
         editable: true,
         maxWidth: 150,
         cellStyle: { display: "flex", justifyContent: "center" },
       },
       {
-        field: "conditionCode",
+        field: "identityCD",
         headerName: t("conditionCode"),
         editable: true,
       },
       {
-        field: "description",
+        field: "remark",
         headerName: t("description"),
         editable: true,
       },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -131,57 +82,68 @@ const YardConfigure: React.FC = () => {
   }, []);
 
   // Xử lý sự kiện khi thay đổi dữ liệu ô
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.ChangeID === event.data.ChangeID
-      );
+      const existingRow = prev.find((row) => row.id === event.data.id);
       if (existingRow) {
         return prev.map((row) =>
-          row.ChangeID === event.data.ChangeID ? { ...event.data } : row
+          row.id === event.data.id ? { ...event.data } : row
         );
       }
       return [...prev, { ...event.data }];
     });
+    const id = event.data.id; // Lấy id, giá trị mới và tên trường
+    const fieldName: any = event.colDef.field;
+    const newValue = event.newValue;
+    setChangedValues((prevChangedValues) => {
+      // Kiểm tra xem id đã có trong mảng chưa
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
+
+      if (existingItemIndex !== -1) {
+        // Nếu đã có, cập nhật giá trị của trường tương ứng trong phần data
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        // Nếu chưa có, thêm một đối tượng mới vào mảng
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
   }, []);
 
   // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
-
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: YardConfigure[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          ChangeID: currentRowCount + i + 1,
-          selected: false,
-          conditionCode: "",
-          description: "",
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
-    } else {
-      message.error(t("plsvalid"));
+  const onSave = useCallback(async () => {
+    if (editedRows.length === 0) {
+      toast.warning(mes("noChangesToSave"));
+      return;
     }
-  }, [newRowsCount, rowData, t]);
-
-  // Xử lý khi nhấn Cancel trên Modal
-  const handleModalCancel = useCallback(() => {
-    setIsModalVisible(false); // Đóng modal
-  }, []);
+    if (changedValues.length > 0) {
+      try {
+        await Promise.all(
+          changedValues.map(async (row) => {
+            await updateYardConfig(row.id, row.data);
+          })
+        );
+        toast.success(t("datasave"));
+        setEditedRows([]);
+      } catch (error: any) {
+        const errorMessage = error.response?.data.message;
+        toast.error(errorMessage);
+        console.log(error);
+      }
+    } else {
+      console.log("Error when updated.");
+    }
+  }, [editedRows, t, changedValues]);
 
   // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
@@ -205,36 +167,17 @@ const YardConfigure: React.FC = () => {
 
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <Modal
-        title={t("rowadd")}
-        visible={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-      >
-        <label htmlFor="newRowsCount">{t("rownumber")}</label>
-        <input
-          type="number"
-          id="newRowsCountt"
-          value={newRowsCount}
-          onChange={(e: any) => {
-            // Cho phép người dùng nhập bất kỳ giá trị nào
-            setNewRowsCount(e.target.value);
-          }}
-          onBlur={(e) => {
-            // Khi rời khỏi ô input, kiểm tra giá trị
-            const value = Number(e.target.value);
-            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
-          }}
-          style={{ marginLeft: "5px" }}
-        />
-      </Modal>
       <LayoutContent
         layoutType={1}
         content1={
           <>
-            <div style={{ display: "flex", justifyContent: "right" }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChanged}
+              />
               <ActionButtons
-                onAdd={addRow}
                 onDelete={deleteRow}
                 onSave={onSave}
                 rowSelected={1}
