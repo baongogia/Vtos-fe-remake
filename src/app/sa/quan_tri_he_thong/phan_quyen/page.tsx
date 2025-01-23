@@ -717,6 +717,7 @@ function Permission() {
               gridRef={gridRefPermission}
               maxRowsVisible={12}
               columnFlex={0}
+              gridHeight={800}
             />
           </>
         }
@@ -743,6 +744,7 @@ function Permission() {
                 gridRef={gridRefUserList}
                 maxRowsVisible={12}
                 columnFlex={1}
+                gridHeight={800}
               />
             </>
           </div>

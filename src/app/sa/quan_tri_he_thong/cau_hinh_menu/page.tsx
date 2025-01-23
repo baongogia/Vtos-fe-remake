@@ -456,11 +456,12 @@ function MenuConfiguration() {
               </div>
             </div>
             <AgGridComponent2
+              gridHeight={880}
               rowData={gridData}
               columnDefs={columnDefs}
               gridRef={gridRef}
-              maxRowsVisible={12}
-              columnFlex={0}
+              maxRowsVisible={11}
+              columnFlex={1}
             />
           </>
         }

@@ -178,3 +178,32 @@ export const getDestinationPodByShipCD = (
   }
   return api.get(url);
 };
+
+//get Bay Row Tier
+export const getBay = (shipCD: string) => {
+  return api.get(`/v1/om/cvbay?shipCD=${shipCD}`);
+};
+
+export const getRow = (shipCD: string) => {
+  return api.get(`/v1/om/cvrow?shipCD=${shipCD}`);
+};
+
+export const getTier = (shipCD: string) => {
+  return api.get(`/v1/om/cvtier?shipCD=${shipCD}`);
+};
+
+//get cập nhật danh sách cntr xuất tàu
+export const getListCntrExport = (
+  cVBay: string,
+  cVRow: string,
+  cVTier: string,
+  isoSztp: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/shipPlanning/cap-nhat-ds-cont-xuat-tau?${queryString}&cVBay=${cVBay}&cVRow=${cVRow}&cVTier=${cVTier}`;
+  if (isoSztp !== undefined) {
+    url += `&isoSztp=${isoSztp}`;
+  }
+  return api.get(url);
+};
