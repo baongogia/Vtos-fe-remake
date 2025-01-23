@@ -1,110 +1,117 @@
 .mainScreen-area {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  gap: 12px;
+  position: relative;
+  .grid-cell {
+    border: 1px solid #ccc;
+    background-color: #fff;
+    &.selected-cell {
+      background-color: rgba(0, 123, 255, 0.3); // Màu vùng quét
+    }
+  }
+
+  .filter-container {
     width: 100%;
     height: 100%;
     display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .setting-form {
+    background-color: #f6f8fc;
+    border: 1px solid #cbd4e1;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    padding: 24px 12px 12px 12px;
     gap: 12px;
     position: relative;
+  }
 
-    .filter-container {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-    }
+  .setting-form h4 {
+    position: absolute;
+    top: -12px;
+    /* Nâng tiêu đề lên phía trên */
+    left: 16px;
+    /* Điều chỉnh khoảng cách từ trái */
+    background-color: #fff;
+    /* Đặt nền trắng để che đường viền */
+    padding: 0 10px;
+    /* Tạo khoảng trống xung quanh chữ */
+    font-size: 16px;
+    font-weight: bold;
+  }
 
-    .setting-form {
-        background-color: #F6F8FC;
-        border: 1px solid #CBD4E1;
-        display: flex;
-        flex-direction: column;
-        border-radius: 8px;
-        padding: 24px 12px 12px 12px;
-        gap: 12px;
-        position: relative;
-    }
+  .row-action {
+    display: flex;
+    justify-content: space-between;
+  }
 
-    .setting-form h4 {
-        position: absolute;
-        top: -12px;
-        /* Nâng tiêu đề lên phía trên */
-        left: 16px;
-        /* Điều chỉnh khoảng cách từ trái */
-        background-color: #fff;
-        /* Đặt nền trắng để che đường viền */
-        padding: 0 10px;
-        /* Tạo khoảng trống xung quanh chữ */
-        font-size: 16px;
-        font-weight: bold;
-    }
+  .design-area {
+    display: flex;
+    gap: 12px;
+  }
 
-    .row-action {
-        display: flex;
-        justify-content: space-between;
-    }
+  .row-group {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+  }
 
-    .design-area {
-        display: flex;
-        gap: 12px;
-    }
+  .ant-form-item {
+    margin-bottom: 0px;
+  }
 
-    .row-group {
-        display: flex;
-        gap: 12px;
-        width: 100%;
-    }
+  .ant-radio-button-wrapper {
+    background-color: #d9d9d9;
+    color: white;
+  }
 
-    .ant-form-item {
-        margin-bottom: 0px;
-    }
+  .ant-radio-button-wrapper.ant-radio-button-wrapper-checked {
+    background-color: white;
+    color: #5dc9ef !important;
+  }
 
-    .ant-radio-button-wrapper {
-        background-color: #d9d9d9;
-        color: white;
-    }
+  .hc-switch {
+    display: flex;
+    align-items: center;
+    margin-left: 50px;
+  }
 
-    .ant-radio-button-wrapper.ant-radio-button-wrapper-checked {
-        background-color: white;
-        color: #5dc9ef !important;
-    }
+  .hc-switch span {
+    margin-right: 12px;
+  }
 
-    .hc-switch {
-        display: flex;
-        align-items: center;
-        margin-left: 50px;
-    }
+  .qty-note span {
+    font-style: italic;
+    color: #d83232;
+    font-size: 12px;
+  }
 
-    .hc-switch span {
-        margin-right: 12px;
-    }
+  .mainScreen-area2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    // z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 
-    .qty-note span {
-        font-style: italic;
-        color: #D83232;
-        font-size: 12px;
-    }
+  .overlay-header {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 10px;
+  }
 
-    .mainScreen-area2 {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: white;
-        // z-index: 10;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .overlay-header {
-        display: flex;
-        justify-content: space-between;
-        padding-bottom: 10px;
-    }
-
-    .filter2-container {
-        display: flex;
-        gap: 12px;
-    }
+  .filter2-container {
+    display: flex;
+    gap: 12px;
+  }
 }

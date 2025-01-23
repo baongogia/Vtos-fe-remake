@@ -3405,7 +3405,8 @@
     "chooseRow": "Choose Row",
     "chooseTier": "Choose Tier",
     "chooseSize": "Choose Size",
-    "search": "Search"
+    "search": "Search",
+    "truyvan": "Query"
   },
   "weightMax": {
     "maxWeight": "Max Weight",
