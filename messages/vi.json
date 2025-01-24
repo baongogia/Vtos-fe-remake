@@ -3656,7 +3656,8 @@
     "area": "Khu vực",
     "notes": "Ghi chú",
     "search": "Tìm kiếm",
-    "truyvan": "Try Vấn"
+    "truyvan": "Truy Vấn",
+    "pod": "Vui lòng chọn cảng đích"
   },
   "TerminalInformation": {
     "plsinput": "Vui lòng nhập thông tin",

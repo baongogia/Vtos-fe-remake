@@ -4,12 +4,31 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
+import {
+  selectContainer20,
+  selectContainer40,
+} from "@/lib/store/slices/bayDataGCSlice";
+import { setDetails } from "@/lib/store/slices/cntrDetailsSlice";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
+import {
+  getAreaFilter,
+  getBayByBlock,
+  getBlockByPOD,
+  getDestinationPod,
+  getDestinationPodByShipCD,
+  getOutBound,
+} from "@/services/ship-planning/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Popover, Row, Tooltip } from "antd";
+import { useForm } from "antd/lib/form/Form";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Draggable from "react-draggable";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { CiMenuKebab } from "react-icons/ci";
 import {
   FaLock,
@@ -19,32 +38,14 @@ import {
 } from "react-icons/fa";
 import { IoMdClose } from "react-icons/io";
 import { PiBookOpenTextLight } from "react-icons/pi";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import BayContainer, { SavedDataGC } from "./Bay";
 import "./block.scss";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  selectContainer20,
-  selectContainer40,
-} from "@/lib/store/slices/bayDataGCSlice";
-import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
-import { setDetails } from "@/lib/store/slices/cntrDetailsSlice";
-import { toast } from "react-toastify";
-import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import {
-  getAreaFilter,
-  getBayByBlock,
-  getBlockByPOD,
-  getDestinationPod,
-  getDestinationPodByShipCD,
-} from "@/services/ship-planning/api";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import InputSearch from "@/components/basicUI/InputSearch";
-import { useForm } from "antd/lib/form/Form";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 interface BlockData {
-  id: string;
-  bgColor: string;
-  color?: string;
+  portCD: string;
+  backColor: string;
+  foreColor?: string;
 }
 interface FormValues {
   shipKey: string;
@@ -69,27 +70,19 @@ export default function ContainerLoadingPlan() {
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
   const [form] = useForm();
-  const blockData: BlockData[] = [
-    { id: "VNDAD", bgColor: "#FF80FF" },
-    { id: "VNHAP", bgColor: "#00FF00" },
-    { id: "VNSGN", bgColor: "#FF8080" },
-    { id: "VNVUT", bgColor: "#FFFF00" },
-    { id: "VNCMY", bgColor: "#7EFDFF" },
-    { id: "INKAT", bgColor: "#00FF80" },
-    { id: "MYPKL", bgColor: "#8080FF" },
-    { id: "KRINC", bgColor: "#408080" },
-    { id: "HKHKG", bgColor: "#FF8000" },
-  ];
+  const [blockData, setBlockData] = useState<BlockData[]>([]);
+
+  console.log("blockData", blockData);
   const select_block = "select_block";
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
   // Hàm tạo CSS cho block
-  const getBlockStyle = (id: string, bgColor: string) => ({
-    "--bgColor": bgColor,
+  const getBlockStyle = (portCD: string, backColor: string) => ({
+    "--backColor": backColor,
     boxShadow:
-      selectedBlock?.id === id
-        ? `0 0 5px ${bgColor}, 0 0 15px var(--bgColor), 0 0 15px var(--bgColor), 0 0 15px var(--bgColor)`
+      selectedBlock?.portCD === portCD
+        ? `0 0 5px ${backColor}, 0 0 15px var(--backColor), 0 0 15px var(--backColor), 0 0 15px var(--backColor)`
         : "",
-    border: selectedBlock?.id === id ? "none" : "",
+    border: selectedBlock?.portCD === portCD ? "none" : "",
     // "-webkit-box-reflect":
     //   selectedBlock?.id === id && selectedAction === "Profile"
     //     ? "below 1px linear-gradient(transparent, #0005)"
@@ -104,9 +97,11 @@ export default function ContainerLoadingPlan() {
   const [areaData, setAreaData] = useState<any[]>([]);
   const fetchDataFilter = async () => {
     try {
-      if (!shipData?.shipKey) return;
+      if (!shipData?.shipKey || !shipData?.laneCD) return;
+      const responseBlock = await getOutBound(shipData.laneCD);
       const response = await getDestinationPod(shipData.shipKey);
       const res = await getAreaFilter();
+      setBlockData(responseBlock.data.data);
       setAreaData(res.data);
       setDestinationPod(response.data);
     } catch (error) {
@@ -179,6 +174,9 @@ export default function ContainerLoadingPlan() {
       isoSztp: string
     ) => {
       if (!shipKey) return;
+      if (!pod) {
+        toast.warning(t("pod")); // Vui lòng chọn POD
+      }
 
       try {
         const searchFilter: any = [];
@@ -188,17 +186,17 @@ export default function ContainerLoadingPlan() {
             type: "ilike",
             value: shipKey,
           });
-        if (pod)
-          searchFilter.push({
-            key: "pod",
-            type: FilterOperationType.IContains,
-            value: pod,
-          });
         if (area)
           searchFilter.push({
             key: "cArea",
             type: FilterOperationType.IContains,
             value: area,
+          });
+        if (block)
+          searchFilter.push({
+            key: "cBlock",
+            type: FilterOperationType.IContains,
+            value: block,
           });
         if (bay)
           searchFilter.push({
@@ -206,7 +204,7 @@ export default function ContainerLoadingPlan() {
             type: FilterOperationType.IContains,
             value: bay,
           });
-        const res = await getDestinationPodByShipCD(isoSztp, searchFilter);
+        const res = await getDestinationPodByShipCD(isoSztp, pod, searchFilter);
         const allData = res.data.data;
         setRowData(allData);
         if (isActionRef.current !== "action") {
@@ -1240,7 +1238,7 @@ export default function ContainerLoadingPlan() {
 
   // Block
   const block = (title: string, bgcolor: string, color?: string) => {
-    const isSelected = selectedBlock?.id === title;
+    const isSelected = selectedBlock?.portCD === title;
     return (
       <div
         style={{
@@ -1407,16 +1405,16 @@ export default function ContainerLoadingPlan() {
         <Col style={{ fontSize: "10px " }}>
           {block("Outbound:", "#808080", "white")}
         </Col>
-        {blockData.map(({ id, bgColor }) => (
+        {blockData.map(({ portCD, backColor }) => (
           <Col
-            key={id}
-            onClick={() => handleBlockClick({ id, bgColor })}
+            key={portCD}
+            onClick={() => handleBlockClick({ portCD, backColor })}
             className={`hover-effect-col ${
-              selectedBlock?.id === id ? "selected" : ""
+              selectedBlock?.portCD === portCD ? "selected" : ""
             }`}
-            style={getBlockStyle(id, bgColor)}
+            style={getBlockStyle(portCD, backColor)}
           >
-            {block(id, bgColor)}
+            {block(portCD, backColor)}
           </Col>
         ))}
       </Row>

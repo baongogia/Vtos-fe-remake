@@ -3621,7 +3621,8 @@
     "area": "Area",
     "notes": "Notes",
     "search": "Search",
-    "truyvan": "Query"
+    "truyvan": "Query",
+    "pod": "Please choose POD"
   },
   "TerminalInformation": {
     "plsinput": "Please input the",

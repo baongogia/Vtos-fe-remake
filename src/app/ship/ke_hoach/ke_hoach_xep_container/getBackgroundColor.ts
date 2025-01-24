@@ -2,9 +2,9 @@ import { BayDesign } from "@/model/enums";
 import { SavedData, SavedDataGC } from "./Bay";
 
 interface BlockData {
-  id: string;
-  bgColor: string;
-  color?: string;
+  portCD: string;
+  backColor: string;
+  foreColor?: string;
 }
 
 export const getBackgroundColor = (
@@ -45,13 +45,13 @@ export const getBackgroundColor = (
   );
   if (container20Item) {
     const blockColor = blockData.find(
-      (block) => block.id === container20Item.poDischarge
+      (block) => block.portCD === container20Item.poDischarge
     );
     // Kiểm tra nếu selectedBlock trùng với poDischarge
-    if (selectedBlock?.id === container20Item.poDischarge) {
+    if (selectedBlock?.portCD === container20Item.poDischarge) {
       return SELECTED_BLOCK_COLOR; // Màu hồng nếu trùng
     }
-    return blockColor ? blockColor.bgColor : FALLBACK_COLOR; // Mặc định "red" nếu không tìm thấy
+    return blockColor ? blockColor.backColor : FALLBACK_COLOR; // Mặc định "red" nếu không tìm thấy
   }
 
   // Kiểm tra trong container40IncrementedData
@@ -60,13 +60,13 @@ export const getBackgroundColor = (
   );
   if (incrementedItem) {
     const blockColor = blockData.find(
-      (block) => block.id === incrementedItem.poDischarge
+      (block) => block.portCD === incrementedItem.poDischarge
     );
     // Kiểm tra nếu selectedBlock trùng với poDischarge
-    if (selectedBlock?.id === incrementedItem.poDischarge) {
+    if (selectedBlock?.portCD === incrementedItem.poDischarge) {
       return SELECTED_BLOCK_COLOR; // Màu hồng nếu trùng
     }
-    return blockColor ? blockColor.bgColor : INCREMENTED_COLOR; // Mặc định "blue" nếu không tìm thấy
+    return blockColor ? blockColor.backColor : INCREMENTED_COLOR; // Mặc định "blue" nếu không tìm thấy
   }
 
   // Kiểm tra trong container40DecrementedData
