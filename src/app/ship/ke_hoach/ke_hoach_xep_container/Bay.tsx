@@ -50,9 +50,9 @@ export interface SavedDataGC extends SavedData {
 const data = { row: 24, tier: 17 };
 const dataNap = { rowNap: 118, tierNap: 2 };
 interface BlockData {
-  id: string;
-  bgColor: string;
-  color?: string;
+  portCD: string;
+  backColor: string;
+  foreColor?: string;
 }
 
 interface BayContainerProps {
@@ -457,7 +457,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       cVbay: "02",
       cVRow: "03",
       cVTier: "88",
-      poDischarge: "VNDAD",
+      poDischarge: "VNHAP",
       profStatus: "PROFILE40",
       cntrNo: "PONX0000019",
       cntrSeq: 2,
@@ -483,7 +483,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       cVbay: "03",
       cVRow: "02",
       cVTier: "86",
-      poDischarge: "VNCMY",
+      poDischarge: "TWTXG",
       profStatus: "PROFILE20",
       cntrSeq: 4,
       cntrNo: "XTOI1111112",
@@ -509,7 +509,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       cVbay: "01",
       cVRow: "04",
       cVTier: "88",
-      poDischarge: "INKAT",
+      poDischarge: "VNHAP",
       profStatus: "PROFILE20",
       cntrSeq: 0,
       cntrNo: null,
@@ -679,7 +679,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   // const [container20Data, setContainer20Data] = useState<SavedData[]>([]); // New state for container20Data
   // Giữ giá trị nextCntrSeq trong useState
 
-  const maxCntrSeq = findMaxCntrSeq(selectedBlock?.id || "", GC_WORK);
+  const maxCntrSeq = findMaxCntrSeq(selectedBlock?.portCD || "", GC_WORK);
   let counter = maxCntrSeq ? maxCntrSeq + 1 : 1;
   let counterCnter = 0;
 
@@ -1026,7 +1026,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             if (targetCellData) {
               setContainer40((prevData) => [
                 ...prevData,
-                { ...targetCellData, poDischarge: selectedBlock?.id || "" },
+                { ...targetCellData, poDischarge: selectedBlock?.portCD || "" },
               ]);
               // console.log(
               //   `Lưu dữ liệu vào container40Data cho Bay ${secondBay}`
@@ -1048,7 +1048,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           }
           setContainer20((prevData) => [
             ...prevData,
-            { ...cellData, poDischarge: selectedBlock?.id || "" },
+            { ...cellData, poDischarge: selectedBlock?.portCD || "" },
           ]);
           // console.log(`Lưu dữ liệu vào container20Data cho Bay ${bay}`);
         }

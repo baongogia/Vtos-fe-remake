@@ -9,6 +9,8 @@ import { useSelector } from "react-redux";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
 import { BayDesign } from "@/model/enums";
+import { getOutBound } from "@/services/ship-planning/api";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -35,9 +37,9 @@ export interface SavedDataGC extends SavedData {
 const data = { row: 24, tier: 17 };
 const dataNap = { rowNap: 118, tierNap: 2 };
 interface BlockData {
-  id: string;
-  bgColor: string;
-  color?: string;
+  portCD: string;
+  backColor: string;
+  foreColor?: string;
 }
 interface BayDetailProps {
   selectedBay: string;
@@ -69,17 +71,20 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
     { bay: "30", hamTier: 5, soKhoang: 8 },
     { bay: "31", hamTier: 5, soKhoang: 8 },
   ]);
-  const blockData: BlockData[] = [
-    { id: "VNDAD", bgColor: "#FF80FF" },
-    { id: "VNHAP", bgColor: "#00FF00" },
-    { id: "VNSGN", bgColor: "#FF8080" },
-    { id: "VNVUT", bgColor: "#FFFF00" },
-    { id: "VNCMY", bgColor: "#7EFDFF" },
-    { id: "INKAT", bgColor: "#00FF80" },
-    { id: "MYPKL", bgColor: "#8080FF" },
-    { id: "KRINC", bgColor: "#408080" },
-    { id: "HKHKG", bgColor: "#FF8000" },
-  ];
+  const [blockData, setBlockData] = useState<BlockData[]>([]);
+  const { shipData } = useSelector(selectShipData);
+  const fetchDataBlock = async () => {
+    try {
+      if (!shipData?.shipKey || !shipData?.laneCD) return;
+      const responseBlock = await getOutBound(shipData.laneCD);
+      setBlockData(responseBlock.data.data);
+    } catch (error) {
+      console.error("Error fetching destination pod:", error);
+    }
+  };
+  useEffect(() => {
+    fetchDataBlock();
+  }, [shipData?.shipKey]);
   const { DECK, COVER, HOLD } = BayDesign;
   // Tòa độ của tất cat bay
   const [cBayRow, setCBayRow] = useState<{

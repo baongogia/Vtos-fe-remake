@@ -168,13 +168,17 @@ export const getBayByBlock = (
 
 //get danh sách cntr xuất tàu
 export const getDestinationPodByShipCD = (
-  isoSztp: string,
+  isoSztp?: string,
+  pod?: string,
   searchFilter: SearchFilter[] = []
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/shipPlanning/container-export-list${queryString}`;
   if (isoSztp !== undefined) {
     url += `&isoSztp=${isoSztp}`;
+  }
+  if (pod !== undefined) {
+    url += `&pod=${pod}`;
   }
   return api.get(url);
 };
@@ -206,4 +210,9 @@ export const getListCntrExport = (
     url += `&isoSztp=${isoSztp}`;
   }
   return api.get(url);
+};
+
+//get outBound
+export const getOutBound = (laneCD: string) => {
+  return api.get(`/v1/shipPlanning/service-lane?laneCD=${laneCD}`);
 };
