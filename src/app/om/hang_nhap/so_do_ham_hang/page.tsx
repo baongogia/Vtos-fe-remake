@@ -1532,11 +1532,26 @@ const StowageBayPlan: React.FC = () => {
         layoutType={3}
         content1={
           <Form form={form} onFinish={onFinish}>
-            <Row gutter={12}>
-              <Col className="gutter-row" span={5}>
+            <Row gutter={[12, 16]}>
+              {" "}
+              <Col
+                className="gutter-row"
+                xs={12}
+                sm={12}
+                md={12}
+                lg={5}
+                style={{ marginBottom: "8px" }}
+              >
                 <InputShip onSelectShip={handleSelectShip} />
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col
+                className="gutter-row"
+                xs={12}
+                sm={12}
+                md={12}
+                lg={5}
+                style={{ marginBottom: "8px" }}
+              >
                 <Form.Item style={{ height: 0 }} name="oprCD">
                   <CoperatorSelect
                     isOpr
@@ -1545,7 +1560,14 @@ const StowageBayPlan: React.FC = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={4}>
+              <Col
+                className="gutter-row"
+                xs={12}
+                sm={12}
+                md={12}
+                lg={4}
+                style={{ marginBottom: "8px" }}
+              >
                 <Form.Item style={{ height: 0 }} name="cargoTypeCD">
                   <CcargoTypeSelect
                     style={{ width: "100%", height: "36px" }}
@@ -1553,7 +1575,7 @@ const StowageBayPlan: React.FC = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={4}>
+              <Col className="gutter-row" xs={12} sm={12} md={12} lg={4}>
                 <Form.Item style={{ height: 0 }} name="fPod">
                   <CportFpodSelect
                     style={{ width: "100%", height: "36px" }}
@@ -1561,7 +1583,7 @@ const StowageBayPlan: React.FC = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={4}>
+              <Col className="gutter-row" xs={12} sm={12} md={12} lg={4}>
                 <Form.Item style={{ height: 0 }} name="dMethodCD">
                   <DeliveryMethodSelect
                     style={{ width: "100%", height: "36px" }}
@@ -1569,7 +1591,7 @@ const StowageBayPlan: React.FC = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={2}>
+              <Col className="gutter-row" xs={12} sm={12} md={12} lg={2}>
                 <Button
                   className="btn-query"
                   htmlType="submit"
@@ -1584,6 +1606,7 @@ const StowageBayPlan: React.FC = () => {
                     color: "#EFB008",
                     whiteSpace: "nowrap",
                     flexShrink: 0,
+                    overflow: "hidden",
                   }}
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
@@ -1594,17 +1617,35 @@ const StowageBayPlan: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "10px",
+                flexWrap: "wrap",
+              }}
+            >
               <InputSearch
                 placeholder={t("search")}
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
+                style={{
+                  flexShrink: 1,
+                  minWidth: "200px",
+                }}
               />
               <div
                 style={{
                   display: "flex",
                   justifyContent: "flex-end",
                   gap: "12px",
+                  flexWrap: "wrap",
+                  "@media (max-width: 768px)": {
+                    gap: "8px",
+                    justifyContent: "flex-start",
+                    width: "100%",
+                    marginTop: "12px",
+                  },
                 }}
                 className=""
               >
@@ -1613,6 +1654,7 @@ const StowageBayPlan: React.FC = () => {
                   type="primary"
                   style={{
                     padding: "18px",
+                    "@media (max-width: 768px)": { padding: "12px 14px" },
                     border: "1px solid #5DC9EF",
                     borderRadius: "4px",
                     fontWeight: "bold",
@@ -1647,6 +1689,7 @@ const StowageBayPlan: React.FC = () => {
                     type="primary"
                     style={{
                       padding: "18px",
+                      "@media (max-width: 768px)": { padding: "12px 14px" },
                       border: "1px solid #5DC9EF",
                       borderRadius: "4px",
                       fontWeight: "bold",
@@ -1669,7 +1712,10 @@ const StowageBayPlan: React.FC = () => {
                 </Upload>
 
                 <div
-                  style={{ height: "37px" }}
+                  style={{
+                    height: "37px",
+                    "@media (max-width: 768px)": { display: "none" },
+                  }}
                   className="vertical-divider"
                 ></div>
 
