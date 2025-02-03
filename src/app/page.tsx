@@ -25,6 +25,7 @@ interface LoginFormValues {
 
 const Login = () => {
   const t = useTranslations("Login");
+  const [isLogin, setIsLogin] = useState(false);
   const [signInForm] = useForm<LoginFormValues>();
   const [openCategory, setOpenCategory] = useState<boolean>(false);
   const [backgroundActive, setBackgroundActive] = useState<boolean>(false);
@@ -71,6 +72,8 @@ const Login = () => {
   const dispatch = useDispatch();
   // Handle login
   const handleLogin = async (value: LoginFormValues) => {
+    if (isLogin) return;
+    setIsLogin(true);
     try {
       const res = await login(value.username, value.password);
       document.cookie = `token=${res.data.accessToken}; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
@@ -90,6 +93,8 @@ const Login = () => {
     } catch (error: any) {
       setLoginError(error.response?.data?.message);
       toast.error(t("failed"));
+    } finally {
+      setIsLogin(false);
     }
   };
 
