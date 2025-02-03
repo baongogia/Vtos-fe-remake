@@ -1,26 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent } from "@ag-grid-community/core";
-import {
-  Modal,
-  message,
-  Row,
-  Col,
-  Button,
-  Divider,
-  Radio,
-} from "antd";
-import ActionButtons from "@/components/action-button";
-import { IoMdClose } from "react-icons/io";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { useTranslations } from "next-intl";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import CcheckBox from "@/components/basicUI/CcheckBox";
-import Cselect from "@/components/basicUI/Cselect";
-import Cbutton from "@/components/basicUI/Cbutton";
 import "@/app/globals.css";
+import ActionButtons from "@/components/action-button";
+import Cbutton from "@/components/basicUI/Cbutton";
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import { CellValueChangedEvent } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Divider, message, Modal, Radio, Row } from "antd";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { IoMdClose } from "react-icons/io";
 
 // Định nghĩa interface Assignment
 export interface Assignment {
@@ -36,16 +27,6 @@ export interface Assignment {
 const Assignment: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<Assignment[]>([]); // Track các dòng đã được chỉnh sửa
-  const [assignChecked, setAssignChecked] = useState(false);
-  const [unassignChecked, setUnassignChecked] = useState(false);
-
-  const handleAssignChange = () => {
-    setAssignChecked((prev) => !prev);
-  };
-
-  const handleUnassignChange = () => {
-    setUnassignChecked((prev) => !prev);
-  };
 
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
@@ -676,21 +657,11 @@ const Assignment: React.FC = () => {
               </Col>
 
               <Col span={6}>
-                <CcheckBox
-                  checked={assignChecked}
-                  onChange={handleAssignChange}
-                >
-                  {t("assign")}
-                </CcheckBox>
+                <Cbutton> {t("assign")}</Cbutton>
               </Col>
 
               <Col span={8}>
-                <CcheckBox
-                  checked={unassignChecked}
-                  onChange={handleUnassignChange}
-                >
-                  {t("unassign")}
-                </CcheckBox>
+                <Cbutton> {t("unassign")}</Cbutton>
               </Col>
 
               <Col style={{ marginLeft: "12px" }} span={3}>
