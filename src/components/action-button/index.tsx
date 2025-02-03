@@ -22,6 +22,7 @@ type ActionButtonsProps = {
   hideDelete?: boolean;
   // onQuery: () => void; // Thêm hàm cho nút Truy vấn
   rowSelected?: string | number | undefined;
+  style?: React.CSSProperties; // Thêm prop containerStyle
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
@@ -33,6 +34,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     hideAdd = false,
     hideSave = false,
     hideDelete = false,
+    style,
   }) => {
     const t = useTranslations("ActionButtons");
     const dispatch = useDispatch();
@@ -74,6 +76,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
           gap: "12px",
           justifyContent: "flex-end",
           marginBottom: "12px ",
+          ...style, // Nhúng prop containerStyle vào đây
         }}
       >
         <>

@@ -13,17 +13,33 @@ import {
   saveContainer40IncrementedData,
 } from "@/lib/store/slices/bayDataGCSlice";
 import { selectCntrDetailsList } from "@/lib/store/slices/cntrDetailsSlice";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { BayDesign } from "@/model/enums";
+import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
+import { BayData } from "@/model/ship/ship-definition/shipInfo";
+import {
+  createGCWork,
+  getBayDesignByShipCD,
+  getGCWORK,
+  getShipDesign,
+} from "@/services/ship-planning/api";
 import { findMaxCntrSeq } from "@/utils/client/findMaxCntrSeq";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Col, Dropdown, Form, Menu, Row } from "antd";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
-import { BayDesign } from "@/model/enums";
-import { getBayDesignByShipCD } from "@/services/ship-planning/api";
-import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { findUniqueItems } from "@/utils/client/findUniqueItems";
+import { addGCWork } from "@/model/om/GC_WORK/gcWork";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -43,8 +59,8 @@ export interface SavedDataGC extends SavedData {
   isoSztp?: string | null;
   cargoType?: string | null;
   status?: string | null;
-  oprCode?: string | null;
-  nTLCnt?: number | null;
+  oprCD?: string | null;
+  nTlCnt?: number | null;
 }
 
 const data = { row: 24, tier: 17 };
@@ -61,6 +77,8 @@ interface BayContainerProps {
   selectedBlock: BlockData | null; // Allow null;
   rowSelected: any;
   setRowData: any;
+  handeSaveProfile: boolean;
+  setOnSaveProfile: (value: boolean) => void; // Thêm kiểu cho setOnSaveProfile
 }
 
 const BayContainer: React.FC<BayContainerProps> = ({
@@ -69,40 +87,17 @@ const BayContainer: React.FC<BayContainerProps> = ({
   selectedBlock,
   rowSelected,
   setRowData,
+  handeSaveProfile,
+  setOnSaveProfile,
 }) => {
   const dispatch = useDispatch();
   const { DECK, COVER, HOLD } = BayDesign;
   const [form] = Form.useForm();
-  const [dataBay] = useState([
-    { bay: "01", hamTier: 5, soKhoang: 1 },
-    { bay: "02", hamTier: 5, soKhoang: 1 },
-    { bay: "03", hamTier: 5, soKhoang: 1 },
-    { bay: "05", hamTier: 5, soKhoang: 2 },
-    { bay: "06", hamTier: 5, soKhoang: 2 },
-    { bay: "07", hamTier: 5, soKhoang: 2 },
-    { bay: "09", hamTier: 5, soKhoang: 3 },
-    { bay: "10", hamTier: 5, soKhoang: 3 },
-    { bay: "11", hamTier: 5, soKhoang: 3 },
-    { bay: "13", hamTier: 5, soKhoang: 4 },
-    { bay: "14", hamTier: 5, soKhoang: 4 },
-    { bay: "15", hamTier: 5, soKhoang: 4 },
-    { bay: "17", hamTier: 5, soKhoang: 5 },
-    { bay: "18", hamTier: 5, soKhoang: 5 },
-    { bay: "19", hamTier: 5, soKhoang: 5 },
-    { bay: "21", hamTier: 5, soKhoang: 6 },
-    { bay: "22", hamTier: 5, soKhoang: 6 },
-    { bay: "23", hamTier: 5, soKhoang: 6 },
-    { bay: "25", hamTier: 5, soKhoang: 7 },
-    { bay: "26", hamTier: 5, soKhoang: 7 },
-    { bay: "27", hamTier: 5, soKhoang: 7 },
-    { bay: "29", hamTier: 5, soKhoang: 8 },
-    { bay: "30", hamTier: 5, soKhoang: 8 },
-    { bay: "31", hamTier: 5, soKhoang: 8 },
-  ]);
+  const [dataBay, setDataBay] = useState<BayData[]>([]);
+  const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
   const shipData = useSelector(selectShipData);
-
   // Tòa độ của tất cat bay
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
@@ -273,7 +268,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   //trạng thái contaier 20 or 40
   const [cntStatus, setCntStatus] = useState(
     dataBay.reduce((acc, item) => {
-      acc[item.bay] = { isTwoCnt: true, isFourCnt: false };
+      acc[item.bayAmount] = { isTwoCnt: true, isFourCnt: false };
       return acc;
     }, {} as { [key: string]: { isTwoCnt: boolean; isFourCnt: boolean } })
   );
@@ -319,20 +314,47 @@ const BayContainer: React.FC<BayContainerProps> = ({
       poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
     }))
   );
+  const getBayDesign = async () => {
+    if (!shipData.shipData?.shipCD) return;
+    const res = await getBayDesignByShipCD(shipData.shipData.shipCD);
+    setBayDesign(res.data.data);
+    const response = await getShipDesign(shipData.shipData?.shipCD || "");
+    setDataBay(response.data);
+    const searchFilter: any = [];
+    if (shipData.shipData.shipCD)
+      searchFilter.push({
+        key: "shipCD",
+        type: FilterOperationType.Contains,
+        value: shipData.shipData.shipCD,
+      });
+    if (shipData.shipData.shipYear)
+      searchFilter.push({
+        key: "shipYear",
+        type: FilterOperationType.Contains,
+        value: shipData.shipData.shipYear,
+      });
+    if (shipData.shipData.shipVoy)
+      searchFilter.push({
+        key: "shipVoy",
+        type: FilterOperationType.Contains,
+        value: shipData.shipData.shipVoy,
+      });
+    const resGC = await getGCWORK(searchFilter);
+    setGC_WORK(resGC.data.data);
+    setAllBayDataGC(
+      res.data.data.map((item: SavedDataGC) => ({
+        ...item,
+        poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
+      }))
+    );
+  };
   useEffect(() => {
-    const getBayDesign = async () => {
-      if (!shipData.shipData?.shipCD) return;
-      const res = await getBayDesignByShipCD(shipData.shipData.shipCD);
-      setBayDesign(res.data.data);
-      setAllBayDataGC(
-        res.data.data.map((item: SavedDataGC) => ({
-          ...item,
-          poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
-        }))
-      );
-    };
     getBayDesign();
-  }, [shipData.shipData?.shipCD]);
+  }, [
+    shipData.shipData?.shipCD,
+    shipData.shipData?.shipVoy,
+    shipData.shipData?.shipYear,
+  ]);
   // Kiểm tra lại cntStatus khi có thay đổi
   // useEffect(() => {
   //   console.log("Current cntStatus:", cntStatus);
@@ -370,8 +392,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
     const allBayData: SavedData[] = bayDesign;
     const uniqueBays = Array.from(new Set(allBayData.map((item) => item.cBay)));
     // Create an order map based on dataBay
-    const bayOrderMap = dataBay.reduce((acc, { bay }, index) => {
-      acc[bay] = index;
+    const bayOrderMap = dataBay.reduce((acc, { bayAmount }, index) => {
+      acc[bayAmount] = index;
       return acc;
     }, {} as { [key: string]: number });
 
@@ -452,87 +474,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
   //   })
   // );
 
-  const [GC_WORK, setGC_WORK] = useState([
-    {
-      cVbay: "02",
-      cVRow: "03",
-      cVTier: "88",
-      poDischarge: "VNHAP",
-      profStatus: "PROFILE40",
-      cntrNo: "PONX0000019",
-      cntrSeq: 2,
-      isoSztp: "22G0",
-      cargoType: "GP",
-      status: "E",
-      oprCode: "POS",
-      nTLCnt: 12,
-      cBlock: "A1",
-      cBay: "03",
-      cRow: "06",
-      cTier: "02",
-      shipCD: "ATUS",
-      shipYear: 2023,
-      shipVoy: "0001",
-      shipKey: "ATUS20231008095751",
-      cntrClass: "ExPort",
-      poLoading: "VNHIA",
-      fpoDischarge: "VNDAD",
-      temperature: null,
-    },
-    {
-      cVbay: "03",
-      cVRow: "02",
-      cVTier: "86",
-      poDischarge: "TWTXG",
-      profStatus: "PROFILE20",
-      cntrSeq: 4,
-      cntrNo: "XTOI1111112",
-      isoSztp: "22G0",
-      cargoType: "XP",
-      status: "F",
-      oprCode: "HAC",
-      nTLCnt: 12,
-      cBlock: "A1",
-      cBay: "03",
-      cRow: "06",
-      cTier: "02",
-      shipCD: "ATUS",
-      shipYear: 2023,
-      shipVoy: "0001",
-      shipKey: "ATUS20231008095751",
-      cntrClass: "ExPort",
-      poLoading: "VNHIA",
-      fpoDischarge: "VNDAD",
-      temperature: null,
-    },
-    {
-      cVbay: "01",
-      cVRow: "04",
-      cVTier: "88",
-      poDischarge: "VNHAP",
-      profStatus: "PROFILE20",
-      cntrSeq: 0,
-      cntrNo: null,
-      isoSztp: null,
-      cargoType: null,
-      status: null,
-      oprCode: null,
-      nTLCnt: null,
-      cBlock: "A1",
-      cBay: "03",
-      cRow: "06",
-      cTier: "02",
-      shipCD: "ATUS",
-      shipYear: 2023,
-      shipVoy: "0001",
-      shipKey: "ATUS20231008095751",
-      cntrClass: "ExPort",
-      poLoading: "VNHIA",
-      fpoDischarge: "VNDAD",
-      temperature: null,
-    },
-  ]);
-
   const [matchingItems, setMatchingItems] = useState<SavedDataGC[]>([]);
   const [container20, setContainer20] = useState<SavedDataGC[]>([]);
   const [container40, setContainer40] = useState<SavedDataGC[]>([]);
@@ -541,7 +482,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     // Tìm các mục phù hợp từ allBayDataGC và thêm thuộc tính từ GC_WORK
     const foundItems = GC_WORK.map(
       ({
-        cVbay,
+        cVBay,
         cVRow,
         cVTier,
         poDischarge,
@@ -550,13 +491,13 @@ const BayContainer: React.FC<BayContainerProps> = ({
         isoSztp,
         cargoType,
         status,
-        oprCode,
-        nTLCnt,
+        oprCD,
+        nTlCnt,
       }) => {
         // Tìm mục tương ứng trong allBayDataGC
         const matchedData = allBayDataGC.find(
           (item) =>
-            item.cBay === cVbay && item.cRow === cVRow && item.cTier === cVTier
+            item.cBay === cVBay && item.cRow === cVRow && item.cTier === cVTier
         );
 
         // Nếu tìm thấy, kết hợp dữ liệu matchedData và GC_WORK
@@ -569,8 +510,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
               isoSztp: isoSztp ?? null, // Đảm bảo isoSztp là string hoặc null
               cargoType: cargoType ?? null, // Đảm bảo cargoType là string hoặc null
               status: status ?? null, // Đảm bảo status là string hoặc null
-              oprCode: oprCode ?? null, // Đảm bảo oprCode là string hoặc null
-              nTLCnt: nTLCnt ?? null, // Đảm bảo nTLCnt là number hoặc null
+              oprCD: oprCD ?? null, // Đảm bảo oprCD là string hoặc null
+              nTlCnt: nTlCnt ?? null, // Đảm bảo nTlCnt là number hoặc null
             } as SavedDataGC) // Đảm bảo kiểu dữ liệu chính xác
           : null;
       }
@@ -594,7 +535,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     // Set the states for container20 and container40
     setContainer20(container20Items);
     setContainer40(container40Items);
-  }, [matchingItems]); // Run whenever matchingItems updates
+  }, [matchingItems, selectedBay]); // Run whenever matchingItems updates
 
   const [container40IncrementedData, setContainer40IncrementedData] = useState<
     SavedDataGC[]
@@ -623,7 +564,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               cntrNo: item.cntrNo,
               cntrSeq: item.cntrSeq,
               isoSztp: item.isoSztp,
-              nTLCnt: item.nTLCnt,
+              nTlCnt: item.nTlCnt,
               cargoType: item.cargoType,
               status: item.status,
             }
@@ -659,7 +600,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               cntrNo: item.cntrNo,
               cntrSeq: item.cntrSeq,
               isoSztp: item.isoSztp,
-              nTLCnt: item.nTLCnt,
+              nTlCnt: item.nTlCnt,
               cargoType: item.cargoType,
               status: item.status,
             }
@@ -751,8 +692,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
             cargoType: rowSelected[counterCnter]?.cargoTypeCD ?? null,
             cntrNo: rowSelected[counterCnter]?.cntrNo ?? null,
             isoSztp: rowSelected[counterCnter]?.isoSztp ?? null,
-            nTLCnt: rowSelected[counterCnter]?.cmdWeight ?? null,
-            oprCode: rowSelected[counterCnter]?.oprCD ?? null,
+            nTlCnt: rowSelected[counterCnter]?.cmdWeight ?? null,
+            oprCD: rowSelected[counterCnter]?.oprCD ?? null,
             status: rowSelected[counterCnter]?.status ?? null,
           };
         }
@@ -1127,7 +1068,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           // Tìm trong GC_WORK bằng cBay, cRow, cTier
           matchedGCWork = GC_WORK.find(
             (gcItem) =>
-              gcItem.cVbay === selectedData.cBay &&
+              gcItem.cVBay === selectedData.cBay &&
               gcItem.cVRow === selectedData.cRow &&
               gcItem.cVTier === selectedData.cTier
           );
@@ -1146,7 +1087,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           // Tìm trong GC_WORK bằng decrementedBay, cRow, cTier
           matchedGCWork = GC_WORK.find(
             (gcItem) =>
-              gcItem.cVbay === decrementedBay &&
+              gcItem.cVBay === decrementedBay &&
               gcItem.cVRow === selectedData.cRow &&
               gcItem.cVTier === selectedData.cTier
           );
@@ -1192,15 +1133,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
               pod: matchedGCWork.poDischarge,
               isoSztp: matchedGCWork.isoSztp,
               position:
-                `${matchedGCWork.cVbay}/${matchedGCWork.cVRow}/${matchedGCWork.cVTier}` ||
+                `${matchedGCWork.cVBay}/${matchedGCWork.cVRow}/${matchedGCWork.cVTier}` ||
                 "",
               positionYard:
                 `${matchedGCWork.cBlock}-${matchedGCWork.cBay}-${matchedGCWork.cRow}-${matchedGCWork.cTier}` ||
                 "",
-              cmdWeight: matchedGCWork.nTLCnt,
+              cmdWeight: matchedGCWork.nTlCnt,
               status: matchedGCWork.status,
               temperature: matchedGCWork.temperature,
-              oprCD: matchedGCWork.oprCode,
+              oprCD: matchedGCWork.oprCD,
             });
         } else {
           console.warn("Không tìm thấy dữ liệu tương ứng trong GC_WORK!");
@@ -1439,21 +1380,23 @@ const BayContainer: React.FC<BayContainerProps> = ({
   );
 
   // Dispatch dữ liệu vào Redux
-  useEffect(() => {
+  const updateReduxState = useCallback(() => {
     dispatch(saveContainer20(container20));
-  }, [container20, dispatch]);
-
-  useEffect(() => {
     dispatch(saveContainer40(container40));
-  }, [container40, dispatch]);
-
-  useEffect(() => {
     dispatch(saveContainer40IncrementedData(container40IncrementedData));
-  }, [container40IncrementedData, dispatch]);
+    dispatch(saveContainer40DecrementedData(container40DecrementedData));
+  }, [
+    container20,
+    container40,
+    container40IncrementedData,
+    container40DecrementedData,
+    dispatch,
+  ]);
 
   useEffect(() => {
-    dispatch(saveContainer40DecrementedData(container40DecrementedData));
-  }, [container40DecrementedData, dispatch]);
+    updateReduxState();
+  }, [updateReduxState]);
+
   // Sử dụng selector để truy cập dữ liệu từ Redux
   // const savedContainer20 = useSelector(selectContainer20);
   // const savedContainer40 = useSelector(selectContainer40);
@@ -1466,7 +1409,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
   // Hàm để thêm hoặc cập nhật các đối tượng vào GC_WORK
   const setContainerData = async (newDataArray: any, profStatus: string) => {
     // console.log("Setting data for", profStatus);
-
     // Cập nhật dữ liệu
     setGC_WORK((prevState: any) => {
       const updatedState = [...prevState]; // Sao chép trạng thái hiện tại
@@ -1476,7 +1418,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           // Kiểm tra nếu đối tượng này đã tồn tại trong prevState
           const existingDataIndex = updatedState.findIndex(
             (existingData) =>
-              existingData.cVbay === newData.cBay &&
+              existingData.cVBay === newData.cBay &&
               existingData.cVRow === newData.cRow &&
               existingData.cVTier === newData.cTier
           );
@@ -1492,8 +1434,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
               isoSztp: newData.isoSztp || null,
               cargoType: newData.cargoType || null,
               status: newData.status || null,
-              oprCode: newData.oprCode || null,
-              nTLCnt: newData.nTLCnt || null,
+              oprCD: newData.oprCD || null,
+              nTlCnt: newData.nTlCnt || null,
               shipCD: newData.shipCD || null,
               shipYear: newData.shipYear || null,
               shipVoy: newData.shipVoy || null,
@@ -1506,7 +1448,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           } else {
             // Nếu đối tượng chưa tồn tại, thêm mới vào updatedState
             updatedState.push({
-              cVbay: newData.cBay || null,
+              cVBay: newData.cBay || null,
               cVRow: newData.cRow || null,
               cVTier: newData.cTier || null,
               poDischarge: newData.poDischarge || null,
@@ -1516,8 +1458,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
               isoSztp: newData.isoSztp || null,
               cargoType: newData.cargoType || null,
               status: newData.status || null,
-              oprCode: newData.oprCode || null,
-              nTLCnt: newData.nTLCnt || null,
+              oprCD: newData.oprCD || null,
+              nTlCnt: newData.nTlCnt || null,
               cBlock: null,
               cBay: null,
               cRow: null,
@@ -1538,13 +1480,96 @@ const BayContainer: React.FC<BayContainerProps> = ({
     });
   };
 
-  // console.log("20", container20);
   useEffect(() => {
     setContainerData(container20, "PROFILE20");
     setContainerData(container40, "PROFILE40");
   }, [container20, container40]);
+  const firstContainer20 = useRef<SavedDataGC[] | null>(null);
+  const firstContainer40 = useRef<SavedDataGC[] | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  useEffect(() => {
+    if (firstContainer20.current === null && container20.length > 0) {
+      firstContainer20.current = [...container20]; // Lưu giá trị lần đầu
+    }
+  }, [container20, saveSuccess]);
 
-  // console.log("40", container40);
+  useEffect(() => {
+    if (firstContainer40.current === null && container40.length > 0) {
+      firstContainer40.current = [...container40]; // Lưu giá trị lần đầu
+    }
+  }, [container40, saveSuccess]);
+  console.log("20", container20);
+  console.log("40", container40);
+  console.log("firstContainer20", firstContainer20);
+  console.log("firstContainer40", firstContainer40);
+  // lọc data để thêm profile
+  const filteredProfile = (data: addGCWork[], PROFILE: string) => {
+    return data.map((item) => ({
+      poDischarge: item.poDischarge,
+      cVBay: item.cBay,
+      cVRow: item.cRow,
+      cVTier: item.cTier,
+      profStatus: PROFILE,
+      shipKey: shipData.shipData?.shipKey,
+    }));
+  };
+  //SAVE PROFILE
+  const saveProfile = async (PROFILE20: any[], PROFILE40: any[]) => {
+    // console.log("Gọi saveProfile:", PROFILE20, PROFILE40);
+    try {
+      if (PROFILE20.length > 0) {
+        await createGCWork(
+          shipData.shipData?.shipCD || "",
+          shipData.shipData?.shipYear || "",
+          shipData.shipData?.shipVoy || "",
+          { profile: PROFILE20 }
+        );
+      }
+      if (PROFILE40.length > 0) {
+        await createGCWork(
+          shipData.shipData?.shipCD || "",
+          shipData.shipData?.shipYear || "",
+          shipData.shipData?.shipVoy || "",
+          { profile: PROFILE40 }
+        );
+      }
+
+      setSaveSuccess(true); // Đánh dấu lưu thành công
+    } catch (error) {
+      console.error("Lỗi khi lưu profile:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (handeSaveProfile) {
+      try {
+        const tmpPROFILE20 = findUniqueItems(
+          container20,
+          firstContainer20.current ?? [] // Đảm bảo giá trị luôn là mảng
+        );
+
+        const tmpPROFILE40 = findUniqueItems(
+          container40,
+          firstContainer40.current ?? []
+        );
+        const PROFILE20 = filteredProfile(tmpPROFILE20, "PROFILE20");
+        const PROFILE40 = filteredProfile(tmpPROFILE40, "PROFILE40");
+        saveProfile(PROFILE20, PROFILE40);
+        setContainer20([])
+        setContainer40([])
+        setContainer40DecrementedData([])
+        setContainer40IncrementedData([])
+        firstContainer40.current = null; // Gán giá trị null sau khi lưu thành công
+        firstContainer20.current = null;
+        toast.success("Lưu profile thành công!!");
+        getBayDesign();
+      } catch (error) {
+        console.log(error);
+      }
+      setOnSaveProfile(false);
+    }
+  }, [handeSaveProfile, setOnSaveProfile, container20, container40]);
+
   // console.log("40I", container40IncrementedData);
   // console.log("40D", container40DecrementedData);
   // console.log("20", savedContainer20);
@@ -1879,7 +1904,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                               "left center",
                                                           }}
                                                         >
-                                                          {item.nTLCnt}
+                                                          {item.nTlCnt}
                                                           {item.status}
                                                         </div>
                                                       </>
@@ -1994,7 +2019,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                               "left center",
                                                           }}
                                                         >
-                                                          {item.nTLCnt}
+                                                          {item.nTlCnt}
                                                           {item.status}
                                                         </div>
                                                       </>
@@ -2138,8 +2163,9 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                 >
                                   {Array.from({
                                     length:
-                                      dataBay.find((b) => b.bay === selectedBay)
-                                        ?.hamTier || 0,
+                                      dataBay.find(
+                                        (b) => b.bayAmount === selectedBay
+                                      )?.maxHoldTier || 0,
                                   }).map((_, tierIndex) => {
                                     const key = `${HOLD}-${tierIndex}-${rowIndex}`;
                                     const isSelected =
@@ -2317,7 +2343,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                           "left center",
                                                       }}
                                                     >
-                                                      {item.nTLCnt}
+                                                      {item.nTlCnt}
                                                       {item.status}
                                                     </div>
                                                   </>
@@ -2425,7 +2451,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                           "left center",
                                                       }}
                                                     >
-                                                      {item.nTLCnt}
+                                                      {item.nTlCnt}
                                                       {item.status}
                                                     </div>
                                                   </>
