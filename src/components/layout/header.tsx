@@ -1196,6 +1196,8 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       await logout(select.accessToken, select.refreshToken);
       dispatch(clearAuthData());
       dispatch(clearShipData());
+      localStorage.removeItem("activeGroup");
+      localStorage.removeItem("hoveredItem");
       // Xóa cookies
       document.cookie = "token=; Max-Age=0; path=/;";
       document.cookie = "refreshToken=; Max-Age=0; path=/;";

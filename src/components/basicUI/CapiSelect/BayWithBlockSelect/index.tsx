@@ -17,7 +17,7 @@ type MySelectProps = Pick<
 > & {
   label?: string;
   block: string;
-  localSztp: string;
+  localSztp?: string;
   defaultValue?: string;
 };
 
@@ -43,7 +43,7 @@ const BayWithBlockSelect: React.FC<MySelectProps> = ({
   }, [value]);
   const fetchBay = async () => {
     try {
-      const res = await getBay(block, localSztp); // Use props dynamically
+      const res = await getBay(block, localSztp || ""); // Use props dynamically
       const allData = res.data || [];
       setBay(allData);
     } catch (error) {
@@ -54,7 +54,7 @@ const BayWithBlockSelect: React.FC<MySelectProps> = ({
 
   useEffect(() => {
     fetchBay();
-  }, [block]);
+  }, [block, localSztp]);
   return (
     <div
       className={`custom-select-container ${

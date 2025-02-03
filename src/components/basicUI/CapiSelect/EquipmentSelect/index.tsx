@@ -18,6 +18,7 @@ type MySelectProps = Pick<
   | "allowClear"
 > & {
   label?: string;
+  filterType?: string; // Thêm prop mới để lọc equType1
 };
 
 type EquipmentData = {
@@ -36,6 +37,7 @@ const CEquipmentSelect: React.FC<MySelectProps> = ({
   className,
   mode,
   label,
+  filterType,
 }) => {
   const [equipmentList, setEquipmentList] = useState<EquipmentData[]>([]);
   const [isLabelFloating, setIsLabelFloating] = useState(false);
@@ -90,7 +92,9 @@ const CEquipmentSelect: React.FC<MySelectProps> = ({
         optionFilterProp="label"
         options={[
           // { key: "0", value: null, label: "*" },
-          ...equipmentList.map((equip, index) => ({
+          ...equipmentList
+          .filter((equip) => !filterType || equip.equType1 === filterType) // Lọc theo filterType nếu có
+          .map((equip, index) => ({
             key: `${equip.equNo}-${index}`,
             value: equip.equNo,
             label: equip.equNo,
