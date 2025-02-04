@@ -3360,7 +3360,8 @@
     "leftToRightTopDown": "Trái sang phải - Trên xuống dưới",
     "rightToLeftTopDown": "Phải sang trái - Trên xuống dưới",
     "leftToRightBottomUp": "Trái sang phải - Dưới lên trên",
-    "rightToLeftBottomUp": "Phải sang trái - Dưới lên trên"
+    "rightToLeftBottomUp": "Phải sang trái - Dưới lên trên",
+    "rowNo": "Số hàng"
   },
   "ShipJob": {
     "job": "Công Việc",

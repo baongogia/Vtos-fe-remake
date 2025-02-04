@@ -15,8 +15,24 @@ export const updateYardJob = (id: string, data: dtoYardJob) => {
 };
 
 export const deteleYardJob = (id: string) => {
-  return api.delete(`/v1/om/huy-cong-viec/${id}`);
+  return api.delete(`/v1/mc/huy-cong-viec/${id}`);
 };
+
+// Phân bổ thiết bị
+export const getBayHeaderByBlock = (block: string) => {
+  const url = `/v1/mc/bay-header-by-block?block=${block}`;
+  return api.get(url);
+};
+
+export const getEquipment = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/mc/equipment?${queryString}`);
+};
+
+  export const getAssignedEquipmentAreas = (block: string, equNo: string) => {
+    const url = `/v1/mc/bay-header-by-block?block=${block}&equNo=${equNo}`;
+    return api.get(url);
+  };
 
 // Cấu hình bãi
 export const getYardConfig = (searchFilter: SearchFilter[] = []) => {

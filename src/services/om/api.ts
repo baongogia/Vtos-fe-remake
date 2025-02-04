@@ -362,6 +362,10 @@ export const deteleBlock = (id: string) => {
   return api.delete(`/v1/om/block/${id}`);
 };
 
+export const getDistinctBlock = () => {
+  return api.get(`/v1/om/distinct-block`);
+};
+
 //Area
 export const getArea = () => {
   return api.get(`/v1/om/area`);
