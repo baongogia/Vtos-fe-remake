@@ -235,3 +235,16 @@ export const createGCWork = (
     data
   );
 };
+
+//add Sequence
+export const createSequence = (
+  shipCD: string,
+  shipYear: string,
+  shipVoy: string,
+  data: any
+) => {
+  return api.put(
+    `/v1/shipPlanning/sequence/${shipCD}/${shipYear}/${shipVoy}`,
+    data
+  );
+};
