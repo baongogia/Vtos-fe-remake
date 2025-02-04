@@ -17,6 +17,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, InputNumber, message, Modal, Row } from "antd";
 import dayjs from "dayjs";
+import "./index.scss";
 import moment, { Moment } from "moment";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -245,7 +246,7 @@ function ReeferElectricityUsageHours() {
           >
             <div>
               <Row gutter={12}>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="month">
                     <Cselect
                       placeholder="Chọn tháng"
@@ -268,7 +269,7 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="year">
                     <CdatePicker
                       defaultValue={dayjs()}
@@ -278,12 +279,12 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={4}>
+                <Col className="gutter-row" span={4} md={6} xl={4}>
                   <Form.Item name="shipKey">
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="isoSztp">
                     <CInputLabel
                       label={t("inputSize")}
@@ -291,7 +292,7 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="status">
                     <Cselect
                       label={mes("selectStatus")}
@@ -304,7 +305,7 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="">
                     <CoperatorSelect
                       isAll
@@ -313,7 +314,7 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={3}>
+                <Col className="gutter-row" span={3} md={6} xl={3}>
                   <Form.Item name="cntrClasss">
                     <CntrClassSelect
                       label={t("selectDirection")}
@@ -321,7 +322,7 @@ function ReeferElectricityUsageHours() {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={2}>
+                <Col className="gutter-row" span={2} md={6} xl={2}>
                   <Button
                     htmlType="submit"
                     className="query-button"
@@ -369,7 +370,7 @@ function ReeferElectricityUsageHours() {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }

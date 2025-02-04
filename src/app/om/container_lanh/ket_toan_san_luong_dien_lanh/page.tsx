@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import "./index.scss";
 import utc from "dayjs/plugin/utc";
 dayjs.extend(utc);
 interface FormValues {

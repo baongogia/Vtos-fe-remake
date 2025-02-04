@@ -1,0 +1,45 @@
+@media (max-width: 1024px) {
+  .ant-row {
+    flex-wrap: wrap;
+
+    .ant-form-item {
+      margin-bottom: 12px;
+
+      .ant-col {
+        flex: 1 0 100%; /* Full width for smaller screens */
+        max-width: 100%;
+        padding: 8px;
+
+        > div {
+          padding: 0;
+          border: none;
+          background: none;
+          margin-bottom: 0;
+
+          h4 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-align: left;
+          }
+
+          .ant-radio-group {
+            display: flex;
+            flex-wrap: wrap; /* Allow wrapping for better layout */
+            gap: 8px; /* Adjusted for better fit */
+            width: 100%;
+
+            .ant-radio-wrapper {
+              white-space: nowrap;
+              font-size: 13px;
+            }
+          }
+        }
+      }
+    }
+    .btn-query {
+      margin-top: 16px;
+      font-size: 14px;
+      width: 100%;
+    }
+  }
+}

@@ -13,6 +13,7 @@ import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoCntrDetails } from "@/model/om/hang_nhap/cntrDetail";
 import { getCntrSztpMap, getStateMode } from "@/services/ca/api";
+import "./FinalLoadList.scss";
 import {
   addListCntrDetailsExport2,
   deleteListCntrDetailsExport,
@@ -1084,7 +1085,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
                         style={{
                           border: "1px solid #d9d9d9",
                           padding: "10px",
-                          height: "85%",
+                          height: "95%",
                           borderRadius: "4px",
                         }}
                       >

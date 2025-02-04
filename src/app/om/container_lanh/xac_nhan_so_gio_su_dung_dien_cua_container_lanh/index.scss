@@ -1,0 +1,31 @@
+.from-quey {
+  @media (max-width: 1199px) {
+    .ant-col {
+      // Tablet responsive
+      &:not(.ant-col-xl-2) {
+        margin-bottom: 12px;
+      }
+
+      // Make button full width on tablet
+      &.ant-col-md-6:last-child {
+        flex: 0 0 100%;
+        max-width: 100%;
+      }
+    }
+
+    .query-button {
+      margin-top: 8px;
+    }
+  }
+
+  // Keep original gutter for desktop
+  .ant-row {
+    margin-left: -6px;
+    margin-right: -6px;
+
+    > .ant-col {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+  }
+}

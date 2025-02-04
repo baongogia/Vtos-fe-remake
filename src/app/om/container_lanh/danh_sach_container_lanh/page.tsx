@@ -19,6 +19,7 @@ import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import "./index.scss";
 import { toast } from "react-toastify";
 interface FormValues {
   shipKeyFromForm?: string;
@@ -237,13 +238,20 @@ function ReeferList() {
             className="from-quey"
             layout="vertical"
           >
-            <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
-              <Col className="gutter-row" span={1.5}>
+            <Row
+              style={{
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap",
+              }}
+              gutter={12}
+            >
+              <Col className="gutter-row" span={1.5} md={24} lg={1.5}>
                 <CcheckBox checked={isChecked} onChange={onChange}>
                   {t("saveyard")}
                 </CcheckBox>
               </Col>
-              <Col className="gutter-row" span={4}>
+              <Col className="gutter-row" span={4} md={24} lg={4}>
                 <Form.Item name="shipKey">
                   <InputShip
                     disabled={isChecked ? true : false}
@@ -285,7 +293,7 @@ function ReeferList() {
                     style={{ width: "100%", height: "36px" }}
                   />
                 </Form.Item>
-              </Col>
+              </Col>  
               <Col className="gutter-row" span={4}>
                 <Form.Item name="huongCam">
                   <Cselect
@@ -302,7 +310,7 @@ function ReeferList() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={2}>
+              <Col className="gutter-row" span={2} md={24} lg={2}>
                 <Button
                   className="query-button"
                   htmlType="submit"
