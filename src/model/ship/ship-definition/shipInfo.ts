@@ -12,3 +12,5 @@ export interface BayData {
   maxHoldTier: number;
   hatchAmount: number;
 }
+
+

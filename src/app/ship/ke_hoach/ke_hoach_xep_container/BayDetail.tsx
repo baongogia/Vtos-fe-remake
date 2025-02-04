@@ -31,7 +31,7 @@ export interface SavedDataGC extends SavedData {
   cargoType?: string | null;
   status?: string | null;
   oprCode?: string | null;
-  nTLCnt?: number | null;
+  nTlCnt?: number | null;
 }
 
 const data = { row: 24, tier: 17 };
@@ -471,7 +471,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                                         "left center",
                                                     }}
                                                   >
-                                                    {item.nTLCnt}
+                                                    {item.nTlCnt}
                                                     {item.status}
                                                   </div>
                                                 </>
@@ -579,7 +579,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                                         "left center",
                                                     }}
                                                   >
-                                                    {item.nTLCnt}
+                                                    {item.nTlCnt}
                                                     {item.status}
                                                   </div>
                                                 </>
@@ -875,7 +875,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                                     "left center",
                                                 }}
                                               >
-                                                {item.nTLCnt}
+                                                {item.nTlCnt}
                                                 {item.status}
                                               </div>
                                             </>
@@ -983,7 +983,7 @@ const BayDetail: React.FC<BayDetailProps> = ({ selectedBay }) => {
                                                     "left center",
                                                 }}
                                               >
-                                                {item.nTLCnt}
+                                                {item.nTlCnt}
                                                 {item.status}
                                               </div>
                                             </>

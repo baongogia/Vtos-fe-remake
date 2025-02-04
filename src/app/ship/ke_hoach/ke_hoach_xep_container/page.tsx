@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
 import Cbutton from "@/components/basicUI/Cbutton";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
@@ -71,8 +72,8 @@ export default function ContainerLoadingPlan() {
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
   const [form] = useForm();
   const [blockData, setBlockData] = useState<BlockData[]>([]);
+  const [onSaveProfile, setOnSaveProfile] = useState(false);
 
-  console.log("blockData", blockData);
   const select_block = "select_block";
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
   // Hàm tạo CSS cho block
@@ -1331,9 +1332,9 @@ export default function ContainerLoadingPlan() {
           alignItems: "center",
           justifyContent: "space-between",
         }}
-        gutter={12}
+        gutter={2}
       >
-        <Col className="gutter-row" span={4}>
+        <Col className="gutter-row" span={3}>
           <div
             style={{ width: "100%", display: "flex", alignItems: "center" }}
             className=""
@@ -1355,13 +1356,13 @@ export default function ContainerLoadingPlan() {
             justifyContent: "center", // Căn giữa nội dung ngang
             alignItems: "center", // Căn giữa nội dung dọc
           }}
-          span={14}
+          span={13}
         >
           <p style={{ margin: 0 }}>{combinedPOD.join(" | ")}</p>
         </Col>
 
         <Col
-          span={3}
+          span={2.5}
           style={{
             display: "flex",
             alignItems: "center",
@@ -1385,7 +1386,7 @@ export default function ContainerLoadingPlan() {
             {selectActionElement(selectedAction)}
           </div>
         </Col>
-        <Col className="gutter-row" style={{ cursor: "pointer" }} span={1}>
+        <Col className="gutter-row" style={{ cursor: "pointer" }} span={0.5}>
           <Popover
             placement="bottomRight"
             content={bookModal}
@@ -1398,6 +1399,14 @@ export default function ContainerLoadingPlan() {
         </Col>
         <Col className="gutter-row" span={2}>
           <Cbutton onClick={toggleModal}>{t("openVesselList")}</Cbutton>
+        </Col>
+        <Col className="gutter-row" span={1}>
+          <ActionButtons
+            style={{ marginBottom: "0px" }}
+            onSave={() => {
+              setOnSaveProfile(true);
+            }}
+          />
         </Col>
       </Row>
       {/* Information */}
@@ -1434,6 +1443,8 @@ export default function ContainerLoadingPlan() {
           selectedBlock={selectedBlock}
           rowSelected={rowSelected}
           setRowData={setRowData}
+          handeSaveProfile={onSaveProfile} // Truyền xuống component con
+          setOnSaveProfile={setOnSaveProfile} // Truyền cả hàm set state xuống
         />
       </div>
       {/* Modal */}

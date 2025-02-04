@@ -216,3 +216,22 @@ export const getListCntrExport = (
 export const getOutBound = (laneCD: string) => {
   return api.get(`/v1/shipPlanning/service-lane?laneCD=${laneCD}`);
 };
+
+//get GCWORK
+export const getGCWORK = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/list-gc-order?${queryString}`);
+};
+
+//add GCWORK
+export const createGCWork = (
+  shipCD: string,
+  shipYear: string,
+  shipVoy: string,
+  data: any
+) => {
+  return api.post(
+    `/v1/shipPlanning/profile/${shipCD}/${shipYear}/${shipVoy}`,
+    data
+  );
+};

@@ -66,3 +66,17 @@ export interface dtoGCWork {
   updatedBy?: string | null;
   inUseCount?: number;
 }
+
+export interface addGCWork {
+  shipKey: string;
+  cntrClass: string;
+  shipCD?: string;
+  shipYear?: string;
+  shipVoy?: string;
+  poDischarge?: string;
+  cBay?: string;
+  cRow?: string;
+  cTier?: string;
+  profStatus?: string;
+  jobTypeRF?: string;
+}
