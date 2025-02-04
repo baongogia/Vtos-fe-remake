@@ -19,6 +19,7 @@ import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
   createGCWork,
+  createSequence,
   getBayDesignByShipCD,
   getGCWORK,
   getShipDesign,
@@ -662,8 +663,31 @@ const BayContainer: React.FC<BayContainerProps> = ({
           (item) =>
             item.cRow === cRow && item.cTier === cTier && item.cBay === bay
         );
-        console.log({ foundItem });
+        const isoSztpValue = rowSelected[counterCnter]?.isoSztp; // Lấy giá trị isoSztp
+        console.log(isoSztpValue);
+        const targetValues: any = {
+          cBay: foundItem?.cBay,
+          cRow: foundItem?.cRow,
+          cTier: foundItem?.cTier,
+        };
+        // Kiểm tra xem có item nào chứa đúng các giá trị tương ứng không
+        const hasMatchingItem = container20.some((item: any) =>
+          Object.keys(targetValues).every(
+            (key) => item[key] === targetValues[key]
+          )
+        );
 
+        if (hasMatchingItem) {
+          if (!isoSztpValue?.startsWith("2")) {
+            toast.error("Kích thước không đúng!"); // Hiển thị thông báo lỗi
+            return null;
+          }
+        } else {
+          if (isoSztpValue?.startsWith("2")) {
+            toast.error("Kích thước không đúng!"); // Hiển thị thông báo lỗi
+            return null;
+          }
+        }
         if (
           (foundItem?.cntrSeq === 0 || foundItem?.cntrSeq === undefined) &&
           rowSelected?.length > 0 !== null &&
@@ -689,6 +713,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           return {
             ...foundItem,
             cntrSeq: counter,
+            id: rowSelected[counterCnter]?.id ?? null,
             cargoType: rowSelected[counterCnter]?.cargoTypeCD ?? null,
             cntrNo: rowSelected[counterCnter]?.cntrNo ?? null,
             isoSztp: rowSelected[counterCnter]?.isoSztp ?? null,
@@ -707,6 +732,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             `Container ${rowSelected[counterCnter]?.cntrNo} Không đúng với kết hoạch POD`
           );
         }
+
         return null;
       }; // Tìm trong container20 và container40IncrementedData
       if (selectedAction === "Sequence") {
@@ -740,7 +766,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
                     item1.data.cRow === item2.cRow &&
                     item1.data.cTier === item2.cTier
                 );
-
                 if (matchItem) {
                   // Cập nhật thông tin từ item2 nếu tìm thấy match trong array1
                   return {
@@ -1000,19 +1025,52 @@ const BayContainer: React.FC<BayContainerProps> = ({
   };
   // console.log({ tmpPos });
   // Cập nhật rowData khi tmpPos thay đổi
+  const saveSequence = async () => {
+    console.log(tmp);
+
+    const dataSequence = {
+      sequence: tmp.map((item) => ({
+        cntrDetailId: item.data.id,
+        // cntrNo: item.data.cntrNo,
+        cVBay: item.data.cBay,
+        cVRow: item.data.cRow,
+        cVTier: item.data.cTier,
+        cntrSeq: item.data.cntrSeq,
+      })),
+    };
+    if (dataSequence.sequence.length > 0) {
+      try {
+        const res = await createSequence(
+          shipData.shipData?.shipCD || "",
+          shipData.shipData?.shipYear || "",
+          shipData.shipData?.shipVoy || "",
+          dataSequence
+        );
+        if (res.data.success) {
+          toast.success("Lưu dữ liệu thành công");
+          setTmp([]);
+        }
+      } catch (error: any) {
+        toast.error("Lưu dữ liệu không thành công", error);
+      }
+    }
+    // console.log("dataSequence", dataSequence);
+  };
   useEffect(() => {
     setRowData((prevState: any[]) => {
       const updatedRowData = prevState.map((item) => {
         // Tìm kiếm thông tin từ tmpPos dựa trên cntrNo
         const matchedPos = tmpPos.find((pos) => pos.cntrNo === item.cntrNo);
-
         if (matchedPos) {
           // Nếu tìm thấy, cập nhật các trường cXBay, cXRow, cXTier
           return {
             ...item,
-            cXBay: matchedPos.cXBay,
-            cXRow: matchedPos.cXRow,
-            cXTier: matchedPos.cXTier,
+            vPos:
+              matchedPos.cXBay +
+              "-" +
+              matchedPos.cXRow +
+              "-" +
+              matchedPos.cXTier,
           };
         }
 
@@ -1021,6 +1079,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
       return updatedRowData;
     });
+    saveSequence();
   }, [tmpPos, setRowData]); // Chạy lại khi tmpPos thay đổi
   // dispatch(saveContainer20(container20));
   const [contextMenuVisible, setContextMenuVisible] = useState(false);
@@ -1103,7 +1162,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             form.setFieldsValue({
               cntrNo: matchedDetail.cntrNo || "",
               infoShip:
-                `${matchedDetail.vesselSchedule?.shipCD}/${matchedDetail.vesselSchedule?.shipYear}/${matchedDetail.vesselSchedule?.shipVoy}` ||
+                `${shipData.shipData?.shipCD}/${shipData.shipData?.shipYear}/${shipData.shipData?.shipVoy}` ||
                 "",
               cntrClassCD: matchedDetail.cntrClassCD,
               portCD: matchedDetail.portCD,
@@ -1486,22 +1545,23 @@ const BayContainer: React.FC<BayContainerProps> = ({
   }, [container20, container40]);
   const firstContainer20 = useRef<SavedDataGC[] | null>(null);
   const firstContainer40 = useRef<SavedDataGC[] | null>(null);
-  const [saveSuccess, setSaveSuccess] = useState(false);
   useEffect(() => {
+    // Chỉ lưu giá trị lần đầu tiên
     if (firstContainer20.current === null && container20.length > 0) {
-      firstContainer20.current = [...container20]; // Lưu giá trị lần đầu
+      firstContainer20.current = [...container20];
     }
-  }, [container20, saveSuccess]);
+  }, [container20]);
 
   useEffect(() => {
+    // Chỉ lưu giá trị lần đầu tiên
     if (firstContainer40.current === null && container40.length > 0) {
-      firstContainer40.current = [...container40]; // Lưu giá trị lần đầu
+      firstContainer40.current = [...container40];
     }
-  }, [container40, saveSuccess]);
-  console.log("20", container20);
-  console.log("40", container40);
-  console.log("firstContainer20", firstContainer20);
-  console.log("firstContainer40", firstContainer40);
+  }, [container40]);
+  // console.log("20", container20);
+  // console.log("40", container40);
+  // console.log("firstContainer20", firstContainer20);
+  // console.log("firstContainer40", firstContainer40);
   // lọc data để thêm profile
   const filteredProfile = (data: addGCWork[], PROFILE: string) => {
     return data.map((item) => ({
@@ -1533,8 +1593,9 @@ const BayContainer: React.FC<BayContainerProps> = ({
           { profile: PROFILE40 }
         );
       }
-
-      setSaveSuccess(true); // Đánh dấu lưu thành công
+      console.log("20", container20);
+      firstContainer20.current = [...container20]; // Lưu giá trị lần đầu
+      firstContainer40.current = [...container40]; // Lưu giá trị lần đầu
     } catch (error) {
       console.error("Lỗi khi lưu profile:", error);
     }
@@ -1543,24 +1604,45 @@ const BayContainer: React.FC<BayContainerProps> = ({
   useEffect(() => {
     if (handeSaveProfile) {
       try {
+        console.log("20", container20);
+        console.log("firstContainer20", firstContainer20.current);
+
         const tmpPROFILE20 = findUniqueItems(
           container20,
-          firstContainer20.current ?? [] // Đảm bảo giá trị luôn là mảng
+          firstContainer20.current ?? [], // Đảm bảo giá trị luôn là mảng,
+          [
+            "nCD",
+            "shipCD",
+            "cBay",
+            "cLoai",
+            "cRow",
+            "cTier",
+            "position",
+            "poDischarge",
+          ]
         );
+        console.log("tmpPROFILE20", tmpPROFILE20);
 
         const tmpPROFILE40 = findUniqueItems(
           container40,
-          firstContainer40.current ?? []
+          firstContainer40.current ?? [],
+          [
+            "nCD",
+            "shipCD",
+            "cBay",
+            "cLoai",
+            "cRow",
+            "cTier",
+            "position",
+            "poDischarge",
+          ]
         );
         const PROFILE20 = filteredProfile(tmpPROFILE20, "PROFILE20");
         const PROFILE40 = filteredProfile(tmpPROFILE40, "PROFILE40");
         saveProfile(PROFILE20, PROFILE40);
-        setContainer20([])
-        setContainer40([])
-        setContainer40DecrementedData([])
-        setContainer40IncrementedData([])
-        firstContainer40.current = null; // Gán giá trị null sau khi lưu thành công
-        firstContainer20.current = null;
+        // Gọi lại hàm getBayDesign để cập nhật dữ liệu mới
+        getBayDesign();
+
         toast.success("Lưu profile thành công!!");
         getBayDesign();
       } catch (error) {
@@ -1568,7 +1650,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
       }
       setOnSaveProfile(false);
     }
-  }, [handeSaveProfile, setOnSaveProfile, container20, container40]);
+  }, [
+    handeSaveProfile,
+    setOnSaveProfile,
+    container20,
+    container40,
+    getBayDesign,
+    saveProfile,
+  ]);
 
   // console.log("40I", container40IncrementedData);
   // console.log("40D", container40DecrementedData);
