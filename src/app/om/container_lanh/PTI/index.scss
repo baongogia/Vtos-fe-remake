@@ -1,63 +1,79 @@
 .pti-container {
+  width: 100%;
+  height: 100%;
+
+  .filter-container {
+    display: flex;
     width: 100%;
-    height: 100%;
+    gap: 12px;
+  }
 
+  .col1 {
+    display: flex;
+    flex-direction: column;
+    width: 28%;
+    gap: 12px;
+  }
+
+  .colRadio {
+    display: flex;
+    flex-direction: column;
+    width: 16%;
+    gap: 12px;
+  }
+
+  .radioGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .front-field {
+    margin-right: 12px;
+  }
+
+  .select-field {
+    height: 36px;
+  }
+
+  .ctnOperator-field {
+    margin-bottom: 12px !important;
+  }
+
+  .search-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+  }
+
+  .first-table {
+    margin-bottom: 24px;
+  }
+
+  .table-tile {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .condition-field {
+    height: 48px;
+  }
+  @media screen and (max-width: 768px) {
     .filter-container {
-        display: flex;
-        width: 100%;
-        gap: 12px;
-    }
-    
-    .col1 {
-        display: flex;
-        flex-direction: column;
-        width: 28%;
-        gap: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
     }
 
-    .colRadio {
-        display: flex;
-        flex-direction: column;
-        width: 16%;
-        gap: 12px;
+    .filter-container .col1,
+    .filter-container .colRadio {
+      flex: 1 1 45%;
     }
 
-    .radioGroup {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
+    .filter-container .btn-query {
+      flex: 0 0 100%;
+      width: 100%;
     }
-
-    .front-field {
-        margin-right: 12px;
-    }
-
-    .select-field {
-        height: 36px;
-    }
-    
-    .ctnOperator-field {
-        margin-bottom: 12px !important;
-    }
-    
-    .search-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-bottom: 12px;
-    }
-    
-    .first-table {
-        margin-bottom: 24px;
-    }
-    
-    .table-tile {
-        font-size: 20px;
-        margin-bottom: 12px;
-    }
-    
-    .condition-field {
-        height: 48px;
-    }
+  }
 }
-

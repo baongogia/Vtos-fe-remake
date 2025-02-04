@@ -1412,14 +1412,14 @@ const ProductManifest: React.FC = () => {
                 placeholder={t("search")}
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
-                style={{
-                  flexShrink: 1,
-                  minWidth: "200px",
-                  "@media (max-width: 768px)": {
-                    width: "100%", // Make full width at tablet size
-                    marginBottom: "10px", // Add spacing below search input
-                  },
-                }}
+                // style={{
+                //   // flexShrink: 1,
+                //   minWidth: "200px",
+                //   // "@media (max-width: 768px)": {
+                //   //   width: "100%", // Make full width at tablet size
+                //   //   marginBottom: "10px", // Add spacing below search input
+                //   // },
+                // }}
               />
               <div
                 style={{
@@ -1427,12 +1427,12 @@ const ProductManifest: React.FC = () => {
                   justifyContent: "flex-end",
                   gap: "12px",
                   flexWrap: "wrap",
-                  "@media (max-width: 768px)": {
-                    gap: "10px", // Space between buttons when wrapping
-                    justifyContent: "flex-start",
-                    width: "100%",
-                    marginTop: "12px",
-                  },
+                  // "@media (max-width: 768px)": {
+                  //   gap: "10px", // Space between buttons when wrapping
+                  //   justifyContent: "flex-start",
+                  //   width: "100%",
+                  //   marginTop: "12px",
+                  // },
                 }}
               >
                 <Button
@@ -1446,7 +1446,7 @@ const ProductManifest: React.FC = () => {
                     textTransform: "uppercase",
                     backgroundColor: "white",
                     color: "#5DC9EF",
-                    "@media (max-width: 768px)": { padding: "12px 14px" },
+                    // "@media (max-width: 768px)": { padding: "12px 14px" },
                   }}
                   onClick={handleExport}
                 >
@@ -1473,7 +1473,7 @@ const ProductManifest: React.FC = () => {
                       textTransform: "uppercase",
                       backgroundColor: "white",
                       color: "#5DC9EF",
-                      "@media (max-width: 768px)": { padding: "12px 14px" },
+                      // "@media (max-width: 768px)": { padding: "12px 14px" },
                     }}
                   >
                     <AiOutlineImport color="#39BF2D" size={20} />{" "}
@@ -1484,7 +1484,7 @@ const ProductManifest: React.FC = () => {
                 <div
                   style={{
                     height: "37px",
-                    "@media (max-width: 768px)": { display: "none" }, // Hide divider on tablet
+                    // "@media (max-width: 768px)": { display: "none" }, // Hide divider on tablet
                   }}
                   className="vertical-divider"
                 ></div>

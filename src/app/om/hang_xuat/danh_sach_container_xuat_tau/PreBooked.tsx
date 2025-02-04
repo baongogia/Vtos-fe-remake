@@ -12,6 +12,7 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
+import "./PreBooked.scss";
 import {
   getCntrSztpMap,
   getDeliveryMethod,
@@ -861,7 +862,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                 flexDirection: "column",
                 marginTop: "-30px",
               }}
-              className=""
+              className="form-container"
             >
               {/* Select */}
               <Form
@@ -875,7 +876,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                     display: "flex",
                     gap: "22px",
                   }}
-                  className=""
+                  className="form-sections"
                 >
                   {/* Select */}
                   <Row
@@ -886,6 +887,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                       marginTop: "12px",
                     }}
                     gutter={12}
+                    className="select-row"
                   >
                     <Col className="gutter-row" span={12}>
                       <Form.Item name="bookingNo" style={{ margin: 0 }}>
@@ -953,6 +955,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
                       width: "50%",
                     }}
                     gutter={12}
+                    className="radio-checkbox-row"
                   >
                     {[
                       {
@@ -1040,7 +1043,12 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
 
                 {/* Button */}
                 <div
-                  style={{ display: "flex", justifyContent: "space-between" }}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "10px",
+                    flexWrap: "wrap",
+                  }}
                 >
                   <InputSearch
                     placeholder={t("search")}

@@ -1,4 +1,10 @@
 .antd-form__save {
-    display: flex;
-    justify-content: flex-end;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ant-checkbox-wrapper {
+  @media (max-width: 1024px) {
+    margin-left: 15%;
+  }
 }

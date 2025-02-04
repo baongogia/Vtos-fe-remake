@@ -407,10 +407,10 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 justifyContent: "space-between",
                 gap: "12px",
                 flexWrap: "wrap",
-                "@media (max-width: 768px)": {
-                  flexDirection: "column",
-                  gap: "10px",
-                },
+                // "@media (max-width: 768px)": {
+                //   flexDirection: "column",
+                //   gap: "10px",
+                // },
               }}
               form={form}
               onFinish={onFinish}

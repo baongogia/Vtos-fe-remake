@@ -1,0 +1,19 @@
+@media (max-width: 768px) {
+  .from-quey {
+    .gutter-row {
+      margin-bottom: 12px;
+
+      // Full width form items on tablet
+      &[class*="ant-col"] {
+        max-width: 100%;
+        flex: 0 0 100%;
+      }
+    }
+
+    .query-button {
+      padding: 12px !important;
+      width: 100%;
+      margin-top: 8px;
+    }
+  }
+}

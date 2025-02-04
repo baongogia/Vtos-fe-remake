@@ -1533,7 +1533,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
                         style={{
                           border: "1px solid #d9d9d9",
                           padding: "10px",
-                          height: "85%",
+                          height: "95%",
                           borderRadius: "4px",
                         }}
                       >
@@ -1585,7 +1585,14 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
               </Form>
 
               {/* Button */}
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: "10px",
+                  flexWrap: "wrap",
+                }}
+              >
                 <InputSearch
                   placeholder={t("search")}
                   id="filter-text-boxs"
