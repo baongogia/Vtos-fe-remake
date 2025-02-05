@@ -1,0 +1,42 @@
+@media (max-width: 1024px) {
+  .from-quey {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ant-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ant-col:first-child {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  .ant-col:nth-child(2),
+  .ant-col:nth-child(3) {
+    flex: 0 0 48%;
+    max-width: 48%;
+  }
+
+  .ant-col:nth-child(3) .ant-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .ant-col:nth-child(3) .ant-checkbox-wrapper {
+    flex: 0 0 auto;
+  }
+
+  .ant-col:nth-child(4) {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}

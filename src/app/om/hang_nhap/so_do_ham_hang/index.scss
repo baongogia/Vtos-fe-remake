@@ -1,0 +1,17 @@
+@media (max-width: 768px) {
+  .button-container {
+    gap: 8px;
+    justify-content: flex-start;
+    width: 100%;
+    margin-top: 10px;
+
+    .btn-add,
+    .btn-import {
+      padding: 12px 14px;
+    }
+  }
+
+  .vertical-divider {
+    display: none;
+  }
+}

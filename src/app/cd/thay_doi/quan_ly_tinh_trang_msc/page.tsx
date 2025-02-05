@@ -22,6 +22,7 @@ import { Button, Col, Form, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/es/checkbox";
 import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
+import "./index.scss";
 import React, {
   useCallback,
   useEffect,

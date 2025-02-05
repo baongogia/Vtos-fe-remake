@@ -13,6 +13,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
+import "./index.scss";
 import {
   dtoAddSoDoHamHang,
   dtoCntrDetails,
@@ -1621,7 +1622,6 @@ const StowageBayPlan: React.FC = () => {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                gap: "10px",
                 flexWrap: "wrap",
               }}
             >
@@ -1629,10 +1629,6 @@ const StowageBayPlan: React.FC = () => {
                 placeholder={t("search")}
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
-                // style={{
-                //   flexShrink: 1,
-                //   minWidth: "200px",
-                // }}
               />
               <div
                 style={{
@@ -1640,21 +1636,14 @@ const StowageBayPlan: React.FC = () => {
                   justifyContent: "flex-end",
                   gap: "12px",
                   flexWrap: "wrap",
-                  // "@media (max-width: 768px)": {
-                  //   gap: "8px",
-                  //   justifyContent: "flex-start",
-                  //   width: "100%",
-                  //   marginTop: "12px",
-                  // },
                 }}
-                className=""
+                className="button-container"
               >
                 <Button
                   className="btn-add"
                   type="primary"
                   style={{
                     padding: "18px",
-                    // "@media (max-width: 768px)": { padding: "12px 14px" },
                     border: "1px solid #5DC9EF",
                     borderRadius: "4px",
                     fontWeight: "bold",
@@ -1689,7 +1678,6 @@ const StowageBayPlan: React.FC = () => {
                     type="primary"
                     style={{
                       padding: "18px",
-                      // "@media (max-width: 768px)": { padding: "12px 14px" },
                       border: "1px solid #5DC9EF",
                       borderRadius: "4px",
                       fontWeight: "bold",
@@ -1714,7 +1702,6 @@ const StowageBayPlan: React.FC = () => {
                 <div
                   style={{
                     height: "37px",
-                    // "@media (max-width: 768px)": { display: "none" },
                   }}
                   className="vertical-divider"
                 ></div>

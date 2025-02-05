@@ -1043,6 +1043,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
 
                 {/* Button */}
                 <div
+                  className="buttons-container"
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
