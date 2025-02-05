@@ -11,6 +11,7 @@ import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
+import "./index.scss";
 import {
   createListContainerExport,
   deleteListContainerExport,
@@ -1405,34 +1406,20 @@ const ProductManifest: React.FC = () => {
                 display: "flex",
                 justifyContent: "space-between",
                 flexWrap: "wrap",
-                gap: "10px", // Applies gap for tablet responsiveness
               }}
             >
               <InputSearch
                 placeholder={t("search")}
                 id="filter-text-box"
                 onInput={onFilterTextBoxChanged}
-                // style={{
-                //   // flexShrink: 1,
-                //   minWidth: "200px",
-                //   // "@media (max-width: 768px)": {
-                //   //   width: "100%", // Make full width at tablet size
-                //   //   marginBottom: "10px", // Add spacing below search input
-                //   // },
-                // }}
               />
               <div
+                className="button-container"
                 style={{
                   display: "flex",
                   justifyContent: "flex-end",
                   gap: "12px",
                   flexWrap: "wrap",
-                  // "@media (max-width: 768px)": {
-                  //   gap: "10px", // Space between buttons when wrapping
-                  //   justifyContent: "flex-start",
-                  //   width: "100%",
-                  //   marginTop: "12px",
-                  // },
                 }}
               >
                 <Button
@@ -1446,7 +1433,6 @@ const ProductManifest: React.FC = () => {
                     textTransform: "uppercase",
                     backgroundColor: "white",
                     color: "#5DC9EF",
-                    // "@media (max-width: 768px)": { padding: "12px 14px" },
                   }}
                   onClick={handleExport}
                 >
@@ -1473,7 +1459,6 @@ const ProductManifest: React.FC = () => {
                       textTransform: "uppercase",
                       backgroundColor: "white",
                       color: "#5DC9EF",
-                      // "@media (max-width: 768px)": { padding: "12px 14px" },
                     }}
                   >
                     <AiOutlineImport color="#39BF2D" size={20} />{" "}
@@ -1484,7 +1469,6 @@ const ProductManifest: React.FC = () => {
                 <div
                   style={{
                     height: "37px",
-                    // "@media (max-width: 768px)": { display: "none" }, // Hide divider on tablet
                   }}
                   className="vertical-divider"
                 ></div>

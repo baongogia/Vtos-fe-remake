@@ -6,7 +6,7 @@
       margin-bottom: 12px;
 
       .ant-col {
-        flex: 1 0 100%; /* Full width for smaller screens */
+        flex: 1 0 100%; 
         max-width: 100%;
         padding: 8px;
 
@@ -24,8 +24,8 @@
 
           .ant-radio-group {
             display: flex;
-            flex-wrap: wrap; /* Allow wrapping for better layout */
-            gap: 8px; /* Adjusted for better fit */
+            flex-wrap: wrap; 
+            gap: 8px; 
             width: 100%;
 
             .ant-radio-wrapper {

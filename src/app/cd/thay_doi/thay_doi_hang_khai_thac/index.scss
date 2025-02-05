@@ -1,0 +1,17 @@
+@media (max-width: 1024px) {
+  .from-quey {
+    .ant-row {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .gutter-row {
+      flex: 0 0 33.33%;
+      max-width: 33.33%;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+    .query-button {
+      width: 100%;
+    }
+  }
+}

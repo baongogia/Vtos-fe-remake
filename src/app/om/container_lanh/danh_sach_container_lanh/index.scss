@@ -1,12 +1,12 @@
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .from-quey {
     .gutter-row {
       margin-bottom: 12px;
 
       // Full width form items on tablet
       &[class*="ant-col"] {
-        max-width: 100%;
-        flex: 0 0 100%;
+        max-width: 50%;
+        flex: 0 0 50%;
       }
     }
 

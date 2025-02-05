@@ -23,6 +23,7 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import "./index.scss";
 import { toast } from "react-toastify";
 
 interface FormValues {
