@@ -14,7 +14,13 @@ import { getService, getSolution, updateService } from "@/services/berth/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Modal, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
@@ -80,7 +86,9 @@ function TrainService() {
   const fetchDataCus = useCallback(
     async (shipKey?: string, cjModeCD?: string) => {
       try {
-        const searchFilter: any = [{ key: "shipKey", type: "ilike", value: shipKey }];
+        const searchFilter: any = [
+          { key: "shipKey", type: "ilike", value: shipKey },
+        ];
         if (cjModeCD) {
           searchFilter.push({
             key: "cjModeName",
@@ -113,7 +121,9 @@ function TrainService() {
             setNoticeVesselServiceCD(formattedShip.noticeVesselServiceCD);
             setShipKey(formattedShip.shipKey);
             setDichvutauCD(formattedShip.id);
-            const resSolution = await getSolution(formattedShip.noticeVesselServiceCD);
+            const resSolution = await getSolution(
+              formattedShip.noticeVesselServiceCD
+            );
             setRowData(resSolution.data.data);
           } else {
             toast.error(mes("error.undefineCtn"));
@@ -226,10 +236,7 @@ function TrainService() {
         filter: true,
       },
     ],
-    [
-      t,
-      methodOptions,
-    ]
+    [t, methodOptions]
   );
 
   useEffect(() => {
@@ -264,7 +271,6 @@ function TrainService() {
       // Gọi API hoặc logic xử lý với giá trị shipKey
       fetchDataCus(shipKey, noticeVesselServiceCD);
       console.log(shipInforForm);
-
     } else {
       toast.error("Please enter container number");
     }
@@ -354,7 +360,9 @@ function TrainService() {
 
       // Hiển thị thông báo thành công
       if (roiCauRaPhaoBoolean && fromDate && toDate) {
-        toast.success(`Đã đăng ký rời tàu ra phao từ ngày ${formattedFromDate} tới ${formattedToDate}`);
+        toast.success(
+          `Đã đăng ký rời tàu ra phao từ ngày ${formattedFromDate} tới ${formattedToDate}`
+        );
       }
 
       // Làm mới dữ liệu sau khi lưu
@@ -422,7 +430,13 @@ function TrainService() {
                 }}
                 className=""
               >
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginBottom: "12px",
+                  }}
+                >
                   <Col span={8}>
                     <Form.Item name="shipKey" style={{ width: "100%" }}>
                       <InputShip
@@ -447,7 +461,7 @@ function TrainService() {
                         color: "#EFB008",
                         whiteSpace: "nowrap",
                         flexShrink: 0,
-                        width: "100%"
+                        width: "100%",
                       }}
                       onClick={handleQuery}
                     >
@@ -459,8 +473,21 @@ function TrainService() {
                   <h4>{t("services")}</h4>
                 </div>
 
-                <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "start" }}>
-                  <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                <div
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "start",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "12px",
+                      alignItems: "center",
+                    }}
+                  >
                     {/* <div style={{ width: "30%" }}>
                       <Form.Item name="solution">
                         <CSolutionSelect
@@ -479,7 +506,10 @@ function TrainService() {
                       </Form.Item>
                     </div>
                     <div style={{ width: "63%" }}>
-                      <Form.Item name="filterDateRange" style={{ width: "100%" }}>
+                      <Form.Item
+                        name="filterDateRange"
+                        style={{ width: "100%" }}
+                      >
                         <CRangePicker
                           placeholder={[t("fromDate"), t("toDate")]}
                           className="input-field"

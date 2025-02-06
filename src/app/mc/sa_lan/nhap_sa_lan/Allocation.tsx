@@ -12,148 +12,143 @@ import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
+import { toast } from "react-toastify";
+import { GetImportSaLan } from "@/services/mc/api";
 
-interface Allocation {
-  choose: boolean;
-  ctnSEQ: string;
-  orderNum: string;
-  ship: string;
-  shipYear: number;
-  shipVoyage: string;
-  salanCode: string;
-  salanYear: number;
-  salanVoyage: string;
-  ctnNum: string;
-  direction: string;
-  opr: string;
-  internalCode: string;
-  isoCode: string;
-  status: string;
-  imVoy: string;
-  outVoy: string;
-  arrivalDate: Date;
-  cargoWeight: number;
-  bookingNumber: string;
-  loadingPort: string;
-  pol: string;
-  pod: string;
-  cargoType: string;
-  cargoOwner: string;
-  temperature: string;
-  ventilation: string;
-  ventilationUnit: string;
-  solution: string;
-  deliveryMethod: string;
-  class: string;
-  unno: number;
-  oogTop: number;
-  oogLeft: number;
-  oogRight: number;
-  oogBack: number;
-  oogFront: number;
-  orderNote: string;
+interface AllocationProps {
+  formData: {
+    dateRange: [string | null, string | null];
+    selectedShip: any;
+    isBeforeExit: boolean;
+  };
 }
 
-const Allocation: React.FC = () => {
-  const t = useTranslations("Allocation");
-  const [isClient, setIsClient] = useState(false);
-  const [rowData] = useState<Allocation[]>(
-    Array.from({ length: 20 }, (_, index) => ({
-      choose: false,
-      ctnSEQ: `CTN_SEQ_${index + 1}`,
-      orderNum: `Order_${index + 1}`,
-      ship: `Ship ${String.fromCharCode(65 + index)}`,
-      shipYear: 2000 + index,
-      shipVoyage: `Voyage ${index + 1}`,
-      salanCode: `Salan ${index + 1}`,
-      salanYear: 2020 + index,
-      salanVoyage: `Voyage Salan ${index + 1}`,
-      ctnNum: `Container ${index + 1}`,
-      direction: "Inbound",
-      opr: `Operator ${String.fromCharCode(65 + index)}`,
-      internalCode: `Internal ${index + 1}`,
-      isoCode: `ISO ${100 + index}`,
-      status: "Active",
-      imVoy: `IM ${index + 1}`,
-      outVoy: `OUT ${index + 1}`,
-      arrivalDate: new Date(),
-      cargoWeight: 1000 + index,
-      bookingNumber: `Booking ${1000 + index}`,
-      loadingPort: `LoadingPort ${String.fromCharCode(65 + index)}`,
-      pol: `POL ${String.fromCharCode(65 + index)}`,
-      pod: `POD ${String.fromCharCode(65 + index)}`,
-      cargoType: `Type ${String.fromCharCode(65 + index)}`,
-      cargoOwner: `Owner ${String.fromCharCode(65 + index)}`,
-      temperature: "Cool",
-      ventilation: "Low",
-      ventilationUnit: "m³/h",
-      solution: "Standard",
-      deliveryMethod: "Truck",
-      class: `Class ${String.fromCharCode(65 + index)}`,
-      unno: 1000 + index,
-      oogTop: 5,
-      oogLeft: 2,
-      oogRight: 2,
-      oogBack: 3,
-      oogFront: 4,
-      orderNote: `Note ${index + 1}`,
-    }))
-  );
-
+const Allocation: React.FC<AllocationProps> = ({ formData }) => {
+  console.log("formData:", formData);
   const gridRef = useRef<AgGridReact>(null);
+  const t = useTranslations("Allocation");
+  const mes = useTranslations("HandleNotion");
+  const isActionRef = useRef("");
+  const selectedShipKey = formData.selectedShip;
+  const [isClient, setIsClient] = useState(false);
+  const [rowData, setRowData] = useState([]);
+  const prevFormDataRef = useRef<AllocationProps["formData"] | null>(null);
+
+  const fetchDataCus = useCallback(async () => {
+    if (!selectedShipKey) {
+      if (!toast.isActive("selectShipFirst")) {
+        toast.warning(mes("warning.selectShipFirst"), {
+          toastId: "selectShipFirst",
+        });
+      }
+      return;
+    }
+    try {
+      const searchFilter: any = [];
+      if (selectedShipKey?.shipKey)
+        searchFilter.push({
+          key: "shipKey",
+          type: "ilike",
+          value: selectedShipKey?.shipKey,
+        });
+      const res = await GetImportSaLan(
+        searchFilter,
+        formData.dateRange[0] ?? "",
+        formData.dateRange[1] ?? "",
+        formData.isBeforeExit
+      );
+      const allData = res.data.data;
+      setRowData(allData);
+
+      if (isActionRef.current !== "action") {
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+      }
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  }, [selectedShipKey, mes, formData]);
+
+  useEffect(() => {
+    if (!formData) return;
+    if (
+      prevFormDataRef.current &&
+      JSON.stringify(prevFormDataRef.current) === JSON.stringify(formData)
+    ) {
+      return;
+    }
+    prevFormDataRef.current = formData;
+    fetchDataCus();
+  }, [formData]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "choose", headerName: t("choose"), editable: true },
-      { field: "ctnSEQ", headerName: t("ctnSEQ"), editable: true },
-      { field: "orderNum", headerName: t("orderNum"), editable: true },
-      { field: "ship", headerName: t("ship"), editable: true },
-      { field: "shipYear", headerName: t("shipYear"), editable: true },
-      { field: "shipVoyage", headerName: t("shipVoyage"), editable: true },
-      { field: "salanCode", headerName: t("salanCode"), editable: true },
-      { field: "salanYear", headerName: t("salanYear"), editable: true },
-      { field: "salanVoyage", headerName: t("salanVoyage"), editable: true },
-      { field: "ctnNum", headerName: t("ctnNum"), editable: true },
-      { field: "direction", headerName: t("direction"), editable: true },
-      { field: "opr", headerName: t("opr"), editable: true },
-      { field: "internalCode", headerName: t("internalCode"), editable: true },
-      { field: "isoCode", headerName: t("isoCode"), editable: true },
+      {
+        field: "",
+        headerName: t("choose"),
+        editable: true,
+        checkboxSelection: true,
+      },
+      { field: "bargeCallSeq", headerName: t("ctnSEQ"), editable: true },
+      { field: "eirNo", headerName: t("orderNum"), editable: true },
+      { field: "vesselSchedule.shipCD", headerName: t("ship"), editable: true },
+      {
+        field: "vesselSchedule.shipYear",
+        headerName: t("shipYear"),
+        editable: true,
+      },
+      {
+        field: "vesselSchedule.shipVoy",
+        headerName: t("shipVoyage"),
+        editable: true,
+      },
+      { field: "bargeCD", headerName: t("salanCode"), editable: true },
+      { field: "bargeYear", headerName: t("salanYear"), editable: true },
+      { field: "imVoy", headerName: t("salanVoyage"), editable: true },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: true },
+      { field: "cntrClass", headerName: t("direction"), editable: true },
+      { field: "oprCD", headerName: t("opr"), editable: true },
+      { field: "localSztp", headerName: t("internalCode"), editable: true },
+      { field: "isoSztp", headerName: t("isoCode"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
       { field: "imVoy", headerName: t("imVoy"), editable: true },
-      { field: "outVoy", headerName: t("outVoy"), editable: true },
-      { field: "arrivalDate", headerName: t("arrivalDate"), editable: true },
-      { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
+      { field: "exVoy", headerName: t("outVoy"), editable: true },
+      { field: "berthDate", headerName: t("arrivalDate"), editable: true },
+      { field: "cmdWeight", headerName: t("cargoWeight"), editable: true },
       {
-        field: "bookingNumber",
+        field: "bookingNo",
         headerName: t("bookingNumber"),
         editable: true,
       },
-      { field: "loadingPort", headerName: t("loadingPort"), editable: true },
-      { field: "pol", headerName: "POL", editable: true },
+      { field: "portCD", headerName: t("loadingPort"), editable: true },
+      { field: "fPod", headerName: "POL", editable: true },
       { field: "pod", headerName: "POD", editable: true },
       { field: "cargoType", headerName: t("cargoType"), editable: true },
-      { field: "cargoOwner", headerName: t("cargoOwner"), editable: true },
+      { field: "shipperName", headerName: t("cargoOwner"), editable: true },
       { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "ventilation", headerName: t("ventilation"), editable: true },
+      { field: "vent", headerName: t("ventilation"), editable: true },
       {
-        field: "ventilationUnit",
+        field: "ventUnit",
         headerName: t("ventilationUnit"),
         editable: true,
       },
-      { field: "solution", headerName: t("solution"), editable: true },
+      { field: "cjModeCD", headerName: t("solution"), editable: true },
       {
-        field: "deliveryMethod",
+        field: "dMethodCD",
         headerName: t("deliveryMethod"),
         editable: true,
       },
       { field: "class", headerName: t("class"), editable: true },
-      { field: "unno", headerName: t("unno"), editable: true },
+      { field: "unNo", headerName: t("unno"), editable: true },
       { field: "oogTop", headerName: t("oogTop"), editable: true },
       { field: "oogLeft", headerName: t("oogLeft"), editable: true },
       { field: "oogRight", headerName: t("oogRight"), editable: true },
       { field: "oogBack", headerName: t("oogBack"), editable: true },
       { field: "oogFront", headerName: t("oogFront"), editable: true },
-      { field: "orderNote", headerName: t("orderNote"), editable: true },
+      { field: "note", headerName: t("orderNote"), editable: true },
     ],
     [t]
   );
@@ -193,16 +188,10 @@ const Allocation: React.FC = () => {
           id="filter-text-box"
           onInput={onFilterTextBoxChanged}
         />
-        {/* <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={onSave}
-              /> */}
       </div>
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
-        // onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
         maxRowsVisible={10}
         // columnFlex={1}

@@ -3062,8 +3062,8 @@
     "toDate": "Đến ngày",
     "orderDate": "Ngày lệnh",
     "activity": "Hoạt động",
-    "beforeExit": "Trước khi rời",
-    "afterExit": "Sau khi rời",
+    "beforeExit": "Đã giao",
+    "afterExit": "Chưa giao",
     "query": "Truy Vấn"
   },
   "BargeImport": {
@@ -3073,8 +3073,8 @@
     "toDate": "Đến ngày",
     "orderDate": "Ngày lệnh",
     "activity": "Hoạt động",
-    "beforeExit": "Trước khi rời",
-    "afterExit": "Sau khi rời",
+    "beforeExit": "Đã giao",
+    "afterExit": "Chưa giao",
     "query": "Truy Vấn"
   },
   "Allocation": {
