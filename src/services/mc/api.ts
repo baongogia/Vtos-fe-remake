@@ -29,10 +29,10 @@ export const getEquipment = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/mc/equipment?${queryString}`);
 };
 
-  export const getAssignedEquipmentAreas = (block: string, equNo: string) => {
-    const url = `/v1/mc/bay-header-by-block?block=${block}&equNo=${equNo}`;
-    return api.get(url);
-  };
+export const getAssignedEquipmentAreas = (block: string, equNo: string) => {
+  const url = `/v1/mc/bay-header-by-block?block=${block}&equNo=${equNo}`;
+  return api.get(url);
+};
 
 // Cấu hình bãi
 export const getYardConfig = (searchFilter: SearchFilter[] = []) => {
@@ -52,4 +52,26 @@ export const getTableGanDauKeoTab1 = () => {
 //get list truck
 export const getTableGanDauKeoTab2 = () => {
   return api.get(`/v1/mc/list-truck`);
+};
+
+// Import sa lan
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const GetImportSaLan = (
+  searchFilter = [],
+  fromDate: string,
+  toDate: string,
+  delivered: boolean
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/nhap-sa-lan${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  if (delivered !== undefined) {
+    url += `&delivered=${delivered}`;
+  }
+  return api.get(url);
 };
