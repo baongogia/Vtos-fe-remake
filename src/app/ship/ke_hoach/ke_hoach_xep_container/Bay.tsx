@@ -41,6 +41,7 @@ import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
 import { findUniqueItems } from "@/utils/client/findUniqueItems";
 import { addGCWork } from "@/model/om/GC_WORK/gcWork";
+import { BsSnow2 } from "react-icons/bs";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -140,7 +141,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
       type: typeof DECK | typeof HOLD
     ) => {
       // Logic kéo chuột
-      if (selectedAction === "Profile" && selectedBlock !== null) {
+      if (
+        (selectedAction === "Profile" || selectedAction === "RF"|| selectedAction === "45") &&
+        selectedBlock !== null
+      ) {
         setIsDragging(true);
         setDragStart({ bay, tier, row, type });
         setTemporarySelection([{ bay, tier, row, type }]); // Khởi tạo vùng tạm
@@ -207,7 +211,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     if (
       isDragging &&
       dragStart &&
-      selectedAction === "Profile" &&
+      (selectedAction === "Profile" || selectedAction === "RF"|| selectedAction === "RF") &&
       selectedBlock !== null
     ) {
       setIsDragging(false);
@@ -638,10 +642,22 @@ const BayContainer: React.FC<BayContainerProps> = ({
     // console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${position}`);
     // console.log("Aaaa", allBayDataGC);
 
-    const cellData = allBayDataGC.find(
-      (data) => data.cBay === bay && data.position === position
-    );
-    // console.log("Dữ liệu ô đã chọn:", cellData);
+    let cellData: any;
+    if (selectedAction === "Profile") {
+      cellData = allBayDataGC.find(
+        (data) => data.cBay === bay && data.position === position
+      );
+    } else if (selectedAction === "RF") {
+      cellData = allBayDataGC.find(
+        (data) => data.cBay === bay && data.position === position
+      );
+
+      if (cellData) {
+        cellData.cntRf = true;
+      }
+    }
+
+    console.log("Dữ liệu ô đã chọn:", cellData);
     if (cellData) {
       const { cRow, cTier, cLoai } = cellData;
       // Nếu cLoai là "block", không cho phép thao tác
@@ -664,7 +680,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
             item.cRow === cRow && item.cTier === cTier && item.cBay === bay
         );
         const isoSztpValue = rowSelected[counterCnter]?.isoSztp; // Lấy giá trị isoSztp
-        console.log(isoSztpValue);
         const targetValues: any = {
           cBay: foundItem?.cBay,
           cRow: foundItem?.cRow,
@@ -1944,6 +1959,22 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                             color: "black",
                                                             position:
                                                               "absolute",
+                                                            bottom: "1px",
+                                                            right: "25px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.cntRf
+                                                            ? (<BsSnow2 size={10} color="#82b3f3" />)
+                                                            : ""}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
                                                             top: "20px",
                                                             left: "2px",
                                                             fontSize: "8px",
@@ -2053,6 +2084,22 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                           }}
                                                         >
                                                           {item.cntrNo}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                              bottom: "1px",
+                                                            right: "25px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.cntRf
+                                                            ? (<BsSnow2 size={10} color="#82b3f3" />)
+                                                            : ""}
                                                         </div>
                                                         <div
                                                           style={{
@@ -2383,6 +2430,22 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       {item.cntrNo}
                                                     </div>
                                                     <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                              bottom: "1px",
+                                                            right: "25px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.cntRf
+                                                            ? (<BsSnow2 size={10} color="#82b3f3" />)
+                                                            : ""}
+                                                        </div>
+                                                    <div
                                                       style={{
                                                         color: "black",
                                                         position: "absolute",
@@ -2490,6 +2553,22 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                     >
                                                       {item.cntrNo}
                                                     </div>
+                                                    <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                              bottom: "1px",
+                                                            right: "25px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.cntRf
+                                                            ? (<BsSnow2 size={10} color="#82b3f3" />)
+                                                            : ""}
+                                                        </div>
                                                     <div
                                                       style={{
                                                         color: "black",

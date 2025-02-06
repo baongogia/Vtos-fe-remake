@@ -1,0 +1,15 @@
+.main-container {
+  display: flex;
+  border: 1px solid black;
+  justify-content: center;
+  align-items: center;
+  height: auto;
+  margin-bottom: 20px;
+  &__blockName {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    font-weight: bold;
+  }
+}
