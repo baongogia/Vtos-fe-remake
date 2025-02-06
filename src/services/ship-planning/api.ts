@@ -3,6 +3,7 @@ import api from "@/config/axios";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
+import { dtoExportContainer } from '@/model/ship/ke-hoach/ExportContainer';
 
 // Thiết lập quy luật
 export const getShipRule = (searchFilter: SearchFilter[] = []) => {
@@ -210,6 +211,10 @@ export const getListCntrExport = (
     url += `&isoSztp=${isoSztp}`;
   }
   return api.get(url);
+};
+
+export const updateListCntrExport = (id: string, data: dtoExportContainer) => {
+  return api.put(`/v1/shipPlanning/cap-nhat-ds-cont-xuat-tau/${id}`, data);
 };
 
 //get outBound

@@ -165,9 +165,9 @@ const CMC: React.FC = () => {
     }));
   };
 
-  const columnDefs: ColDef[] = useMemo(
+  const columnDefsIM: ColDef[] = useMemo(
     () => [
-      { field: "cVBay", headerName: "V-Bay", editable: true },
+      { field: "cVBay", headerName: "V-Bay", editable: true }, 
       { field: "cVRow", headerName: "V-Row", editable: true },
       { field: "cVTier", headerName: "V-Tier", editable: true },
       //ko biet truong
@@ -204,6 +204,8 @@ const CMC: React.FC = () => {
     ],
     [t]
   );
+
+
 
   useEffect(() => {
     if (gridRef.current) {
@@ -429,7 +431,7 @@ const CMC: React.FC = () => {
 
             <AgGridComponent
               rowData={rowData}
-              columnDefs={columnDefs}
+              columnDefs={columnDefsIM}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}

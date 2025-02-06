@@ -5,11 +5,14 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { dtoExportContainer } from "@/model/ship/ke-hoach/ExportContainer";
 import {
   getBay,
   getListCntrExport,
   getRow,
   getTier,
+  updateListCntrExport,
 } from "@/services/ship-planning/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -19,18 +22,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import "./index.scss";
 
-interface exportContainer {
-  containerNo: string;
-  bay: string;
-  row: string;
-  tier: string;
-  unloadPort: string;
-  isoSize: string;
-  productType: string;
-  containerSeq: string;
-  yardPosition: string;
-}
 interface FormValues {
   bay: string;
   row: string;
@@ -42,8 +35,8 @@ function UpdateListContainerExport() {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UpdateListContainerExport");
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<exportContainer[]>([]);
-  const [rowData, setRowData] = useState<exportContainer[]>([]);
+  const [editedRows, setEditedRows] = useState<dtoExportContainer[]>([]);
+  const [rowData, setRowData] = useState<dtoExportContainer[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
@@ -53,6 +46,13 @@ function UpdateListContainerExport() {
   const [rowFilter, setRowFilter] = useState<any[]>([]);
   const [tierFilter, setTierFilter] = useState<any[]>([]);
   const [form] = Form.useForm();
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
+  const [bay, setBay] = useState("");
+  const [row, setRow] = useState("");
+  const [tier, setTier] = useState("");
+  const [isoSztp, setIsoSztp] = useState("");
+  const [shipKey, setShipKey] = useState("");
+
   const fetchDataFilter = async () => {
     try {
       if (!shipData?.shipCD) return;
@@ -111,6 +111,8 @@ function UpdateListContainerExport() {
       );
       const allData = res.data.data;
       setRowData(allData);
+      setShipKey(shipKey);
+
       if (isActionRef.current !== "action") {
         if (allData.length <= 0) {
           toast.warning(mes("nofind")); // Không tìm thấy
@@ -126,6 +128,10 @@ function UpdateListContainerExport() {
   const onFinish = (value: FormValues) => {
     isActionRef.current = "";
     form.setFieldsValue({ shipKey: shipData?.shipKey });
+    setBay(value.bay);
+    setRow(value.row);
+    setTier(value.tier);
+    setIsoSztp(value.isoSztp);
     fetchListCntrExport(
       shipData?.shipKey || "",
       value.bay,
@@ -144,25 +150,108 @@ function UpdateListContainerExport() {
     setIsClient(true);
   }, []);
 
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.containerNo === event.data.containerNo
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.containerNo === event.data.containerNo ? { ...event.data } : row
+  const onCellValueChanged = useCallback(
+    (event: CellValueChangedEvent) => {
+      const { newValue } = event;
+      const id = event.data.id; // Lấy id của dòng
+      const fieldName: any = event.colDef.field; // Tên trường
+      
+      // Cập nhật mảng changedValues
+      setChangedValues((prevChangedValues) => {
+        if (!id) {
+          return prevChangedValues;
+        }
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
         );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
 
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("allEditedRows", editedRows);
-    message.success(t("dataSaved"));
-  }, [editedRows, t]);
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
+            data: {
+              ...updatedChangedValues[existingItemIndex].data,
+              [fieldName]: newValue,
+            },
+          };
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
+        }
+      });
+
+      setEditedRows((prev) => {
+        const updatedRows = prev.filter((row) => row.id !== id);
+        updatedRows.push({ ...event.data, [fieldName]: newValue });
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({
+            force: true,
+            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+          });
+        }
+        return updatedRows;
+      });
+    },
+    []
+  );
+
+
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      try {
+        // // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+        // const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        // if (invalidRows.length > 0) {
+        //   // Đánh dấu lỗi cho các dòng không hợp lệ
+        //   setRowData((prevRowData) =>
+        //     prevRowData.map((row) =>
+        //       invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+        //         ? { ...row, isError: true, isSaved: false }
+        //         : row
+        //     )
+        //   );
+        //   return; // Dừng lại nếu có lỗi
+        // }
+  
+        // Xử lý cập nhật các hàng đã có
+        if (changedValues.length > 0) {
+          await Promise.all(
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+              };
+              await updateListCntrExport(row.id, updateData);
+            })
+          );
+          toast.success(
+            mes("success.customersUpdated", { count: changedValues.length })
+          );
+        }
+  
+        // Sau khi lưu thành công, đặt lại cờ cho các dòng
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some((editedRow) => editedRow.cntrNo === row.cntrNo)
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+        fetchListCntrExport(shipKey, bay, row, tier, isoSztp);
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        toast.error(mes("error.processingRows", { error: errorMessage }));
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
+    }
+  }, [editedRows, mes, changedValues]);
+  
 
   const addRow = useCallback(() => {
     setIsModalVisible(true);
@@ -170,18 +259,21 @@ function UpdateListContainerExport() {
 
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
-      const newRows: exportContainer[] = [];
+      const newRows: dtoExportContainer[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          containerNo: "",
-          bay: "",
-          row: "",
-          tier: "",
-          unloadPort: "",
-          isoSize: "",
-          productType: "",
-          containerSeq: "",
-          yardPosition: "",
+          cntrNo: "",
+          cVBay: "",
+          cVRow: "",
+          cVTier: "",
+          poDischarge: "",
+          isoSztp: "",
+          cargoType: "",
+          cntrSeq: 0,
+          viTriBai: "",
+          code: "",
+          shipKey: "",
+          cntrClass: "",
         });
       }
       setRowData((prev) => [...prev, ...newRows]);
@@ -216,7 +308,7 @@ function UpdateListContainerExport() {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div className="updateListContainerExport-area">
       <Modal
         title={t("addRows")}
         visible={isModalVisible}
