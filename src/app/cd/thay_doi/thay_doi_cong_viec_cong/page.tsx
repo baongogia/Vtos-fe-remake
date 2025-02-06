@@ -329,7 +329,7 @@ const VesselOperationChange: React.FC = () => {
         content1={
           <div
             style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-            className=""
+            className="header"
           >
             <Form
               form={form}

@@ -1,0 +1,63 @@
+@media (max-width: 1024px) {
+  .from-quey {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Reduce overall form spacing slightly */
+  }
+
+  .from-quey > div {
+    flex-wrap: wrap;
+    display: flex;
+    justify-content: space-between;
+    row-gap: 8px; /* Ensures equal spacing between rows */
+    column-gap: 8px; /* Controls spacing between items in a row */
+    align-items: center;
+  }
+
+  .gutter-row {
+    width: 48% !important;
+  }
+
+  .gutter-row:nth-child(6) {
+    width: 48% !important;
+  }
+
+  .btn-query {
+    width: 100% !important;
+    padding: 12px !important;
+    font-size: 14px !important;
+  }
+
+  .search-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 48% !important;
+  }
+
+  .search-container button {
+    flex-grow: 1;
+    max-width: 70%;
+  }
+
+  .search-container span {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* ✅ Fix Checkbox & Label Alignment */
+  .gutter-row .ant-checkbox-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
+  .gutter-row input[type="checkbox"] {
+    position: relative;
+    top: 3px;
+  }
+
+  .gutter-row .ant-checkbox + span {
+    position: relative;
+    top: 9px;
+  }
+}

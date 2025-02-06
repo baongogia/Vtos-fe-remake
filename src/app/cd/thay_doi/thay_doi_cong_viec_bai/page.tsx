@@ -14,6 +14,7 @@ import SearchContainer from "@/components/SearchContainer";
 import { dtoYardOperation } from "@/model/cd/thay_doi/yardOperation";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { getYardOperation, updateYardOperation } from "@/services/cd/api";
+import "./index.scss";
 import {
   getEquipment,
   getFPODTable,
@@ -424,17 +425,17 @@ const YardOperationChange: React.FC = () => {
   }, [editedRows, t, changedValues]);
 
   const [outGateDate, setOutGateDate] = useState({
-      createdAt: false,
-    });
-  
-    const handleDateChange = (key: keyof typeof outGateDate) => {
-      if (key === "createdAt") {
-        const allSelected = !outGateDate.createdAt;
-        setOutGateDate({
-          createdAt: allSelected,
-        });
-      }
-    };
+    createdAt: false,
+  });
+
+  const handleDateChange = (key: keyof typeof outGateDate) => {
+    if (key === "createdAt") {
+      const allSelected = !outGateDate.createdAt;
+      setOutGateDate({
+        createdAt: allSelected,
+      });
+    }
+  };
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -485,10 +486,12 @@ const YardOperationChange: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" style={{ width: "21%" }}>
-                  <Form.Item name="date" style={{ margin: 0 }}
+                  <Form.Item
+                    name="date"
+                    style={{ margin: 0 }}
                     initialValue={[
                       moment().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
-                      moment().endOf("day"),   // Giá trị mặc định: 23:59 ngày hiện tại
+                      moment().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
                     ]}
                   >
                     <CRangePicker

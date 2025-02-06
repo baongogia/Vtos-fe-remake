@@ -18,6 +18,7 @@ import { RadioChangeEvent } from "antd/lib";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import "./index.scss";
 import { toast } from "react-toastify";
 
 const ContainerInternalNote: React.FC = () => {

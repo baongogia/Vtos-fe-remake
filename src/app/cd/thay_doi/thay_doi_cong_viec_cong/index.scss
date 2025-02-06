@@ -1,3 +1,50 @@
 .ant-form-item {
-    margin-bottom: 0px !important;
+  margin-bottom: 0px !important;
+}
+
+@media (max-width: 1024px) {
+  .from-quey {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .from-quey > div {
+    flex-wrap: wrap;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .gutter-row {
+    width: 48% !important;
+  }
+
+  .gutter-row:nth-child(6) {
+    width: 48% !important;
+  }
+
+  .btn-query {
+    width: 100% !important;
+    padding: 12px !important;
+    font-size: 14px !important;
+  }
+
+  .search-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 48% !important;
+  }
+
+  .search-container button {
+    flex-grow: 1;
+    max-width: 70%;
+  }
+
+  .search-container span {
+    display: inline-block;
+    white-space: nowrap;
+  }
 }
