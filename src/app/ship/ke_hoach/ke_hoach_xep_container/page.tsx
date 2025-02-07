@@ -930,7 +930,7 @@ export default function ContainerLoadingPlan() {
         className={`${select_block}`}
       >
         {title}
-        {selectedAction === "Profile" && isSelected && (
+        {(selectedAction === "Profile" || selectedAction === "RF")&& isSelected && (
           <>
             <span className="top"></span>
             <span className="left"></span>
