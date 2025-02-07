@@ -13,7 +13,12 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
 import { toast } from "react-toastify";
-import { GetImportSaLan } from "@/services/mc/api";
+import {
+  deteleAllocation,
+  GetImportSaLan,
+  updateAllocation,
+} from "@/services/mc/api";
+import ActionButtons from "@/components/action-button";
 
 interface AllocationProps {
   formData: {
@@ -24,9 +29,8 @@ interface AllocationProps {
 }
 
 const Allocation: React.FC<AllocationProps> = ({ formData }) => {
-  console.log("formData:", formData);
-  const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("Allocation");
+  const gridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
   const isActionRef = useRef("");
   const selectedShipKey = formData.selectedShip;
@@ -34,6 +38,7 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
   const [rowData, setRowData] = useState([]);
   const prevFormDataRef = useRef<AllocationProps["formData"] | null>(null);
 
+  // Get data from API
   const fetchDataCus = useCallback(async () => {
     if (!selectedShipKey) {
       if (!toast.isActive("selectShipFirst")) {
@@ -169,9 +174,70 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+
+  const handleDelete = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            await deteleAllocation(data.id);
+          }
+        }
+        isActionRef.current = "action";
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [rowData, mes]);
+
+  const handleSave = useCallback(async () => {
+    if (formData.isBeforeExit) {
+      mes("error.updateInfor");
+      return;
+    }
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            await updateAllocation(data.id);
+          }
+        }
+        isActionRef.current = "action";
+        setRowData(remainingRows);
+        toast.success(mes("success.updateInfor"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.updateInfor", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelect"));
+    }
+  }, [rowData, mes]);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -188,13 +254,19 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
           id="filter-text-box"
           onInput={onFilterTextBoxChanged}
         />
+        <ActionButtons
+          hideAdd
+          onDelete={handleDelete}
+          onSave={handleSave}
+          rowSelected={rowSelected}
+        />
       </div>
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
+        onSelectionChanged={onSelectionChanged}
         gridRef={gridRef}
         maxRowsVisible={10}
-        // columnFlex={1}
       />
     </div>
   );

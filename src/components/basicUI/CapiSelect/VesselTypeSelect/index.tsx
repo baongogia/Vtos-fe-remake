@@ -112,7 +112,12 @@ const CselectVesselType: React.FC<MySelectProps> = ({
           ...vesselTypes.map((vessel, index) => ({
             key: `${vessel.vesselType}-${index}`,
             value: vessel.vesselType,
-            label: vessel.vesselType,
+            label:
+              vessel.vesselType === "V"
+                ? "Tàu"
+                : vessel.vesselType === "B"
+                ? "Sà Lan"
+                : vessel.vesselType,
           })),
         ]}
         onFocus={() => setIsFocused(true)}
