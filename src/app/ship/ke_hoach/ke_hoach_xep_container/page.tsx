@@ -520,6 +520,33 @@ export default function ContainerLoadingPlan() {
             </span>
           </div>
         </Col>
+        <Col
+          className="hover-col"
+          span={12}
+          onClick={() => {
+            setSelectedAction("HC");
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                border: "2.5px solid black",
+                fontWeight: "bold",
+              }}
+              className=""
+            >
+              HC
+            </div>
+            <span style={{ marginLeft: 8, fontSize: 20, fontWeight: 600 }}>
+              {": T"}
+            </span>
+          </div>
+        </Col>
       </Row>
     </div>
   );
@@ -692,6 +719,25 @@ export default function ContainerLoadingPlan() {
             </div>
           </Tooltip>
         );
+      case "HC":
+        return (
+          <Tooltip placement="bottomLeft" title="High">
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                border: "2.5px solid black",
+                fontWeight: "bold",
+              }}
+              className=""
+            >
+              HC
+            </div>
+          </Tooltip>
+        );
       case "45":
         return (
           <Tooltip placement="bottomLeft" title="Container 45">
@@ -753,6 +799,9 @@ export default function ContainerLoadingPlan() {
           break;
         case "R":
           setSelectedAction((prev) => (prev === "RF" ? null : "RF"));
+          break;
+        case "T":
+          setSelectedAction((prev) => (prev === "HC" ? null : "HC"));
           break;
         default:
           break;
@@ -930,14 +979,19 @@ export default function ContainerLoadingPlan() {
         className={`${select_block}`}
       >
         {title}
-        {(selectedAction === "Profile" || selectedAction === "RF")&& isSelected && (
-          <>
-            <span className="top"></span>
-            <span className="left"></span>
-            <span className="bottom"></span>
-            <span className="right"></span>
-          </>
-        )}
+        {(selectedAction === "Profile" ||
+          selectedAction === "RF" ||
+          selectedAction === "DG" ||
+          selectedAction === "45" ||
+          selectedAction === "HC") &&
+          isSelected && (
+            <>
+              <span className="top"></span>
+              <span className="left"></span>
+              <span className="bottom"></span>
+              <span className="right"></span>
+            </>
+          )}
       </div>
     );
   };
