@@ -19,6 +19,17 @@ interface ContainerBlock {
   colSpan?: number;
   isNamHam?: boolean;
 }
+
+interface BayHatch {
+  deck: string;
+  hold: string;
+}
+
+interface BayDesign {
+  maxBay: string;
+  bayHatch: BayHatch[];
+}
+
 interface TimeSlot {
   time: string;
   containers: ContainerBlock[];
@@ -57,6 +68,22 @@ function CraneAllocation() {
       children: <Unallocation />,
     },
   ];
+
+  const bayHatch: BayHatch[] = [
+    { deck: "5", hold: "6" },
+    { deck: "5", hold: "6" },
+    { deck: "5", hold: "6" },
+    { deck: "5", hold: "6" },
+    { deck: "5", hold: "6" },
+    { deck: "5", hold: "6" },
+    { deck: "5", hold: "5" },
+    { deck: "5", hold: "4" },
+  ];
+
+  const bayDesign: BayDesign = {
+    maxBay: "31",
+    bayHatch: bayHatch
+  }
 
   const data: TimeSlot[] = [
     {
@@ -146,6 +173,7 @@ function CraneAllocation() {
               borderRadius: "8px",
               padding: "24px 0px",
               gap: "24px",
+              overflow: "auto",
             }}
           >
             <div
@@ -170,13 +198,25 @@ function CraneAllocation() {
                     marginBottom: "12px",
                   }}
                 >
-                  <NumberBox number1="01" number2="02" number3="03" />
+                  {Array.from({ length: Math.floor(parseInt(bayDesign.maxBay, 10) / 2) }).map((_, index) => {
+                    const number2 = (index + 1) * 2;
+                    return (
+                      <NumberBox
+                        key={number2}
+                        number1={String(number2 - 1).padStart(2, "0")}
+                        number2={String(number2).padStart(2, "0")}
+                        number3={String(number2 + 1).padStart(2, "0")}
+                      />
+                    );
+                  })}
+
+                  {/* <NumberBox number1="01" number2="02" number3="03" />
                   <NumberBox number1="05" number2="06" number3="07" />
                   <NumberBox number1="09" number2="10" number3="11" />
                   <NumberBox number1="13" number2="14" number3="15" />
                   <NumberBox number1="17" number2="18" number3="19" />
                   <NumberBox number1="21" number2="22" number3="23" />
-                  <NumberBox number1="25" number2="26" number3="27" />
+                  <NumberBox number1="25" number2="26" number3="27" /> */}
                 </div>
                 {Array.from({ length: 5 }).map((_, rowIndex) => (
                   <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
@@ -244,7 +284,7 @@ function CraneAllocation() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "24px"
+                  gap: "12px"
                 }}
               >
                 <div
@@ -255,7 +295,7 @@ function CraneAllocation() {
                     gap: "24px"
                   }}
                 >
-                  <h1 style={{color: "red"}}>IM</h1>
+                  <h3 style={{ color: "blue" }}>IM</h3>
                   <div>
                     {Array.from({ length: 2 }).map((_, rowIndex) => (
                       <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
@@ -270,29 +310,28 @@ function CraneAllocation() {
                               key={`div-${rowIndex}-${colIndex}`}
                             >
                               <div style={{
-  position: "absolute",
-  top: "0",
-  left: "0",
-  width: "100%",
-  height: "100%"
-}}>
-  <div style={{
-    position: "absolute",
-    width: "100%", // Using pythagoras to ensure line reaches corners
-    height: "1px",
-    backgroundColor: "black",
-    transform: "rotate(16deg)",
-    transformOrigin: "2px -1px"
-  }}></div>
-  <div style={{
-    position: "absolute",
-    width: "100%",
-    height: "1px",
-    backgroundColor: "black",
-    transform: "rotate(-16deg)",
-    transformOrigin: "95% 16px"
-  }}></div>
-</div>
+                                top: "0",
+                                left: "0",
+                                width: "100%",
+                                height: "100%"
+                              }}>
+                                <div style={{
+                                  position: "absolute",
+                                  width: "100%", // Using pythagoras to ensure line reaches corners
+                                  height: "1px",
+                                  backgroundColor: "black",
+                                  transform: "rotate(16deg)",
+                                  transformOrigin: "2px -1px"
+                                }}></div>
+                                <div style={{
+                                  position: "absolute",
+                                  width: "100%",
+                                  height: "1px",
+                                  backgroundColor: "black",
+                                  transform: "rotate(-16deg)",
+                                  transformOrigin: "95% 16px"
+                                }}></div>
+                              </div>
                               {/* {`div-${rowIndex}-${colIndex}`} */}
                             </div>
                           </Col>
@@ -309,7 +348,7 @@ function CraneAllocation() {
                     gap: "24px"
                   }}
                 >
-                  <h1 style={{color: ""}}>EX</h1>
+                  <h3 style={{ color: "red" }}>EX</h3>
                   <div>
                     {Array.from({ length: 2 }).map((_, rowIndex) => (
                       <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
@@ -323,7 +362,152 @@ function CraneAllocation() {
                               }}
                               key={`div-${rowIndex}-${colIndex}`}
                             >
-                              
+                              <div style={{
+                                top: "0",
+                                left: "0",
+                                width: "100%",
+                                height: "100%"
+                              }}>
+                                <div style={{
+                                  position: "absolute",
+                                  width: "100%", // Using pythagoras to ensure line reaches corners
+                                  height: "1px",
+                                  backgroundColor: "black",
+                                  transform: "rotate(16deg)",
+                                  transformOrigin: "2px -1px"
+                                }}></div>
+                                <div style={{
+                                  position: "absolute",
+                                  width: "100%",
+                                  height: "1px",
+                                  backgroundColor: "black",
+                                  transform: "rotate(-16deg)",
+                                  transformOrigin: "95% 16px"
+                                }}></div>
+                              </div>
+                              {/* {`div-${rowIndex}-${colIndex}`} */}
+                            </div>
+                          </Col>
+                        ))}
+                      </Row>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: "24px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "12px"
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    backgroundColor: "#DDDDDD",
+                    padding: "12px 24px",
+                    gap: "24px"
+                  }}
+                >
+                  <p style={{ color: "blue" }}>IM <br /> Qty</p>
+                  <div>
+                    {Array.from({ length: 2 }).map((_, rowIndex) => (
+                      <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
+                        {Array.from({ length: 7 }).map((_, colIndex) => (
+                          <Col key={`col-${rowIndex}-${colIndex}`}>
+                            <div
+                              style={{
+                                width: "100px",
+                                height: "30px",
+                                border: "1.4px solid black",
+                              }}
+                              key={`div-${rowIndex}-${colIndex}`}
+                            >
+                              <div style={{
+                                top: "0",
+                                left: "0",
+                                width: "100%",
+                                height: "100%"
+                              }}>
+                                <div style={{
+                                  position: "absolute",
+                                  width: "100%", // Using pythagoras to ensure line reaches corners
+                                  height: "1px",
+                                  backgroundColor: "black",
+                                  transform: "rotate(16deg)",
+                                  transformOrigin: "2px -1px"
+                                }}></div>
+                                <div style={{
+                                  position: "absolute",
+                                  width: "100%",
+                                  height: "1px",
+                                  backgroundColor: "black",
+                                  transform: "rotate(-16deg)",
+                                  transformOrigin: "95% 16px"
+                                }}></div>
+                              </div>
+                              {/* {`div-${rowIndex}-${colIndex}`} */}
+                            </div>
+                          </Col>
+                        ))}
+                      </Row>
+                    ))}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    backgroundColor: "#DDDDDD",
+                    padding: "12px 24px",
+                    gap: "24px"
+                  }}
+                >
+                  <p style={{ color: "red" }}>EX <br /> Qty</p>
+                  <div>
+                    {Array.from({ length: 2 }).map((_, rowIndex) => (
+                      <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
+                        {Array.from({ length: 7 }).map((_, colIndex) => (
+                          <Col key={`col-${rowIndex}-${colIndex}`}>
+                            <div
+                              style={{
+                                width: "100px",
+                                height: "30px",
+                                border: "1.4px solid black",
+                              }}
+                              key={`div-${rowIndex}-${colIndex}`}
+                            >
+                              <div style={{
+                                top: "0",
+                                left: "0",
+                                width: "100%",
+                                height: "100%"
+                              }}>
+                                <div style={{
+                                  position: "absolute",
+                                  width: "100%", // Using pythagoras to ensure line reaches corners
+                                  height: "1px",
+                                  backgroundColor: "black",
+                                  transform: "rotate(16deg)",
+                                  transformOrigin: "2px -1px"
+                                }}></div>
+                                <div style={{
+                                  position: "absolute",
+                                  width: "100%",
+                                  height: "1px",
+                                  backgroundColor: "black",
+                                  transform: "rotate(-16deg)",
+                                  transformOrigin: "95% 16px"
+                                }}></div>
+                              </div>
                               {/* {`div-${rowIndex}-${colIndex}`} */}
                             </div>
                           </Col>
