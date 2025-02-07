@@ -95,6 +95,50 @@ $speed: 5s;
 $borderColor: #555;
 $bgColor: rgba(29, 165, 186, 0.5);
 
+// .title-his {
+//   font-family: "CoreCircus", sans-serif;
+//   text-transform: uppercase;
+//   font-size: 8vw;
+//   text-align: center;
+//   line-height: 1;
+//   margin: 0;
+//   top: 51%;
+//   left: 50%;
+//   transform: translate(-50%, -50%);
+//   position: absolute;
+//   color: $color1;
+//   text-shadow: 1px 0px 0px $color2, 0px 1px 0px $color2, 2px 1px 0px $color2,
+//     1px 2px 0px $color2, 3px 2px 0px $color2, 2px 3px 0px $color2,
+//     4px 3px 0px $color2, 3px 4px 0px $color2, 5px 4px 0px $color2,
+//     4px 5px 0px $color2, 6px 5px 0px $color2, 5px 6px 0px $color2,
+//     7px 6px 0px $color2, 6px 7px 0px $color2, 8px 7px 0px $color4,
+//     7px 8px 0px $color4, 9px 8px 0px $color4, 8px 9px 0px $color4,
+//     10px 9px 0px $color4, 9px 10px 0px $color4, 11px 10px 0px $color4,
+//     10px 11px 0px $color4;
+//   &:before,
+//   &:after {
+//     content: attr(data-heading);
+//     position: absolute;
+//     overflow: hidden;
+//     left: 0;
+//     top: 0;
+//   }
+//   &:before {
+//     color: $color3;
+//     width: 100%;
+//     z-index: 5;
+//     font-family: "CoreCircus2DIn";
+//     font-weight: normal;
+//   }
+//   &:after {
+//     z-index: -1;
+//     text-shadow: -1px -1px 0 $color3, 1px -1px 0 $color3, -1px 1px 0 $color3,
+//       1px 1px 0 $color3, -3px 3px 2px #6c9d9e, -5px 5px 2px #6c9d9e,
+//       -7px 7px 2px #6c9d9e, -8px 8px 2px #6c9d9e, -9px 9px 2px #6c9d9e,
+//       -11px 11px 2px #6c9d9e;
+//   }
+// }
+
 .title-his {
   font-family: "CoreCircus", sans-serif;
   text-transform: uppercase;
@@ -106,15 +150,15 @@ $bgColor: rgba(29, 165, 186, 0.5);
   left: 50%;
   transform: translate(-50%, -50%);
   position: absolute;
-  color: $color1;
-  text-shadow: 1px 0px 0px $color2, 0px 1px 0px $color2, 2px 1px 0px $color2,
-    1px 2px 0px $color2, 3px 2px 0px $color2, 2px 3px 0px $color2,
-    4px 3px 0px $color2, 3px 4px 0px $color2, 5px 4px 0px $color2,
-    4px 5px 0px $color2, 6px 5px 0px $color2, 5px 6px 0px $color2,
-    7px 6px 0px $color2, 6px 7px 0px $color2, 8px 7px 0px $color4,
-    7px 8px 0px $color4, 9px 8px 0px $color4, 8px 9px 0px $color4,
-    10px 9px 0px $color4, 9px 10px 0px $color4, 11px 10px 0px $color4,
-    10px 11px 0px $color4;
+  color: #61c0c8;
+  text-shadow: 1px 0px 0px #67c2c5, 0px 1px 0px #67c2c5, 2px 1px 0px #67c2c5,
+    1px 2px 0px #67c2c5, 3px 2px 0px #67c2c5, 2px 3px 0px #67c2c5,
+    4px 3px 0px #67c2c5, 3px 4px 0px #67c2c5, 5px 4px 0px #67c2c5,
+    4px 5px 0px #67c2c5, 6px 5px 0px #67c2c5, 5px 6px 0px #67c2c5,
+    7px 6px 0px #67c2c5, 6px 7px 0px #67c2c5, 8px 7px 0px #aff1f9,
+    7px 8px 0px #aff1f9, 9px 8px 0px #aff1f9, 8px 9px 0px #aff1f9,
+    10px 9px 0px #aff1f9, 9px 10px 0px #aff1f9, 11px 10px 0px #aff1f9,
+    10px 11px 0px #aff1f9;
   &:before,
   &:after {
     content: attr(data-heading);
@@ -124,7 +168,7 @@ $bgColor: rgba(29, 165, 186, 0.5);
     top: 0;
   }
   &:before {
-    color: $color3;
+    color: white;
     width: 100%;
     z-index: 5;
     font-family: "CoreCircus2DIn";
@@ -132,8 +176,8 @@ $bgColor: rgba(29, 165, 186, 0.5);
   }
   &:after {
     z-index: -1;
-    text-shadow: -1px -1px 0 $color3, 1px -1px 0 $color3, -1px 1px 0 $color3,
-      1px 1px 0 $color3, -3px 3px 2px #6c9d9e, -5px 5px 2px #6c9d9e,
+    text-shadow: -1px -1px 0 white, 1px -1px 0 white, -1px 1px 0 white,
+      1px 1px 0 white, -3px 3px 2px #6c9d9e, -5px 5px 2px #6c9d9e,
       -7px 7px 2px #6c9d9e, -8px 8px 2px #6c9d9e, -9px 9px 2px #6c9d9e,
       -11px 11px 2px #6c9d9e;
   }

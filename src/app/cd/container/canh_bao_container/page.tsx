@@ -299,6 +299,7 @@ const ContainerAlert: React.FC = () => {
             <div className="filter-container">
               <div style={{ width: "6%", alignContent: "center" }}>
                 <CcheckBox
+                  className="checkDate"
                   checked={createdAtCheck.createdAt}
                   onChange={() => handleDateChange("createdAt")}
                 >
@@ -380,7 +381,7 @@ const ContainerAlert: React.FC = () => {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }

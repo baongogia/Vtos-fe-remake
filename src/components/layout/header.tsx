@@ -867,6 +867,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         category: his("title_group_1"),
         subCategoryName: his("display_n_download_history"),
       },
+      {
+        menu: "/his/hien_thi_lich_su/lich_su_api",
+        moduleName: t("hisViewer"),
+        category: his("title_group_1"),
+        subCategoryName: his("api_history"),
+      },
 
       ////////Electronic Data Interchange
 

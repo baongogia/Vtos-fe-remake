@@ -4034,7 +4034,8 @@
     "container_change_history_in_order": "Lịch sử thay đổi container trong lệnh",
     "weight_station_history": "Lịch sử trọng lượng cân trạm",
     "service_order_history": "Lịch sử lệnh dịch vụ",
-    "title_group_1": "Hiển thị lịch sử"
+    "title_group_1": "Hiển thị lịch sử",
+    "api_history": "Lịch sử API"
   },
   "SiderEDI": {
     "edi_configuration": "Cấu hình EDI",
@@ -6148,5 +6149,25 @@
     "code": "Mã",
     "name": "Tên",
     "search": "Tìm kiếm ..."
+  },
+  "ApiHistory": {
+    "method": "Phương thức",
+    "url": "URI",
+    "status": "Trạng thái",
+    "executionTime": "Thời gian thực thi",
+    "timestamp": "Ngày thực thi",
+    "ip": "Địa chỉ IP",
+    "browser": "Thông tin browser",
+    "headerInfo": "Thông tin header",
+    "paramData": "Dữ liệu tham số",
+    "bodyData": "Dữ liệu body",
+    "responseBody": "Body trả về",
+    "error": "Lỗi",
+    "message": "Tin nhắn",
+    "tableName": "Tên bảng",
+    "action": "Hành động",
+    "terminalCode": "Mã Terminal",
+    "requestId": "Mã Request",
+    "searchPlaceholder": "Tìm kiếm API..."
   }
 }

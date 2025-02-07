@@ -62,13 +62,63 @@ function Page() {
           </div>
         </div> */}
 
-        <h1
-          style={{ textWrap: "nowrap" }}
-          className="title-his"
-          data-heading="His Viewer"
+        <svg
+          style={{ scale: 1.5, top: "46.5%", position: "absolute" }}
+          viewBox="0 0 500 20"
         >
-          His Viewer
-        </h1>
+          <defs>
+            <linearGradient id="gradient1" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="15%" stopColor="#264d90" />
+              <stop offset="95%" stopColor="#1ccee5" />
+            </linearGradient>
+            <linearGradient id="gradient2" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="5%" stopColor="#264d90" />
+              <stop offset="95%" stopColor="#1ccee5" />
+            </linearGradient>
+            <pattern
+              id="wave1"
+              x="0"
+              y="0"
+              width="120"
+              height="20"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                id="wavePath1"
+                d="M-40 9 Q-30 7 -20 9 T0 9 T20 9 T40 9 T60 9 T80 9 T100 9 T120 9 V20 H-40z"
+                mask="url(#mask1)"
+                fill="url(#gradient1)"
+              />
+            </pattern>
+          </defs>
+          <text
+            textAnchor="middle"
+            x="250"
+            y="15"
+            fontSize="17"
+            fill="url(#wave1)"
+            fontWeight={600}
+            style={{
+              textTransform: "uppercase",
+            }}
+          >
+            His Viewer
+          </text>
+          <text
+            textAnchor="middle"
+            x="250"
+            y="15"
+            style={{
+              textTransform: "uppercase",
+            }}
+            fontSize="17"
+            fill="url(#gradient2)"
+            fillOpacity="0.9"
+            fontWeight={600}
+          >
+            His Viewer
+          </text>
+        </svg>
       </div>
     </>
   );
