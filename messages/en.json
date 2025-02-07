@@ -4009,7 +4009,8 @@
     "container_change_history_in_order": "Container change history in the order",
     "weight_station_history": "Weight station history",
     "service_order_history": "Service order history",
-    "title_group_1": "Show History"
+    "title_group_1": "Show History",
+    "api_history": "API History"
   },
   "SiderEDI": {
     "edi_configuration": "EDI Configuration",
@@ -6101,5 +6102,26 @@
     "code": "Code",
     "name": "Name",
     "search": "Search..."
+  },
+
+  "ApiHistory": {
+    "method": "Method",
+    "url": "URI",
+    "status": "Status",
+    "executionTime": "Execution Time",
+    "timestamp": "Timestamp",
+    "ip": "IP Address",
+    "browser": "Browser Info",
+    "headerInfo": "Header Info",
+    "paramData": "Param Data",
+    "bodyData": "Body Data",
+    "responseBody": "Response Body",
+    "error": "Error",
+    "message": "Message",
+    "tableName": "Table Name",
+    "action": "Action",
+    "terminalCode": "Terminal Code",
+    "requestId": "Request ID",
+    "searchPlaceholder": "Search API..."
   }
 }

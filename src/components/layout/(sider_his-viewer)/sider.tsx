@@ -11,6 +11,7 @@ import { SiPolywork } from "react-icons/si";
 import { BiSlideshow } from "react-icons/bi";
 import { IoWarningOutline } from "react-icons/io5";
 import { useTranslations } from "next-intl";
+import { AiOutlineApi } from "react-icons/ai";
 
 interface GroupMapping {
   [key: string]: {
@@ -71,6 +72,10 @@ export default function SiderHisViewer() {
     lich_su_lenh_dich_vu: {
       icon: <MdOutlineHomeRepairService />,
       title: t("service_order_history"),
+    },
+    lich_su_api: {
+      icon: <AiOutlineApi />,
+      title: t("api_history"),
     },
   };
   const groupMapping: GroupMapping = {

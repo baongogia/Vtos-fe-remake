@@ -346,6 +346,7 @@ const ContainerDataChange = () => {
                 </Col>
                 <Col span={8}>
                   <div
+                    className="checkfive"
                     style={{
                       height: "36px",
                       display: "flex",
@@ -441,7 +442,7 @@ const ContainerDataChange = () => {
                 <Col className="px-3" span={8}>
                   <Row gutter={25}>
                     {/* First row */}
-                    <Col span={8}>
+                    <Col xs={24} sm={12} md={8}>
                       <Form.Item
                         //
                         required={false}
@@ -457,7 +458,7 @@ const ContainerDataChange = () => {
                         />
                       </Form.Item>
                     </Col>
-                    <Col span={8}>
+                    <Col xs={24} sm={12} md={8}>
                       <Form.Item
                         //
                         required={false}
@@ -480,6 +481,7 @@ const ContainerDataChange = () => {
                         name="status"
                       >
                         <CFESelect
+                          className="full-empty-select"
                           style={{
                             width: "100%",
                             height: 36,
@@ -505,7 +507,7 @@ const ContainerDataChange = () => {
                         <CInputLabel disabled label={t("size")} />
                       </Form.Item>
                     </Col>
-                    <Col span={8}>
+                    <Col xs={24} sm={12} md={8}>
                       <Form.Item
                         //
                         required={false}
@@ -789,7 +791,11 @@ const ContainerDataChange = () => {
                         alignItems: "center",
                       }}
                     >
-                      <Form.Item name="vgm" valuePropName="checked">
+                      <Form.Item
+                        className="VGM"
+                        name="vgm"
+                        valuePropName="checked"
+                      >
                         <CcheckBox>VGM</CcheckBox>
                       </Form.Item>
                     </Col>
@@ -1060,7 +1066,6 @@ const ContainerDataChange = () => {
                           </span>
                           {t("save")}
                         </Button>
-
                       </div>
                     </Col>
                   </Row>
@@ -1083,9 +1088,7 @@ const ContainerDataChange = () => {
             >
               <p>{t("confirmSave")}</p>
             </Modal>
-
           </Form>
-
         }
       />
     </div>

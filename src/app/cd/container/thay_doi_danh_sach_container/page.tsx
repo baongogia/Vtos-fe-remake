@@ -1359,6 +1359,7 @@ const ContainerListChange: React.FC = () => {
             <Form
               form={form}
               onFinish={onFinish}
+              className="form-container"
               style={{
                 display: "flex",
                 justifyContent: "space-between", // Giãn đều các phần tử
@@ -1391,6 +1392,7 @@ const ContainerListChange: React.FC = () => {
                     <div style={{ fontWeight: 500 }}>{t("characteristic")}</div>
                     <div style={{ display: "flex", gap: "12px" }}>
                       <Checkbox.Group
+                        className="checkbox-group"
                         value={contProperty}
                         defaultValue={defaultContPropertyCheckedValues}
                         onChange={handleCheckboxChangeContProperty}
@@ -1447,7 +1449,7 @@ const ContainerListChange: React.FC = () => {
                   width: "20%",
                   height: "100%",
                 }}
-                className=""
+                className="port-section"
               >
                 <div
                   style={{
@@ -1480,12 +1482,13 @@ const ContainerListChange: React.FC = () => {
                   width: "40%",
                   height: "100%",
                 }}
-                className=""
+                className="info-section"
               >
                 <div style={{ fontWeight: "600", width: "100%" }}>
                   {t("ctnInfor")}
                 </div>
                 <div
+                  className="container-info-fields"
                   style={{
                     display: "flex",
                     // gridTemplateColumns: "repeat(3, 1fr)",
