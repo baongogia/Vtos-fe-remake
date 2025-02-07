@@ -98,13 +98,13 @@ export default function Profile() {
     icon?: React.ElementType;
   }) => {
     return (
-      <Col span={8} style={{ paddingLeft: 12 }}>
+      <Col span={8}>
         <div className="profile__header-infor-item">
-          {icon && React.createElement(icon, { size: 28 })}
+          {icon && React.createElement(icon)}
           <span
             style={{
-              fontSize: "24px",
-              width: "100%",
+              fontSize: "1.5vw",
+              width: "12vw",
               textAlign: "left",
               textTransform: isEmail ? "none" : "capitalize",
             }}
@@ -133,50 +133,27 @@ export default function Profile() {
         <div className="profile card">
           <div className="profile__container">
             <div className="profile__header">
+              {/* Background */}
               <div className="profile__header-cover"></div>
+              {/* User Avatar */}
               <div className="profile__header-avt"></div>
-              {/* Go back */}
+              {/* Backward */}
               <div
                 className="profile__header-back"
                 onClick={() => window.history.back()}
               >
-                <IoMdArrowRoundBack size={40} color="#fff" />
+                <IoMdArrowRoundBack color="#fff" />
               </div>
-              {/* Modal forgot password */}
-              <Modal
-                title="Change Password"
-                visible={isModalVisible}
-                onOk={handleOk}
-                onCancel={handleCancel}
-                centered
-              >
-                <Row gutter={[12, 16]}>
-                  <Col span={24}>
-                    <CInputLabel
-                      style={{ width: "100%", height: 36 }}
-                      label="Old password"
-                    />
-                  </Col>
-                  <Col span={24}>
-                    <CInputLabel
-                      style={{ width: "100%", height: 36 }}
-                      label="New password"
-                    />
-                  </Col>
-                  <Col span={24}>
-                    <CInputLabel
-                      style={{ width: "100%", height: 36 }}
-                      label="Confirm new password"
-                    />
-                  </Col>
-                </Row>
-              </Modal>
-              {/* User Information */}
+
+              {/* User Name */}
               <div className="profile__header-username">
                 {userProfile?.userName}
               </div>
-              {/* User Data */}
-              <Row style={{ padding: 12 }} gutter={[12, 20]}>
+              {/* User Information */}
+              <Row
+                style={{ padding: "1vw", display: "flex", flexWrap: "wrap" }}
+                // gutter={[12, 20]}
+              >
                 {infor({
                   title: userProfile?.email,
                   isEmail: true,
@@ -202,12 +179,12 @@ export default function Profile() {
                   title: userProfile.birthDay,
                   icon: FaBirthdayCake,
                 })}
-
+                {/* Forgot pass button */}
                 <Col span={8} onClick={showModal}>
                   <div className="buttonfw">
                     <span
                       style={{
-                        fontSize: "24px",
+                        fontSize: "1.5vw",
                         width: "100%",
                         textAlign: "center",
                       }}
@@ -221,6 +198,35 @@ export default function Profile() {
           </div>
         </div>
       )}
+      {/* Modal forgot password */}
+      <Modal
+        title="Change Password"
+        visible={isModalVisible}
+        onOk={handleOk}
+        onCancel={handleCancel}
+        centered
+      >
+        <Row gutter={[12, 16]}>
+          <Col span={24}>
+            <CInputLabel
+              style={{ width: "100%", height: 36 }}
+              label="Old password"
+            />
+          </Col>
+          <Col span={24}>
+            <CInputLabel
+              style={{ width: "100%", height: 36 }}
+              label="New password"
+            />
+          </Col>
+          <Col span={24}>
+            <CInputLabel
+              style={{ width: "100%", height: 36 }}
+              label="Confirm new password"
+            />
+          </Col>
+        </Row>
+      </Modal>
     </div>
   );
 }

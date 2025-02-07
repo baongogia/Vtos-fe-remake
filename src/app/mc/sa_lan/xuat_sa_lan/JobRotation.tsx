@@ -1,89 +1,194 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 // import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import InputSearch from "@/components/basicUI/InputSearch";
+import { toast } from "react-toastify";
+import { deteleExportJobRotation, GetExportJob } from "@/services/mc/api";
+import ActionButtons from "@/components/action-button";
 
 interface JobRotation {
-    ship: string;
-    year: number;
-    voyage: string;
-    ctnNum: string;
-    direction: string;
-    operator: string;
-    sizeISO: number;
-    fullEmpty: string;
-    workType: string;
-    completionDate: Date;
+  ship: string;
+  year: number;
+  voyage: string;
+  ctnNum: string;
+  direction: string;
+  operator: string;
+  sizeISO: number;
+  fullEmpty: string;
+  workType: string;
+  completionDate: Date;
+}
+interface JobRotationProps {
+  formData: {
+    dateRange: [string | null, string | null];
+    selectedShip: any;
+    isBeforeExit: boolean;
+  };
 }
 
-const JobRotation: React.FC = () => {
-    const t = useTranslations("JobRotation");
-    const [isClient, setIsClient] = useState(false);
-    const [rowData] = useState<JobRotation[]>(
-        Array.from({ length: 20 }, (_, index) => ({
-            ship: t("ship") + ` ${String.fromCharCode(65 + index)}`,
-            year: 2000 + index,
-            voyage: `${index + 1}`,
-            ctnNum: `CTN${index + 1}`,
-            direction: t("direction") + ` ${String.fromCharCode(65 + index)}`,
-            operator: t("operator") + ` ${String.fromCharCode(65 + index)}`,
-            sizeISO: 100 + index,
-            fullEmpty: "F",
-            // //   loadingPort: t("loadingPort") + ` ${String.fromCharCode(65 + index)}`,
-            workType: t("workType") + ` ${String.fromCharCode(65 + index)}`,
-            completionDate: new Date(2023, 0, index + 1)
-        }))
-    );
-
-    const gridRef = useRef<AgGridReact>(null);
-
-    const columnDefs: ColDef[] = useMemo(() => [
-        { field: "ship", headerName: t("ship"), editable: true },
-        { field: "year", headerName: t("year"), editable: true },
-        { field: "voyage", headerName: t("voyage"), editable: true },
-        { field: "ctnNum", headerName: t("ctnNum"), editable: true },
-        { field: "direction", headerName: t("direction"), editable: true },
-        { field: "operator", headerName: t("operator"), editable: true },
-        { field: "sizeISO", headerName: t("sizeISO"), editable: true },
-        { field: "fullEmpty", headerName: t("fullEmpty"), editable: true },
-        { field: "workType", headerName: t("workType"), editable: true },
-        { field: "completionDate", headerName: t("completionDate"), editable: true },
-    ], [t]);
-
-    useEffect(() => {
-        if (gridRef.current) {
-            gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
-        }
-    }, [t]);
-
-    useEffect(() => {
-        setIsClient(true); // Xác định client-side rendering
-    }, []);
-
-    if (!isClient) {
-        return null; // Tránh render trên server
+const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
+  const t = useTranslations("JobRotation");
+  const [isClient, setIsClient] = useState(false);
+  const [rowData, setRowData] = useState<JobRotation[]>([]);
+  const gridRef = useRef<AgGridReact>(null);
+  const selectedShipKey = formData.selectedShip;
+  const isActionRef = useRef("");
+  const mes = useTranslations("HandleNotion");
+  const prevFormDataRef = useRef<JobRotationProps["formData"] | null>(null);
+  const [rowSelected, setRowSelected] = useState<number>(0);
+  const onSelectionChanged = useCallback(() => {
+    // Cập nhật số lượng dòng được chọn
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    setRowSelected(selectedNodes ? selectedNodes.length : 0);
+  }, []);
+  const fetchDataCus = useCallback(async () => {
+    if (!selectedShipKey) {
+      if (!toast.isActive("selectShipFirst")) {
+        toast.warning(mes("warning.selectShipFirst"), {
+          toastId: "selectShipFirst",
+        });
+      }
+      return;
     }
+    try {
+      const searchFilter: any = [];
+      if (selectedShipKey?.shipKey)
+        searchFilter.push({
+          key: "shipKey",
+          type: "ilike",
+          value: selectedShipKey?.shipKey,
+        });
+      const res = await GetExportJob(
+        searchFilter,
+        formData.dateRange[0] ?? "",
+        formData.dateRange[1] ?? ""
+      );
+      const allData = res.data.data;
+      setRowData(allData);
 
-    return (
-        <div style={{ width: "100%", height: "100%" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
-                <InputSearch placeholder={t("search")} />
-            </div>
-            <AgGridComponent
-                rowData={rowData}
-                columnDefs={columnDefs}
-                // onCellValueChanged={onCellValueChanged}
-                gridRef={gridRef}
-                maxRowsVisible={10}
-            // columnFlex={1}
-            />
-        </div>
-    );
+      if (isActionRef.current !== "action") {
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+      }
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  }, [selectedShipKey, mes, formData]);
+
+  useEffect(() => {
+    if (!formData) return;
+    if (
+      prevFormDataRef.current &&
+      JSON.stringify(prevFormDataRef.current) === JSON.stringify(formData)
+    ) {
+      return;
+    }
+    prevFormDataRef.current = formData;
+    fetchDataCus();
+  }, [formData]);
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { field: "shipCD", headerName: t("ship"), editable: true },
+      { field: "shipYear", headerName: t("year"), editable: true },
+      { field: "shipVoy", headerName: t("voyage"), editable: true },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: true },
+      { field: "cntrClass", headerName: t("direction"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: true },
+      { field: "isoSztp", headerName: t("sizeISO"), editable: true },
+      { field: "status", headerName: t("fullEmpty"), editable: true },
+      { field: "jobTypeRF", headerName: t("workType"), editable: true },
+      {
+        field: "fdate",
+        headerName: t("completionDate"),
+        editable: true,
+      },
+    ],
+    [t]
+  );
+
+  const handleDelete = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            await deteleExportJobRotation(data.id);
+          }
+        }
+        isActionRef.current = "action";
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [rowData, mes]);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
+
+  return (
+    <div style={{ width: "100%", height: "100%" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          marginBottom: "12px",
+        }}
+      >
+        <InputSearch placeholder={t("search")} />
+
+        <ActionButtons
+          hideAdd
+          hideSave
+          onDelete={handleDelete}
+          rowSelected={rowSelected}
+        />
+      </div>
+      <AgGridComponent
+        rowData={rowData}
+        columnDefs={columnDefs}
+        onSelectionChanged={onSelectionChanged}
+        gridRef={gridRef}
+        maxRowsVisible={10}
+        // columnFlex={1}
+      />
+    </div>
+  );
 };
 
 export default JobRotation;

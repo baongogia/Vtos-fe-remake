@@ -17,7 +17,7 @@ import moment from "moment";
 function BargeImport() {
   const t = useTranslations("BargeImport");
   const [serviceForm] = Form.useForm();
-  const [formData, setFormData] = useState({
+  const [formData] = useState({
     dateRange: [null, null] as [string | null, string | null],
     selectedShip: null,
     isBeforeExit: true,
@@ -27,8 +27,12 @@ function BargeImport() {
     dateRange: [string | null, string | null];
     isBeforeExit: boolean;
   } | null>(null);
+  const [tempValues, setTempValues] = useState({
+    dateRange: [null, null] as [string | null, string | null],
+    selectedShip: null,
+    isBeforeExit: true,
+  });
 
-  // ✅ Xử lý thay đổi Date Range Picker
   const handleDateChange = (dates: any) => {
     if (!dates || dates.length !== 2) {
       console.error("⚠️ Ngày không hợp lệ:", dates);
@@ -40,37 +44,33 @@ function BargeImport() {
     ];
     serviceForm.setFieldsValue({ dateRange: formattedDates });
     // Cập nhật vào state
-    setFormData((prev) => ({
+    setTempValues((prev) => ({
       ...prev,
       dateRange: formattedDates,
     }));
   };
 
-  // ✅ Xử lý thay đổi giữa beforeExit và afterExit
   const handleSelectChange = (isBeforeExit: boolean) => {
-    setFormData((prev) => ({
+    setTempValues((prev) => ({
       ...prev,
       isBeforeExit,
     }));
   };
 
-  // ✅ Xử lý submit form
   const handleFormSubmit = async () => {
     try {
       const values = await serviceForm.validateFields();
-
       const newFormData = {
-        dateRange: formData.dateRange,
+        dateRange: tempValues.dateRange,
         selectedShip: values.shipKey || null,
-        isBeforeExit: formData.isBeforeExit,
+        isBeforeExit: tempValues.isBeforeExit,
       };
       setSubmittedData(newFormData);
     } catch (errorInfo) {
-      console.error("❌ Lỗi form:", errorInfo);
+      console.error(errorInfo);
     }
   };
 
-  // ✅ Tabs chứa Allocation và JobRotation
   const items: TabsProps["items"] = [
     {
       key: "1",
@@ -80,7 +80,7 @@ function BargeImport() {
     {
       key: "2",
       label: t("jobRotation"),
-      children: <JobRotation />,
+      children: <JobRotation formData={submittedData || formData} />,
     },
   ];
 
@@ -163,13 +163,13 @@ function BargeImport() {
                   }}
                 >
                   <CRadio
-                    checked={formData.isBeforeExit}
+                    checked={tempValues.isBeforeExit}
                     onChange={() => handleSelectChange(true)}
                   >
                     {t("beforeExit")}
                   </CRadio>
                   <CRadio
-                    checked={!formData.isBeforeExit}
+                    checked={!tempValues.isBeforeExit}
                     onChange={() => handleSelectChange(false)}
                   >
                     {t("afterExit")}

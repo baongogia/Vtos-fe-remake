@@ -13,15 +13,9 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Row } from "antd";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 
@@ -267,6 +261,9 @@ function LogFollowUp() {
             onFinish={onFinish}
             className="from-quey"
             layout="vertical"
+            initialValues={{
+              date: [dayjs().startOf("day"), dayjs().endOf("day")],
+            }}
           >
             <Row gutter={12}>
               <Col span={6}>
@@ -277,11 +274,15 @@ function LogFollowUp() {
               <Col span={6}>
                 <Form.Item name="date" style={{ margin: 0 }}>
                   <CRangePicker
-                  placeholder={[t("fromDate"), t("toDate")]}
+                    placeholder={[t("fromDate"), t("toDate")]}
                     style={{ width: "100%", height: "36px" }}
+                    defaultValue={[
+                      dayjs().startOf("day"),
+                      dayjs().endOf("day"),
+                    ]} // Giá trị mặc định
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {
-                        // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                        // Lấy giá trị từ ngày và đến ngày dưới dạng ISO string
                         const fromDate = dates[0].toISOString();
                         const toDate = dates[1].toISOString();
                         form.setFieldsValue({
@@ -312,7 +313,6 @@ function LogFollowUp() {
                   <CselectVesselType
                     style={{ width: "100%", height: 36 }}
                     label={t("type")}
-                    
                   />
                 </Form.Item>
               </Col>
@@ -343,7 +343,13 @@ function LogFollowUp() {
       }
       content2={
         <>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "12px",
+            }}
+          >
             <InputSearch
               placeholder={t("search")}
               id="filter-text-box"

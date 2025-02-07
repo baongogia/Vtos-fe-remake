@@ -215,10 +215,11 @@ function ViewDockPlan() {
       { headerName: t("imVoyNo"), field: "imVoy" },
       { headerName: t("outVoyNo"), field: "exVoy" },
       { headerName: t("maBen"), field: "berthNo" },
-      { headerName: t("laneCD"), field: "laneCD" }, // Service in
-      { headerName: t("outLane"), field: "outLane" }, // Service out
+      { headerName: "Alongside", field: "alongside" },
+      { headerName: "Service in", field: "laneCD" }, // Service in
+      { headerName: "Service out", field: "outLane" }, // Service out
       { headerName: "ICD CT", field: "btr" }, // ICD CT
-      { headerName: t("yardClose"), field: "yardClose" }, // Close time at SP-ITC
+      { headerName: "Closing time at SP-ITC", field: "yardClose" }, // Close time at SP-ITC
       {
         headerName: "ETA",
         field: "eta",
@@ -351,7 +352,7 @@ function ViewDockPlan() {
       },
       { headerName: t("yardOpen"), field: "yardOpen" }, // Yard open
       { headerName: t("terminalCD"), field: "terminalCD" }, // Cảng giao nhận
-      { headerName: t("notes"), field: "remark" }, 
+      { headerName: t("notes"), field: "remark" },
     ],
     [t]
   );
@@ -380,35 +381,48 @@ function ViewDockPlan() {
     <LayoutContent
       layoutType={2}
       content1={
-        <div className="left-side" style={{ display: "flex", flexDirection: "column" }}>
+        <div
+          className="left-side"
+          style={{ display: "flex", flexDirection: "column" }}
+        >
           {/* Form */}
-          <Form form={form} onFinish={onFinish}>
-            <Row gutter={[12, 12]} >
+          <Form
+            form={form}
+            onFinish={onFinish}
+            initialValues={{
+              filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+            }}
+          >
+            <Row gutter={[12, 12]}>
               <Col span={12}>
                 <Form.Item name="shipKey">
                   <InputShip onSelectShip={handleSelectShip} />
                 </Form.Item>
               </Col>
               <Col span={12}>
-              <Form.Item name="filterDateRange" style={{ width: "100%" }}>
-              <CRangePicker
-                placeholder={[t("fromDate"), t("toDate")]}
-                className="input-field"
-                onChange={(dates) => {
-                  if (dates && dates[0] && dates[1]) {
-                    // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                    const fromDate = dates[0].toISOString();
-                    const toDate = dates[1].toISOString();
-                    // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                    form.setFieldsValue({
-                      fromDate,
-                      toDate,
-                    });
-                  }
-                }}
-                style={{ width: "100%" }}
-              />
-            </Form.Item>
+                <Form.Item name="filterDateRange" style={{ width: "100%" }}>
+                  <CRangePicker
+                    placeholder={[t("fromDate"), t("toDate")]}
+                    className="input-field"
+                    defaultValue={[
+                      dayjs().startOf("day"),
+                      dayjs().endOf("day"),
+                    ]} // Giá trị mặc định
+                    onChange={(dates) => {
+                      if (dates && dates[0] && dates[1]) {
+                        // Lấy giá trị từ ngày và đến ngày dưới dạng ISO string
+                        const fromDate = dates[0].toISOString();
+                        const toDate = dates[1].toISOString();
+                        // Cập nhật form với ngày đã chọn
+                        form.setFieldsValue({
+                          fromDate,
+                          toDate,
+                        });
+                      }
+                    }}
+                    style={{ width: "100%" }}
+                  />
+                </Form.Item>
               </Col>
               <Col span={12}>
                 <Form.Item name="type" style={{ margin: 0 }}>
@@ -479,7 +493,7 @@ function ViewDockPlan() {
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-          // onValuesChange={handleFormChange}
+            // onValuesChange={handleFormChange}
           >
             <div
               style={{
@@ -516,9 +530,17 @@ function ViewDockPlan() {
                 >
                   {/* HABL-2024-0004 */}
                   <div style={{}}>
-                    <span>{berthPlanForm.getFieldValue("shipCD") || "N/A"}</span> -
-                    <span>{berthPlanForm.getFieldValue("shipYear") || "N/A"}</span> -
-                    <span>{berthPlanForm.getFieldValue("shipName") || "N/A"}</span>
+                    <span>
+                      {berthPlanForm.getFieldValue("shipCD") || "N/A"}
+                    </span>{" "}
+                    -
+                    <span>
+                      {berthPlanForm.getFieldValue("shipYear") || "N/A"}
+                    </span>{" "}
+                    -
+                    <span>
+                      {berthPlanForm.getFieldValue("shipName") || "N/A"}
+                    </span>
                   </div>
                 </div>
                 <div
@@ -533,16 +555,29 @@ function ViewDockPlan() {
                 >
                   {/* <div>E1 / E2</div> */}
                   <div style={{ display: "flex" }}>
-                    <span>{berthPlanForm.getFieldValue("imVoy") || "N/A"} </span> /
+                    <span>
+                      {berthPlanForm.getFieldValue("imVoy") || "N/A"}{" "}
+                    </span>{" "}
+                    /
                     <span>{berthPlanForm.getFieldValue("exVoy") || "N/A"}</span>
                   </div>
                   <div>
-                    <span>{berthPlanForm.getFieldValue("laneCD") || "N/A"} </span> /
-                    <span>{berthPlanForm.getFieldValue("outLane") || "N/A"}</span>
+                    <span>
+                      {berthPlanForm.getFieldValue("laneCD") || "N/A"}{" "}
+                    </span>{" "}
+                    /
+                    <span>
+                      {berthPlanForm.getFieldValue("outLane") || "N/A"}
+                    </span>
                   </div>
                   <div>
-                    <span>{berthPlanForm.getFieldValue("berthNo") || "N/A"} </span> /
-                    <span>{berthPlanForm.getFieldValue("alongSide") || "N/A"}</span>
+                    <span>
+                      {berthPlanForm.getFieldValue("berthNo") || "N/A"}{" "}
+                    </span>{" "}
+                    /
+                    <span>
+                      {berthPlanForm.getFieldValue("alongSide") || "N/A"}
+                    </span>
                   </div>
                 </div>
                 <div style={{ position: "absolute", bottom: 10, right: 30 }}>
@@ -588,20 +623,17 @@ function ViewDockPlan() {
               </Col>
               <Col style={{ fontWeight: 600 }} span={12}>
                 <Form.Item name="yardOpen" style={{ margin: 0 }}>
-                  <CInputLabel label="YOT" disabled/>
+                  <CInputLabel label="YOT" disabled />
                 </Form.Item>
               </Col>
               <Col style={{ fontWeight: 600 }} span={12}>
                 <Form.Item name="yardClose" style={{ margin: 0 }}>
-                  <CInputLabel label="YCT" disabled/>
+                  <CInputLabel label="YCT" disabled />
                 </Form.Item>
               </Col>
               <Col style={{ fontWeight: 600 }} span={12}>
                 <Form.Item name="btr" style={{ margin: 0 }}>
-                  <CInputLabel
-                    label="ICD CT"
-                    disabled
-                  />
+                  <CInputLabel label="ICD CT" disabled />
                 </Form.Item>
               </Col>
               <Col style={{ fontWeight: 600 }} span={24}>

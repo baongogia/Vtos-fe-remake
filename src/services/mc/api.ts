@@ -75,3 +75,71 @@ export const GetImportSaLan = (
   }
   return api.get(url);
 };
+
+export const deteleAllocation = (id: string) => {
+  return api.delete(`/v1/mc/nhap-sa-lan/${id}`);
+};
+
+export const updateAllocation = (id: string) => {
+  return api.put(`/v1/mc/nhap-sa-lan/${id}`);
+};
+
+export const GetJobRotation = (
+  searchFilter = [],
+  fromDate: string,
+  toDate: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/job-list${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+
+export const deteleJobRotation = (id: string) => {
+  return api.delete(`/v1/mc/job-list/${id}`);
+};
+
+export const GetExportSaLan = (
+  searchFilter = [],
+  fromDate: string,
+  toDate: string,
+  delivered: boolean
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/xuat-sa-lan${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  if (delivered !== undefined) {
+    url += `&delivered=${delivered}`;
+  }
+  return api.get(url);
+};
+
+export const GetExportJob = (
+  searchFilter = [],
+  fromDate: string,
+  toDate: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/export-job-list${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+
+export const deteleExportJobRotation = (id: string) => {
+  return api.delete(`/v1/mc/export-job-list/${id}`);
+};

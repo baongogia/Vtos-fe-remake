@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Button, Tabs } from "antd";
+import { Button, Col, Form, Row, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -9,96 +9,199 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import { useState } from "react";
 import CRadio from "@/components/basicUI/Cradio";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import "./index.scss"
+import "./index.scss";
 import Allocation from "./Allocation";
 import JobRotation from "./JobRotation";
-
-// Define the SharedDirectory interface
+import moment from "moment";
 
 function BargeExport() {
-  const t = useTranslations("BargeExport"); // Assuming 'BargeExport' is the namespace for translations
+  const t = useTranslations("BargeExport");
+  const [serviceForm] = Form.useForm();
+  const [formData] = useState({
+    dateRange: [null, null] as [string | null, string | null],
+    selectedShip: null,
+    isBeforeExit: true,
+  });
+  const [tempValues, setTempValues] = useState({
+    dateRange: [null, null] as [string | null, string | null],
+    selectedShip: null,
+    isBeforeExit: true,
+  });
+  const [submittedData, setSubmittedData] = useState<{
+    selectedShip: any;
+    dateRange: [string | null, string | null];
+    isBeforeExit: boolean;
+  } | null>(null);
+  const handleDateChange = (dates: any) => {
+    if (!dates || dates.length !== 2) {
+      console.error("⚠️ Ngày không hợp lệ:", dates);
+      return;
+    }
+    const formattedDates: [string | null, string | null] = [
+      moment(dates[0]?.toDate()).format("YYYY-MM-DD"),
+      moment(dates[1]?.toDate()).format("YYYY-MM-DD"),
+    ];
+    serviceForm.setFieldsValue({ dateRange: formattedDates });
+    // Cập nhật vào state
+    setTempValues((prev) => ({
+      ...prev,
+      dateRange: formattedDates,
+    }));
+  };
+  const handleSelectChange = (isBeforeExit: boolean) => {
+    setTempValues((prev) => ({
+      ...prev,
+      isBeforeExit,
+    }));
+  };
+
+  const handleFormSubmit = async () => {
+    try {
+      const values = await serviceForm.validateFields();
+      const newFormData = {
+        dateRange: tempValues.dateRange,
+        selectedShip: values.shipKey || null,
+        isBeforeExit: tempValues.isBeforeExit,
+      };
+      setSubmittedData(newFormData);
+    } catch (errorInfo) {
+      console.error(errorInfo);
+    }
+  };
   const items: TabsProps["items"] = [
     {
       key: "1",
-      label: t("allocation"), // Translated key for "Ca sản xuất"
+      label: t("allocation"),
       children: (
         <>
-          <Allocation />
+          <Allocation formData={submittedData || formData} />
         </>
       ),
     },
     {
       key: "2",
-      label: t("jobRotation"), // Translated key for "Tình Trạng Container"
-      children: <JobRotation />,
-    }
+      label: t("jobRotation"),
+      children: <JobRotation formData={submittedData || formData} />,
+    },
   ];
-
-  const [activeSelects, setActiveSelects] = useState({
-    beforeExit: false,
-    afterExit: false,
-  });
-
-  const handleSelectChange = (option: any) => {
-    setActiveSelects({
-      beforeExit: option === "beforeExit",
-      afterExit: option === "afterExit",
-    });
-  };
-
 
   return (
     <>
       <LayoutContent
         layoutType={3}
         content1={
-          <div className="bargeExport-area">
-            <div className="ship-input">
-            <InputShip />
-            </div>
-            <div className="filter-with-title">
-              <h3 className="title-filter">{t("orderDate")}</h3>
-              <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field"/>
-            </div>
-            <div className="filter-with-title">
-              <h3 className="title-filter">{t("activity")}</h3>
-              <div style={{display: "flex", justifyContent: "space-between", width: "70%"}}>
-                <CRadio
-                  value={activeSelects.beforeExit}
-                  checked={activeSelects.beforeExit}
-                  onChange={() => handleSelectChange("beforeExit")}
-                >
-                  {t("beforeExit")}
-                </CRadio>
-                <CRadio
-                  value={activeSelects.afterExit}
-                  checked={activeSelects.afterExit}
-                  onChange={() => handleSelectChange("afterExit")}
-                >
-                  {t("afterExit")}
-                </CRadio>
-              </div>
-            </div>
-            <div style={{ display: "flex", alignContent: "end", height: "100%"}}>
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  padding: "18px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  opacity: "0.3 : 1",
-                  height: "36px",
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> Truy vấn
-              </Button>
-            </div>
+          <Form
+            form={serviceForm}
+            name="validateOnly"
+            layout="vertical"
+            className="antd-form"
+            initialValues={{
+              shipKey: "",
+              dateRange: [null, null],
+              activity: "",
+            }}
+            onFinish={handleFormSubmit}
+          >
+            <Row
+              gutter={12}
+              style={{ display: "flex", alignContent: "center" }}
+            >
+              {/* Input Ship */}
+              <Col span={6}>
+                <Form.Item name="shipKey" style={{ margin: 0 }}>
+                  <InputShip
+                    onSelectShip={(ship) => {
+                      serviceForm.setFieldsValue({ shipKey: ship.shipKey });
+                    }}
+                  />
+                </Form.Item>
+              </Col>
 
-          </div>
+              {/* Date Range Picker */}
+              <Col span={7}>
+                <div style={{ display: "flex", gap: 12 }}>
+                  <div
+                    style={{
+                      fontWeight: 600,
+                      textWrap: "nowrap",
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    {t("orderDate")}
+                  </div>
+                  <CRangePicker
+                    placeholder={[t("fromDate"), t("toDate")]}
+                    style={{ width: "100%", height: 36 }}
+                    onChange={handleDateChange}
+                    className="input-field"
+                  />
+                </div>
+              </Col>
+
+              {/* Activity Selection */}
+              <Col
+                span={9}
+                style={{ display: "flex", alignContent: "center", gap: 12 }}
+              >
+                <div
+                  style={{
+                    fontWeight: 600,
+                    textWrap: "nowrap",
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  {t("activity")}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-around",
+                    alignItems: "center",
+                    width: "70%",
+                  }}
+                >
+                  <CRadio
+                    checked={tempValues.isBeforeExit}
+                    onChange={() => handleSelectChange(true)}
+                  >
+                    {t("beforeExit")}
+                  </CRadio>
+                  <CRadio
+                    checked={!tempValues.isBeforeExit}
+                    onChange={() => handleSelectChange(false)}
+                  >
+                    {t("afterExit")}
+                  </CRadio>
+                </div>
+              </Col>
+
+              {/* Query Button */}
+              <Col
+                span={2}
+                style={{ display: "flex", alignContent: "end", height: "100%" }}
+              >
+                <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    padding: "18px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    height: "36px",
+                  }}
+                  onClick={() => serviceForm.submit()}
+                >
+                  <AiOutlineLoading3Quarters size={20} />
+                  {t("query")}
+                </Button>
+              </Col>
+            </Row>
+          </Form>
         }
         content2={<Tabs defaultActiveKey="1" items={items} />}
       />
