@@ -253,3 +253,8 @@ export const createSequence = (
     data
   );
 };
+
+//get DG  Imdg data
+export const getDG = () => {
+  return api.get("/v1/category/imdg-data");
+};

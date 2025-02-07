@@ -6,6 +6,7 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
+import ModalDGSHIP from "@/components/modalDGSHIP";
 import {
   saveContainer20,
   saveContainer40,
@@ -15,6 +16,7 @@ import {
 import { selectCntrDetailsList } from "@/lib/store/slices/cntrDetailsSlice";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { BayDesign } from "@/model/enums";
+import { addGCWork } from "@/model/om/GC_WORK/gcWork";
 import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
@@ -25,9 +27,11 @@ import {
   getShipDesign,
 } from "@/services/ship-planning/api";
 import { findMaxCntrSeq } from "@/utils/client/findMaxCntrSeq";
+import { findUniqueItems } from "@/utils/client/findUniqueItems";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Col, Dropdown, Form, Menu, Row } from "antd";
+import Image from "next/image";
 import React, {
   useCallback,
   useEffect,
@@ -35,13 +39,12 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { BsSnow2 } from "react-icons/bs";
+import { PiDiamondThin } from "react-icons/pi";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./bay.scss";
 import { getBackgroundColor } from "./getBackgroundColor";
-import { findUniqueItems } from "@/utils/client/findUniqueItems";
-import { addGCWork } from "@/model/om/GC_WORK/gcWork";
-import { BsSnow2 } from "react-icons/bs";
 export interface SavedData {
   poDischarge?: string;
   cBay: string;
@@ -52,10 +55,17 @@ export interface SavedData {
   cCntDg?: boolean;
   cCntHc?: boolean;
   cntRf?: boolean;
+  iCntDg?: boolean;
+  iCntHc?: boolean;
+  iCntRf?: boolean;
+  iCnt45?: boolean;
+  weight?: number;
 }
 
 export interface SavedDataGC extends SavedData {
   poDischarge: string;
+  class?: string;
+  unno?: string;
   cntrNo?: string;
   cntrSeq: number;
   isoSztp?: string | null;
@@ -99,6 +109,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
   const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
+  const [isShipModalOpen, setIsShipModalOpen] = useState(false);
+  const [pendingCellClick, setPendingCellClick] = useState<any>(null);
   const shipData = useSelector(selectShipData);
   // Tòa độ của tất cat bay
   const [cBayRow, setCBayRow] = useState<{
@@ -142,7 +154,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
     ) => {
       // Logic kéo chuột
       if (
-        (selectedAction === "Profile" || selectedAction === "RF"|| selectedAction === "45") &&
+        (selectedAction === "Profile" ||
+          selectedAction === "RF" ||
+          selectedAction === "45" ||
+          selectedAction === "HC") &&
         selectedBlock !== null
       ) {
         setIsDragging(true);
@@ -211,7 +226,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
     if (
       isDragging &&
       dragStart &&
-      (selectedAction === "Profile" || selectedAction === "RF"|| selectedAction === "RF") &&
+      (selectedAction === "Profile" ||
+        selectedAction === "RF" ||
+        selectedAction === "45" ||
+        selectedAction === "HC") &&
       selectedBlock !== null
     ) {
       setIsDragging(false);
@@ -345,6 +363,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         value: shipData.shipData.shipVoy,
       });
     const resGC = await getGCWORK(searchFilter);
+
     setGC_WORK(resGC.data.data);
     setAllBayDataGC(
       res.data.data.map((item: SavedDataGC) => ({
@@ -498,6 +517,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
         status,
         oprCD,
         nTlCnt,
+        class: className,
+        unno,
       }) => {
         // Tìm mục tương ứng trong allBayDataGC
         const matchedData = allBayDataGC.find(
@@ -510,6 +531,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
           ? ({
               ...matchedData,
               poDischarge: poDischarge ?? "", // Đảm bảo poDischarge luôn là string
+              class: className ?? null, // Đảm bảo class luôn là string
+              unno: unno ?? "", // Đảm bảo poDischarge luôn là string
               cntrNo: cntrNo ?? null, // Đảm bảo cntrNo là string hoặc null
               cntrSeq: cntrSeq ?? 0, // Đảm bảo cntrSeq là number
               isoSztp: isoSztp ?? null, // Đảm bảo isoSztp là string hoặc null
@@ -636,14 +659,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
     bay: string,
     tier: number,
     row: number,
-    cellType: typeof DECK | typeof HOLD
+    cellType: typeof DECK | typeof HOLD,
+    selectedShip?: any
   ) => {
     const position = `${cellType}-${tier}-${row}`;
     // console.log(`Đang kiểm tra dữ liệu tại Bay ${bay}, Vị trí: ${position}`);
     // console.log("Aaaa", allBayDataGC);
 
     let cellData: any;
-    if (selectedAction === "Profile") {
+    if (selectedAction === "Profile" || selectedAction === "Sequence") {
       cellData = allBayDataGC.find(
         (data) => data.cBay === bay && data.position === position
       );
@@ -653,7 +677,32 @@ const BayContainer: React.FC<BayContainerProps> = ({
       );
 
       if (cellData) {
-        cellData.cntRf = true;
+        cellData.iCntRf = true;
+      }
+    } else if (selectedAction === "45") {
+      cellData = allBayDataGC.find(
+        (data) => data.cBay === bay && data.position === position
+      );
+
+      if (cellData) {
+        cellData.iCnt45 = true;
+      }
+    } else if (selectedAction === "HC") {
+      cellData = allBayDataGC.find(
+        (data) => data.cBay === bay && data.position === position
+      );
+
+      if (cellData) {
+        cellData.iCntHc = true;
+      }
+    } else if (selectedAction === "DG") {
+      cellData = allBayDataGC.find(
+        (data) => data.cBay === bay && data.position === position
+      );
+      if (cellData && selectedShip) {
+        cellData.iCntDg = true;
+        cellData.class = selectedShip.class;
+        cellData.unno = selectedShip.unno;
       }
     }
 
@@ -1502,6 +1551,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             updatedState[existingDataIndex] = {
               ...updatedState[existingDataIndex], // Giữ nguyên các trường khác
               poDischarge: newData.poDischarge || null,
+              class: newData.class || null,
               profStatus: profStatus || null,
               cntrNo: newData.cntrNo || null,
               cntrSeq: newData.cntrSeq || 0,
@@ -1526,6 +1576,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
               cVRow: newData.cRow || null,
               cVTier: newData.cTier || null,
               poDischarge: newData.poDischarge || null,
+              class: newData.class || null,
               profStatus: profStatus || null,
               cntrNo: newData.cntrNo || null,
               cntrSeq: newData.cntrSeq || 0,
@@ -1674,6 +1725,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
     saveProfile,
   ]);
 
+  const handleSelectShip = (selectedShip: any) => {
+    if (pendingCellClick && selectedBlock !== null) {
+      const [selectedBay, tierIndex, rowIndex, DECK] = pendingCellClick;
+      handleCellClick(selectedBay, tierIndex, rowIndex, DECK, selectedShip);
+      setPendingCellClick(null);
+    }
+    setIsShipModalOpen(false);
+  };
   // console.log("40I", container40IncrementedData);
   // console.log("40D", container40DecrementedData);
   // console.log("20", savedContainer20);
@@ -1876,6 +1935,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                   selectedBay
                                                 );
                                               }
+                                              if (selectedAction === "DG") {
+                                                setIsShipModalOpen(true);
+                                                setPendingCellClick([
+                                                  selectedBay,
+                                                  tierIndex,
+                                                  rowIndex,
+                                                  DECK,
+                                                ]); // Lưu thông tin
+                                              }
                                             }}
                                             className={`modal-cell ${
                                               isBlocked
@@ -1911,14 +1979,16 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       <>
                                                         <div
                                                           style={{
-                                                            color: "black",
+                                                            color: "#FFF",
                                                             position:
                                                               "absolute",
                                                             top: "0",
                                                             left: "2px",
+                                                            fontWeight: "bold",
                                                             fontSize: "6px",
                                                             transformOrigin:
                                                               "left center",
+                                                            zIndex: 1,
                                                           }}
                                                         >
                                                           FX
@@ -1959,17 +2029,108 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                             color: "black",
                                                             position:
                                                               "absolute",
-                                                            bottom: "1px",
-                                                            right: "25px",
+                                                            bottom: "20px",
+                                                            right: "10px",
                                                             fontSize: "8px",
                                                             transformOrigin:
                                                               "left center",
                                                           }}
                                                         >
-                                                          {item.cntRf
-                                                            ? (<BsSnow2 size={10} color="#82b3f3" />)
-                                                            : ""}
+                                                          {item.iCntRf ? (
+                                                            <BsSnow2
+                                                              size={10}
+                                                              color="#82b3f3"
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
                                                         </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            bottom: "-5px",
+                                                            right: "12px",
+                                                            fontSize: "8px",
+                                                            zIndex: 1,
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.iCntDg ? (
+                                                            <PiDiamondThin
+                                                              size={48}
+                                                              color="#000"
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "2px",
+                                                            right: "30px",
+                                                            fontWeight: "bold",
+                                                            fontSize: "10px",
+                                                            zIndex: 1,
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.class}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "0px",
+                                                            right: "-2px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.iCnt45 ? (
+                                                            <Image
+                                                              src="/assets/image/45.png"
+                                                              alt="En"
+                                                              width={15}
+                                                              height={13}
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "0px",
+                                                            zIndex: 0,
+                                                            left: "0px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.iCntHc ? (
+                                                            <Image
+                                                              src="/assets/image/HC.png"
+                                                              alt="En"
+                                                              width={20}
+                                                              height={12}
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
+                                                        </div>
+
                                                         <div
                                                           style={{
                                                             color: "black",
@@ -2090,16 +2251,106 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                             color: "black",
                                                             position:
                                                               "absolute",
-                                                              bottom: "1px",
+                                                            bottom: "1px",
                                                             right: "25px",
                                                             fontSize: "8px",
                                                             transformOrigin:
                                                               "left center",
                                                           }}
                                                         >
-                                                          {item.cntRf
-                                                            ? (<BsSnow2 size={10} color="#82b3f3" />)
-                                                            : ""}
+                                                          {item.iCntRf ? (
+                                                            <BsSnow2
+                                                              size={10}
+                                                              color="#82b3f3"
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            bottom: "-5px",
+                                                            right: "12px",
+                                                            fontSize: "8px",
+                                                            zIndex: 1,
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.iCntDg ? (
+                                                            <PiDiamondThin
+                                                              size={48}
+                                                              color="#000"
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "2px",
+                                                            right: "30px",
+                                                            fontWeight: "bold",
+                                                            fontSize: "10px",
+                                                            zIndex: 1,
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.class}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "0px",
+                                                            right: "-2px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.iCnt45 ? (
+                                                            <Image
+                                                              src="/assets/image/45.png"
+                                                              alt="En"
+                                                              width={15}
+                                                              height={13}
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
+                                                        </div>
+                                                        <div
+                                                          style={{
+                                                            color: "black",
+                                                            position:
+                                                              "absolute",
+                                                            top: "0px",
+                                                            zIndex: 0,
+                                                            left: "0px",
+                                                            fontSize: "8px",
+                                                            transformOrigin:
+                                                              "left center",
+                                                          }}
+                                                        >
+                                                          {item.iCntHc ? (
+                                                            <Image
+                                                              src="/assets/image/HC.png"
+                                                              alt="En"
+                                                              width={20}
+                                                              height={12}
+                                                            />
+                                                          ) : (
+                                                            ""
+                                                          )}
                                                         </div>
                                                         <div
                                                           style={{
@@ -2430,21 +2681,106 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       {item.cntrNo}
                                                     </div>
                                                     <div
-                                                          style={{
-                                                            color: "black",
-                                                            position:
-                                                              "absolute",
-                                                              bottom: "1px",
-                                                            right: "25px",
-                                                            fontSize: "8px",
-                                                            transformOrigin:
-                                                              "left center",
-                                                          }}
-                                                        >
-                                                          {item.cntRf
-                                                            ? (<BsSnow2 size={10} color="#82b3f3" />)
-                                                            : ""}
-                                                        </div>
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        bottom: "1px",
+                                                        right: "25px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.iCntRf ? (
+                                                        <BsSnow2
+                                                          size={10}
+                                                          color="#82b3f3"
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        bottom: "-5px",
+                                                        right: "12px",
+                                                        fontSize: "8px",
+                                                        zIndex: 1,
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.iCntDg ? (
+                                                        <PiDiamondThin
+                                                          size={48}
+                                                          color="#000"
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "2px",
+                                                        right: "30px",
+                                                        fontWeight: "bold",
+                                                        fontSize: "10px",
+                                                        zIndex: 1,
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.class}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "0px",
+                                                        right: "-2px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.iCnt45 ? (
+                                                        <Image
+                                                          src="/assets/image/45.png"
+                                                          alt="En"
+                                                          width={15}
+                                                          height={13}
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "0px",
+                                                        zIndex: 0,
+                                                        left: "0px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.iCntHc ? (
+                                                        <Image
+                                                          src="/assets/image/HC.png"
+                                                          alt="En"
+                                                          width={20}
+                                                          height={12}
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
                                                     <div
                                                       style={{
                                                         color: "black",
@@ -2554,21 +2890,106 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       {item.cntrNo}
                                                     </div>
                                                     <div
-                                                          style={{
-                                                            color: "black",
-                                                            position:
-                                                              "absolute",
-                                                              bottom: "1px",
-                                                            right: "25px",
-                                                            fontSize: "8px",
-                                                            transformOrigin:
-                                                              "left center",
-                                                          }}
-                                                        >
-                                                          {item.cntRf
-                                                            ? (<BsSnow2 size={10} color="#82b3f3" />)
-                                                            : ""}
-                                                        </div>
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        bottom: "1px",
+                                                        right: "25px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.iCntRf ? (
+                                                        <BsSnow2
+                                                          size={10}
+                                                          color="#82b3f3"
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        bottom: "-5px",
+                                                        right: "12px",
+                                                        fontSize: "8px",
+                                                        zIndex: 1,
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.iCntDg ? (
+                                                        <PiDiamondThin
+                                                          size={48}
+                                                          color="#000"
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "2px",
+                                                        right: "30px",
+                                                        fontWeight: "bold",
+                                                        fontSize: "10px",
+                                                        zIndex: 1,
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.class}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "0px",
+                                                        right: "-2px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.iCnt45 ? (
+                                                        <Image
+                                                          src="/assets/image/45.png"
+                                                          alt="En"
+                                                          width={15}
+                                                          height={13}
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
+                                                    <div
+                                                      style={{
+                                                        color: "black",
+                                                        position: "absolute",
+                                                        top: "0px",
+                                                        zIndex: 0,
+                                                        left: "0px",
+                                                        fontSize: "8px",
+                                                        transformOrigin:
+                                                          "left center",
+                                                      }}
+                                                    >
+                                                      {item.iCntHc ? (
+                                                        <Image
+                                                          src="/assets/image/HC.png"
+                                                          alt="En"
+                                                          width={20}
+                                                          height={12}
+                                                        />
+                                                      ) : (
+                                                        ""
+                                                      )}
+                                                    </div>
                                                     <div
                                                       style={{
                                                         color: "black",
@@ -2787,6 +3208,16 @@ const BayContainer: React.FC<BayContainerProps> = ({
           />
         </Dropdown>
       )}
+      {isShipModalOpen && (
+        <ModalDGSHIP
+          onClose={() => {
+            setPendingCellClick(null);
+            setIsShipModalOpen(false);
+          }}
+          onSelectShip={handleSelectShip}
+        />
+      )}
+      {isShipModalOpen && <div style={{ color: "red" }}>Modal Hiển Thị</div>}
     </div>
   );
 };
