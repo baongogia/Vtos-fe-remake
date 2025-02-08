@@ -230,11 +230,12 @@ $bgColor: rgba(29, 165, 186, 0.5);
 
 // Page
 .container-his {
-  position: relative;
-  width: 98.5vw;
-  height: 92.4vh;
-  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+  position: absolute;
   display: flex;
+  top: 0;
+  left: 0;
   justify-content: center;
   align-items: center;
   background: linear-gradient(

@@ -1,153 +1,166 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { Form, Button } from "antd";
-import { AiOutlineSearch } from "react-icons/ai";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { Form, Button, Modal } from "antd";
 import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
+import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import { useTranslations } from "next-intl";
-// import { ICellRendererParams } from "@ag-grid-community/core";
+import { IoMenu } from "react-icons/io5";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import LayoutContent from "@/components/layoutContent";
+import { toast } from "react-toastify";
+import { getApiLog } from "@/services/his/api";
 
 interface ApiHistoryRecord {
   method: string;
   url: string;
   status: number;
-  executionTime: number;
-  timestamp: string;
-  ip: string;
-  browser: string;
-  headerInfo: string;
-  paramData: string;
-  bodyData: string;
+  responseTime: number;
+  createdAt: string;
+  ipAddress: string;
+  userAgent: string;
+  requestHeaders: string;
+  requestQueryParams: string;
+  requestBody: string;
   responseBody: string;
-  error: string;
+  errorStack: string;
   message: string;
-  tableName: string;
+  resource: string;
   action: string;
   terminalCode: string;
   requestId: string;
 }
+
+const DetailButtonRenderer = (props: ICellRendererParams) => {
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [modalContent, setModalContent] = useState("");
+  const t = useTranslations("ApiHistory"); // Use translations for the button text
+
+  const handleClick = () => {
+    const field = props.colDef?.field;
+    if (field) {
+      setModalContent(`Details for ${field}: ${props.data[field]}`);
+      setIsModalVisible(true);
+    } else {
+      setModalContent("No field information available.");
+      setIsModalVisible(true);
+    }
+  };
+
+  const handleClose = () => {
+    setIsModalVisible(false);
+  };
+
+  return (
+    <>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100%",
+        }}
+      >
+        <Button type="primary" onClick={handleClick}>
+          {<IoMenu size={16} />}
+          {t("detail")} {/* Translated button text */}
+        </Button>
+      </div>
+      <Modal
+        title="Details"
+        visible={isModalVisible}
+        onOk={handleClose}
+        onCancel={handleClose}
+      >
+        <p>{modalContent}</p>
+      </Modal>
+    </>
+  );
+};
 
 const ApiHistory: React.FC = () => {
   const [form] = Form.useForm();
   console.log(form);
   const t = useTranslations("ApiHistory");
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<ApiHistoryRecord[]>([
-    {
-      method: "POST",
-      url: "/v1/bao/auth/getToken",
-      status: 200,
-      executionTime: 256,
-      timestamp: "2025-02-05 16:40:56",
-      ip: "192.168.1.1",
-      browser: "Chrome 132.0.0.0",
-      headerInfo: "Some Header Info",
-      paramData: "Some Param Data",
-      bodyData: "Some Body Data",
-      responseBody: "Response Data",
-      error: "No Error",
-      message: "Success",
-      tableName: "api_logs",
-      action: "Request",
-      terminalCode: "T123",
-      requestId: "7QmLHI",
-    },
-    {
-      method: "GET",
-      url: "/v1/bao/auth/verifyToken",
-      status: 404,
-      executionTime: 150,
-      timestamp: "2025-02-06 10:25:32",
-      ip: "192.168.1.2",
-      browser: "Firefox 89.0",
-      headerInfo: "Some Header Info",
-      paramData: "Some Param Data",
-      bodyData: "Some Body Data",
-      responseBody: "Error: Not Found",
-      error: "Not Found",
-      message: "Failed",
-      tableName: "api_logs",
-      action: "Verify",
-      terminalCode: "T124",
-      requestId: "8XaLmI",
-    },
-  ]);
-
+  const [rowData, setRowData] = useState<ApiHistoryRecord[]>([]);
   const [columnDefs] = useState<ColDef[]>([
     { field: "method", headerName: t("method"), editable: false },
     { field: "url", headerName: t("url"), editable: false },
     { field: "status", headerName: t("status"), editable: false },
-    { field: "executionTime", headerName: t("executionTime"), editable: false },
-    { field: "timestamp", headerName: t("timestamp"), editable: false },
-    { field: "ip", headerName: t("ip"), editable: false },
-    { field: "browser", headerName: t("browser"), editable: false },
+    { field: "responseTime", headerName: t("executionTime"), editable: false },
+    { field: "createdAt", headerName: t("timestamp"), editable: false },
+    { field: "ipAddress", headerName: t("ip"), editable: false },
+    { field: "userAgent", headerName: t("browser"), editable: false },
     {
-      field: "headerInfo",
+      field: "requestHeaders",
       headerName: t("headerInfo"),
       editable: false,
-      cellRenderer: "detailButtonRenderer",
+      cellRenderer: DetailButtonRenderer,
     },
     {
-      field: "paramData",
+      field: "requestQueryParams",
       headerName: t("paramData"),
       editable: false,
-      cellRenderer: "detailButtonRenderer",
+      cellRenderer: DetailButtonRenderer,
     },
     {
-      field: "bodyData",
+      field: "requestBody",
       headerName: t("bodyData"),
       editable: false,
-      cellRenderer: "detailButtonRenderer",
+      cellRenderer: DetailButtonRenderer,
     },
     {
       field: "responseBody",
       headerName: t("responseBody"),
       editable: false,
-      cellRenderer: "detailButtonRenderer",
+      cellRenderer: DetailButtonRenderer,
     },
     {
-      field: "error",
+      field: "errorStack",
       headerName: t("error"),
       editable: false,
-      cellRenderer: "detailButtonRenderer",
+      cellRenderer: DetailButtonRenderer,
     },
     { field: "message", headerName: t("message"), editable: false },
-    { field: "tableName", headerName: t("tableName"), editable: false },
+    { field: "resource", headerName: t("tableName"), editable: false },
     { field: "action", headerName: t("action"), editable: false },
     { field: "terminalCode", headerName: t("terminalCode"), editable: false },
     { field: "requestId", headerName: t("requestId"), editable: false },
   ]);
+  const isActionRef = useRef("");
+  const mes = useTranslations("HandleNotion");
 
-  //   const detailButtonRenderer = (params: ICellRendererParams) => {
-  //     const button = document.createElement("button");
-  //     button.innerHTML = "Chi tiết"; // Button text in Vietnamese
-  //     button.classList.add("detail-button");
+  const fetchDataCus = useCallback(async () => {
+    try {
+      const searchFilter: any = [];
+      const res = await getApiLog(searchFilter);
+      console.log("API Response:", res);
 
-  //     // Show alert or implement modal
-  //     button.addEventListener("click", () => {
-  //       const field = params.colDef?.field; // Safe access to `colDef.field`
-  //       if (field) {
-  //         alert(`Details for: ${params.data[field]}`);
-  //       } else {
-  //         alert("No field information available.");
-  //       }
-  //     });
+      const allData = res.data.data;
+      console.log("Processed Data:", allData);
 
-  //     return button;
-  //   };
+      setRowData(allData);
+
+      if (isActionRef.current !== "action") {
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+      }
+    } catch (error: any) {
+      console.error("API Error:", error); // Log any errors
+      toast.error(error.response?.data);
+    }
+  }, [mes]);
 
   useEffect(() => {
-    // const fetchData = async () => {
-    //     const response = await fetch("/api/your-endpoint");
-    //     const data = await response.json();
-    //     setRowData(data);
-    //   };
-    //   fetchData();
-  }, []);
+    fetchDataCus();
+  }, [fetchDataCus]);
 
   return (
     <div className="apiHistory-container">
@@ -163,18 +176,27 @@ const ApiHistory: React.FC = () => {
                 marginBottom: "12px",
               }}
             >
-              <InputSearch placeholder="Tìm kiếm API..." />
-              <Button className="query-btn" type="primary" htmlType="submit">
-                <AiOutlineSearch size={20} /> Truy vấn
+              <InputSearch placeholder={t("searchPlaceholder")} />
+              <Button
+                className="query-btn"
+                type="primary"
+                style={{
+                  padding: "12px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                }}
+                htmlType="submit"
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("query")}
               </Button>
             </div>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
-              //   frameworkComponents={{
-              //     detailButtonRenderer: detailButtonRenderer,
-              //   }}
               rowSelection="multiple"
               maxRowsVisible={13}
             />
