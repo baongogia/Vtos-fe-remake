@@ -838,11 +838,11 @@ export default function ContainerLoadingPlan() {
 
     // Lọc ra các dòng hợp lệ, tức là không có giá trị trong cột 'position'
     const validSelectedNodes = selectedNodes.filter(
-      (node: any) => !node.data.cXBay
+      (node: any) => !node.data.vPos
     );
     // Nếu có dòng bị bỏ chọn vì có giá trị trong 'position', hiển thị thông báo toast
     selectedNodes.forEach((node: any) => {
-      if (node.data.cXBay) {
+      if (node.data.vPos) {
         // Hiển thị thông báo toast nếu dòng có giá trị trong 'position'
         toast.warning("Container đã được xếp !!", {
           position: "top-right",

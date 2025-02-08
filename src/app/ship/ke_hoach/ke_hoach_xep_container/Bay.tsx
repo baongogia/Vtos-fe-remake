@@ -30,7 +30,7 @@ import { findMaxCntrSeq } from "@/utils/client/findMaxCntrSeq";
 import { findUniqueItems } from "@/utils/client/findUniqueItems";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Col, Dropdown, Form, Menu, Row } from "antd";
+import { Col, Dropdown, Form, Menu, Modal, Row } from "antd";
 import Image from "next/image";
 import React, {
   useCallback,
@@ -111,6 +111,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
   const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
   const [isShipModalOpen, setIsShipModalOpen] = useState(false);
   const [pendingCellClick, setPendingCellClick] = useState<any>(null);
+  const [open, setOpen] = useState(false);
   const shipData = useSelector(selectShipData);
   // Tòa độ của tất cat bay
   const [cBayRow, setCBayRow] = useState<{
@@ -801,7 +802,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
       }; // Tìm trong container20 và container40IncrementedData
       if (selectedAction === "Sequence") {
         let isUpdated = false;
-
+        const value = handleCheckChange();
+        if (value.PROFILE20.length > 0 || value.PROFILE40.length > 0) {
+          setOpen(true);
+          return;
+        }
+        if (!rowSelected) {
+          toast.warning("Bạn chưa chọn container");
+          return;
+        }
         // Kiểm tra trong container20
         if (
           container20.some(
@@ -1090,8 +1099,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
   // console.log({ tmpPos });
   // Cập nhật rowData khi tmpPos thay đổi
   const saveSequence = async () => {
-    console.log(tmp);
-
     const dataSequence = {
       sequence: tmp.map((item) => ({
         cntrDetailId: item.data.id,
@@ -1659,56 +1666,57 @@ const BayContainer: React.FC<BayContainerProps> = ({
           { profile: PROFILE40 }
         );
       }
-      console.log("20", container20);
+      // console.log("20", container20);
       firstContainer20.current = [...container20]; // Lưu giá trị lần đầu
       firstContainer40.current = [...container40]; // Lưu giá trị lần đầu
     } catch (error) {
       console.error("Lỗi khi lưu profile:", error);
     }
   };
+  const handleCheckChange = () => {
+    const tmpPROFILE20 = findUniqueItems(
+      container20,
+      firstContainer20.current ?? [], // Đảm bảo giá trị luôn là mảng,
+      [
+        "nCD",
+        "shipCD",
+        "cBay",
+        "cLoai",
+        "cRow",
+        "cTier",
+        "position",
+        "poDischarge",
+      ]
+    );
+    console.log("tmpPROFILE20", tmpPROFILE20);
+
+    const tmpPROFILE40 = findUniqueItems(
+      container40,
+      firstContainer40.current ?? [],
+      [
+        "nCD",
+        "shipCD",
+        "cBay",
+        "cLoai",
+        "cRow",
+        "cTier",
+        "position",
+        "poDischarge",
+      ]
+    );
+    const PROFILE20 = filteredProfile(tmpPROFILE20, "PROFILE20");
+    const PROFILE40 = filteredProfile(tmpPROFILE40, "PROFILE40");
+    return { PROFILE20, PROFILE40 };
+  };
 
   useEffect(() => {
     if (handeSaveProfile) {
       try {
-        console.log("20", container20);
-        console.log("firstContainer20", firstContainer20.current);
-
-        const tmpPROFILE20 = findUniqueItems(
-          container20,
-          firstContainer20.current ?? [], // Đảm bảo giá trị luôn là mảng,
-          [
-            "nCD",
-            "shipCD",
-            "cBay",
-            "cLoai",
-            "cRow",
-            "cTier",
-            "position",
-            "poDischarge",
-          ]
-        );
-        console.log("tmpPROFILE20", tmpPROFILE20);
-
-        const tmpPROFILE40 = findUniqueItems(
-          container40,
-          firstContainer40.current ?? [],
-          [
-            "nCD",
-            "shipCD",
-            "cBay",
-            "cLoai",
-            "cRow",
-            "cTier",
-            "position",
-            "poDischarge",
-          ]
-        );
-        const PROFILE20 = filteredProfile(tmpPROFILE20, "PROFILE20");
-        const PROFILE40 = filteredProfile(tmpPROFILE40, "PROFILE40");
-        saveProfile(PROFILE20, PROFILE40);
+        const value = handleCheckChange();
+        saveProfile(value.PROFILE20, value.PROFILE40);
         // Gọi lại hàm getBayDesign để cập nhật dữ liệu mới
         getBayDesign();
-
+        setOpen(false);
         toast.success("Lưu profile thành công!!");
         getBayDesign();
       } catch (error) {
@@ -1724,6 +1732,18 @@ const BayContainer: React.FC<BayContainerProps> = ({
     getBayDesign,
     saveProfile,
   ]);
+
+  useEffect(() => {
+    if (selectedAction === "Sequence") {
+      const value = handleCheckChange();
+      if (value.PROFILE20.length > 0 || value.PROFILE40.length > 0) {
+        setOpen(true);
+      }
+    }
+  }, [selectedAction]);
+  const hideModal = () => {
+    setOpen(false);
+  };
 
   const handleSelectShip = (selectedShip: any) => {
     if (pendingCellClick && selectedBlock !== null) {
@@ -3218,6 +3238,16 @@ const BayContainer: React.FC<BayContainerProps> = ({
         />
       )}
       {isShipModalOpen && <div style={{ color: "red" }}>Modal Hiển Thị</div>}
+      <Modal
+        title="Cảnh Báo"
+        open={open}
+        onOk={() => setOnSaveProfile(true)}
+        onCancel={hideModal}
+        okText="OK"
+        cancelText="No"
+      >
+        <p>Bạn có muốn lưu các sự thay đổi không!!!!</p>
+      </Modal>
     </div>
   );
 };
