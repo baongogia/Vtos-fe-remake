@@ -443,7 +443,7 @@ const TerminalsList: React.FC = () => {
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
               maxRowsVisible={14}
-              columnFlex={1}
+              columnFlex={0}
             />
           </>
         }

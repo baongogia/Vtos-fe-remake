@@ -17,6 +17,7 @@ import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import "./index.scss";
 import { toast } from "react-toastify";
 
 interface FormValues {
@@ -265,13 +266,13 @@ function LogFollowUp() {
               date: [dayjs().startOf("day"), dayjs().endOf("day")],
             }}
           >
-            <Row gutter={12}>
-              <Col span={6}>
+            <Row gutter={12} className="responsive-form-row">
+              <Col span={6} className="form-col-ship">
                 <Form.Item name="shipKey" style={{ margin: 0 }}>
                   <InputShip onSelectShip={handleSelectShip} />
                 </Form.Item>
               </Col>
-              <Col span={6}>
+              <Col span={6} className="form-col-date">
                 <Form.Item name="date" style={{ margin: 0 }}>
                   <CRangePicker
                     placeholder={[t("fromDate"), t("toDate")]}
@@ -299,7 +300,7 @@ function LogFollowUp() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={5}>
+              <Col span={5} className="form-col-opr">
                 <Form.Item name="oprCD" style={{ margin: 0 }}>
                   <CoperatorSelect
                     isOpr
@@ -308,7 +309,7 @@ function LogFollowUp() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={5}>
+              <Col span={5} className="form-col-vessel">
                 <Form.Item name="vesselType" style={{ margin: 0 }}>
                   <CselectVesselType
                     style={{ width: "100%", height: 36 }}
@@ -316,7 +317,7 @@ function LogFollowUp() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={2}>
+              <Col span={2} className="form-col-query">
                 <Button
                   htmlType="submit"
                   className="btn-query"

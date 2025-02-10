@@ -428,7 +428,6 @@ function TrainService() {
                   flexDirection: "column",
                   paddingBottom: 12,
                 }}
-                className=""
               >
                 <div
                   style={{
@@ -473,14 +472,7 @@ function TrainService() {
                   <h4>{t("services")}</h4>
                 </div>
 
-                <div
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "start",
-                  }}
-                >
+                <div className="cont1">
                   <div
                     style={{
                       display: "flex",

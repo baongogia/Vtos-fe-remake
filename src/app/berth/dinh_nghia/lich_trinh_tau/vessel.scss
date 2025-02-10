@@ -181,3 +181,31 @@
     opacity: 0;
   }
 }
+
+// Add these styles for tablet responsiveness
+@media (max-width: 1024px) {
+  .form-container {
+    .form-row {
+      flex-direction: column;
+
+      .ant-col {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-bottom: 12px;
+
+        &.button-group {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          justify-content: flex-start;
+
+          .clear-btn,
+          .action-buttons {
+            flex: 1 1 calc(50% - 6px);
+            max-width: calc(50% - 6px);
+          }
+        }
+      }
+    }
+  }
+}

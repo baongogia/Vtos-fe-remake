@@ -1,20 +1,41 @@
 .confirmShipInfor-area {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 
-    .ant-form-item {
-        margin-bottom: 0px !important;
-        margin-inline-end: 12px;
+  .ant-form-item {
+    margin-bottom: 0px !important;
+    margin-inline-end: 12px;
+  }
+
+  .right-form {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .titleForm {
+    width: 100%;
+    padding-left: 6px;
+  }
+}
+
+/* Add to vessel.scss */
+@media (max-width: 1024px) {
+  .confirmShipInfor-area {
+    .shiparea {
+      display: grid !important;
+      grid-template-columns: 100%;
+      gap: 20px;
+
+      .left-form,
+      .right-form {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
     }
-    
-    .right-form {
-        background-color: #ffffff;
-        border-radius: 8px;
-        padding: 12px;
+
+    .steps-vertical {
+      max-width: 100% !important;
     }
-    
-    .titleForm {
-        width: 100%;
-        padding-left: 6px;
-    }
+  }
 }

@@ -190,7 +190,6 @@ const ConfirmShipInformation: React.FC = () => {
     const updatedValue = date ? date.format("YYYY-MM-DD HH:mm:ss") : null; // Chỉ cập nhật nếu có giá trị
     // Cập nhật giá trị ngày vào state (chuyển dayjs thành string nếu cần thiết)
 
-
     // Lấy giá trị hiện tại của các bước
     const updatedValues = {
       ...values,
@@ -209,7 +208,11 @@ const ConfirmShipInformation: React.FC = () => {
 
     // Kiểm tra từng cặp ngày
     for (let i = 0; i < steps.length - 1; i++) {
-      if (steps[i] && steps[i + 1] && dayjs(steps[i]).isAfter(dayjs(steps[i + 1]))) {
+      if (
+        steps[i] &&
+        steps[i + 1] &&
+        dayjs(steps[i]).isAfter(dayjs(steps[i + 1]))
+      ) {
         toast.error(t("stepConstraint"));
         return;
       }
@@ -371,7 +374,7 @@ const ConfirmShipInformation: React.FC = () => {
       console.error("Lỗi khi cập nhật lịch tàu:", error);
       toast.error(
         mes("error.updateInfor") +
-        (error.response?.data?.message || error.message || t("unknownError"))
+          (error.response?.data?.message || error.message || t("unknownError"))
       );
     }
   };
@@ -428,8 +431,8 @@ const ConfirmShipInformation: React.FC = () => {
 
   return (
     <div className="confirmShipInfor-area">
-      <div style={{ display: "flex", gap: "12px" }}>
-        <div style={{ width: "60%" }}>
+      <div className="shiparea" style={{ display: "flex", gap: "12px" }}>
+        <div className="left-form" style={{ width: "60%" }}>
           <LayoutContent
             layoutType={3}
             content1={
@@ -486,8 +489,7 @@ const ConfirmShipInformation: React.FC = () => {
                       justifyContent: "space-between",
                       marginBottom: "12px",
                     }}
-                  >
-                  </div>
+                  ></div>
                   <AgGridComponent
                     rowData={rowData}
                     columnDefs={columnDefs}
@@ -509,7 +511,7 @@ const ConfirmShipInformation: React.FC = () => {
             name="validateOnly"
             layout="vertical"
             className="antd-form"
-          // onValuesChange={handleFormChange}
+            // onValuesChange={handleFormChange}
           >
             <Row gutter={[12, 12]}>
               <div className="titleForm">
