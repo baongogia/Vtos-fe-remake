@@ -22,6 +22,7 @@ import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
   createGCWork,
   createSequence,
+  deleteProfile,
   getBayDesignByShipCD,
   getGCWORK,
   getShipDesign,
@@ -63,8 +64,10 @@ export interface SavedData {
 }
 
 export interface SavedDataGC extends SavedData {
+  id: string | null;
   poDischarge: string;
   class?: string;
+  weight?: number;
   unno?: string;
   cntrNo?: string;
   cntrSeq: number;
@@ -90,6 +93,7 @@ interface BayContainerProps {
   rowSelected: any;
   setRowData: any;
   handeSaveProfile: boolean;
+  weight?: number;
   setOnSaveProfile: (value: boolean) => void; // Thêm kiểu cho setOnSaveProfile
 }
 
@@ -100,8 +104,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
   rowSelected,
   setRowData,
   handeSaveProfile,
+  weight,
   setOnSaveProfile,
 }) => {
+  console.log("weight", weight);
+
   const dispatch = useDispatch();
   const { DECK, COVER, HOLD } = BayDesign;
   const [form] = Form.useForm();
@@ -158,6 +165,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         (selectedAction === "Profile" ||
           selectedAction === "RF" ||
           selectedAction === "45" ||
+          selectedAction === "Weight" ||
           selectedAction === "HC") &&
         selectedBlock !== null
       ) {
@@ -230,6 +238,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       (selectedAction === "Profile" ||
         selectedAction === "RF" ||
         selectedAction === "45" ||
+        selectedAction === "Weight" ||
         selectedAction === "HC") &&
       selectedBlock !== null
     ) {
@@ -507,6 +516,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
     // Tìm các mục phù hợp từ allBayDataGC và thêm thuộc tính từ GC_WORK
     const foundItems = GC_WORK.map(
       ({
+        id,
         cVBay,
         cVRow,
         cVTier,
@@ -531,6 +541,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
         return matchedData
           ? ({
               ...matchedData,
+              id: id ?? null, // Đảm bảo id luôn là number hoặc null
               poDischarge: poDischarge ?? "", // Đảm bảo poDischarge luôn là string
               class: className ?? null, // Đảm bảo class luôn là string
               unno: unno ?? "", // Đảm bảo poDischarge luôn là string
@@ -589,6 +600,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
         return matchedItem
           ? {
               ...matchedItem,
+              id: item.id,
+              iCnt45: item.iCnt45,
+              iCntDg: item.iCntDg,
+              iCntHc: item.iCntHc,
+              iCntRf: item.iCntRf,
+              weight: item.weight,
+              class: item.class,
+              unno: item.unno,
               poDischarge: item.poDischarge,
               cntrNo: item.cntrNo,
               cntrSeq: item.cntrSeq,
@@ -625,6 +644,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
         return matchedItem
           ? {
               ...matchedItem,
+              id: item.id,
+              iCnt45: item.iCnt45,
+              iCntDg: item.iCntDg,
+              iCntHc: item.iCntHc,
+              iCntRf: item.iCntRf,
+              weight: item.weight,
+              class: item.class,
+              unno: item.unno,
               poDischarge: item.poDischarge,
               cntrNo: item.cntrNo,
               cntrSeq: item.cntrSeq,
@@ -705,6 +732,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
         cellData.class = selectedShip.class;
         cellData.unno = selectedShip.unno;
       }
+    } else if (selectedAction === "Weight") {
+      cellData = allBayDataGC.find(
+        (data) => data.cBay === bay && data.position === position
+      );
     }
 
     console.log("Dữ liệu ô đã chọn:", cellData);
@@ -1037,8 +1068,22 @@ const BayContainer: React.FC<BayContainerProps> = ({
           //     cntStatus[bay]?.isTwoCnt
           //   )
           // );
-
-          // console.log(`Vị trí ${position} đã tồn tại. Không lưu.`);
+          if (selectedAction === "Weight" && cellData.weight === null) {
+            setContainer20((prevData) =>
+              prevData.map((item) =>
+                item.cBay === cellData.cBay &&
+                item.cRow === cellData.cRow &&
+                item.cTier === cellData.cTier
+                  ? {
+                      ...item,
+                      weight: Number(weight),
+                      poDischarge: selectedBlock?.portCD || "",
+                    }
+                  : item
+              )
+            );
+          }
+          console.log(`Vị trí ${position} đã tồn tại. Không lưu.`, cellData);
           return;
         }
 
@@ -1054,13 +1099,62 @@ const BayContainer: React.FC<BayContainerProps> = ({
                 10
               ) - 1
             ).padStart(2, "0"); // Đảm bảo luôn có 2 chữ số
+            let targetCellData: any;
 
-            const targetCellData = allBayDataGC.find(
-              (data) =>
-                data.cBay === decrementedBay &&
-                data.cRow === cRow &&
-                data.cTier === cTier
-            );
+            if (selectedAction === "Profile" || selectedAction === "Sequence") {
+              targetCellData = allBayDataGC.find(
+                (data) =>
+                  data.cBay === decrementedBay &&
+                  data.cRow === cRow &&
+                  data.cTier === cTier
+              );
+            } else if (selectedAction === "RF") {
+              targetCellData = allBayDataGC.find(
+                (data) =>
+                  data.cBay === decrementedBay &&
+                  data.cRow === cRow &&
+                  data.cTier === cTier
+              );
+
+              if (targetCellData) {
+                targetCellData.iCntRf = true;
+              }
+            } else if (selectedAction === "45") {
+              targetCellData = allBayDataGC.find(
+                (data) =>
+                  data.cBay === decrementedBay &&
+                  data.cRow === cRow &&
+                  data.cTier === cTier
+              );
+
+              if (targetCellData) {
+                targetCellData.iCnt45 = true;
+              }
+            } else if (selectedAction === "HC") {
+              targetCellData = allBayDataGC.find(
+                (data) =>
+                  data.cBay === decrementedBay &&
+                  data.cRow === cRow &&
+                  data.cTier === cTier
+              );
+
+              if (targetCellData) {
+                targetCellData.iCntHc = true;
+              }
+            } else if (selectedAction === "DG") {
+              targetCellData = allBayDataGC.find(
+                (data) =>
+                  data.cBay === decrementedBay &&
+                  data.cRow === cRow &&
+                  data.cTier === cTier
+              );
+              if (targetCellData && selectedShip) {
+                targetCellData.iCntDg = true;
+                targetCellData.class = selectedShip.class;
+                targetCellData.unno = selectedShip.unno;
+              }
+            }
+            console.log({ targetCellData });
 
             if (targetCellData) {
               setContainer40((prevData) => [
@@ -1109,6 +1203,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
         cntrSeq: item.data.cntrSeq,
       })),
     };
+    console.log("dataSequence", dataSequence);
+    
     if (dataSequence.sequence.length > 0) {
       try {
         const res = await createSequence(
@@ -1228,6 +1324,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
           const matchedDetail = cntrdetails?.find(
             (detail: any) => detail.cntrNo === matchedGCWork.cntrNo
           );
+          console.log("shipData", shipData);
 
           if (matchedDetail) {
             form.setFieldsValue({
@@ -1255,7 +1352,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             form.setFieldsValue({
               cntrNo: matchedGCWork.cntrNo || "",
               infoShip:
-                `${matchedGCWork.shipCD}/${matchedGCWork.shipYear}/${matchedGCWork.shipVoy}` ||
+                `${shipData.shipData?.shipCD}/${shipData.shipData?.shipYear}/${shipData.shipData?.shipVoy}` ||
                 "",
               cntrClassCD: matchedGCWork.cntrClass,
               portCD: matchedGCWork.poLoading,
@@ -1618,26 +1715,46 @@ const BayContainer: React.FC<BayContainerProps> = ({
   }, [container20, container40]);
   const firstContainer20 = useRef<SavedDataGC[] | null>(null);
   const firstContainer40 = useRef<SavedDataGC[] | null>(null);
+  // const countFirstContainer20 = useRef<boolean>(true);
+  // const countFirstContainer40 = useRef<boolean>(true);
   useEffect(() => {
     // Chỉ lưu giá trị lần đầu tiên
-    if (firstContainer20.current === null && container20.length > 0) {
+    if (
+      firstContainer20.current === null &&
+      // countFirstContainer20.current &&
+      container20.length > 0
+    ) {
       firstContainer20.current = [...container20];
     }
+    // countFirstContainer20.current = false;
+    // console.log("countFirstContainer20", countFirstContainer20);
   }, [container20]);
 
   useEffect(() => {
     // Chỉ lưu giá trị lần đầu tiên
-    if (firstContainer40.current === null && container40.length > 0) {
+    if (
+      firstContainer40.current === null &&
+      // countFirstContainer40.current &&
+      container40.length > 0
+    ) {
       firstContainer40.current = [...container40];
     }
+    // countFirstContainer40.current = false;
   }, [container40]);
-  // console.log("20", container20);
-  // console.log("40", container40);
-  // console.log("firstContainer20", firstContainer20);
-  // console.log("firstContainer40", firstContainer40);
+  console.log("20", container20);
+  console.log("40", container40);
+  console.log("firstContainer20", firstContainer20);
+  console.log("firstContainer40", firstContainer40);
   // lọc data để thêm profile
   const filteredProfile = (data: addGCWork[], PROFILE: string) => {
     return data.map((item) => ({
+      class: item.class,
+      unno: item.unno,
+      iCnt45: item.iCnt45,
+      iCntDg: item.iCntDg,
+      iCntHc: item.iCntHc,
+      iCntRf: item.iCntRf,
+      weight: item.weight,
       poDischarge: item.poDischarge,
       cVBay: item.cBay,
       cVRow: item.cRow,
@@ -1673,6 +1790,23 @@ const BayContainer: React.FC<BayContainerProps> = ({
       console.error("Lỗi khi lưu profile:", error);
     }
   };
+
+  //DELETE PROFILE
+  const deleteProfilee = async (PROFILE20: any[], PROFILE40: any[]) => {
+    try {
+      if (PROFILE20.length > 0) {
+        await deleteProfile({ profile: PROFILE20 }, shipData.shipData?.shipCD||"" );
+      }
+      if (PROFILE40.length > 0) {
+        await deleteProfile({ profile: PROFILE40 },shipData.shipData?.shipCD||"");
+      }
+      // console.log("20", container20);
+      firstContainer20.current = [...container20]; // Lưu giá trị lần đầu
+      firstContainer40.current = [...container40]; // Lưu giá trị lần đầu
+    } catch (error) {
+      console.error("Lỗi khi lưu profile:", error);
+    }
+  };
   const handleCheckChange = () => {
     const tmpPROFILE20 = findUniqueItems(
       container20,
@@ -1688,7 +1822,6 @@ const BayContainer: React.FC<BayContainerProps> = ({
         "poDischarge",
       ]
     );
-    console.log("tmpPROFILE20", tmpPROFILE20);
 
     const tmpPROFILE40 = findUniqueItems(
       container40,
@@ -1706,6 +1839,37 @@ const BayContainer: React.FC<BayContainerProps> = ({
     );
     const PROFILE20 = filteredProfile(tmpPROFILE20, "PROFILE20");
     const PROFILE40 = filteredProfile(tmpPROFILE40, "PROFILE40");
+    console.log("PROFILE20", PROFILE20);
+    console.log("PROFILE40", PROFILE40);
+    return { PROFILE20, PROFILE40 };
+  };
+  const handleCheckChangeDelete = () => {
+    const tmpPROFILE20 = findUniqueItems(
+      firstContainer20.current ?? [], // Đảm bảo giá trị luôn là mảng,
+      container20,
+      ["shipCD", "cBay", "cRow", "cTier"]
+    );
+
+    const tmpPROFILE40 = findUniqueItems(
+      firstContainer40.current ?? [],
+      container40,
+      ["shipCD", "cBay", "cRow", "cTier"]
+    );
+    const PROFILE20 = tmpPROFILE20.map((item) => ({
+      gcWorkIds: item.id,
+      cVBay:  item.cBay,
+      cVRow: item.cRow,
+      cVTier: item.cTier,
+    }));
+
+    const PROFILE40 = tmpPROFILE40.map((item) => ({
+      gcWorkIds: item.id,
+      cVBay:  item.cBay,
+      cVRow: item.cRow,
+      cVTier: item.cTier,
+    }));;
+    console.log("PROFILE20", PROFILE20);
+    console.log("PROFILE40", PROFILE40);
     return { PROFILE20, PROFILE40 };
   };
 
@@ -1713,7 +1877,11 @@ const BayContainer: React.FC<BayContainerProps> = ({
     if (handeSaveProfile) {
       try {
         const value = handleCheckChange();
+        const valueDelete = handleCheckChangeDelete();
+        console.log("Delete", valueDelete.PROFILE20, valueDelete.PROFILE40);
+
         saveProfile(value.PROFILE20, value.PROFILE40);
+        deleteProfilee(valueDelete.PROFILE20, valueDelete.PROFILE40);
         // Gọi lại hàm getBayDesign để cập nhật dữ liệu mới
         getBayDesign();
         setOpen(false);
@@ -2011,7 +2179,10 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                             zIndex: 1,
                                                           }}
                                                         >
-                                                          FX
+                                                          FX{" "}
+                                                          {item.weight
+                                                            ? `/${item.weight}`
+                                                            : ""}
                                                         </div>
                                                         <div
                                                           style={{
@@ -2223,14 +2394,16 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                       <>
                                                         <div
                                                           style={{
-                                                            color: "black",
+                                                            color: "#FFF",
                                                             position:
                                                               "absolute",
                                                             top: "0",
                                                             left: "2px",
+                                                            fontWeight: "bold",
                                                             fontSize: "6px",
                                                             transformOrigin:
                                                               "left center",
+                                                            zIndex: 1,
                                                           }}
                                                         >
                                                           FX
@@ -2660,13 +2833,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                   <>
                                                     <div
                                                       style={{
-                                                        color: "black",
+                                                        color: "#FFF",
                                                         position: "absolute",
                                                         top: "0",
                                                         left: "2px",
+                                                        fontWeight: "bold",
                                                         fontSize: "6px",
                                                         transformOrigin:
                                                           "left center",
+                                                        zIndex: 1,
                                                       }}
                                                     >
                                                       FX
@@ -2869,13 +3044,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
                                                   <>
                                                     <div
                                                       style={{
-                                                        color: "black",
+                                                        color: "#FFF",
                                                         position: "absolute",
                                                         top: "0",
                                                         left: "2px",
+                                                        fontWeight: "bold",
                                                         fontSize: "6px",
                                                         transformOrigin:
                                                           "left center",
+                                                        zIndex: 1,
                                                       }}
                                                     >
                                                       FX
