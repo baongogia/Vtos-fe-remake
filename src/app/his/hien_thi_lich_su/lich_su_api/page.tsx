@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { Form, Button, Modal } from "antd";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
@@ -91,25 +91,25 @@ const ApiHistory: React.FC = () => {
     { field: "method", headerName: t("method"), editable: false },
     { field: "url", headerName: t("url"), editable: false },
     { field: "status", headerName: t("status"), editable: false },
-    { field: "responseTime", headerName: t("executionTime"), editable: false },
-    { field: "createdAt", headerName: t("timestamp"), editable: false },
-    { field: "ipAddress", headerName: t("ip"), editable: false },
-    { field: "userAgent", headerName: t("browser"), editable: false },
+    { field: "responseTime", headerName: t("responseTime"), editable: false },
+    { field: "createdAt", headerName: t("createdAt"), editable: false },
+    { field: "ipAddress", headerName: t("ipAddress"), editable: false },
+    { field: "userAgent", headerName: t("userAgent"), editable: false },
     {
       field: "requestHeaders",
-      headerName: t("headerInfo"),
+      headerName: t("requestHeaders"),
       editable: false,
       cellRenderer: DetailButtonRenderer,
     },
     {
       field: "requestQueryParams",
-      headerName: t("paramData"),
+      headerName: t("requestQueryParams"),
       editable: false,
       cellRenderer: DetailButtonRenderer,
     },
     {
       field: "requestBody",
-      headerName: t("bodyData"),
+      headerName: t("requestBody"),
       editable: false,
       cellRenderer: DetailButtonRenderer,
     },
@@ -121,20 +121,23 @@ const ApiHistory: React.FC = () => {
     },
     {
       field: "errorStack",
-      headerName: t("error"),
+      headerName: t("errorStack"),
       editable: false,
       cellRenderer: DetailButtonRenderer,
     },
     { field: "message", headerName: t("message"), editable: false },
-    { field: "resource", headerName: t("tableName"), editable: false },
+    { field: "resource", headerName: t("resource"), editable: false },
     { field: "action", headerName: t("action"), editable: false },
     { field: "terminalCode", headerName: t("terminalCode"), editable: false },
     { field: "requestId", headerName: t("requestId"), editable: false },
   ]);
   const isActionRef = useRef("");
   const mes = useTranslations("HandleNotion");
+  const [loading, setLoading] = useState(false);
+  console.log(loading);
 
   const fetchDataCus = useCallback(async () => {
+    setLoading(true);
     try {
       const searchFilter: any = [];
       const res = await getApiLog(searchFilter);
@@ -153,14 +156,11 @@ const ApiHistory: React.FC = () => {
         }
       }
     } catch (error: any) {
-      console.error("API Error:", error); // Log any errors
+      console.error("API Error:", error);
       toast.error(error.response?.data);
     }
+    setLoading(false);
   }, [mes]);
-
-  useEffect(() => {
-    fetchDataCus();
-  }, [fetchDataCus]);
 
   return (
     <div className="apiHistory-container">
@@ -189,8 +189,11 @@ const ApiHistory: React.FC = () => {
                   color: "#EFB008",
                 }}
                 htmlType="submit"
+                onClick={fetchDataCus}
+                disabled={loading}
               >
-                <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                <AiOutlineLoading3Quarters size={20} className="loading-icon" />
+                {t("query")}
               </Button>
             </div>
             <AgGridComponent
