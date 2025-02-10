@@ -11,13 +11,23 @@ import { FaRegPenToSquare } from "react-icons/fa6";
 import { GrUpdate } from "react-icons/gr";
 import { TiCancel } from "react-icons/ti";
 import "./index.scss";
-import { addRegisterVessel, addRegisterVoyage, deleteVoyage, getBerthVessel, getVoys, updateDeclareShipAnotherPort } from "@/services/berth/api";
+import {
+  addRegisterVessel,
+  addRegisterVoyage,
+  deleteVoyage,
+  getBerthVessel,
+  getVoys,
+  updateDeclareShipAnotherPort,
+} from "@/services/berth/api";
 import { toast } from "react-toastify";
 import CSelectShipName from "@/components/basicUI/CapiSelect/ShipNameSelect";
 import { dtoVessel } from "@/model/om/chon_tau/vessel";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import dayjs from "dayjs";
-import { dtoRegisterVessel, dtoRegisterVoyage } from "@/model/berth/ke_hoach/registerVoyage";
+import {
+  dtoRegisterVessel,
+  dtoRegisterVoyage,
+} from "@/model/berth/ke_hoach/registerVoyage";
 import CLaneSelect from "@/components/basicUI/CapiSelect/LaneSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import useDebounce from "@/hook/useDebounce";
@@ -32,7 +42,9 @@ const DeclareShipAnotherPort: React.FC = () => {
   const [voy, setVoy] = useState<string>(""); // Kiểu `voy` là string
   const [vesselScheduleID, setVesselScheduleID] = useState(""); // Kiểu `voy` là string
   const [shipVoyCurrent, setShipVoyCurrent] = useState(""); // Kiểu `voy` là string
-  const [voyOptions, setVoyOptions] = useState<{ value: string; label: string }[]>([]);
+  const [voyOptions, setVoyOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
   const [tauCapCangKhac, setTauCapCangKhac] = useState(false);
   const [isUpdateMode, setIsUpdateMode] = useState(false);
   const [isRegisterMode, setIsRegisterMode] = useState(false);
@@ -85,9 +97,9 @@ const DeclareShipAnotherPort: React.FC = () => {
 
             if (responseVoys && responseVoys.data) {
               const dataVoys = responseVoys.data;
-              setVesselScheduleID(responseVoys.data[0]?.id) // vesselScheduleID
+              setVesselScheduleID(responseVoys.data[0]?.id); // vesselScheduleID
               console.log("vesselScheduleID", vesselScheduleID);
-              setShipVoyCurrent(responseVoys.data[0]?.shipVoy) // vesselScheduleID
+              setShipVoyCurrent(responseVoys.data[0]?.shipVoy); // vesselScheduleID
 
               if (Array.isArray(dataVoys) && dataVoys.length > 0) {
                 const maxShipVoy = Math.max(
@@ -109,8 +121,6 @@ const DeclareShipAnotherPort: React.FC = () => {
                   shipVoy: nextVoy, // Đồng bộ với form
                 });
                 console.log("nextVoy" + nextVoy);
-
-
               } else {
                 const defaultVoy = "1"; // Giá trị mặc định
                 setVoy(defaultVoy);
@@ -171,7 +181,11 @@ const DeclareShipAnotherPort: React.FC = () => {
 
   useEffect(() => {
     fetchDataCus();
-  }, [form.getFieldValue("shipName"), form.getFieldValue("shipYear"), fetchDataCus]);
+  }, [
+    form.getFieldValue("shipName"),
+    form.getFieldValue("shipYear"),
+    fetchDataCus,
+  ]);
 
   useEffect(() => {
     form.setFieldsValue({ shipVoy: voy });
@@ -252,7 +266,6 @@ const DeclareShipAnotherPort: React.FC = () => {
     }
   };
 
-
   const handleDelete = async () => {
     try {
       if (shipVoyCurrent) {
@@ -295,7 +308,7 @@ const DeclareShipAnotherPort: React.FC = () => {
                           </Form.Item>
                         </Col>
                         <Col className="gutter-row" span={12}>
-                          <Form.Item name="shipCD" >
+                          <Form.Item name="shipCD">
                             <CInputLabel label={t("shipCode")} />
                           </Form.Item>
                         </Col>
@@ -321,21 +334,21 @@ const DeclareShipAnotherPort: React.FC = () => {
                                   onChange={(value) => {
                                     setValueSelect(value);
                                     form.setFieldsValue({ shipVoy: value }); // Cập nhật form khi thay đổi
-                                  }} onSelect={(value) => console.log(value)
-                                  } // In ra giá trị được chọn
-                                // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
+                                  }}
+                                  onSelect={(value) => console.log(value)} // In ra giá trị được chọn
+                                  // onChange={(e: any) => handleShipVoyChange(parseInt(e.target.value, 10))}
                                 />
                               </Form.Item>
                             </Col>
                             <Col className="gutter-row" span={12}>
                               <Form.Item
                                 name="imVoy"
-                              // rules={[
-                              //   {
-                              //     required: true,
-                              //     message: t("fillIn") + t("imVoy"),
-                              //   },
-                              // ]}
+                                // rules={[
+                                //   {
+                                //     required: true,
+                                //     message: t("fillIn") + t("imVoy"),
+                                //   },
+                                // ]}
                               >
                                 <CInputLabel label={t("imVoy")} />
                               </Form.Item>
@@ -343,12 +356,12 @@ const DeclareShipAnotherPort: React.FC = () => {
                             <Col className="gutter-row" span={9}>
                               <Form.Item
                                 name="exVoy"
-                              // rules={[
-                              //   {
-                              //     required: true,
-                              //     message: t("fillIn") + t("exVoy"),
-                              //   },
-                              // ]}
+                                // rules={[
+                                //   {
+                                //     required: true,
+                                //     message: t("fillIn") + t("exVoy"),
+                                //   },
+                                // ]}
                               >
                                 <CInputLabel label={t("exVoy")} />
                               </Form.Item>
@@ -370,8 +383,10 @@ const DeclareShipAnotherPort: React.FC = () => {
                             </Col>
                             <Col className="gutter-row" span={12}>
                               <Form.Item name="laneCD">
-                                <CLaneSelect label={t("lane")} style={{ width: "100%", height: "36px" }} />
-
+                                <CLaneSelect
+                                  label={t("lane")}
+                                  style={{ width: "100%", height: "36px" }}
+                                />
                               </Form.Item>
                             </Col>
                             <div

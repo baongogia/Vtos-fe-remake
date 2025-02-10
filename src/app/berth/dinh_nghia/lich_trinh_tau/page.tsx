@@ -632,36 +632,38 @@ function TrainSchedule() {
       <LayoutContent
         layoutType={11}
         content1={
-          <Row gutter={12}>
-            <Col span={9}>
-              <CSelectLaneCode
-                style={{ width: "100%", height: 36 }}
-                label="Service Code"
-                value={laneCD}
-                onChange={(val) => {
-                  setLaneCD(val); // Update the raw value
+          <div className="form-container">
+            <Row gutter={12} className="form-row">
+              <Col span={9}>
+                <CSelectLaneCode
+                  style={{ width: "100%", height: 36 }}
+                  label="Service Code"
+                  value={laneCD}
+                  onChange={(val) => {
+                    setLaneCD(val); // Update the raw value
+                  }}
+                  onSelectLane={(lane) => setLaneId(lane?.id)}
+                />
+              </Col>
+
+              <Col span={9}>
+                <CInputLabel
+                  style={{ width: "100%", height: 36 }}
+                  label="Service Name"
+                  value={serviceName}
+                  onChange={(e) => handleServiceNameChange(e.target.value)}
+                />
+              </Col>
+
+              <Col
+                style={{
+                  display: "flex",
+                  gap: 12,
                 }}
-                onSelectLane={(lane) => setLaneId(lane?.id)}
-              />
-            </Col>
-
-            <Col span={9}>
-              <CInputLabel
-                style={{ width: "100%", height: 36 }}
-                label="Service Name"
-                value={serviceName}
-                onChange={(e) => handleServiceNameChange(e.target.value)}
-              />
-            </Col>
-
-            <Col
-              style={{
-                display: "flex",
-                gap: 12,
-              }}
-              span={6}
-            >
-              {/* <Button
+                span={6}
+                className="button-group"
+              >
+                {/* <Button
                 style={{
                   display: "flex",
                   justifyContent: "center",
@@ -677,30 +679,32 @@ function TrainSchedule() {
                 <IoMdSave size={20} />
                 Lưu
               </Button> */}
-              <Button
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  padding: 16,
-                  width: "100%",
-                  height: 36,
-                  color: "white",
-                  backgroundColor: "#D83232",
-                }}
-                onClick={handleClear}
-              >
-                <BiTrash size={20} />
-                CLear
-              </Button>
-              <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
-                onSave={handleSave}
-                rowSelected={t("thisLane")}
-              />
-            </Col>
-          </Row>
+                <Button
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    padding: 16,
+                    width: "100%",
+                    height: 36,
+                    color: "white",
+                    backgroundColor: "#D83232",
+                  }}
+                  className="clear-btn"
+                  onClick={handleClear}
+                >
+                  <BiTrash size={20} />
+                  CLear
+                </Button>
+                <ActionButtons
+                  onAdd={addRow}
+                  onDelete={deleteRow}
+                  onSave={handleSave}
+                  rowSelected={t("thisLane")}
+                />
+              </Col>
+            </Row>
+          </div>
         }
         content2={
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

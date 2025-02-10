@@ -1,0 +1,14 @@
+@media (max-width: 1024px) {
+  .responsive-form-row {
+    gap: 12px;
+
+    .form-col-ship,
+    .form-col-date,
+    .form-col-opr,
+    .form-col-vessel,
+    .form-col-query {
+      width: 50% !important;
+      max-width: 50% !important;
+    }
+  }
+}

@@ -14,6 +14,7 @@ import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import "./index.scss";
 import { toast } from "react-toastify";
 
 interface FormValues {
@@ -70,28 +71,39 @@ function ShipBargeInformationList() {
       } catch (error: any) {
         toast.error(error.response?.data || "Error fetching data");
       }
-    }, []
+    },
+    []
   );
 
   const columnDefs = [
     { headerName: t("maTau"), field: "shipCD", sortable: true, filter: true },
-    { headerName: t("tenTau"), field: "shipName", sortable: true, filter: true },
-    { headerName: t("hangTau"), field: "oprID", sortable: true, filter: true, },
-    { headerName: t("callSign"), field: "callSign", sortable: true, filter: true, },
+    {
+      headerName: t("tenTau"),
+      field: "shipName",
+      sortable: true,
+      filter: true,
+    },
+    { headerName: t("hangTau"), field: "oprID", sortable: true, filter: true },
+    {
+      headerName: t("callSign"),
+      field: "callSign",
+      sortable: true,
+      filter: true,
+    },
     { headerName: t("imo"), field: "imo", sortable: true, filter: true },
     { headerName: t("loa"), field: "nLoa", sortable: true, filter: true },
-    { headerName: t("thuTu"), field: "inUseCount", sortable: true, filter: true },
+    {
+      headerName: t("thuTu"),
+      field: "inUseCount",
+      sortable: true,
+      filter: true,
+    },
     { headerName: t("nhom"), field: "grw", sortable: true, filter: true },
     { headerName: t("ghiChu"), field: "note", sortable: true, filter: true },
   ];
 
   const onFinish = (values: FormValues) => {
-    fetchData(
-      values.vesselType,
-      values.oprID,
-      values.shipCD,
-      values.shipName
-    );
+    fetchData(values.vesselType, values.oprID, values.shipCD, values.shipName);
   };
 
   useEffect(() => {
@@ -187,7 +199,13 @@ function ShipBargeInformationList() {
       }
       content2={
         <>
-          <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: "12px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              paddingBottom: "12px",
+            }}
+          >
             <InputSearch
               placeholder={t("search")}
               id="filter-text-box"
