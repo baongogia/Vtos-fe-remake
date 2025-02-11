@@ -12,7 +12,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCMC } from "@/model/ship/ke-hoach/CMC";
-import { getBay, getCMC } from "@/services/ship-planning/api";
+import { getBay, getCMC, getCrane } from "@/services/ship-planning/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -51,16 +51,18 @@ const CMC: React.FC = () => {
   const [form] = Form.useForm();
   const { shipData } = useSelector(selectShipData);
   const [bayFilter, setBayFilter] = useState<any[]>([]);
-  // const [craneFilter, setCraneFilter] = useState<any[]>([]);
+  const [craneFilter, setCraneFilter] = useState<any[]>([]);
 
   const fetchDataFilter = async () => {
     try {
+      const isImport = activeSelects.import ?? undefined;
+
       if (!shipData?.shipCD) return;
       const resBay = await getBay(shipData.shipCD);
       setBayFilter(resBay.data);
 
-      // const resCrane = await getBay(isImport);
-      // setBayFilter(resBay.data);
+      const resCrane = await getCrane(isImport);
+      setCraneFilter(resCrane.data);
     } catch (error) {
       console.error("Error fetching destination pod:", error);
     }
@@ -151,7 +153,6 @@ const CMC: React.FC = () => {
       [key]: !prev[key],
     }));
   };
-
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -330,7 +331,7 @@ const CMC: React.FC = () => {
                   <Cselect
                     label={`${t("crane")}`}
                     className="childSelect-field"
-                    options={bayFilter.map((item) => ({
+                    options={craneFilter.map((item) => ({
                       label: item.cBay,
                       value: item.cBay,
                     }))}

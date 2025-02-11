@@ -8,278 +8,102 @@ import React, {
   useState,
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, message, Row, Col, Button, Divider } from "antd";
+import { ColDef } from "@ag-grid-community/core";
+import { Modal, message, Row, Col, Button, Form } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "@/app/globals.css";
+import { dtoOrderNo } from "@/model/mc/bai/orderNo";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import { getOrderNo } from "@/services/mc/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { toast } from "react-toastify";
+import { Dayjs } from "dayjs";
 
-// Định nghĩa interface Waiting
-export interface Waiting {
-  ChangeID: number;
-  check: boolean; // Check
-  containerNumber: string; // Số container
-  size: string; // Kích cỡ
-  isoSize: string; // Kích cỡ ISO
-  feStatus: string; // F/E
-  direction: string; // Hướng
-  cargoWeight: number; // TL hàng (Tấn)
-  previousLocation: string; // Vị trí cũ
-  forklift1: string; // Xe nâng 1
-  block: string; // Block
-  bay: number; // Bay
-  row: number; // Row
-  tier: number; // Tier
-  area: string; // Area
-  moveType: string; // Loại dịch chuyển
-  forklift2: string; // Xe nâng 2
-  tugboat: string; // Xe kéo
-  completionDate: string; // Ngày hoàn tất
+interface FormValues {
+  fromDate?: string | Dayjs;
+  toDate?: string | Dayjs;
+  refNo?: string;
 }
 
 const Waiting: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Waiting[]>([]); // Track các dòng đã được chỉnh sửa
-
-  const [rowData, setRowData] = useState<Waiting[]>([
-    {
-      ChangeID: 1,
-      check: true,
-      containerNumber: "CONT001",
-      size: "40HC",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "North",
-      cargoWeight: 15000,
-      previousLocation: "A1",
-      forklift1: "FL-01",
-      block: "B1",
-      bay: 5,
-      row: 3,
-      tier: 2,
-      area: "North Dock",
-      moveType: "Import",
-      forklift2: "FL-02",
-      tugboat: "TB-01",
-      completionDate: "2024-10-30",
-    },
-    {
-      ChangeID: 2,
-      check: false,
-      containerNumber: "CONT002",
-      size: "20GP",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "South",
-      cargoWeight: 12000,
-      previousLocation: "A2",
-      forklift1: "FL-03",
-      block: "B2",
-      bay: 6,
-      row: 4,
-      tier: 3,
-      area: "East Dock",
-      moveType: "Export",
-      forklift2: "FL-04",
-      tugboat: "TB-02",
-      completionDate: "2024-10-31",
-    },
-    {
-      ChangeID: 3,
-      check: true,
-      containerNumber: "CONT003",
-      size: "40GP",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "East",
-      cargoWeight: 18000,
-      previousLocation: "B1",
-      forklift1: "FL-05",
-      block: "C1",
-      bay: 4,
-      row: 5,
-      tier: 1,
-      area: "South Dock",
-      moveType: "Transfer",
-      forklift2: "FL-06",
-      tugboat: "TB-03",
-      completionDate: "2024-11-01",
-    },
-    {
-      ChangeID: 4,
-      check: false,
-      containerNumber: "CONT004",
-      size: "20HC",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "West",
-      cargoWeight: 14000,
-      previousLocation: "B2",
-      forklift1: "FL-07",
-      block: "C2",
-      bay: 7,
-      row: 2,
-      tier: 2,
-      area: "West Dock",
-      moveType: "Import",
-      forklift2: "FL-08",
-      tugboat: "TB-04",
-      completionDate: "2024-11-02",
-    },
-    {
-      ChangeID: 5,
-      check: true,
-      containerNumber: "CONT005",
-      size: "40HC",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "North-East",
-      cargoWeight: 16000,
-      previousLocation: "C1",
-      forklift1: "FL-09",
-      block: "D1",
-      bay: 2,
-      row: 6,
-      tier: 3,
-      area: "Central Dock",
-      moveType: "Export",
-      forklift2: "FL-10",
-      tugboat: "TB-05",
-      completionDate: "2024-11-03",
-    },
-    {
-      ChangeID: 6,
-      check: false,
-      containerNumber: "CONT006",
-      size: "20GP",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "South-West",
-      cargoWeight: 13500,
-      previousLocation: "D2",
-      forklift1: "FL-11",
-      block: "E1",
-      bay: 3,
-      row: 7,
-      tier: 1,
-      area: "North Dock",
-      moveType: "Transfer",
-      forklift2: "FL-12",
-      tugboat: "TB-06",
-      completionDate: "2024-11-04",
-    },
-    {
-      ChangeID: 7,
-      check: true,
-      containerNumber: "CONT007",
-      size: "40HC",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "East",
-      cargoWeight: 17000,
-      previousLocation: "E2",
-      forklift1: "FL-13",
-      block: "F1",
-      bay: 8,
-      row: 3,
-      tier: 2,
-      area: "East Dock",
-      moveType: "Import",
-      forklift2: "FL-14",
-      tugboat: "TB-07",
-      completionDate: "2024-11-05",
-    },
-    {
-      ChangeID: 8,
-      check: false,
-      containerNumber: "CONT008",
-      size: "20HC",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "North",
-      cargoWeight: 12500,
-      previousLocation: "F2",
-      forklift1: "FL-15",
-      block: "G1",
-      bay: 9,
-      row: 4,
-      tier: 1,
-      area: "South Dock",
-      moveType: "Export",
-      forklift2: "FL-16",
-      tugboat: "TB-08",
-      completionDate: "2024-11-06",
-    },
-    {
-      ChangeID: 9,
-      check: true,
-      containerNumber: "CONT009",
-      size: "40GP",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "West",
-      cargoWeight: 19000,
-      previousLocation: "G2",
-      forklift1: "FL-17",
-      block: "H1",
-      bay: 1,
-      row: 5,
-      tier: 3,
-      area: "West Dock",
-      moveType: "Transfer",
-      forklift2: "FL-18",
-      tugboat: "TB-09",
-      completionDate: "2024-11-07",
-    },
-    {
-      ChangeID: 10,
-      check: false,
-      containerNumber: "CONT010",
-      size: "20GP",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "South",
-      cargoWeight: 11000,
-      previousLocation: "H2",
-      forklift1: "FL-19",
-      block: "I1",
-      bay: 10,
-      row: 6,
-      tier: 2,
-      area: "Central Dock",
-      moveType: "Import",
-      forklift2: "FL-20",
-      tugboat: "TB-10",
-      completionDate: "2024-11-08",
-    },
-  ]);
+  // const [editedRows, setEditedRows] = useState<dtoOrderNo[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("ShiftingInYard");
+  const mes = useTranslations("HandleNotion");
+  const [rowData, setRowData] = useState<dtoOrderNo[]>([]);
+  const [form] = Form.useForm();
+
+  const fetchDataCus = useCallback(async (
+    fromDate: string,
+    toDate: string,
+    refNo?: string,
+  ) => {
+    try {
+      const searchFilter: any = [];
+      if (refNo && refNo.length > 0) {
+        searchFilter.push({
+          key: "refNo",
+          type: FilterOperationType.InStrings,
+          value: refNo,
+        });
+      }
+      const res = await getOrderNo(searchFilter, fromDate, toDate);
+      const data = res.data.data;
+              if (data.length <= 0) {
+                toast.warning(mes("nofind"));
+              } else {
+                toast.success(mes("successs"));
+              }
+              setRowData(data);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  }, []);
+
+  const onFinish = (values: FormValues) => {
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
+    fetchDataCus(
+      fromDate,
+      toDate,
+      values.refNo
+    );
+  };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
+      { field: "orderNo", headerName: t("ord"), editable: true },
+      { field: "orderNo", headerName: t("no"), editable: true, },
+      { field: "description", headerName: t("description"), editable: true },
+      { field: "refNo", headerName: t("orderNumber"), editable: true },
+      { field: "createTime", headerName: t("registrationDate"), editable: true },
+      { field: "dealocChk", headerName: t("commandIssuedBy"), editable: true, value: false, checkboxSelection: true },
+      { field: "orderTime", headerName: t("issueDate"), editable: true },
+      { field: "fDate", headerName: t("completionDate"), editable: true },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
+
+  const columnDefsDown: ColDef[] = useMemo(
+    () => [
       { field: "check", headerName: t("check"), editable: true },
-      {
-        field: "containerNumber",
-        headerName: t("containerNumber"),
-        editable: true,
-      },
+      { field: "containerNumber", headerName: t("containerNumber"), editable: true, },
+      { field: "oprCD", headerName: t("operator"), editable: true, },
       { field: "size", headerName: t("size"), editable: true },
       { field: "isoSize", headerName: t("isoSize"), editable: true },
       { field: "feStatus", headerName: t("feStatus"), editable: true },
       { field: "direction", headerName: t("direction"), editable: true },
       { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
-      {
-        field: "previousLocation",
-        headerName: t("previousLocation"),
-        editable: true,
-      },
+      { field: "previousLocation", headerName: t("previousLocation"), editable: true, },
+      { field: "destinationPort", headerName: t("destinationPort"), editable: true, },
+      { field: "domesticOrForeign", headerName: t("domesticOrForeign"), editable: true, },
       { field: "forklift1", headerName: t("forklift1"), editable: true },
       { field: "block", headerName: t("block"), editable: true },
       { field: "bay", headerName: t("bay"), editable: true },
@@ -289,14 +113,11 @@ const Waiting: React.FC = () => {
       { field: "moveType", headerName: t("moveType"), editable: true },
       { field: "forklift2", headerName: t("forklift2"), editable: true },
       { field: "tugboat", headerName: t("tugboat"), editable: true },
-      {
-        field: "completionDate",
-        headerName: t("completionDate"),
-        editable: true,
-      },
+      { field: "completionDate", headerName: t("completionDate"), editable: true, },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -307,68 +128,68 @@ const Waiting: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Xử lý sự kiện khi thay đổi dữ liệu ô
-  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    setEditedRows((prev) => {
-      const existingRow = prev.find(
-        (row) => row.ChangeID === event.data.ChangeID
-      );
-      if (existingRow) {
-        return prev.map((row) =>
-          row.ChangeID === event.data.ChangeID ? { ...event.data } : row
-        );
-      }
-      return [...prev, { ...event.data }];
-    });
-  }, []);
+  // // Xử lý sự kiện khi thay đổi dữ liệu ô
+  // const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+  //   setEditedRows((prev) => {
+  //     const existingRow = prev.find(
+  //       (row) => row.ChangeID === event.data.ChangeID
+  //     );
+  //     if (existingRow) {
+  //       return prev.map((row) =>
+  //         row.ChangeID === event.data.ChangeID ? { ...event.data } : row
+  //       );
+  //     }
+  //     return [...prev, { ...event.data }];
+  //   });
+  // }, []);
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
+  // // Lưu các dòng đã chỉnh sửa
+  // const onSave = useCallback(() => {
+  //   gridRef.current?.api.stopEditing();
+  //   console.log("All Edited Rows: ", editedRows);
+  //   message.success(t("datasave"));
+  // }, [editedRows, t]);
 
   // Thêm Modal để nhập số dòng mới
   const addRow = useCallback(() => {
     setIsModalVisible(true); // Hiển thị modal
   }, []);
 
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(() => {
-    if (newRowsCount > 0) {
-      const newRows: Waiting[] = [];
-      const currentRowCount = rowData.length;
-      for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
-          ChangeID: currentRowCount + i + 1,
-          check: false,
-          containerNumber: "",
-          size: "",
-          isoSize: "",
-          feStatus: "",
-          direction: "",
-          cargoWeight: 0,
-          previousLocation: "",
-          forklift1: "",
-          block: "",
-          bay: 0,
-          row: 0,
-          tier: 0,
-          area: "",
-          moveType: "",
-          forklift2: "",
-          tugboat: "",
-          completionDate: "",
-        });
-      }
-      setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
-      setIsModalVisible(false); // Đóng modal
-      message.success(`${newRowsCount} ${t("addrow")}`);
-    } else {
-      message.error(t("plsvalid"));
-    }
-  }, [newRowsCount, rowData, t]);
+  // // Xử lý khi nhấn OK trên Modal
+  // const handleModalOk = useCallback(() => {
+  //   if (newRowsCount > 0) {
+  //     const newRows: dtoOrderNo[] = [];
+  //     const currentRowCount = rowData.length;
+  //     for (let i = 0; i < newRowsCount; i++) {
+  //       newRows.push({
+  //         ChangeID: currentRowCount + i + 1,
+  //         check: false,
+  //         containerNumber: "",
+  //         size: "",
+  //         isoSize: "",
+  //         feStatus: "",
+  //         direction: "",
+  //         cargoWeight: 0,
+  //         previousLocation: "",
+  //         forklift1: "",
+  //         block: "",
+  //         bay: 0,
+  //         row: 0,
+  //         tier: 0,
+  //         area: "",
+  //         moveType: "",
+  //         forklift2: "",
+  //         tugboat: "",
+  //         completionDate: "",
+  //       });
+  //     }
+  //     setRowData((prev) => [...prev, ...newRows]); // Thêm các dòng mới vào rowData
+  //     setIsModalVisible(false); // Đóng modal
+  //     message.success(`${newRowsCount} ${t("addrow")}`);
+  //   } else {
+  //     message.error(t("plsvalid"));
+  //   }
+  // }, [newRowsCount, rowData, t]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -400,7 +221,7 @@ const Waiting: React.FC = () => {
       <Modal
         title={t("rowadd")}
         visible={isModalVisible}
-        onOk={handleModalOk}
+        // onOk={handleModalOk}
         onCancel={handleModalCancel}
       >
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
@@ -428,66 +249,74 @@ const Waiting: React.FC = () => {
           gap: "12px",
         }}
       >
-        <Row gutter={12}>
-          <Col className="gutter-row" span={7}>
-            <CdatePicker
-              style={{ width: "100%", height: "36px" }}
-              placeholder={`${t("fromday")}`}
-            />
-          </Col>
+        <Form
+          form={form}
+          className="from-quey"
+          layout="vertical"
+          onFinish={onFinish}
+        >
+          <Row gutter={12}>
+            <Col style={{ width: "45%" }}>
+              <Form.Item name="">
+                <CRangePicker
+                  placeholder={[t("fromDate"), t("toDate")]}
+                  className="input-field"
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                      const fromDate = dates[0].toISOString();
+                      const toDate = dates[1].toISOString();
+                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                      form.setFieldsValue({
+                        fromDate,
+                        toDate,
+                      });
+                    }
+                  }}
+                />
+              </Form.Item>
+            </Col>
 
-          <Col className="gutter-row" span={7}>
-            <CdatePicker
-              style={{ width: "100%", height: "36px" }}
-              placeholder={t("today")}
-            />
-          </Col>
-          <Col style={{ textAlign: "center" }} className="gutter-row" span={1}>
-            <Divider
-              type="vertical"
-              style={{
-                height: "36px",
-              }}
-            />
-          </Col>
+            <Col className="gutter-row" span={7}>
+            <Form.Item name="refNo">
+              <CInputLabel
+                style={{ width: "100%", height: "36px" }}
+                label={t("orderNumber")}
+              />
+              </Form.Item>
+            </Col>
 
-          <Col className="gutter-row" span={7}>
-            <CInputLabel
-              style={{ width: "100%", height: "36px" }}
-              label={t("orderNumber")}
-            />
-          </Col>
-
-          <Col className="gutter-row" span={2}>
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                padding: "17px",
-                width: "100%",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                textAlign: "center",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
-          </Col>
-        </Row>
-        <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
+            <Col className="gutter-row" span={2}>
+              <Button
+                className="btn-query"
+                type="default"
+                style={{
+                  padding: "17px",
+                  width: "100%",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
+        <ActionButtons onAdd={addRow} onDelete={deleteRow} />
       </div>
 
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
-        onCellValueChanged={onCellValueChanged}
+        // onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
-        maxRowsVisible={5.5}
+        maxRowsVisible={4}
         columnFlex={0}
       />
       <div
@@ -506,112 +335,12 @@ const Waiting: React.FC = () => {
       </div>
       <div style={{ marginTop: "24px" }} className="">
         <AgGridComponent
-          rowData={[
-            {
-              ord: 1,
-              no: 1001,
-              description: "Shipping electronics",
-              orderNumber: "ORD-001",
-              registrationDate: "2024-10-01",
-              commandIssuedBy: "John Doe",
-              issueDate: "2024-10-02",
-              completionDate: "2024-10-10",
-            },
-            {
-              ord: 2,
-              no: 1002,
-              description: "Furniture delivery",
-              orderNumber: "ORD-002",
-              registrationDate: "2024-10-03",
-              commandIssuedBy: "Jane Smith",
-              issueDate: "2024-10-04",
-              completionDate: "2024-10-12",
-            },
-            {
-              ord: 3,
-              no: 1003,
-              description: "Textile shipment",
-              orderNumber: "ORD-003",
-              registrationDate: "2024-10-05",
-              commandIssuedBy: "Emily Johnson",
-              issueDate: "2024-10-06",
-              completionDate: "2024-10-13",
-            },
-            {
-              ord: 4,
-              no: 1004,
-              description: "Automotive parts delivery",
-              orderNumber: "ORD-004",
-              registrationDate: "2024-10-07",
-              commandIssuedBy: "Michael Brown",
-              issueDate: "2024-10-08",
-              completionDate: "2024-10-15",
-            },
-            {
-              ord: 5,
-              no: 1005,
-              description: "Food supplies shipment",
-              orderNumber: "ORD-005",
-              registrationDate: "2024-10-09",
-              commandIssuedBy: "Sarah Davis",
-              issueDate: "2024-10-10",
-              completionDate: "2024-10-17",
-            },
-            {
-              ord: 6,
-              no: 1006,
-              description: "Pharmaceutical supplies",
-              orderNumber: "ORD-006",
-              registrationDate: "2024-10-11",
-              commandIssuedBy: "Christopher Wilson",
-              issueDate: "2024-10-12",
-              completionDate: "2024-10-20",
-            },
-            {
-              ord: 7,
-              no: 1007,
-              description: "Construction materials delivery",
-              orderNumber: "ORD-007",
-              registrationDate: "2024-10-13",
-              commandIssuedBy: "Patricia Martinez",
-              issueDate: "2024-10-14",
-              completionDate: "2024-10-21",
-            },
-          ]}
-          columnDefs={[
-            { field: "ord", headerName: t("ord"), editable: true },
-            { field: "no", headerName: t("no"), editable: true },
-            {
-              field: "description",
-              headerName: t("description"),
-              editable: true,
-            },
-            {
-              field: "orderNumber",
-              headerName: t("orderNumber"),
-              editable: true,
-            },
-            {
-              field: "registrationDate",
-              headerName: t("registrationDate"),
-              editable: true,
-            },
-            {
-              field: "commandIssuedBy",
-              headerName: t("commandIssuedBy"),
-              editable: true,
-            },
-            { field: "issueDate", headerName: t("issueDate"), editable: true },
-            {
-              field: "completionDate",
-              headerName: t("completionDate"),
-              editable: true,
-            },
-          ]}
-          onCellValueChanged={onCellValueChanged}
+          rowData={rowData}
+          columnDefs={columnDefsDown}
+          // onCellValueChanged={onCellValueChanged}
           gridRef={gridRef}
-          maxRowsVisible={5.5}
-          columnFlex={1}
+          maxRowsVisible={5}
+          columnFlex={0}
         />
       </div>
     </div>
