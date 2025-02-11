@@ -3,7 +3,7 @@ import api from "@/config/axios";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
-import { dtoExportContainer } from '@/model/ship/ke-hoach/ExportContainer';
+import { dtoExportContainer } from "@/model/ship/ke-hoach/ExportContainer";
 
 // Thiết lập quy luật
 export const getShipRule = (searchFilter: SearchFilter[] = []) => {
@@ -257,4 +257,15 @@ export const createSequence = (
 //get DG  Imdg data
 export const getDG = () => {
   return api.get("/v1/category/imdg-data");
+};
+
+//delete GC_work
+export const deleteProfile = (data: any,shipCD:string) => {
+  return api.delete(`/v1/shipPlanning/delete-profile/${shipCD}`, { data });
+};
+
+//CMC
+export const getCrane = (isImport: boolean) => {
+  const url = `v1/shipPlanning/crane?isImport=${isImport}`;
+  return api.get(url);
 };

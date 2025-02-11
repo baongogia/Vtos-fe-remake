@@ -27,10 +27,10 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Col, Form, Popover, Row, Tooltip } from "antd";
 import { useForm } from "antd/lib/form/Form";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Draggable from "react-draggable";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { CiMenuKebab } from "react-icons/ci";
 import {
   FaLock,
   FaMousePointer,
@@ -89,6 +89,8 @@ export default function ContainerLoadingPlan() {
     //     ? "below 1px linear-gradient(transparent, #0005)"
     //     : "",
   });
+  const [weight, setWeight] = useState<number>();
+
   const { shipData } = useSelector(selectShipData);
   const [destinationPod, setDestinationPod] = useState<any[]>([]);
   const [blockDataFilter, setBlockDataFilter] = useState<any[]>([]);
@@ -644,6 +646,17 @@ export default function ContainerLoadingPlan() {
             </div>
           </Tooltip>
         );
+        case "Weight":
+          return (
+            <Tooltip placement="bottomLeft" title="Weight">
+              <Image
+                src="/assets/image/weight.png"
+                alt="En"
+                width={25}
+                height={25}
+              />
+            </Tooltip>
+          );
       case "RemoveS":
         return (
           <Tooltip placement="bottomLeft" title="RemoveS">
@@ -983,6 +996,7 @@ export default function ContainerLoadingPlan() {
           selectedAction === "RF" ||
           selectedAction === "DG" ||
           selectedAction === "45" ||
+          selectedAction === "Weight" ||
           selectedAction === "HC") &&
           isSelected && (
             <>
@@ -1067,8 +1081,49 @@ export default function ContainerLoadingPlan() {
             style={{ width: "100%", display: "flex", alignItems: "center" }}
             className=""
           >
-            <CiMenuKebab size={30} />
-            <CInputLabel label={t("weight")} />
+            <div
+              style={{ border:`${selectedAction === "Weight" ? "1px solid #5dc9ef" : ""}`, borderRadius: 4, padding: 3 }}
+              className="hover-col"
+              onClick={() => {
+                setSelectedAction("Weight");
+              }}
+            >
+              <Image
+                src="/assets/image/weight.png"
+                alt="En"
+                width={25}
+                height={25}
+              />
+            </div>
+
+            <Cselect
+              style={{ width: "150px", paddingLeft:"10px" }}
+              value={weight}
+              onChange={(value) => setWeight(value)}
+              options={[
+                {
+                  value: 10,
+                  label: "10",
+                },
+                {
+                  value: 20,
+                  label: "20",
+                },
+                {
+                  value: 30,
+                  label: "30",
+                },
+                {
+                  value: 40,
+                  label: "40",
+                },
+                {
+                  value: 50,
+                  label: "50",
+                },
+              ]}
+              label={t("weight")}
+            />
           </div>
         </Col>
         <Col
@@ -1166,6 +1221,7 @@ export default function ContainerLoadingPlan() {
         className=""
       >
         <BayContainer
+          weight={weight}
           selectedAction={selectedAction}
           blockData={blockData}
           selectedBlock={selectedBlock}

@@ -79,4 +79,11 @@ export interface addGCWork {
   cTier?: string;
   profStatus?: string;
   jobTypeRF?: string;
+  iCnt45?:boolean
+  iCntDg?:boolean,
+  iCntHc?:boolean,
+  iCntRf?:boolean,
+  weight?:number,
+  class?:string,
+  unno?:string,
 }
