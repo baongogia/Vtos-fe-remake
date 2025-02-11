@@ -70,7 +70,7 @@ export interface SavedDataGC extends SavedData {
   weight?: number;
   unno?: string;
   cntrNo?: string;
-  cntrSeq: number;
+  cntrSeq?: number | null;
   isoSztp?: string | null;
   cargoType?: string | null;
   status?: string | null;
