@@ -260,12 +260,35 @@ export const getDG = () => {
 };
 
 //delete GC_work
-export const deleteProfile = (data: any,shipCD:string) => {
+export const deleteProfile = (data: any, shipCD: string) => {
   return api.delete(`/v1/shipPlanning/delete-profile/${shipCD}`, { data });
 };
 
 //CMC
 export const getCrane = (isImport: boolean) => {
   const url = `v1/shipPlanning/crane?isImport=${isImport}`;
+  return api.get(url);
+};
+
+//get GCWORK kế hoạch dỡ
+export const getGCWORKDo = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/list-gc-work?${queryString}`);
+};
+
+//findMaxCntrSeq
+export const findMaxCntrSeqData = (
+  shipCD: string,
+  shipYear: string,
+  shipVoy: string,
+  hatchAmount: number
+) => {
+  return api.get(
+    `/v1/shipPlanning/max-seq-po-discharge?shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}&hatchAmount=${hatchAmount}`
+  );
+};
+// Gán cẩu 
+export const getEquipment = (shipKey: string) => {
+  const url = `v1/shipPlanning/equipments?shipKey=${shipKey}`;
   return api.get(url);
 };
