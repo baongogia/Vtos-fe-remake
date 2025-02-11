@@ -212,7 +212,6 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
       const particles = 60;
       const minRadius = 2;
       const maxRadius = 5;
-      const speed = 0.005;
       const x = width / particles;
 
       const Bubbles = Array.from({ length: particles }, (_, i) => ({
@@ -223,6 +222,8 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
         alpha: 0.5,
       }));
 
+      let animationFrameId: number; // Lưu trữ ID của requestAnimationFrame
+
       const drawBubbles = () => {
         canvas.width = width;
         canvas.height = height;
@@ -232,7 +233,10 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
           ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
 
           b.alpha = 0.5 * (b.y / height);
-          b.speed += speed;
+
+          if (b.speed > 1) {
+            b.speed = Math.random() * 1.5;
+          }
 
           ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
           ctx.stroke();
@@ -246,11 +250,12 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
             b.speed = Math.random() * 5;
           }
         });
+
+        animationFrameId = requestAnimationFrame(drawBubbles);
       };
 
       const draw = () => {
         drawBubbles();
-        requestAnimationFrame(draw);
       };
 
       const resizeCanvas = debounce(() => {
@@ -259,46 +264,60 @@ const SiderComponents2: React.FC<SiderComponents2Props> = ({
         draw();
       }, 200);
 
-      // Initialize canvas
-      resizeCanvas();
+      // Khởi chạy animation
+      draw();
       window.addEventListener("resize", resizeCanvas);
 
       return () => {
         window.removeEventListener("resize", resizeCanvas);
+        cancelAnimationFrame(animationFrameId); // Hủy animation khi component bị unmount hoặc re-render
       };
     });
   }, []);
 
   // Effect để xử lý selector
+  const [forceUpdate, setForceUpdate] = useState(0);
+
+  // Theo dõi thay đổi kích thước cửa sổ để cập nhật
   useLayoutEffect(() => {
-    const updateSelector = debounce(() => {
-      if (!tabsRef.current || !selectorRef.current) return;
+    const handleResize = () => setForceUpdate((prev) => prev + 1);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
-      const tabs = Array.from(tabsRef.current.querySelectorAll("a"));
-      const activeTab = tabs.find((tab) =>
-        tab.classList.contains("active")
-      ) as HTMLAnchorElement;
+  useLayoutEffect(() => {
+    const updateSelector = () => {
+      requestAnimationFrame(() => {
+        if (!tabsRef.current || !selectorRef.current) return;
 
-      if (activeTab) {
-        requestAnimationFrame(() => {
-          const activeWidth = activeTab.offsetWidth || 0;
-          const activeLeft = activeTab.offsetLeft || 0;
-
-          if (selectorRef.current) {
-            selectorRef.current.style.width = `${activeWidth}px`;
-            selectorRef.current.style.left = `${activeLeft}px`;
-          }
-        });
-      }
-    }, 100);
-
-    updateSelector(); // Update ngay khi effect chạy
-    window.addEventListener("resize", updateSelector);
-
-    return () => {
-      window.removeEventListener("resize", updateSelector);
+        const activeTab = tabsRef.current.querySelector(".active");
+        if (activeTab) {
+          selectorRef.current.style.width = `${
+            (activeTab as HTMLElement).offsetWidth
+          }px`;
+          selectorRef.current.style.transform = `translateX(${
+            (activeTab as HTMLElement).offsetLeft
+          }px)`;
+        }
+      });
     };
-  }, [activeGroup]);
+
+    updateSelector(); // Cập nhật ngay khi component mount
+
+    // Dùng ResizeObserver để theo dõi thay đổi kích thước
+    const resizeObserver = new ResizeObserver(updateSelector);
+    if (tabsRef.current) {
+      resizeObserver.observe(tabsRef.current);
+    }
+
+    // Theo dõi thay đổi trên từng tab con
+    tabsRef.current?.querySelectorAll("a").forEach((tab) => {
+      resizeObserver.observe(tab);
+    });
+
+    return () => resizeObserver.disconnect();
+  }, [activeGroup, forceUpdate]);
+
   // Default select
   const defaultSelectedMenuItem = Object.keys(groupMapping).find(
     (key) => groupMapping[key].order === 0

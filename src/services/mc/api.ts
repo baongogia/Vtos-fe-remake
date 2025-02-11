@@ -143,3 +143,16 @@ export const GetExportJob = (
 export const deteleExportJobRotation = (id: string) => {
   return api.delete(`/v1/mc/export-job-list/${id}`);
 };
+
+// Thong tin container
+export const getContainerInfo = (
+  searchFilter: SearchFilter[] = [],
+  cntrNo: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/thong-tin-container?${queryString}`;
+  if (cntrNo !== undefined) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  return api.get(url);
+};

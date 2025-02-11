@@ -1,5 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-// import CcheckBoxGroup from "@/components/basicUI/CcheckBoxGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
 import { SaveOutlined } from "@ant-design/icons";
@@ -7,14 +7,117 @@ import { Button, Checkbox, Col, Divider, Form, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { CheckboxProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-
 import "./index.scss";
+import { getContainerInfo } from "@/services/mc/api";
+import { toast } from "react-toastify";
+
+interface ContainerInfo {
+  localSztp?: string;
+  size?: string;
+  temperature?: string;
+  weight?: string;
+  seal?: string;
+  seal1?: string;
+  seal2?: string;
+  ctnClass?: string;
+  ctnStatus?: string;
+  yardPosition?: string;
+  cargoType?: string;
+  cargo?: string;
+  inboundPlan?: string;
+  outboundPlan?: string;
+  service?: string;
+  domesticOrForeign?: string;
+  declarationNum?: string;
+  operator?: string;
+  fullEmpty?: string;
+  unno?: string;
+  class?: string;
+  ventilation?: string;
+  ventilationUnit?: string;
+  ship?: string;
+  year?: string;
+  voyage?: string;
+  importVoyage?: string;
+  exportVoyage?: string;
+  shipName?: string;
+  cmStatus?: string;
+  shipPosition?: string;
+  etb?: string;
+  etd?: string;
+  atb?: string;
+  atd?: string;
+  enteredYardDate?: string;
+  exitedYardDate?: string;
+  receivingDevice?: string;
+  deliveryDevice?: string;
+  transportVehicle?: string;
+  romoocNum?: string;
+  deliveryMethod?: string;
+  cargoOwner?: string;
+  portTransferType?: string;
+  reasonHoldingCtn?: string;
+  withdrawalOrderNum?: string;
+  transferPort?: string;
+  internalNote?: string;
+  isoSztp?: string;
+  cmdWeight?: string;
+  sealNo?: string;
+  sealNo1?: string;
+  sealNo2?: string;
+  cntrClass?: string;
+  status?: string;
+  cArea?: string;
+  cmdCD?: string;
+  dateIn?: string;
+  dateOut?: string;
+  dMethodCD?: string;
+  isLocal?: string;
+  tkhnNo?: string;
+  oprCD?: string;
+  vent?: string;
+  ventUnit?: string;
+  shipCD?: string;
+  shipYear?: string;
+  shipVoy?: string;
+  imExVoy?: string;
+  viTriTau?: string;
+  berthDate?: string;
+  eirNo?: string;
+  eirNoOut?: string;
+  truckNo?: string;
+  cusCD?: string;
+  transist?: string;
+  holdReason?: string;
+  ssOderNo?: string;
+  portCD?: string;
+  note?: string;
+  bookingNo?: string;
+  blNo?: string;
+  cTLHQ?: string;
+  pod?: string;
+  fPod?: string;
+  issueDate?: string;
+  expDate?: string;
+  updatedAt?: string;
+  updatedBy?: string;
+  oogTop?: string;
+  oogLeft?: string;
+  oogRight?: string;
+  oogBack?: string;
+  oogFront?: string;
+  vgm?: boolean;
+}
 
 const Query = () => {
   const t = useTranslations("Query");
   const [form] = Form.useForm();
+  const isActionRef = useRef("");
+  const mes = useTranslations("HandleNotion");
+  const [cntrNo, setCntrNo] = useState("");
+  const [allData, setAllData] = useState<ContainerInfo[]>([]);
   const [isFormValid, setIsFormValid] = useState(false);
 
   const handleFormChange = () => {
@@ -27,11 +130,105 @@ const Query = () => {
     console.log(`checked = ${e.target.checked}`);
   };
 
-  // const moreInforOptions = [
-  //   { label: 'Đối chiếu', value: 'Đối chiếu' },
-  //   { label: 'Hủy', value: 'Hủy' },
-  //   { label: 'Giữ tại cảng', value: 'Giữ tại cảng' },
-  // ];
+  const fetchDataCus = useCallback(async () => {
+    try {
+      const searchFilter: any = [];
+      const res = await getContainerInfo(searchFilter, cntrNo);
+      const allData = res.data.data;
+      setAllData(allData);
+      if (allData.length <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  }, [mes, cntrNo]);
+
+  const onFinish = async () => {
+    isActionRef.current = "action";
+    await fetchDataCus();
+  };
+
+  useEffect(() => {
+    if (allData.length > 0) {
+      const data = allData[0];
+
+      const filteredData = Object.fromEntries(
+        Object.entries({
+          internalCode: data?.localSztp,
+          size: data?.isoSztp,
+          temperature: data?.temperature,
+          weight: data?.cmdWeight,
+          seal: data?.sealNo,
+          seal1: data?.sealNo1,
+          seal2: data?.sealNo2,
+          ctnClass: data?.cntrClass,
+          ctnStatus: data?.cmStatus,
+          yardPosition: data?.cArea,
+          cargoType: data?.cargoType,
+          cargo: data?.cmdCD,
+          inboundPlan: data?.dateIn,
+          outboundPlan: data?.dateOut,
+          service: data?.dMethodCD,
+          domesticOrForeign: data?.isLocal,
+          declarationNum: data?.tkhnNo,
+          operator: data?.oprCD,
+          fullEmpty: data?.status,
+          unno: data?.unno,
+          class: data?.class,
+          ventilation: data?.vent,
+          ventilationUnit: data?.ventUnit,
+          ship: data?.shipCD,
+          year: data?.shipYear,
+          voyage: data?.shipVoy,
+          importVoyage: data?.imExVoy?.split("/")[0],
+          exportVoyage: data?.imExVoy?.split("/")[1],
+          shipName: data?.shipName,
+          shipPosition: data?.viTriTau,
+          etb: data?.etb,
+          etd: data?.etd,
+          atb: data?.berthDate,
+          atd: data?.atd,
+          enteredYardDate: data?.dateIn,
+          exitedYardDate: data?.dateOut,
+          receivingDevice: data?.eirNo,
+          deliveryDevice: data?.eirNoOut,
+          transportVehicle: data?.truckNo,
+          romoocNum: data?.tkhnNo,
+          deliveryMethod: data?.dMethodCD,
+          cargoOwner: data?.cusCD,
+          portTransferType: data?.transist,
+          reasonHoldingCtn: data?.holdReason,
+          withdrawalOrderNum: data?.ssOderNo,
+          transferPort: data?.portCD,
+          internalNote: data?.note,
+          bookingNo: data?.bookingNo,
+          billOfLading: data?.blNo,
+          liquidationCustomDutiy: data?.cTLHQ,
+          loadingPort: data?.portCD,
+          dischargePort: data?.pod,
+          destinationPort: data?.fPod,
+          receivingOrder: data?.eirNo,
+          deliveryOrder: data?.eirNoOut,
+          orderDate: data?.issueDate,
+          expirationOrder: data?.expDate,
+          updateTime: data?.updatedAt,
+          updateUser: data?.updatedBy,
+          oogTop: data?.oogTop,
+          oogLeft: data?.oogLeft,
+          oogRight: data?.oogRight,
+          oogBack: data?.oogBack,
+          oogFront: data?.oogFront,
+          status: data?.status,
+          vgm: data?.vgm,
+        }).filter(([value]) => value !== null)
+      );
+
+      form.setFieldsValue(filteredData);
+    }
+  }, [allData, form]);
 
   return (
     <>
@@ -51,11 +248,14 @@ const Query = () => {
                   className="antd-form__item"
                   required={false}
                   id="containerNo"
-                  // label="Tên tàu"
                   name="containerNo"
                   rules={[{ required: true, message: t("errorEnterShipName") }]}
                 >
-                  <CInputLabel style={{ width: 480 }} label="Số Container" />
+                  <CInputLabel
+                    style={{ width: 480 }}
+                    label="Số Container"
+                    onChange={(e) => setCntrNo(e.target.value)}
+                  />
                 </Form.Item>
                 <Button
                   className="btn-query"
@@ -69,6 +269,7 @@ const Query = () => {
                     color: "#EFB008",
                     opacity: "0.3 : 1",
                   }}
+                  onClick={onFinish}
                 >
                   <AiOutlineLoading3Quarters size={20} /> Truy vấn
                 </Button>
@@ -159,8 +360,9 @@ const Query = () => {
                       <Form.Item
                         className="antd-form__item"
                         required={false}
-                        id="weight"
-                        name="weight"
+                        id="vgm"
+                        name="vgm"
+                        valuePropName="checked"
                         rules={[
                           {
                             required: true,
@@ -1065,7 +1267,7 @@ const Query = () => {
                             className="antd-form__item"
                             required={false}
                             id="seal2"
-                            name="seal2"
+                            name="oogTop"
                             rules={[
                               {
                                 required: true,
@@ -1081,7 +1283,7 @@ const Query = () => {
                             className="antd-form__item"
                             required={false}
                             id="seal2"
-                            name="seal2"
+                            name="oogLeft"
                             rules={[
                               {
                                 required: true,
@@ -1097,7 +1299,7 @@ const Query = () => {
                             className="antd-form__item"
                             required={false}
                             id="seal2"
-                            name="seal2"
+                            name="oogRight"
                             rules={[
                               {
                                 required: true,
@@ -1113,7 +1315,7 @@ const Query = () => {
                             className="antd-form__item"
                             required={false}
                             id="seal2"
-                            name="seal2"
+                            name="oogBack"
                             rules={[
                               {
                                 required: true,
@@ -1129,7 +1331,7 @@ const Query = () => {
                             className="antd-form__item"
                             required={false}
                             id="seal2"
-                            name="seal2"
+                            name="oogFront"
                             rules={[
                               {
                                 required: true,

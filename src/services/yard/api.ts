@@ -38,3 +38,16 @@ export const addColorSetting = (data: ColorSetting) => {
 export const deleteColorSetting = (id: string) => {
   return api.delete(`/v1/yardPlanning/color-setting/${id}`);
 };
+
+export const getSelectVessel = () => {
+  return api.get(`/v1/yardPlanning/select-vessel`);
+};
+
+// Dinh nghia thiet bi
+export const getEquipment = (equType1: string) => {
+  let url = `/v1/yardPlanning/equipment-define`;
+  if (equType1) {
+    url += `?equType1=${equType1}`;
+  }
+  return api.get(url);
+};

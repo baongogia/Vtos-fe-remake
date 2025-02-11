@@ -1263,6 +1263,11 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
       if (!shipData?.shipVoy) {
         dispatch(clearShipData());
       }
+    } else if (currentPath.includes("/yard/ke_hoach")) {
+      setShipModalType("ChooseShipYard");
+      if (!shipData?.shipVoy) {
+        dispatch(clearShipData());
+      }
     } else {
       setShipModalType("");
     }
@@ -1279,79 +1284,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
     dispatch(updateShipData(selectedShip));
     setIsShipModalOpen(false);
   };
-
-  // const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  // useEffect(() => {
-  //   const c = canvasRef.current;
-  //   if (!c) return;
-
-  //   const ctx = c.getContext("2d");
-  //   if (!ctx) return;
-
-  //   let width = window.innerWidth;
-  //   let height = window.innerHeight;
-  //   const particles = 60;
-  //   const minRadius = 5;
-  //   const maxRadius = 20;
-  //   const speed = 0.001;
-  //   const x = width / particles;
-
-  //   // Bubbles
-  //   const Bubbles = Array.from({ length: particles }, (_, i) => ({
-  //     x: i * x,
-  //     y: height * Math.random(),
-  //     r: minRadius + Math.random() * (maxRadius - minRadius),
-  //     speed: 10 * Math.random(),
-  //     alpha: 0.5,
-  //   }));
-
-  //   const bubble = () => {
-  //     c.width = width;
-  //     c.height = height;
-
-  //     Bubbles.forEach((b) => {
-  //       ctx.beginPath();
-  //       ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
-
-  //       b.alpha = 0.5 * (b.y / height);
-  //       b.speed += speed;
-
-  //       ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
-  //       ctx.stroke();
-  //       ctx.fillStyle = `hsla(203, 75%, 69%, ${b.alpha})`;
-  //       ctx.fill();
-
-  //       b.y -= b.speed;
-
-  //       if (b.y < 0) {
-  //         b.y = height;
-  //         b.speed = Math.random() * 5;
-  //       }
-  //     });
-  //   };
-
-  //   const draw = () => {
-  //     bubble();
-  //     requestAnimationFrame(draw);
-  //   };
-
-  //   const resizeCanvas = () => {
-  //     width = window.innerWidth;
-  //     height = window.innerHeight;
-  //     c.width = width;
-  //     c.height = height;
-  //     draw();
-  //   };
-
-  //   // Initialize
-  //   resizeCanvas();
-  //   window.addEventListener("resize", resizeCanvas);
-
-  //   return () => {
-  //     window.removeEventListener("resize", resizeCanvas);
-  //   };
-  // }, []);
 
   return (
     <>
@@ -1375,7 +1307,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
             transition: "all 0.3s ease",
             position: "relative",
             overflow: "hidden",
-            // margin: collapsed ? "0px 16px 0px 0px" : "0px 12px",
           }}
           className="headerS"
         >
@@ -1431,7 +1362,11 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                   ? shipData.shipCD
                     ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
                     : "Choose Ship Planning"
-                  : "Ship Planning"}
+                  : shipModalType === "ChooseShipYard"
+                  ? shipData.shipCD
+                    ? `${shipData.shipCD}/${shipData.shipYear}/${shipData.shipVoy}`
+                    : "Choose Ship Planning"
+                  : ""}
               </div>
             </div>
           ) : null}
@@ -1454,7 +1389,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                 <IoSettingsOutline size={20} className="icon-setting" />
               </Dropdown>
 
-              {/* Toggle dark mode 
+              {/* Toggle dark mode
               <div
                 className={`toggle-darkmode ${isDarkMode ? "darkmode" : ""}`}
               >
