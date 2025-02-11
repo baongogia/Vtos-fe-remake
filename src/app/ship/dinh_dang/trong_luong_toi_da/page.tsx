@@ -133,11 +133,6 @@ function WeightMax() {
       }
     }, [editedRows]);
 
-  // Thêm Modal để nhập số dòng mới
-  const addRow = useCallback(() => {
-    setIsModalVisible(true); // Hiển thị modal
-  }, []);
-
   const handleModalOk = useCallback(() => {
     if (newRowsCount > 0) {
       const newRows: maxWeight[] = [];
@@ -161,21 +156,6 @@ function WeightMax() {
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
   }, []);
-
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("rowsDeleted"));
-    } else {
-      message.warning(t("noRowsSelected"));
-    }
-  }, [rowData, t]);
-
 
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
@@ -225,8 +205,8 @@ function WeightMax() {
                 onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
-                onAdd={addRow}
-                onDelete={deleteRow}
+                // onAdd={addRow}
+                // onDelete={deleteRow}
                 onSave={onSave}
               />
             </div>

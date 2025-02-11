@@ -156,3 +156,21 @@ export const getContainerInfo = (
   }
   return api.get(url);
 };
+
+// Đảo chuyển tại bãi
+
+export const getOrderNo = (
+  searchFilter = [],
+  fromDate: string,
+  toDate: string,
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/order-no${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};

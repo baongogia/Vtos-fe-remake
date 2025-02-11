@@ -1,3 +1,12 @@
+body {
+  .no-text-cursor {
+    -webkit-user-select: none; /* Chrome/Safari */
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer/Edge */
+    user-select: none; /* Hỗ trợ cho các trình duyệt hiện đại */
+  }
+}
+
 .schedule-container {
   padding: 16px;
   border: 1.4px solid #ccc;
@@ -78,3 +87,5 @@
   border-radius: 4px;
   text-align: center;
 }
+
+
