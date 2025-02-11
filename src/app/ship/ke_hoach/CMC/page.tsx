@@ -32,10 +32,6 @@ import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 
 interface FormValues {
-  // shipKey?: string;
-  // shipCD?: string;
-  // shipYear?: string;
-  // shipVoy?: string;
   isImport?: boolean;
   isFull?: boolean;
   is20?: boolean;
@@ -51,18 +47,20 @@ const CMC: React.FC = () => {
   const t = useTranslations("CMC");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  // const [isSelected, setIsSelected] = useState(false); // Thêm state để kiểm tra đã chọn
   const [rowData, setRowData] = useState<dtoCMC[]>([]);
   const [form] = Form.useForm();
   const { shipData } = useSelector(selectShipData);
   const [bayFilter, setBayFilter] = useState<any[]>([]);
-
+  // const [craneFilter, setCraneFilter] = useState<any[]>([]);
 
   const fetchDataFilter = async () => {
     try {
       if (!shipData?.shipCD) return;
       const resBay = await getBay(shipData.shipCD);
       setBayFilter(resBay.data);
+
+      // const resCrane = await getBay(isImport);
+      // setBayFilter(resBay.data);
     } catch (error) {
       console.error("Error fetching destination pod:", error);
     }
@@ -71,13 +69,8 @@ const CMC: React.FC = () => {
     fetchDataFilter();
   }, [shipData?.shipKey]);
 
-  // const storedShipData = useSelector(selectShipData);
   const fetchData = useCallback(
     async (
-      // shipKey?: string,
-      // shipCD?: string,
-      // shipYear?: string,
-      // shipVoy?: string,
       isImport?: boolean,
       isFull?: boolean,
       is20?: boolean,
@@ -88,33 +81,7 @@ const CMC: React.FC = () => {
       cntrNo?: string,
     ) => {
       try {
-
         const searchFilter: any = []
-        // if (shipKey)
-        //   searchFilter.push({
-        //     key: "shipKey",
-        //     type: "ilike",
-        //     value: shipKey,
-        //   });
-        // if (shipCD)
-        //   searchFilter.push({
-        //     key: "shipCD",
-        //     type: "ilike",
-        //     value: shipCD,
-        //   });
-        // if (shipYear)
-        //   searchFilter.push({
-        //     key: "shipYear",
-        //     type: FilterOperationType.Eq,
-        //     value: shipYear,
-        //   });
-        // if (shipVoy)
-        //   searchFilter.push({
-        //     key: "shipVoy",
-        //     type: "ilike",
-        //     value: shipVoy,
-        //   });
-
         if (cntrNo)
           searchFilter.push({
             key: "cntrNo",
@@ -152,7 +119,6 @@ const CMC: React.FC = () => {
     fetchData(
       isImport,
       isFull,
-      // values.isFull,
       values.is20,
       values.oprCD,
       values.cVBay,
@@ -211,7 +177,38 @@ const CMC: React.FC = () => {
       { field: "jobTypeRF", headerName: t("workType"), editable: false },
       { field: "note", headerName: t("note"), editable: false },
     ],
-    [t]
+    [t, activeSelects]
+  );
+
+  const columnDefs1: ColDef[] = useMemo(
+    () => [
+      { field: "checkPrint", headerName: t("checkPrint"), editable: false, value: false, checkboxSelection: true },
+      { field: "seq", headerName: t("operationSequence"), editable: false, }, // khong biet truong
+      { field: "cntrNo", headerName: t("ctnNum"), editable: false },
+      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "cVBay", headerName: "V-Bay", editable: false },
+      { field: "cVRow", headerName: "V-Row", editable: false },
+      { field: "cVTier", headerName: "V-Tier", editable: false },
+      { field: "cBlock", headerName: "Block", editable: false },
+      { field: "cBay", headerName: "Bay", editable: false },
+      { field: "cRow", headerName: "Row", editable: false },
+      { field: "cTier", headerName: "Tier", editable: false },
+      { field: "cArea", headerName: t("area"), editable: false },
+      { field: "status", headerName: t("status"), editable: false },
+      { field: "poLoading", headerName: t("loadingPort"), editable: false },
+      { field: "fpoDischarge", headerName: t("destinationPort"), editable: false, },
+      { field: "nTlCnt", headerName: t("weight"), editable: false },
+      { field: "temperature", headerName: t("temperature"), editable: false },
+      { field: "class", headerName: t("hazardCode"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false },
+      { field: "cntrSeq", headerName: t("ctnSEQ"), editable: false },
+      { field: "equCode", headerName: t("deviceCode"), editable: false },
+      { field: "hatchSeq", headerName: t("bayTTNum"), editable: false },
+      { field: "equSeq", headerName: t("ttDevice"), editable: false },
+      { field: "jobTypeRF", headerName: t("workType"), editable: false },
+      { field: "note", headerName: t("note"), editable: false },
+    ],
+    [t, activeSelects]
   );
 
   useEffect(() => {
@@ -227,6 +224,8 @@ const CMC: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+
+  const currentColumnDefs = activeSelects.import ? columnDefs : columnDefs1;
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -259,20 +258,18 @@ const CMC: React.FC = () => {
                         display: "flex",
                         flexDirection: "column",
                         gap: "7px",
-                        // justifyContent: "space-between",
-                        // width: "100%",
                       }}
                     >
                       <Radio.Group className="checkbox-filter">
                         <CRadio
-                          value={activeSelects.import}
+                          value="import"
                           checked={activeSelects.import}
                           onChange={() => handleSelectChange("import")}
                         >
                           {t("importCargo")}
                         </CRadio>
                         <CRadio
-                          value={activeSelects.export}
+                          value="export"
                           checked={activeSelects.export}
                           onChange={() => handleSelectChange("export")}
                         >
@@ -333,6 +330,10 @@ const CMC: React.FC = () => {
                   <Cselect
                     label={`${t("crane")}`}
                     className="childSelect-field"
+                    options={bayFilter.map((item) => ({
+                      label: item.cBay,
+                      value: item.cBay,
+                    }))}
                   />
                 </Form.Item>
                 <CRangePicker
@@ -409,42 +410,6 @@ const CMC: React.FC = () => {
                   </div>
                 </div>
               </div>
-
-
-              {/*
-              <div className="col3-filter">
-                 <div style={{ display: "flex", width: "100%", gap: "12px" }}>
-                  <div className="filter-with-title">
-                    <h3 className="title-filter">{t("status")}</h3>
-                    <div className="checkbox-filter">
-                      <CcheckBox
-                        checked={fullEmptyChecks.full}
-                        onChange={() => handleFullEmptyChange("full")}
-                      >
-                        {t("full")}
-                      </CcheckBox>
-                      <CcheckBox
-                        checked={fullEmptyChecks.empty}
-                        onChange={() => handleFullEmptyChange("empty")}
-                      >
-                        {t("empty")}
-                      </CcheckBox>
-                    </div>
-                  </div>
-                  <div className="filter-with-title" >
-                    <h3 className="title-filter">{t("size")}</h3>
-                    <div>
-                      <Form.Item name="is20" style={{ margin: 0 }}>
-                        <Radio.Group className="checkbox-filter">
-                          <CRadio value="true">20</CRadio>
-                          <CRadio value="false">40</CRadio>
-                        </Radio.Group>
-                      </Form.Item>
-                    </div>
-                  </div>
-                </div>
-                
-              </div> */}
             </div>
           </Form>
         }
@@ -466,7 +431,7 @@ const CMC: React.FC = () => {
 
             <AgGridComponent
               rowData={rowData}
-              columnDefs={columnDefs}
+              columnDefs={currentColumnDefs}
               gridRef={gridRef}
               maxRowsVisible={12}
               columnFlex={0}

@@ -95,7 +95,7 @@ function Unallocation() {
         rowData={rowData}
         columnDefs={columnDefs}
         gridRef={gridRef}
-        maxRowsVisible={6.3}
+        maxRowsVisible={5}
         columnFlex={1}
       />
     </div>

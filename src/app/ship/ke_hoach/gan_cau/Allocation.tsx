@@ -91,7 +91,7 @@ function Allocation2() {
         rowData={rowData}
         columnDefs={columnDefs}
         gridRef={gridRef}
-        maxRowsVisible={6.3}
+        maxRowsVisible={5}
         columnFlex={1}
       />
     </div>
