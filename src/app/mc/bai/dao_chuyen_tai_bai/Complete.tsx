@@ -17,6 +17,7 @@ import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CcheckBox from "@/components/basicUI/CcheckBox";
+import "./index.scss";
 import "@/app/globals.css";
 
 // Định nghĩa interface Complete
@@ -509,7 +510,7 @@ const Complete: React.FC = () => {
             textWrap: "nowrap",
             border: "1px solid #5DC9EF",
           }}
-          className=""
+          className="order-no"
         >
           {t("Orderno")}
         </div>
@@ -624,7 +625,7 @@ const Complete: React.FC = () => {
           onCellValueChanged={onCellValueChanged}
           gridRef={gridRef}
           maxRowsVisible={5.5}
-          columnFlex={1}
+          columnFlex={0}
         />
       </div>
     </div>

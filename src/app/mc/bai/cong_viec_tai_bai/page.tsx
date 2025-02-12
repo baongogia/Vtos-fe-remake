@@ -9,15 +9,7 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import {
-  Modal,
-  Form,
-  Button,
-  Row,
-  Col,
-  Divider,
-  Typography,
-} from "antd";
+import { Modal, Form, Button, Row, Col, Divider, Typography } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -75,18 +67,16 @@ const YardJob: React.FC = () => {
       const res = await getYardJob(searchFilter);
       const allData = res.data?.data; // Retrieve all data
 
-      const filteredData = allData.filter((item: any) =>
-        (!cntrNo || (item.cntrNo || "").includes(cntrNo)) &&
-        (!cYardJob || (item.cYardJob || "").includes(cYardJob))
+      const filteredData = allData.filter(
+        (item: any) =>
+          (!cntrNo || (item.cntrNo || "").includes(cntrNo)) &&
+          (!cYardJob || (item.cYardJob || "").includes(cYardJob))
       );
       setRowData(filteredData);
-
     } catch (error: any) {
       toast.error(error.response.data);
     }
-  },
-    []
-  );
+  }, []);
 
   useEffect(() => {
     fetchData();
@@ -113,7 +103,7 @@ const YardJob: React.FC = () => {
     const code = rowData.cd;
     const ID = rowData.id;
     setYardJobID(ID);
-    console.log("shipCD:", rowData.vesselSchedule.shipCD                                                                                                                                                                                        );
+    console.log("shipCD:", rowData.vesselSchedule.shipCD);
 
     if (code) {
       try {
@@ -161,10 +151,16 @@ const YardJob: React.FC = () => {
       { field: "cArea", headerName: t("area"), editable: false },
       { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "cFE", headerName: t("feStatus"), editable: false },
-      { field: "cntrDetail.cmdWeight", headerName: t("cargoWeight"), editable: false },
+      {
+        field: "cntrDetail.cmdWeight",
+        headerName: t("cargoWeight"),
+        editable: false,
+      },
       { field: "cPOD", headerName: t("pod"), editable: false },
       {
-        field: "createDate", headerName: t("creationDate"), editable: false,
+        field: "createDate",
+        headerName: t("creationDate"),
+        editable: false,
         valueFormatter: (params) => {
           const date = moment(params.value);
           return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
@@ -181,9 +177,21 @@ const YardJob: React.FC = () => {
       { field: "cntrClass", headerName: t("direction"), editable: false },
       { field: "cPOL", headerName: t("pol"), editable: false },
       { field: "cFPOD", headerName: t("fpod"), editable: false },
-      { field: "cntrDetail.sealNo", headerName: t("sealNumber"), editable: false },
-      { field: "cntrDetail.sealNo1", headerName: t("sealNumber1"), editable: false },
-      { field: "cntrDetail.sealNo2", headerName: t("sealNumber2"), editable: false },
+      {
+        field: "cntrDetail.sealNo",
+        headerName: t("sealNumber"),
+        editable: false,
+      },
+      {
+        field: "cntrDetail.sealNo1",
+        headerName: t("sealNumber1"),
+        editable: false,
+      },
+      {
+        field: "cntrDetail.sealNo2",
+        headerName: t("sealNumber2"),
+        editable: false,
+      },
       {
         field: "cntrDetail.status",
         headerName: t("containerStatus"),
@@ -220,7 +228,7 @@ const YardJob: React.FC = () => {
       );
     }
   };
-  
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -228,38 +236,38 @@ const YardJob: React.FC = () => {
   }, [t]);
 
   const deleteRow = useCallback(async () => {
-      const selectedNodes = gridRef.current?.api.getSelectedNodes();
-  
-      if (selectedNodes && selectedNodes.length > 0) {
-        // const selectedData = selectedNodes.map((node) => node.data);
-        const remainingRows = [...rowData];
-  
-        try {
-          // for (const data of selectedData) {
-            if (yardJobID) {
-              // Xóa thông qua API nếu có id
-              await deteleYardJob(yardJobID);
-              fetchData();
-            }
-            // // Dù có id hay không, cũng xóa dòng khỏi rowData
-            // const index = remainingRows.findIndex(
-            //   (row) => row.cd === data.cd
-            // );
-            // if (index !== -1) {
-            //   remainingRows.splice(index, 1);
-            // }
-          // }
-          setRowData(remainingRows);
-          toast.success(mes("success.rowsDeleted"));
-        } catch (error: any) {
-          toast.error(
-            mes("error.deletingRows", { error: error.response?.data?.message })
-          );
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      // const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
+      try {
+        // for (const data of selectedData) {
+        if (yardJobID) {
+          // Xóa thông qua API nếu có id
+          await deteleYardJob(yardJobID);
+          fetchData();
         }
-      } else {
-        toast.warning(mes("warning.noRowsSelected"));
+        // // Dù có id hay không, cũng xóa dòng khỏi rowData
+        // const index = remainingRows.findIndex(
+        //   (row) => row.cd === data.cd
+        // );
+        // if (index !== -1) {
+        //   remainingRows.splice(index, 1);
+        // }
+        // }
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
       }
-    }, [rowData, mes]);
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [rowData, mes]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -291,7 +299,11 @@ const YardJob: React.FC = () => {
             {t("yardedit")}
           </p>
           {/* Form */}
-          <Form form={filterModalForm} layout="vertical" style={{ width: "100%", overflow: "" }}>
+          <Form
+            form={filterModalForm}
+            layout="vertical"
+            style={{ width: "100%", overflow: "" }}
+          >
             <div
               style={{
                 display: "flex",
@@ -424,7 +436,10 @@ const YardJob: React.FC = () => {
             <Row>
               <Col style={{ textAlign: "right" }} span={24}>
                 <Form.Item name="">
-                  <CcheckBox checked={applyToAll} onChange={handleCheckboxChange}>
+                  <CcheckBox
+                    checked={applyToAll}
+                    onChange={handleCheckboxChange}
+                  >
                     <div className=""> {t("applyToAll")}</div>
                   </CcheckBox>
                 </Form.Item>
@@ -480,18 +495,18 @@ const YardJob: React.FC = () => {
               style={{
                 display: "flex",
                 width: "100%",
-                justifyContent: "space-between"
+                justifyContent: "space-between",
               }}
               name="validateOnly"
               layout="vertical"
             >
               <div style={{ display: "flex", width: "50%", gap: "12px" }}>
-                <Col className="gutter-row" style={{ width: "30%" }}>
+                <Col className="gutter-row" style={{ width: "40%" }}>
                   <Form.Item name="cntrNo">
                     <CInputLabel label={`${t("contnumber")}`} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" style={{ width: "30%" }}>
+                <Col className="gutter-row" style={{ width: "40%" }}>
                   <Form.Item name="cYardJob">
                     <CjobTypeSelect
                       label={`${t("jobType")}`}

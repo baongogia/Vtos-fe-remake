@@ -22,6 +22,7 @@ import { getOrderNo } from "@/services/mc/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { toast } from "react-toastify";
 import { Dayjs } from "dayjs";
+import "./index.scss";
 
 interface FormValues {
   fromDate?: string | Dayjs;
@@ -40,51 +41,56 @@ const Waiting: React.FC = () => {
   const [rowData, setRowData] = useState<dtoOrderNo[]>([]);
   const [form] = Form.useForm();
 
-  const fetchDataCus = useCallback(async (
-    fromDate: string,
-    toDate: string,
-    refNo?: string,
-  ) => {
-    try {
-      const searchFilter: any = [];
-      if (refNo && refNo.length > 0) {
-        searchFilter.push({
-          key: "refNo",
-          type: FilterOperationType.InStrings,
-          value: refNo,
-        });
+  const fetchDataCus = useCallback(
+    async (fromDate: string, toDate: string, refNo?: string) => {
+      try {
+        const searchFilter: any = [];
+        if (refNo && refNo.length > 0) {
+          searchFilter.push({
+            key: "refNo",
+            type: FilterOperationType.InStrings,
+            value: refNo,
+          });
+        }
+        const res = await getOrderNo(searchFilter, fromDate, toDate);
+        const data = res.data.data;
+        if (data.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+        setRowData(data);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
       }
-      const res = await getOrderNo(searchFilter, fromDate, toDate);
-      const data = res.data.data;
-              if (data.length <= 0) {
-                toast.warning(mes("nofind"));
-              } else {
-                toast.success(mes("successs"));
-              }
-              setRowData(data);
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching data");
-    }
-  }, []);
+    },
+    []
+  );
 
   const onFinish = (values: FormValues) => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
-    fetchDataCus(
-      fromDate,
-      toDate,
-      values.refNo
-    );
+    fetchDataCus(fromDate, toDate, values.refNo);
   };
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "orderNo", headerName: t("ord"), editable: true },
-      { field: "orderNo", headerName: t("no"), editable: true, },
+      { field: "orderNo", headerName: t("no"), editable: true },
       { field: "description", headerName: t("description"), editable: true },
       { field: "refNo", headerName: t("orderNumber"), editable: true },
-      { field: "createTime", headerName: t("registrationDate"), editable: true },
-      { field: "dealocChk", headerName: t("commandIssuedBy"), editable: true, value: false, checkboxSelection: true },
+      {
+        field: "createTime",
+        headerName: t("registrationDate"),
+        editable: true,
+      },
+      {
+        field: "dealocChk",
+        headerName: t("commandIssuedBy"),
+        editable: true,
+        value: false,
+        checkboxSelection: true,
+      },
       { field: "orderTime", headerName: t("issueDate"), editable: true },
       { field: "fDate", headerName: t("completionDate"), editable: true },
     ],
@@ -94,16 +100,32 @@ const Waiting: React.FC = () => {
   const columnDefsDown: ColDef[] = useMemo(
     () => [
       { field: "check", headerName: t("check"), editable: true },
-      { field: "containerNumber", headerName: t("containerNumber"), editable: true, },
-      { field: "oprCD", headerName: t("operator"), editable: true, },
+      {
+        field: "containerNumber",
+        headerName: t("containerNumber"),
+        editable: true,
+      },
+      { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "size", headerName: t("size"), editable: true },
       { field: "isoSize", headerName: t("isoSize"), editable: true },
       { field: "feStatus", headerName: t("feStatus"), editable: true },
       { field: "direction", headerName: t("direction"), editable: true },
       { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
-      { field: "previousLocation", headerName: t("previousLocation"), editable: true, },
-      { field: "destinationPort", headerName: t("destinationPort"), editable: true, },
-      { field: "domesticOrForeign", headerName: t("domesticOrForeign"), editable: true, },
+      {
+        field: "previousLocation",
+        headerName: t("previousLocation"),
+        editable: true,
+      },
+      {
+        field: "destinationPort",
+        headerName: t("destinationPort"),
+        editable: true,
+      },
+      {
+        field: "domesticOrForeign",
+        headerName: t("domesticOrForeign"),
+        editable: true,
+      },
       { field: "forklift1", headerName: t("forklift1"), editable: true },
       { field: "block", headerName: t("block"), editable: true },
       { field: "bay", headerName: t("bay"), editable: true },
@@ -113,7 +135,11 @@ const Waiting: React.FC = () => {
       { field: "moveType", headerName: t("moveType"), editable: true },
       { field: "forklift2", headerName: t("forklift2"), editable: true },
       { field: "tugboat", headerName: t("tugboat"), editable: true },
-      { field: "completionDate", headerName: t("completionDate"), editable: true, },
+      {
+        field: "completionDate",
+        headerName: t("completionDate"),
+        editable: true,
+      },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -278,11 +304,11 @@ const Waiting: React.FC = () => {
             </Col>
 
             <Col className="gutter-row" span={7}>
-            <Form.Item name="refNo">
-              <CInputLabel
-                style={{ width: "100%", height: "36px" }}
-                label={t("orderNumber")}
-              />
+              <Form.Item name="refNo">
+                <CInputLabel
+                  style={{ width: "100%", height: "36px" }}
+                  label={t("orderNumber")}
+                />
               </Form.Item>
             </Col>
 
@@ -320,6 +346,7 @@ const Waiting: React.FC = () => {
         columnFlex={0}
       />
       <div
+        className="order-no"
         style={{
           padding: "12px",
           width: "5%",
@@ -329,7 +356,6 @@ const Waiting: React.FC = () => {
           textWrap: "nowrap",
           border: "1px solid #5DC9EF",
         }}
-        className=""
       >
         {t("Orderno")}
       </div>

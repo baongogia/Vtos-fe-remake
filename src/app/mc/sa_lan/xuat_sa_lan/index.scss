@@ -1,31 +1,44 @@
 .bargeExport-area {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    align-content: end;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  align-content: end;
 
-    .input-field {
-        height: 36px;
-        width: 100%;
-    }
-    
-    .ship-input {
-        width: 100%;
-        display: flex;
-        align-items: end;
-        margin-right: 12px;
-    }
-    
-    .filter-with-title {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        margin-right: 12px;
-    }
-    
-    .title-filter {
-        font-size: 12px;
-        margin-bottom: 12px;
-    }
+  .input-field {
+    height: 36px;
+    width: 100%;
+  }
+
+  .ship-input {
+    width: 100%;
+    display: flex;
+    align-items: end;
+    margin-right: 12px;
+  }
+
+  .filter-with-title {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-right: 12px;
+  }
+
+  .title-filter {
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
 }
 
+@media (max-width: 1024px) {
+  .antd-form {
+    .ant-row {
+      flex-wrap: wrap;
+    }
+    .ant-col {
+      margin-bottom: 12px;
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}

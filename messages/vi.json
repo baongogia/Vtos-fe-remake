@@ -2228,6 +2228,17 @@
     "nofind": "Không tìm thấy dữ liệu",
     "successs": "Nạp dữ liệu thành công!",
     "duplicateID": "ID trùng lặp: {id}",
+    "delete": {
+      "confirm": "Bạn có chắc chắn muốn xóa các dòng đã chọn không?",
+      "success": "Đã xóa thành công các dòng đã chọn!",
+      "error": "Lỗi khi xóa các dòng: {error}",
+      "warning": "Vui lòng chọn ít nhất một dòng để xóa."
+    },
+    "save": {
+      "success": "Lưu dữ liệu thành công!",
+      "error": "Lỗi khi lưu dữ liệu: {error}",
+      "noChanges": "Không có thay đổi nào để lưu."
+    },
     "error": {
       "duplicateIDs": "Đã tìm thấy các ID trùng lặp. Vui lòng sửa chúng trước khi lưu.",
       "invalidData": "Một số hàng có dữ liệu không hợp lệ. Vui lòng sửa trước khi lưu.",
