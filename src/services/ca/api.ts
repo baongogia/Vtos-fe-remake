@@ -268,3 +268,7 @@ export const updateLoadingGuidelines = (id: string, data: dtoHandlInst) => {
 export const deleteLoadingGuidelines = (id: string) => {
   return api.delete(`/v1/om/handl-inst/${id}`);
 };
+
+export const getEquipment = () => {
+  return api.get(`v1/category/equipment`);
+};

@@ -7,10 +7,15 @@ import LayoutContent from "@/components/layoutContent";
 import { Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import { getEquipment } from "@/services/yard/api";
+import {
+  createEquipment,
+  getEquipment,
+  updateEquipment,
+} from "@/services/yard/api";
 import { toast } from "react-toastify";
 
 type Equipment = {
+  id: number;
   equNo: string;
   maxWgt: number;
   wph: number;
@@ -29,9 +34,9 @@ export default function EquipmetDefine() {
     { value: string; label: string }[]
   >([]);
   const [selectedGroup, setSelectedGroup] = useState("");
-  const fetchDataCus = useCallback(async () => {
+  const fetchDataCus = useCallback(async (group: string) => {
     try {
-      const res = await getEquipment(selectedGroup);
+      const res = await getEquipment(group);
       const allData: Equipment[] = res.data;
 
       setEquipmentList(allData);
@@ -44,40 +49,81 @@ export default function EquipmetDefine() {
     } catch (error: any) {
       toast.error(error.response?.data);
     }
-  }, [selectedGroup]);
+  }, []);
 
   useEffect(() => {
-    fetchDataCus();
-  }, [fetchDataCus]);
+    if (selectedGroup) {
+      fetchDataCus(selectedGroup);
+    }
+  }, [selectedGroup, fetchDataCus]);
 
   // Xử lý khi chọn một mã thiết bị
   const handleEquipmentChange = (value: string) => {
     const selectedEquipment = equipmentList.find(
       (item) => item.equNo === value
     );
-    if (!selectedEquipment) {
+    if (!selectedEquipment || !selectedGroup) {
       form.resetFields([
-        "equipmentCode",
-        "maxLiftingCapacity",
-        "productivity",
-        "equipmentName",
+        "equNo",
+        "maxWgt",
+        "wph",
+        "mkrName",
         "maxJob",
         "bayDirection",
         "rowDirection",
-        "passtier",
+        "passTier",
       ]);
       return;
     }
     if (selectedEquipment) {
       form.setFieldsValue({
-        maxLiftingCapacity: selectedEquipment.maxWgt,
-        productivity: selectedEquipment.wph,
-        equipmentName: selectedEquipment.mkrName,
+        maxWgt: selectedEquipment.maxWgt,
+        wph: selectedEquipment.wph,
+        mkrName: selectedEquipment.mkrName,
         maxJob: selectedEquipment.maxJob,
         bayDirection: selectedEquipment.bayDirection,
         rowDirection: selectedEquipment.rowDirection,
-        passtier: selectedEquipment.passTier,
+        passTier: selectedEquipment.passTier,
       });
+    }
+  };
+
+  const onSave = async (data: any) => {
+    try {
+      if (!selectedGroup) {
+        toast.error("Vui lòng chọn nhóm thiết bị!");
+        return;
+      }
+
+      const res = await getEquipment(selectedGroup);
+      const equipmentList: Equipment[] = res.data;
+
+      const existingEquipment = equipmentList.find(
+        (item) => item.equNo === data.equNo
+      );
+
+      const payload = {
+        equNo: data.equNo,
+        maxWgt: data.maxWgt,
+        wph: data.wph,
+        mkrName: data.mkrName,
+        maxJob: data.maxJob,
+        bayDirection: data.bayDirection,
+        rowDirection: data.rowDirection,
+        passTier: data.passTier,
+      };
+
+      if (existingEquipment) {
+        await updateEquipment(existingEquipment.id, payload);
+        toast.success(`Cập nhật thiết bị ${data.equNo} thành công!`);
+      } else {
+        await createEquipment(payload);
+        toast.success(`Tạo mới thiết bị ${data.equNo} thành công!`);
+      }
+    } catch (error: any) {
+      toast.error(
+        "Lỗi khi lưu thiết bị: " + (error.response?.data || error.message)
+      );
     }
   };
 
@@ -86,7 +132,7 @@ export default function EquipmetDefine() {
       layoutType={1}
       content1={
         <>
-          <Form form={form}>
+          <Form form={form} onFinish={onSave}>
             <Row gutter={[12, 24]}>
               <Col span={12}>
                 <Form.Item name={"portCode"} style={{ margin: 0 }}>
@@ -112,13 +158,13 @@ export default function EquipmetDefine() {
                     ]}
                     onChange={(value) => {
                       setSelectedGroup(value);
-                      fetchDataCus();
+                      fetchDataCus(value);
                     }}
                   />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name={"equipmentCode"} style={{ margin: 0 }}>
+                <Form.Item name={"equNo"} style={{ margin: 0 }}>
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("equipment_code")}
@@ -128,7 +174,7 @@ export default function EquipmetDefine() {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name={"maxLiftingCapacity"} style={{ margin: 0 }}>
+                <Form.Item name={"maxWgt"} style={{ margin: 0 }}>
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("max_lifting_capacity")}
@@ -137,7 +183,7 @@ export default function EquipmetDefine() {
               </Col>
 
               <Col style={{ position: "relative" }} span={12}>
-                <Form.Item name={"productivity"} style={{ margin: 0 }}>
+                <Form.Item name={"wph"} style={{ margin: 0 }}>
                   <CInputLabel
                     style={{ width: "100%", height: 36 }}
                     label={t("productivity")}
@@ -165,7 +211,7 @@ export default function EquipmetDefine() {
               </Col>
 
               <Col span={12}>
-                <Form.Item name={"equipmentName"} style={{ margin: 0 }}>
+                <Form.Item name={"mkrName"} style={{ margin: 0 }}>
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("equipment_name")}
@@ -174,7 +220,7 @@ export default function EquipmetDefine() {
               </Col>
 
               <Col span={12}>
-                <Form.Item name={"passtier"} style={{ margin: 0 }}>
+                <Form.Item name={"passTier"} style={{ margin: 0 }}>
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("passtier")}
@@ -223,8 +269,20 @@ export default function EquipmetDefine() {
                     padding: "0 24px",
                   }}
                   origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                  onClick={() => form.resetFields()}
                 >
                   {t("reset")}
+                </Cbutton>
+                <Cbutton
+                  style={{
+                    textTransform: "uppercase",
+                    letterSpacing: "1px",
+                    padding: "0 24px",
+                    marginLeft: 12,
+                  }}
+                  onClick={() => form.submit()}
+                >
+                  {t("save")}
                 </Cbutton>
               </div>
             </Row>

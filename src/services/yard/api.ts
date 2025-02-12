@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
 import { filterQueryString } from "./../../utils/client/filterQueryString ";
 import { SearchFilter } from "./../search";
@@ -50,4 +51,24 @@ export const getEquipment = (equType1: string) => {
     url += `?equType1=${equType1}`;
   }
   return api.get(url);
+};
+
+export const createEquipment = (data: any) => {
+  return api.post(`/v1/yardPlanning/equipment-define`, data);
+};
+
+export const updateEquipment = (id: number, data: any) => {
+  return api.put(`/v1/yardPlanning/equipment-define/${id}`, data);
+};
+// Dinh nghia vung phu
+export const getAreaYard = () => {
+  return api.get(`/v1/yardPlanning/area-group`);
+};
+
+export const createAreaYard = (data: any) => {
+  return api.post(`/v1/yardPlanning/area-group`, data);
+};
+
+export const updateAreaYard = (id: number, data: any) => {
+  return api.put(`/v1/yardPlanning/area-group/${id}`, data);
 };

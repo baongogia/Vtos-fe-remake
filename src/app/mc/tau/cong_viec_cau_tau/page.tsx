@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -18,6 +19,8 @@ import { CheckboxChangeEvent } from "antd/es/checkbox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import TextArea from "antd/es/input/TextArea";
 import { FaExchangeAlt } from "react-icons/fa";
+import { getCVCT } from "@/services/mc/api";
+import { toast } from "react-toastify";
 interface ShipJob {
   id?: string;
   job: string; // Công Việc
@@ -52,389 +55,94 @@ function ShipJob() {
   const t = useTranslations("ShipJob");
   const gridRef = useRef<AgGridReact>(null);
   const [isChecked, setIsChecked] = useState(false);
-
+  const [selectedShipKey, setSelectedShipKey] = useState<any>();
+  const mes = useTranslations("HandleNotion");
   // Xử lý khi checkbox thay đổi trạng thái
   const handleCheckboxChange = (e: CheckboxChangeEvent) => {
     setIsChecked(e.target.checked);
   };
-  const rowData: ShipJob[] = [
-    {
-      id: "1",
-      job: "A",
-      vesselTrip: "HABL(239N/240E)",
-      containerNumber: "C123456",
-      jobType: "Type A",
-      yBlock: "B01",
-      yBay: "01",
-      yRow: "5",
-      yTier: "4",
-      region: "North",
-      isoSize: "20ft",
-      fullEmpty: "Full",
-      weight: 20000,
-      pod: "POD1",
-      containerStatus: "Available",
-      vesselCrane: "Crane A",
-      bSNumber: "BS-123",
-      cSNumber: "CS-456",
-      vBayRowTier: "01-02-03",
-      vlsPos: "Position A",
-      trailer: "Trailer 1",
-      sealNo: "Seal123",
-      sealNo1: "Seal456",
-      sealNo2: "Seal789",
-      pol: "POL-A",
-      fpod: "FPOD-X",
-      customsClearance: "Cleared",
-    },
-    {
-      id: "2",
-      job: "Unload",
-      vesselTrip: "MSC-101",
-      containerNumber: "C654321",
-      jobType: "Type B",
-      yBlock: "B02",
-      yBay: "02",
-      yRow: "6",
-      yTier: "5",
-      region: "South",
-      isoSize: "40ft",
-      fullEmpty: "Empty",
-      weight: 15000,
-      pod: "POD2",
-      containerStatus: "In Transit",
-      vesselCrane: "Crane B",
-      bSNumber: "BS-789",
-      cSNumber: "CS-012",
-      vBayRowTier: "02-04-06",
-      vlsPos: "Position B",
-      trailer: "Trailer 2",
-      sealNo: "Seal321",
-      sealNo1: "Seal654",
-      sealNo2: "Seal987",
-      pol: "POL-B",
-      fpod: "FPOD-Y",
-      customsClearance: "Pending",
-    },
-    {
-      id: "3",
-      job: "Loading",
-      vesselTrip: "ONE-555",
-      containerNumber: "C111222",
-      jobType: "Type C",
-      yBlock: "B03",
-      yBay: "03",
-      yRow: "7",
-      yTier: "6",
-      region: "East",
-      isoSize: "20ft",
-      fullEmpty: "Full",
-      weight: 12000,
-      pod: "POD3",
-      containerStatus: "Loaded",
-      vesselCrane: "Crane C",
-      bSNumber: "BS-234",
-      cSNumber: "CS-567",
-      vBayRowTier: "03-06-09",
-      vlsPos: "Position C",
-      trailer: "Trailer 3",
-      sealNo: "Seal456",
-      sealNo1: "Seal789",
-      sealNo2: "Seal123",
-      pol: "POL-C",
-      fpod: "FPOD-Z",
-      customsClearance: "Approved",
-    },
-    {
-      id: "4",
-      job: "Inspection",
-      vesselTrip: "HMM-204",
-      containerNumber: "C333444",
-      jobType: "Type D",
-      yBlock: "B04",
-      yBay: "04",
-      yRow: "8",
-      yTier: "7",
-      region: "West",
-      isoSize: "40ft",
-      fullEmpty: "Empty",
-      weight: 17000,
-      pod: "POD4",
-      containerStatus: "Available",
-      vesselCrane: "Crane D",
-      bSNumber: "BS-345",
-      cSNumber: "CS-678",
-      vBayRowTier: "04-08-12",
-      vlsPos: "Position D",
-      trailer: "Trailer 4",
-      sealNo: "Seal567",
-      sealNo1: "Seal890",
-      sealNo2: "Seal234",
-      pol: "POL-D",
-      fpod: "FPOD-A",
-      customsClearance: "Pending",
-    },
-    {
-      id: "5",
-      job: "Unload",
-      vesselTrip: "HAPAG-407",
-      containerNumber: "C555666",
-      jobType: "Type E",
-      yBlock: "B05",
-      yBay: "05",
-      yRow: "9",
-      yTier: "8",
-      region: "Central",
-      isoSize: "20ft",
-      fullEmpty: "Full",
-      weight: 13000,
-      pod: "POD5",
-      containerStatus: "Damaged",
-      vesselCrane: "Crane E",
-      bSNumber: "BS-456",
-      cSNumber: "CS-789",
-      vBayRowTier: "05-10-15",
-      vlsPos: "Position E",
-      trailer: "Trailer 5",
-      sealNo: "Seal678",
-      sealNo1: "Seal123",
-      sealNo2: "Seal456",
-      pol: "POL-E",
-      fpod: "FPOD-B",
-      customsClearance: "Under Review",
-    },
-    {
-      id: "6",
-      job: "Load",
-      vesselTrip: "CMA-501",
-      containerNumber: "C777888",
-      jobType: "Type F",
-      yBlock: "B06",
-      yBay: "06",
-      yRow: "10",
-      yTier: "9",
-      region: "North",
-      isoSize: "40ft",
-      fullEmpty: "Empty",
-      weight: 20000,
-      pod: "POD6",
-      containerStatus: "Waiting",
-      vesselCrane: "Crane F",
-      bSNumber: "BS-567",
-      cSNumber: "CS-890",
-      vBayRowTier: "06-12-18",
-      vlsPos: "Position F",
-      trailer: "Trailer 6",
-      sealNo: "Seal890",
-      sealNo1: "Seal234",
-      sealNo2: "Seal567",
-      pol: "POL-F",
-      fpod: "FPOD-C",
-      customsClearance: "Pending",
-    },
-    {
-      id: "7",
-      job: "Docking",
-      vesselTrip: "APL-601",
-      containerNumber: "C999000",
-      jobType: "Type G",
-      yBlock: "B07",
-      yBay: "07",
-      yRow: "11",
-      yTier: "10",
-      region: "South",
-      isoSize: "20ft",
-      fullEmpty: "Full",
-      weight: 25000,
-      pod: "POD7",
-      containerStatus: "Available",
-      vesselCrane: "Crane G",
-      bSNumber: "BS-678",
-      cSNumber: "CS-901",
-      vBayRowTier: "07-14-21",
-      vlsPos: "Position G",
-      trailer: "Trailer 7",
-      sealNo: "Seal901",
-      sealNo1: "Seal345",
-      sealNo2: "Seal678",
-      pol: "POL-G",
-      fpod: "FPOD-D",
-      customsClearance: "Approved",
-    },
-    {
-      id: "8",
-      job: "Inspection",
-      vesselTrip: "MSC-811",
-      containerNumber: "C123123",
-      jobType: "Type H",
-      yBlock: "B08",
-      yBay: "08",
-      yRow: "12",
-      yTier: "11",
-      region: "East",
-      isoSize: "40ft",
-      fullEmpty: "Empty",
-      weight: 16000,
-      pod: "POD8",
-      containerStatus: "Under Inspection",
-      vesselCrane: "Crane H",
-      bSNumber: "BS-789",
-      cSNumber: "CS-012",
-      vBayRowTier: "08-16-24",
-      vlsPos: "Position H",
-      trailer: "Trailer 8",
-      sealNo: "Seal012",
-      sealNo1: "Seal456",
-      sealNo2: "Seal789",
-      pol: "POL-H",
-      fpod: "FPOD-E",
-      customsClearance: "Pending",
-    },
-    {
-      id: "9",
-      job: "Unload",
-      vesselTrip: "OOCL-901",
-      containerNumber: "C454545",
-      jobType: "Type I",
-      yBlock: "B09",
-      yBay: "09",
-      yRow: "13",
-      yTier: "12",
-      region: "West",
-      isoSize: "20ft",
-      fullEmpty: "Full",
-      weight: 30000,
-      pod: "POD9",
-      containerStatus: "In Port",
-      vesselCrane: "Crane I",
-      bSNumber: "BS-890",
-      cSNumber: "CS-345",
-      vBayRowTier: "09-18-27",
-      vlsPos: "Position I",
-      trailer: "Trailer 9",
-      sealNo: "Seal234",
-      sealNo1: "Seal567",
-      sealNo2: "Seal890",
-      pol: "POL-I",
-      fpod: "FPOD-F",
-      customsClearance: "Cleared",
-    },
-    {
-      id: "10",
-      job: "Loading",
-      vesselTrip: "Evergreen-213",
-      containerNumber: "C565656",
-      jobType: "Type J",
-      yBlock: "B10",
-      yBay: "10",
-      yRow: "14",
-      yTier: "13",
-      region: "North",
-      isoSize: "40ft",
-      fullEmpty: "Empty",
-      weight: 18000,
-      pod: "POD10",
-      containerStatus: "Ready",
-      vesselCrane: "Crane J",
-      bSNumber: "BS-1234",
-      cSNumber: "CS-4567",
-      vBayRowTier: "10-20-30",
-      vlsPos: "Position J",
-      trailer: "Trailer 10",
-      sealNo: "Seal345",
-      sealNo1: "Seal678",
-      sealNo2: "Seal123",
-      pol: "POL-J",
-      fpod: "FPOD-G",
-      customsClearance: "Approved",
-    },
-    {
-      id: "11",
-      job: "Unload",
-      vesselTrip: "Cosco-707",
-      containerNumber: "C787878",
-      jobType: "Type K",
-      yBlock: "B11",
-      yBay: "11",
-      yRow: "15",
-      yTier: "14",
-      region: "South",
-      isoSize: "20ft",
-      fullEmpty: "Full",
-      weight: 22000,
-      pod: "POD11",
-      containerStatus: "In Transit",
-      vesselCrane: "Crane K",
-      bSNumber: "BS-2345",
-      cSNumber: "CS-6789",
-      vBayRowTier: "11-22-33",
-      vlsPos: "Position K",
-      trailer: "Trailer 11",
-      sealNo: "Seal456",
-      sealNo1: "Seal789",
-      sealNo2: "Seal234",
-      pol: "POL-K",
-      fpod: "FPOD-H",
-      customsClearance: "Under Review",
-    },
-    {
-      id: "12",
-      job: "Docking",
-      vesselTrip: "NYK-505",
-      containerNumber: "C989898",
-      jobType: "Type L",
-      yBlock: "B12",
-      yBay: "12",
-      yRow: "16",
-      yTier: "15",
-      region: "Central",
-      isoSize: "40ft",
-      fullEmpty: "Empty",
-      weight: 19500,
-      pod: "POD12",
-      containerStatus: "Docked",
-      vesselCrane: "Crane L",
-      bSNumber: "BS-3456",
-      cSNumber: "CS-7890",
-      vBayRowTier: "12-24-36",
-      vlsPos: "Position L",
-      trailer: "Trailer 12",
-      sealNo: "Seal567",
-      sealNo1: "Seal890",
-      sealNo2: "Seal345",
-      pol: "POL-L",
-      fpod: "FPOD-I",
-      customsClearance: "Cleared",
-    },
-  ];
+  const isActionRef = useRef("");
+  const [rowData, setRowData] = useState<ShipJob[]>([]);
+
+  const handleShip = (ship: any) => {
+    console.log(ship);
+    setSelectedShipKey(ship?.shipKey);
+  };
+
+  const fetchDataCus = useCallback(async () => {
+    if (!selectedShipKey) {
+      if (!toast.isActive("selectShipFirst")) {
+        toast.warning(mes("warning.selectShipFirst"), {
+          toastId: "selectShipFirst",
+        });
+      }
+      return;
+    }
+    try {
+      const searchFilter: any = [];
+      if (selectedShipKey?.shipKey)
+        searchFilter.push({
+          key: "shipKey",
+          type: "ilike",
+          value: selectedShipKey?.shipKey,
+        });
+      const res = await getCVCT(searchFilter);
+      const allData = res.data.data;
+      setRowData(allData);
+
+      if (isActionRef.current !== "action") {
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+      }
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  }, [selectedShipKey, mes]);
+
+  const fetchData = useCallback(() => {
+    fetchDataCus();
+  }, [fetchDataCus]);
 
   const columnDefs = [
-    { headerName: t("job"), field: "job" },
-    { headerName: t("vesselTrip"), field: "vesselTrip" },
-    { headerName: t("containerNumber"), field: "containerNumber" },
-    { headerName: t("jobType"), field: "jobType" },
-    { headerName: t("yBlock"), field: "yBlock" },
-    { headerName: t("yBay"), field: "yBay" },
-    { headerName: t("yRow"), field: "yRow" },
-    { headerName: t("yTier"), field: "yTier" },
-    { headerName: t("region"), field: "region" },
-    { headerName: t("isoSize"), field: "isoSize" },
-    { headerName: t("fullEmpty"), field: "fullEmpty" },
-    { headerName: t("weight"), field: "weight" },
-    { headerName: t("pod"), field: "pod" },
-    { headerName: t("containerStatus"), field: "containerStatus" },
-    { headerName: t("vesselCrane"), field: "vesselCrane" },
-    { headerName: t("bSNumber"), field: "bSNumber" },
-    { headerName: t("cSNumber"), field: "cSNumber" },
-    { headerName: t("vBayRowTier"), field: "vBayRowTier" },
-    { headerName: t("vlsPos"), field: "vlsPos" },
-    { headerName: t("trailer"), field: "trailer" },
+    { headerName: t("job"), field: "jobStatus" },
+    { headerName: t("vesselTrip"), field: "shipVoy" },
+    { headerName: t("containerNumber"), field: "cntrNo" },
+    { headerName: t("jobType"), field: "jobTypeRF" },
+    { headerName: t("yBlock"), field: "cBlock" },
+    { headerName: t("yBay"), field: "cBay" },
+    { headerName: t("yRow"), field: "cRow" },
+    { headerName: t("yTier"), field: "cTier" },
+    { headerName: t("region"), field: "cArea" },
+    { headerName: t("isoSize"), field: "isoSztp" },
+    { headerName: t("fullEmpty"), field: "status" },
+    { headerName: t("weight"), field: "cmdWeight" },
+    { headerName: t("pod"), field: "poDischarge" },
+    { headerName: t("containerStatus"), field: "jobStatus" },
+    { headerName: t("vesselCrane"), field: "cMaLoaiPT1" },
+    { headerName: t("bSNumber"), field: "cntrSeq" },
+    { headerName: t("cSNumber"), field: "equSeq" },
+    {
+      headerName: t("vBayRowTier"),
+      field: "vBayRowTier",
+      valueGetter: (params: any) =>
+        `${params.data.cBay}-${params.data.cRow}-${params.data.cTier}`,
+    },
+    {
+      headerName: t("vlsPos"),
+      field: "vlsPos",
+      valueGetter: (params: any) =>
+        `${params.data.cBay}-${params.data.cRow}-${params.data.cTier}`,
+    },
+    { headerName: t("trailer"), field: "workerCD" },
     { headerName: t("sealNo"), field: "sealNo" },
     { headerName: t("sealNo1"), field: "sealNo1" },
     { headerName: t("sealNo2"), field: "sealNo2" },
-    { headerName: t("pol"), field: "pol" },
-    { headerName: t("fpod"), field: "fpod" },
-    { headerName: t("customsClearance"), field: "customsClearance" },
+    { headerName: t("pol"), field: "poLoading" },
+    { headerName: t("fpod"), field: "fpoDischarge" },
+    { headerName: t("customsClearance"), field: "billChk" },
   ];
   const [open, setOpen] = useState(false);
 
@@ -473,7 +181,7 @@ function ShipJob() {
         layoutType={4}
         content1={
           <div className="content1">
-            <InputShip />
+            <InputShip onSelectShip={handleShip} />
             <Cbutton
               origin={{
                 color: "#5DC9EF",
@@ -543,6 +251,7 @@ function ShipJob() {
                 color: "#EFB008",
                 opacity: "0.3 : 1",
               }}
+              onClick={fetchData}
             >
               <AiOutlineLoading3Quarters size={20} /> Truy vấn
             </Button>
