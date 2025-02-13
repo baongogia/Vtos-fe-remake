@@ -162,7 +162,7 @@ export const getContainerInfo = (
 export const getOrderNo = (
   searchFilter = [],
   fromDate: string,
-  toDate: string,
+  toDate: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/mc/order-no${queryString}`;
@@ -172,5 +172,37 @@ export const getOrderNo = (
   if (toDate !== undefined) {
     url += `&toDate=${toDate}`;
   }
+  return api.get(url);
+};
+
+// cong viec cau tau
+export const getCVCT = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/mc/cong-viec-cau-tau?${queryString}`);
+};
+
+// dong rut hang
+export const getDRH = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/mc/dong-hang?${queryString}`);
+};
+
+export const getRH = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/mc/rut-hang?${queryString}`);
+};
+// cong viec cong
+export const getGateJob = (
+  searchFilter = [],
+  eirNo?: string,
+  cntrNo?: string,
+  cGateJob?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  const params = new URLSearchParams(queryString);
+  if (eirNo) params.append("eirNo", eirNo);
+  if (cntrNo) params.append("cntrNo", cntrNo);
+  if (cGateJob) params.append("cGateJob", cGateJob);
+  const url = `/v1/mc/cong-viec-cong?${params.toString()}`;
   return api.get(url);
 };

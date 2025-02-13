@@ -100,13 +100,6 @@
   }
 }
 
-.menu-slide {
-  max-width: 99vw;
-}
-
-.menu-slide.open {
-  max-width: 99vw;
-}
 @media (max-width: 1024px) {
   .menu-slide.open > div > div:first-child {
     overflow-y: auto;

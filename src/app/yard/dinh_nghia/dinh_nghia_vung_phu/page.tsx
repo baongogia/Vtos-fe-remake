@@ -1,120 +1,259 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Divider, Row } from "antd";
+import { Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import Cbutton from "@/components/basicUI/Cbutton";
+import {
+  createAreaYard,
+  getAreaYard,
+  updateAreaYard,
+} from "@/services/yard/api";
+import { getEquipment } from "@/services/ca/api";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import { toast } from "react-toastify";
 
 export default function SubAreaDefine() {
   const t = useTranslations("SubAreaDefine");
+  const [form] = Form.useForm();
+  const [area, setArea] = useState("");
+  const [AreaOptions, setAreaOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [equipOptions, setEquipOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const fetchAllOptions = useCallback(async () => {
+    const getArea = await getAreaYard();
+    const getEq = await getEquipment();
+    const areaData = getArea.data.map((item: any) => ({
+      label: item.area,
+      value: item.area,
+    }));
+    const EqData = getEq.data.data.map((item: any) => ({
+      label: item.equNo,
+      value: item.equNo,
+    }));
+    setAreaOptions(areaData);
+    setEquipOptions(EqData);
+  }, []);
+
+  useEffect(() => {
+    fetchAllOptions();
+  }, [fetchAllOptions]);
+
+  useEffect(() => {
+    const loadAreaData = async () => {
+      try {
+        if (!area) {
+          form.resetFields(["equNo", "capacity", "areaUse", "deg"]);
+        }
+        const res = await getAreaYard();
+        const areaList = res.data;
+        const foundArea = areaList.find((item: any) => item.area === area);
+        if (foundArea) {
+          form.setFieldsValue({
+            equNo: foundArea.equNo,
+            capacity: foundArea.capacity,
+            areaUse: foundArea.areaUse,
+            deg: foundArea.deg,
+          });
+        } else {
+          form.resetFields(["equNo", "capacity", "areaUse", "deg"]);
+        }
+      } catch (error) {
+        console.error("Lỗi khi tải dữ liệu khu vực:", error);
+      }
+    };
+
+    loadAreaData();
+  }, [form, area]);
+
+  const onSave = async (values: any) => {
+    try {
+      if (!values.area) {
+        toast.error("Vui lòng chọn khu vực!");
+        return;
+      }
+      const res = await getAreaYard();
+      const existingAreas: any[] = res.data;
+      const existingArea = existingAreas.find(
+        (item) => item.equNo === values.equNo
+      );
+      const payload = {
+        area: values.area,
+        equNo: values.equNo,
+        capacity: values.capacity,
+        areaUse: values.areaUse,
+        deg: values.deg,
+      };
+
+      if (existingArea) {
+        await updateAreaYard(existingArea.id, payload);
+        toast.success(`Cập nhật vùng phụ ${values.area} thành công!`);
+      } else {
+        await createAreaYard(payload);
+        toast.success(`Tạo mới vùng phụ ${values.area} thành công!`);
+      }
+    } catch (error: any) {
+      toast.error(
+        "Lỗi khi lưu vùng phụ: " + (error.response?.data || error.message)
+      );
+    }
+  };
+
   return (
     <LayoutContent
       layoutType={1}
       content1={
         <>
-          <Row gutter={[12, 12]}>
-            <Col span={12}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("port_code")}
-              />
-            </Col>
-            <Col span={12}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("area")}
-              />
-            </Col>
+          <Form form={form} layout="vertical" onFinish={onSave}>
+            <Row gutter={[12, 12]}>
+              <Col span={12}>
+                <Cselect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("port_code")}
+                />
+              </Col>
+              <Col span={12}>
+                <Form.Item style={{ margin: 0 }} name={"area"}>
+                  <Cselect
+                    style={{ width: "100%", height: 36 }}
+                    label={t("area")}
+                    options={AreaOptions}
+                    onChange={(value) => setArea(value)}
+                  />
+                </Form.Item>
+              </Col>
 
-            <Col
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                position: "relative",
-              }}
-              span={24}
-            >
-              <Divider style={{ margin: "12px 0", color: "black" }} />
-              <div
+              <Col
                 style={{
-                  position: "absolute",
-                  left: 0,
                   display: "flex",
-                  alignItems: "center",
                   justifyContent: "center",
-                  padding: 12,
-                  gap: 8,
+                  alignItems: "center",
+                  position: "relative",
                 }}
+                span={24}
               >
+                <Divider style={{ margin: "12px 0", color: "black" }} />
                 <div
                   style={{
+                    position: "absolute",
+                    left: 0,
                     display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: 12,
                     gap: 8,
-                    backgroundColor: "white",
-                    fontWeight: 600,
-                    paddingRight: 8,
                   }}
-                  className=""
                 >
-                  {t("sub_area_info")}
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      backgroundColor: "white",
+                      fontWeight: 600,
+                      paddingRight: 8,
+                    }}
+                  >
+                    {t("sub_area_info")}
+                  </div>
                 </div>
-              </div>
-            </Col>
-            <Col span={12}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("purpose_of_use")}
-              />
-            </Col>
-            <Col style={{ position: "relative" }} span={12}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("capacity")}
-              />
+              </Col>
+              <Col span={12}>
+                <Form.Item style={{ margin: 0 }} name={"areaUse"}>
+                  <Cselect
+                    style={{ width: "100%", height: 36 }}
+                    label={t("purpose_of_use")}
+                    options={[
+                      {
+                        label: "A",
+                        value: "A",
+                      },
+                      { label: "V", value: "V" },
+                      {
+                        label: "E",
+                        value: "E",
+                      },
+                      {
+                        label: "D",
+                        value: "D",
+                      },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col style={{ position: "relative" }} span={12}>
+                <Form.Item style={{ margin: 0 }} name={"capacity"}>
+                  <CInputLabel
+                    style={{ width: "100%", height: 36 }}
+                    label={t("capacity")}
+                  />
+                </Form.Item>
+
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 7,
+                    right: 20,
+                    fontWeight: 600,
+                  }}
+                >
+                  Teu
+                </div>
+              </Col>
+              <Col span={12}>
+                <Form.Item style={{ margin: 0 }} name={"equNo"}>
+                  <Cselect
+                    style={{ width: "100%", height: 36 }}
+                    label={t("equipment_code")}
+                    options={equipOptions}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item style={{ margin: 0 }} name={"deg"}>
+                  <CInputLabel
+                    style={{ width: "100%", height: 36 }}
+                    label={t("rotate_angle")}
+                  />
+                </Form.Item>
+              </Col>
               <div
                 style={{
-                  position: "absolute",
-                  top: 10,
-                  right: 40,
-                  fontWeight: 600,
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  width: "100%",
+                  marginRight: 6,
                 }}
                 className=""
               >
-                Teu
+                <Cbutton
+                  style={{
+                    textTransform: "uppercase",
+                    letterSpacing: "1px",
+                    padding: "0 24px",
+                  }}
+                  origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                >
+                  {t("reset")}
+                </Cbutton>
+                <Cbutton
+                  style={{
+                    textTransform: "uppercase",
+                    letterSpacing: "1px",
+                    padding: "0 24px",
+                    marginLeft: 12,
+                  }}
+                  onClick={() => form.submit()}
+                >
+                  {t("save")}
+                </Cbutton>
               </div>
-            </Col>
-            <Col span={12}>
-              <Cselect style={{ width: "100%", height: 36 }} label={"HAGS"} />
-            </Col>
-            <Col span={12}>
-              <Cselect
-                style={{ width: "100%", height: 36 }}
-                label={t("rotate_angle")}
-              />
-            </Col>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                width: "100%",
-                marginRight: 6,
-              }}
-              className=""
-            >
-              <Cbutton
-                style={{
-                  textTransform: "uppercase",
-                  letterSpacing: "1px",
-                  padding: "0 24px",
-                }}
-                origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
-              >
-                {t("reset")}
-              </Cbutton>
-            </div>
-          </Row>
+            </Row>
+          </Form>
         </>
       }
     />

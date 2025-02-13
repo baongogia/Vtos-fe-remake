@@ -4043,6 +4043,8 @@
   "SubAreaDefine": {
     "port_code": "Port Code",
     "area": "Area",
+    "equipment_code": "Equipment Code",
+    "save": "Save",
     "sub_area_info": "Sub-Area Information",
     "purpose_of_use": "Purpose of Use",
     "capacity": "Capacity",
@@ -4050,6 +4052,7 @@
     "reset": "Reset"
   },
   "EquipmetDefine": {
+    "save": "Save",
     "reset": "Reset",
     "port_code": "Port Code",
     "equipment_group": "Equipment Group",
