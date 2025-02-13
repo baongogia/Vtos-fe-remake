@@ -270,3 +270,14 @@
   background-color: #ffcccc; /* Màu đỏ nhạt để hiển thị ô đang bị xóa */
   border: 1px solid red;
 }
+
+@media (max-width: 1024px) {
+  .row-bay {
+    flex: 0 0 80% !important;
+    max-width: 80% !important;
+  }
+  .add-bay {
+    flex: 0 0 80% !important;
+    max-width: 80% !important;
+  }
+}

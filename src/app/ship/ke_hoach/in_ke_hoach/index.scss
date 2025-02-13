@@ -1,0 +1,16 @@
+@media (max-width: 1024px) {
+  .custom-card-padding {
+    padding-left: 0 !important; /* Remove left padding from Card */
+    padding-right: 0 !important; /* Remove right padding from Card */
+    border: 1px dashed #5dc9ef !important; /* Ensure border stays */
+    box-sizing: border-box; /* Make sure the border is included in the total width */
+  }
+
+  .custom-card-padding .ant-card-body {
+    padding: 0 !important; /* Remove internal padding inside the card */
+  }
+
+  .custom-card-padding div {
+    padding: 0 !important; /* Remove padding from the div inside the card */
+  }
+}

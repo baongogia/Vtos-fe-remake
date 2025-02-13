@@ -7,7 +7,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "react-toastify";
-import { ColorPicker } from "antd";
+import { Modal, ColorPicker } from "antd";
 import {
   createColorSetting,
   getColorByType,
@@ -23,21 +23,30 @@ interface ExtendedColorSetting extends ColorSetting {
 }
 
 export default function Vessel() {
-  const t = useTranslations("ColorDefine");
+  const t = useTranslations("Port");
+  // const t = useTranslations("ColorDefine");
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<ExtendedColorSetting[]>([]);
   const [editedRows, setEditedRows] = useState<ExtendedColorSetting[]>([]);
   const [validationErrors] = useState<string[]>([]);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
 
   // Use `any` for gridRef to avoid TypeScript errors
   const gridRef = useRef<any>(null);
+  const isValidHex = (hex: string) =>
+    /^#([A-Fa-f0-9]{3,4}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/.test(hex);
 
   // Fetch initial data
   useEffect(() => {
     const fetchColorData = async () => {
       try {
         const data = await getColorByType("VESSEL");
-        setRowData(data.data.data);
+        const sanitizedData = data.data.data.map((item: ColorSetting) => ({
+          ...item,
+          bgColor: isValidHex(item.bgColor) ? item.bgColor : "#FFFFFF",
+        }));
+        setRowData(sanitizedData);
       } catch {
         toast.error("Failed to fetch initial data");
       }
@@ -47,7 +56,21 @@ export default function Vessel() {
 
   // Column definitions
   const columnDefs = [
-    { headerName: "CODE", field: "code", sortable: true, filter: true },
+    {
+      headerName: "CODE",
+      field: "code",
+      sortable: true,
+      filter: true,
+      cellStyle: (params: any) => {
+        if (params.data.isError) {
+          return {
+            border: "1px solid red",
+            backgroundColor: "#F8D7DA",
+          };
+        }
+        return null;
+      },
+    },
     {
       headerName: "BD_COLOR",
       field: "bgColor",
@@ -70,7 +93,6 @@ export default function Vessel() {
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                border: "1px solid #ccc",
               }}
             >
               {params.value || "#FFFFFF"}
@@ -82,10 +104,32 @@ export default function Vessel() {
     {
       headerName: "FORE_COLOR",
       field: "foreColor",
-      cellStyle: (params: { value: string }) => ({
-        backgroundColor: params.value,
-        color: params.value,
-      }),
+      cellRenderer: (params: any) => {
+        return (
+          <ColorPicker
+            value={params.value || "#000000"}
+            onChangeComplete={(newColor) => {
+              const newHexColor = newColor.toHexString();
+              params.node.setDataValue("foreColor", newHexColor);
+              params.api.refreshCells({ rowNodes: [params.node], force: true });
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                backgroundColor: params.value || "#000000",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+            >
+              {params.value || "#000000"}
+            </div>
+          </ColorPicker>
+        );
+      },
     },
     {
       headerName: "DESCRIPTION",
@@ -95,24 +139,39 @@ export default function Vessel() {
     },
   ];
 
-  // Add a new row
   const onAdd = useCallback(() => {
-    const newRow: ExtendedColorSetting = {
-      code: "",
-      id: "",
-      type: "VESSEL",
-      bgColor: "#FFFF0000",
-      foreColor: "#FFFFFF00",
-      description: "",
-      staffCd: "abc123",
-    };
-    console.log(newRow);
+    setIsModalVisible(true);
+  }, []);
 
-    setRowData((prevState) => [...prevState, newRow]);
-    setEditedRows((prevState) => [...prevState, newRow]);
+  const handleModalOk = useCallback(() => {
+    if (newRowsCount > 0) {
+      const newRows: ExtendedColorSetting[] = [];
 
-    gridRef.current?.api.ensureIndexVisible(rowData.length, "middle");
-  }, [rowData.length]);
+      for (let i = 0; i < newRowsCount; i++) {
+        newRows.push({
+          code: "",
+          id: "",
+          type: "VESSEL",
+          bgColor: "#FF0000",
+          foreColor: "#FFFFFF",
+          description: "",
+          staffCd: "abc123",
+        });
+      }
+
+      setRowData((prev) => [...newRows, ...prev]);
+      setEditedRows((prev) => [...newRows, ...prev]);
+
+      setIsModalVisible(false);
+      toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+    } else {
+      toast.error(mes("error.invalidRowCount"));
+    }
+  }, [newRowsCount]);
+
+  const handleModalCancel = useCallback(() => {
+    setIsModalVisible(false);
+  }, []);
 
   // Delete rows
   const onDelete = useCallback(async () => {
@@ -156,23 +215,75 @@ export default function Vessel() {
     }
   }, [rowData]);
 
-  // Save changes
+  const onCellValueChanged = useCallback(
+    (params: any) => {
+      const updatedRow = params.data;
+      if (
+        !editedRows.some(
+          (r) => r.tempId === updatedRow.tempId || r.id === updatedRow.id
+        )
+      ) {
+        setEditedRows((prev) => [...prev, updatedRow]);
+      }
+
+      setRowData((prevData) => {
+        const newData = prevData.map((row) => {
+          if (row.code === "") {
+            return { ...row, isError: false };
+          }
+          const duplicates = prevData.filter(
+            (r) =>
+              r.code === row.code &&
+              (r.tempId ? r.tempId !== row.tempId : r.id !== row.id)
+          );
+          return { ...row, isError: duplicates.length > 0 };
+        });
+        return newData;
+      });
+    },
+    [editedRows, rowData]
+  );
+
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
       toast.info(mes("save.noChanges"));
       return { success: false, message: mes("save.noChanges") };
     }
 
+    // Check for duplicate codes in the edited rows
+    const codeSet = new Set();
+    const duplicateCodes = editedRows.filter((row) => {
+      if (codeSet.has(row.code)) {
+        row.isError = true; // Flag the row as having a duplicate code
+        return true;
+      } else {
+        codeSet.add(row.code);
+        return false;
+      }
+    });
+
+    // If duplicates are found, show a toast and update the rowData with error flags
+    if (duplicateCodes.length > 0) {
+      toast.error(mes("error.duplicateCode"));
+      setRowData((prevData) =>
+        prevData.map((row) => ({
+          ...row,
+          isError: duplicateCodes.some(
+            (duplicate) => duplicate.code === row.code
+          ),
+        }))
+      );
+      return { success: false, message: mes("error.duplicateCode") };
+    }
+
     try {
       const newRows = editedRows.filter((row) => !row.id);
       const updatedRows = editedRows.filter((row) => row.id);
 
-      // Process new rows
       if (newRows.length > 0) {
         await Promise.all(
           newRows.map(async (row) => {
             const newEntry = { ...row };
-            console.log(newEntry);
             delete newEntry.tempId;
             await createColorSetting(newEntry);
           })
@@ -182,23 +293,19 @@ export default function Vessel() {
         );
       }
 
-      // Process updated rows
       if (updatedRows.length > 0) {
         await Promise.all(
-          updatedRows.map(async (row) => {
-            await updateColorSetting(row.id, row);
-          })
+          updatedRows.map(async (row) => await updateColorSetting(row.id, row))
         );
         toast.success(
           mes("success.customersUpdated", { count: updatedRows.length })
         );
       }
 
-      // Reset edited rows after saving
       setRowData((prevData) =>
         prevData.map((row) => ({
           ...row,
-          isError: false,
+          isError: false, // Reset errors after successful save
           isSaved: true,
         }))
       );
@@ -207,27 +314,34 @@ export default function Vessel() {
       return { success: true, message: mes("save.success") };
     } catch (error) {
       let errorMessage = mes("save.error", { error: "Unknown error" });
-
-      if (error instanceof Error) {
+      if (error instanceof Error)
         errorMessage = mes("save.error", { error: error.message });
-      } else if (
-        typeof error === "object" &&
-        error !== null &&
-        "response" in error
-      ) {
-        errorMessage =
-          (error as { response?: { data?: { message?: string } } }).response
-            ?.data?.message || "API error";
-      }
-
       toast.error(mes("error.processingRows", { error: errorMessage }));
-
       return { success: false, message: errorMessage };
     }
   }, [editedRows, mes]);
 
   return (
     <>
+      <Modal
+        title={t("rowadd")}
+        visible={isModalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+      >
+        <label htmlFor="newRowsCount">{t("rownumber")}</label>
+        <input
+          type="number"
+          value={newRowsCount}
+          onChange={(e) => setNewRowsCount(Number(e.target.value))}
+          onBlur={(e) => {
+            const value = Number(e.target.value);
+            setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+          }}
+          style={{ marginLeft: "5px" }}
+        />
+      </Modal>
+
       <div style={{ float: "right" }}>
         <ActionButtons
           onAdd={onAdd}
@@ -243,15 +357,7 @@ export default function Vessel() {
         maxRowsVisible={10}
         columnFlex={1}
         gridRef={gridRef}
-        onCellValueChanged={(params: { data: ExtendedColorSetting }) => {
-          if (
-            !editedRows.some(
-              (r) => r.tempId === params.data.tempId || r.id === params.data.id
-            )
-          ) {
-            setEditedRows((prev) => [...prev, params.data]);
-          }
-        }}
+        onCellValueChanged={onCellValueChanged}
       />
 
       {validationErrors.length > 0 && (

@@ -88,4 +88,14 @@ body {
   text-align: center;
 }
 
-
+@media (max-width: 1024px) {
+  .unalo-check {
+    gap: 10px !important;
+  }
+  .alo-check {
+    gap: 10px !important;
+  }
+  .time-slot {
+    font-size: 11px;
+  }
+}

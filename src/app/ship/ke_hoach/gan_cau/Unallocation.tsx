@@ -7,6 +7,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { Checkbox, GetProp } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import "./gancau.scss";
 
 interface allocation {
   shiftNo: string;
@@ -79,6 +80,7 @@ function Unallocation() {
         {t("unAllocated")}
       </Cbutton> */}
       <Checkbox.Group
+        className="unalo-check"
         style={{
           width: "100%",
           marginBottom: "12px",

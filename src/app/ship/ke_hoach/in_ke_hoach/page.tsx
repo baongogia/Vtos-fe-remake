@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { IoIosCloseCircle, IoMdSave } from "react-icons/io";
 import { RiFileExcel2Line, RiFilePdfLine } from "react-icons/ri";
+import "./index.scss";
 
 // Khai báo kiểu cho các key của checkboxStates
 type CheckboxKey =
@@ -101,8 +102,6 @@ function PrintPlan() {
       });
     }
   };
-
-  
 
   return (
     <LayoutContent
@@ -311,6 +310,7 @@ function PrintPlan() {
                     <Col span={12}>
                       <div style={{ height: 29 }} className=""></div>
                       <Card
+                        className="custom-card-padding"
                         style={{
                           height: 75,
                           border: "1px dashed #5dc9ef",

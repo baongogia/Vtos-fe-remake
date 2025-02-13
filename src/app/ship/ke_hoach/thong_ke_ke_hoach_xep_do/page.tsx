@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import EmptyContainer from "./EmptyContainer";
 import FullContainer from "./FullContainer";
+import "./index.scss";
 
 // Define the HandlingPlanStatistic type
 interface HandlingPlanStatistic {
@@ -167,7 +168,7 @@ export default function HandlingPlanStatistic() {
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
- 
+
   return (
     <LayoutContent
       layoutType={3}
@@ -184,7 +185,7 @@ export default function HandlingPlanStatistic() {
             columnDefs={columnDefs}
             gridRef={gridRef}
             maxRowsVisible={7.25}
-            columnFlex={1}
+            columnFlex={0.5}
           />
         </div>
       }
