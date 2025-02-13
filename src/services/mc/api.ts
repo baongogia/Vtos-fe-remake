@@ -182,12 +182,12 @@ export const getCVCT = (searchFilter: SearchFilter[] = []) => {
 };
 
 // dong rut hang
-export const getDRH = (searchFilter: SearchFilter[] = []) => {
+export const getLoadingCargo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/mc/dong-hang?${queryString}`);
 };
 
-export const getRH = (searchFilter: SearchFilter[] = []) => {
+export const getUnloadingCargo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/mc/rut-hang?${queryString}`);
 };

@@ -28,6 +28,7 @@ import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { CheckboxCellEditor, CheckboxCellRenderer } from "ag-grid-community";
 
 const Operator: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -255,6 +256,8 @@ const Operator: React.FC = () => {
         field: "isActive",
         headerName: t("Active"),
         editable: true,
+        cellEditor: CheckboxCellEditor,
+        cellRenderer: CheckboxCellRenderer,
       },
       {
         field: "paymentType",

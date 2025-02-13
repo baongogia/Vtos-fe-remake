@@ -168,19 +168,16 @@ export default function SubAreaDefine() {
                     style={{ width: "100%", height: 36 }}
                     label={t("purpose_of_use")}
                     options={[
-                      {
-                        label: "A",
-                        value: "A",
-                      },
-                      { label: "V", value: "V" },
-                      {
-                        label: "E",
-                        value: "E",
-                      },
-                      {
-                        label: "D",
-                        value: "D",
-                      },
+                      { label: "Đóng Rút", value: "S" },
+                      { label: "Đảo Chuyển", value: "M" },
+                      { label: "Cửa Thiết Bị", value: "E" },
+                      { label: "Vệ Sinh", value: "W" },
+                      { label: "Cấp Rỗng Cont", value: "P" },
+                      { label: "Hạ Rỗng Cont", value: "A" },
+                      { label: "Container Nguy Hiểm", value: "I" },
+                      { label: "Container Hư Hỏng", value: "R" },
+                      { label: "Container Tồn", value: "V" },
+                      { label: "Khu Hàng Quá Khổ", value: "O" },
                     ]}
                   />
                 </Form.Item>
@@ -215,9 +212,15 @@ export default function SubAreaDefine() {
               </Col>
               <Col span={12}>
                 <Form.Item style={{ margin: 0 }} name={"deg"}>
-                  <CInputLabel
+                  <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("rotate_angle")}
+                    options={[
+                      { label: "0", value: "0" },
+                      { label: "90", value: "90" },
+                      { label: "180", value: "180" },
+                      { label: "270", value: "270" },
+                    ]}
                   />
                 </Form.Item>
               </Col>
