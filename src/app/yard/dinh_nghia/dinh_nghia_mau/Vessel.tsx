@@ -7,6 +7,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "react-toastify";
+import { ColorPicker } from "antd";
 import {
   createColorSetting,
   getColorByType,
@@ -50,10 +51,33 @@ export default function Vessel() {
     {
       headerName: "BD_COLOR",
       field: "bgColor",
-      cellStyle: (params: { value: string }) => ({
-        backgroundColor: params.value,
-        color: params.value,
-      }),
+      cellRenderer: (params: any) => {
+        return (
+          <ColorPicker
+            value={params.value || "#FFFFFF"}
+            onChangeComplete={(newColor) => {
+              const newHexColor = newColor.toHexString();
+              params.node.setDataValue("bgColor", newHexColor);
+              params.api.refreshCells({ rowNodes: [params.node], force: true });
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                backgroundColor: params.value || "#FFFFFF",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                border: "1px solid #ccc",
+              }}
+            >
+              {params.value || "#FFFFFF"}
+            </div>
+          </ColorPicker>
+        );
+      },
     },
     {
       headerName: "FORE_COLOR",
@@ -95,7 +119,7 @@ export default function Vessel() {
     const selectedNodes = gridRef.current?.api?.getSelectedNodes?.();
 
     if (!selectedNodes || selectedNodes.length === 0) {
-      toast.warning("Please select at least one row to delete");
+      toast.warning(mes("delete.warning"));
       return;
     }
 
@@ -126,17 +150,17 @@ export default function Vessel() {
         )
       );
 
-      toast.success("Selected rows deleted successfully");
+      toast.success(mes("delete.success"));
     } catch {
-      toast.error("Failed to delete rows");
+      toast.error(mes("delete.error"));
     }
   }, [rowData]);
 
   // Save changes
   const onSave = useCallback(async () => {
     if (editedRows.length === 0) {
-      toast.info(mes("info.noChanges"));
-      return { success: false, message: "No changes to save" };
+      toast.info(mes("save.noChanges"));
+      return { success: false, message: mes("save.noChanges") };
     }
 
     try {
@@ -154,7 +178,7 @@ export default function Vessel() {
           })
         );
         toast.success(
-          mes("success.newEntriesAdded", { count: newRows.length })
+          mes("success.newCustomersAdded", { count: newRows.length })
         );
       }
 
@@ -166,7 +190,7 @@ export default function Vessel() {
           })
         );
         toast.success(
-          mes("success.entriesUpdated", { count: updatedRows.length })
+          mes("success.customersUpdated", { count: updatedRows.length })
         );
       }
 
@@ -180,12 +204,12 @@ export default function Vessel() {
       );
       setEditedRows([]);
 
-      return { success: true, message: "Save successful" };
+      return { success: true, message: mes("save.success") };
     } catch (error) {
-      let errorMessage = "Unknown error";
+      let errorMessage = mes("save.error", { error: "Unknown error" });
 
       if (error instanceof Error) {
-        errorMessage = error.message;
+        errorMessage = mes("save.error", { error: error.message });
       } else if (
         typeof error === "object" &&
         error !== null &&

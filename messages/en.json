@@ -2202,6 +2202,17 @@
     "nofind": "NO Data",
     "successs": "Load Data successfully!",
     "duplicateID": "Duplicate ID: {id}",
+    "delete": {
+      "confirm": "Are you sure you want to delete the selected rows?",
+      "success": "Selected rows deleted successfully!",
+      "error": "Error deleting rows: {error}",
+      "warning": "Please select at least one row to delete."
+    },
+    "save": {
+      "success": "Data saved successfully!",
+      "error": "Error saving data: {error}",
+      "noChanges": "No changes to save."
+    },
     "error": {
       "duplicateIDs": "Duplicate IDs found. Please correct them before saving.",
       "invalidData": "Some rows have invalid data. Please correct them before saving.",
