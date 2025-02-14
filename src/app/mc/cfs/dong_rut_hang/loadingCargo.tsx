@@ -5,12 +5,11 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { getLoadingCargo } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, DatePicker, Row } from "antd";
-import { DatePickerProps } from "antd/lib";
+import { Button, Col, DatePicker, Form, Row } from "antd";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { GetProps } from "react-redux";
 import { toast } from "react-toastify";
 
 interface emptyContainer {
@@ -87,17 +86,25 @@ interface closeContainer {
 function LoadingCargo() {
   const t = useTranslations("LoadingCargo");
   const { RangePicker } = DatePicker;
-  type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
   const emptyContainerGridRef = useRef<AgGridReact>(null);
   const closeContainerGridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
-
+  const mes = useTranslations("HandleNotion");
+  const [form] = Form.useForm();
+  const [dateRange, setDateRange] = useState<[string, string] | null>(null);
+  const onDateChange = (dates: any) => {
+    if (dates && dates.length === 2) {
+      const fromDate = dayjs(dates[0]).toISOString();
+      const toDate = dayjs(dates[1]).toISOString();
+      setDateRange([fromDate, toDate]);
+    }
+  };
   //table 1
   const [rowData1, setRowData1] = useState<emptyContainer[]>([]);
   const columnDefsContainer: ColDef[] = useMemo(
     () => [
       { field: "close", headerName: t("close"), editable: true },
-      { field: "commandNo", headerName: t("commandNo"), editable: true },
+      { field: "cmdCD", headerName: t("commandNo"), editable: true },
       { field: "pinCode", headerName: t("pinCodeNo"), editable: true },
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
       { field: "localSztp", headerName: t("internalSize"), editable: true },
@@ -130,278 +137,46 @@ function LoadingCargo() {
         editable: true,
       },
       { field: "note", headerName: t("note"), editable: true },
-      { field: "productNote", headerName: t("productNote"), editable: true },
+      { field: "cargoRemark", headerName: t("productNote"), editable: true },
       { field: "equ1", headerName: t("device1"), editable: true },
       { field: "equ2", headerName: t("device2"), editable: true },
       { field: "equ3", headerName: t("device3"), editable: true },
-      { field: "workerGroup", headerName: t("workerGroup"), editable: true },
-      { field: "ctlhq", headerName: t("ctlhq"), editable: true },
+      {
+        field: "cntrDetail.workerCD",
+        headerName: t("workerGroup"),
+        editable: true,
+      },
+      {
+        field: "cntrDetail.terHoldCHK",
+        headerName: t("ctlhq"),
+        editable: true,
+      },
     ],
     [t]
   );
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
+    if (!dateRange) {
+      toast.error("Vui lòng chọn khoảng thời gian");
+      return;
+    }
+    const [fromDate, toDate] = dateRange;
     try {
-      const res = await getLoadingCargo();
+      const res = await getLoadingCargo([], fromDate, toDate);
       const allData = res.data.data;
       setRowData1(allData);
+      if (allData.length <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
     } catch (error: any) {
       toast.error(`${error.response?.data || "Error fetching data"}`);
     }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
+  }, [dateRange, mes]);
 
   //table 2
-  const [rowData2] = useState<closeContainer[]>([
-    {
-      print: false,
-      containerNo: "CONT1234567",
-      commandNo: "CMD001",
-      pinCodeNo: "PIN1234",
-      finishDate: new Date("2024-10-05T14:00:00Z"),
-      operator: "OPR001",
-      size: "40ft",
-      isoSize: "ISO1",
-      fe: "FE001",
-      owner: "OWNER001",
-      yardPosition: "YP123",
-      yardArrivalDate: new Date("2024-09-30T08:00:00Z"),
-      blNo: "BL123",
-      bookingNo: "BOOK123",
-      productType: "Consumer Goods",
-      product: "TV",
-      direction: "Import",
-      tlhq: "HQ001",
-      loadPort: "Port A",
-      unloadPort: "Port B",
-      arrivalPort: "Port C",
-      productWeight: "24000",
-      vgm: "24000 kg",
-      sealNumber: "SEAL001",
-      sealNumber1: "SEAL002",
-      sealNumber2: "SEAL003",
-      tem: "20°C",
-      note: "Handle with care",
-      productNote: "Fragile",
-      device1: "Device1",
-      device2: "Device2",
-      device3: "Device3",
-      workerGroup: "Group A",
-    },
-    {
-      print: false,
-      containerNo: "CONT9876543",
-      commandNo: "CMD002",
-      pinCodeNo: "PIN5678",
-      finishDate: new Date("2024-10-10T14:00:00Z"),
-      operator: "OPR002",
-      size: "20ft",
-      isoSize: "ISO2",
-      fe: "FE002",
-      owner: "OWNER002",
-      yardPosition: "YP456",
-      yardArrivalDate: new Date("2024-10-01T09:00:00Z"),
-      blNo: "BL456",
-      bookingNo: "BOOK456",
-      productType: "Consumer Goods",
-      product: "Smartphone",
-      direction: "Export",
-      tlhq: "HQ002",
-      loadPort: "Port B",
-      unloadPort: "Port A",
-      arrivalPort: "Port D",
-      productWeight: "5000",
-      vgm: "5000 kg",
-      sealNumber: "SEAL004",
-      sealNumber1: "SEAL005",
-      sealNumber2: "SEAL006",
-      tem: "22°C",
-      note: "Keep dry",
-      productNote: "Handle with care",
-      device1: "Device4",
-      device2: "Device5",
-      device3: "Device6",
-      workerGroup: "Group B",
-    },
-    {
-      print: false,
-      containerNo: "CONT1237894",
-      commandNo: "CMD003",
-      pinCodeNo: "PIN9101",
-      finishDate: new Date("2024-10-15T14:00:00Z"),
-      operator: "OPR003",
-      size: "40ft",
-      isoSize: "ISO1",
-      fe: "FE003",
-      owner: "OWNER001",
-      yardPosition: "YP789",
-      yardArrivalDate: new Date("2024-10-02T10:00:00Z"),
-      blNo: "BL789",
-      bookingNo: "BOOK789",
-      productType: "Consumer Goods",
-      product: "Laptop",
-      direction: "Import",
-      tlhq: "HQ003",
-      loadPort: "Port C",
-      unloadPort: "Port D",
-      arrivalPort: "Port A",
-      productWeight: "8000",
-      vgm: "8000 kg",
-      sealNumber: "SEAL007",
-      sealNumber1: "SEAL008",
-      sealNumber2: "SEAL009",
-      tem: "18°C",
-      note: "Sensitive item",
-      productNote: "Keep upright",
-      device1: "Device7",
-      device2: "Device8",
-      device3: "Device9",
-      workerGroup: "Group C",
-    },
-    {
-      print: false,
-      containerNo: "CONT6543210",
-      commandNo: "CMD004",
-      pinCodeNo: "PIN1112",
-      finishDate: new Date("2024-10-20T14:00:00Z"),
-      operator: "OPR001",
-      size: "20ft",
-      isoSize: "ISO2",
-      fe: "FE004",
-      owner: "OWNER003",
-      yardPosition: "YP321",
-      yardArrivalDate: new Date("2024-10-03T11:00:00Z"),
-      blNo: "BL321",
-      bookingNo: "BOOK321",
-      productType: "Appliances",
-      product: "Refrigerator",
-      direction: "Export",
-      tlhq: "HQ004",
-      loadPort: "Port A",
-      unloadPort: "Port B",
-      arrivalPort: "Port C",
-      productWeight: "60000",
-      vgm: "60000 kg",
-      sealNumber: "SEAL010",
-      sealNumber1: "SEAL011",
-      sealNumber2: "SEAL012",
-      tem: "5°C",
-      note: "Keep refrigerated",
-      productNote: "Heavy item",
-      device1: "Device10",
-      device2: "Device11",
-      device3: "Device12",
-      workerGroup: "Group A",
-    },
-    {
-      print: false,
-      containerNo: "CONT7531598",
-      commandNo: "CMD005",
-      pinCodeNo: "PIN1314",
-      finishDate: new Date("2024-10-25T14:00:00Z"),
-      operator: "OPR002",
-      size: "40ft",
-      isoSize: "ISO1",
-      fe: "FE005",
-      owner: "OWNER002",
-      yardPosition: "YP654",
-      yardArrivalDate: new Date("2024-10-04T12:00:00Z"),
-      blNo: "BL654",
-      bookingNo: "BOOK654",
-      productType: "Furniture",
-      product: "Sofa",
-      direction: "Import",
-      tlhq: "HQ005",
-      loadPort: "Port D",
-      unloadPort: "Port C",
-      arrivalPort: "Port A",
-      productWeight: "30000",
-      vgm: "30000 kg",
-      sealNumber: "SEAL013",
-      sealNumber1: "SEAL014",
-      sealNumber2: "SEAL015",
-      tem: "22°C",
-      note: "Do not stack",
-      productNote: "Large item",
-      device1: "Device13",
-      device2: "Device14",
-      device3: "Device15",
-      workerGroup: "Group B",
-    },
-    {
-      print: false,
-      containerNo: "CONT2468135",
-      commandNo: "CMD006",
-      pinCodeNo: "PIN1516",
-      finishDate: new Date("2024-10-30T14:00:00Z"),
-      operator: "OPR003",
-      size: "20ft",
-      isoSize: "ISO2",
-      fe: "FE006",
-      owner: "OWNER001",
-      yardPosition: "YP987",
-      yardArrivalDate: new Date("2024-10-05T13:00:00Z"),
-      blNo: "BL987",
-      bookingNo: "BOOK987",
-      productType: "Consumer Goods",
-      product: "Washing Machine",
-      direction: "Export",
-      tlhq: "HQ006",
-      loadPort: "Port C",
-      unloadPort: "Port B",
-      arrivalPort: "Port A",
-      productWeight: "7500",
-      vgm: "7500 kg",
-      sealNumber: "SEAL016",
-      sealNumber1: "SEAL017",
-      sealNumber2: "SEAL018",
-      tem: "10°C",
-      note: "Handle with care",
-      productNote: "Avoid impacts",
-      device1: "Device16",
-      device2: "Device17",
-      device3: "Device18",
-      workerGroup: "Group C",
-    },
-    {
-      print: false,
-      containerNo: "CONT1236547",
-      commandNo: "CMD007",
-      pinCodeNo: "PIN1718",
-      finishDate: new Date("2024-11-02T14:00:00Z"),
-      operator: "OPR001",
-      size: "40ft",
-      isoSize: "ISO1",
-      fe: "FE007",
-      owner: "OWNER003",
-      yardPosition: "YP321",
-      yardArrivalDate: new Date("2024-10-06T14:00:00Z"),
-      blNo: "BL654",
-      bookingNo: "BOOK654",
-      productType: "Electronics",
-      product: "Projector",
-      direction: "Import",
-      tlhq: "HQ007",
-      loadPort: "Port A",
-      unloadPort: "Port D",
-      arrivalPort: "Port C",
-      productWeight: "20000",
-      vgm: "20000 kg",
-      sealNumber: "SEAL019",
-      sealNumber1: "SEAL020",
-      sealNumber2: "SEAL021",
-      tem: "25°C",
-      note: "Sensitive equipment",
-      productNote: "Fragile",
-      device1: "Device19",
-      device2: "Device20",
-      device3: "Device21",
-      workerGroup: "Group A",
-    },
-  ]);
+  const [rowData2] = useState<closeContainer[]>([]);
   const columnDefsClose: ColDef[] = useMemo(
     () => [
       { field: "print", headerName: t("print"), editable: true },
@@ -449,12 +224,6 @@ function LoadingCargo() {
     [t]
   );
 
-  const onOk = (
-    value: DatePickerProps["value"] | RangePickerProps["value"]
-  ) => {
-    console.log("onOk: ", value);
-  };
-
   useEffect(() => {
     setIsClient(true);
   }, []);
@@ -462,48 +231,56 @@ function LoadingCargo() {
   if (!isClient) {
     return null;
   }
+
   return (
     <div className="cargo-container" style={{ width: "100%", height: "100%" }}>
       <div style={{ marginBottom: "12px" }}>
-        <Row gutter={12}>
-          <Col
-            style={{ borderRight: "1px solid #CBD4E1" }}
-            className="gutter-row"
-            span={10}
-          >
-            <RangePicker
-              showTime={{ format: "HH:mm" }}
-              format="YYYY-MM-DD HH:mm"
-              onChange={(dateString) => {
-                console.log("Formatted Selected Time: ", dateString);
-              }}
-              onOk={onOk}
-              style={{ width: "100%", height: "36px" }}
-            />
-          </Col>
-          <Col className="gutter-row" span={6}>
-            <CInputLabel label={t("commandNo")} />
-          </Col>
-          <Col className="gutter-row" span={6}>
-            <CInputLabel label={t("pinCodeNo")} />
-          </Col>
-          <Col className="gutter-row" span={2}>
-            <Button
-              className="query-button"
-              icon={<AiOutlineLoading3Quarters />}
-              style={{
-                padding: "18px",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                color: "#EFB008",
-              }}
+        <Form form={form} onFinish={fetchData}>
+          <Row gutter={12}>
+            <Col
+              style={{ borderRight: "1px solid #CBD4E1" }}
+              className="gutter-row"
+              span={10}
             >
-              {t("query")}
-            </Button>
-          </Col>
-        </Row>
+              <RangePicker
+                showTime={{ format: "HH:mm" }}
+                format="YYYY-MM-DD HH:mm"
+                onChange={onDateChange}
+                style={{ width: "100%", height: "36px" }}
+              />
+            </Col>
+
+            <Col className="gutter-row" span={6}>
+              <Form.Item style={{ margin: "0" }} name={"commandNo"}>
+                <CInputLabel label={t("commandNo")} />
+              </Form.Item>
+            </Col>
+
+            <Col className="gutter-row" span={6}>
+              <Form.Item style={{ margin: "0" }} name={"pinCodeNo"}>
+                <CInputLabel label={t("pinCodeNo")} />
+              </Form.Item>
+            </Col>
+
+            <Col className="gutter-row" span={2}>
+              <Button
+                className="query-button"
+                icon={<AiOutlineLoading3Quarters />}
+                style={{
+                  padding: "18px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                }}
+                onClick={form.submit}
+              >
+                {t("query")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
       </div>
       <div>
         <h3 style={{ fontSize: "20px", marginBottom: "12px" }}>

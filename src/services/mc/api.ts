@@ -175,6 +175,22 @@ export const getOrderNo = (
   return api.get(url);
 };
 
+export const getOrderNoCom = (
+  searchFilter = [],
+  fromDate: string,
+  toDate: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/order-no-completed${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+
 // cong viec cau tau
 export const getCVCT = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -182,15 +198,38 @@ export const getCVCT = (searchFilter: SearchFilter[] = []) => {
 };
 
 // dong rut hang
-export const getLoadingCargo = (searchFilter: SearchFilter[] = []) => {
+export const getLoadingCargo = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/mc/dong-hang?${queryString}`);
+  let url = `/v1/mc/dong-hang${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
 };
 
-export const getUnloadingCargo = (searchFilter: SearchFilter[] = []) => {
+export const getUnloadingCargo = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/mc/rut-hang?${queryString}`);
+  let url = `/v1/mc/rut-hang${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
 };
+
 // cong viec cong
 export const getGateJob = (
   searchFilter = [],

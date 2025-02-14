@@ -31,18 +31,22 @@ interface FormValues {
 }
 
 const Waiting: React.FC = () => {
-  const [isClient, setIsClient] = useState(false);
-  // const [editedRows, setEditedRows] = useState<dtoOrderNo[]>([]); // Track các dòng đã được chỉnh sửa
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const gridRef = useRef<AgGridReact>(null);
+  const [form] = Form.useForm();
   const t = useTranslations("ShiftingInYard");
   const mes = useTranslations("HandleNotion");
+  const gridRef = useRef<AgGridReact>(null);
+  const [isClient, setIsClient] = useState(false);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoOrderNo[]>([]);
-  const [form] = Form.useForm();
+  // const [editedRows, setEditedRows] = useState<dtoOrderNo[]>([]);
 
   const fetchDataCus = useCallback(
     async (fromDate: string, toDate: string, refNo?: string) => {
+      if (!fromDate || !toDate) {
+        toast.warning("Vui lòng chọn khoảng thời gian");
+        return;
+      }
       try {
         const searchFilter: any = [];
         if (refNo && refNo.length > 0) {
@@ -64,7 +68,7 @@ const Waiting: React.FC = () => {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes]
   );
 
   const onFinish = (values: FormValues) => {
@@ -78,7 +82,7 @@ const Waiting: React.FC = () => {
       { field: "orderNo", headerName: t("ord"), editable: true },
       { field: "orderNo", headerName: t("no"), editable: true },
       { field: "description", headerName: t("description"), editable: true },
-      { field: "refNo", headerName: t("orderNumber"), editable: true },
+      { field: "orderNo", headerName: t("orderNumber"), editable: true },
       {
         field: "createTime",
         headerName: t("registrationDate"),
@@ -89,12 +93,11 @@ const Waiting: React.FC = () => {
         headerName: t("commandIssuedBy"),
         editable: true,
         value: false,
-        checkboxSelection: true,
       },
       { field: "orderTime", headerName: t("issueDate"), editable: true },
       { field: "fDate", headerName: t("completionDate"), editable: true },
     ],
-    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t]
   );
 
   const columnDefsDown: ColDef[] = useMemo(
@@ -272,27 +275,20 @@ const Waiting: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "right",
-          gap: "12px",
         }}
       >
-        <Form
-          form={form}
-          className="from-quey"
-          layout="vertical"
-          onFinish={onFinish}
-        >
+        <Form form={form} className="from-quey" onFinish={onFinish}>
           <Row gutter={12}>
-            <Col style={{ width: "45%" }}>
-              <Form.Item name="">
+            <Col span={13}>
+              <Form.Item style={{ margin: 0 }} name="">
                 <CRangePicker
                   placeholder={[t("fromDate"), t("toDate")]}
                   className="input-field"
+                  style={{ width: "100%", height: "36px" }}
                   onChange={(dates) => {
                     if (dates && dates[0] && dates[1]) {
-                      // Lấy giá trị fromDate và toDate dưới dạng ISO string
                       const fromDate = dates[0].toISOString();
                       const toDate = dates[1].toISOString();
-                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
                       form.setFieldsValue({
                         fromDate,
                         toDate,
@@ -303,7 +299,7 @@ const Waiting: React.FC = () => {
               </Form.Item>
             </Col>
 
-            <Col className="gutter-row" span={7}>
+            <Col className="gutter-row" span={9}>
               <Form.Item name="refNo">
                 <CInputLabel
                   style={{ width: "100%", height: "36px" }}
@@ -328,6 +324,7 @@ const Waiting: React.FC = () => {
                   whiteSpace: "nowrap",
                   flexShrink: 0,
                 }}
+                onClick={() => form.submit()}
               >
                 <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
               </Button>
@@ -343,7 +340,7 @@ const Waiting: React.FC = () => {
         // onCellValueChanged={onCellValueChanged}
         gridRef={gridRef}
         maxRowsVisible={4}
-        columnFlex={0}
+        columnFlex={1}
       />
       <div
         className="order-no"

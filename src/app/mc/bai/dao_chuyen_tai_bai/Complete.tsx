@@ -9,17 +9,26 @@ import React, {
 } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { Modal, message, Row, Col, Button, Divider } from "antd";
+import { Modal, message, Row, Col, Button, Form } from "antd";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import "./index.scss";
 import "@/app/globals.css";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import { toast } from "react-toastify";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { getOrderNoCom } from "@/services/mc/api";
+import { Dayjs } from "dayjs";
 
+interface FormValues {
+  fromDate?: string | Dayjs;
+  toDate?: string | Dayjs;
+  refNo?: string;
+}
 // Định nghĩa interface Complete
 export interface Complete {
   ChangeID: number;
@@ -45,223 +54,13 @@ export interface Complete {
 
 const Complete: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<Complete[]>([]); // Track các dòng đã được chỉnh sửa
-
-  const [rowData, setRowData] = useState<Complete[]>([
-    {
-      ChangeID: 1,
-      check: true,
-      containerNumber: "CONT001",
-      size: "40HC",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "North",
-      cargoWeight: 15000,
-      previousLocation: "A1",
-      forklift1: "FL-01",
-      block: "B1",
-      bay: 5,
-      row: 3,
-      tier: 2,
-      area: "North Dock",
-      moveType: "Import",
-      forklift2: "FL-02",
-      tugboat: "TB-01",
-      completionDate: "2024-10-30",
-    },
-    {
-      ChangeID: 2,
-      check: false,
-      containerNumber: "CONT002",
-      size: "20GP",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "South",
-      cargoWeight: 12000,
-      previousLocation: "A2",
-      forklift1: "FL-03",
-      block: "B2",
-      bay: 6,
-      row: 4,
-      tier: 3,
-      area: "East Dock",
-      moveType: "Export",
-      forklift2: "FL-04",
-      tugboat: "TB-02",
-      completionDate: "2024-10-31",
-    },
-    {
-      ChangeID: 3,
-      check: true,
-      containerNumber: "CONT003",
-      size: "40GP",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "East",
-      cargoWeight: 18000,
-      previousLocation: "B1",
-      forklift1: "FL-05",
-      block: "C1",
-      bay: 4,
-      row: 5,
-      tier: 1,
-      area: "South Dock",
-      moveType: "Transfer",
-      forklift2: "FL-06",
-      tugboat: "TB-03",
-      completionDate: "2024-11-01",
-    },
-    {
-      ChangeID: 4,
-      check: false,
-      containerNumber: "CONT004",
-      size: "20HC",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "West",
-      cargoWeight: 14000,
-      previousLocation: "B2",
-      forklift1: "FL-07",
-      block: "C2",
-      bay: 7,
-      row: 2,
-      tier: 2,
-      area: "West Dock",
-      moveType: "Import",
-      forklift2: "FL-08",
-      tugboat: "TB-04",
-      completionDate: "2024-11-02",
-    },
-    {
-      ChangeID: 5,
-      check: true,
-      containerNumber: "CONT005",
-      size: "40HC",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "North-East",
-      cargoWeight: 16000,
-      previousLocation: "C1",
-      forklift1: "FL-09",
-      block: "D1",
-      bay: 2,
-      row: 6,
-      tier: 3,
-      area: "Central Dock",
-      moveType: "Export",
-      forklift2: "FL-10",
-      tugboat: "TB-05",
-      completionDate: "2024-11-03",
-    },
-    {
-      ChangeID: 6,
-      check: false,
-      containerNumber: "CONT006",
-      size: "20GP",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "South-West",
-      cargoWeight: 13500,
-      previousLocation: "D2",
-      forklift1: "FL-11",
-      block: "E1",
-      bay: 3,
-      row: 7,
-      tier: 1,
-      area: "North Dock",
-      moveType: "Transfer",
-      forklift2: "FL-12",
-      tugboat: "TB-06",
-      completionDate: "2024-11-04",
-    },
-    {
-      ChangeID: 7,
-      check: true,
-      containerNumber: "CONT007",
-      size: "40HC",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "East",
-      cargoWeight: 17000,
-      previousLocation: "E2",
-      forklift1: "FL-13",
-      block: "F1",
-      bay: 8,
-      row: 3,
-      tier: 2,
-      area: "East Dock",
-      moveType: "Import",
-      forklift2: "FL-14",
-      tugboat: "TB-07",
-      completionDate: "2024-11-05",
-    },
-    {
-      ChangeID: 8,
-      check: false,
-      containerNumber: "CONT008",
-      size: "20HC",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "North",
-      cargoWeight: 12500,
-      previousLocation: "F2",
-      forklift1: "FL-15",
-      block: "G1",
-      bay: 9,
-      row: 4,
-      tier: 1,
-      area: "South Dock",
-      moveType: "Export",
-      forklift2: "FL-16",
-      tugboat: "TB-08",
-      completionDate: "2024-11-06",
-    },
-    {
-      ChangeID: 9,
-      check: true,
-      containerNumber: "CONT009",
-      size: "40GP",
-      isoSize: "ISO40",
-      feStatus: "Full",
-      direction: "West",
-      cargoWeight: 19000,
-      previousLocation: "G2",
-      forklift1: "FL-17",
-      block: "H1",
-      bay: 1,
-      row: 5,
-      tier: 3,
-      area: "West Dock",
-      moveType: "Transfer",
-      forklift2: "FL-18",
-      tugboat: "TB-09",
-      completionDate: "2024-11-07",
-    },
-    {
-      ChangeID: 10,
-      check: false,
-      containerNumber: "CONT010",
-      size: "20GP",
-      isoSize: "ISO20",
-      feStatus: "Empty",
-      direction: "South",
-      cargoWeight: 11000,
-      previousLocation: "H2",
-      forklift1: "FL-19",
-      block: "I1",
-      bay: 10,
-      row: 6,
-      tier: 2,
-      area: "Central Dock",
-      moveType: "Import",
-      forklift2: "FL-20",
-      tugboat: "TB-10",
-      completionDate: "2024-11-08",
-    },
-  ]);
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [editedRows, setEditedRows] = useState<Complete[]>([]);
+  const [rowData, setRowData] = useState<Complete[]>([]);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
+  const [form] = Form.useForm();
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("ShiftingInYard");
 
   const columnDefs: ColDef[] = useMemo(
@@ -299,6 +98,46 @@ const Complete: React.FC = () => {
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+  const fetchDataCus = useCallback(
+    async (fromDate: string, toDate: string, refNo?: string) => {
+      if (!fromDate || !toDate) {
+        toast.warning("Vui lòng chọn khoảng thời gian");
+        return;
+      }
+      try {
+        const searchFilter: any = [];
+        if (refNo && refNo.length > 0) {
+          searchFilter.push({
+            key: "refNo",
+            type: FilterOperationType.InStrings,
+            value: refNo,
+          });
+        }
+
+        const res = await getOrderNoCom(searchFilter, fromDate, toDate);
+        const allData = res.data.data;
+
+        if (allData.length <= 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+
+        setRowData(allData);
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching data");
+      }
+    },
+    [mes]
+  );
+
+  const onFinish = (values: FormValues) => {
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
+    fetchDataCus(fromDate, toDate, values.refNo);
+  };
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -430,57 +269,61 @@ const Complete: React.FC = () => {
           gap: "12px",
         }}
       >
-        <Row gutter={12}>
-          <Col className="gutter-row" span={7}>
-            <CdatePicker
-              style={{ width: "100%", height: "36px" }}
-              placeholder={`${t("fromday")}`}
-            />
-          </Col>
+        <Form form={form} onFinish={onFinish} layout="vertical">
+          <Row gutter={12}>
+            <Col span={13}>
+              <Form.Item style={{ margin: 0 }} name="">
+                <CRangePicker
+                  placeholder={[t("fromDate"), t("toDate")]}
+                  className="input-field"
+                  style={{ width: "100%", height: "36px" }}
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      const fromDate = dates[0].toISOString();
+                      const toDate = dates[1].toISOString();
+                      form.setFieldsValue({
+                        fromDate,
+                        toDate,
+                      });
+                    }
+                  }}
+                />
+              </Form.Item>
+            </Col>
 
-          <Col className="gutter-row" span={7}>
-            <CdatePicker
-              style={{ width: "100%", height: "36px" }}
-              placeholder={t("today")}
-            />
-          </Col>
-          <Col style={{ textAlign: "center" }} className="gutter-row" span={1}>
-            <Divider
-              type="vertical"
-              style={{
-                height: "36px",
-              }}
-            />
-          </Col>
+            <Col className="gutter-row" span={9}>
+              <Form.Item name="refNo">
+                <CInputLabel
+                  style={{ width: "100%", height: "36px" }}
+                  label={t("orderNumber")}
+                />
+              </Form.Item>
+            </Col>
 
-          <Col className="gutter-row" span={7}>
-            <CInputLabel
-              style={{ width: "100%", height: "36px" }}
-              label={t("orderNumber")}
-            />
-          </Col>
+            <Col className="gutter-row" span={2}>
+              <Button
+                className="btn-query"
+                type="default"
+                style={{
+                  padding: "17px",
+                  width: "100%",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+                htmlType="submit"
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
 
-          <Col className="gutter-row" span={2}>
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                padding: "17px",
-                width: "100%",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                textAlign: "center",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
-          </Col>
-        </Row>
         <ActionButtons onAdd={addRow} onDelete={deleteRow} onSave={onSave} />
       </div>
 
