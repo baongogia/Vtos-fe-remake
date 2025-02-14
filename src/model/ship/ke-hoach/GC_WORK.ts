@@ -27,7 +27,7 @@ export interface dtoGCWORK {
   bayIDX?: string | null;
   rowIDX?: string | null;
   cArea?: string | null;
-  cntrSeq?: string | null;
+  cntrSeq?: number | null;
   hatchSeq?: string | null;
   equCode?: string | null;
   equSeq?: string | null;
