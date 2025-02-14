@@ -268,6 +268,7 @@ function PrintPlan() {
                       }}
                     >
                       <Row
+                        className="plan-border"
                         justify="space-between"
                         style={{ padding: "6px 12px" }}
                       >
@@ -307,8 +308,8 @@ function PrintPlan() {
                       </div>
                     </Col>
 
-                    <Col span={12}>
-                      <div style={{ height: 29 }} className=""></div>
+                    <Col className="ROB-card" span={12}>
+                      <div style={{ height: 29 }}></div>
                       <Card
                         className="custom-card-padding"
                         style={{
@@ -353,6 +354,7 @@ function PrintPlan() {
 
             {/* Check */}
             <Col
+              className="option-border"
               style={{
                 width: 475,
                 height: 470,

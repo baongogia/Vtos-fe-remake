@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import EmptyContainer from "./EmptyContainer";
 import FullContainer from "./FullContainer";
+import { useMediaQuery } from "react-responsive";
 import "./index.scss";
 
 // Define the HandlingPlanStatistic type
@@ -25,6 +26,7 @@ interface HandlingPlanStatistic {
 
 export default function HandlingPlanStatistic() {
   const t = useTranslations("HandlingPlanStatistic");
+  const isTablet = useMediaQuery({ maxWidth: 1024 });
   const [rowData] = useState<HandlingPlanStatistic[]>([
     {
       ChangeID: 1,
@@ -185,7 +187,7 @@ export default function HandlingPlanStatistic() {
             columnDefs={columnDefs}
             gridRef={gridRef}
             maxRowsVisible={7.25}
-            columnFlex={0.5}
+            columnFlex={isTablet ? 0 : 1}
           />
         </div>
       }

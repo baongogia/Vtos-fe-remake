@@ -12,6 +12,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { Modal, InputNumber, message, Row, Col, Radio } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
+import { useMediaQuery } from "react-responsive";
 import "./index.scss";
 
 // Định nghĩa interface FullContainer
@@ -28,6 +29,7 @@ export interface FullContainer {
 
 const FullContainer: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
+  const isTablet = useMediaQuery({ maxWidth: 1024 });
 
   const [rowData, setRowData] = useState<FullContainer[]>([
     {
@@ -225,7 +227,7 @@ const FullContainer: React.FC = () => {
 
       <div
         style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-        className=""
+        className="group-select"
       >
         <Row>
           <Col span={2}>{t("groupFactor")}</Col>
@@ -244,7 +246,7 @@ const FullContainer: React.FC = () => {
           columnDefs={columnDefs}
           gridRef={gridRef}
           maxRowsVisible={5.5}
-          columnFlex={0.5}
+          columnFlex={isTablet ? 0 : 1}
         />
       </div>
     </div>
