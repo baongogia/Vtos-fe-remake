@@ -1,8 +1,22 @@
 .updateListContainerExport-area {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 
-    .ant-form-item {
-        margin-bottom: 0px !important;
+  .ant-form-item {
+    margin-bottom: 0px !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .updateListContainerExport-area {
+    .ant-row {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
     }
+
+    .btn-query {
+      width: 288% !important;
+    }
+  }
 }

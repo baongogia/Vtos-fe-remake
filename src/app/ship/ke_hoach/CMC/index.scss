@@ -1,80 +1,131 @@
 .CMC-area {
+  .filter-component {
+    display: flex;
+    // justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+    // align-content: end;
+  }
+
+  .filter-with-title {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 7px;
+    border-radius: 8px;
+    border: 1px solid #d9d9d9;
+    height: 84px;
+    // overflow: auto;
+  }
+
+  .col1-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    // justify-content: space-between;
+    width: 33%;
+  }
+
+  .col2-filter {
+    display: flex;
+    flex-direction: column;
+    // justify-content: space-between;
+    gap: 12px;
+    width: 34%;
+    // margin: 0px 12px 0px 12px;
+  }
+
+  .col3-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    // justify-content: space-between;
+    width: 20%;
+  }
+
+  .input-field {
+    height: 36px;
+    width: 100%;
+  }
+
+  .child-row {
+    display: flex;
+    width: 100%;
+    gap: 12px;
+    // justify-content: space-between;
+  }
+
+  .childSelect-field {
+    width: 100%;
+  }
+
+  .title-filter {
+    font-size: 12px;
+  }
+
+  .checkbox-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ant-form-item .ant-form-item-control-input {
+    min-height: 0px;
+  }
+
+  .ant-form-item {
+    margin-bottom: 0px !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .CMC-area {
     .filter-component {
-        display: flex;
-        // justify-content: space-between;
-        width: 100%;
-        gap: 12px;
-        // align-content: end;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
     }
-    
-    .filter-with-title {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 7px;
-        border-radius: 8px;
-        border: 1px solid #d9d9d9;
-        height: 84px;
-        // overflow: auto;
-    }
-    
-    .col1-filter {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        // justify-content: space-between;
-        width: 33%;
-    }
-    
+
+    .col1-filter,
     .col2-filter {
-        display: flex;
-        flex-direction: column;
-        // justify-content: space-between;
-        gap: 12px;
-        width: 34%;
-        // margin: 0px 12px 0px 12px;
+      width: 48%;
     }
 
     .col3-filter {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        // justify-content: space-between;
-        width: 20%;
+      width: 100%;
     }
-    
-    .input-field {
-        height: 36px;
-        width: 100%;
+
+    .btn-query {
+      width: 100%;
+      text-align: center;
     }
-    
-    .child-row {
-        display: flex;
-        width: 100%;
-        gap: 12px;
-        // justify-content: space-between;
+
+    .filter-with-title {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      width: 100%;
     }
-    
-    .childSelect-field {
-        width: 100%;
-    }
-    
-    .title-filter {
-        font-size: 12px;
-    }
-    
+
     .checkbox-filter {
-        display: flex;
-        flex-direction: column;
-        gap:4px;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
-    .ant-form-item .ant-form-item-control-input {
-        min-height: 0px;
+    .checkbox-filter .ant-radio-wrapper {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
     }
 
-    .ant-form-item {
-        margin-bottom: 0px !important;
+    .ant-radio-wrapper {
+      margin-right: 12px;
     }
+  }
 }

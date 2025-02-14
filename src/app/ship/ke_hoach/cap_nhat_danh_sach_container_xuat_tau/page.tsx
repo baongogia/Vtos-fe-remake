@@ -7,6 +7,7 @@ import LayoutContent from "@/components/layoutContent";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoExportContainer } from "@/model/ship/ke-hoach/ExportContainer";
+import { useMediaQuery } from "react-responsive";
 import {
   getBay,
   getListCntrExport,
@@ -32,6 +33,7 @@ interface FormValues {
 }
 
 function UpdateListContainerExport() {
+  const isTablet = useMediaQuery({ maxWidth: 1024 });
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("UpdateListContainerExport");
   const [isClient, setIsClient] = useState(false);
@@ -150,55 +152,48 @@ function UpdateListContainerExport() {
     setIsClient(true);
   }, []);
 
-  const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      const { newValue } = event;
-      const id = event.data.id; // Lấy id của dòng
-      const fieldName: any = event.colDef.field; // Tên trường
-      
-      // Cập nhật mảng changedValues
-      setChangedValues((prevChangedValues) => {
-        if (!id) {
-          return prevChangedValues;
-        }
-        const existingItemIndex = prevChangedValues.findIndex(
-          (item) => item.id === id
-        );
+  const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    const { newValue } = event;
+    const id = event.data.id; // Lấy id của dòng
+    const fieldName: any = event.colDef.field; // Tên trường
 
-        if (existingItemIndex !== -1) {
-          const updatedChangedValues = [...prevChangedValues];
-          updatedChangedValues[existingItemIndex] = {
-            ...updatedChangedValues[existingItemIndex],
-            data: {
-              ...updatedChangedValues[existingItemIndex].data,
-              [fieldName]: newValue,
-            },
-          };
-          return updatedChangedValues;
-        } else {
-          return [
-            ...prevChangedValues,
-            { id, data: { [fieldName]: newValue } },
-          ];
-        }
-      });
+    // Cập nhật mảng changedValues
+    setChangedValues((prevChangedValues) => {
+      if (!id) {
+        return prevChangedValues;
+      }
+      const existingItemIndex = prevChangedValues.findIndex(
+        (item) => item.id === id
+      );
 
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => row.id !== id);
-        updatedRows.push({ ...event.data, [fieldName]: newValue });
+      if (existingItemIndex !== -1) {
+        const updatedChangedValues = [...prevChangedValues];
+        updatedChangedValues[existingItemIndex] = {
+          ...updatedChangedValues[existingItemIndex],
+          data: {
+            ...updatedChangedValues[existingItemIndex].data,
+            [fieldName]: newValue,
+          },
+        };
+        return updatedChangedValues;
+      } else {
+        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
+      }
+    });
 
-        if (gridRef.current) {
-          gridRef.current.api.refreshCells({
-            force: true,
-            rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
-          });
-        }
-        return updatedRows;
-      });
-    },
-    []
-  );
+    setEditedRows((prev) => {
+      const updatedRows = prev.filter((row) => row.id !== id);
+      updatedRows.push({ ...event.data, [fieldName]: newValue });
 
+      if (gridRef.current) {
+        gridRef.current.api.refreshCells({
+          force: true,
+          rowNodes: [event.node], // Chỉ làm mới dòng đã chỉnh sửa
+        });
+      }
+      return updatedRows;
+    });
+  }, []);
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
@@ -216,7 +211,7 @@ function UpdateListContainerExport() {
         //   );
         //   return; // Dừng lại nếu có lỗi
         // }
-  
+
         // Xử lý cập nhật các hàng đã có
         if (changedValues.length > 0) {
           await Promise.all(
@@ -231,7 +226,7 @@ function UpdateListContainerExport() {
             mes("success.customersUpdated", { count: changedValues.length })
           );
         }
-  
+
         // Sau khi lưu thành công, đặt lại cờ cho các dòng
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
@@ -251,7 +246,6 @@ function UpdateListContainerExport() {
       toast.info(mes("info.noChanges"));
     }
   }, [editedRows, mes, changedValues]);
-  
 
   const addRow = useCallback(() => {
     setIsModalVisible(true);
@@ -329,80 +323,82 @@ function UpdateListContainerExport() {
         layoutType={3}
         content1={
           <>
-            <Form form={form} layout="vertical" onFinish={onFinish}>
-              <Row gutter={12}>
-                <Col className="gutter-row" span={5}>
-                  <Form.Item name="bay">
-                    <Cselect
-                      label={t("chooseBay")}
-                      style={{ width: "100%", height: "36px" }}
-                      options={bayFilter.map((item) => ({
-                        label: item.cBay,
-                        value: item.cBay,
-                      }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={5}>
-                  <Form.Item name="row">
-                    <Cselect
-                      label={t("chooseRow")}
-                      style={{ width: "100%", height: "36px" }}
-                      options={rowFilter.map((item) => ({
-                        label: item.cRow,
-                        value: item.cRow,
-                      }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={6}>
-                  <Form.Item name="tier">
-                    <Cselect
-                      label={t("chooseTier")}
-                      style={{ width: "100%", height: "36px" }}
-                      options={tierFilter.map((item) => ({
-                        label: item.cTier,
-                        value: item.cTier,
-                      }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" span={6}>
-                  <Form.Item name="isoSize">
-                    <Cselect
-                      placeholder={t("chooseSize")}
-                      style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { label: "*", value: null },
-                        { label: "20", value: "20" },
-                        { label: "40", value: "40" },
-                        { label: "45", value: "45" },
-                      ]}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={2}>
-                  <Button
-                    className="btn-query"
-                    htmlType="submit"
-                    type="default"
-                    style={{
-                      width: "100%",
-                      padding: "17px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
-                </Col>
-              </Row>
-            </Form>
+            <div className="updateListContainerExport-area">
+              <Form form={form} layout="vertical" onFinish={onFinish}>
+                <Row gutter={12}>
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="bay">
+                      <Cselect
+                        label={t("chooseBay")}
+                        style={{ width: "100%", height: "36px" }}
+                        options={bayFilter.map((item) => ({
+                          label: item.cBay,
+                          value: item.cBay,
+                        }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={5}>
+                    <Form.Item name="row">
+                      <Cselect
+                        label={t("chooseRow")}
+                        style={{ width: "100%", height: "36px" }}
+                        options={rowFilter.map((item) => ({
+                          label: item.cRow,
+                          value: item.cRow,
+                        }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={6}>
+                    <Form.Item name="tier">
+                      <Cselect
+                        label={t("chooseTier")}
+                        style={{ width: "100%", height: "36px" }}
+                        options={tierFilter.map((item) => ({
+                          label: item.cTier,
+                          value: item.cTier,
+                        }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={6}>
+                    <Form.Item name="isoSize">
+                      <Cselect
+                        placeholder={t("chooseSize")}
+                        style={{ width: "100%", height: "36px" }}
+                        options={[
+                          { label: "*", value: null },
+                          { label: "20", value: "20" },
+                          { label: "40", value: "40" },
+                          { label: "45", value: "45" },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={2}>
+                    <Button
+                      className="btn-query"
+                      htmlType="submit"
+                      type="default"
+                      style={{
+                        width: "100%",
+                        padding: "17px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                    </Button>
+                  </Col>
+                </Row>
+              </Form>
+            </div>
           </>
         }
         content2={
@@ -421,7 +417,7 @@ function UpdateListContainerExport() {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={12}
-              columnFlex={1}
+              columnFlex={isTablet ? 0 : 1}
             />
           </>
         }
