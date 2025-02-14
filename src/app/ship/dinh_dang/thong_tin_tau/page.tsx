@@ -175,6 +175,7 @@ export default function InformationShip() {
                   origin={{ hoverBgColor: "none" }}
                 >
                   <div
+                    className="savebutton"
                     style={{
                       display: "flex",
                       gap: 8,

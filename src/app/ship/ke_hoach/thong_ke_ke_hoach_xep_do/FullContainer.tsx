@@ -12,6 +12,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { Modal, InputNumber, message, Row, Col, Radio } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
+import "./index.scss";
 
 // Định nghĩa interface FullContainer
 export interface FullContainer {
@@ -243,7 +244,7 @@ const FullContainer: React.FC = () => {
           columnDefs={columnDefs}
           gridRef={gridRef}
           maxRowsVisible={5.5}
-          columnFlex={1}
+          columnFlex={0.5}
         />
       </div>
     </div>

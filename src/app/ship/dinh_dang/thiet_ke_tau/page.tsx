@@ -1543,6 +1543,7 @@ function ShipDesign() {
                   ))} */}
                 <Col span={8}>
                   <Cbutton
+                    className="add-bay"
                     origin={{
                       bgcolor: "transparent",
                       border: "1px solid black",
