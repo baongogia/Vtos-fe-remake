@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import { Col, Row, Tabs, TabsProps } from "antd";
@@ -5,6 +6,11 @@ import Allocation2 from "./Allocation";
 import Unallocation from "./Unallocation";
 import "./gancau.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { getBayHatch, getEquipment, getListOrder, getListQty } from "@/services/ship-planning/api";
+import { dtoImExQty } from "@/model/ship/ke-hoach/ListQty";
 
 interface NumberBoxProps {
   number1: string;
@@ -20,22 +26,12 @@ interface ContainerBlock {
   isNamHam?: boolean;
 }
 
-interface BayHatch {
-  hatchIndex: number;
-  deckRow: string;
-  holdRow: string;
-}
-
-interface BayDesign {
-  maxBay: string;
-  count: number;
-  bayHatch: BayHatch[];
-}
-
 interface TimeSlot {
   time: string;
   containers: ContainerBlock[];
 }
+
+
 const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
   <div
     style={{
@@ -54,6 +50,79 @@ const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
 );
 
 function CraneAllocation() {
+  const [equipmentList, setEquipmentList] = useState<any[]>([]);
+  const { shipData } = useSelector(selectShipData);
+  // const [equNo, setEquNo] = useState("");
+  const [count, setCount] = useState("");
+  // const [hatchArrange, setHatchArrange] = useState<dtoHatchArrange | undefined>();
+  const [bayHatchArrange, setBayHatchArrange] = useState<any[]>([]);
+  const [ImSeq, setImSeq] = useState<any[]>([]);
+  const [ExSeq, setExSeq] = useState<any[]>([]);
+  const [ImExQty, setImExQty] = useState<dtoImExQty | undefined>();
+  const [ImQty, setImQty] = useState<any[]>([]);
+  const [ExQty, setExQty] = useState<any[]>([]);
+
+  const fetchEquipment = async () => {
+    try {
+      if (!shipData?.shipKey) return;
+      const response = await getEquipment(shipData.shipKey);
+      setEquipmentList(response.data);
+    } catch (error) {
+      console.error("Error fetching equipment data:", error);
+    }
+  };
+
+  const fetchBayHatch = async () => {
+    try {
+      if (!shipData?.shipCD) return;
+      const response = await getBayHatch(shipData.shipCD);
+      // setHatchArrange(response.data);
+      setCount(response.data.count);
+      setBayHatchArrange(response.data.bayHatch);
+    } catch (error) {
+      console.error("Error fetching equipment data:", error);
+    }
+  };
+
+  const fetchImExSeq = async () => {
+    try {
+      if (!shipData?.shipKey && !shipData?.shipCD) return;
+      const response = await getListOrder(shipData.shipKey || "", shipData.shipCD || "");
+      // setImExSeq(response.data);
+      setImSeq(response.data.IM);
+      setExSeq(response.data.EX);
+    } catch (error) {
+      console.error("Error fetching equipment data:", error);
+    }
+  };
+
+  const fetchImExQty = async () => {
+    try {
+      if (!shipData?.shipKey && !shipData?.shipCD) return;
+      const response = await getListQty(shipData.shipKey || "", shipData.shipCD || "");
+      setImExQty(response.data);
+      setImQty(response.data.IM);
+      setExQty(response.data.EX);
+    } catch (error) {
+      console.error("Error fetching equipment data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchEquipment();
+  }, [shipData?.shipKey]);
+
+  useEffect(() => {
+    fetchBayHatch();
+  }, [shipData?.shipCD]);
+
+  useEffect(() => {
+    fetchImExSeq();
+    fetchImExQty();
+  }, [shipData?.shipKey, shipData?.shipCD]);
+
+  
+
   const onChange = (key: string) => {
     console.log(key);
   };
@@ -70,26 +139,6 @@ function CraneAllocation() {
       children: <Unallocation />,
     },
   ];
-
-  const bayHatch: BayHatch[] = [
-    { hatchIndex: 1, deckRow: "3", holdRow: "5" },
-    { hatchIndex: 2, deckRow: "5", holdRow: "5" },
-    { hatchIndex: 3, deckRow: "5", holdRow: "5" },
-    { hatchIndex: 4, deckRow: "5", holdRow: "5" },
-    { hatchIndex: 5, deckRow: "5", holdRow: "5" },
-    { hatchIndex: 6, deckRow: "6", holdRow: "5" },
-    { hatchIndex: 7, deckRow: "6", holdRow: "5" },
-    { hatchIndex: 8, deckRow: "6", holdRow: "5" },
-    { hatchIndex: 9, deckRow: "6", holdRow: "5" },
-    { hatchIndex: 10, deckRow: "6", holdRow: "5" },
-    { hatchIndex: 11, deckRow: "4", holdRow: "0" },
-  ];
-
-  const bayDesign: BayDesign = {
-    maxBay: "43",
-    count: 11,
-    bayHatch: bayHatch
-  }
 
   const data: TimeSlot[] = [
     {
@@ -160,11 +209,154 @@ function CraneAllocation() {
     },
   ];
 
-  // Tìm số hàng DeckRow lớn nhất
-  const maxDeckRows = Math.max(...bayHatch.map(item => parseInt(item.deckRow, 10)));
+  // Tìm số hàng DeckTier lớn nhất
+  const maxDeckTiers = Math.max(...bayHatchArrange.map(item => parseInt(item.deckTier, 10)));
 
-  // Tìm số hàng HoldRow lớn nhất
-  const maxHoldRows = Math.max(...bayHatch.map(item => parseInt(item.holdRow, 10)));
+  // Tìm số hàng HoldTier lớn nhất
+  const maxHoldTiers = Math.max(...bayHatchArrange.map(item => parseInt(item.holdTier, 10)));
+
+  // Set color cho SQE
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [colorSequence, setColorSequence] = useState<Record<string, Record<number, number>>>({});
+
+
+  // State riêng để lưu màu sắc (không ảnh hưởng dữ liệu API)
+  const [bayHatchColors, setBayHatchColors] = useState(
+    ImSeq.map((item) => ({
+      hatchIndex: item.hatchIndex,
+      deck: item.deck
+        ? { ...item.deck, color: !item.deck.seq ? "transparent" : "white" } // Thêm color mặc định
+        : { color: "transparent", lock: true }, // Nếu không có deck, tạo object mặc định
+      hold: item.hold
+        ? { ...item.hold, color: !item.hold.seq ? "transparent" : "white" } // Thêm color mặc định
+        : { color: "transparent", lock: true }, // Nếu không có hold, tạo object mặc định
+    })) &&
+    ExSeq.map((item) => ({
+      hatchIndex: item.hatchIndex,
+      deck: item.deck
+        ? { ...item.deck, color: !item.deck.seq ? "transparent" : "white" } // Thêm color mặc định
+        : { color: "transparent", lock: true }, // Nếu không có deck, tạo object mặc định
+      hold: item.hold
+        ? { ...item.hold, color: !item.hold.seq ? "transparent" : "white" } // Thêm color mặc định
+        : { color: "transparent", lock: true }, // Nếu không có hold, tạo object mặc định
+    }))
+  );
+
+  // Khi click vào equNo -> Lưu màu vào state
+  const handleSelectColor = (color: string) => {
+    setSelectedColor(color);
+  };
+
+  // Khi click vào deck hoặc hold -> Cập nhật màu trong bayHatchColors
+  const handlePasteColor = (hatchIndex: number, type: "deck" | "hold") => {
+    if (!selectedColor || selectedColor === "white") return; // Bỏ qua nếu chưa chọn màu hoặc chọn màu trắng
+
+    setBayHatchColors((prevColors) =>
+      prevColors.map((item) =>
+        item.hatchIndex === hatchIndex
+          ? { ...item, [type]: { color: selectedColor } } // Cập nhật màu
+          : item
+      )
+    );
+
+    // Cập nhật số thứ tự của màu
+    setColorSequence((prev) => {
+      const currentNumbers = prev[selectedColor] || {}; // Lấy danh sách số của màu đó
+      const existingNumbers = Object.values(currentNumbers); // Lấy danh sách số thứ tự
+
+      // Tìm số tiếp theo (nếu đã có số, chọn số lớn nhất +1)
+      const nextNumber = existingNumbers.length > 0 ? Math.max(...existingNumbers) + 1 : 1;
+
+      return {
+        ...prev,
+        [selectedColor]: { ...currentNumbers, [hatchIndex]: nextNumber },
+      };
+    });
+  };
+
+
+//   // CRUD
+//   const [initialBayHatchColors, setInitialBayHatchColors] = useState<
+//   { hatchIndex: number; deck: { seq: number; equNo: string }; hold: { seq: number; equNo: string } }[]
+// >([]);
+// const [initialColors, setInitialColors] = useState<{ [key: number]: { deck: string; hold: string } }>({});
+
+
+// useEffect(() => {
+//   setInitialBayHatchColors(ImSeq.map((item: any) => ({
+//     hatchIndex: item.hatchIndex,
+//     deck: { seq: item.deck.seq, equNo: item.deck.equNo, ...item.deck },
+//     hold: { seq: item.hold.seq, equNo: item.hold.equNo, ...item.hold },
+//   })));
+
+//   // Lưu màu sắc ban đầu vào initialColors
+//   const initialColorMap: { [key: number]: { deck: string; hold: string } } = {};
+//   ImSeq.forEach((item: any) => {
+//     initialColorMap[item.hatchIndex] = {
+//       deck: item.deck?.color || "transparent",
+//       hold: item.hold?.color || "transparent",
+//     };
+//   });
+//   setInitialColors(initialColorMap);
+// }, [ImExSeqData]);
+
+
+
+
+// const getChanges = () => {
+//   const changes = [];
+
+//   bayHatchColors.forEach((item, index) => {
+//     const initialItem = initialBayHatchColors[index];
+//     const initialDeckColor = initialColors[item.hatchIndex]?.deck || "transparent";
+//     const initialHoldColor = initialColors[item.hatchIndex]?.hold || "transparent";
+
+//     // Kiểm tra Deck
+//     if (item.deck.color !== initialDeckColor) {
+//       if (initialDeckColor === "transparent" && item.deck.color !== "transparent") {
+//         changes.push({ action: "ADD", hatchIndex: item.hatchIndex, type: "deck", color: item.deck.color });
+//       } else if (item.deck.color !== "transparent") {
+//         changes.push({ action: "UPDATE", hatchIndex: item.hatchIndex, type: "deck", color: item.deck.color });
+//       } else {
+//         changes.push({ action: "DELETE", hatchIndex: item.hatchIndex, type: "deck" });
+//       }
+//     }
+
+//     // Kiểm tra Hold
+//     if (item.hold.color !== initialHoldColor) {
+//       if (initialHoldColor === "transparent" && item.hold.color !== "transparent") {
+//         changes.push({ action: "ADD", hatchIndex: item.hatchIndex, type: "hold", color: item.hold.color });
+//       } else if (item.hold.color !== "transparent") {
+//         changes.push({ action: "UPDATE", hatchIndex: item.hatchIndex, type: "hold", color: item.hold.color });
+//       } else {
+//         changes.push({ action: "DELETE", hatchIndex: item.hatchIndex, type: "hold" });
+//       }
+//     }
+//   });
+
+//   return changes;
+// };
+
+
+
+// const handleSaveChanges = async () => {
+//   const changes = getChanges();
+
+//   for (const change of changes) {
+//     if (change.action === "ADD") {
+//       await createColor({ hatchIndex: change.hatchIndex, type: change.type });
+//     } else if (change.action === "UPDATE") {
+//       await updateColor({ hatchIndex: change.hatchIndex, type: change.type });
+//     } else if (change.action === "DELETE") {
+//       await deleteColor({ hatchIndex: change.hatchIndex, type: change.type });
+//     }
+//   }
+
+//   alert("Cập nhật thành công!");
+// };
+
+
+
 
   return (
     <LayoutContent
@@ -205,7 +397,7 @@ function CraneAllocation() {
                     marginBottom: "12px",
                   }}
                 >
-                  {Array.from({ length: bayDesign.count }).map((_, index) => {
+                  {Array.from({ length: parseInt(count) }).map((_, index) => {
                     const baseNumber = index * 4 + 1; // Tăng theo nhóm 4 để giữ đúng quy luật
                     const number1 = baseNumber;
                     const number2 = baseNumber + 1;
@@ -224,19 +416,19 @@ function CraneAllocation() {
 
                 <div>
                   <Row gutter={[3, 3]} style={{ width: "max-content" }}>
-                    {bayHatch.map((item) => {
-                      const deckRowCount = parseInt(item.deckRow, 10);
-                      const holdRowCount = parseInt(item.holdRow, 10);
+                    {bayHatchArrange.map((item) => {
+                      const deckTierCount = parseInt(item.deckTier, 10);
+                      const holdTierCount = parseInt(item.holdTier, 10);
 
-                      const emptyDeckRows = maxDeckRows - deckRowCount; // Thêm ô trống cho DeckRow
-                      const emptyHoldRows = maxHoldRows - holdRowCount; // Thêm ô trống cho HoldRow
+                      const emptyDeckTiers = maxDeckTiers - deckTierCount; // Thêm ô trống cho DeckTier
+                      const emptyHoldTiers = maxHoldTiers - holdTierCount; // Thêm ô trống cho HoldTier
 
                       return (
                         <Col key={`col-${item.hatchIndex}`}>
                           <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
 
-                            {/* Ô trống để căn chỉnh DeckRow */}
-                            {Array.from({ length: emptyDeckRows }).map((_, index) => (
+                            {/* Ô trống để căn chỉnh DeckTier */}
+                            {Array.from({ length: emptyDeckTiers }).map((_, index) => (
                               <div
                                 key={`empty-deck-${index}`}
                                 style={{
@@ -247,8 +439,8 @@ function CraneAllocation() {
                               />
                             ))}
 
-                            {/* DeckRow (Hàng xanh) */}
-                            {Array.from({ length: deckRowCount }).map((_, index) => (
+                            {/* DeckTier (Hàng xanh) */}
+                            {Array.from({ length: deckTierCount }).map((_, index) => (
                               <div
                                 key={`deck-${index}`}
                                 style={{
@@ -260,7 +452,7 @@ function CraneAllocation() {
                               />
                             ))}
 
-                            {/* Đường màu đen chia DeckRow và HoldRow (luôn thẳng hàng) */}
+                            {/* Đường màu đen chia DeckTier và HoldTier (luôn thẳng hàng) */}
                             <div
                               style={{
                                 width: "100px",
@@ -269,8 +461,8 @@ function CraneAllocation() {
                               }}
                             />
 
-                            {/* HoldRow (Hàng đỏ) */}
-                            {Array.from({ length: holdRowCount }).map((_, index) => (
+                            {/* HoldTier (Hàng đỏ) */}
+                            {Array.from({ length: holdTierCount }).map((_, index) => (
                               <div
                                 key={`hold-${index}`}
                                 style={{
@@ -282,8 +474,8 @@ function CraneAllocation() {
                               />
                             ))}
 
-                            {/* Ô trống để căn chỉnh HoldRow */}
-                            {Array.from({ length: emptyHoldRows }).map((_, index) => (
+                            {/* Ô trống để căn chỉnh HoldTier */}
+                            {Array.from({ length: emptyHoldTiers }).map((_, index) => (
                               <div
                                 key={`empty-hold-${index}`}
                                 style={{
@@ -327,48 +519,114 @@ function CraneAllocation() {
                   }}
                 >
                   <h3 style={{ color: "blue" }}>IM</h3>
-                  <div>
-                    {Array.from({ length: 2 }).map((_, rowIndex) => (
-                      <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
-                        {Array.from({ length: bayDesign.count }).map((_, colIndex) => (
-                          <Col key={`col-${rowIndex}-${colIndex}`}>
+                  <div style={{ display: "flex", gap: "3px" }}>
+                    {ImSeq.map((imSeq: any) => {
+                      // Lấy màu từ state bayHatchColors
+                      const colorData = bayHatchColors.find((item) => item.hatchIndex === imSeq.hatchIndex);
+                      const deckNumber = colorSequence[colorData?.deck?.color || ""]?.[imSeq.hatchIndex] || "";
+                      const holdNumber = colorSequence[colorData?.hold?.color || ""]?.[imSeq.hatchIndex] || "";
+
+                      return (
+                        <div key={imSeq.hatchIndex} style={{ display: "flex", flexDirection: "column" }}>
+                          {/* Deck */}
+                          {imSeq.deck && (
                             <div
                               style={{
                                 width: "100px",
                                 height: "30px",
                                 border: "1.4px solid black",
+                                backgroundColor: colorData?.deck?.color || "transparent", // Lấy màu từ state mới
+                                cursor: imSeq.deck.lock ? "not-allowed" : "pointer",
+
+                                position: "relative",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "white", // Số sẽ có màu trắng
+                                fontSize: "16px",
+                                fontWeight: "bold",
                               }}
-                              key={`div-${rowIndex}-${colIndex}`}
+                              onClick={() => !imSeq.deck.lock && handlePasteColor(imSeq.hatchIndex, "deck")}
                             >
-                              <div style={{
-                                top: "0",
-                                left: "0",
-                                width: "100%",
-                                height: "100%"
-                              }}>
-                                <div style={{
-                                  position: "absolute",
-                                  width: "100%", // Using pythagoras to ensure line reaches corners
-                                  height: "1px",
-                                  backgroundColor: "black",
-                                  transform: "rotate(16deg)",
-                                  transformOrigin: "2px -1px"
-                                }}></div>
-                                <div style={{
-                                  position: "absolute",
-                                  width: "100%",
-                                  height: "1px",
-                                  backgroundColor: "black",
-                                  transform: "rotate(-16deg)",
-                                  transformOrigin: "95% 16px"
-                                }}></div>
-                              </div>
-                              {/* {`div-${rowIndex}-${colIndex}`} */}
+                              {!imSeq.deck.seq && (
+                                <div style={{ top: "0", left: "0", width: "100px", height: "30px" }}>
+                                  <div
+                                    style={{
+                                      // position: "absolute",
+                                      width: "100px",
+                                      height: "1px",
+                                      backgroundColor: "black",
+                                      transform: "rotate(16deg)",
+                                      transformOrigin: "2px -1px",
+                                    }}
+                                  ></div>
+                                  <div
+                                    style={{
+                                      // position: "absolute",
+                                      width: "100px",
+                                      height: "1px",
+                                      backgroundColor: "black",
+                                      transform: "rotate(-16deg)",
+                                      transformOrigin: "95% 16px",
+                                    }}
+                                  ></div>
+                                </div>
+                              )}
+                              {deckNumber} {/* Hiển thị số thứ tự */}
+
                             </div>
-                          </Col>
-                        ))}
-                      </Row>
-                    ))}
+                          )}
+
+                          {/* Hold */}
+                          {imSeq.hold && (
+                            <div
+                              style={{
+                                width: "100px",
+                                height: "30px",
+                                border: "1.4px solid black",
+                                backgroundColor: colorData?.hold?.color || "transparent", // Lấy màu từ state mới
+                                cursor: imSeq.hold.lock ? "not-allowed" : "pointer",
+
+                                position: "relative",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "white",
+                                fontSize: "16px",
+                                fontWeight: "bold",
+                              }}
+                              onClick={() => !imSeq.hold.lock && handlePasteColor(imSeq.hatchIndex, "hold")}
+                            >
+                              {!imSeq.hold.seq && (
+                                <div style={{ top: "0", left: "0", width: "100px", height: "30px" }}>
+                                  <div
+                                    style={{
+                                      // position: "absolute",
+                                      width: "100px",
+                                      height: "1px",
+                                      backgroundColor: "black",
+                                      transform: "rotate(16deg)",
+                                      transformOrigin: "2px -1px",
+                                    }}
+                                  ></div>
+                                  <div
+                                    style={{
+                                      // position: "absolute",
+                                      width: "100px",
+                                      height: "1px",
+                                      backgroundColor: "black",
+                                      transform: "rotate(-16deg)",
+                                      transformOrigin: "95% 16px",
+                                    }}
+                                  ></div>
+                                </div>
+                              )}
+                              {holdNumber}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
                 <div
@@ -381,48 +639,93 @@ function CraneAllocation() {
                   }}
                 >
                   <h3 style={{ color: "red" }}>EX</h3>
-                  <div>
-                    {Array.from({ length: 2 }).map((_, rowIndex) => (
-                      <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
-                        {Array.from({ length: bayDesign.count }).map((_, colIndex) => (
-                          <Col key={`col-${rowIndex}-${colIndex}`}>
+                  <div style={{ display: "flex", gap: "3px" }}>
+                    {ExSeq.map((exSeq: any) => {
+                      // Lấy màu từ state bayHatchColors
+                      const colorData = bayHatchColors.find((item) => item.hatchIndex === exSeq.hatchIndex);
+
+                      return (
+                        <div key={exSeq.hatchIndex} style={{ display: "flex", flexDirection: "column" }}>
+                          {/* Deck */}
+                          {exSeq.deck && (
                             <div
                               style={{
                                 width: "100px",
                                 height: "30px",
                                 border: "1.4px solid black",
+                                backgroundColor: colorData?.deck.color || "transparent", // Lấy màu từ state mới
+                                cursor: exSeq.deck?.lock ? "not-allowed" : "pointer",
                               }}
-                              key={`div-${rowIndex}-${colIndex}`}
+                              onClick={() => !exSeq.deck?.lock && handlePasteColor(exSeq.hatchIndex, "deck")}
                             >
-                              <div style={{
-                                top: "0",
-                                left: "0",
-                                width: "100%",
-                                height: "100%"
-                              }}>
-                                <div style={{
-                                  position: "absolute",
-                                  width: "100%", // Using pythagoras to ensure line reaches corners
-                                  height: "1px",
-                                  backgroundColor: "black",
-                                  transform: "rotate(16deg)",
-                                  transformOrigin: "2px -1px"
-                                }}></div>
-                                <div style={{
-                                  position: "absolute",
-                                  width: "100%",
-                                  height: "1px",
-                                  backgroundColor: "black",
-                                  transform: "rotate(-16deg)",
-                                  transformOrigin: "95% 16px"
-                                }}></div>
-                              </div>
-                              {/* {`div-${rowIndex}-${colIndex}`} */}
+                              {!exSeq.deck.seq && (
+                                <div style={{ top: "0", left: "0", width: "100px", height: "30px" }}>
+                                  <div
+                                    style={{
+                                      // position: "absolute",
+                                      width: "100px",
+                                      height: "1px",
+                                      backgroundColor: "black",
+                                      transform: "rotate(16deg)",
+                                      transformOrigin: "2px -1px",
+                                    }}
+                                  ></div>
+                                  <div
+                                    style={{
+                                      // position: "absolute",
+                                      width: "100px",
+                                      height: "1px",
+                                      backgroundColor: "black",
+                                      transform: "rotate(-16deg)",
+                                      transformOrigin: "95% 16px",
+                                    }}
+                                  ></div>
+                                </div>
+                              )}
                             </div>
-                          </Col>
-                        ))}
-                      </Row>
-                    ))}
+                          )}
+
+                          {/* Hold */}
+                          {exSeq.hold && (
+                            <div
+                              style={{
+                                width: "100px",
+                                height: "30px",
+                                border: "1.4px solid black",
+                                backgroundColor: colorData?.hold.color || "transparent", // Lấy màu từ state mới
+                                cursor: exSeq.hold.lock ? "not-allowed" : "pointer",
+                              }}
+                              onClick={() => !exSeq.hold.lock && handlePasteColor(exSeq.hatchIndex, "hold")}
+                            >
+                              {!exSeq.hold.seq && (
+                                <div style={{ top: "0", left: "0", width: "100px", height: "30px" }}>
+                                  <div
+                                    style={{
+                                      // position: "absolute",
+                                      width: "100px",
+                                      height: "1px",
+                                      backgroundColor: "black",
+                                      transform: "rotate(16deg)",
+                                      transformOrigin: "2px -1px",
+                                    }}
+                                  ></div>
+                                  <div
+                                    style={{
+                                      // position: "absolute",
+                                      width: "100px",
+                                      height: "1px",
+                                      backgroundColor: "black",
+                                      transform: "rotate(-16deg)",
+                                      transformOrigin: "95% 16px",
+                                    }}
+                                  ></div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -452,38 +755,55 @@ function CraneAllocation() {
                     width: "max-content",
                   }}
                 >
-                  <p style={{ color: "blue" }}>IM <br /> Qty</p>
-                  <div>
-                    {Array.from({ length: 2 }).map((_, rowIndex) => (
-                      <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
-                        {Array.from({ length: bayDesign.count }).map((_, colIndex) => (
-                          <Col key={`col-${rowIndex}-${colIndex}`}>
-                            <div
-                              style={{
-                                width: "100px",
-                                height: "30px",
-                                border: "1.4px solid black",
-                                backgroundColor: "white"
-                              }}
-                              key={`div-${rowIndex}-${colIndex}`}
-                            >
+                  <p style={{ color: "blue" }}>IM <br /> Qty <br /> {ImExQty?.totalImQty || 0}</p>
+                  <div style={{ display: "flex", gap: "3px" }}>
+                    {ImQty.map((hatch) => (
+                      <Row gutter={[3, 3]} key={`hatch-${hatch.hatchIndex}`}>
+                        <Col>
+                          {/* Deck (Trên) */}
+                          <div style={{ width: "100px", border: "1.4px solid black", backgroundColor: "white" }}>
+                            <div style={{ display: "flex" }}>
+                              {hatch.deck.map((slot: any) => (
+                                <div
+                                  style={{
+                                    width: "33px",
+                                    height: "30px",
+                                    border: "1.4px solid black",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                  }}
+                                  key={`deck-slot-${slot.slot}`}
+                                >
+                                  {slot.qty > 0 ? slot.qty : ""}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Hold (Dưới) */}
+                          {hatch.hold && (
+                            <div style={{ width: "100px", border: "1.4px solid black", backgroundColor: "white" }}>
                               <div style={{ display: "flex" }}>
-                                {Array.from({ length: 3 }).map((_, item) => (
+                                {hatch.hold.map((slot: any) => (
                                   <div
                                     style={{
                                       width: "33px",
                                       height: "30px",
                                       border: "1.4px solid black",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
                                     }}
-                                    key={`div-${item}`}
+                                    key={`hold-slot-${slot.slot}`}
                                   >
+                                    {slot.qty > 0 ? slot.qty : ""}
                                   </div>
                                 ))}
                               </div>
-                              {/* {`div-${rowIndex}-${colIndex}`} */}
                             </div>
-                          </Col>
-                        ))}
+                          )}
+                        </Col>
                       </Row>
                     ))}
                   </div>
@@ -496,38 +816,55 @@ function CraneAllocation() {
                     gap: "24px"
                   }}
                 >
-                  <p style={{ color: "red" }}>EX <br /> Qty</p>
-                  <div>
-                    {Array.from({ length: 2 }).map((_, rowIndex) => (
-                      <Row gutter={[3, 3]} key={`row-${rowIndex}`}>
-                        {Array.from({ length: bayDesign.count }).map((_, colIndex) => (
-                          <Col key={`col-${rowIndex}-${colIndex}`}>
-                            <div
-                              style={{
-                                width: "100px",
-                                height: "30px",
-                                border: "1.4px solid black",
-                                backgroundColor: "white"
-                              }}
-                              key={`div-${rowIndex}-${colIndex}`}
-                            >
+                  <p style={{ color: "red" }}>EX <br /> Qty <br /> {ImExQty?.totalExQty || 0}</p>
+                  <div style={{ display: "flex", gap: "3px" }}>
+                    {ExQty.map((hatch) => (
+                      <Row gutter={[3, 3]} key={`hatch-${hatch.hatchIndex}`}>
+                        <Col>
+                          {/* Deck (Trên) */}
+                          <div style={{ width: "100px", border: "1.4px solid black", backgroundColor: "white" }}>
+                            <div style={{ display: "flex" }}>
+                              {hatch.deck.map((slot: any) => (
+                                <div
+                                  style={{
+                                    width: "33px",
+                                    height: "30px",
+                                    border: "1.4px solid black",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                  }}
+                                  key={`deck-slot-${slot.slot}`}
+                                >
+                                  {slot.qty > 0 ? slot.qty : ""}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Hold (Dưới) */}
+                          {hatch.hold && (
+                            <div style={{ width: "100px", border: "1.4px solid black", backgroundColor: "white" }}>
                               <div style={{ display: "flex" }}>
-                                {Array.from({ length: 3 }).map((_, item) => (
+                                {hatch.hold.map((slot: any) => (
                                   <div
                                     style={{
                                       width: "33px",
                                       height: "30px",
                                       border: "1.4px solid black",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
                                     }}
-                                    key={`div-${item}`}
+                                    key={`hold-slot-${slot.slot}`}
                                   >
+                                    {slot.qty > 0 ? slot.qty : ""}
                                   </div>
                                 ))}
                               </div>
-                              {/* {`div-${rowIndex}-${colIndex}`} */}
                             </div>
-                          </Col>
-                        ))}
+                          )}
+                        </Col>
                       </Row>
                     ))}
                   </div>
@@ -662,6 +999,10 @@ function CraneAllocation() {
             <div>
               <Cbutton>THIẾT LẬP TRÌNH TỰ</Cbutton>
             </div>
+            {/* <div>
+              <Cbutton onClick={handleSaveChanges}>Lưu thay đổi</Cbutton>
+            </div> */}
+
             <div
               style={{
                 border: "1px solid #CBD4E1",
@@ -677,10 +1018,22 @@ function CraneAllocation() {
                 fontWeight: "700",
               }}
             >
-              <p style={{ marginRight: "10px", color: "#1CCA93" }}>QC6</p>
-              <p style={{ marginRight: "10px", color: "#5DC9EF" }}>QC5</p>
-              <p style={{ marginRight: "10px", color: "#128DBA" }}>QC4</p>
-              <p style={{ marginRight: "10px", color: "#D83232" }}>QC3</p>
+              {equipmentList.map((item) => (
+                <div
+                  key={item.equNo}
+                  style={{
+                    padding: "8px 12px",
+                    backgroundColor: item.color,
+                    color: "white",
+                    cursor: "pointer",
+                    border: selectedColor === item.color ? "2px solid black" : "none",
+                  }}
+                  onClick={() => handleSelectColor(item.color)}
+                  // onChange={() => setEquNo(item.equNo)}
+                >
+                  {item.equNo}
+                </div>
+              ))}
             </div>
           </div>
         </div>
