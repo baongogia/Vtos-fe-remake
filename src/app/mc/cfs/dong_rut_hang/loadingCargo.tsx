@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { getLoadingCargo } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, DatePicker, Row } from "antd";
@@ -9,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { GetProps } from "react-redux";
+import { toast } from "react-toastify";
 
 interface emptyContainer {
   close: boolean;
@@ -83,335 +86,73 @@ interface closeContainer {
 
 function LoadingCargo() {
   const t = useTranslations("LoadingCargo");
-  type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
   const { RangePicker } = DatePicker;
-  const onOk = (
-    value: DatePickerProps["value"] | RangePickerProps["value"]
-  ) => {
-    console.log("onOk: ", value);
-  };
+  type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
+  const emptyContainerGridRef = useRef<AgGridReact>(null);
+  const closeContainerGridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
+
   //table 1
-  const [rowData1] = useState<emptyContainer[]>([
-    {
-      close: false,
-      commandNo: "CMD001",
-      pinCodeNo: "PIN1234",
-      containerNo: "CONT1234567",
-      internalSize: "40ft",
-      operator: "OPR001",
-      owner: "OWNER001",
-      bookingNo: "BOOK123",
-      shipYearTripNew: "2024-03",
-      newDirection: "Import",
-      loadPort: "Port A",
-      unloadPort: "Port B",
-      targetPort: "Port C",
-      sealNo: "SEAL001",
-      weight: "24000",
-      vgm: true,
-      innerProduct: "Electronics",
-      productType: "Consumer Goods",
-      product: "TV",
-      tem: "20°C",
-      class: "Class 1",
-      unno: "UN1234",
-      vent: "Open",
-      ventUnit: "m3/h",
-      containerFinishDate: new Date("2024-10-05T14:00:00Z"),
-      note: "Handle with care",
-      productNote: "Fragile",
-      device1: "Device1",
-      device2: "Device2",
-      device3: "Device3",
-      workerGroup: "Group A",
-      ctlhq: "HQ001",
-    },
-    {
-      close: false,
-      commandNo: "CMD173",
-      pinCodeNo: "PIN2453",
-      containerNo: "CONT4872061",
-      internalSize: "20ft",
-      operator: "OPR003",
-      owner: "OWNER002",
-      bookingNo: "BOOK562",
-      shipYearTripNew: "2024-10",
-      newDirection: "Export",
-      loadPort: "Port B",
-      unloadPort: "Port A",
-      targetPort: "Port C",
-      sealNo: "SEAL003",
-      weight: "25900",
-      vgm: true,
-      innerProduct: "Clothing",
-      productType: "Consumer Goods",
-      product: "Jacket",
-      tem: "15°C",
-      class: "Class 2",
-      unno: "UN5678",
-      vent: "Closed",
-      ventUnit: "m3/h",
-      containerFinishDate: new Date(),
-      note: "Keep dry",
-      productNote: "Fragile",
-      device1: "Device1",
-      device2: "Device2",
-      device3: "Device2",
-      workerGroup: "Group C",
-      ctlhq: "HQ245",
-    },
-    {
-      close: false,
-      commandNo: "CMD574",
-      pinCodeNo: "PIN8459",
-      containerNo: "CONT8192734",
-      internalSize: "40ft",
-      operator: "OPR001",
-      owner: "OWNER001",
-      bookingNo: "BOOK309",
-      shipYearTripNew: "2024-10",
-      newDirection: "Import",
-      loadPort: "Port D",
-      unloadPort: "Port B",
-      targetPort: "Port A",
-      sealNo: "SEAL001",
-      weight: "22800",
-      vgm: false,
-      innerProduct: "Furniture",
-      productType: "Appliances",
-      product: "Sofa",
-      tem: "22°C",
-      class: "Class 1",
-      unno: "UN91011",
-      vent: "Open",
-      ventUnit: "m3/h",
-      containerFinishDate: new Date(),
-      note: "Avoid sunlight",
-      productNote: "Handle with care",
-      device1: "Device3",
-      device2: "Device1",
-      device3: "Device3",
-      workerGroup: "Group A",
-      ctlhq: "HQ305",
-    },
-    {
-      close: false,
-      commandNo: "CMD431",
-      pinCodeNo: "PIN9462",
-      containerNo: "CONT3268592",
-      internalSize: "20ft",
-      operator: "OPR002",
-      owner: "OWNER003",
-      bookingNo: "BOOK423",
-      shipYearTripNew: "2024-11",
-      newDirection: "Import",
-      loadPort: "Port A",
-      unloadPort: "Port D",
-      targetPort: "Port B",
-      sealNo: "SEAL002",
-      weight: "21200",
-      vgm: true,
-      innerProduct: "Electronics",
-      productType: "Consumer Goods",
-      product: "Smartphone",
-      tem: "18°C",
-      class: "Class 2",
-      unno: "UN1234",
-      vent: "Closed",
-      ventUnit: "m3/h",
-      containerFinishDate: new Date(),
-      note: "Keep away from moisture",
-      productNote: "Sensitive item",
-      device1: "Device2",
-      device2: "Device1",
-      device3: "Device3",
-      workerGroup: "Group B",
-      ctlhq: "HQ532",
-    },
-    {
-      close: false,
-      commandNo: "CMD362",
-      pinCodeNo: "PIN5183",
-      containerNo: "CONT7362154",
-      internalSize: "40ft",
-      operator: "OPR003",
-      owner: "OWNER001",
-      bookingNo: "BOOK791",
-      shipYearTripNew: "2024-11",
-      newDirection: "Export",
-      loadPort: "Port C",
-      unloadPort: "Port A",
-      targetPort: "Port D",
-      sealNo: "SEAL003",
-      weight: "27700",
-      vgm: false,
-      innerProduct: "Furniture",
-      productType: "Appliances",
-      product: "Refrigerator",
-      tem: "5°C",
-      class: "Class 1",
-      unno: "UN5678",
-      vent: "Open",
-      ventUnit: "m3/h",
-      containerFinishDate: new Date(),
-      note: "Do not stack",
-      productNote: "Heavy item",
-      device1: "Device1",
-      device2: "Device2",
-      device3: "Device1",
-      workerGroup: "Group C",
-      ctlhq: "HQ671",
-    },
-    {
-      close: false,
-      commandNo: "CMD284",
-      pinCodeNo: "PIN3748",
-      containerNo: "CONT9163845",
-      internalSize: "20ft",
-      operator: "OPR001",
-      owner: "OWNER002",
-      bookingNo: "BOOK152",
-      shipYearTripNew: "2024-11",
-      newDirection: "Import",
-      loadPort: "Port B",
-      unloadPort: "Port C",
-      targetPort: "Port A",
-      sealNo: "SEAL001",
-      weight: "24500",
-      vgm: true,
-      innerProduct: "Electronics",
-      productType: "Consumer Goods",
-      product: "Laptop",
-      tem: "22°C",
-      class: "Class 2",
-      unno: "UN91011",
-      vent: "Closed",
-      ventUnit: "m3/h",
-      containerFinishDate: new Date(),
-      note: "Handle with care",
-      productNote: "Fragile",
-      device1: "Device2",
-      device2: "Device1",
-      device3: "Device3",
-      workerGroup: "Group A",
-      ctlhq: "HQ293",
-    },
-    {
-      close: false,
-      commandNo: "CMD107",
-      pinCodeNo: "PIN2896",
-      containerNo: "CONT4827391",
-      internalSize: "40ft",
-      operator: "OPR002",
-      owner: "OWNER003",
-      bookingNo: "BOOK564",
-      shipYearTripNew: "2024-10",
-      newDirection: "Export",
-      loadPort: "Port C",
-      unloadPort: "Port D",
-      targetPort: "Port A",
-      sealNo: "SEAL002",
-      weight: "25600",
-      vgm: true,
-      innerProduct: "Clothing",
-      productType: "Consumer Goods",
-      product: "Dress",
-      tem: "18°C",
-      class: "Class 1",
-      unno: "UN1234",
-      vent: "Open",
-      ventUnit: "m3/h",
-      containerFinishDate: new Date(),
-      note: "Keep cool",
-      productNote: "Handle gently",
-      device1: "Device3",
-      device2: "Device1",
-      device3: "Device2",
-      workerGroup: "Group B",
-      ctlhq: "HQ804",
-    },
-    {
-      close: false,
-      commandNo: "CMD646",
-      pinCodeNo: "PIN3892",
-      containerNo: "CONT5728361",
-      internalSize: "20ft",
-      operator: "OPR003",
-      owner: "OWNER001",
-      bookingNo: "BOOK724",
-      shipYearTripNew: "2024-10",
-      newDirection: "Import",
-      loadPort: "Port D",
-      unloadPort: "Port C",
-      targetPort: "Port B",
-      sealNo: "SEAL003",
-      weight: "23100",
-      vgm: false,
-      innerProduct: "Electronics",
-      productType: "Consumer Goods",
-      product: "Tablet",
-      tem: "25°C",
-      class: "Class 2",
-      unno: "UN5678",
-      vent: "Closed",
-      ventUnit: "m3/h",
-      containerFinishDate: new Date(),
-      note: "Fragile",
-      productNote: "Sensitive item",
-      device1: "Device1",
-      device2: "Device2",
-      device3: "Device3",
-      workerGroup: "Group A",
-      ctlhq: "HQ919",
-    },
-  ]);
+  const [rowData1, setRowData1] = useState<emptyContainer[]>([]);
   const columnDefsContainer: ColDef[] = useMemo(
     () => [
       { field: "close", headerName: t("close"), editable: true },
       { field: "commandNo", headerName: t("commandNo"), editable: true },
-      { field: "pinCodeNo", headerName: t("pinCodeNo"), editable: true },
-      { field: "containerNo", headerName: t("containerNo"), editable: true },
-      { field: "internalSize", headerName: t("internalSize"), editable: true },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "owner", headerName: t("owner"), editable: true },
+      { field: "pinCode", headerName: t("pinCodeNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "localSztp", headerName: t("internalSize"), editable: true },
+      { field: "oprCD", headerName: t("operator"), editable: true },
+      { field: "cusCD", headerName: t("owner"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
       {
-        field: "shipYearTripNew",
+        field: "draftInvNo",
         headerName: t("shipYearTripNew"),
         editable: true,
       },
-      { field: "newDirection", headerName: t("newDirection"), editable: true },
-      { field: "loadPort", headerName: t("loadPort"), editable: true },
-      { field: "unloadPort", headerName: t("unloadPort"), editable: true },
-      { field: "targetPort", headerName: t("targetPort"), editable: true },
+      { field: "cntrClass", headerName: t("newDirection"), editable: true },
+      { field: "pol", headerName: t("loadPort"), editable: true },
+      { field: "pod", headerName: t("unloadPort"), editable: true },
+      { field: "fpod", headerName: t("targetPort"), editable: true },
       { field: "sealNo", headerName: t("sealNo"), editable: true },
-      { field: "weight", headerName: t("weight"), editable: true },
+      { field: "cWeight", headerName: t("weight"), editable: true },
       { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "innerProduct", headerName: t("innerProduct"), editable: true },
-      { field: "productType", headerName: t("productType"), editable: true },
-      { field: "product", headerName: t("product"), editable: true },
-      { field: "tem", headerName: t("tem"), editable: true },
+      { field: "isLocal", headerName: t("innerProduct"), editable: true },
+      { field: "cargoType", headerName: t("productType"), editable: true },
+      { field: "operationType", headerName: t("product"), editable: true },
+      { field: "temperature", headerName: t("tem"), editable: true },
       { field: "class", headerName: t("class"), editable: true },
       { field: "unno", headerName: t("unno"), editable: true },
       { field: "vent", headerName: t("vent"), editable: true },
       { field: "ventUnit", headerName: t("ventUnit"), editable: true },
       {
-        field: "containerFinishDate",
+        field: "execTime",
         headerName: t("containerFinishDate"),
         editable: true,
       },
       { field: "note", headerName: t("note"), editable: true },
       { field: "productNote", headerName: t("productNote"), editable: true },
-      { field: "device1", headerName: t("device1"), editable: true },
-      { field: "device2", headerName: t("device2"), editable: true },
-      { field: "device3", headerName: t("device3"), editable: true },
+      { field: "equ1", headerName: t("device1"), editable: true },
+      { field: "equ2", headerName: t("device2"), editable: true },
+      { field: "equ3", headerName: t("device3"), editable: true },
       { field: "workerGroup", headerName: t("workerGroup"), editable: true },
       { field: "ctlhq", headerName: t("ctlhq"), editable: true },
     ],
     [t]
   );
-  const emptyContainerGridRef = useRef<AgGridReact>(null);
+
+  const fetchData = async () => {
+    try {
+      const res = await getLoadingCargo();
+      const allData = res.data.data;
+      setRowData1(allData);
+    } catch (error: any) {
+      toast.error(`${error.response?.data || "Error fetching data"}`);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   //table 2
   const [rowData2] = useState<closeContainer[]>([
@@ -707,11 +448,17 @@ function LoadingCargo() {
     ],
     [t]
   );
-  const closeContainerGridRef = useRef<AgGridReact>(null);
+
+  const onOk = (
+    value: DatePickerProps["value"] | RangePickerProps["value"]
+  ) => {
+    console.log("onOk: ", value);
+  };
 
   useEffect(() => {
     setIsClient(true);
   }, []);
+
   if (!isClient) {
     return null;
   }
