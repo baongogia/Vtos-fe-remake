@@ -3264,6 +3264,8 @@
     "containerPosition": "Vị trí container"
   },
   "ShiftingInYard": {
+    "fromDate": "Từ ngày",
+    "toDate": "Tới ngày",
     "add": "Thêm dòng mới",
     "truyvan": "Truy vấn",
     "search": "Tìm kiếm...",

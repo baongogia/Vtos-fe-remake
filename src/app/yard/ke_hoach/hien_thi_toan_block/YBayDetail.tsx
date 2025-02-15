@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import "./YBayDetail.scss";
+
 type YBayDetailProps = {
   MXBAY: number;
   MXROW: number;
   MXTIER: number;
   SIZE: any;
 };
+
 const dataDetail = [
   {
     cArea: null,
@@ -210,16 +212,16 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   const dataTier = Array.from({ length: MXTIER }, (_, i) => (i + 1).toString());
 
   return (
-    <div className="grid-container">
+    <>
       {/* Tên MXBAY */}
       <div
         style={{
           display: `${SIZE.nameDisplay}`,
+          fontSize: `${SIZE.nameFontSize}`,
           fontWeight: "bold",
           textAlign: "left",
           marginBottom: "10px",
           marginLeft: "35px",
-          fontSize: `${SIZE.nameFontSize}`,
         }}
       >
         <h1>Bay ({MXBAY})</h1>
@@ -265,15 +267,29 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                   >
                     {cellData ? (
                       <div className="container-box">
-                        {/* {cellData.CntrNo}
-                        <br /> */}
-                        {/* {cellData.ISO_SZTP} */}
-                        {/* <br />
-                        {cellData.OprID}
-                        <br />
-                        {cellData.CWeight} T
-                        <br />
-                        {cellData.Status} */}
+                        {SIZE.type === "sizeMedium" && (
+                          <>
+                            <br />
+                            {cellData.OprID}
+                            <br />
+                            {cellData.CWeight} T
+                            <br />
+                            {cellData.Status}
+                          </>
+                        )}
+                        {SIZE.type === "sizeLarge" && (
+                          <>
+                            {cellData.CntrNo}
+                            <br />
+                            {cellData.ISO_SZTP}
+                            <br />
+                            {cellData.OprID}
+                            <br />
+                            {cellData.CWeight} T
+                            <br />
+                            {cellData.Status}
+                          </>
+                        )}
                       </div>
                     ) : null}
                   </div>
@@ -296,7 +312,7 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 };
 

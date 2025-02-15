@@ -3212,6 +3212,8 @@
     "containerPosition": "Container Position"
   },
   "ShiftingInYard": {
+    "fromDate": "From Date",
+    "toDate": "To Date",
     "add": "Add new row",
     "truyvan": "Query",
     "search": "Search...",
