@@ -10,7 +10,7 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, ColorPicker, Form, Modal, Radio, Switch } from "antd";
+import { Button, Form, Modal, Radio, Switch } from "antd";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import React, {
@@ -25,7 +25,7 @@ import { FaSortAmountDown } from "react-icons/fa";
 import { GrView } from "react-icons/gr";
 import { RiArrowGoBackFill } from "react-icons/ri";
 import "./index.scss";
-import { Color } from "antd/lib/color-picker";
+import ColorPicker, { Color } from "antd/lib/color-picker";
 
 export interface BlockPreplanView {
   seq: number; // Thứ tự

@@ -4,6 +4,8 @@ import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import { dtoExportContainer } from "@/model/ship/ke-hoach/ExportContainer";
+import { dtoImExSeq } from "@/model/ship/ke-hoach/ListOrder";
+import { GoupFactor, Status } from "@/model/ship/ke-hoach/TotalExpport";
 
 // Thiết lập quy luật
 export const getShipRule = (searchFilter: SearchFilter[] = []) => {
@@ -292,3 +294,37 @@ export const getEquipment = (shipKey: string) => {
   const url = `v1/shipPlanning/equipments?shipKey=${shipKey}`;
   return api.get(url);
 };
+
+export const getBayHatch = (shipCD: string) => {
+  const url = `v1/shipPlanning/bay-hatch-infos?shipCD=${shipCD}`;
+  return api.get(url);
+};
+
+export const getListOrder = (shipKey: string, shipCD: string) => {
+  const url = `v1/shipPlanning/list-order?shipKey=${shipKey}&shipCD=${shipCD}`;
+  return api.get(url);
+};
+
+export const getListQty = (shipKey: string, shipCD: string) => {
+  const url = `v1/shipPlanning/list-qty?shipKey=${shipKey}&shipCD=${shipCD}`;
+  return api.get(url);
+};
+
+export const addListOrder = (data: dtoImExSeq) => {
+  return api.post(`/v1/shipPlanning/gan-cau`, data);
+};
+
+export const updateListOrder = (data: dtoImExSeq) => {
+  return api.put(`/v1/shipPlanning/gan-cau`, data);
+};
+
+// Lưu sequence kế hoạch dỡ 
+export const updateSeq = (data: any) => {
+  const url = `/v1/shipPlanning/inbound-sequence`;
+  return api.put(url,data);
+};
+
+//get thống kê kết hoạch xếp dỡ
+export const fetTotalPlaning = (shipKey:string, status: Status , groupFactor:GoupFactor ) =>{
+  return api.get(`/v1/shipPlanning/thong-ke-ke-hoach-xep-do?shipKey=${shipKey}&status=${status}&groupFactor=${groupFactor}`);
+}
