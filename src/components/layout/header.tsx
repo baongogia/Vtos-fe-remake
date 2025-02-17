@@ -66,28 +66,28 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const menuBreadcrumbMap = useMemo(
     () => [
       {
-        menu: "/sa/nguoi_dung",
+        menu: "/sa/quan_tri_he_thong/nguoi_dung",
         moduleName: t("systemAdministrators"),
-        category: sys("title_group_1"),
-        subCategoryName: "",
+        category: "",
+        subCategoryName: sys("title_group_1"),
       },
       {
-        menu: "/sa/nhom_nguoi_dung",
+        menu: "/sa/quan_tri_he_thong/nhom_nguoi_dung",
         moduleName: t("systemAdministrators"),
-        category: sys("title_group_2"),
-        subCategoryName: "",
+        category: "",
+        subCategoryName: sys("title_group_2"),
       },
       {
-        menu: "/sa/phan_quyen",
+        menu: "/sa/quan_tri_he_thong/phan_quyen",
         moduleName: t("systemAdministrators"),
-        category: sys("title_group_3"),
-        subCategoryName: "",
+        category: "",
+        subCategoryName: sys("title_group_3"),
       },
       {
-        menu: "/sa/cau_hinh_menu",
+        menu: "/sa/quan_tri_he_thong/cau_hinh_menu",
         moduleName: t("systemAdministrators"),
-        category: sys("title_group_4"),
-        subCategoryName: "",
+        category: "",
+        subCategoryName: sys("title_group_4"),
       },
       ////////////Category
       {

@@ -22,6 +22,7 @@ import { toast } from "react-toastify";
 import AgGridComponent from "../cau_hinh_menu/AgGrid";
 import "./index.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
+import Loading from "@/components/LoadingPage";
 interface FormValues {
   searchTerm2: string;
   searchTerm: string;
@@ -55,6 +56,7 @@ interface ColumnDef extends ColDef {
 
 function Permission() {
   const mes = useTranslations("HandleNotion");
+  const [loading, setLoading] = useState(false);
   const t = useTranslations("Permission");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
@@ -85,8 +87,8 @@ function Permission() {
 
   const columnDefsUserList: ColDef[] = useMemo(
     () => [
-      { field: "username", headerName: t("userID"), editable: true },
-      { field: "fullName", headerName: t("userName"), editable: true },
+      { field: "username", headerName: t("userID"), editable: false },
+      { field: "fullName", headerName: t("userName"), editable: false },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -105,6 +107,12 @@ function Permission() {
   >([]);
   // const [rowDataTemp, setRowDataTemp] = useState("");
   const gridRefPermission = useRef<AgGridReact>(null);
+  const onFilterTextBoxChangedPer = useCallback(() => {
+    gridRefPermission.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   const fetchData = useCallback(
     async (roleName: string, moduleName: string) => {
       if (!roleName) {
@@ -168,7 +176,7 @@ function Permission() {
               >
                 {params.value}
                 <span
-                  className={`${params.data.isExpanded ? "open" : "closed"}`}
+                  className={`${params.data.isExpanded ? "openPer" : "closed"}`}
                   style={{
                     marginLeft: "4px",
                     marginBottom: "2px",
@@ -202,7 +210,7 @@ function Permission() {
           justifyContent: "center",
           alignItems: "center",
         },
-        width: 140,
+        width: 150,
         cellRenderer: (params: CellRendererParams) => (
           <input
             type="checkbox"
@@ -221,7 +229,7 @@ function Permission() {
           justifyContent: "center",
           alignItems: "center",
         },
-        width: 130,
+        width: 150,
         cellRenderer: (params: CellRendererParams) => (
           <input
             type="checkbox"
@@ -240,7 +248,7 @@ function Permission() {
           justifyContent: "center",
           alignItems: "center",
         },
-        width: 130,
+        width: 150,
         cellRenderer: (params: CellRendererParams) => (
           <input
             type="checkbox"
@@ -254,7 +262,7 @@ function Permission() {
       {
         headerName: t("edit"),
         field: "update",
-        width: 130,
+        width: 150,
         cellStyle: {
           display: "flex",
           justifyContent: "center",
@@ -273,7 +281,7 @@ function Permission() {
       {
         headerName: t("delete"),
         field: "delete",
-        width: 130,
+        width: 150,
         cellStyle: {
           display: "flex",
           justifyContent: "center",
@@ -538,7 +546,7 @@ function Permission() {
         toast.warning(t("noChangesToSave"));
         return;
       }
-
+      setLoading(true);
       const resourcesToUpdate: {
         resourceId: string;
         scopeIds: string[];
@@ -599,6 +607,8 @@ function Permission() {
         );
       } catch (error: any) {
         toast.error(error.response?.data || t("updateFailed"));
+      } finally {
+        setLoading(false);
       }
     },
     [editedRows]
@@ -693,24 +703,38 @@ function Permission() {
             <div
               style={{
                 display: "flex",
-                justifyContent: "flex-end",
+                justifyContent: "space-between",
               }}
             >
-              <Cbutton
-                origin={{
-                  bgcolor: "#FFF",
-                  color: "#5DC9EF",
-                  hoverBgColor: "#5DC9EF",
-                  hoverColor: "#fff",
-                  border: "1px solid #5DC9EF",
+              <InputSearch
+                placeholder={t("search")}
+                id="filter-text-box"
+                onInput={onFilterTextBoxChangedPer}
+              />
+              <div
+                style={{
+                  display: "flex",
                 }}
-                style={{ marginRight: "12px" }}
-                onClick={toggleAllPermissions}
               >
-                {isAllPermissions ? t("permitAll") : t("notPermitAll")}
-              </Cbutton>
-              <ActionButtons onSave={onSave} />
+                <Cbutton
+                  origin={{
+                    bgcolor: "#FFF",
+                    color: "#5DC9EF",
+                    hoverBgColor: "#5DC9EF",
+                    hoverColor: "#fff",
+                    border: "1px solid #5DC9EF",
+                  }}
+                  style={{ marginRight: "12px" }}
+                  onClick={toggleAllPermissions}
+                >
+                  {isAllPermissions ? t("permitAll") : t("notPermitAll")}
+                </Cbutton>
+                <ActionButtons onSave={onSave} />
+              </div>
             </div>
+            {loading && (
+              <Loading fullscreen={true} message={t("savingSystem")} />
+            )}
             <AgGridComponent
               rowData={gridData}
               columnDefs={columnDefs}

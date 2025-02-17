@@ -5,7 +5,7 @@
     "category": "Chọn phân hệ",
     "profile": "Hồ sơ",
     "choose": "Chọn phân hệ",
-    "systemAdministrators": "Quản trị viên hệ thống",
+    "systemAdministrators": "Quản trị hệ thống",
     "categoryModule": "Danh mục",
     "operationManagement": "Quản lý vận hành",
     "monitoringNControl": "Giám sát và Kiểm soát",
@@ -3806,7 +3806,8 @@
     "updateOk": "Cập nhật dữ liệu thành công",
     "updateFailed": "Cập nhật dữ liệu thất bại!",
     "noChange": "Không có thay đổi nào",
-    "loadSuccess": "Nạp dữ liệu thành công."
+    "loadSuccess": "Nạp dữ liệu thành công.",
+    "savingSystem": "Lưu phân quyền..."
   },
   "SiderBerth": {
     "terminals_list": "Danh sách bến",

@@ -63,6 +63,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     return {
       flex: columnFlex, // Use the flex value passed by the user
       editable: true,
+      filter: true,
       resizable: true, // Allow resizing columns
     };
   }, [columnFlex]);
@@ -76,6 +77,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       pinned: "left",
       lockPosition: true,
       editable: false,
+      filter: false,
       suppressMenu: true,
       resizable: false,
       cellStyle: (params: CellClassParams<any>): CellStyle => {
