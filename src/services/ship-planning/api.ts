@@ -103,7 +103,7 @@ export const updateShipDesign = (shipCD: string, data: BayData) => {
 
 // delete sơ đồ bay
 export const deleteShipDesign = (data: any) => {
-  return api.delete("/v1/shipPlanning/bay/delete-mutiple", { data });
+  return api.delete("/v1/shipPlanning/bay", { data });
 };
 
 export const updateWeightMax = (id: string, data: any) => {
@@ -243,6 +243,17 @@ export const createGCWork = (
   );
 };
 
+//update BayDesign
+export const updateGCWork = (
+  shipCD: string,
+  data: any
+) => {
+  return api.put(
+    `/v1/shipPlanning/update-weight/${shipCD}`,
+    data
+  );
+};
+
 //add Sequence
 export const createSequence = (
   shipCD: string,
@@ -289,7 +300,7 @@ export const findMaxCntrSeqData = (
     `/v1/shipPlanning/max-seq-po-discharge?shipCD=${shipCD}&shipYear=${shipYear}&shipVoy=${shipVoy}&hatchAmount=${hatchAmount}`
   );
 };
-// Gán cẩu 
+// Gán cẩu
 export const getEquipment = (shipKey: string) => {
   const url = `v1/shipPlanning/equipments?shipKey=${shipKey}`;
   return api.get(url);
@@ -318,13 +329,19 @@ export const updateListOrder = (data: dtoImExSeq) => {
   return api.put(`/v1/shipPlanning/gan-cau`, data);
 };
 
-// Lưu sequence kế hoạch dỡ 
+// Lưu sequence kế hoạch dỡ
 export const updateSeq = (data: any) => {
   const url = `/v1/shipPlanning/inbound-sequence`;
-  return api.put(url,data);
+  return api.put(url, data);
 };
 
 //get thống kê kết hoạch xếp dỡ
-export const fetTotalPlaning = (shipKey:string, status: Status , groupFactor:GoupFactor ) =>{
-  return api.get(`/v1/shipPlanning/thong-ke-ke-hoach-xep-do?shipKey=${shipKey}&status=${status}&groupFactor=${groupFactor}`);
-}
+export const fetTotalPlaning = (
+  shipKey: string,
+  status: Status,
+  groupFactor: GoupFactor
+) => {
+  return api.get(
+    `/v1/shipPlanning/thong-ke-ke-hoach-xep-do?shipKey=${shipKey}&status=${status}&groupFactor=${groupFactor}`
+  );
+};

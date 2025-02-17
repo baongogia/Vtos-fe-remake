@@ -26,6 +26,7 @@ import {
   getBayDesignByShipCD,
   getGCWORK,
   getShipDesign,
+  updateGCWork,
 } from "@/services/ship-planning/api";
 import { findMaxCntrSeq } from "@/utils/client/findMaxCntrSeq";
 import { findUniqueItems } from "@/utils/client/findUniqueItems";
@@ -299,12 +300,17 @@ const BayContainer: React.FC<BayContainerProps> = ({
   };
 
   //trạng thái contaier 20 or 40
-  const [cntStatus, setCntStatus] = useState(
-    dataBay.reduce((acc, item) => {
+  const [cntStatus, setCntStatus] = useState<{
+    [key: string]: { isTwoCnt: boolean; isFourCnt: boolean };
+  }>({});
+
+  useEffect(() => {
+    const newCntStatus = dataBay.reduce((acc, item) => {
       acc[item.bayAmount] = { isTwoCnt: true, isFourCnt: false };
       return acc;
-    }, {} as { [key: string]: { isTwoCnt: boolean; isFourCnt: boolean } })
-  );
+    }, {} as { [key: string]: { isTwoCnt: boolean; isFourCnt: boolean } });
+    setCntStatus(newCntStatus);
+  }, [dataBay]);
 
   // Hàm xử lý sự kiện click cho "20"
   const handleClickTowCnt = (bay: string) => {
@@ -1089,6 +1095,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
 
         if (cntStatus[bay]?.isFourCnt) {
           const bayPair = bayPairs.find((pair) => pair.includes(bay));
+          // console.log({ bayPair });
 
           if (bayPair) {
             const secondBay = bayPair[1];
@@ -1102,6 +1109,9 @@ const BayContainer: React.FC<BayContainerProps> = ({
             let targetCellData: any;
 
             if (selectedAction === "Profile" || selectedAction === "Sequence") {
+              // console.log("allBayDataGC", allBayDataGC);
+              // console.log("CellData", cellData);
+              // console.log("decrementedBay", decrementedBay);
               targetCellData = allBayDataGC.find(
                 (data) =>
                   data.cBay === decrementedBay &&
@@ -1204,7 +1214,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
       })),
     };
     console.log("dataSequence", dataSequence);
-    
+
     if (dataSequence.sequence.length > 0) {
       try {
         const res = await createSequence(
@@ -1790,15 +1800,44 @@ const BayContainer: React.FC<BayContainerProps> = ({
       console.error("Lỗi khi lưu profile:", error);
     }
   };
+  //SAVE PROFILE
+  const updateProfile = async (UPDATEPROFILE20: any[], UPDATEPROFILE40: any[]) => {
+    // console.log("Gọi saveProfile:", PROFILE20, PROFILE40);
+    try {
+      if (UPDATEPROFILE20.length > 0) {
+        await updateGCWork(
+          shipData.shipData?.shipCD || "",
+          { weights: UPDATEPROFILE20 }
+        );
+      }
+      if (UPDATEPROFILE40.length > 0) {
+        await updateGCWork(
+          shipData.shipData?.shipCD || "",
+          { weights: UPDATEPROFILE40 }
+        );
+      }
+      // console.log("20", container20);
+      firstContainer20.current = [...container20]; // Lưu giá trị lần đầu
+      firstContainer40.current = [...container40]; // Lưu giá trị lần đầu
+    } catch (error) {
+      console.error("Lỗi khi lưu profile:", error);
+    }
+  };
 
   //DELETE PROFILE
   const deleteProfilee = async (PROFILE20: any[], PROFILE40: any[]) => {
     try {
       if (PROFILE20.length > 0) {
-        await deleteProfile({ profile: PROFILE20 }, shipData.shipData?.shipCD||"" );
+        await deleteProfile(
+          { profile: PROFILE20 },
+          shipData.shipData?.shipCD || ""
+        );
       }
       if (PROFILE40.length > 0) {
-        await deleteProfile({ profile: PROFILE40 },shipData.shipData?.shipCD||"");
+        await deleteProfile(
+          { profile: PROFILE40 },
+          shipData.shipData?.shipCD || ""
+        );
       }
       // console.log("20", container20);
       firstContainer20.current = [...container20]; // Lưu giá trị lần đầu
@@ -1857,20 +1896,51 @@ const BayContainer: React.FC<BayContainerProps> = ({
     );
     const PROFILE20 = tmpPROFILE20.map((item) => ({
       gcWorkIds: item.id,
-      cVBay:  item.cBay,
+      cVBay: item.cBay,
       cVRow: item.cRow,
       cVTier: item.cTier,
     }));
 
     const PROFILE40 = tmpPROFILE40.map((item) => ({
       gcWorkIds: item.id,
-      cVBay:  item.cBay,
+      cVBay: item.cBay,
       cVRow: item.cRow,
       cVTier: item.cTier,
-    }));;
+    }));
     console.log("PROFILE20", PROFILE20);
     console.log("PROFILE40", PROFILE40);
     return { PROFILE20, PROFILE40 };
+  };
+  const handleCheckChangeUpdate = () => {
+    const tmpPROFILE20 = findUniqueItems(
+      container20,
+      firstContainer20.current ?? [], // Đảm bảo giá trị luôn là mảng,
+
+      ["shipCD", "cBay", "cRow", "cTier", "weight"]
+    );
+
+    const tmpPROFILE40 = findUniqueItems(
+      container40,
+      firstContainer40.current ?? [],
+
+      ["shipCD", "cBay", "cRow", "cTier", "weight"]
+    );
+    const UPDATEPROFILE20 = tmpPROFILE20.map((item) => ({
+      cBay: item.cBay,
+      cRow: item.cRow,
+      cTier: item.cTier,
+      weight: parseFloat(item.weight).toFixed(2),// Giữ 2 chữ số thập phân,
+    }));
+
+    const UPDATEPROFILE40 = tmpPROFILE40.map((item) => ({
+      cBay: item.cBay,
+      cRow: item.cRow,
+      cTier: item.cTier,
+      weight: parseFloat(item.weight).toFixed(2),// Giữ 2 chữ số thập phân,
+    }));
+    // console.log("UPDATEPROFILE20", UPDATEPROFILE20);
+    // console.log("UPDATEPROFILE40", UPDATEPROFILE40);
+    return { UPDATEPROFILE20, UPDATEPROFILE40 };
   };
 
   useEffect(() => {
@@ -1878,9 +1948,15 @@ const BayContainer: React.FC<BayContainerProps> = ({
       try {
         const value = handleCheckChange();
         const valueDelete = handleCheckChangeDelete();
+        const valueUpdate = handleCheckChangeUpdate();
+        console.log(
+          "Update",
+          valueUpdate.UPDATEPROFILE20,
+          valueUpdate.UPDATEPROFILE40
+        );
         console.log("Delete", valueDelete.PROFILE20, valueDelete.PROFILE40);
-
         saveProfile(value.PROFILE20, value.PROFILE40);
+        updateProfile(valueUpdate.UPDATEPROFILE20, valueUpdate.UPDATEPROFILE40);
         deleteProfilee(valueDelete.PROFILE20, valueDelete.PROFILE40);
         // Gọi lại hàm getBayDesign để cập nhật dữ liệu mới
         getBayDesign();

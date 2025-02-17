@@ -1,22 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { updateShipData } from "@/lib/store/slices/shipDataSlice";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import { Ship } from "@/model/ship/ship-definition/ship";
-import { getVesselSchedule } from "@/services/om/api";
+import { getModalVessel2 } from "@/services/om/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import type { InputProps } from "antd";
 import { Modal, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
-import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IoWarning } from "react-icons/io5";
+import { useDispatch } from "react-redux";
 import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
-import { useDispatch } from "react-redux";
-import { updateShipData } from "@/lib/store/slices/shipDataSlice";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: Ship) => void;
@@ -84,19 +84,19 @@ const ChooseShip: React.FC<InputShipProps> = ({
     setActiveTabKey(key);
   };
 
-  const [rowData, setRowData] = useState<Ship[]>([]);
+  const [rowData, setRowData] = useState<dtoVesselSchedule[]>([]);
+  const [rowDataTab2, setRowDataTab2] = useState<dtoVesselSchedule[]>([]);
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await getVesselSchedule();
-      const data = res.data.data.map((item: Ship) => ({
-        ...item,
-        // atb: dayjs(item?.atb).format("DD/MM/YYYY hh:mm:ss A")
-        etbFormat: dayjs(item.etb).format("DD/MM/YYYY hh:mm:ss A"),
-        atdFormat: dayjs(item.atd).format("DD/MM/YYYY hh:mm:ss A"),
-      }));
-      setRowData(data);
+      const searchFilter: any = [];
+      const res = await getModalVessel2(searchFilter, true);
+      const res2 = await getModalVessel2(searchFilter, false);
+      const allData = res.data.data; // Retrieve all data
+      const allData2 = res2.data.data; // Retrieve all data
+      setRowData(allData);
+      setRowDataTab2(allData2);
     } catch (error) {
       console.log(error);
     } finally {
@@ -207,7 +207,19 @@ const ChooseShip: React.FC<InputShipProps> = ({
     {
       key: "2",
       label: t("tabDeparting"),
-      children: "Content of Tab Pane 2",
+      children: (
+        <>
+          <AgGridComponent
+            rowData={rowDataTab2}
+            columnDefs={columnDefs}
+            gridRef={gridRef}
+            maxRowsVisible={8}
+            rowSelection="single"
+            onRowDoubleClicked={handleDoubleClick}
+            loading={loading} // Truyền trạng thái loading
+          />
+        </>
+      ),
     },
   ];
   // Search

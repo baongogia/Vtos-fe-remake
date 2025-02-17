@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import "@/app/globals.css";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
+import { ChangedValue } from "@/model/dtoUpdate";
 import {
   addCustomer,
   deteleCustomer,
@@ -15,7 +17,8 @@ import {
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Checkbox, InputNumber, Modal } from "antd";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Checkbox, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -25,15 +28,13 @@ import React, {
   useState,
 } from "react";
 import { toast } from "react-toastify";
-import "@/app/globals.css";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { ChangedValue } from "@/model/dtoUpdate";
 
 const Operator: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCustomer[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoCustomer[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false); // Thêm state loading
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -52,6 +53,7 @@ const Operator: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const fetchDataCus = async () => {
     try {
+      setLoading(true);
       const searchFilter: any = [];
       searchFilter.push({
         key: "isOpr",
@@ -64,6 +66,8 @@ const Operator: React.FC = () => {
       setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
+    }finally {
+      setLoading(false);
     }
   };
   // Handle selected rows
@@ -546,6 +550,7 @@ const Operator: React.FC = () => {
               onSelectionChanged={onSelectionChanged}
               maxRowsVisible={16}
               columnFlex={0}
+              loading={loading}
             />
           </>
         }
