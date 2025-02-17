@@ -1,22 +1,51 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import DefinitionChooseShip from "@/components/modalDefinitionShip";
-import {
-  selectShipData,
-  updateShipData,
-} from "@/lib/store/slices/shipDataSlice";
 import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FiBox } from "react-icons/fi";
 import { IoGridOutline } from "react-icons/io5";
-import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
-import { ShipDefinition } from "@/model/ship/ship-definition/ship";
+import BayContainerPrint from "@/components/BayDesign";
+import { useReactToPrint } from "react-to-print";
 
 function PrintShipPlan() {
   const t = useTranslations("PrintShipPlan");
   const [selectedData, setSelectedData] = useState("");
+  const componentRef = React.useRef(null);
+  const handleAfterPrint = React.useCallback(() => {
+    console.log("`onAfterPrint` called");
+    // Reset any changes made during printing
+    document.body.style.overflow = "";
+  }, []);
+
+  const handleBeforePrint = React.useCallback(() => {
+    console.log("`onBeforePrint` called");
+    // Add any pre-print preparation if needed
+    document.body.style.overflow = "visible";
+    return Promise.resolve();
+  }, []);
+
+  const printFn = useReactToPrint({
+    contentRef: componentRef,
+    documentTitle: "Ship Bay Plan",
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+    @media print {
+      body {
+        zoom: ${
+          selectedData === "general" ? "100%" : "116%"
+        }; /* Điều chỉnh tỷ lệ */
+      }
+      @page {
+        size: ${selectedData === "general" ? "641mm 678mm" : "100%"};
+        margin: 10mm;
+      }
+    }
+  `,
+  });
+
   useEffect(() => {
     const handleScroll = () => {
       const scrollPosition = window.scrollY;
@@ -31,80 +60,79 @@ function PrintShipPlan() {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-  const storedShipData = useSelector(selectShipData);
-  const dispatch = useDispatch();
-  const handleSelectShip = (selectedShip: ShipDefinition) => {
-    dispatch(updateShipData(selectedShip));
-  };
-  if (storedShipData.shipData === null) {
-    return <DefinitionChooseShip onSelectShip={handleSelectShip} />;
-  }
 
   return (
-    <Row>
-      <Col
-        onClick={() => setSelectedData("general")}
-        style={{
-          backgroundColor:
-            selectedData === "general"
-              ? "rgba(0, 204, 255, 0.5)"
-              : "rgba(175, 172, 190, 0.5)",
-        }}
-        className="printmap"
-        span={12}
-      >
-        {t("general")}
-        <button
+    <>
+      <Row>
+        <Col
+          onClick={() => setSelectedData("general")}
           style={{
-            position: "absolute",
-            top: "52%",
-            left: "45%",
-            transform: "translate(-50%,-50%)",
-            margin: 20,
-            opacity: selectedData === "general" ? 1 : 0,
-            zIndex: 1,
+            backgroundColor:
+              selectedData === "general"
+                ? "rgba(0, 204, 255, 0.5)"
+                : "rgba(175, 172, 190, 0.5)",
           }}
-          className="custom-btn btn-printmap"
+          className="printmap"
+          span={12}
         >
-          <span>Print!</span>
-          <span>Print</span>
-        </button>
-        <div className="printmap__icon">
-          <IoGridOutline size={250} />
-        </div>
-      </Col>
-      <Col
-        onClick={() => setSelectedData("details")}
-        style={{
-          backgroundColor:
-            selectedData === "details"
-              ? "rgba(0, 204, 255, 0.5)"
-              : "rgba(175, 172, 190, 0.5)",
-        }}
-        className="printmap__part2"
-        span={12}
-      >
-        {t("detail")}
-        <button
+          {t("general")}
+          <button
+            style={{
+              position: "absolute",
+              top: "52%",
+              left: "45%",
+              transform: "translate(-50%,-50%)",
+              margin: 20,
+              opacity: selectedData === "general" ? 1 : 0,
+              zIndex: 1,
+            }}
+            onClick={() => printFn()}
+            className="custom-btn btn-printmap"
+          >
+            <span>Click!</span>
+            <span>Print</span>
+          </button>
+          <div className="printmap__icon">
+            <IoGridOutline size={250} />
+          </div>
+        </Col>
+        <Col
+          onClick={() => setSelectedData("details")}
           style={{
-            position: "absolute",
-            top: "52%",
-            left: "45%",
-            transform: "translate(-50%,-50%)",
-            margin: 20,
-            opacity: selectedData === "details" ? 1 : 0,
-            zIndex: 1,
+            backgroundColor:
+              selectedData === "details"
+                ? "rgba(0, 204, 255, 0.5)"
+                : "rgba(175, 172, 190, 0.5)",
           }}
-          className="custom-btn btn-printmap"
+          className="printmap__part2"
+          span={12}
         >
-          <span>Click!</span>
-          <span>Print</span>
-        </button>
-        <div className="printmap__icon">
-          <FiBox size={250} />
-        </div>
-      </Col>
-    </Row>
+          {t("detail")}
+          <button
+            style={{
+              position: "absolute",
+              top: "52%",
+              left: "45%",
+              transform: "translate(-50%,-50%)",
+              margin: 20,
+              opacity: selectedData === "details" ? 1 : 0,
+              zIndex: 1,
+            }}
+            className="custom-btn btn-printmap"
+            onClick={() => printFn()}
+          >
+            <span>Click!</span>
+            <span>Print</span>
+          </button>
+          <div className="printmap__icon">
+            <FiBox size={250} />
+          </div>
+        </Col>
+      </Row>
+      <div style={{ display: selectedData === "general" ? "block" : "none" }}>
+        <BayContainerPrint ref={componentRef} />
+      </div>
+    </>
   );
 }
 

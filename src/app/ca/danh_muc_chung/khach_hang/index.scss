@@ -14,3 +14,14 @@
 //   box-shadow: 0 0 5px rgba(93, 201, 239, 0.5); /* Hiệu ứng bóng mờ */
 //   outline: none; /* Loại bỏ viền mặc định */
 // }
+.ag-cell-checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+}
+
+.ag-cell-checkbox-wrapper .ant-checkbox-wrapper {
+  margin: 0;
+}

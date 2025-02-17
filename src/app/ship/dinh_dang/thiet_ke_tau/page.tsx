@@ -118,7 +118,7 @@ function ShipDesign() {
   const [loadedBays, setLoadedBays] = useState<string[]>([]); // loaded-bays
   const [initialBayData, setInitialBayData] = useState<any[]>([]);
   const fetchBayDetail = async (bayAmount: string) => {
-    if (!bayAmount) return;
+    // if (!bayAmount) return;
     if (!loadedBays.includes(bayAmount) && shipData.shipData?.shipCD) {
       // Fetch bay details only if the bayAmount is not already in loadedBays
       try {
@@ -145,7 +145,7 @@ function ShipDesign() {
   };
   useEffect(() => {
     fetchBayDetail(selectedBay);
-  }, [selectedBay, shipDesignData, shipCD]);
+  }, [selectedBay, shipDesignData, shipCD, shipData.shipData?.shipCD]);
   //hàm sử dụng cho checkbox tùy Chỉnh Copy
   const handleChange = (checkedValues: Option[]) => {
     setSelectedValues(checkedValues); // Update selected values based on options

@@ -121,7 +121,7 @@ const DefinitionChooseShip: React.FC<InputShipProps> = ({
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
-      (document.getElementById("filter-text-boxs") as HTMLInputElement).value
+      (document.getElementById("filter-text-boxsss") as HTMLInputElement).value
     );
   }, []);
 
@@ -168,7 +168,7 @@ const DefinitionChooseShip: React.FC<InputShipProps> = ({
             <div className="modal-container__searchDefinition">
               <InputSearch
                 placeholder={t("search")}
-                id="filter-text-boxs"
+                id="filter-text-boxsss"
                 onInput={onFilterTextBoxChanged}
               />
             </div>

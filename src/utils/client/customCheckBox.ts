@@ -1,37 +1,48 @@
-import { ICellEditorComp, ICellEditorParams } from "ag-grid-community";
-import "./style.scss";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export class CheckboxCellEditor {
+  private eGui!: HTMLElement;
+  private checkbox!: HTMLInputElement;
 
-export class CheckboxCellEditor implements ICellEditorComp {
-  private eInput: HTMLInputElement;
+  init(params: any): void {
+    this.eGui = document.createElement("div");
+    this.eGui.style.display = "flex";
+    this.eGui.style.alignItems = "center";
+    this.eGui.style.height = "100%";
+    this.eGui.style.padding = "0 10px";
 
-  constructor() {
-    this.eInput = document.createElement("input");
-    this.eInput.type = "checkbox";
-    this.eInput.style.width = "20px";
-    this.eInput.style.height = "20px";
+    // Create checkbox
+    this.checkbox = document.createElement("input");
+    this.checkbox.type = "checkbox";
+    this.checkbox.style.width = "16px";
+    this.checkbox.style.height = "16px";
+    this.checkbox.style.cursor = "pointer";
+
+    // Set initial value
+    this.checkbox.checked = params.value === true;
+
+    // Listen for changes
+    this.checkbox.addEventListener("change", () => {
+      if (params.onValueChange) {
+        params.onValueChange(this.checkbox.checked);
+      }
+    });
+
+    // Add checkbox to container
+    this.eGui.appendChild(this.checkbox);
   }
 
-  // Nhận giá trị từ grid
-  init(params: ICellEditorParams): void {
-    this.eInput.checked = Boolean(params.value);
+  getGui(): HTMLElement {
+    return this.eGui;
   }
 
-  // Trả về checkbox để hiển thị
-  getGui(): HTMLInputElement {
-    return this.eInput;
-  }
-
-  // Trả về giá trị true/false sau khi chỉnh sửa
   getValue(): boolean {
-    return this.eInput.checked;
+    return this.checkbox.checked;
   }
 
-  // Focus vào checkbox khi editor xuất hiện
-  afterGuiAttached?(): void {
-    this.eInput.focus();
+  destroy(): void {
+    this.checkbox.removeEventListener("change", () => {});
   }
 
-  // Không cần popup, vì checkbox hiển thị trực tiếp trong cell
   isPopup(): boolean {
     return false;
   }

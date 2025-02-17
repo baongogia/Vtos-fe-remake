@@ -34,6 +34,7 @@ const Shipper: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoCustomer[]>([]); // Track các dòng đã được chỉnh sửa
   const [rowData, setRowData] = useState<dtoCustomer[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false); // Thêm state loading
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -52,6 +53,7 @@ const Shipper: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const fetchDataCus = async () => {
     try {
+      setLoading(true);
       const searchFilter: any = [];
       searchFilter.push({
         key: "isOwner",
@@ -64,6 +66,8 @@ const Shipper: React.FC = () => {
       setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
+    } finally {
+      setLoading(false);
     }
   };
   const onSearch = useCallback((value: string) => {
@@ -258,7 +262,17 @@ const Shipper: React.FC = () => {
       {
         field: "isActive",
         headerName: t("Active"),
-        editable: true,
+        editable: true, // Cần bật editable để kích hoạt cellEditor khi double-click
+        cellRendererSelector: (params) => {
+          return {
+            component: "agCheckboxCellRenderer",
+            params: {
+              disabled: true, // Vô hiệu hóa checkbox (chỉ hiển thị)
+            },
+          };
+        },
+        cellEditor: "agCheckboxCellEditor",
+        suppressClickEdit: true,
       },
       {
         field: "paymentType",
@@ -292,112 +306,115 @@ const Shipper: React.FC = () => {
   }, []);
 
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
-      // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
-      const uniqueEditedRows = editedRows.reduce((acc, row) => {
-        const exists = acc.some((r) => r.cusCD === row.cusCD);
-        if (!exists) acc.push(row);
-        return acc;
-      }, [] as dtoCustomer[]);
+    if (gridRef.current) {
+      gridRef.current.api.stopEditing();
+      if (editedRows.length > 0) {
+        // Remove duplicates by cusCDwithin editedRows (keep the latest entry)
+        const uniqueEditedRows = editedRows.reduce((acc, row) => {
+          const exists = acc.some((r) => r.cusCD === row.cusCD);
+          if (!exists) acc.push(row);
+          return acc;
+        }, [] as dtoCustomer[]);
 
-      // Check if there are any duplicate cusCDentries compared to rowDataTemp
-      const duplicateRows = uniqueEditedRows.filter((row) =>
-        rowDataTemp.some(
-          (existingRow) =>
-            existingRow.cusCD === row.cusCD && !row.id && existingRow !== row
-        )
-      );
+        // Check if there are any duplicate cusCDentries compared to rowDataTemp
+        const duplicateRows = uniqueEditedRows.filter((row) =>
+          rowDataTemp.some(
+            (existingRow) =>
+              existingRow.cusCD === row.cusCD && !row.id && existingRow !== row
+          )
+        );
 
-      if (duplicateRows.length > 0) {
-        setValidationErrors(
-          duplicateRows.map((row) => mes("duplicateID", { id: row.cusCD }))
-        );
-        toast.error(mes("error.duplicateIDs"));
-        return;
-      }
-      const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.cusCD === row.cusCD)
-      );
-      const updatedRows = editedRows.filter((row) => {
-        const isUpdated = rowDataTemp.some(
-          (existing) => existing.cusCD === row.cusCD
-        );
-        if (isUpdated && !updatedRowIds.has(row.cusCD)) {
-          updatedRowIds.add(row.cusCD);
-          return true;
+        if (duplicateRows.length > 0) {
+          setValidationErrors(
+            duplicateRows.map((row) => mes("duplicateID", { id: row.cusCD }))
+          );
+          toast.error(mes("error.duplicateIDs"));
+          return;
         }
-        return false;
-      });
+        const updatedRowIds = new Set<string>();
+        const newRows = editedRows.filter(
+          (row) => !rowDataTemp.some((existing) => existing.cusCD === row.cusCD)
+        );
+        const updatedRows = editedRows.filter((row) => {
+          const isUpdated = rowDataTemp.some(
+            (existing) => existing.cusCD === row.cusCD
+          );
+          if (isUpdated && !updatedRowIds.has(row.cusCD)) {
+            updatedRowIds.add(row.cusCD);
+            return true;
+          }
+          return false;
+        });
 
-      try {
-        // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
-        const invalidRows = editedRows.filter((row) => !validateRowData(row));
+        try {
+          // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
+          const invalidRows = editedRows.filter((row) => !validateRowData(row));
 
-        if (invalidRows.length > 0) {
-          toast.error(mes("error.invalidData"));
+          if (invalidRows.length > 0) {
+            toast.error(mes("error.invalidData"));
 
-          // Đánh dấu lỗi cho các dòng không hợp lệ
+            // Đánh dấu lỗi cho các dòng không hợp lệ
+            setRowData((prevRowData) =>
+              prevRowData.map((row) =>
+                invalidRows.some((invalidRow) => invalidRow.cusCD === row.cusCD)
+                  ? { ...row, isError: true, isSaved: false }
+                  : row
+              )
+            );
+            return; // Dừng lại nếu có lỗi
+          }
+
+          // Xử lý thêm các hàng mới
+          if (newRows.length > 0) {
+            await Promise.all(
+              newRows.map(async (row) => {
+                const filteredRow = Object.fromEntries(
+                  Object.entries(row).filter(([_, value]) => value !== "")
+                ) as dtoCustomer;
+                delete filteredRow.unitKey;
+                await addCustomer(filteredRow);
+              })
+            );
+            toast.success(
+              mes("success.newCustomersAdded", { count: newRows.length })
+            );
+          }
+
+          // Xử lý cập nhật các hàng đã có
+          if (updatedRows.length > 0) {
+            await Promise.all(
+              changedValues.map(async (row: any) => {
+                const updateData: any = {
+                  ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+                };
+                await updateCustomer(row.id, updateData);
+              })
+            );
+            toast.success(
+              mes("success.customersUpdated", { count: changedValues.length })
+            );
+          }
+
+          // Sau khi lưu thành công, đặt lại cờ cho các dòng
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cusCD === row.cusCD)
-                ? { ...row, isError: true, isSaved: false }
+              editedRows.some((editedRow) => editedRow.cusCD === row.cusCD)
+                ? { ...row, isError: false, isSaved: true }
                 : row
             )
           );
-          return; // Dừng lại nếu có lỗi
+        } catch (error: any) {
+          const errorMessage =
+            error.response?.data?.message || error.message || "Unknown error";
+          toast.error(mes("error.processingRows", { error: errorMessage }));
         }
 
-        // Xử lý thêm các hàng mới
-        if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([_, value]) => value !== "")
-              ) as dtoCustomer;
-              delete filteredRow.unitKey;
-              await addCustomer(filteredRow);
-            })
-          );
-          toast.success(
-            mes("success.newCustomersAdded", { count: newRows.length })
-          );
-        }
-
-        // Xử lý cập nhật các hàng đã có
-        if (updatedRows.length > 0) {
-          await Promise.all(
-            changedValues.map(async (row: any) => {
-              const updateData: any = {
-                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
-              };
-              await updateCustomer(row.id, updateData);
-            })
-          );
-          toast.success(
-            mes("success.customersUpdated", { count: changedValues.length })
-          );
-        }
-
-        // Sau khi lưu thành công, đặt lại cờ cho các dòng
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.cusCD === row.cusCD)
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
-      } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
-        toast.error(mes("error.processingRows", { error: errorMessage }));
+        setEditedRows([]);
+        setDuplicateCusIDs([]);
+        fetchDataCus();
+      } else {
+        toast.info(mes("info.noChanges"));
       }
-
-      setEditedRows([]);
-      setDuplicateCusIDs([]);
-      fetchDataCus();
-    } else {
-      toast.info(mes("info.noChanges"));
     }
   }, [editedRows, rowDataTemp, validateRowData, mes, changedValues]);
 
@@ -543,6 +560,7 @@ const Shipper: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={16}
               columnFlex={0}
+              loading={loading}
             />
           </>
         }
