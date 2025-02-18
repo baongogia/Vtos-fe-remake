@@ -5,7 +5,6 @@
 .grid-wrapper {
   display: flex;
   align-items: flex-end;
-  // width: 50px;
 }
 
 .grid-tiers {
@@ -50,6 +49,7 @@
   align-items: center;
   text-align: center;
   white-space: pre-wrap;
+  position: relative;
 }
 
 .grid-rows {
@@ -62,4 +62,70 @@
   text-align: center;
   font-weight: bold;
   font-size: 20px;
+}
+
+@keyframes hideshow {
+  0% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+
+.hideshow {
+  animation: hideshow 1s infinite;
+}
+
+.hideshow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.cross-line {
+  position: absolute;
+  width: 140%;
+  transform: rotate(45deg);
+  border-bottom: 1.2px solid black;
+}
+
+.cross-line.rotated {
+  transform: rotate(-45deg);
+}
+
+.flex-left {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-self: flex-start;
+  text-align: left;
+}
+
+.flex-right {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-end;
+  text-align: right;
+}
+
+@keyframes blink-animation {
+  0% {
+    background-color: var(--blink-color);
+  }
+  50% {
+    background-color: lightgray;
+  }
+  100% {
+    background-color: var(--blink-color);
+  }
+}
+
+.blinking {
+  animation: blink-animation 1s infinite;
+  animation-delay: 0s !important;
 }
