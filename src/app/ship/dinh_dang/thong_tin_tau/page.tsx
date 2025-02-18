@@ -112,11 +112,16 @@ export default function InformationShip() {
         }
       } else {
         const response = await addShipInfor(data);
-        if (response.status === 200) {
+        if (response) {
           toast.success(t("save_success"));
         }
       }
-    } catch (error) {
+    } catch (error: any) {
+      if (error.response?.status === 500) {
+        toast.error(t("Tàu này đã có trong hệ thống"));
+        return;
+      }
+
       if (data?.id) {
         toast.error(t("update_error"));
       } else {

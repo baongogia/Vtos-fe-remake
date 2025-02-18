@@ -129,7 +129,7 @@ function PrintShipPlan() {
           </div>
         </Col>
       </Row>
-      <div style={{ display: selectedData === "general" ? "block" : "none" }}>
+      <div style={{ display:"none" }}>
         <BayContainerPrint ref={componentRef} />
       </div>
     </>

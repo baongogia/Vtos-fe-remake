@@ -9,3 +9,35 @@
     margin-left: -12px !important;
   }
 }
+.check_main {
+  .ant-card-body {
+    padding: 24px !important;
+  }
+}
+.ant-row.check_main {
+  margin-left: 0px !important;
+  margin-right: 0px !important;
+}
+.displayNone {
+  // Change from display: none to keep element in DOM but hide visually
+  position: absolute;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  
+  // Ensure colors print properly
+  @media print {
+    position: static;
+    visibility: visible;
+    height: auto;
+    overflow: visible;
+    
+    // Force background colors to print
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+      forced-color-adjust: none !important;
+    }
+  }
+}
