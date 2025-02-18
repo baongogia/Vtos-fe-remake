@@ -102,8 +102,16 @@ export const addMenu = (data: any) => {
   return api.post("/v1/sa/resource", data);
 };
 
-export const updateMenu = (id: string, data: any) => {
-  return api.put(`/v1/sa/resource/${id}`, data);
+export const updateMenu = (
+  data: {
+    resourceId: string;
+    name: string;
+    displayName: string;
+    attributes: { parent: [string] };
+    scopes: { id: string; name: string }[];
+  }[]
+) => {
+  return api.put("/v1/sa/resource/{id}", data);
 };
 
 // Login
