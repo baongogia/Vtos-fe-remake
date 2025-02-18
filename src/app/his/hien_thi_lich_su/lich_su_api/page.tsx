@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Form, Button, Modal } from "antd";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef, ICellRendererParams } from "@ag-grid-community/core";
@@ -134,9 +134,9 @@ const ApiHistory: React.FC = () => {
   const isActionRef = useRef("");
   const mes = useTranslations("HandleNotion");
   const [loading, setLoading] = useState(false);
-  console.log(loading);
+  // console.log(loading);
 
-  const fetchDataCus = useCallback(async () => {
+  const fetchDataCus =async () => {
     setLoading(true);
     try {
       const searchFilter: any = [];
@@ -158,10 +158,13 @@ const ApiHistory: React.FC = () => {
     } catch (error: any) {
       console.error("API Error:", error);
       toast.error(error.response?.data);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  };
+  useEffect(() => {
+    fetchDataCus();
   }, [mes]);
-
   return (
     <div className="apiHistory-container">
       <LayoutContent
@@ -201,7 +204,8 @@ const ApiHistory: React.FC = () => {
               columnDefs={columnDefs}
               gridRef={gridRef}
               rowSelection="multiple"
-              maxRowsVisible={13}
+              maxRowsVisible={17}
+              loading={loading}
             />
           </>
         }

@@ -1,0 +1,230 @@
+.ant-card-body {
+  padding: 0 !important;
+}
+.shipModal {
+  .draggable-handle {
+    position: absolute;
+    cursor: move;
+    background: white;
+    width: 100%;
+    padding: 20px;
+    max-width: 800px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    border: 2px solid #04c2c2;
+    z-index: 10;
+  }
+}
+
+.no-copy {
+  -webkit-user-select: none; /* Chrome/Safari */
+  -moz-user-select: none; /* Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none; /* Hỗ trợ cho các trình duyệt hiện đại */
+}
+.span_cnrt {
+  padding: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid black;
+  background-color: rgb(244, 242, 242);
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: #5dc9ef; // Màu nền khi hover
+    color: white; // Màu chữ khi hover
+  }
+
+  &.active {
+    background-color: #5dc9ef; // Màu nền khi active
+    color: #fff; // Màu chữ khi active
+  }
+}
+// CSS đảm bảo hiển thị đúng
+.ant-dropdown {
+  position: fixed !important; // Đảm bảo không bị ảnh hưởng bởi parent
+}
+
+.menu_feature {
+  position: sticky;
+  top: 0;
+  z-index: 1; /* Để menu nằm trên các phần tử khác */
+  background-color: white; /* Giữ nền menu khi cuộn */
+}
+.information {
+  position: sticky;
+  top: 70px; /* Đặt ngay dưới menu nếu menu cao 60px */
+  z-index: 1;
+  background-color: white;
+}
+
+.hover-col:hover {
+  cursor: pointer;
+}
+
+.section__bay {
+  border-radius: 4px;
+  border: 1px solid black;
+  padding: 12px;
+  margin: 12px 5px 12px 12px;
+  // scale: 0.4;
+  .title-bay__main {
+    text-align: center;
+    font-size: 25px;
+    font-weight: bold;
+    margin: 10px 90px 10px 10px;
+  }
+  .modal-content-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .boogn-mainn {
+    display: flex;
+    gap: 12px;
+    .boong-title {
+      font-size: 25px;
+      color: red;
+      font-weight: bold;
+    }
+  }
+  .nap__ham {
+    margin-right: 90px;
+  }
+  .row-boong-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .tier-boong-main {
+    display: flex;
+    justify-content: center;
+  }
+  .row-boong {
+    display: flex;
+    gap: 15px; /* Adjust the gap between items if needed */
+    flex-wrap: wrap; /* Allows wrapping if there are too many items */
+  }
+
+  .row-ham-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .tier-ham-main {
+    display: flex;
+    justify-content: center;
+    .ham_title {
+      font-size: 25px;
+      color: red;
+      font-weight: bold;
+      margin-right: 12px;
+    }
+  }
+  .row-ham {
+    display: flex;
+    justify-content: center;
+    gap: 15px; /* Adjust the gap between items if needed */
+    flex-wrap: wrap; /* Allows wrapping if there are too many items */
+  }
+
+  .row-item {
+    padding: 8px;
+    width: 40px * 1.5;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .tier-item {
+    margin-left: 40px;
+    padding: 4px;
+    width: 48px * 1.5;
+    height: 28px * 1.5;
+    margin-top: 2px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .modal-grid-horizontal {
+    display: flex;
+
+    gap: 2px;
+  }
+
+  .modal-column {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .modal-cell {
+    width: 48px * 1.5; /* Adjust size as needed */
+    height: 28px * 1.5;
+    border: 1px solid black;
+  }
+  .modal-cell.clicked {
+    background-color: #4caf50; /* Change to your desired color for clicked cells */
+  }
+
+  .modal-cell_nap {
+    width: 8px * 1.5; /* Adjust size as needed */
+    height: 6px * 1.5;
+    border: 1px solid #d9d9d9;
+  }
+  .modal-cell.danger,
+  .modal-cell_nap.danger {
+    border: 2px solid #c00202;
+    color: #c00202;
+    margin-top: 2px;
+  }
+
+  .modal-cell.high,
+  .modal-cell_nap.high {
+    background-color: #fff;
+    border: 2px solid #ff5f09;
+    color: #ff5f09;
+    margin-top: 2px;
+  }
+
+  .modal-cell.snow,
+  .modal-cell_nap.snow {
+    background-color: #fff;
+    border: 2px solid #0000ff;
+    color: #0000ff;
+    margin-top: 2px;
+  }
+
+  .modal-cell.selected,
+  .modal-cell_nap.selected {
+    background-color: #fff; /* Color for selected cells */
+    margin-top: 2px;
+  }
+  /* Blocked cell style */
+  .modal-cell.blocked,
+  .modal-cell_nap.blocked {
+    background-color: #fff; /* Distinct color (e.g., tomato red) for blocked cells */
+    border: none;
+    margin-top: 2px;
+  }
+  .modal-cell.unselected,
+  .modal-cell_nap.unselected {
+    background-color: #fff; /* Light color for unselected cells */
+    border: none;
+    margin-top: 2px;
+  }
+}
+// @media print {
+//   body {
+//     zoom: 100%; // Điều chỉnh tỷ lệ thu phóng khi in
+//   }
+//   @page {
+//     // size: A0; /* Đặt khổ giấy A0 */
+//     // margin: 10mm; /* Điều chỉnh lề */
+//     size: 641mm 678mm; /* Khổ giấy rộng 841mm, cao gấp đôi A0 */
+//     margin: 10mm; /* Lề nhỏ để tối ưu diện tích in */
+//   }
+// }
