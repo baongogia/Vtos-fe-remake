@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Row, Tabs, TabsProps } from "antd";
+import { Col, Row, Tabs, TabsProps, Tooltip } from "antd";
 import Allocation2 from "./Allocation";
 import Unallocation from "./Unallocation";
 import "./gancau.scss";
@@ -9,8 +9,9 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { getBayHatch, getEquipment, getListOrder, getListQty } from "@/services/ship-planning/api";
+import { getBayHatch, getEquipment, getListOrder, getListQty, updateListOrder } from "@/services/ship-planning/api";
 import { dtoImExQty } from "@/model/ship/ke-hoach/ListQty";
+import { toast } from "react-toastify";
 
 interface NumberBoxProps {
   number1: string;
@@ -49,6 +50,7 @@ const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
   </div>
 );
 
+
 function CraneAllocation() {
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
   const { shipData } = useSelector(selectShipData);
@@ -58,10 +60,16 @@ function CraneAllocation() {
   const [bayHatchArrange, setBayHatchArrange] = useState<any[]>([]);
   // const [ImExSeq, setImExSeq] = useState<dtoImExSeq | undefined>();
   const [ImSeq, setImSeq] = useState<any[]>([]);
+  const [firstImSeq, setFirstImSeq] = useState<any[]>([]);
+
   const [ExSeq, setExSeq] = useState<any[]>([]);
+
+  const [firstExSeq, setFirstExSeq] = useState<any[]>([]);
+
   const [ImExQty, setImExQty] = useState<dtoImExQty | undefined>();
   const [ImQty, setImQty] = useState<any[]>([]);
   const [ExQty, setExQty] = useState<any[]>([]);
+  // const [hSeq, setHSeq] = useState("");
 
   const fetchEquipment = async () => {
     try {
@@ -84,109 +92,16 @@ function CraneAllocation() {
       console.error("Error fetching equipment data:", error);
     }
   };
-  const Data = {
-    IM: [
-      {
-        hatchIndex: 1,
-        deck: {
-          seq: 1,
-          equNo: "QC5",
-          lock: true,
-          color:"#773cce",
-          hSeq: 1
-        },
-        hold: {
-          seq: null,
-          equNo: null,
-          lock: false
-        }
-      },
-      {
-        hatchIndex: 2,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 3,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 4,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 5,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 6,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 7,
-        deck: null,
-        hold: null
-      }
-    ],
-    EX: [
-      {
-        hatchIndex: 1,
-        deck: {
-          seq: null,
-          equNo: null,
-          lock: false
-        },
-        hold: {
-          seq: null,
-          equNo: null,
-          lock: false
-        }
-      },
-      {
-        hatchIndex: 2,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 3,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 4,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 5,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 6,
-        deck: null,
-        hold: null
-      },
-      {
-        hatchIndex: 7,
-        deck: null,
-        hold: null
-      }
-    ]
-  }
+
   const fetchImExSeq = async () => {
     try {
       if (!shipData?.shipKey && !shipData?.shipCD) return;
       const response = await getListOrder(shipData.shipKey || "", shipData.shipCD || "");
-console.log(response.data);
-
       // setImExSeq(Data);
-      setImSeq(Data.IM);
-      setExSeq(Data.EX);
+      setImSeq(response.data.IM);
+      setFirstImSeq(response.data.IM);
+      setExSeq(response.data.EX);
+      setFirstExSeq(response.data.EX);
     } catch (error) {
       console.error("Error fetching equipment data:", error);
     }
@@ -297,41 +212,37 @@ console.log(response.data);
   // Set color cho SQE
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedEquNo, setSelectedEquNo] = useState<string | null>(null);
-  // const [colorSequence, setColorSequence] = useState<Record<string, Record<number, number>>>({});
-  
-  // const [bayHatchColors, setBayHatchColors] = useState(
-  //   [...ImSeq, ...ExSeq].map((item) => ({
-  //     hatchIndex: item.hatchIndex,
-  //     deck: item.deck ? { ...item.deck, color: item.deck.seq !== null ? "white" : "transparent" } : { color: "transparent", lock: true },
-  //     hold: item.hold ? { ...item.hold, color: item.hold.seq !== null ? "white" : "transparent" } : { color: "transparent", lock: true },
-  //   }))
-  // );
-  
+  const [colorSequence, setColorSequence] = useState<Record<string, Record<number, number>>>({});
+  interface DeletingCellType {
+    hatchIndex: number;
+    section: string;
+  }
+
+  const [deletingCell, setDeletingCell] = useState<DeletingCellType | null>(null); // Lưu ô cần xóa
+
   const handleSelectColor = (color: string, equNo: string) => {
     console.log(color);
-    
+
     setSelectedColor(color);
     setSelectedEquNo(equNo);
   };
-  
+
   const handlePasteColor = (hatchIndex: number, type: "deck" | "hold", classType: "IM" | "EX") => {
     if (!selectedColor || !selectedEquNo) {
       console.log("Không có màu hoặc EquNo được chọn!");
       return;
     }
-  
+
     console.log("Selected color:", selectedColor);
-    
+
     if (classType === "IM") {
       setImSeq((prev) =>
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                // [type]: { ...item[type], color: selectedColor, equNo: selectedEquNo, seq: item[type].seq ?? Object.keys(colorSequence).length + 1 },
-                [type]: { ...item[type], color: selectedColor, equNo: selectedEquNo, seq: item[type].seq ?? 1 + 1 },
-
-              }
+              ...item,
+              [type]: { ...item[type], equColor: selectedColor, equNo: selectedEquNo, seq: item[type].seq ?? Object.keys(colorSequence).length + 1 },
+            }
             : item
         )
       );
@@ -340,103 +251,243 @@ console.log(response.data);
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [type]: { ...item[type], color: selectedColor, equNo: selectedEquNo, seq: item[type].seq ?? 1 + 1 },
-              }
+              ...item,
+              [type]: { ...item[type], equColor: selectedColor, equNo: selectedEquNo, seq: item[type].seq ?? Object.keys(colorSequence).length + 1 },
+            }
             : item
         )
       );
     }
-  
-    // setBayHatchColors((prevColors) =>
-    //   prevColors.map((item) =>
-    //     item.hatchIndex === hatchIndex
-    //       ? {
-    //           ...item,
-    //           [type]: { ...item[type], color: selectedColor, equNo: selectedEquNo, seq: item[type].seq ?? Object.keys(colorSequence).length + 1 },
-    //         }
-    //       : item
-    //   )
-    // );
   };
-  
-  
-  // const handleSetSequence = () => {
-  //   setColorSequence((prev) => {
-  //     const newSequence = { ...prev };
-  
-  //     bayHatchColors.forEach((item) => {
-  //       ["deck", "hold"].forEach((type) => {
-  //         const color = item[type].color;
-  //         if (color && color !== "transparent") {
-  //           const currentNumbers = newSequence[color] || {};
-  //           const existingNumbers = Object.values(currentNumbers);
-  //           const nextNumber = existingNumbers.length > 0 ? Math.max(...existingNumbers) + 1 : 1;
-  
-  //           if (!currentNumbers[item.hatchIndex]) {
-  //             newSequence[color] = { ...currentNumbers, [item.hatchIndex]: nextNumber };
-  //           }
-  //         }
-  //       });
-  //     });
-  
-  //     return newSequence;
-  //   });
-  // };
-  
-  // const handleClickCell = (hatchIndex: number, type: "deck" | "hold") => {
-  //   setBayHatchColors((prevColors) =>
-  //     prevColors.map((item) => {
-  //       if (item.hatchIndex === hatchIndex) {
-  //         const color = item[type].color;
-  //         if (color && color !== "transparent") {
-  //           const currentSeq = item[type].seq ?? null;
-  //           const colorSeq = colorSequence[color] || {};
-  //           const maxSeq = Math.max(0, ...Object.values(colorSeq));
-  //           const nextSeq = currentSeq === null ? maxSeq + 1 : currentSeq;
-  
-  //           return { ...item, [type]: { ...item[type], seq: nextSeq } };
-  //         }
-  //       }
-  //       return item;
-  //     })
-  //   );
-  // };
-  
-  // const getChanges = () => {
-  //   const changes = [];
-  //   bayHatchColors.forEach((item) => {
-  //     const initialDeckColor = initialColors[item.hatchIndex]?.deck || "transparent";
-  //     const initialHoldColor = initialColors[item.hatchIndex]?.hold || "transparent";
-  
-  //     if (item.deck.color !== initialDeckColor) {
-  //       changes.push({ action: item.deck.color === "transparent" ? "DELETE" : "UPDATE", hatchIndex: item.hatchIndex, type: "deck", color: item.deck.color, equNo: item.deck.equNo, seq: item.deck.seq });
-  //     }
-  
-  //     if (item.hold.color !== initialHoldColor) {
-  //       changes.push({ action: item.hold.color === "transparent" ? "DELETE" : "UPDATE", hatchIndex: item.hatchIndex, type: "hold", color: item.hold.color, equNo: item.hold.equNo, seq: item.hold.seq });
-  //     }
-  //   });
-  //   return changes;
-  // };
-  
-  // const handleSaveChanges = async () => {
-  //   const changes = getChanges();
-  //   for (const change of changes) {
-  //     if (change.action === "ADD") {
-  //       await createListOrder(change);
-  //     } else if (change.action === "UPDATE") {
-  //       await updateListOrder(change);
-  //     } else if (change.action === "DELETE") {
-  //       await deleteListOrder(change);
-  //     }
-  //   }
-  //   alert("Cập nhật thành công!");
-  // };
-  
-  // useEffect(() => {
-  //   console.log("Updated bayHatchColors:", bayHatchColors);
-  // }, [bayHatchColors]);
+
+  const handleSetSequence = () => {
+    setColorSequence((prev) => {
+      const newSequence = { ...prev };
+
+      // Tạo một đối tượng lưu giá trị hSeq cao nhất cho từng màu
+      const maxColorSeq: Record<string, number> = {};
+
+      ImSeq.forEach((item) => {
+        ["deck", "hold"].forEach((type) => {
+          if (item[type] && item[type].equColor && item[type].equColor !== "transparent") {
+            const color = item[type].equColor;
+
+            // Lấy số lớn nhất hiện có của màu này
+            const currentMax = maxColorSeq[color] || 0;
+            const nextNumber = currentMax + 1;
+
+            // Lưu lại giá trị lớn nhất
+            maxColorSeq[color] = nextNumber;
+
+            // Gán giá trị mới vào `newSequence`
+            newSequence[color] = {
+              ...(newSequence[color] || {}),
+              [item.hatchIndex]: nextNumber
+            };
+
+            // Cập nhật giá trị `hSeq`
+            item[type].hatchSeq = nextNumber;
+          }
+        });
+      });
+      ExSeq.forEach((item) => {
+        ["deck", "hold"].forEach((type) => {
+          if (item[type] && item[type].equColor && item[type].equColor !== "transparent") {
+            const color = item[type].equColor;
+
+            // Lấy số lớn nhất hiện có của màu này
+            const currentMax = maxColorSeq[color] || 0;
+            const nextNumber = currentMax + 1;
+
+            // Lưu lại giá trị lớn nhất
+            maxColorSeq[color] = nextNumber;
+
+            // Gán giá trị mới vào `newSequence`
+            newSequence[color] = {
+              ...(newSequence[color] || {}),
+              [item.hatchIndex]: nextNumber
+            };
+
+            // Cập nhật giá trị `hSeq`
+            item[type].hatchSeq = nextNumber;
+          }
+        });
+      });
+
+      return newSequence;
+    });
+
+    // Cập nhật state `ImSeq` để phản ánh thay đổi `hSeq`
+    setImSeq((prev) =>
+      prev.map((item) => ({
+        ...item,
+        deck: item.deck ? { ...item.deck, hatchSeq: item.deck.hatchSeq } : null,
+        hold: item.hold ? { ...item.hold, hatchSeq: item.hold.hatchSeq } : null,
+      }))
+    );
+  };
+
+  const handleDeleteCell = (hatchIndex: any, section: any, classType: "IM" | "EX") => {
+    if (classType === "IM") {
+      setImSeq((prev) =>
+        prev.map((item) =>
+          item.hatchIndex === hatchIndex
+            ? {
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: null,
+                hatchSeq: null,
+                equNo: null, // Đặt equNo thành null khi xóa
+              },
+            }
+            : item
+        )
+      );
+    } else {
+      setExSeq((prev) =>
+        prev.map((item) =>
+          item.hatchIndex === hatchIndex
+            ? {
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: null,
+                hatchSeq: null,
+                equNo: null, // Đặt equNo thành null khi xóa
+              },
+            }
+            : item
+        )
+      );
+    }
+    setDeletingCell(null); // Ẩn tooltip sau khi xóa
+  };
+
+
+  console.log("ImSeq", ImSeq);
+  console.log("firstImSeq", firstImSeq);
+
+  function compareArrays(array1: any[], array2: any[]): Partial<any>[] {
+    const differences: Partial<any>[] = [];
+
+    array1.forEach((item1, index) => {
+      const item2 = array2[index];
+      if (!item2) return;
+
+      const diff: Partial<any> = { hatchIndex: item1.hatchIndex };
+
+      if (JSON.stringify(item1.deck) !== JSON.stringify(item2.deck)) {
+        diff.deck = item2.deck;
+      }
+
+      if (JSON.stringify(item1.hold) !== JSON.stringify(item2.hold)) {
+        diff.hold = item2.hold;
+      }
+
+      if (diff.deck || diff.hold) {
+        differences.push(diff);
+      }
+    });
+
+    return differences;
+  }
+  // const dataHehe = compareArrays(firstImSeq, ImSeq);
+
+  function transformArray(inputArray: any[], cntrClass: string): any[] {
+    const result: any[] = [];
+    inputArray.forEach(item => {
+      if (item.deck) {
+        result.push({
+          hatchIndex: item.hatchIndex,
+          section: "deck",
+          equNo: item.deck.equNo || null,
+          seq: item.deck.hatchSeq || null,
+          cntrClass: cntrClass
+        });
+      }
+
+      if (item.hold) {
+        result.push({
+          hatchIndex: item.hatchIndex,
+          section: "hold",
+          equNo: item.hold.equNo || null,
+          seq: item.hold.hatchSeq || null,
+          cntrClass: cntrClass
+        });
+      }
+    });
+
+    return result;
+  }
+
+  const [dataChange, setDataChange] = useState<any[]>([]);
+
+  useEffect(() => {
+    const handleDataChange = (): void => {
+      const dataHehe = compareArrays(firstImSeq, ImSeq);
+      const changeDataIm = transformArray(dataHehe, "IM");
+      const dataHeheEx = compareArrays(firstExSeq, ExSeq);
+      const changeDataEx = transformArray(dataHeheEx, "EX");
+
+      const newDataChange = [...changeDataIm, ...changeDataEx];
+
+      // Chỉ cập nhật nếu dữ liệu thay đổi
+      if (JSON.stringify(newDataChange) !== JSON.stringify(dataChange)) {
+        setDataChange(newDataChange);
+      }
+    };
+
+    handleDataChange();
+  }, [ImSeq, ExSeq]);
+
+  console.log({ dataChange });
+
+  const [isSaving, setIsSaving] = useState(false); // Trạng thái để kiểm soát nút
+
+  const handleSaveChanges = async () => {
+    try {
+      if (!shipData?.shipCD) return;
+
+      setIsSaving(true); // Bắt đầu lưu
+
+      // Lấy lại dataChange mới nhất trước khi lưu
+      const dataHehe = compareArrays(firstImSeq, ImSeq);
+      const changeDataIm = transformArray(dataHehe, "IM");
+      const dataHeheEx = compareArrays(firstExSeq, ExSeq);
+      const changeDataEx = transformArray(dataHeheEx, "EX");
+
+      const finalDataChange = [...changeDataIm, ...changeDataEx];
+
+      // Nếu không có dữ liệu thay đổi, không cần gọi API
+      if (finalDataChange.length === 0) {
+        toast.info("Không có thay đổi nào cần lưu!");
+        setIsSaving(false);
+        return;
+      }
+
+      for (const update of finalDataChange) {
+        const updateWithShipData = {
+          ...update,
+          shipKey: shipData?.shipKey || "",
+          shipCD: shipData?.shipCD || "",
+        };
+
+        await updateListOrder(updateWithShipData);
+      }
+
+      fetchImExSeq();
+      toast.success("Lưu thay đổi thành công!");
+    } catch (error) {
+      console.error("Error saving changes:", error);
+      toast.error("Lưu thất bại, vui lòng thử lại!");
+    } finally {
+      setIsSaving(false); // Hoàn tất quá trình lưu
+    }
+  };
+
+
+
 
   return (
     <LayoutContent
@@ -600,112 +651,64 @@ console.log(response.data);
                 >
                   <h3 style={{ color: "blue" }}>IM</h3>
                   <div style={{ display: "flex", gap: "3px" }}>
-                  {ImSeq.map((imSeq: any) => {
-  return (
-    <div key={imSeq.hatchIndex} style={{ display: "flex", flexDirection: "column" }}>
-      {/* Deck */}
-      {imSeq.deck !== null && (
-        <div
-          style={{
-            width: "100px",
-            height: "30px",
-            border: "1.4px solid black",
-            backgroundColor: imSeq.deck.seq !== null ? imSeq.deck.color || "white" : "transparent",
-            // backgroundColor: imSeq.deck.seq === null ? "transparent" : imSeq?.deck?.color || "white",
-            cursor: "pointer",
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "white",
-            fontSize: "16px",
-            fontWeight: "bold",
-          }}
-          onClick={() => {
-            if (imSeq.deck && imSeq.deck.seq !== null) {
-              handlePasteColor(imSeq.hatchIndex, "deck", "IM");
-            }
-          }}
-          >
-            
-          {imSeq.deck.seq === null ? (
-            <div style={{ top: "0", left: "0", width: "100px", height: "30px" }}>
-              <div
-                style={{
-                  width: "100px",
-                  height: "1px",
-                  backgroundColor: "black",
-                  transform: "rotate(16deg)",
-                  transformOrigin: "2px -1px",
-                }}
-              ></div>
-              <div
-                style={{
-                  width: "100px",
-                  height: "1px",
-                  backgroundColor: "black",
-                  transform: "rotate(-16deg)",
-                  transformOrigin: "95% 16px",
-                }}
-              ></div>
-            </div>
-          ) : (
-            <div>{imSeq.deck.hSeq}</div>
-          )}
-        </div>
-      )} 
-
-      {/* Hold */}
-      {imSeq.hold !== null && (
-        <div
-          style={{
-            width: "100px",
-            height: "30px",
-            border: "1.4px solid black",
-            backgroundColor: imSeq.hold.seq !== null ? imSeq.hold.color || "white" : "transparent",
-            cursor: imSeq.hold.lock ? "not-allowed" : "pointer",
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "white",
-            fontSize: "16px",
-            fontWeight: "bold",
-          }}
-          onClick={() => {
-            if (imSeq.hold && imSeq.hold.seq !== null) {
-              handlePasteColor(imSeq.hatchIndex, "hold", "IM");
-            }
-          }}        >
-          {imSeq.hold.seq === null ? (
-            <div style={{ top: "0", left: "0", width: "100px", height: "30px" }}>
-              <div
-                style={{
-                  width: "100px",
-                  height: "1px",
-                  backgroundColor: "black",
-                  transform: "rotate(16deg)",
-                  transformOrigin: "2px -1px",
-                }}
-              ></div>
-              <div
-                style={{
-                  width: "100px",
-                  height: "1px",
-                  backgroundColor: "black",
-                  transform: "rotate(-16deg)",
-                  transformOrigin: "95% 16px",
-                }}
-              ></div>
-            </div>
-          ) : (
-            <div>{imSeq.hold.hSeq}</div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-})}
+                    {ImSeq.map((imSeq) => (
+                      <div key={imSeq.hatchIndex} style={{ display: "flex", flexDirection: "column" }}>
+                        {["deck", "hold"].map((section) => (
+                          imSeq[section] !== null && (
+                            <div
+                              key={section}
+                              onContextMenu={(e) => {
+                                e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
+                                if (imSeq[section].seq !== null) {
+                                  setDeletingCell({ hatchIndex: imSeq.hatchIndex, section });
+                                }
+                              }}
+                              onClick={() => {
+                                if (imSeq.deck && imSeq.deck.seq !== null) {
+                                  handlePasteColor(imSeq.hatchIndex, "deck", "IM");
+                                }
+                              }}
+                            >
+                              <Tooltip
+                                open={deletingCell?.hatchIndex === imSeq.hatchIndex && deletingCell?.section === section}
+                                title={<button onClick={() => handleDeleteCell(imSeq.hatchIndex, section, "IM")}>Xóa</button>}
+                                placement="top"
+                                arrow
+                              >
+                                <div
+                                  style={{
+                                    width: "100px",
+                                    height: "30px",
+                                    border: "1.4px solid black",
+                                    backgroundColor: imSeq[section].seq !== null ? imSeq[section].equColor || "white" : "transparent",
+                                    cursor: imSeq[section]?.lock ? "pointer" : "not-allowed",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    fontSize: "16px",
+                                    fontWeight: "bold",
+                                  }}
+                                  onClick={() => {
+                                    if (imSeq[section].seq !== null) {
+                                      setDeletingCell({ hatchIndex: imSeq.hatchIndex, section });
+                                    }
+                                  }}
+                                >
+                                  {imSeq[section].seq === null ? (
+                                    <div style={{ width: "100px", height: "30px" }}>
+                                      <div style={{ width: "100px", height: "1px", backgroundColor: "black", transform: "rotate(16deg)", transformOrigin: "2px -1px" }}></div>
+                                      <div style={{ width: "100px", height: "1px", backgroundColor: "black", transform: "rotate(-16deg)", transformOrigin: "95% 16px" }}></div>
+                                    </div>
+                                  ) : (
+                                    <div>{imSeq[section].hatchSeq}</div>
+                                  )}
+                                </div>
+                              </Tooltip>
+                            </div>
+                          )
+                        ))}
+                      </div>
+                    ))}
 
                   </div>
                 </div>
@@ -720,101 +723,65 @@ console.log(response.data);
                 >
                   <h3 style={{ color: "red" }}>EX</h3>
                   <div style={{ display: "flex", gap: "3px" }}>
-  {ExSeq.map((exSeq: any) => {
-    return (
-      <div key={exSeq.hatchIndex} style={{ display: "flex", flexDirection: "column" }}>
-        {/* Deck */}
-        {exSeq.deck !== null && (
-          <div
-            style={{
-              width: "100px",
-              height: "30px",
-              border: "1.4px solid black",
-              backgroundColor: exSeq.deck.seq !== null ? exSeq.deck.color || "white" : "transparent",
-              cursor: exSeq.deck?.lock ? "pointer" : "not-allowed",
-              position: "relative",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "white",
-              fontSize: "16px",
-              fontWeight: "bold",
-            }}
-            onClick={() => {
-              if (exSeq.deck && exSeq.deck.seq !== null) {
-                handlePasteColor(exSeq.hatchIndex, "deck", "EX");
-              }
-            }}
-          >
-            {exSeq.deck.seq === null ? (
-              <div style={{ top: "0", left: "0", width: "100px", height: "30px" }}>
-                <div
-                  style={{
-                    width: "100px",
-                    height: "1px",
-                    backgroundColor: "black",
-                    transform: "rotate(16deg)",
-                    transformOrigin: "2px -1px",
-                  }}
-                ></div>
-                <div
-                  style={{
-                    width: "100px",
-                    height: "1px",
-                    backgroundColor: "black",
-                    transform: "rotate(-16deg)",
-                    transformOrigin: "95% 16px",
-                  }}
-                ></div>
-              </div>
-            ) : (
-              <div>{exSeq.deck.hSeq}</div>
-            )}
-          </div>
-        )}
-
-        {/* Hold */}
-        {exSeq.hold !== null && (
-          <div
-            style={{
-              width: "100px",
-              height: "30px",
-              border: "1.4px solid black",
-              backgroundColor: exSeq.hold.seq !== null ? exSeq.hold.color || "white" : "transparent",
-              cursor: exSeq.hold.lock ? "not-allowed" : "pointer",
-            }}
-            onClick={() => !exSeq.hold.lock && handlePasteColor(exSeq.hatchIndex, "hold", "EX")}
-          >
-            {exSeq.hold.seq === null ? (
-              <div style={{ top: "0", left: "0", width: "100px", height: "30px" }}>
-                <div
-                  style={{
-                    width: "100px",
-                    height: "1px",
-                    backgroundColor: "black",
-                    transform: "rotate(16deg)",
-                    transformOrigin: "2px -1px",
-                  }}
-                ></div>
-                <div
-                  style={{
-                    width: "100px",
-                    height: "1px",
-                    backgroundColor: "black",
-                    transform: "rotate(-16deg)",
-                    transformOrigin: "95% 16px",
-                  }}
-                ></div>
-              </div>
-            ) : (
-              <div>{exSeq.hold.hSeq}</div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  })}
-</div>
+                    {ExSeq.map((exSeq) => (
+                      <div key={exSeq.hatchIndex} style={{ display: "flex", flexDirection: "column" }}>
+                        {["deck", "hold"].map((section) => (
+                          exSeq[section] !== null && (
+                            <div
+                              key={section}
+                              onContextMenu={(e) => {
+                                e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
+                                if (exSeq[section].seq !== null) {
+                                  setDeletingCell({ hatchIndex: exSeq.hatchIndex, section });
+                                }
+                              }}
+                              onClick={() => {
+                                if (exSeq.deck && exSeq.deck.seq !== null) {
+                                  handlePasteColor(exSeq.hatchIndex, "deck", "EX");
+                                }
+                              }}
+                            >
+                              <Tooltip
+                                open={deletingCell?.hatchIndex === exSeq.hatchIndex && deletingCell?.section === section}
+                                title={<button onClick={() => handleDeleteCell(exSeq.hatchIndex, section, "EX")}>Xóa</button>}
+                                placement="top"
+                                arrow
+                              >
+                                <div
+                                  style={{
+                                    width: "100px",
+                                    height: "30px",
+                                    border: "1.4px solid black",
+                                    backgroundColor: exSeq[section].seq !== null ? exSeq[section].equColor || "white" : "transparent",
+                                    cursor: exSeq[section]?.lock ? "pointer" : "not-allowed",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    fontSize: "16px",
+                                    fontWeight: "bold",
+                                  }}
+                                  onClick={() => {
+                                    if (exSeq[section].seq !== null) {
+                                      setDeletingCell({ hatchIndex: exSeq.hatchIndex, section });
+                                    }
+                                  }}
+                                >
+                                  {exSeq[section].seq === null ? (
+                                    <div style={{ width: "100px", height: "30px" }}>
+                                      <div style={{ width: "100px", height: "1px", backgroundColor: "black", transform: "rotate(16deg)", transformOrigin: "2px -1px" }}></div>
+                                      <div style={{ width: "100px", height: "1px", backgroundColor: "black", transform: "rotate(-16deg)", transformOrigin: "95% 16px" }}></div>
+                                    </div>
+                                  ) : (
+                                    <div>{exSeq[section].hatchSeq}</div>
+                                  )}
+                                </div>
+                              </Tooltip>
+                            </div>
+                          )
+                        ))}
+                      </div>
+                    ))}
+                  </div>
 
                 </div>
               </div>
@@ -1091,14 +1058,15 @@ console.log(response.data);
             }}
           >
             <div>
-            <Cbutton 
-            // onClick={handleSetSequence}
-            >THIẾT LẬP TRÌNH TỰ</Cbutton>
+              <Cbutton
+                onClick={handleSetSequence}
+              >THIẾT LẬP TRÌNH TỰ</Cbutton>
             </div>
             <div>
-              <Cbutton 
-              // onClick={handleSaveChanges}
-              >Lưu thay đổi</Cbutton>
+              <Cbutton onClick={handleSaveChanges} disabled={isSaving}>
+                {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
+              </Cbutton>
+
             </div>
 
             <div
@@ -1124,7 +1092,7 @@ console.log(response.data);
                     border: selectedColor === item.color ? "2px solid black" : "none",
                   }}
                   onClick={() => handleSelectColor(item.color, item.equNo)}
-                  // onChange={() => setEquNo(item.equNo)}
+                // onChange={() => setEquNo(item.equNo)}
                 >
                   {item.equNo}
                 </div>
