@@ -66,6 +66,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const menuBreadcrumbMap = useMemo(
     () => [
       {
+        menu: "/sa",
+        moduleName: t("systemAdministrators"),
+        category: "",
+        subCategoryName: "",
+      },
+      {
         menu: "/sa/quan_tri_he_thong/nguoi_dung",
         moduleName: t("systemAdministrators"),
         category: "",

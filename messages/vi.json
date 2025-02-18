@@ -4759,7 +4759,10 @@
     "delete": "Xóa",
     "chooseCate": "Chọn phân hệ",
     "search": "Tìm kiếm...",
-    "successUpdate": "Cập nhật dữ liệu thành công!"
+    "successUpdate": "Cập nhật dữ liệu thành công!",
+    "updateFailed": "Cập nhật dữ liệu thất bại!",
+    "noChangesToSave": "Không có thay đổi nào để lưu",
+    "savingMenu": "Lưu thay đổi"
   },
   "BlockGrading": {
     "block": "Block",

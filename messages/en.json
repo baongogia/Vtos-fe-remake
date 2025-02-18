@@ -4680,7 +4680,10 @@
     "delete": "Delete",
     "chooseCate": "Choose category",
     "search": "Search...",
-    "successUpdate": "Data updated successfully!"
+    "successUpdate": "Data updated successfully!",
+    "noChangesToSave": "No changes to save",
+    "updateFailed": "Data updated failed!",
+    "savingMenu": "Saving changes..."
   },
   "MainScreen": {
     "vesselCode": "Vessel Code",
