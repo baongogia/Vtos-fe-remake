@@ -3770,7 +3770,8 @@
     "updateOk": "Data updated successfully",
     "updateFailed": "Data updated failed!",
     "noChange": "No changes to save",
-    "loadSuccess": "Data loaded successfully."
+    "loadSuccess": "Data loaded successfully.",
+    "savingSystem": "Saving permissions..."
   },
   "SiderBerth": {
     "terminals_list": "Terminals List",

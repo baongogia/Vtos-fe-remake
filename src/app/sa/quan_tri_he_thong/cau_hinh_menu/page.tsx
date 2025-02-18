@@ -85,7 +85,9 @@ function MenuConfiguration() {
               >
                 {params.value}
                 <span
-                  className={`${params.data.isExpanded ? "open" : "closed"}`}
+                  className={`${
+                    params.data.isExpanded ? "openMenu" : "closed"
+                  }`}
                   style={{
                     marginLeft: "4px",
                     marginBottom: "2px",
