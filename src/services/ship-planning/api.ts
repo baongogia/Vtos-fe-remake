@@ -329,6 +329,10 @@ export const updateListOrder = (data: dtoImExSeq) => {
   return api.put(`/v1/shipPlanning/gan-cau`, data);
 };
 
+export const deleteListOrder = (data: dtoImExSeq) => {
+  return api.put(`/v1/shipPlanning/delete-gan-cau`, { data });
+};
+
 // Lưu sequence kế hoạch dỡ
 export const updateSeq = (data: any) => {
   const url = `/v1/shipPlanning/inbound-sequence`;
