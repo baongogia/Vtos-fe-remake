@@ -22,7 +22,7 @@ import {
 import { Col, message, Popconfirm, Radio, Row } from "antd";
 import { RadioChangeEvent } from "antd/lib";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { FaPencilAlt } from "react-icons/fa";
 import { FcUnlock } from "react-icons/fc";
 import { PiRectangleDashedDuotone } from "react-icons/pi";
@@ -31,6 +31,7 @@ import { TiDelete } from "react-icons/ti";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { debounce } from "lodash";
 
 interface SavedData {
   cBay: string;
@@ -547,13 +548,13 @@ function ShipDesign() {
       }
     });
 
-    console.log("Bays to add:", baysToAdd);
-    console.log("Bays to update:", baysToUpdate);
-    // localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
-    console.log(changedBayIds);
-    console.log("Added Bays:", addedBays);
-    console.log("Edited Bays:", editedBays);
-    console.log("Deleted Bays:", deletedBays);
+    // console.log("Bays to add:", baysToAdd);
+    // console.log("Bays to update:", baysToUpdate);
+    // // localStorage.setItem("ship-design-main", JSON.stringify(allBayData));
+    // console.log(changedBayIds);
+    // console.log("Added Bays:", addedBays);
+    // console.log("Edited Bays:", editedBays);
+    // console.log("Deleted Bays:", deletedBays);
 
     // Tìm các bay bị thiếu dựa trên dữ liệu ban đầu
     const findMissingBayAmounts = (): string[] => {
@@ -1108,66 +1109,82 @@ function ShipDesign() {
       });
     };
   }, []);
+  const debouncedInputChange = useCallback(
+    debounce((value: string, field: "maxHoldTier" | "hatchAmount") => {
+      const parsedValue = parseInt(value, 10);
+      if (!isNaN(parsedValue)) {
+        if (field === "maxHoldTier") {
+          setHamTier(parsedValue);
+        } else {
+          setSoKhoang(parsedValue);
+        }
+
+        // Update dataBay
+        setDataBay((prevDataBay) =>
+          prevDataBay.map((bayItem) =>
+            bayItem.bayAmount === selectedBay
+              ? {
+                  ...bayItem,
+                  [field]: parsedValue,
+                }
+              : bayItem
+          )
+        );
+
+        // Handle addedBays and editedBays updates
+        const bayItem = dataBay.find((bay) => bay.bayAmount === selectedBay);
+        if (bayItem) {
+          if (bayItem.uniqueKey) {
+            setAddedBays((prev) =>
+              prev.map((addedBay) =>
+                addedBay.uniqueKey === bayItem.uniqueKey
+                  ? {
+                      ...addedBay,
+                      [field]: parsedValue,
+                    }
+                  : addedBay
+              )
+            );
+          } else {
+            setEditedBays((prev) =>
+              prev.some((editBay) => editBay.bayAmount === selectedBay)
+                ? prev.map((editBay) =>
+                    editBay.bayAmount === selectedBay
+                      ? {
+                          ...editBay,
+                          [field]: parsedValue,
+                        }
+                      : editBay
+                  )
+                : [
+                    ...prev,
+                    {
+                      ...bayItem,
+                      [field]: parsedValue,
+                    },
+                  ]
+            );
+          }
+        }
+      }
+    }, 500), // 500ms delay
+    [
+      selectedBay,
+      dataBay,
+      setAddedBays,
+      setEditedBays,
+      setDataBay,
+      setHamTier,
+      setSoKhoang,
+    ]
+  );
+
+  // Modify the handleInputChange function
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     field: "maxHoldTier" | "hatchAmount"
   ) => {
-    const value = parseInt(e.target.value, 10);
-    if (!isNaN(value)) {
-      if (field === "maxHoldTier") {
-        setHamTier(value);
-      } else {
-        setSoKhoang(value);
-      }
-
-      // Cập nhật trực tiếp vào dataBay
-      setDataBay((prevDataBay) =>
-        prevDataBay.map((bayItem) =>
-          bayItem.bayAmount === selectedBay
-            ? {
-                ...bayItem,
-                [field]: value, // Cập nhật hamTier hoặc soKhoang
-              }
-            : bayItem
-        )
-      );
-
-      // Phân loại hành động: setAddedBays hoặc setEditedBays
-      const bayItem = dataBay.find((bay) => bay.bayAmount === selectedBay);
-      if (bayItem) {
-        if (bayItem.uniqueKey) {
-          setAddedBays((prev) =>
-            prev.map((addedBay) =>
-              addedBay.uniqueKey === bayItem.uniqueKey
-                ? {
-                    ...addedBay,
-                    [field]: value, // Cập nhật giá trị tương ứng
-                  }
-                : addedBay
-            )
-          );
-        } else {
-          setEditedBays((prev) =>
-            prev.some((editBay) => editBay.bayAmount === selectedBay)
-              ? prev.map((editBay) =>
-                  editBay.bayAmount === selectedBay
-                    ? {
-                        ...editBay,
-                        [field]: value, // Cập nhật giá trị
-                      }
-                    : editBay
-                )
-              : [
-                  ...prev,
-                  {
-                    ...bayItem,
-                    [field]: value, // Thêm mục mới vào editedBays
-                  },
-                ]
-          );
-        }
-      }
-    }
+    debouncedInputChange(e.target.value, field);
   };
 
   const handleInputKeyDown = (
