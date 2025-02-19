@@ -1349,6 +1349,8 @@ function ShipDesign() {
     setDataBay((prevDataBay) =>
       prevDataBay.filter((bayItem) => bayItem.bayAmount !== bayToDelete)
     );
+    setSoKhoang(null)
+    setHamTier(null)
 
     if (deletedBay) {
       setDeletedBays((prev) => [...prev, deletedBay.id]); // Lưu vào danh sách các mục đã xóa
