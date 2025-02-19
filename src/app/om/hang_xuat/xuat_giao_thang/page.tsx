@@ -92,7 +92,15 @@ const DirectDelivery: React.FC = () => {
     },
     []
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Handle ship selection and update shipKey
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });

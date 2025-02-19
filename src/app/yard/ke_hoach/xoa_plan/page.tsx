@@ -41,7 +41,15 @@ const DeletePlan: React.FC = () => {
     setValue(e.target.value);
   };
 
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const [columnDefs] = useState<ColDef[]>([
     { field: "ship", headerName: t("ship"), editable: true },
     { field: "block", headerName: t("block"), editable: true },
@@ -52,7 +60,6 @@ const DeletePlan: React.FC = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -68,19 +75,38 @@ const DeletePlan: React.FC = () => {
               form={form}
               // layout="inline"
             >
-              <Row gutter={12} className="filter-area" style={{ width: "100%", display: "flex", gap: "12px" }}>
+              <Row
+                gutter={12}
+                className="filter-area"
+                style={{ width: "100%", display: "flex", gap: "12px" }}
+              >
                 <Col className="gutter-row" style={{ width: "21%" }}>
                   <div className="vessel-schedule">
                     <h4>{t("vesselSchedule")}</h4>
                     <Form.Item name="vesselSchedule">
-                      <Radio.Group onChange={onChangeRadio} value={value} className="radioGroup" defaultValue="beforeExit">
-                        <CRadio className="radioFirst" value={"beforeExit"}>{t("beforeExit")}</CRadio>
+                      <Radio.Group
+                        onChange={onChangeRadio}
+                        value={value}
+                        className="radioGroup"
+                        defaultValue="beforeExit"
+                      >
+                        <CRadio className="radioFirst" value={"beforeExit"}>
+                          {t("beforeExit")}
+                        </CRadio>
                         <CRadio value={"afterExit"}>{t("afterExit")}</CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </div>
                 </Col>
-                <div className="stack-infor" style={{ display: "flex", flexDirection: "column", gap: "12px", width: "78%" }}>
+                <div
+                  className="stack-infor"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
+                    width: "78%",
+                  }}
+                >
                   <h4>{t("cancelCondition")}</h4>
                   <div style={{ display: "flex", gap: "12px" }}>
                     <Col className="select-field">
@@ -150,7 +176,7 @@ const DeletePlan: React.FC = () => {
                             width: "100%",
                             height: "36px",
                           }}
-                        // onClick={() => fetchDataCus(searchTerm)}
+                          // onClick={() => fetchDataCus(searchTerm)}
                         >
                           <TiCancel size={20} />
                           {t("deletePlan")}
@@ -165,7 +191,13 @@ const DeletePlan: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
@@ -184,4 +216,3 @@ const DeletePlan: React.FC = () => {
 };
 
 export default DeletePlan;
-

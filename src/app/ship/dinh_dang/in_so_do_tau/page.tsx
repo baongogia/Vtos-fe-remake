@@ -61,6 +61,17 @@ function PrintShipPlan() {
     };
   }, []);
 
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
   return (
     <>
       <Row>
@@ -129,7 +140,7 @@ function PrintShipPlan() {
           </div>
         </Col>
       </Row>
-      <div style={{ display:"none" }}>
+      <div style={{ display: "none" }}>
         <BayContainerPrint ref={componentRef} />
       </div>
     </>

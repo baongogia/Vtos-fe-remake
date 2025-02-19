@@ -30,24 +30,24 @@ export interface CraneWork {
   direction: string; // Hướng
   shipPosition: string; // Vị trí tàu
   fullEmpty: string; // F/E
-  loadingPort: string; // Cảng xếp 
+  loadingPort: string; // Cảng xếp
   dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích 
+  destinationPort: string; // Cảng đích
   sizeIso: number; // Kích thước ISO
   operator: string; // Hãng khai thác
   workType: string; //Loại công việc
-  workStatus: string; // Tình trạng công việc 
-  startDate: string; // Ngày bắt đầu 
-  completionDate: string; // Ngày hoàn tất 
-  equipment: string; // Thiết bị 
-  tractorTruckTitle: string; // Xe đầu kéo 
+  workStatus: string; // Tình trạng công việc
+  startDate: string; // Ngày bắt đầu
+  completionDate: string; // Ngày hoàn tất
+  equipment: string; // Thiết bị
+  tractorTruckTitle: string; // Xe đầu kéo
   note: string; // Ghi chú
-  solution: string; // Phương án 
+  solution: string; // Phương án
   exportSolution: string; // Phương án ra
-  sealNumber: string; // Số niêm chì 
+  sealNumber: string; // Số niêm chì
   sealNumber1: string; // Số niêm chì 1
   sealNumber2: string; // Số niêm chì 2
-  transferPort: string; // Cảng chuyển 
+  transferPort: string; // Cảng chuyển
   ctnCondition: string; // Điều kiện container
   weight: string; // Trọng lượng
 }
@@ -94,16 +94,19 @@ const CraneWork: React.FC = () => {
       weight: `${500 + index * 100} KG`, // Trọng lượng
     }))
   );
-  
+
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
     { field: "screen", headerName: t("screen"), editable: false },
-    { field: "updateAt", headerName: t("updateAt"), editable: false,
+    {
+      field: "updateAt",
+      headerName: t("updateAt"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
+    },
     { field: "changeBy", headerName: t("changeBy"), editable: false },
     { field: "operation", headerName: t("operation"), editable: false },
     { field: "ship", headerName: t("ship"), editable: false },
@@ -116,28 +119,46 @@ const CraneWork: React.FC = () => {
     { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
     { field: "loadingPort", headerName: t("loadingPort"), editable: false },
     { field: "dischargePort", headerName: t("dischargePort"), editable: false },
-    { field: "destinationPort", headerName: t("destinationPort"), editable: false },
+    {
+      field: "destinationPort",
+      headerName: t("destinationPort"),
+      editable: false,
+    },
     { field: "sizeIso", headerName: t("sizeIso"), editable: false },
     { field: "operator", headerName: t("operator"), editable: false },
     { field: "workType", headerName: t("workType"), editable: false },
     { field: "workStatus", headerName: t("workStatus"), editable: false },
-    { field: "startDate", headerName: t("startDate"), editable: false,
+    {
+      field: "startDate",
+      headerName: t("startDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
-    { field: "completionDate", headerName: t("completionDate"), editable: false,
+    },
+    {
+      field: "completionDate",
+      headerName: t("completionDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
+    },
     { field: "equipment", headerName: t("equipment"), editable: false },
-    { field: "tractorTruckTitle", headerName: t("tractorTruckTitle"), editable: false },
+    {
+      field: "tractorTruckTitle",
+      headerName: t("tractorTruckTitle"),
+      editable: false,
+    },
     { field: "note", headerName: t("note"), editable: false },
     { field: "solution", headerName: t("solution"), editable: false },
-    { field: "exportSolution", headerName: t("exportSolution"), editable: false },
+    {
+      field: "exportSolution",
+      headerName: t("exportSolution"),
+      editable: false,
+    },
     { field: "sealNumber", headerName: t("sealNumber"), editable: false },
     { field: "sealNumber1", headerName: t("sealNumber1"), editable: false },
     { field: "sealNumber2", headerName: t("sealNumber2"), editable: false },
@@ -145,12 +166,21 @@ const CraneWork: React.FC = () => {
     { field: "ctnCondition", headerName: t("ctnCondition"), editable: false },
     { field: "weight", headerName: t("weight"), editable: false },
   ]);
-    
+
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -162,10 +192,7 @@ const CraneWork: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              layout="vertical"
-            >
+            <Form form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "31%" }}>
                   <Form.Item name="vslVoy">
@@ -174,7 +201,10 @@ const CraneWork: React.FC = () => {
                 </div>
                 <div style={{ width: "31%" }}>
                   <Form.Item name="filterDateRange">
-                    <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      className="input-field"
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ width: "31%" }}>
@@ -195,21 +225,27 @@ const CraneWork: React.FC = () => {
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
-                        width: "100%"
+                        width: "100%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
                       {t("query")}
                     </Button>
                   </Form.Item>
-                  </div>
+                </div>
               </div>
             </Form>
           </>
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
@@ -228,4 +264,3 @@ const CraneWork: React.FC = () => {
 };
 
 export default CraneWork;
-

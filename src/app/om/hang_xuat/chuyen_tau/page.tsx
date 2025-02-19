@@ -3,7 +3,7 @@
 import { Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
 import CancelVesselTransfer from "./CancelVesselTransfer";
 import ChargeEmptyContainer from "./ChargeEmptyContainer";
 import TemporaryImportForReExport from "./TemporaryImport";
@@ -31,6 +31,15 @@ const VesselTransfer: React.FC = () => {
       children: <TemporaryImportForReExport />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <div style={{ backgroundColor: "white", height: 150 }} className="">
       <Tabs

@@ -73,7 +73,15 @@ const YardOperationChange: React.FC = () => {
   const [equipmentOptions1, setEquipmentOptions1] = useState<string[]>([]);
   const [equipmentOptions2, setEquipmentOptions2] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);

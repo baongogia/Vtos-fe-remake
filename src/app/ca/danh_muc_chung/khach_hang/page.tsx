@@ -8,6 +8,7 @@ import Agency from "./Agency";
 import Shipper from "./Shipper";
 import { useTranslations } from "next-intl";
 import LayoutContent from "@/components/layoutContent";
+import { useEffect } from "react";
 const Customer = () => {
   const t = useTranslations("Custommer");
   const items: TabsProps["items"] = [
@@ -39,7 +40,15 @@ const Customer = () => {
       ),
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <LayoutContent
       layoutType={1}

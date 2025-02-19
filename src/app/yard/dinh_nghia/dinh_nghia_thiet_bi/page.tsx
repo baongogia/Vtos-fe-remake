@@ -87,7 +87,15 @@ export default function EquipmetDefine() {
       });
     }
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const onSave = async (data: any) => {
     try {
       if (!selectedGroup) {

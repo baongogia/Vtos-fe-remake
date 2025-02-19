@@ -70,7 +70,7 @@ function PrintPlan() {
          .modal-cell {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-    
+
     // Đảm bảo background color được in
     &[style*="background-color"] {
       -webkit-print-color-adjust: exact !important;
@@ -79,7 +79,7 @@ function PrintPlan() {
       forced-color-adjust: none !important;
     }
   }
-        
+
         /* Thêm CSS cho đường chéo khi in */
       .diagonal-line {
         position: absolute !important;
@@ -117,6 +117,15 @@ function PrintPlan() {
   useEffect(() => {
     fetchDataFilter();
   }, [shipData?.shipKey]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // State quản lý checkbox
   const [checkboxStates, setCheckboxStates] = useState<
     Record<CheckboxKey, boolean>

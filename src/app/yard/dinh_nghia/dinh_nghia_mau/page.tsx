@@ -2,7 +2,7 @@
 import LayoutContent from "@/components/layoutContent";
 import { Tabs, TabsProps } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
 import Vessel from "./Vessel";
 import Opr from "./Opr";
 import Cargotype from "./CargoType";
@@ -60,6 +60,15 @@ export default function ColorDefine() {
       children: <Fpod />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <>
       <LayoutContent

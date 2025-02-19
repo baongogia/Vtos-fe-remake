@@ -18,11 +18,11 @@ import moment from "moment";
 export interface ContainerWarning {
   ctnNo: string; // Số ctn
   operation: string; // Thao tác
-  changeDate: string; // Ngày thay đổi 
-  changedBy: string; // Người thay đổi 
+  changeDate: string; // Ngày thay đổi
+  changedBy: string; // Người thay đổi
   operator: string; // Hãng khai thác
   fullEmpty: string; // F/E
-  expirationDate: string; // Ngày hết hiệu lực 
+  expirationDate: string; // Ngày hết hiệu lực
   warningContent: string; // Nội dung cảnh cáo
 }
 
@@ -43,34 +43,52 @@ const ContainerWarning: React.FC = () => {
       warningContent: `Warning content ${index + 1}`, // Nội dung cảnh cáo
     }))
   );
-  
+
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
     { field: "operation", headerName: t("operation"), editable: false },
-    { field: "changeDate", headerName: t("changeDate"), editable: false,
+    {
+      field: "changeDate",
+      headerName: t("changeDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
+    },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
     { field: "operator", headerName: t("operator"), editable: false },
     { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
-    { field: "expirationDate", headerName: t("expirationDate"), editable: false,
+    {
+      field: "expirationDate",
+      headerName: t("expirationDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
-    { field: "warningContent", headerName: t("warningContent"), editable: false },
+    },
+    {
+      field: "warningContent",
+      headerName: t("warningContent"),
+      editable: false,
+    },
   ]);
-  
-    
+
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -82,13 +100,10 @@ const ContainerWarning: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              layout="vertical"
-            >
+            <Form form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "46%" }}>
-                <Form.Item name="cntrNo">
+                  <Form.Item name="cntrNo">
                     <CInputLabel label={t("ctnNo")} />
                   </Form.Item>
                 </div>
@@ -98,7 +113,7 @@ const ContainerWarning: React.FC = () => {
                       isAll
                       placeholder={t("operator")}
                       style={{ width: "100%", height: "36px" }}
-                    />                  
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ display: "flex", justifyContent: "end" }}>
@@ -114,21 +129,27 @@ const ContainerWarning: React.FC = () => {
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
-                        width: "100%"
+                        width: "100%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
                       {t("query")}
                     </Button>
                   </Form.Item>
-                  </div>
+                </div>
               </div>
             </Form>
           </>
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent

@@ -42,7 +42,15 @@ function OperatorChange() {
   const gridRef = useRef<AgGridReact>(null);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const fetchOperator = useCallback(async () => {
     const oprCd = await getOPR();
     const options = oprCd.data.data

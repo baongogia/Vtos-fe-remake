@@ -1,6 +1,7 @@
+"use client";
 import LayoutContent from "@/components/layoutContent";
 import { Tabs } from "antd";
-import React from "react";
+import React, { useEffect } from "react";
 import Waiting from "./Waiting";
 import Complete from "./Complete";
 import { TabsProps } from "antd/lib";
@@ -24,6 +25,15 @@ export default function ShiftingInYard() {
       children: <Complete />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <LayoutContent
       layoutType={1}

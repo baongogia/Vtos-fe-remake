@@ -15,6 +15,7 @@ import PortOfDelivery from "./PortOfDelivery";
 import PowerFailureStatus from "./PowerFailureStatus";
 import ProductionShift from "./productionShift";
 import SanitaryReviewStatus from "./ReviewStatus";
+import { useEffect } from "react";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -88,6 +89,15 @@ function SharedDirectory() {
       children: <PortOfDelivery />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <>
       <LayoutContent

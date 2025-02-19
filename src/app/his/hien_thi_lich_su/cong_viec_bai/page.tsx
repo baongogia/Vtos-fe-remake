@@ -19,12 +19,12 @@ import moment from "moment";
 export interface YardWork {
   ctnNo: string; // Số ctn
   changedAt: string; // thay đổi tại
-  changeDate: string; // Ngày thay đổi 
-  changedBy: string; // Người thay đổi 
+  changeDate: string; // Ngày thay đổi
+  changedBy: string; // Người thay đổi
   operation: string; // Thao tác
   shipYearVoy: string; // Tàu/Năm/Chuyến
   tripNX: string; // Chuyến nhập / xuất
-  workType: string; // Loại công việc 
+  workType: string; // Loại công việc
   operator: string; // Hãng khai thác
   direction: string; // Hướng
   sizeIso: number; // Kích thước ISO
@@ -33,8 +33,8 @@ export interface YardWork {
   weight: string; // Trọng lượng
   dischargePort: string; // Cảng dỡ
   destinationPort: string; // Cảng đích
-  solution: string; // Phương án 
-  deliveryMethod: string; // Phương thức giao nhận 
+  solution: string; // Phương án
+  deliveryMethod: string; // Phương thức giao nhận
   note: string; // Ghi chú
   oogTop: string; // OOG Trên
   oogLeft: string; // OOG Trái
@@ -45,12 +45,12 @@ export interface YardWork {
   commandNo: string; // Số lệnh
   yardCrane: string; // Cẩu bãi
   vesselCrane: string; // Cẩu tàu
-  loadingPort: string; // Cảng xếp 
+  loadingPort: string; // Cảng xếp
   yardPosition: string; // Vị trí bãi
   dtttCode: string; // Mã DTTT
   httt: string; // HTTT
   trailer: string; // Xe kéo
-  remark: string; // Nhận xét 
+  remark: string; // Nhận xét
 }
 
 const YardWork: React.FC = () => {
@@ -93,19 +93,22 @@ const YardWork: React.FC = () => {
       dtttCode: `DTTT${index + 1}`, // Mã DTTT
       httt: "HTTT Example", // HTTT
       trailer: `Trailer ${index + 1}`, // Xe kéo
-      remark: "Remark Example" // Nhận xét
+      remark: "Remark Example", // Nhận xét
     }))
   );
-  
+
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
     { field: "changedAt", headerName: t("changedAt"), editable: false },
-    { field: "changeDate", headerName: t("changeDate"), editable: false,
+    {
+      field: "changeDate",
+      headerName: t("changeDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
+    },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
     { field: "operation", headerName: t("operation"), editable: false },
     { field: "shipYearVoy", headerName: t("shipYearVoy"), editable: false },
@@ -118,9 +121,17 @@ const YardWork: React.FC = () => {
     { field: "workStatus", headerName: t("workStatus"), editable: false },
     { field: "weight", headerName: t("weight"), editable: false },
     { field: "dischargePort", headerName: t("dischargePort"), editable: false },
-    { field: "destinationPort", headerName: t("destinationPort"), editable: false },
+    {
+      field: "destinationPort",
+      headerName: t("destinationPort"),
+      editable: false,
+    },
     { field: "solution", headerName: t("solution"), editable: false },
-    { field: "deliveryMethod", headerName: t("deliveryMethod"), editable: false },
+    {
+      field: "deliveryMethod",
+      headerName: t("deliveryMethod"),
+      editable: false,
+    },
     { field: "note", headerName: t("note"), editable: false },
     { field: "oogTop", headerName: t("oogTop"), editable: false },
     { field: "oogLeft", headerName: t("oogLeft"), editable: false },
@@ -136,15 +147,23 @@ const YardWork: React.FC = () => {
     { field: "dtttCode", headerName: t("dtttCode"), editable: false },
     { field: "httt", headerName: t("httt"), editable: false },
     { field: "trailer", headerName: t("trailer"), editable: false },
-    { field: "remark", headerName: t("remark"), editable: false }
+    { field: "remark", headerName: t("remark"), editable: false },
   ]);
-  
-    
+
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -156,10 +175,7 @@ const YardWork: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              layout="vertical"
-            >
+            <Form form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "31%" }}>
                   <Form.Item name="vslVoy">
@@ -168,7 +184,10 @@ const YardWork: React.FC = () => {
                 </div>
                 <div style={{ width: "31%" }}>
                   <Form.Item name="filterDateRange">
-                    <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      className="input-field"
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ width: "31%" }}>
@@ -189,21 +208,27 @@ const YardWork: React.FC = () => {
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
-                        width: "100%"
+                        width: "100%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
                       {t("query")}
                     </Button>
                   </Form.Item>
-                  </div>
+                </div>
               </div>
             </Form>
           </>
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent

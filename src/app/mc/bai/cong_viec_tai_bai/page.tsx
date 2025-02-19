@@ -89,7 +89,15 @@ const YardJob: React.FC = () => {
   const handleYardEdit = useCallback(() => {
     setIsYardEditModalVisible(true);
   }, []);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const onRowSelect = async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
     console.log("Selected Rows:", selectedRows);

@@ -18,33 +18,33 @@ import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 export interface DisplaynDownloadHistory {
   ctnNo: string; // Số ctn
   changedAt: string; // thay đổi tại
-  changedBy: string; // Người thay đổi 
+  changedBy: string; // Người thay đổi
   operation: string; // Thao tác
-  confirm: string; // Xác nhận 
-  contractNum: string; // Số hợp đồng 
+  confirm: string; // Xác nhận
+  contractNum: string; // Số hợp đồng
   operator: string; // Hãng khai thác
   direction: string; // Hướng
   size: number; // Kích cỡ nội bộ
   fullEmpty: string; // F/E
-  blNum: string; // Số vận đơn 
+  blNum: string; // Số vận đơn
   bookingNo: string; // Số booking
-  cargoOwner: string; // Chủ hàng 
-  cargoType: string; // Loại hàng 
-  cargo: string; // Hàng hóa 
-  shipCode: string; // Mã tàu 
-  solution: string; // Phương án 
-  method: string; // Phương thức 
-  weight: string; // Trọng lượng 
+  cargoOwner: string; // Chủ hàng
+  cargoType: string; // Loại hàng
+  cargo: string; // Hàng hóa
+  shipCode: string; // Mã tàu
+  solution: string; // Phương án
+  method: string; // Phương thức
+  weight: string; // Trọng lượng
   vgm: boolean;
-  sealNumber: string; // Số niêm chì 
+  sealNumber: string; // Số niêm chì
   sealNumber1: string; // Số niêm chì 1
   sealNumber2: string; // Số niêm chì 2
-  loadingPort: string; // Cảng xếp 
+  loadingPort: string; // Cảng xếp
   dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích 
-  domesticOrForeign: string; // Hàng nội/ngoại 
-  transferPort: string; // Cảng chuyển 
-  deliveryPort: string; // Cảng giao nhận 
+  destinationPort: string; // Cảng đích
+  domesticOrForeign: string; // Hàng nội/ngoại
+  transferPort: string; // Cảng chuyển
+  deliveryPort: string; // Cảng giao nhận
   temperature: string; // Nhiệt độ
   ventilation: string; // Hệ thống thông khí
   class: string;
@@ -132,8 +132,16 @@ const DisplaynDownloadHistory: React.FC = () => {
     { field: "sealNumber2", headerName: t("sealNumber2"), editable: false },
     { field: "loadingPort", headerName: t("loadingPort"), editable: false },
     { field: "dischargePort", headerName: t("dischargePort"), editable: false },
-    { field: "destinationPort", headerName: t("destinationPort"), editable: false },
-    { field: "domesticOrForeign", headerName: t("domesticOrForeign"), editable: false },
+    {
+      field: "destinationPort",
+      headerName: t("destinationPort"),
+      editable: false,
+    },
+    {
+      field: "domesticOrForeign",
+      headerName: t("domesticOrForeign"),
+      editable: false,
+    },
     { field: "transferPort", headerName: t("transferPort"), editable: false },
     { field: "deliveryPort", headerName: t("deliveryPort"), editable: false },
     { field: "temperature", headerName: t("temperature"), editable: false },
@@ -148,10 +156,20 @@ const DisplaynDownloadHistory: React.FC = () => {
     { field: "note", headerName: t("note"), editable: false },
   ]);
 
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -163,14 +181,14 @@ const DisplaynDownloadHistory: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              layout="vertical"
-            >
+            <Form form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "31%" }}>
                   <Form.Item name="filterDateRange">
-                    <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      className="input-field"
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ width: "15%" }}>
@@ -209,7 +227,7 @@ const DisplaynDownloadHistory: React.FC = () => {
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
-                        width: "100%"
+                        width: "100%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
@@ -223,7 +241,13 @@ const DisplaynDownloadHistory: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
@@ -232,7 +256,7 @@ const DisplaynDownloadHistory: React.FC = () => {
               // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-            // columnFlex={1}
+              // columnFlex={1}
             />
           </>
         }

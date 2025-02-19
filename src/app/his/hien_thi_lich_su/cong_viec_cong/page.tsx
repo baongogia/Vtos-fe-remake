@@ -19,8 +19,8 @@ import moment from "moment";
 export interface GateWork {
   ctnNo: string; // Số ctn
   changedAt: string; // thay đổi tại
-  changeDate: string; // Ngày thay đổi 
-  changedBy: string; // Người thay đổi 
+  changeDate: string; // Ngày thay đổi
+  changedBy: string; // Người thay đổi
   operation: string; // Thao tác
   ship: string; // Tàu
   imVoy: string; // Chuyến nhập
@@ -33,21 +33,21 @@ export interface GateWork {
   bookingNo: string; // Số booking
   commandNo: string; // Số lệnh
   vgm: boolean;
-  sealNumber: string; // Số niêm chì 
+  sealNumber: string; // Số niêm chì
   sealNumber1: string; // Số niêm chì 1
   sealNumber2: string; // Số niêm chì 2
-  loadingPort: string; // Cảng xếp 
+  loadingPort: string; // Cảng xếp
   dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích 
-  deliverySolution: string; // Phương án giao nhận 
-  deliveryMethod: string; // Phương thức giao nhận 
-  cargoType: string; // Loại hàng 
-  cargo: string; // Hang hóa 
+  destinationPort: string; // Cảng đích
+  deliverySolution: string; // Phương án giao nhận
+  deliveryMethod: string; // Phương thức giao nhận
+  cargoType: string; // Loại hàng
+  cargo: string; // Hang hóa
   unNo: string; // UNNO
   temperature: string; // Nhiệt độ
   ventilation: string; // Hệ thống thông khí
   dvt: string; // ĐVT
-  domesticOrForeign: string; // Hàng nội/ngoại 
+  domesticOrForeign: string; // Hàng nội/ngoại
   note: string; // Ghi chú
   oogTop: string; // OOG Trên
   oogLeft: string; // OOG Trái
@@ -55,37 +55,37 @@ export interface GateWork {
   oogBack: string; // OOG Sau
   oogFront: string; // OOG Trước
   deliveryPort: string; // Cảng giao nhận
-  portTransfer: string; // Chuyển cảng 
+  portTransfer: string; // Chuyển cảng
   ctnNo2: string; // Số ctn 2
   importDate: Date; // Ngày cập
   commandDate: Date; // Ngày lệnh
   expiryDate: Date; // Ngày hạn lệnh
   invNo: string; // Hóa đơn
-  dgCD: string; // Mã nguy hiểm 
-  emptyReturnLocation: string; // Nơi trả rỗng 
+  dgCD: string; // Mã nguy hiểm
+  emptyReturnLocation: string; // Nơi trả rỗng
   chkClear: string; // ChkClear
-  chkRepair: string; // ChkRepair 
-  electricityExpDate: string; // Hạn điện 
+  chkRepair: string; // ChkRepair
+  electricityExpDate: string; // Hạn điện
   inOutbound: string; // Vào/ra
   gateIn: string; // Cổng vào
   incomingVehicle: string; // Xe vào
-  gateOut: string; // Cổng ra 
-  entranceGate: string; // Xe ra 
-  device: string; // Phương tiện 
-  transportNo: string; // Số xe 
-  equNo: string; // Số thiết bị 
-  gateWorkType: string; // Loại công việc cổng 
-  httt: string; // HTTTT 
-  romoocNo: string; // Số rơ mooc 
-  pinCode: string; // Mã pin 
-  block: string; // Block 
-  bay: string; // Bay 
+  gateOut: string; // Cổng ra
+  entranceGate: string; // Xe ra
+  device: string; // Phương tiện
+  transportNo: string; // Số xe
+  equNo: string; // Số thiết bị
+  gateWorkType: string; // Loại công việc cổng
+  httt: string; // HTTTT
+  romoocNo: string; // Số rơ mooc
+  pinCode: string; // Mã pin
+  block: string; // Block
+  bay: string; // Bay
   row: string; // Row
   tier: string; // Tier
-  yardPosition: string; // Vị trí bãi 
+  yardPosition: string; // Vị trí bãi
   bargeCode: string; // Mã sà lan
   bargeYear: string; // Năm
-  bargeVoy: string; // Chuyến 
+  bargeVoy: string; // Chuyến
 }
 
 const GateWork: React.FC = () => {
@@ -166,16 +166,19 @@ const GateWork: React.FC = () => {
       bargeVoy: `Voy${index + 1}`, // Chuyến
     }))
   );
-  
+
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
     { field: "changedAt", headerName: t("changedAt"), editable: false },
-    { field: "changeDate", headerName: t("changeDate"), editable: false,
+    {
+      field: "changeDate",
+      headerName: t("changeDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
+    },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
     { field: "operation", headerName: t("operation"), editable: false },
     { field: "ship", headerName: t("ship"), editable: false },
@@ -194,16 +197,32 @@ const GateWork: React.FC = () => {
     { field: "sealNumber2", headerName: t("sealNumber2"), editable: false },
     { field: "loadingPort", headerName: t("loadingPort"), editable: false },
     { field: "dischargePort", headerName: t("dischargePort"), editable: false },
-    { field: "destinationPort", headerName: t("destinationPort"), editable: false },
-    { field: "deliverySolution", headerName: t("deliverySolution"), editable: false },
-    { field: "deliveryMethod", headerName: t("deliveryMethod"), editable: false },
+    {
+      field: "destinationPort",
+      headerName: t("destinationPort"),
+      editable: false,
+    },
+    {
+      field: "deliverySolution",
+      headerName: t("deliverySolution"),
+      editable: false,
+    },
+    {
+      field: "deliveryMethod",
+      headerName: t("deliveryMethod"),
+      editable: false,
+    },
     { field: "cargoType", headerName: t("cargoType"), editable: false },
     { field: "cargo", headerName: t("cargo"), editable: false },
     { field: "unNo", headerName: t("unNo"), editable: false },
     { field: "temperature", headerName: t("temperature"), editable: false },
     { field: "ventilation", headerName: t("ventilation"), editable: false },
     { field: "dvt", headerName: t("dvt"), editable: false },
-    { field: "domesticOrForeign", headerName: t("domesticOrForeign"), editable: false },
+    {
+      field: "domesticOrForeign",
+      headerName: t("domesticOrForeign"),
+      editable: false,
+    },
     { field: "note", headerName: t("note"), editable: false },
     { field: "oogTop", headerName: t("oogTop"), editable: false },
     { field: "oogLeft", headerName: t("oogLeft"), editable: false },
@@ -213,33 +232,50 @@ const GateWork: React.FC = () => {
     { field: "deliveryPort", headerName: t("deliveryPort"), editable: false },
     { field: "portTransfer", headerName: t("portTransfer"), editable: false },
     { field: "ctnNo2", headerName: t("ctnNo2"), editable: false },
-    { field: "importDate", headerName: t("importDate"), editable: false,
+    {
+      field: "importDate",
+      headerName: t("importDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
-    { field: "commandDate", headerName: t("commandDate"), editable: false,
+    },
+    {
+      field: "commandDate",
+      headerName: t("commandDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
       },
-     },
+    },
     { field: "expiryDate", headerName: t("expiryDate"), editable: false },
     { field: "invNo", headerName: t("invNo"), editable: false },
     { field: "dgCD", headerName: t("dgCD"), editable: false },
-    { field: "emptyReturnLocation", headerName: t("emptyReturnLocation"), editable: false },
+    {
+      field: "emptyReturnLocation",
+      headerName: t("emptyReturnLocation"),
+      editable: false,
+    },
     { field: "chkClear", headerName: t("chkClear"), editable: false },
     { field: "chkRepair", headerName: t("chkRepair"), editable: false },
-    { field: "electricityExpDate", headerName: t("electricityExpDate"), editable: false,
+    {
+      field: "electricityExpDate",
+      headerName: t("electricityExpDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
+    },
     { field: "inOutbound", headerName: t("inOutbound"), editable: false },
     { field: "gateIn", headerName: t("gateIn"), editable: false },
-    { field: "incomingVehicle", headerName: t("incomingVehicle"), editable: false },
+    {
+      field: "incomingVehicle",
+      headerName: t("incomingVehicle"),
+      editable: false,
+    },
     { field: "gateOut", headerName: t("gateOut"), editable: false },
     { field: "entranceGate", headerName: t("entranceGate"), editable: false },
     { field: "device", headerName: t("device"), editable: false },
@@ -258,12 +294,21 @@ const GateWork: React.FC = () => {
     { field: "bargeYear", headerName: t("bargeYear"), editable: false },
     { field: "bargeVoy", headerName: t("bargeVoy"), editable: false },
   ]);
-    
+
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -275,10 +320,7 @@ const GateWork: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              layout="vertical"
-            >
+            <Form form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "31%" }}>
                   <Form.Item name="vslVoy">
@@ -287,7 +329,10 @@ const GateWork: React.FC = () => {
                 </div>
                 <div style={{ width: "31%" }}>
                   <Form.Item name="filterDateRange">
-                    <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      className="input-field"
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ width: "31%" }}>
@@ -308,21 +353,27 @@ const GateWork: React.FC = () => {
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
-                        width: "100%"
+                        width: "100%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
                       {t("query")}
                     </Button>
                   </Form.Item>
-                  </div>
+                </div>
               </div>
             </Form>
           </>
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent

@@ -32,7 +32,15 @@ const ContainerInternalNote: React.FC = () => {
   const [selectedOrderType, setSelectedOrderType] = useState<"empty" | "cargo">(
     "empty"
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // API get dựa trên radio
   const fetchCntInEir = useCallback(
     async (cntrNo: string, eirNo: string) => {

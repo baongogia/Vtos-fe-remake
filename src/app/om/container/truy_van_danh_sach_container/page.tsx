@@ -210,7 +210,15 @@ const ContainerListQuery: React.FC = () => {
     },
     [mes, rowData]
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };

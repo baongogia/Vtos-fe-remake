@@ -1,6 +1,7 @@
+"use client";
 import LayoutContent from "@/components/layoutContent";
 import { Tabs } from "antd";
-import React from "react";
+import React, { useEffect } from "react";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import Assignment from "./Assignment";
@@ -24,6 +25,15 @@ export default function EquipmentAllocation() {
       children: <Print />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <LayoutContent
       layoutType={1}

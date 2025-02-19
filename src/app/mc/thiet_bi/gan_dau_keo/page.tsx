@@ -42,6 +42,15 @@ function TruckAllocation() {
   useEffect(() => {
     fetchData();
   }, []);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Define column definitions for each table
   // Define column definitions for each table using useMemo
   const tractorTruckColumnDefs: ColDef[] = useMemo(

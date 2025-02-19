@@ -105,7 +105,15 @@ const ContainerListChange: React.FC = () => {
   const [contProperty, setContPropertyCheckedValues] = useState<string[]>(
     defaultContPropertyCheckedValues
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Hàm xử lý khi giá trị thay đổi
   const handleCheckboxChange = (values: string[]) => {
     if (values.includes("All")) {

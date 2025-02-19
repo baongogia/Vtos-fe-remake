@@ -95,6 +95,15 @@ const TransitContainer: React.FC = () => {
   const [ownerOptions, setOwnerOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Handle selected rows
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
