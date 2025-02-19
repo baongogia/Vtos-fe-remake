@@ -3700,7 +3700,16 @@
     "detail": "Kế hoạch chi tiết Bay"
   },
   "ShipPlan": {
-    "open": "Mở"
+    "open": "Mở",
+    "shipCD": "Mã tàu",
+    "shipName": "Tên tàu",
+    "shipVoy": "Chuyến",
+    "shipYear": "Năm",
+    "shipKey": "Key Tàu",
+    "imVoy": "Chuyến nhập",
+    "exVoy": "Chuyến xuất",
+    "laneCD": "Dịch vụ nhập cảng",
+    "oprCD": "Hãng khai thác"
   },
   "SiderSystemAdmin": {
     "system_administrator": "Quản trị hệ thống",
@@ -4129,6 +4138,7 @@
     "weight_tons": "Khối lượng (Tấn)",
     "from": "Từ",
     "to": "Đến",
+    "vessel": "Tàu",
     "super_light": "Siêu nhẹ",
     "light": "Nhẹ",
     "medium": "Trung bình",

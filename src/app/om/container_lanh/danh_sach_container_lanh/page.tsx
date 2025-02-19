@@ -118,6 +118,15 @@ function ReeferList() {
       values.huongCam
     );
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "shipCD", headerName: t("shipNo"), editable: true },
@@ -293,7 +302,7 @@ function ReeferList() {
                     style={{ width: "100%", height: "36px" }}
                   />
                 </Form.Item>
-              </Col>  
+              </Col>
               <Col className="gutter-row" span={4}>
                 <Form.Item name="huongCam">
                   <Cselect

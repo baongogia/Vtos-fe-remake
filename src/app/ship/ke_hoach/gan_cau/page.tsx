@@ -9,7 +9,13 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { getBayHatch, getEquipment, getListOrder, getListQty, updateListOrder } from "@/services/ship-planning/api";
+import {
+  getBayHatch,
+  getEquipment,
+  getListOrder,
+  getListQty,
+  updateListOrder,
+} from "@/services/ship-planning/api";
 import { dtoImExQty } from "@/model/ship/ke-hoach/ListQty";
 import { toast } from "react-toastify";
 
@@ -32,7 +38,6 @@ interface TimeSlot {
   containers: ContainerBlock[];
 }
 
-
 const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
   <div
     style={{
@@ -49,7 +54,6 @@ const NumberBox: React.FC<NumberBoxProps> = ({ number1, number2, number3 }) => (
     <div>{number3}</div>
   </div>
 );
-
 
 function CraneAllocation() {
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
@@ -80,6 +84,15 @@ function CraneAllocation() {
       console.error("Error fetching equipment data:", error);
     }
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   const fetchBayHatch = async () => {
     try {
@@ -96,7 +109,10 @@ function CraneAllocation() {
   const fetchImExSeq = async () => {
     try {
       if (!shipData?.shipKey && !shipData?.shipCD) return;
-      const response = await getListOrder(shipData.shipKey || "", shipData.shipCD || "");
+      const response = await getListOrder(
+        shipData.shipKey || "",
+        shipData.shipCD || ""
+      );
       // setImExSeq(Data);
       setImSeq(response.data.IM);
       setFirstImSeq(response.data.IM);
@@ -110,7 +126,10 @@ function CraneAllocation() {
   const fetchImExQty = async () => {
     try {
       if (!shipData?.shipKey && !shipData?.shipCD) return;
-      const response = await getListQty(shipData.shipKey || "", shipData.shipCD || "");
+      const response = await getListQty(
+        shipData.shipKey || "",
+        shipData.shipCD || ""
+      );
       setImExQty(response.data);
       setImQty(response.data.IM);
       setExQty(response.data.EX);
@@ -131,8 +150,6 @@ function CraneAllocation() {
     fetchImExSeq();
     fetchImExQty();
   }, [shipData?.shipKey, shipData?.shipCD]);
-
-
 
   const onChange = (key: string) => {
     console.log(key);
@@ -161,13 +178,25 @@ function CraneAllocation() {
     {
       time: "19/11/2023 03:00",
       containers: [
-        { text: "IM(H): QC2 58 TEUs", color: "green", column: 5, rowSpan: 2, isNamHam: true, },
+        {
+          text: "IM(H): QC2 58 TEUs",
+          color: "green",
+          column: 5,
+          rowSpan: 2,
+          isNamHam: true,
+        },
       ],
     },
     {
       time: "19/11/2023 03:00",
       containers: [
-        { text: "IM(H): QC2 58 TEUs", color: "#128DBA", column: 4, rowSpan: 2, isNamHam: true, },
+        {
+          text: "IM(H): QC2 58 TEUs",
+          color: "#128DBA",
+          column: 4,
+          rowSpan: 2,
+          isNamHam: true,
+        },
       ],
     },
     {
@@ -179,7 +208,13 @@ function CraneAllocation() {
     {
       time: "19/11/2023 06:00",
       containers: [
-        { text: "IM(D): QC2 78 TEUs", color: "#5DC9EF", column: 6, rowSpan: 2, isNamHam: true, },
+        {
+          text: "IM(D): QC2 78 TEUs",
+          color: "#5DC9EF",
+          column: 6,
+          rowSpan: 2,
+          isNamHam: true,
+        },
       ],
     },
     {
@@ -202,23 +237,30 @@ function CraneAllocation() {
     },
   ];
 
-
   // Tìm số hàng DeckTier lớn nhất
-  const maxDeckTiers = Math.max(...bayHatchArrange.map(item => parseInt(item.deckTier, 10)));
+  const maxDeckTiers = Math.max(
+    ...bayHatchArrange.map((item) => parseInt(item.deckTier, 10))
+  );
 
   // Tìm số hàng HoldTier lớn nhất
-  const maxHoldTiers = Math.max(...bayHatchArrange.map(item => parseInt(item.holdTier, 10)));
+  const maxHoldTiers = Math.max(
+    ...bayHatchArrange.map((item) => parseInt(item.holdTier, 10))
+  );
 
   // Set color cho SQE
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedEquNo, setSelectedEquNo] = useState<string | null>(null);
-  const [colorSequence, setColorSequence] = useState<Record<string, Record<number, number>>>({});
+  const [colorSequence, setColorSequence] = useState<
+    Record<string, Record<number, number>>
+  >({});
   interface DeletingCellType {
     hatchIndex: number;
     section: string;
   }
 
-  const [deletingCell, setDeletingCell] = useState<DeletingCellType | null>(null); // Lưu ô cần xóa
+  const [deletingCell, setDeletingCell] = useState<DeletingCellType | null>(
+    null
+  ); // Lưu ô cần xóa
 
   const handleSelectColor = (color: string, equNo: string) => {
     console.log(color);
@@ -227,7 +269,11 @@ function CraneAllocation() {
     setSelectedEquNo(equNo);
   };
 
-  const handlePasteColor = (hatchIndex: number, type: "deck" | "hold", classType: "IM" | "EX") => {
+  const handlePasteColor = (
+    hatchIndex: number,
+    type: "deck" | "hold",
+    classType: "IM" | "EX"
+  ) => {
     if (!selectedColor || !selectedEquNo) {
       console.log("Không có màu hoặc EquNo được chọn!");
       return;
@@ -240,9 +286,14 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-              ...item,
-              [type]: { ...item[type], equColor: selectedColor, equNo: selectedEquNo, seq: item[type].seq ?? Object.keys(colorSequence).length + 1 },
-            }
+                ...item,
+                [type]: {
+                  ...item[type],
+                  equColor: selectedColor,
+                  equNo: selectedEquNo,
+                  seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+                },
+              }
             : item
         )
       );
@@ -251,9 +302,14 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-              ...item,
-              [type]: { ...item[type], equColor: selectedColor, equNo: selectedEquNo, seq: item[type].seq ?? Object.keys(colorSequence).length + 1 },
-            }
+                ...item,
+                [type]: {
+                  ...item[type],
+                  equColor: selectedColor,
+                  equNo: selectedEquNo,
+                  seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+                },
+              }
             : item
         )
       );
@@ -269,7 +325,11 @@ function CraneAllocation() {
 
       ImSeq.forEach((item) => {
         ["deck", "hold"].forEach((type) => {
-          if (item[type] && item[type].equColor && item[type].equColor !== "transparent") {
+          if (
+            item[type] &&
+            item[type].equColor &&
+            item[type].equColor !== "transparent"
+          ) {
             const color = item[type].equColor;
 
             // Lấy số lớn nhất hiện có của màu này
@@ -282,7 +342,7 @@ function CraneAllocation() {
             // Gán giá trị mới vào `newSequence`
             newSequence[color] = {
               ...(newSequence[color] || {}),
-              [item.hatchIndex]: nextNumber
+              [item.hatchIndex]: nextNumber,
             };
 
             // Cập nhật giá trị `hSeq`
@@ -292,7 +352,11 @@ function CraneAllocation() {
       });
       ExSeq.forEach((item) => {
         ["deck", "hold"].forEach((type) => {
-          if (item[type] && item[type].equColor && item[type].equColor !== "transparent") {
+          if (
+            item[type] &&
+            item[type].equColor &&
+            item[type].equColor !== "transparent"
+          ) {
             const color = item[type].equColor;
 
             // Lấy số lớn nhất hiện có của màu này
@@ -305,7 +369,7 @@ function CraneAllocation() {
             // Gán giá trị mới vào `newSequence`
             newSequence[color] = {
               ...(newSequence[color] || {}),
-              [item.hatchIndex]: nextNumber
+              [item.hatchIndex]: nextNumber,
             };
 
             // Cập nhật giá trị `hSeq`
@@ -327,20 +391,24 @@ function CraneAllocation() {
     );
   };
 
-  const handleDeleteCell = (hatchIndex: any, section: any, classType: "IM" | "EX") => {
+  const handleDeleteCell = (
+    hatchIndex: any,
+    section: any,
+    classType: "IM" | "EX"
+  ) => {
     if (classType === "IM") {
       setImSeq((prev) =>
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-              ...item,
-              [section]: {
-                ...item[section],
-                equColor: null,
-                hatchSeq: null,
-                equNo: null, // Đặt equNo thành null khi xóa
-              },
-            }
+                ...item,
+                [section]: {
+                  ...item[section],
+                  equColor: null,
+                  hatchSeq: null,
+                  equNo: null, // Đặt equNo thành null khi xóa
+                },
+              }
             : item
         )
       );
@@ -349,21 +417,20 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-              ...item,
-              [section]: {
-                ...item[section],
-                equColor: null,
-                hatchSeq: null,
-                equNo: null, // Đặt equNo thành null khi xóa
-              },
-            }
+                ...item,
+                [section]: {
+                  ...item[section],
+                  equColor: null,
+                  hatchSeq: null,
+                  equNo: null, // Đặt equNo thành null khi xóa
+                },
+              }
             : item
         )
       );
     }
     setDeletingCell(null); // Ẩn tooltip sau khi xóa
   };
-
 
   console.log("ImSeq", ImSeq);
   console.log("firstImSeq", firstImSeq);
@@ -396,14 +463,14 @@ function CraneAllocation() {
 
   function transformArray(inputArray: any[], cntrClass: string): any[] {
     const result: any[] = [];
-    inputArray.forEach(item => {
+    inputArray.forEach((item) => {
       if (item.deck) {
         result.push({
           hatchIndex: item.hatchIndex,
           section: "deck",
           equNo: item.deck.equNo || null,
           seq: item.deck.hatchSeq || null,
-          cntrClass: cntrClass
+          cntrClass: cntrClass,
         });
       }
 
@@ -413,7 +480,7 @@ function CraneAllocation() {
           section: "hold",
           equNo: item.hold.equNo || null,
           seq: item.hold.hatchSeq || null,
-          cntrClass: cntrClass
+          cntrClass: cntrClass,
         });
       }
     });
@@ -486,9 +553,6 @@ function CraneAllocation() {
     }
   };
 
-
-
-
   return (
     <LayoutContent
       layoutType={6}
@@ -509,7 +573,7 @@ function CraneAllocation() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "31.5px"
+                gap: "31.5px",
               }}
             >
               <h3>BOW</h3>
@@ -556,32 +620,41 @@ function CraneAllocation() {
 
                       return (
                         <Col key={`col-${item.hatchIndex}`}>
-                          <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              alignItems: "center",
+                            }}
+                          >
                             {/* Ô trống để căn chỉnh DeckTier */}
-                            {Array.from({ length: emptyDeckTiers }).map((_, index) => (
-                              <div
-                                key={`empty-deck-${index}`}
-                                style={{
-                                  width: "100px",
-                                  height: "30px",
-                                  border: "1.4px solid transparent",
-                                }}
-                              />
-                            ))}
+                            {Array.from({ length: emptyDeckTiers }).map(
+                              (_, index) => (
+                                <div
+                                  key={`empty-deck-${index}`}
+                                  style={{
+                                    width: "100px",
+                                    height: "30px",
+                                    border: "1.4px solid transparent",
+                                  }}
+                                />
+                              )
+                            )}
 
                             {/* DeckTier (Hàng xanh) */}
-                            {Array.from({ length: deckTierCount }).map((_, index) => (
-                              <div
-                                key={`deck-${index}`}
-                                style={{
-                                  width: "100px",
-                                  height: "30px",
-                                  border: "1.4px solid black",
-                                  backgroundColor: "#ADD8E6",
-                                }}
-                              />
-                            ))}
+                            {Array.from({ length: deckTierCount }).map(
+                              (_, index) => (
+                                <div
+                                  key={`deck-${index}`}
+                                  style={{
+                                    width: "100px",
+                                    height: "30px",
+                                    border: "1.4px solid black",
+                                    backgroundColor: "#ADD8E6",
+                                  }}
+                                />
+                              )
+                            )}
 
                             {/* Đường màu đen chia DeckTier và HoldTier (luôn thẳng hàng) */}
                             <div
@@ -593,29 +666,33 @@ function CraneAllocation() {
                             />
 
                             {/* HoldTier (Hàng đỏ) */}
-                            {Array.from({ length: holdTierCount }).map((_, index) => (
-                              <div
-                                key={`hold-${index}`}
-                                style={{
-                                  width: "100px",
-                                  height: "30px",
-                                  border: "1.4px solid black",
-                                  backgroundColor: "red",
-                                }}
-                              />
-                            ))}
+                            {Array.from({ length: holdTierCount }).map(
+                              (_, index) => (
+                                <div
+                                  key={`hold-${index}`}
+                                  style={{
+                                    width: "100px",
+                                    height: "30px",
+                                    border: "1.4px solid black",
+                                    backgroundColor: "red",
+                                  }}
+                                />
+                              )
+                            )}
 
                             {/* Ô trống để căn chỉnh HoldTier */}
-                            {Array.from({ length: emptyHoldTiers }).map((_, index) => (
-                              <div
-                                key={`empty-hold-${index}`}
-                                style={{
-                                  width: "100px",
-                                  height: "30px",
-                                  border: "1.4px solid transparent",
-                                }}
-                              />
-                            ))}
+                            {Array.from({ length: emptyHoldTiers }).map(
+                              (_, index) => (
+                                <div
+                                  key={`empty-hold-${index}`}
+                                  style={{
+                                    width: "100px",
+                                    height: "30px",
+                                    border: "1.4px solid transparent",
+                                  }}
+                                />
+                              )
+                            )}
                           </div>
                         </Col>
                       );
@@ -637,7 +714,7 @@ function CraneAllocation() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "12px"
+                  gap: "12px",
                 }}
               >
                 <div
@@ -652,64 +729,119 @@ function CraneAllocation() {
                   <h3 style={{ color: "blue" }}>IM</h3>
                   <div style={{ display: "flex", gap: "3px" }}>
                     {ImSeq.map((imSeq) => (
-                      <div key={imSeq.hatchIndex} style={{ display: "flex", flexDirection: "column" }}>
-                        {["deck", "hold"].map((section) => (
-                          imSeq[section] !== null && (
-                            <div
-                              key={section}
-                              onContextMenu={(e) => {
-                                e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
-                                if (imSeq[section].seq !== null) {
-                                  setDeletingCell({ hatchIndex: imSeq.hatchIndex, section });
-                                }
-                              }}
-                              onClick={() => {
-                                if (imSeq.deck && imSeq.deck.seq !== null) {
-                                  handlePasteColor(imSeq.hatchIndex, "deck", "IM");
-                                }
-                              }}
-                            >
-                              <Tooltip
-                                open={deletingCell?.hatchIndex === imSeq.hatchIndex && deletingCell?.section === section}
-                                title={<button onClick={() => handleDeleteCell(imSeq.hatchIndex, section, "IM")}>Xóa</button>}
-                                placement="top"
-                                arrow
+                      <div
+                        key={imSeq.hatchIndex}
+                        style={{ display: "flex", flexDirection: "column" }}
+                      >
+                        {["deck", "hold"].map(
+                          (section) =>
+                            imSeq[section] !== null && (
+                              <div
+                                key={section}
+                                onContextMenu={(e) => {
+                                  e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
+                                  if (imSeq[section].seq !== null) {
+                                    setDeletingCell({
+                                      hatchIndex: imSeq.hatchIndex,
+                                      section,
+                                    });
+                                  }
+                                }}
+                                onClick={() => {
+                                  if (imSeq.deck && imSeq.deck.seq !== null) {
+                                    handlePasteColor(
+                                      imSeq.hatchIndex,
+                                      "deck",
+                                      "IM"
+                                    );
+                                  }
+                                }}
                               >
-                                <div
-                                  style={{
-                                    width: "100px",
-                                    height: "30px",
-                                    border: "1.4px solid black",
-                                    backgroundColor: imSeq[section].seq !== null ? imSeq[section].equColor || "white" : "transparent",
-                                    cursor: imSeq[section]?.lock ? "pointer" : "not-allowed",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    fontSize: "16px",
-                                    fontWeight: "bold",
-                                  }}
-                                  onClick={() => {
-                                    if (imSeq[section].seq !== null) {
-                                      setDeletingCell({ hatchIndex: imSeq.hatchIndex, section });
-                                    }
-                                  }}
+                                <Tooltip
+                                  open={
+                                    deletingCell?.hatchIndex ===
+                                      imSeq.hatchIndex &&
+                                    deletingCell?.section === section
+                                  }
+                                  title={
+                                    <button
+                                      onClick={() =>
+                                        handleDeleteCell(
+                                          imSeq.hatchIndex,
+                                          section,
+                                          "IM"
+                                        )
+                                      }
+                                    >
+                                      Xóa
+                                    </button>
+                                  }
+                                  placement="top"
+                                  arrow
                                 >
-                                  {imSeq[section].seq === null ? (
-                                    <div style={{ width: "100px", height: "30px" }}>
-                                      <div style={{ width: "100px", height: "1px", backgroundColor: "black", transform: "rotate(16deg)", transformOrigin: "2px -1px" }}></div>
-                                      <div style={{ width: "100px", height: "1px", backgroundColor: "black", transform: "rotate(-16deg)", transformOrigin: "95% 16px" }}></div>
-                                    </div>
-                                  ) : (
-                                    <div>{imSeq[section].hatchSeq}</div>
-                                  )}
-                                </div>
-                              </Tooltip>
-                            </div>
-                          )
-                        ))}
+                                  <div
+                                    style={{
+                                      width: "100px",
+                                      height: "30px",
+                                      border: "1.4px solid black",
+                                      backgroundColor:
+                                        imSeq[section].seq !== null
+                                          ? imSeq[section].equColor || "white"
+                                          : "transparent",
+                                      cursor: imSeq[section]?.lock
+                                        ? "pointer"
+                                        : "not-allowed",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      fontSize: "16px",
+                                      fontWeight: "bold",
+                                    }}
+                                    onClick={() => {
+                                      if (imSeq[section].seq !== null) {
+                                        setDeletingCell({
+                                          hatchIndex: imSeq.hatchIndex,
+                                          section,
+                                        });
+                                      }
+                                    }}
+                                  >
+                                    {imSeq[section].seq === null ? (
+                                      <div
+                                        style={{
+                                          width: "100px",
+                                          height: "30px",
+                                        }}
+                                      >
+                                        <div
+                                          style={{
+                                            width: "100px",
+                                            height: "1px",
+                                            backgroundColor: "black",
+                                            transform: "rotate(16deg)",
+                                            transformOrigin: "2px -1px",
+                                          }}
+                                        ></div>
+                                        <div
+                                          style={{
+                                            width: "100px",
+                                            height: "1px",
+                                            backgroundColor: "black",
+                                            transform: "rotate(-16deg)",
+                                            transformOrigin: "95% 16px",
+                                          }}
+                                        ></div>
+                                      </div>
+                                    ) : (
+                                      <div>{imSeq[section].hatchSeq}</div>
+                                    )}
+                                  </div>
+                                </Tooltip>
+                              </div>
+                            )
+                        )}
                       </div>
                     ))}
-
                   </div>
                 </div>
                 <div
@@ -724,65 +856,120 @@ function CraneAllocation() {
                   <h3 style={{ color: "red" }}>EX</h3>
                   <div style={{ display: "flex", gap: "3px" }}>
                     {ExSeq.map((exSeq) => (
-                      <div key={exSeq.hatchIndex} style={{ display: "flex", flexDirection: "column" }}>
-                        {["deck", "hold"].map((section) => (
-                          exSeq[section] !== null && (
-                            <div
-                              key={section}
-                              onContextMenu={(e) => {
-                                e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
-                                if (exSeq[section].seq !== null) {
-                                  setDeletingCell({ hatchIndex: exSeq.hatchIndex, section });
-                                }
-                              }}
-                              onClick={() => {
-                                if (exSeq.deck && exSeq.deck.seq !== null) {
-                                  handlePasteColor(exSeq.hatchIndex, "deck", "EX");
-                                }
-                              }}
-                            >
-                              <Tooltip
-                                open={deletingCell?.hatchIndex === exSeq.hatchIndex && deletingCell?.section === section}
-                                title={<button onClick={() => handleDeleteCell(exSeq.hatchIndex, section, "EX")}>Xóa</button>}
-                                placement="top"
-                                arrow
+                      <div
+                        key={exSeq.hatchIndex}
+                        style={{ display: "flex", flexDirection: "column" }}
+                      >
+                        {["deck", "hold"].map(
+                          (section) =>
+                            exSeq[section] !== null && (
+                              <div
+                                key={section}
+                                onContextMenu={(e) => {
+                                  e.preventDefault(); // Ngừng menu ngữ cảnh mặc định của trình duyệt
+                                  if (exSeq[section].seq !== null) {
+                                    setDeletingCell({
+                                      hatchIndex: exSeq.hatchIndex,
+                                      section,
+                                    });
+                                  }
+                                }}
+                                onClick={() => {
+                                  if (exSeq.deck && exSeq.deck.seq !== null) {
+                                    handlePasteColor(
+                                      exSeq.hatchIndex,
+                                      "deck",
+                                      "EX"
+                                    );
+                                  }
+                                }}
                               >
-                                <div
-                                  style={{
-                                    width: "100px",
-                                    height: "30px",
-                                    border: "1.4px solid black",
-                                    backgroundColor: exSeq[section].seq !== null ? exSeq[section].equColor || "white" : "transparent",
-                                    cursor: exSeq[section]?.lock ? "pointer" : "not-allowed",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    fontSize: "16px",
-                                    fontWeight: "bold",
-                                  }}
-                                  onClick={() => {
-                                    if (exSeq[section].seq !== null) {
-                                      setDeletingCell({ hatchIndex: exSeq.hatchIndex, section });
-                                    }
-                                  }}
+                                <Tooltip
+                                  open={
+                                    deletingCell?.hatchIndex ===
+                                      exSeq.hatchIndex &&
+                                    deletingCell?.section === section
+                                  }
+                                  title={
+                                    <button
+                                      onClick={() =>
+                                        handleDeleteCell(
+                                          exSeq.hatchIndex,
+                                          section,
+                                          "EX"
+                                        )
+                                      }
+                                    >
+                                      Xóa
+                                    </button>
+                                  }
+                                  placement="top"
+                                  arrow
                                 >
-                                  {exSeq[section].seq === null ? (
-                                    <div style={{ width: "100px", height: "30px" }}>
-                                      <div style={{ width: "100px", height: "1px", backgroundColor: "black", transform: "rotate(16deg)", transformOrigin: "2px -1px" }}></div>
-                                      <div style={{ width: "100px", height: "1px", backgroundColor: "black", transform: "rotate(-16deg)", transformOrigin: "95% 16px" }}></div>
-                                    </div>
-                                  ) : (
-                                    <div>{exSeq[section].hatchSeq}</div>
-                                  )}
-                                </div>
-                              </Tooltip>
-                            </div>
-                          )
-                        ))}
+                                  <div
+                                    style={{
+                                      width: "100px",
+                                      height: "30px",
+                                      border: "1.4px solid black",
+                                      backgroundColor:
+                                        exSeq[section].seq !== null
+                                          ? exSeq[section].equColor || "white"
+                                          : "transparent",
+                                      cursor: exSeq[section]?.lock
+                                        ? "pointer"
+                                        : "not-allowed",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      fontSize: "16px",
+                                      fontWeight: "bold",
+                                    }}
+                                    onClick={() => {
+                                      if (exSeq[section].seq !== null) {
+                                        setDeletingCell({
+                                          hatchIndex: exSeq.hatchIndex,
+                                          section,
+                                        });
+                                      }
+                                    }}
+                                  >
+                                    {exSeq[section].seq === null ? (
+                                      <div
+                                        style={{
+                                          width: "100px",
+                                          height: "30px",
+                                        }}
+                                      >
+                                        <div
+                                          style={{
+                                            width: "100px",
+                                            height: "1px",
+                                            backgroundColor: "black",
+                                            transform: "rotate(16deg)",
+                                            transformOrigin: "2px -1px",
+                                          }}
+                                        ></div>
+                                        <div
+                                          style={{
+                                            width: "100px",
+                                            height: "1px",
+                                            backgroundColor: "black",
+                                            transform: "rotate(-16deg)",
+                                            transformOrigin: "95% 16px",
+                                          }}
+                                        ></div>
+                                      </div>
+                                    ) : (
+                                      <div>{exSeq[section].hatchSeq}</div>
+                                    )}
+                                  </div>
+                                </Tooltip>
+                              </div>
+                            )
+                        )}
                       </div>
                     ))}
                   </div>
-
                 </div>
               </div>
             </div>
@@ -799,7 +986,7 @@ function CraneAllocation() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "12px"
+                  gap: "12px",
                 }}
               >
                 <div
@@ -811,14 +998,22 @@ function CraneAllocation() {
                     width: "max-content",
                   }}
                 >
-                  <p style={{ color: "blue" }}>IM <br /> Qty <br /> {ImExQty?.totalImQty || 0}</p>
+                  <p style={{ color: "blue" }}>
+                    IM <br /> Qty <br /> {ImExQty?.totalImQty || 0}
+                  </p>
                   <div style={{ display: "flex", gap: "3px" }}>
                     {ImQty.map((hatch) => (
                       <Row gutter={[3, 3]} key={`hatch-${hatch.hatchIndex}`}>
                         <Col>
                           {/* Deck (Trên) */}
                           {hatch.deck && (
-                            <div style={{ width: "100px", border: "1.4px solid black", backgroundColor: "white" }}>
+                            <div
+                              style={{
+                                width: "100px",
+                                border: "1.4px solid black",
+                                backgroundColor: "white",
+                              }}
+                            >
                               <div style={{ display: "flex" }}>
                                 {hatch.deck.map((slot: any) => (
                                   <div
@@ -841,7 +1036,13 @@ function CraneAllocation() {
 
                           {/* Hold (Dưới) */}
                           {hatch.hold && (
-                            <div style={{ width: "100px", border: "1.4px solid black", backgroundColor: "white" }}>
+                            <div
+                              style={{
+                                width: "100px",
+                                border: "1.4px solid black",
+                                backgroundColor: "white",
+                              }}
+                            >
                               <div style={{ display: "flex" }}>
                                 {hatch.hold.map((slot: any) => (
                                   <div
@@ -871,17 +1072,25 @@ function CraneAllocation() {
                     display: "flex",
                     backgroundColor: "#DDDDDD",
                     padding: "12px 24px",
-                    gap: "24px"
+                    gap: "24px",
                   }}
                 >
-                  <p style={{ color: "red" }}>EX <br /> Qty <br /> {ImExQty?.totalExQty || 0}</p>
+                  <p style={{ color: "red" }}>
+                    EX <br /> Qty <br /> {ImExQty?.totalExQty || 0}
+                  </p>
                   <div style={{ display: "flex", gap: "3px" }}>
                     {ExQty.map((hatch) => (
                       <Row gutter={[3, 3]} key={`hatch-${hatch.hatchIndex}`}>
                         <Col>
                           {/* Deck (Trên) */}
                           {hatch.deck && (
-                            <div style={{ width: "100px", border: "1.4px solid black", backgroundColor: "white" }}>
+                            <div
+                              style={{
+                                width: "100px",
+                                border: "1.4px solid black",
+                                backgroundColor: "white",
+                              }}
+                            >
                               <div style={{ display: "flex" }}>
                                 {hatch.deck.map((slot: any) => (
                                   <div
@@ -904,7 +1113,13 @@ function CraneAllocation() {
 
                           {/* Hold (Dưới) */}
                           {hatch.hold && (
-                            <div style={{ width: "100px", border: "1.4px solid black", backgroundColor: "white" }}>
+                            <div
+                              style={{
+                                width: "100px",
+                                border: "1.4px solid black",
+                                backgroundColor: "white",
+                              }}
+                            >
                               <div style={{ display: "flex" }}>
                                 {hatch.hold.map((slot: any) => (
                                   <div
@@ -991,8 +1206,9 @@ function CraneAllocation() {
                         <div
                           style={{
                             backgroundColor: container?.color,
-                            height: `${baseRowHeight * (container?.rowSpan || 1)
-                              }px`,
+                            height: `${
+                              baseRowHeight * (container?.rowSpan || 1)
+                            }px`,
                             display: "flex",
                             alignItems: "center",
                             position: "relative",
@@ -1058,15 +1274,12 @@ function CraneAllocation() {
             }}
           >
             <div>
-              <Cbutton
-                onClick={handleSetSequence}
-              >THIẾT LẬP TRÌNH TỰ</Cbutton>
+              <Cbutton onClick={handleSetSequence}>THIẾT LẬP TRÌNH TỰ</Cbutton>
             </div>
             <div>
               <Cbutton onClick={handleSaveChanges} disabled={isSaving}>
                 {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
               </Cbutton>
-
             </div>
 
             <div
@@ -1089,10 +1302,11 @@ function CraneAllocation() {
                     backgroundColor: item.color,
                     color: "white",
                     cursor: "pointer",
-                    border: selectedColor === item.color ? "2px solid black" : "none",
+                    border:
+                      selectedColor === item.color ? "2px solid black" : "none",
                   }}
                   onClick={() => handleSelectColor(item.color, item.equNo)}
-                // onChange={() => setEquNo(item.equNo)}
+                  // onChange={() => setEquNo(item.equNo)}
                 >
                   {item.equNo}
                 </div>

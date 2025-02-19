@@ -51,6 +51,15 @@ const Method = () => {
       toast.error(error.response.data);
     }
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();

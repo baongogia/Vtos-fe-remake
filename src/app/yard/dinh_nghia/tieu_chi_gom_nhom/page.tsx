@@ -1,7 +1,8 @@
+"use client";
 import LayoutContent from "@/components/layoutContent";
 import { Tabs, TabsProps } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
 import LocalExport from "./LocalExport";
 import LocalImport from "./LocalImport";
 import StorageExport from "./StorageExport";
@@ -41,6 +42,15 @@ export default function GroupingCriteria() {
       children: <PrePlan />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <>
       <LayoutContent

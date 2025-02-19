@@ -101,7 +101,15 @@ const ContainerAlert: React.FC = () => {
     const toDate = form.getFieldValue("toDate");
     fetchData(fromDate, toDate, values.cntrNo, values.oprCD);
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const [createdAtCheck, setDateChecks] = useState({
     createdAt: false,
   });

@@ -7,7 +7,7 @@ import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./index.scss";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { Button, Divider } from "antd";
@@ -68,7 +68,15 @@ function ShipJob() {
     console.log(ship);
     setSelectedShipKey(ship?.shipKey);
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const fetchDataCus = useCallback(async () => {
     if (!selectedShipKey) {
       if (!toast.isActive("selectShipFirst")) {

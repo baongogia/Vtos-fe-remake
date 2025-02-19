@@ -3664,7 +3664,16 @@
     "detail": "Detailed Bay Plan"
   },
   "ShipPlan": {
-    "open": "Open"
+    "open": "Open",
+    "shipCD": "Ship Code",
+    "shipName": "Ship Name",
+    "shipVoy": "Voyage",
+    "shipYear": "Year",
+    "shipKey": "Ship Key",
+    "imVoy": "Import Voyage",
+    "exVoy": "Export Voyage",
+    "laneCD": "Service In",
+    "oprCD": "Operator"
   },
   "SiderSystemAdmin": {
     "system_administrator": "System Administrator",

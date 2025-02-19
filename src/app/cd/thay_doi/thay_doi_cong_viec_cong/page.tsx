@@ -52,7 +52,15 @@ const VesselOperationChange: React.FC = () => {
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [shipKey, setShipKey] = useState("");
   const [cntrNoList, setCntrNoList] = useState<string[]>([]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const [transitMode, setTransitModes] = useState<
     { label: string; value: string }[]
   >([]);
@@ -64,7 +72,7 @@ const VesselOperationChange: React.FC = () => {
       toDate?: string,
       cntrNo?: string,
       gateJob?: string,
-      cntrNoList?: string[],
+      cntrNoList?: string[]
     ) => {
       if (!shipKeyFromForm) {
         toast.warning(mes("warning.selectShipFirst"));
@@ -356,10 +364,12 @@ const VesselOperationChange: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" style={{ width: "21%" }}>
-                  <Form.Item name="date" style={{ margin: 0 }}
+                  <Form.Item
+                    name="date"
+                    style={{ margin: 0 }}
                     initialValue={[
                       moment().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
-                      moment().endOf("day"),   // Giá trị mặc định: 23:59 ngày hiện tại
+                      moment().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
                     ]}
                   >
                     <CRangePicker
@@ -426,7 +436,7 @@ const VesselOperationChange: React.FC = () => {
                     fontWeight: "bold",
                     float: "left",
                     backgroundColor: "white",
-                    display: "flex"
+                    display: "flex",
                   }}
                 >
                   <Cbutton

@@ -6,7 +6,7 @@ import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import InputShip from "@/components/chooseShip";
 import CRangePicker from "@/components/basicUI/CrangePicker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CRadio from "@/components/basicUI/Cradio";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
@@ -49,6 +49,15 @@ function BargeImport() {
       dateRange: formattedDates,
     }));
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   const handleSelectChange = (isBeforeExit: boolean) => {
     setTempValues((prev) => ({

@@ -55,7 +55,15 @@ const ContainerHoldAtPort: React.FC = () => {
   };
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const fetchData = useCallback(
     async (
       terHoldCHK: string = "all",

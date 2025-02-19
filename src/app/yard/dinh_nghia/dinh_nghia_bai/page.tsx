@@ -5,7 +5,7 @@ import LayoutContent from "@/components/layoutContent";
 import { Col, Divider, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { HiOutlinePencilAlt } from "react-icons/hi";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 // import Draggable from "react-draggable";
 // import { IoMdClose } from "react-icons/io";
@@ -198,6 +198,15 @@ export default function YardDefine() {
       form.resetFields(); // Reset form if no block is selected
     }
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <>
       {" "}

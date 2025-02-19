@@ -20,44 +20,44 @@ export interface ContainerChangeHistoryInOrder {
   oldCtnNo: string; // Số container cũ
   ctnNo: string; // Số ctn
   changedAt: string; // thay đổi tại
-  changedBy: string; // Người thay đổi 
+  changedBy: string; // Người thay đổi
   operation: string; // Thao tác
   commandNo: string; // Số lệnh
   ship: string; // Tàu
   direction: string; // Hướng
   operator: string; // Hãng khai thác
-  internalCode: string; // Mã nội bộ 
+  internalCode: string; // Mã nội bộ
   isoCode: string; // Mã ISO
   bookingNo: string; // Số booking
-  status: string; // Trạng thái 
-  loadingPort: string; // Cảng xếp 
+  status: string; // Trạng thái
+  loadingPort: string; // Cảng xếp
   pod: string; // POD
   pol: string; // POL
   temperature: string; // Nhiệt độ
   class: string;
   unNo: string; // UNNO
-  cargoType: string; // Loại hàng 
+  cargoType: string; // Loại hàng
   cargo: string; // Hàng hóa
-  shellWeight: string; // Trọng lượng vỏ 
-  cargoWeight: string; // Trọng lượng hàng 
-  sealNumber: string; // Số niêm chì 
+  shellWeight: string; // Trọng lượng vỏ
+  cargoWeight: string; // Trọng lượng hàng
+  sealNumber: string; // Số niêm chì
   sealNumber1: string; // Số niêm chì 1
   sealNumber2: string; // Số niêm chì 2
-  domesticOrForeign: string; // Hàng nội/ngoại 
-  solution: string; // Phương án 
-  deliveryMethod: string; // Phương thức giao nhận 
-  transportVehicle: string // Phương tiện vận chuyển 
-  bargeCode: string; // Mã sà lan 
-  bargeYear: number; // Năm 
-  bargeVoy: string; // Chuyến 
+  domesticOrForeign: string; // Hàng nội/ngoại
+  solution: string; // Phương án
+  deliveryMethod: string; // Phương thức giao nhận
+  transportVehicle: string; // Phương tiện vận chuyển
+  bargeCode: string; // Mã sà lan
+  bargeYear: number; // Năm
+  bargeVoy: string; // Chuyến
   oogTop: string; // OOG Trên
   oogLeft: string; // OOG Trái
   oogRight: string; // OOG Phải
   oogBack: string; // OOG Sau
   oogFront: string; // OOG Trước
-  customerType: string; // Loại khách hàng 
-  paymentType: string; // Loại thanh toán 
-  orderNote: string; // Ghi chú lệnh 
+  customerType: string; // Loại khách hàng
+  paymentType: string; // Loại thanh toán
+  orderNote: string; // Ghi chú lệnh
   blNum: string; // Số vận đơn
   transit: string; // Vận chuyển
   ventilation: string; // Hệ thống thông khí
@@ -147,10 +147,22 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
     { field: "sealNumber", headerName: t("sealNumber"), editable: true },
     { field: "sealNumber1", headerName: t("sealNumber1"), editable: true },
     { field: "sealNumber2", headerName: t("sealNumber2"), editable: true },
-    { field: "domesticOrForeign", headerName: t("domesticOrForeign"), editable: true },
+    {
+      field: "domesticOrForeign",
+      headerName: t("domesticOrForeign"),
+      editable: true,
+    },
     { field: "solution", headerName: t("solution"), editable: true },
-    { field: "deliveryMethod", headerName: t("deliveryMethod"), editable: true },
-    { field: "transportVehicle", headerName: t("transportVehicle"), editable: true },
+    {
+      field: "deliveryMethod",
+      headerName: t("deliveryMethod"),
+      editable: true,
+    },
+    {
+      field: "transportVehicle",
+      headerName: t("transportVehicle"),
+      editable: true,
+    },
     { field: "bargeCode", headerName: t("bargeCode"), editable: true },
     { field: "bargeYear", headerName: t("bargeYear"), editable: true },
     { field: "bargeVoy", headerName: t("bargeVoy"), editable: true },
@@ -165,18 +177,31 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
     { field: "blNum", headerName: t("blNum"), editable: true },
     { field: "transit", headerName: t("transit"), editable: true },
     { field: "ventilation", headerName: t("ventilation"), editable: true },
-    { field: "ventilationUnit", headerName: t("ventilationUnit"), editable: true },
+    {
+      field: "ventilationUnit",
+      headerName: t("ventilationUnit"),
+      editable: true,
+    },
   ]);
-
 
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
   };
 
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -188,14 +213,14 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              layout="vertical"
-            >
+            <Form form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "25%" }}>
                   <Form.Item name="filterDateRange">
-                    <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      className="input-field"
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ width: "22%" }}>
@@ -212,9 +237,21 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                   <div className="vessel-schedule">
                     {/* <h4>{t("vesselSchedule")}</h4> */}
                     <Form.Item name="vesselSchedule">
-                      <Radio.Group onChange={onChangeRadio} value={value} className="radioGroup" defaultValue="emptyReleaseOrder">
-                        <CRadio className="radioFirst" value={"emptyReleaseOrder"}>{t("emptyReleaseOrder")}</CRadio>
-                        <CRadio value={"stuffingOrder"}>{t("stuffingOrder")}</CRadio>
+                      <Radio.Group
+                        onChange={onChangeRadio}
+                        value={value}
+                        className="radioGroup"
+                        defaultValue="emptyReleaseOrder"
+                      >
+                        <CRadio
+                          className="radioFirst"
+                          value={"emptyReleaseOrder"}
+                        >
+                          {t("emptyReleaseOrder")}
+                        </CRadio>
+                        <CRadio value={"stuffingOrder"}>
+                          {t("stuffingOrder")}
+                        </CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </div>
@@ -232,7 +269,7 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
-                        width: "100%"
+                        width: "100%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
@@ -246,7 +283,13 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
@@ -255,7 +298,7 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
               // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-            // columnFlex={1}
+              // columnFlex={1}
             />
           </>
         }
@@ -265,4 +308,3 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
 };
 
 export default ContainerChangeHistoryInOrder;
-

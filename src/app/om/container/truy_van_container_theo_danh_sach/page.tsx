@@ -51,7 +51,15 @@ const QueryContainerByList: React.FC = () => {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
   }, []);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cntrNo", headerName: t("containerNum"), editable: false },

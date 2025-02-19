@@ -80,10 +80,10 @@ const CMC: React.FC = () => {
       cVBay?: string,
       fpod?: string,
       pod?: string,
-      cntrNo?: string,
+      cntrNo?: string
     ) => {
       try {
-        const searchFilter: any = []
+        const searchFilter: any = [];
         if (cntrNo)
           searchFilter.push({
             key: "cntrNo",
@@ -159,13 +159,23 @@ const CMC: React.FC = () => {
       { field: "cVBay", headerName: "V-Bay", editable: false },
       { field: "cVRow", headerName: "V-Row", editable: false },
       { field: "cVTier", headerName: "V-Tier", editable: false },
-      { field: "checkPrint", headerName: t("checkPrint"), editable: false, value: false, checkboxSelection: true },
-      { field: "seq", headerName: t("operationSequence"), editable: false, }, // khong biet truong
+      {
+        field: "checkPrint",
+        headerName: t("checkPrint"),
+        editable: false,
+        value: false,
+        checkboxSelection: true,
+      },
+      { field: "seq", headerName: t("operationSequence"), editable: false }, // khong biet truong
       { field: "cntrNo", headerName: t("ctnNum"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "status", headerName: t("status"), editable: false },
       { field: "poLoading", headerName: t("loadingPort"), editable: false },
-      { field: "fpoDischarge", headerName: t("destinationPort"), editable: false, },
+      {
+        field: "fpoDischarge",
+        headerName: t("destinationPort"),
+        editable: false,
+      },
       { field: "nTlCnt", headerName: t("weight"), editable: false },
       { field: "temperature", headerName: t("temperature"), editable: false },
       { field: "class", headerName: t("hazardCode"), editable: false },
@@ -183,8 +193,14 @@ const CMC: React.FC = () => {
 
   const columnDefs1: ColDef[] = useMemo(
     () => [
-      { field: "checkPrint", headerName: t("checkPrint"), editable: false, value: false, checkboxSelection: true },
-      { field: "seq", headerName: t("operationSequence"), editable: false, }, // khong biet truong
+      {
+        field: "checkPrint",
+        headerName: t("checkPrint"),
+        editable: false,
+        value: false,
+        checkboxSelection: true,
+      },
+      { field: "seq", headerName: t("operationSequence"), editable: false }, // khong biet truong
       { field: "cntrNo", headerName: t("ctnNum"), editable: false },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "cVBay", headerName: "V-Bay", editable: false },
@@ -197,7 +213,11 @@ const CMC: React.FC = () => {
       { field: "cArea", headerName: t("area"), editable: false },
       { field: "status", headerName: t("status"), editable: false },
       { field: "poLoading", headerName: t("loadingPort"), editable: false },
-      { field: "fpoDischarge", headerName: t("destinationPort"), editable: false, },
+      {
+        field: "fpoDischarge",
+        headerName: t("destinationPort"),
+        editable: false,
+      },
       { field: "nTlCnt", headerName: t("weight"), editable: false },
       { field: "temperature", headerName: t("temperature"), editable: false },
       { field: "class", headerName: t("hazardCode"), editable: false },
@@ -225,6 +245,15 @@ const CMC: React.FC = () => {
       (document.getElementById("filter-text-box") as HTMLInputElement).value
     );
   }, []);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   const currentColumnDefs = activeSelects.import ? columnDefs : columnDefs1;
 
@@ -250,7 +279,6 @@ const CMC: React.FC = () => {
             <div className="filter-component">
               {/* Column 1 */}
               <div className="col1-filter">
-
                 <div style={{ display: "flex", width: "100%", gap: "12px" }}>
                   <div className="filter-with-title">
                     <h3 className="title-filter">{t("direction")}</h3>
@@ -302,9 +330,8 @@ const CMC: React.FC = () => {
                         </div>
                       </Form.Item>
                     </div>
-
                   </div>
-                  <div className="filter-with-title" >
+                  <div className="filter-with-title">
                     <h3 className="title-filter">{t("size")}</h3>
                     <div>
                       <Form.Item name="is20" style={{ margin: 0 }}>
@@ -368,7 +395,10 @@ const CMC: React.FC = () => {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", gap: 12, width: "100%" }} className="">
+                <div
+                  style={{ display: "flex", gap: 12, width: "100%" }}
+                  className=""
+                >
                   <div style={{ width: "50%" }}>
                     <Form.Item name="cVBay" style={{ margin: 0 }}>
                       <Cselect
@@ -392,7 +422,10 @@ const CMC: React.FC = () => {
                     </Form.Item>
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: 12, width: "100%" }} className="">
+                <div
+                  style={{ display: "flex", gap: 12, width: "100%" }}
+                  className=""
+                >
                   <div style={{ width: "50%" }}>
                     <Form.Item name="pod" style={{ margin: 0 }}>
                       <CPodSelect

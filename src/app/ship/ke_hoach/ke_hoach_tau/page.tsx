@@ -1,15 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import {
-  Col,
-  Form,
-  Radio,
-  RadioChangeEvent,
-  Row,
-  Space,
-} from "antd";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Col, Form, Radio, RadioChangeEvent, Row, Space } from "antd";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import "./index.scss";
 import Cselect from "@/components/basicUI/Cselect";
 import { useTranslations } from "next-intl";
@@ -55,6 +54,15 @@ function ShipPlan() {
   useEffect(() => {
     fetchDataCus();
   }, [fetchDataCus]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -117,7 +125,7 @@ function ShipPlan() {
                 <Cbutton
                   style={{ width: "100%" }}
                   origin={{}}
-                // onClick={onButtonClick}
+                  // onClick={onButtonClick}
                 >
                   {t("open")}
                 </Cbutton>

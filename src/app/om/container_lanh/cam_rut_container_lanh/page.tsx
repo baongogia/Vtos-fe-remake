@@ -144,7 +144,15 @@ function PlugUnPlugReeferContainer() {
     },
     []
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
     const id = event.data.id; // Lấy id, giá trị mới và tên trường

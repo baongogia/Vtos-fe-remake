@@ -40,7 +40,15 @@ const EmptyManagement: React.FC = () => {
       setIsSearchContainerOpen(true);
     }
   };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const fetchData = async (cntrNo: string[]) => {
     try {
       const searchFilter: any = cntrNo
