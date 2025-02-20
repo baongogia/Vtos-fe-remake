@@ -30,6 +30,9 @@ import { toast } from "react-toastify";
 import "./index.scss";
 import { useSelector } from "react-redux";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import TemplatePrint from "./templatePrint";
+import { useReactToPrint } from "react-to-print";
+import { IoMdSave } from "react-icons/io";
 
 interface FormValues {
   isImport?: boolean;
@@ -52,7 +55,38 @@ const CMC: React.FC = () => {
   const { shipData } = useSelector(selectShipData);
   const [bayFilter, setBayFilter] = useState<any[]>([]);
   const [craneFilter, setCraneFilter] = useState<any[]>([]);
+const componentRef = React.useRef(null);
+const handleAfterPrint = React.useCallback(() => {
+    console.log("`onAfterPrint` called");
+    // Reset any changes made during printing
+    document.body.style.overflow = "";
+  }, []);
 
+  const handleBeforePrint = React.useCallback(() => {
+    console.log("`onBeforePrint` called");
+    // Add any pre-print preparation if needed
+    document.body.style.overflow = "visible";
+    return Promise.resolve();
+  }, []);
+
+  const printFn = useReactToPrint({
+    contentRef: componentRef,
+    documentTitle: "Ship Bay Plan",
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+    @media print {
+      body {
+        zoom: ${
+          "100%" 
+        }; /* Điều chỉnh tỷ lệ */
+      }
+      @page {
+        size:  "641mm 678mm" };
+        margin: 10mm;
+      }
+  `,
+  });
   const fetchDataFilter = async () => {
     try {
       const isImport = activeSelects.import ?? undefined;
@@ -266,6 +300,7 @@ const CMC: React.FC = () => {
   }
 
   return (
+    <>
     <div className="CMC-area" style={{ width: "100%", height: "100%" }}>
       <LayoutContent
         layoutType={3}
@@ -353,6 +388,9 @@ const CMC: React.FC = () => {
                 <Cselect
                   label={`${t("print")}`}
                   className="childSelect-field"
+                  options={[
+                    { value: "CMC", label: "CMC" },
+                  ]}
                 />
                 <Form.Item name="equCode">
                   <Cselect
@@ -373,8 +411,30 @@ const CMC: React.FC = () => {
               {/* Column 3 */}
               <div className="col2-filter">
                 <div style={{ display: "flex", gap: 12, width: "100%" }}>
-                  <CInputLabel label={`${t("workerTeam")}`} />
-                  <div>
+                <Form.Item name="workerTeam" style={{width: "50%"}}>
+                  <CInputLabel label={`${t("workerTeam")}`}/>
+                  </Form.Item>
+                  <div style={{width: "50%", display: "flex", gap: "12px"}}>
+                  <Button
+                      htmlType="submit"
+                      className="btn-query"
+                      type="default"
+                      style={{
+                        padding: "12px",
+                        border: "1px solid #5DC9EF",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        float: "right",
+                        backgroundColor: "white",
+                        color: "#5DC9EF",
+                        height: "36px",
+                        width: "45%",
+                      }}
+                      onClick={() => printFn()}
+                    >
+                      <IoMdSave size={18} />
+                      {t("print")}
+                    </Button>
                     <Button
                       htmlType="submit"
                       className="btn-query"
@@ -388,6 +448,7 @@ const CMC: React.FC = () => {
                         backgroundColor: "white",
                         color: "#EFB008",
                         height: "36px",
+                        width: "55%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} /> {t("query")}
@@ -474,6 +535,13 @@ const CMC: React.FC = () => {
         }
       />
     </div>
+    <div className="displayNone">
+        <TemplatePrint
+          ref={componentRef}
+          text={"ahihi do ngoc"}
+        />
+      </div></>
+    
   );
 };
 

@@ -75,7 +75,7 @@ export const updateAreaYard = (id: number, data: any) => {
 
 // Nhom trong luong
 export const getWeightGrouping = () => {
-  return api.get(`/v1/yardPlanning/weight-group`);
+  return api.get(`/v1/yardPlanning/vessel-voy`);
 };
 // Ke hoach containe theo vung
 export const getContainerListByArea = (cArea: string) => {

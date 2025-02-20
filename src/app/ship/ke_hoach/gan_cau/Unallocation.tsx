@@ -1,98 +1,148 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-// import Cbutton from "@/clomponents/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Checkbox, GetProp } from "antd";
+import { Form } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./gancau.scss";
-
-interface allocation {
-  shiftNo: string;
-}
+import { dtoUnAllocation, dtoUnallocationRequest } from "@/model/ship/ke-hoach/Allocation";
+import { useSelector } from "react-redux";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { toast } from "react-toastify";
+import { getAllocation, updateUnallocation } from "@/services/ship-planning/api";
+import Cbutton from "@/components/basicUI/Cbutton";
 
 function Unallocation() {
   const t = useTranslations("Unallocation");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<allocation[]>([
-    {
-      shiftNo: "KH1234",
+  const [rowData, setRowData] = useState<dtoUnAllocation[]>([]);
+  const [form] = Form.useForm();
+  const { shipData } = useSelector(selectShipData);
+  const [inBound, setInBound] = useState(false);
+  const [outBound, setOutBound] = useState(false);
+
+  const fetchData = useCallback(
+    async (inBound: boolean, outBound: boolean, lock: boolean) => {
+      try {
+        if (!shipData?.shipKey) return;
+        const res = await getAllocation(shipData.shipKey, inBound, outBound, lock);
+        const data = res.data;
+        setRowData(data);
+      } catch (error) {
+        console.error(error);
+      }
     },
-    {
-      shiftNo: "KH4567",
-    },
-    {
-      shiftNo: "KH7891",
-    },
-    {
-      shiftNo: "KH7891",
-    },
-    {
-      shiftNo: "KH7891",
-    },
-    {
-      shiftNo: "KH7891",
-    },
-    {
-      shiftNo: "KH7891",
-    },
-    {
-      shiftNo: "KH7891",
-    },
-    {
-      shiftNo: "KH7891",
-    },
-    {
-      shiftNo: "KH7891",
-    },
-  ]);
-  const onChange: GetProp<typeof Checkbox.Group, "onChange"> = (
-    checkedValues
-  ) => {
-    console.log("checked = ", checkedValues);
+    [shipData, mes]
+  );
+
+  // Fetch dữ liệu khi thay đổi giá trị checkbox
+  useEffect(() => {
+    fetchData(inBound, outBound, true);
+  }, [shipData?.shipKey, inBound, outBound]);
+
+  const handleCheckChange = (type: "inBound" | "outBound") => {
+    if (type === "inBound") {
+      setInBound((prev) => !prev);
+    } else {
+      setOutBound((prev) => !prev);
+    }
   };
+
+  const handleUnallocation = async () => {
+    if (!shipData?.shipKey) {
+      toast.error("Missing shipKey!");
+      return;
+    }
+
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+    const selectedRows = selectedNodes?.map((node) => node.data) || [];
+
+    if (selectedRows.length === 0) {
+      toast.warning(t("noRowsSelected"));
+      return;
+    }
+
+    // Định dạng lại dữ liệu theo yêu cầu
+    const updateData: dtoUnallocationRequest = {
+      shipKey: shipData.shipKey,
+      listBay: selectedRows.map((row) => ({
+        bay: row.bay,
+        io: row.io,
+      })),
+    };
+
+    try {
+      await updateUnallocation(updateData);
+      toast.success("Allocation created successfully!");
+      fetchData(inBound, outBound, true);
+    } catch (error) {
+      toast.error("Failed to create allocation!");
+      console.error(error);
+    }
+  };
+
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "shiftNo",
-        headerName: t("shiftNo"),
+        field: "select",
+        headerName: t("select"),
+        editable: true,
+        checkboxSelection: true,
+      },
+      {
+        field: "bay",
+        headerName: "Bay",
+        editable: false,
+      },
+      {
+        field: "io",
+        headerName: "IO",
         editable: false,
       },
     ],
     [t]
   );
+
   useEffect(() => {
     setIsClient(true);
   }, []);
+
   if (!isClient) {
     return null;
   }
+
   return (
     <div
       style={{
         position: "relative",
       }}
     >
-      {/* <Cbutton style={{ position: "absolute", top: "-62px", right: "0px" }}>
-        {t("unAllocated")}
-      </Cbutton> */}
-      <Checkbox.Group
-        className="unalo-check"
-        style={{
-          width: "100%",
-          marginBottom: "12px",
-          display: "flex",
-          justifyContent: "center",
-          gap: "200px",
-        }}
-        onChange={onChange}
-      >
-        <CcheckBox value="inbound">Inbound</CcheckBox>
-        <CcheckBox value="outbound">Outbound</CcheckBox>
-      </Checkbox.Group>
+      <Form form={form} className="from-quey" layout="vertical">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "12px",
+          }}
+        >
+          <div style={{ display: "flex", gap: "30px" }}>
+            <CcheckBox value={inBound} checked={inBound} onChange={() => handleCheckChange("inBound")}>
+              Inbound
+            </CcheckBox>
+            <CcheckBox value={outBound} checked={outBound} onChange={() => handleCheckChange("outBound")}>
+              Outbound
+            </CcheckBox>
+          </div>
+          <Cbutton onClick={handleUnallocation}>{t("unAllocated")}</Cbutton>
+        </div>
+      </Form>
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
