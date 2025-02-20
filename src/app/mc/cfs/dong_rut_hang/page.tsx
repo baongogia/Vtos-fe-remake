@@ -1,6 +1,7 @@
+"use client";
 import { Tabs, TabsProps } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
 import LoadingCargo from "./loadingCargo";
 import UnloadingCargo from "./unloadingCargo";
 import LayoutContent from "@/components/layoutContent";
@@ -23,6 +24,15 @@ function StuffingUnstuffingEmptyContainer() {
       children: <UnloadingCargo />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <>
       <LayoutContent

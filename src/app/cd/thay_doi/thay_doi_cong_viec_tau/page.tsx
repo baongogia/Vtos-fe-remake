@@ -102,7 +102,15 @@ const GateOperationChange: React.FC = () => {
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [fPodOptions, setFPodOptions] = useState<string[]>([]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const [form] = Form.useForm();
   const fetchAllOptions = useCallback(async () => {
     try {

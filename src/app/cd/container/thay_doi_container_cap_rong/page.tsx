@@ -6,7 +6,7 @@ import { getCheckValidContEmpty, getEmptyContainer } from "@/services/cd/api";
 import { Button, Col, Form, Row } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
 import { toast } from "react-toastify";
@@ -24,7 +24,15 @@ function EmptyContainerReleaseChange() {
   const [form] = Form.useForm();
   const [formValid] = Form.useForm();
   const [isValid, setIsValid] = useState(false);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   let count = 0;
   // API get số cont + số lệnh
   const fetchCntr = useCallback(

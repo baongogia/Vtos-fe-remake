@@ -8,10 +8,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import {
-  FaMousePointer,
-  FaQuestionCircle
-} from "react-icons/fa";
+import { FaMousePointer, FaQuestionCircle } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import BayContainer from "./Bay";
 import "./block.scss";
@@ -59,6 +56,15 @@ export default function ContainerDischargePlan() {
   useEffect(() => {
     fetchDataFilter();
   }, [shipData?.shipKey]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Function to handle block click
   const handleBlockClick = (block: BlockData) => {
     // if (selectedAction === "Profile") {
@@ -102,8 +108,6 @@ export default function ContainerDischargePlan() {
       </div>
     );
   };
-
-
 
   return (
     <>
@@ -178,7 +182,7 @@ export default function ContainerDischargePlan() {
             </div>
             <div
               style={{
-                marginLeft:"10px",
+                marginLeft: "10px",
                 border: `${
                   selectedAction === "Detail" ? "1px solid #5dc9ef" : ""
                 }`,

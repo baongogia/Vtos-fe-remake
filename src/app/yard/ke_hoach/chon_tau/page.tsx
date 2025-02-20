@@ -32,7 +32,15 @@ const SelectVessel: React.FC = () => {
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<SelectVessel[]>([]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const fetchDataCus = useCallback(async () => {
     try {
       const res = await getSelectVessel();

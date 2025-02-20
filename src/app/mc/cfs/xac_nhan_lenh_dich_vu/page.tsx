@@ -1,6 +1,7 @@
+"use client";
 import { Tabs, TabsProps } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
 
 import LayoutContent from "@/components/layoutContent";
 import UnfinishedCommandList from "./unfinishedList";
@@ -20,6 +21,15 @@ function ConfirmServiceOrder() {
       children: <FinishedCommandList />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <>
       <LayoutContent

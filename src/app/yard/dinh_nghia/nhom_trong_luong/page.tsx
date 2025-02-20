@@ -1,7 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
+import { getVessel } from "@/services/om/api";
+import { getWeightGrouping } from "@/services/yard/api";
 import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
@@ -9,6 +12,25 @@ import React, { useState } from "react";
 export default function WeightGrouping() {
   const t = useTranslations("WeightGrouping");
   const [selectedSize, setSelectedSize] = useState<"20" | "40">("20");
+  const [trip, setTrip] = useState<{ value: string; label: string }[]>([]);
+  const [vessel, setVessel] = useState<{ value: string; label: string }[]>([]);
+  const getOptions = async () => {
+    const trip = await getWeightGrouping();
+    setTrip(
+      trip.data.map((item: any) => {
+        return { value: item.laneCD, label: item.laneCD };
+      })
+    );
+    const vessel = await getVessel();
+    setVessel(
+      vessel.data.data.map((item: any) => {
+        return { value: item.shipCD, label: item.shipName };
+      })
+    );
+  };
+  React.useEffect(() => {
+    getOptions();
+  }, []);
   const pick = (title: string, backgroundColor: string, haveBoder: boolean) => {
     return (
       <div
@@ -37,6 +59,7 @@ export default function WeightGrouping() {
             <Cselect
               style={{ width: "100%", height: 36 }}
               label={t("journey")}
+              options={trip}
             />
           </Col>
           <Col
@@ -94,6 +117,7 @@ export default function WeightGrouping() {
             <Cselect
               style={{ width: "100%", height: 36 }}
               label={t("vessel")}
+              options={vessel}
             />
           </Col>
 

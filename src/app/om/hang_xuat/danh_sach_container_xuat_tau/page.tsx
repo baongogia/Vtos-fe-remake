@@ -3,7 +3,7 @@ import InputShip from "@/components/chooseShip";
 import { Col, Row, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FinalLoadList from "./FinalLoadList";
 import PreBooked from "./PreBooked";
 import TemporaryLoadList from "./TemporaryLoadList";
@@ -48,6 +48,15 @@ function ContainerShippingList() {
       children: <FinalLoadList shipKey={shipKey} />,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <div style={{ backgroundColor: "white", height: 150 }} className="">
       <Row className="gutter-row">

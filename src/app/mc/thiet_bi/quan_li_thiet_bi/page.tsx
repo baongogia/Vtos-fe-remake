@@ -2,7 +2,7 @@
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { Col, Row } from "antd";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl"; // Assuming you're using next-intl for translations
 import { AgGridReact } from "@ag-grid-community/react";
 import "./index.scss";
@@ -67,7 +67,15 @@ function EquipmentAllocation1() {
     ],
     [t]
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const wharfColumnDefs: ColDef[] = useMemo(
     () => [
       { headerName: t("wharfID"), field: "wharfID", editable: false },

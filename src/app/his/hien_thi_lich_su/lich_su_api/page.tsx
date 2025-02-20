@@ -38,6 +38,16 @@ const DetailButtonRenderer = (props: ICellRendererParams) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [modalContent, setModalContent] = useState("");
   const t = useTranslations("ApiHistory"); // Use translations for the button text
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   const handleClick = () => {
     const field = props.colDef?.field;
@@ -136,7 +146,7 @@ const ApiHistory: React.FC = () => {
   const [loading, setLoading] = useState(false);
   // console.log(loading);
 
-  const fetchDataCus =async () => {
+  const fetchDataCus = async () => {
     setLoading(true);
     try {
       const searchFilter: any = [];

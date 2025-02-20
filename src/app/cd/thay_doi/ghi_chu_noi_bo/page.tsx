@@ -34,7 +34,15 @@ const InternalNote: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
   const [cntrNo, setCntrNo] = useState<string[]>([]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const toggleModal = () => {
     if (isSearchContainerOpen) {
       setIsSearchContainerOpen(true);

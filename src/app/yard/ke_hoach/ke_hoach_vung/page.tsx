@@ -86,7 +86,15 @@ const RegionalPlan: React.FC = () => {
       cntrClass: `Class${index + 1}`, // Lớp container
     }))
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const [areaListData] = useState<AreaList[]>(
     Array.from({ length: 10 }, (_, index) => ({
       area: `Area${index + 1}`, // Tên khu vực

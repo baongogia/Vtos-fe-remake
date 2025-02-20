@@ -8,7 +8,7 @@ import { Col, Row } from "antd";
 import { ColorPicker } from "antd";
 import { SlSizeActual } from "react-icons/sl";
 import Image from "next/image";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { ColorPickerProps, GetProp } from "antd";
 import YBayDetail from "./YBayDetail";
 import "./index.scss";
@@ -81,6 +81,15 @@ export default function DisplayEntireBlock() {
   const [viewMode, setViewMode] = useState<"blocks" | "bays" | "bayDetail">(
     "blocks"
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Tính toán màu nền từ giá trị của ColorPicker
   const bgColor = useMemo<string>(
     () =>

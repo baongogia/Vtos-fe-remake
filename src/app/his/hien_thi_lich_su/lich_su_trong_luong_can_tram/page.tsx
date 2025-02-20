@@ -20,14 +20,14 @@ import moment from "moment";
 export interface WeightStationHistory {
   ctnNo: string; // Số ctn
   ctnNo2: string; // Số ctn 2
-  weighingSolution: string; // Phương án cân 
+  weighingSolution: string; // Phương án cân
   weighingStartTime: string; // Thời gian bắt đầu cân
   weighingEndTime: string; // Thời gian kết thúc cân
-  shellWeight: string; // Trọng lượng vỏ 
+  shellWeight: string; // Trọng lượng vỏ
   cargoNShellWeight: string; // Trọng lượng hàng và vỏ
   truckNo: string; // Số xe
-  romoocNo: string; // Số romooc 
-  note: string; // Ghi chú 
+  romoocNo: string; // Số romooc
+  note: string; // Ghi chú
 }
 
 const WeightStationHistory: React.FC = () => {
@@ -50,25 +50,39 @@ const WeightStationHistory: React.FC = () => {
       note: `Note ${index + 1}`, // Ghi chú
     }))
   );
-  
+
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
     { field: "ctnNo2", headerName: t("ctnNo2"), editable: false },
-    { field: "weighingSolution", headerName: t("weighingSolution"), editable: false },
-    { field: "weighingStartTime", headerName: t("weighingStartTime"), editable: false, 
+    {
+      field: "weighingSolution",
+      headerName: t("weighingSolution"),
+      editable: false,
+    },
+    {
+      field: "weighingStartTime",
+      headerName: t("weighingStartTime"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
-    { field: "weighingEndTime", headerName: t("weighingEndTime"), editable: false,
+    {
+      field: "weighingEndTime",
+      headerName: t("weighingEndTime"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
+    },
     { field: "shellWeight", headerName: t("shellWeight"), editable: false },
-    { field: "cargoNShellWeight", headerName: t("cargoNShellWeight"), editable: false },
+    {
+      field: "cargoNShellWeight",
+      headerName: t("cargoNShellWeight"),
+      editable: false,
+    },
     { field: "truckNo", headerName: t("truckNo"), editable: false },
     { field: "romoocNo", headerName: t("romoocNo"), editable: false },
     { field: "note", headerName: t("note"), editable: false },
@@ -82,6 +96,16 @@ const WeightStationHistory: React.FC = () => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -93,25 +117,37 @@ const WeightStationHistory: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              layout="vertical"
-            >
+            <Form form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "31%" }}>
                   <div className="vessel-schedule">
                     {/* <h4>{t("vesselSchedule")}</h4> */}
                     <Form.Item name="vesselSchedule">
-                      <Radio.Group onChange={onChangeRadio} value={value} className="radioGroup" defaultValue="emptyReleaseOrder">
-                        <CRadio className="radioFirst" value={"yardDropContainerWeighing"}>{t("yardDropContainerWeighing")}</CRadio>
-                        <CRadio value={"serviceWeighing"}>{t("serviceWeighing")}</CRadio>
+                      <Radio.Group
+                        onChange={onChangeRadio}
+                        value={value}
+                        className="radioGroup"
+                        defaultValue="emptyReleaseOrder"
+                      >
+                        <CRadio
+                          className="radioFirst"
+                          value={"yardDropContainerWeighing"}
+                        >
+                          {t("yardDropContainerWeighing")}
+                        </CRadio>
+                        <CRadio value={"serviceWeighing"}>
+                          {t("serviceWeighing")}
+                        </CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </div>
                 </div>
                 <div style={{ width: "31%" }}>
                   <Form.Item name="filterDateRange">
-                    <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      className="input-field"
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ width: "31%" }}>
@@ -119,7 +155,7 @@ const WeightStationHistory: React.FC = () => {
                     <CInputLabel label={t("ctnNo")} />
                   </Form.Item>
                 </div>
-                
+
                 <div style={{ display: "flex", justifyContent: "end" }}>
                   <Form.Item name="block">
                     <Button
@@ -133,7 +169,7 @@ const WeightStationHistory: React.FC = () => {
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
-                        width: "100%"
+                        width: "100%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
@@ -147,7 +183,13 @@ const WeightStationHistory: React.FC = () => {
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent
@@ -156,7 +198,7 @@ const WeightStationHistory: React.FC = () => {
               // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-            // columnFlex={1}
+              // columnFlex={1}
             />
           </>
         }

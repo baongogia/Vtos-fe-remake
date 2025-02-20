@@ -27,7 +27,7 @@ import { ChangeListDataContainer } from "@/model/cd/container/changeDataCntr";
 import { getChangeDataCntr, updateChangeDataCntr } from "@/services/cd/api";
 import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BiSkipNext } from "react-icons/bi";
 import { FaCaretRight } from "react-icons/fa";
 import { toast } from "react-toastify";
@@ -55,7 +55,15 @@ const ContainerDataChange = () => {
     setIsChecked(!isChecked); // Toggle checkbox state
   };
   const { confirm } = Modal;
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const showConfirm = (
     value: ChangeListDataContainer,
     rowData?: ChangeListDataContainer
@@ -883,7 +891,7 @@ const ContainerDataChange = () => {
                     </Col>
                     {/* <Col span={24}>
                       <Form.Item
-                        
+
                         required={false}
                         name="cargoCntrNo"
                       >

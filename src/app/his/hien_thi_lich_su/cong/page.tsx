@@ -19,8 +19,8 @@ import moment from "moment";
 export interface Container {
   ctnNo: string; // Số ctn
   changedAt: string; // thay đổi tại
-  changeDate: string; // Ngày thay đổi 
-  changedBy: string; // Người thay đổi 
+  changeDate: string; // Ngày thay đổi
+  changedBy: string; // Người thay đổi
   operation: string; // Thao tác
   operator: string; // Hãng khai thác
   direction: string; // Hướng
@@ -36,27 +36,27 @@ export interface Container {
   exportMethod: string; // Phương thức ra
   bookingNo: string; // Số booking
   commandNo: string; // Số lệnh
-  cargoWeight: string; // Trọng lượng hàng 
-  vgm: boolean; 
-  weightGroup: string; // Nhóm trọng lượng 
+  cargoWeight: string; // Trọng lượng hàng
+  vgm: boolean;
+  weightGroup: string; // Nhóm trọng lượng
   yardPosition: string; // Vị trí bãi
   shipPosition: string; // Vị trí tàu
-  sealNumber: string; // Số niêm chì 
+  sealNumber: string; // Số niêm chì
   sealNumber1: string; // Số niêm chì 1
-  loadingPort: string; // Cảng xếp 
+  loadingPort: string; // Cảng xếp
   dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích 
-  solution: string; // Phương án 
-  deliverySolution: string; // Phương án giao nhận 
-  cargoOwner: string; // Chủ hàng 
-  cargoType: string; // Loại hàng 
-  cargo: string; // Hang hóa 
+  destinationPort: string; // Cảng đích
+  solution: string; // Phương án
+  deliverySolution: string; // Phương án giao nhận
+  cargoOwner: string; // Chủ hàng
+  cargoType: string; // Loại hàng
+  cargo: string; // Hang hóa
   class: string;
   unNo: string; // UNNO
   temperature: string; // Nhiệt độ
-  domesticOrForeign: string; // Hàng nội/ngoại 
+  domesticOrForeign: string; // Hàng nội/ngoại
   note: string; // Ghi chú
-  internalNote: string; // Ghi chú nội bộ 
+  internalNote: string; // Ghi chú nội bộ
   oogTop: string; // OOG Trên
   oogLeft: string; // OOG Trái
   oogRight: string; // OOG Phải
@@ -138,12 +138,15 @@ const Container: React.FC = () => {
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
     { field: "changedAt", headerName: t("changedAt"), editable: false },
-    { field: "changeDate", headerName: t("changeDate"), editable: false,
+    {
+      field: "changeDate",
+      headerName: t("changeDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
-     },
+    },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
     { field: "operation", headerName: t("operation"), editable: false },
     { field: "operator", headerName: t("operator"), editable: false },
@@ -154,19 +157,29 @@ const Container: React.FC = () => {
     { field: "ctnStatus", headerName: t("ctnStatus"), editable: false },
     { field: "shipYearVoy", headerName: t("shipYearVoy"), editable: false },
     { field: "tripNX", headerName: t("tripNX"), editable: false },
-    { field: "enteredYardDate", headerName: t("enteredYardDate"), editable: false,
+    {
+      field: "enteredYardDate",
+      headerName: t("enteredYardDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
       },
-     },
-    { field: "exitedYardDate", headerName: t("exitedYardDate"), editable: false,
+    },
+    {
+      field: "exitedYardDate",
+      headerName: t("exitedYardDate"),
+      editable: false,
       valueFormatter: (params) => {
         const date = moment(params.value);
         return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
       },
-     },
-    { field: "exportSolution", headerName: t("exportSolution"), editable: false },
+    },
+    {
+      field: "exportSolution",
+      headerName: t("exportSolution"),
+      editable: false,
+    },
     { field: "exportMethod", headerName: t("exportMethod"), editable: false },
     { field: "bookingNo", headerName: t("bookingNo"), editable: false },
     { field: "commandNo", headerName: t("commandNo"), editable: false },
@@ -179,16 +192,28 @@ const Container: React.FC = () => {
     { field: "sealNumber1", headerName: t("sealNumber1"), editable: false },
     { field: "loadingPort", headerName: t("loadingPort"), editable: false },
     { field: "dischargePort", headerName: t("dischargePort"), editable: false },
-    { field: "destinationPort", headerName: t("destinationPort"), editable: false },
+    {
+      field: "destinationPort",
+      headerName: t("destinationPort"),
+      editable: false,
+    },
     { field: "solution", headerName: t("solution"), editable: false },
-    { field: "deliverySolution", headerName: t("deliverySolution"), editable: false },
+    {
+      field: "deliverySolution",
+      headerName: t("deliverySolution"),
+      editable: false,
+    },
     { field: "cargoOwner", headerName: t("cargoOwner"), editable: false },
     { field: "cargoType", headerName: t("cargoType"), editable: false },
     { field: "cargo", headerName: t("cargo"), editable: false },
     { field: "class", headerName: t("class"), editable: false },
     { field: "unNo", headerName: t("unNo"), editable: false },
     { field: "temperature", headerName: t("temperature"), editable: false },
-    { field: "domesticOrForeign", headerName: t("domesticOrForeign"), editable: false },
+    {
+      field: "domesticOrForeign",
+      headerName: t("domesticOrForeign"),
+      editable: false,
+    },
     { field: "note", headerName: t("note"), editable: false },
     { field: "internalNote", headerName: t("internalNote"), editable: false },
     { field: "oogTop", headerName: t("oogTop"), editable: false },
@@ -202,14 +227,28 @@ const Container: React.FC = () => {
     { field: "tlhq", headerName: t("tlhq"), editable: false },
     { field: "hold", headerName: t("hold"), editable: false },
     { field: "shellStatus", headerName: t("shellStatus"), editable: false },
-    { field: "loadUnloadGuide", headerName: t("loadUnloadGuide"), editable: false },
+    {
+      field: "loadUnloadGuide",
+      headerName: t("loadUnloadGuide"),
+      editable: false,
+    },
     { field: "declaration", headerName: t("declaration"), editable: false },
-  ]);  
+  ]);
+
+  // Remove horizontal scrollbar
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -221,10 +260,7 @@ const Container: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              layout="vertical"
-            >
+            <Form form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "31%" }}>
                   <Form.Item name="vslVoy">
@@ -233,7 +269,10 @@ const Container: React.FC = () => {
                 </div>
                 <div style={{ width: "31%" }}>
                   <Form.Item name="filterDateRange">
-                    <CRangePicker placeholder={[t("fromDate"), t("toDate")]} className="input-field" />
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      className="input-field"
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ width: "31%" }}>
@@ -254,21 +293,27 @@ const Container: React.FC = () => {
                         fontWeight: "bold",
                         backgroundColor: "white",
                         color: "#EFB008",
-                        width: "100%"
+                        width: "100%",
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
                       {t("query")}
                     </Button>
                   </Form.Item>
-                  </div>
+                </div>
               </div>
             </Form>
           </>
         }
         content2={
           <>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "12px",
+              }}
+            >
               <InputSearch placeholder={t("search")} />
             </div>
             <AgGridComponent

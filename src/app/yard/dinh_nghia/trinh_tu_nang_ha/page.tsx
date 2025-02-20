@@ -6,7 +6,7 @@ import LayoutContent from "@/components/layoutContent";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { RiLock2Line } from "react-icons/ri";
 import Bay from "./Bay";
 
@@ -42,7 +42,15 @@ export default function LiftOnOffOrder() {
       sortable: true,
     },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <div className="">
       <LayoutContent

@@ -64,6 +64,15 @@ function GroupContainerExportShip() {
   const [rowData] = useState<groupContainer[]>(
     generateRandomGroupContainerData(20)
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "containerNo", headerName: t("containerNo"), editable: true },

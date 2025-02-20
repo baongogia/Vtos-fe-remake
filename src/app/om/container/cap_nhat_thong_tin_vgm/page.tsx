@@ -6,7 +6,7 @@ import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import UpdateVGMInfor from "./Update";
 import Query from "./Query";
-
+import { useEffect } from "react";
 
 // Define the SharedDirectory interface
 
@@ -26,8 +26,17 @@ function UpdateInforVGM() {
       key: "2",
       label: t("query"), // Translated key for "Tình Trạng Container"
       children: <Query />,
-    }
+    },
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <>
       <LayoutContent

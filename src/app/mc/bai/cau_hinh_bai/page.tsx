@@ -144,7 +144,15 @@ const YardConfigure: React.FC = () => {
       console.log("Error when updated.");
     }
   }, [editedRows, t, changedValues]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Xóa các dòng được chọn
   const deleteRow = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();

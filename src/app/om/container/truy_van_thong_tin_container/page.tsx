@@ -110,7 +110,15 @@ const ContainerInforQuery = () => {
   //   const isTouched = form.isFieldsTouched(true);
   //   setIsFormValid(!hasErrors && isTouched);
   // };
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const onChange: CheckboxProps["onChange"] = (e) => {
     // const isChecked = e.target.checked;
     // setVGM(isChecked ? "true" : "false");

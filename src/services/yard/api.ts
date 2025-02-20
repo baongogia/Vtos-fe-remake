@@ -72,3 +72,12 @@ export const createAreaYard = (data: any) => {
 export const updateAreaYard = (id: number, data: any) => {
   return api.put(`/v1/yardPlanning/area-group/${id}`, data);
 };
+
+// Nhom trong luong
+export const getWeightGrouping = () => {
+  return api.get(`/v1/yardPlanning/weight-group`);
+};
+// Ke hoach containe theo vung
+export const getContainerListByArea = (cArea: string) => {
+  return api.get(`/v1/yardPlanning/area-cont-list?cArea=${cArea}`);
+};

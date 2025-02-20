@@ -25,9 +25,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  AiOutlineLoading3Quarters
-} from "react-icons/ai";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoIosSave } from "react-icons/io";
 import { toast } from "react-toastify";
 
@@ -143,7 +141,15 @@ const OMReconcile: React.FC = () => {
     },
     [mes]
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };

@@ -56,6 +56,15 @@ function TerminalInformation() {
       <CInputLabel label={label} disabled={disabled} />
     </Form.Item>
   );
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Upload
   type FileType = Parameters<GetProp<UploadProps, "beforeUpload">>[0];
   const getBase64 = (file: FileType): Promise<string> =>

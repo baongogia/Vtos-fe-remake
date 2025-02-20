@@ -115,6 +115,15 @@ const LoadingGuidelines = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [validationErrors]);
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   //track value changes
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
@@ -150,8 +159,8 @@ const LoadingGuidelines = () => {
       });
       setEditedRows((prev) => {
         const updatedRows = prev.filter(
-            (row) => row.hInsCD !== event.data.hInsCD
-          );
+          (row) => row.hInsCD !== event.data.hInsCD
+        );
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
         // Detect duplicates by cusCDacross all rows
@@ -182,8 +191,7 @@ const LoadingGuidelines = () => {
         field: "hInsCD",
         headerClass: "header-with-asterisk",
         headerName:
-          t("code") +
-          (validationErrors.includes("hInsCD") ? " ⚠️" : ""),
+          t("code") + (validationErrors.includes("hInsCD") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
@@ -205,8 +213,7 @@ const LoadingGuidelines = () => {
         field: "hInsName",
         headerClass: "header-with-asterisk",
         headerName:
-          t("name") +
-          (validationErrors.includes("hInsName") ? " ⚠️" : ""),
+          t("name") + (validationErrors.includes("hInsName") ? " ⚠️" : ""),
         editable: true,
         cellStyle: (params) => {
           return duplicateNames.includes(params.value)
@@ -247,9 +254,7 @@ const LoadingGuidelines = () => {
       const duplicateRows = uniqueEditedRows.filter((row) =>
         rowDataTemp.some(
           (existingRow) =>
-            existingRow.hInsCD === row.hInsCD &&
-            !row.id &&
-            existingRow !== row
+            existingRow.hInsCD === row.hInsCD && !row.id && existingRow !== row
         )
       );
 
@@ -262,8 +267,7 @@ const LoadingGuidelines = () => {
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) =>
-          !rowDataTemp.some((existing) => existing.hInsCD === row.hInsCD)
+        (row) => !rowDataTemp.some((existing) => existing.hInsCD === row.hInsCD)
       );
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
@@ -286,9 +290,7 @@ const LoadingGuidelines = () => {
           // Đánh dấu lỗi cho các dòng không hợp lệ
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some(
-                (invalidRow) => invalidRow.hInsCD === row.hInsCD
-              )
+              invalidRows.some((invalidRow) => invalidRow.hInsCD === row.hInsCD)
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
@@ -327,9 +329,7 @@ const LoadingGuidelines = () => {
         // Sau khi lưu thành công, đặt lại cờ cho các dòng
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some(
-              (editedRow) => editedRow.hInsCD === row.hInsCD
-            )
+            editedRows.some((editedRow) => editedRow.hInsCD === row.hInsCD)
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -396,9 +396,9 @@ const LoadingGuidelines = () => {
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
-        //   setEditedRows((prevEditedRows) =>
-        //     prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
-        //   );
+          //   setEditedRows((prevEditedRows) =>
+          //     prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+          //   );
         }
         setRowData(remainingRows);
         toast.success(mes("success.rowsDeleted"));

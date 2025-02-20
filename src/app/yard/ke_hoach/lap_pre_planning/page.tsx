@@ -7,8 +7,7 @@ import { useTranslations } from "next-intl";
 import BlockGrading from "./BlockGrading";
 // import SelectBarge from "./SelectBarge";
 import MainScreen from "./MainScreen";
-
-
+import { useEffect } from "react";
 
 // Define the SharedDirectory interface
 
@@ -17,7 +16,7 @@ function CreatePrePlanning() {
   const items: TabsProps["items"] = [
     {
       key: "1",
-      label: t("mainScreen"), 
+      label: t("mainScreen"),
       children: (
         <>
           <MainScreen />
@@ -26,7 +25,7 @@ function CreatePrePlanning() {
     },
     {
       key: "2",
-      label: t("blockGrading"), 
+      label: t("blockGrading"),
       children: (
         <>
           <BlockGrading />
@@ -39,6 +38,15 @@ function CreatePrePlanning() {
     //   children: <SelectBarge />,
     // }
   ];
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <>
       <LayoutContent
