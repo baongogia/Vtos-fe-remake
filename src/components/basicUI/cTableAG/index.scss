@@ -12,6 +12,10 @@
     font-weight: bold;
     font-style: normal;
     font-size: 14px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    forced-color-adjust: none !important;
   }
   .ag-cell.ag-cell-not-inline-editing.ag-cell-normal-height.ag-cell-value {
     padding: 4px 15px;
@@ -29,6 +33,10 @@
   // Ensure the header of the first column (STT) also has a different background
   .ag-header-cell:first-of-type {
     background-color: #e6f7ff !important; // Background color for STT header
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    forced-color-adjust: none !important;
   }
 
   // Customize body cells with border for all cells
@@ -83,12 +91,20 @@
   // Adding a border to the entire grid
   .ag-root-wrapper {
     border: 1px solid #b9e7f8; // Main grid border
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    forced-color-adjust: none !important;
   }
   .no-underline-header .ag-header-cell-resize {
     display: none !important;
   }
   .ag-header-cell.ag-header-parent-hidden.ag-header-cell-sortable.ag-focus-managed {
     border-right: 2px solid #b9e7f8;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    forced-color-adjust: none !important;
   }
 }
 .ag-theme-quartz {

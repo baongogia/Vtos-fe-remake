@@ -1,24 +1,20 @@
 "use client";
-import Cbutton from "@/components/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import LayoutContent from "@/components/layoutContent";
-import { Card, Col, Radio, Row } from "antd";
-import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
-import { IoIosCloseCircle, IoMdSave } from "react-icons/io";
-import { RiFileExcel2Line, RiFilePdfLine } from "react-icons/ri";
-import "./index.scss";
-import TemplateBay from "./templateBay";
-import { useReactToPrint } from "react-to-print";
-import { useSelector } from "react-redux";
+import Loading from "@/components/LoadingPage";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { getOutBound } from "@/services/ship-planning/api";
+import { Button, Card, Col, Radio, Row } from "antd";
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState } from "react";
+import { IoMdSave } from "react-icons/io";
+import { useSelector } from "react-redux";
+import { useReactToPrint } from "react-to-print";
+import "./index.scss";
+import { PrintAllTemplates } from "./PrintAllTemplates";
 // Khai báo kiểu cho các key của checkboxStates
 type CheckboxKey =
   | "all"
-  | "color"
-  | "containerListROB"
-  | "exportVesselContainerList"
   | "pol"
   | "pod"
   | "finalPod"
@@ -38,6 +34,7 @@ function PrintPlan() {
   const [selectedData, setSelectedData] = useState("general");
   const [selectedColor, setSelectedColor] = useState(false);
   const componentRef = React.useRef(null);
+  const [isLoading, setIsLoading] = useState(false); // State để quản lý trạng thái loading
   const handleAfterPrint = React.useCallback(() => {
     console.log("`onAfterPrint` called");
     // Reset any changes made during printing
@@ -131,9 +128,6 @@ function PrintPlan() {
     Record<CheckboxKey, boolean>
   >({
     all: false,
-    color: false,
-    containerListROB: false,
-    exportVesselContainerList: false,
     pol: false,
     pod: false,
     finalPod: false,
@@ -145,372 +139,344 @@ function PrintPlan() {
     gwROBPodSummary: false,
   });
 
-  // Hàm xử lý sự thay đổi của checkbox
+  // First, add a new state to track inbound/outbound selection
+  const [direction, setDirection] = useState<"inbound" | "outbound">("inbound");
+
+  // Add this state to track plan/actual selection
+  const [planActual, setPlanActual] = useState("plan");
+
+  // Create constants for the checkbox options
+  const INBOUND_OPTIONS: CheckboxKey[] = [
+    "all",
+    "pol",
+    "pod",
+    "finalPod",
+    "specialCargo",
+    "specialContainer",
+    "grossWeight",
+  ];
+
+  const OUTBOUND_OPTIONS: CheckboxKey[] = [
+    "all",
+    "pol",
+    "pod",
+    "finalPod",
+    "specialCargo",
+    "specialContainer",
+    "grossWeight",
+    "gwWithROB",
+    "grossWeightPODSummary",
+    "gwROBPodSummary",
+  ];
+
+  // Add new state for selected options array
+  const [selectedOptions, setSelectedOptions] = useState<CheckboxKey[]>([]);
+  const [options, setOptions] = useState<CheckboxKey[]>([]);
+
+  // Modify the handleCheckboxChange function to update both states
   const handleCheckboxChange = (name: CheckboxKey) => {
     if (name === "all") {
-      // Toggle only the specified checkboxes when "all" is toggled
       const newState = !checkboxStates.all;
       setCheckboxStates((prevState) => {
         const updatedState: Record<CheckboxKey, boolean> = { ...prevState };
+        const currentOptions =
+          direction === "inbound" ? INBOUND_OPTIONS : OUTBOUND_OPTIONS;
 
-        // Update only the relevant keys
-        (
-          [
-            "all",
-            "pol",
-            "pod",
-            "finalPod",
-            "specialCargo",
-            "specialContainer",
-            "grossWeight",
-            "gwWithROB",
-            "grossWeightPODSummary",
-            "gwROBPodSummary",
-          ] as CheckboxKey[]
-        ).forEach((key) => {
+        currentOptions.forEach((key) => {
           updatedState[key] = newState;
         });
+
+        // Update selectedOptions array
+        const newSelectedOptions = newState
+          ? currentOptions.filter((key) => key !== "all")
+          : [];
+        setSelectedOptions(newSelectedOptions);
 
         return updatedState;
       });
     } else {
-      // Toggle individual checkbox and update "all" based on other checkboxes
       setCheckboxStates((prevState) => {
         const updatedState = {
           ...prevState,
           [name]: !prevState[name],
         };
 
-        // If any checkbox is unchecked, set "all" to false; if all are checked, set "all" to true
-        updatedState.all = (
-          [
-            "pol",
-            "pod",
-            "finalPod",
-            "specialCargo",
-            "specialContainer",
-            "grossWeight",
-            "gwWithROB",
-            "grossWeightPODSummary",
-            "gwROBPodSummary",
-          ] as CheckboxKey[]
-        ).every((key) => updatedState[key]);
+        const currentOptions =
+          direction === "inbound" ? INBOUND_OPTIONS : OUTBOUND_OPTIONS;
+        const optionsToCheck = currentOptions.filter((key) => key !== "all");
+
+        updatedState.all = optionsToCheck.every((key) => updatedState[key]);
+
+        // Update selectedOptions array
+        const newSelectedOptions = optionsToCheck.filter((key) =>
+          key === name ? !prevState[key] : updatedState[key]
+        );
+        setSelectedOptions(newSelectedOptions);
 
         return updatedState;
       });
     }
   };
+  const handlePrint = () => {
+    setIsLoading(true); // Bật trạng thái loading=
+    setOptions(selectedOptions);
+    setTimeout(() => {
+      printFn();
+      setIsLoading(false); // Tắt trạng thái loading sau khi hoàn tất
+    }, 5000);
+  };
+
+  // You can now use selectedOptions array anywhere in your component
+  // It will contain only the keys that are true in checkboxStates, excluding "all"
+  // console.log("selectedOptions", selectedOptions);
+  // console.log("check", checkboxStates);
 
   return (
     <>
       <LayoutContent
         layoutType={1}
         content1={
-          <Row
-            style={{
-              width: "100%",
-              height: 550,
-              padding: "12px",
-            }}
-            gutter={[12, 12]}
-          >
-            {/* Button */}
-            <Col span={24}>
-              <Row style={{ float: "right" }} gutter={16}>
-                <Col>
-                  <Cbutton
-                    origin={{
-                      bgcolor: "white",
-                      color: "#5dc9ef",
-                      border: "1px solid #5dc9ef",
-                    }}
-                  >
-                    <div
+          <>
+            {isLoading && (
+              <Loading fullscreen={true} message="Saving ship design..." />
+            )}
+            <Row
+              style={{
+                width: "100%",
+                height: 550,
+                padding: "12px",
+              }}
+              gutter={[12, 12]}
+            >
+              {/* Button */}
+              <Col span={24}>
+                <Row style={{ float: "right" }} gutter={16}>
+                  <Col>
+                    <Button
+                      className="print-button"
+                      icon={<IoMdSave size={18} />}
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
+                        padding: "18px",
+                        border: "1px solid #5dc9ef",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#5dc9ef",
                       }}
-                      className=""
-                      onClick={() => printFn()}
+                      onClick={handlePrint}
                     >
-                      <IoMdSave size={18} />
                       {t("print")}
-                    </div>
-                  </Cbutton>
-                </Col>
-                <Col>
-                  <Cbutton
-                    origin={{
-                      bgcolor: "white",
-                      color: "#f39c12",
-                      border: "1px solid #f39c12",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                      }}
-                      className=""
-                    >
-                      <RiFilePdfLine size={18} />
-                      {t("exportPDF")}
-                    </div>
-                  </Cbutton>
-                </Col>
-                <Col>
-                  <Cbutton
-                    origin={{
-                      bgcolor: "white",
-                      color: "#12825f",
-                      border: "1px solid #12825f",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                      }}
-                      className=""
-                    >
-                      <RiFileExcel2Line size={18} />
-                      {t("exportExcel")}
-                    </div>
-                  </Cbutton>
-                </Col>
-                <Col>
-                  <Cbutton
-                    origin={{
-                      bgcolor: "white",
-                      color: "#d91f11",
-                      border: "1px solid #d91f11",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                      }}
-                      className=""
-                    >
-                      <IoIosCloseCircle size={18} />
-                      {t("close")}
-                    </div>
-                  </Cbutton>
-                </Col>
-              </Row>
-            </Col>
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
 
-            <Row gutter={145} className="check_main">
-              {/* Radio check */}
-              <Col span={16}>
-                {/* Check box */}
-                <Row gutter={[0, 45]}>
-                  <Col span={24}>
-                    <Row gutter={104}>
-                      <Col span={12}>
-                        <Card
-                          bordered={false}
-                          style={{
-                            height: 168,
-                            border: "1px dashed #5dc9ef",
-                          }}
-                        >
-                          <p>{t("inboundOutbound")}</p>
-                          <Radio.Group
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: "12px",
-                              marginTop: "12px",
-                            }}
-                            defaultValue="inbound"
-                          >
-                            <Radio value="inbound">{t("inbound")}</Radio>
-                            <Radio value="outbound">{t("outbound")}</Radio>
-                          </Radio.Group>
-                        </Card>
-                      </Col>
-                      <Col span={12}>
-                        <Card
-                          bordered={false}
-                          style={{ height: 168, border: "1px dashed #5dc9ef" }}
-                        >
-                          <p>{t("planActual")}</p>
-                          <Radio.Group
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: "12px",
-                              marginTop: "12px",
-                            }}
-                            defaultValue="plan"
-                          >
-                            <Radio value="plan">{t("plan")}</Radio>
-                            <Radio value="actual">{t("actual")}</Radio>
-                          </Radio.Group>
-                        </Card>
-                      </Col>
-                    </Row>
-                  </Col>
-                  <Col span={24}>
-                    <div style={{ height: 108 }}>
-                      <p>{t("overviewDetailedPlan")}</p>
-                      <Card
-                        style={{
-                          height: 75,
-                          border: "1px dashed #5dc9ef",
-                          marginTop: "12px",
-                        }}
-                      >
-                        <Row
-                          className="plan-border"
-                          justify="space-between"
-                          style={{ padding: "6px 12px" }}
-                        >
-                          <Radio.Group
-                            defaultValue="general"
-                            onChange={(e) => setSelectedData(e.target.value)}
-                          >
-                            <Radio value="general">
-                              {t("generalFlightPlan")}
-                            </Radio>
-                            <Radio value="detailed">
-                              {t("detailedFlightPlan")}
-                            </Radio>
-                            <Radio value="prelan">{t("prelan")}</Radio>
-                          </Radio.Group>
-                        </Row>
-                      </Card>
-                    </div>
-                  </Col>
-                  <Col span={24}>
-                    <Row gutter={104}>
-                      <Col span={12}>
-                        <div style={{ height: 104 }}>
-                          <p>{t("definition")}</p>
+              <Row gutter={145} className="check_main">
+                {/* Radio check */}
+                <Col span={16}>
+                  {/* Check box */}
+                  <Row gutter={[0, 45]}>
+                    <Col span={24}>
+                      <Row gutter={104}>
+                        <Col span={12}>
                           <Card
                             bordered={false}
                             style={{
-                              height: 75,
+                              height: 168,
                               border: "1px dashed #5dc9ef",
-                              marginTop: "12px",
                             }}
                           >
-                            <CcheckBox
-                              checked={selectedColor}
-                              onChange={() => setSelectedColor((prev) => !prev)}
+                            <p>{t("inboundOutbound")}</p>
+                            <Radio.Group
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "12px",
+                                marginTop: "12px",
+                              }}
+                              defaultValue="inbound"
+                              onChange={(e) => setDirection(e.target.value)}
                             >
-                              {t("color")}
-                            </CcheckBox>
+                              <Radio value="inbound">{t("inbound")}</Radio>
+                              <Radio value="outbound">{t("outbound")}</Radio>
+                            </Radio.Group>
                           </Card>
-                        </div>
-                      </Col>
-
-                      <Col className="ROB-card" span={12}>
-                        <div style={{ height: 29 }}></div>
+                        </Col>
+                        <Col span={12}>
+                          <Card
+                            bordered={false}
+                            style={{
+                              height: 168,
+                              border: "1px dashed #5dc9ef",
+                            }}
+                          >
+                            <p>{t("planActual")}</p>
+                            <Radio.Group
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "12px",
+                                marginTop: "12px",
+                              }}
+                              value={planActual}
+                              onChange={(e) => setPlanActual(e.target.value)}
+                              disabled={direction === "inbound"}
+                            >
+                              <Radio value="plan">{t("plan")}</Radio>
+                              <Radio value="actual">{t("actual")}</Radio>
+                            </Radio.Group>
+                          </Card>
+                        </Col>
+                      </Row>
+                    </Col>
+                    <Col span={24}>
+                      <div style={{ height: 108 }}>
+                        <p>{t("overviewDetailedPlan")}</p>
                         <Card
-                          className="custom-card-padding"
                           style={{
                             height: 75,
                             border: "1px dashed #5dc9ef",
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "center",
+                            marginTop: "12px",
                           }}
                         >
-                          <div
+                          <Row
+                            className="plan-border"
+                            justify="space-between"
+                            style={{ padding: "6px 12px" }}
+                          >
+                            <Radio.Group
+                              defaultValue="general"
+                              onChange={(e) => setSelectedData(e.target.value)}
+                            >
+                              <Radio value="general">
+                                {t("generalFlightPlan")}
+                              </Radio>
+                              <Radio value="detailed">
+                                {t("detailedFlightPlan")}
+                              </Radio>
+                              <Radio value="prelan">{t("prelan")}</Radio>
+                            </Radio.Group>
+                          </Row>
+                        </Card>
+                      </div>
+                    </Col>
+                    <Col span={24}>
+                      <Row gutter={104}>
+                        <Col span={12}>
+                          <div style={{ height: 104 }}>
+                            <p>{t("definition")}</p>
+                            <Card
+                              bordered={false}
+                              style={{
+                                height: 75,
+                                border: "1px dashed #5dc9ef",
+                                marginTop: "12px",
+                              }}
+                            >
+                              <CcheckBox
+                                checked={selectedColor}
+                                onChange={() =>
+                                  setSelectedColor((prev) => !prev)
+                                }
+                              >
+                                {t("color")}
+                              </CcheckBox>
+                            </Card>
+                          </div>
+                        </Col>
+
+                        <Col className="ROB-card" span={12}>
+                          <div style={{ height: 29 }}></div>
+                          <Card
+                            className="custom-card-padding"
                             style={{
+                              height: 75,
+                              border: "1px dashed #5dc9ef",
                               display: "flex",
                               flexDirection: "column",
                               justifyContent: "center",
                             }}
-                            className=""
                           >
-                            <CcheckBox
-                              checked={checkboxStates.containerListROB}
-                              onChange={() =>
-                                handleCheckboxChange("containerListROB")
-                              }
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                justifyContent: "center",
+                              }}
+                              className=""
                             >
-                              {t("containerListROB")}
-                            </CcheckBox>
-                            <CcheckBox
-                              checked={checkboxStates.exportVesselContainerList}
-                              onChange={() =>
-                                handleCheckboxChange(
-                                  "exportVesselContainerList"
-                                )
-                              }
-                            >
-                              {t("exportVesselContainerList")}
-                            </CcheckBox>
-                          </div>
-                        </Card>
-                      </Col>
-                    </Row>
-                  </Col>
-                </Row>
-              </Col>
-
-              {/* Check */}
-              <Col
-                className="option-border"
-                style={{
-                  width: 475,
-                  height: 470,
-                  border: "1px solid #cbd4e1",
-                  padding: "24px",
-                  borderRadius: 8,
-                }}
-                span={7}
-              >
-                <Row gutter={[12, 12]}>
-                  <Col span={24}>
-                    <p>{t("options")}</p>
-                  </Col>
-                  <Col span={24}>
-                    <Row gutter={[12, 12]}>
-                      {(
-                        [
-                          "all",
-                          "pol",
-                          "pod",
-                          "finalPod",
-                          "specialCargo",
-                          "specialContainer",
-                          "grossWeight",
-                          "gwWithROB",
-                          "grossWeightPODSummary",
-                          "gwROBPodSummary",
-                        ] as CheckboxKey[]
-                      ).map((key) => (
-                        <Col span={24} key={key}>
-                          <CcheckBox
-                            checked={checkboxStates[key]}
-                            onChange={() => handleCheckboxChange(key)}
-                          >
-                            {t(key)}
-                          </CcheckBox>
+                              <CcheckBox
+                              // checked={checkboxStates.containerListROB}
+                              // onChange={() =>
+                              //   handleCheckboxChange("containerListROB")
+                              // }
+                              >
+                                {t("containerListROB")}
+                              </CcheckBox>
+                              <CcheckBox
+                              // checked={checkboxStates.exportVesselContainerList}
+                              // onChange={() =>
+                              //   handleCheckboxChange(
+                              //     "exportVesselContainerList"
+                              //   )
+                              // }
+                              >
+                                {t("exportVesselContainerList")}
+                              </CcheckBox>
+                            </div>
+                          </Card>
                         </Col>
-                      ))}
-                    </Row>
-                  </Col>
-                </Row>
-              </Col>
+                      </Row>
+                    </Col>
+                  </Row>
+                </Col>
+
+                {/* Check */}
+                <Col
+                  className="option-border"
+                  style={{
+                    width: 475,
+                    height: 470,
+                    border: "1px solid #cbd4e1",
+                    padding: "24px",
+                    borderRadius: 8,
+                  }}
+                  span={7}
+                >
+                  <Row gutter={[12, 12]}>
+                    <Col span={24}>
+                      <p>{t("options")}</p>
+                    </Col>
+                    <Col span={24}>
+                      <Row gutter={[12, 12]}>
+                        {(direction === "inbound"
+                          ? INBOUND_OPTIONS
+                          : OUTBOUND_OPTIONS
+                        ).map((key) => (
+                          <Col span={24} key={key}>
+                            <CcheckBox
+                              checked={checkboxStates[key]}
+                              onChange={() => handleCheckboxChange(key)}
+                            >
+                              {t(key)}
+                            </CcheckBox>
+                          </Col>
+                        ))}
+                      </Row>
+                    </Col>
+                  </Row>
+                </Col>
+              </Row>
             </Row>
-          </Row>
+          </>
         }
       />
+      {/*className="displayNone" */}
       <div className="displayNone">
-        <TemplateBay
+        <PrintAllTemplates
           ref={componentRef}
+          selectedOptions={options}
           blockData={blockData}
-          pod="FPOD"
           selectedColor={selectedColor}
         />
       </div>

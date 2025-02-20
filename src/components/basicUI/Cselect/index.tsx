@@ -38,6 +38,7 @@ const Cselect: React.FC<MySelectProps> = ({
   maxTagPlaceholder,
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
     setIsLabelFloating(!!value || value === null);
@@ -46,7 +47,7 @@ const Cselect: React.FC<MySelectProps> = ({
   return (
     <div
       className={`custom-select-container ${
-        isLabelFloating || defaultValue ? "focused" : ""
+        isLabelFloating || defaultValue || isFocused ? "focused" : ""
       } ${disabled ? "disabled" : ""}`}
     >
       {label && <label className="floating-label">{label}</label>}
@@ -66,8 +67,10 @@ const Cselect: React.FC<MySelectProps> = ({
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"
-        maxTagCount={maxTagCount} // Thêm maxTagCount
-        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
+        maxTagCount={maxTagCount}
+        maxTagPlaceholder={maxTagPlaceholder}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
       />
     </div>
   );

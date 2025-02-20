@@ -1,0 +1,29 @@
+.center-input-number .ant-input-number-input {
+  text-align: center !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+.center-input-number {
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  &[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  &[readonly] {
+    cursor: default;
+    user-select: none;
+  }
+
+  transition: all 0.3s ease;
+
+  &[style*="background-color: #FFF1F0"] {
+    &:focus {
+      box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2);
+    }
+  }
+}
