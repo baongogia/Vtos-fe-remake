@@ -3641,11 +3641,19 @@
   },
   "Allocation2": {
     "shiftNo": "Mã ca",
-    "allocated": "Phân bổ"
+    "allocated": "Phân bổ",
+    "select":"Chọn",
+    "successAllocation": "Phân bổ thành công!",
+    "failedAllocation": "Phân bổ thất bại!",
+    "noRowsSelected": "Không có hàng nào được chọn!"
   },
   "Unallocation": {
     "shiftNo": "Mã ca",
-    "unAllocated": "Hủy phân bổ"
+    "unAllocated": "Hủy phân bổ",
+    "select":"Chọn",
+    "successUnallocation": "Hủy phân bổ thành công!",
+    "failedUnallocation": "Hủy phân bổ thất bại!",
+    "noRowsSelected": "Không có hàng nào được chọn!"
   },
   "ContainerLoadingPlan": {
     "weight": "Trọng lượng (Tấn)",

@@ -498,7 +498,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         menu: "/yard/dinh_nghia/dinh_nghia_thiet_bi",
         moduleName: t("yardPlanning"),
         category: yard("title_group_1"),
-        subCategoryName: yard("sub_area_define"),
+        subCategoryName: yard("equipment_define"),
       },
 
       {

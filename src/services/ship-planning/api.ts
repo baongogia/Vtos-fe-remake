@@ -6,6 +6,7 @@ import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import { dtoExportContainer } from "@/model/ship/ke-hoach/ExportContainer";
 import { dtoImExSeq } from "@/model/ship/ke-hoach/ListOrder";
 import { GoupFactor, Status } from "@/model/ship/ke-hoach/TotalExpport";
+import { dtoAllocationRequest, dtoUnallocationRequest } from "@/model/ship/ke-hoach/Allocation";
 
 // Thiết lập quy luật
 export const getShipRule = (searchFilter: SearchFilter[] = []) => {
@@ -325,6 +326,22 @@ export const updateListOrder = (data: dtoImExSeq) => {
 
 export const deleteListOrder = (data: dtoImExSeq) => {
   return api.put(`/v1/shipPlanning/delete-gan-cau`, { data });
+};
+
+export const getAllocation = (shipKey: string, inBound: boolean, outBound: boolean, lock?: boolean) => {
+  let url = `v1/shipPlanning/phan-bo-select?shipKey=${shipKey}&inBound=${inBound}&outBound=${outBound}`;
+  if (lock !== undefined) {
+    url += `&lock=${lock}`;
+  }
+  return api.get(url);
+};
+
+export const createAllocation = (data: dtoAllocationRequest) => {
+  return api.post(`/v1/shipPlanning/phan-bo`, data);
+};
+
+export const updateUnallocation = (data: dtoUnallocationRequest) => {
+  return api.put(`/v1/shipPlanning/huy-phan-bo`, data);
 };
 
 // Lưu sequence kế hoạch dỡ

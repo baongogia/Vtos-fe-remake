@@ -190,11 +190,7 @@ function LoadingCargo() {
       { field: "fe", headerName: t("fe"), editable: true },
       { field: "owner", headerName: t("owner"), editable: true },
       { field: "yardPosition", headerName: t("yardPosition"), editable: true },
-      {
-        field: "yardArrivalDate",
-        headerName: t("yardArrivalDate"),
-        editable: true,
-      },
+      { field: "yardArrivalDate", headerName: t("yardArrivalDate"), editable: true, },
       { field: "blNo", headerName: t("blNo"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
       { field: "productType", headerName: t("productType"), editable: true },

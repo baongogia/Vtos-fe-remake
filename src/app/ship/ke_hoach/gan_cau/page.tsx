@@ -256,6 +256,7 @@ function CraneAllocation() {
   interface DeletingCellType {
     hatchIndex: number;
     section: string;
+    classType: string;
   }
 
   const [deletingCell, setDeletingCell] = useState<DeletingCellType | null>(
@@ -744,6 +745,7 @@ function CraneAllocation() {
                                     setDeletingCell({
                                       hatchIndex: imSeq.hatchIndex,
                                       section,
+                                      classType: "IM",
                                     });
                                   }
                                 }}
@@ -759,9 +761,9 @@ function CraneAllocation() {
                               >
                                 <Tooltip
                                   open={
-                                    deletingCell?.hatchIndex ===
-                                      imSeq.hatchIndex &&
-                                    deletingCell?.section === section
+                                    deletingCell?.hatchIndex === imSeq.hatchIndex &&
+                                    deletingCell?.section === section && 
+                                    deletingCell?.classType === "IM"
                                   }
                                   title={
                                     <button
@@ -802,6 +804,7 @@ function CraneAllocation() {
                                         setDeletingCell({
                                           hatchIndex: imSeq.hatchIndex,
                                           section,
+                                          classType: "IM",
                                         });
                                       }
                                     }}
@@ -871,6 +874,7 @@ function CraneAllocation() {
                                     setDeletingCell({
                                       hatchIndex: exSeq.hatchIndex,
                                       section,
+                                      classType: "EX",
                                     });
                                   }
                                 }}
@@ -886,9 +890,9 @@ function CraneAllocation() {
                               >
                                 <Tooltip
                                   open={
-                                    deletingCell?.hatchIndex ===
-                                      exSeq.hatchIndex &&
-                                    deletingCell?.section === section
+                                    deletingCell?.hatchIndex === exSeq.hatchIndex &&
+                                    deletingCell?.section === section &&
+                                    deletingCell?.classType === "EX"
                                   }
                                   title={
                                     <button
@@ -929,6 +933,7 @@ function CraneAllocation() {
                                         setDeletingCell({
                                           hatchIndex: exSeq.hatchIndex,
                                           section,
+                                          classType: "EX",
                                         });
                                       }
                                     }}

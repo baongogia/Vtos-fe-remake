@@ -250,6 +250,11 @@ export default function EquipmetDefine() {
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("bay_direction")}
+                    options={[
+                      { value: "1", label: "Begin" },
+                      { value: "2", label: "End" },
+                      { value: "3", label: "Both" },
+                    ]}
                   />
                 </Form.Item>
               </Col>
@@ -258,6 +263,11 @@ export default function EquipmetDefine() {
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("row_direction")}
+                    options={[
+                      { value: "1", label: "Left" },
+                      { value: "2", label: "Right" },
+                      { value: "3", label: "Both" },
+                    ]}
                   />
                 </Form.Item>
               </Col>
