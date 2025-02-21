@@ -2,6 +2,7 @@
 import React, { CSSProperties } from "react";
 import "./YBayDetail.scss";
 import { FaArrowDown, FaArrowUp, FaCheckCircle } from "react-icons/fa";
+import { Popover } from "antd";
 
 type YBayDetailProps = {
   MXROW: number;
@@ -9,6 +10,8 @@ type YBayDetailProps = {
   SIZE: any;
   BLOCK: string;
   index?: number;
+  isSelectDetail?: boolean;
+  oprData?: { color: string; name: string; quantity: number }[];
 };
 
 interface ContainerData {
@@ -449,6 +452,8 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   SIZE,
   index,
   BLOCK,
+  isSelectDetail,
+  oprData,
 }) => {
   const bayNumber1 = index ? String(index * 2 - 1).padStart(2, "0") : "";
   const bayNumber2 = index ? String(index * 2).padStart(2, "0") : "";
@@ -469,11 +474,182 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
   const inheritedCntrNos = inheritedData.map((item) => item.CntrNo);
   // Gộp dữ liệu kế thừa
   filteredData = [...filteredData, ...inheritedData];
-
+  const getColorByOperator = (oprName: string) => {
+    const opr = oprData?.find((o) => o.name === oprName);
+    return opr ? opr.color : "lightgray";
+  };
   const dataRow = Array.from({ length: MXROW }, (_, i) =>
     (i + 1).toString().padStart(2, "0")
   );
   const dataTier = Array.from({ length: MXTIER }, (_, i) => (i + 1).toString());
+
+  const renderContainerBox = (cellData: ContainerData) => {
+    const backgroundColor = getColorByOperator(cellData.OprID);
+    return (
+      <div
+        className={`container-box ${
+          cellData?.CJobStatus && !inheritedCntrNos.includes(cellData?.CntrNo)
+            ? "blinking"
+            : ""
+        }`}
+        style={
+          {
+            backgroundColor: !inheritedCntrNos.includes(cellData?.CntrNo)
+              ? backgroundColor
+              : "",
+            "--blink-color":
+              jobStatusConfig[
+                cellData?.CJobStatus as keyof typeof jobStatusConfig
+              ]?.color || "",
+          } as CSSProperties
+        }
+      >
+        {/* Hiển thị icon nếu có JobStatus */}
+        {cellData?.CJobStatus &&
+          !inheritedCntrNos.includes(cellData?.CntrNo) && (
+            <div className="hideshow">
+              {
+                jobStatusConfig[
+                  cellData?.CJobStatus as keyof typeof jobStatusConfig
+                ]?.icon
+              }
+            </div>
+          )}
+
+        {/* Nếu container thuộc inherited, hiển thị dấu gạch chéo */}
+        {inheritedCntrNos.includes(cellData?.CntrNo) ? (
+          <>
+            <div className="cross-line"></div>
+            <div className="cross-line rotated"></div>
+          </>
+        ) : (
+          <>
+            {SIZE.type === "sizeMedium" && (
+              <div className="">
+                <div className="flex-left">
+                  <div>{cellData?.OprID}</div>
+                  <div>{cellData?.CWeight} T</div>
+                </div>
+                <div className="flex-right">
+                  <div>{cellData?.Status}</div>
+                </div>
+              </div>
+            )}
+
+            {SIZE.type === "sizeLarge" && (
+              <div className="">
+                <div className="flex-left">
+                  <div>{cellData?.CntrNo}</div>
+                  <div>{cellData?.ISO_SZTP}</div>
+                  <div>{cellData?.OprID}</div>
+                </div>
+                <div className="flex-right">
+                  <div>{cellData?.CWeight} T</div>
+                  <div>{cellData?.Status}</div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    );
+  };
+  const content = (item: ContainerData) => (
+    <div className="popover-container" style={{ visibility: "visible" }}>
+      <div className="popover-header">
+        <strong>Container No: </strong> <span>{item.CntrNo}</span>
+      </div>
+      <div className="popover-content">
+        <div
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}
+        >
+          <div>
+            <strong>Hướng:</strong> Import
+          </div>
+          <div>
+            <strong>Trạng thái:</strong>
+            <span>{item.Status === "F" ? "Full" : "Empty"}</span>
+          </div>
+          <div>
+            <strong>Vị trí Bãi:</strong> {item.cBlock}-{item.cBay}-{item.cRow}-
+            {item.cTier}
+          </div>
+          <div>
+            <strong>OPR:</strong> {item.OprID}
+          </div>
+        </div>
+
+        <div
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}
+        >
+          <div>
+            <strong>Tàu/Năm/Chuyến:</strong> {item.ShipID}/{item.ShipYear}/
+            {item.ShipVoy}
+          </div>
+          <div>
+            <strong>Chuyến Nhập/Xuất:</strong> {item.CmdID}
+          </div>
+          <div>
+            <strong>Ngày nhập bãi:</strong> {item.DateIn}
+          </div>
+          <div>
+            <strong>Số ngày tồn bãi:</strong>
+          </div>
+          <div>
+            <strong>Loại hàng:</strong> General
+          </div>
+          <div>
+            <strong>Hàng hóa:</strong>
+          </div>
+        </div>
+
+        <div
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}
+        >
+          <div>
+            <strong>Kích cỡ:</strong> {item.ISO_SZTP}
+          </div>
+          <div>
+            <strong>Hi-Cubic:</strong>
+          </div>
+          <div>
+            <strong>Trọng lượng:</strong> {item.CWeight} Ton
+          </div>
+          <div>
+            <strong>Full/Empty:</strong>
+            <span>{item.Status === "F" ? "Full" : "Empty"}</span>
+          </div>
+        </div>
+
+        <div
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}
+        >
+          <div>
+            <strong>POL:</strong> {item.Port_CD}
+          </div>
+          <div>
+            <strong>POD:</strong>
+          </div>
+          <div>
+            <strong>FND:</strong>
+          </div>
+
+          <div>
+            <strong>Chủ hàng:</strong> {item.CusID || "N/A"}
+          </div>
+          <div>
+            <strong>Nhiệt độ:</strong>
+          </div>
+          <div>
+            <strong>CLASS/UNNO:</strong>
+          </div>
+          <div>
+            <strong>OOG T/L/R/B/F:</strong> 0/0/0/0/0
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -522,88 +698,55 @@ const YBayDetail: React.FC<YBayDetailProps> = ({
                 );
 
                 return (
-                  <div
-                    key={rowIndex}
-                    className="grid-cell"
-                    data-inherited={
-                      inheritedData.some((d) => d.CntrNo === cellData?.CntrNo)
-                        ? "true"
-                        : "false"
-                    }
-                    style={{
-                      width: `${SIZE.gridCellsWidth}`,
-                      height: `${SIZE.gridCellHeight}`,
-                      border: `${SIZE.gridCellBorder}`,
-                    }}
-                  >
-                    {cellData ? (
-                      <div
-                        className={`container-box ${
-                          cellData?.CJobStatus &&
-                          !inheritedCntrNos.includes(cellData?.CntrNo)
-                            ? "blinking"
-                            : ""
-                        }`}
-                        style={
-                          {
-                            "--blink-color":
-                              jobStatusConfig[
-                                cellData?.CJobStatus as keyof typeof jobStatusConfig
-                              ]?.color || "",
-                          } as CSSProperties
-                        }
+                  <>
+                    {isSelectDetail ? (
+                      <Popover
+                        key={rowIndex}
+                        content={cellData ? content(cellData) : ""}
+                        overlayClassName="custom-popover"
+                        placement="left"
+                        autoAdjustOverflow={true}
                       >
-                        {/* Nếu có `CJobStatus === "A"` nhưng không thuộc inherited, hiển thị icon mũi tên */}
-                        {cellData?.CJobStatus &&
-                          !inheritedCntrNos.includes(cellData?.CntrNo) && (
-                            <div className="hideshow">
-                              {
-                                jobStatusConfig[
-                                  cellData?.CJobStatus as keyof typeof jobStatusConfig
-                                ]?.icon
-                              }
-                            </div>
-                          )}
-
-                        {/* Nếu container này thuộc inherited, hiển thị dấu gạch chéo */}
-                        {inheritedCntrNos.includes(cellData?.CntrNo) ? (
-                          <>
-                            <div className="cross-line"></div>
-                            <div className="cross-line rotated"></div>
-                          </>
-                        ) : (
-                          <>
-                            {/* Hiển thị dữ liệu theo kích thước SIZE */}
-                            {SIZE.type === "sizeMedium" && (
-                              <div className="">
-                                <div className="flex-left">
-                                  <div>{cellData?.OprID}</div>
-                                  <div>{cellData?.CWeight} T</div>
-                                </div>
-                                <div className="flex-right">
-                                  <div>{cellData?.Status}</div>
-                                </div>
-                              </div>
-                            )}
-
-                            {SIZE.type === "sizeLarge" && (
-                              <div className="">
-                                <div className="flex-left">
-                                  <div>{cellData?.CntrNo}</div>
-                                  <div>{cellData?.ISO_SZTP}</div>
-                                  <div>{cellData?.OprID}</div>
-                                </div>
-                                <div className="flex-right">
-                                  <div>{cellData?.CWeight} T</div>
-                                  <div>{cellData?.Status}</div>
-                                </div>
-                              </div>
-                            )}
-                          </>
-                        )}
+                        <div
+                          key={rowIndex}
+                          className="grid-cell"
+                          data-inherited={
+                            inheritedData.some(
+                              (d) => d.CntrNo === cellData?.CntrNo
+                            )
+                              ? "true"
+                              : "false"
+                          }
+                          style={{
+                            width: `${SIZE.gridCellsWidth}`,
+                            height: `${SIZE.gridCellHeight}`,
+                            border: `${SIZE.gridCellBorder}`,
+                          }}
+                        >
+                          {cellData && renderContainerBox(cellData)}
+                        </div>
+                      </Popover>
+                    ) : (
+                      <div
+                        key={rowIndex}
+                        className="grid-cell"
+                        data-inherited={
+                          inheritedData.some(
+                            (d) => d.CntrNo === cellData?.CntrNo
+                          )
+                            ? "true"
+                            : "false"
+                        }
+                        style={{
+                          width: `${SIZE.gridCellsWidth}`,
+                          height: `${SIZE.gridCellHeight}`,
+                          border: `${SIZE.gridCellBorder}`,
+                        }}
+                      >
+                        {cellData && renderContainerBox(cellData)}
                       </div>
-                    ) : null}
-                  </div>
+                    )}
+                  </>
                 );
               })}
             </div>

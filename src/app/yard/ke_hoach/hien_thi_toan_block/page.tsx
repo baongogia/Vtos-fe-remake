@@ -77,7 +77,9 @@ export default function DisplayEntireBlock() {
   const [selectedBay, setSelectedBay] = useState<number | null>(null);
   const [isDraggable, setIsDraggable] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [isSelectDetail, setIsSelectDetail] = useState(false);
   const dragStartPosition = useRef({ x: 0, y: 0 });
+
   const [viewMode, setViewMode] = useState<"blocks" | "bays" | "bayDetail">(
     "blocks"
   );
@@ -134,19 +136,19 @@ export default function DisplayEntireBlock() {
   ]);
   // OPR Data
   const oprData = [
-    { color: "#FF5733", name: "ABC", quantity: 1200 },
-    { color: "#B0B0B0", name: "PQR", quantity: 2050 },
-    { color: "#B0B0B0", name: "STU", quantity: 1100 },
+    { color: "#FF5733", name: "HAC", quantity: 1200 },
+    { color: "lightgray", name: "PQR", quantity: 2050 },
+    { color: "lightgray", name: "STU", quantity: 1100 },
     { color: "#27AE60", name: "GHI", quantity: 1450 },
-    { color: "#B0B0B0", name: "VWX", quantity: 1340 },
+    { color: "lightgray", name: "VWX", quantity: 1340 },
     { color: "#8E44AD", name: "MNO", quantity: 1760 },
-    { color: "#B0B0B0", name: "YZA", quantity: 1570 },
+    { color: "lightgray", name: "YZA", quantity: 1570 },
     { color: "#F1C40F", name: "JKL", quantity: 980 },
-    { color: "#B0B0B0", name: "BCD", quantity: 1880 },
+    { color: "lightgray", name: "BCD", quantity: 1880 },
     { color: "#3498DB", name: "DEF", quantity: 2300 },
-    { color: "#B0B0B0", name: "HIJ", quantity: 2190 },
-    { color: "#B0B0B0", name: "EFG", quantity: 1720 },
-    { color: "#B0B0B0", name: "KLM", quantity: 1430 },
+    { color: "lightgray", name: "HIJ", quantity: 2190 },
+    { color: "lightgray", name: "EFG", quantity: 1720 },
+    { color: "lightgray", name: "KLM", quantity: 1430 },
   ];
   // Area Data
   const [areaData, setAreaData] = useState([
@@ -360,6 +362,7 @@ export default function DisplayEntireBlock() {
                             MXTIER={block.MXTIER}
                             BLOCK={block.BLOCK}
                             SIZE={sizeSmall}
+                            oprData={oprData}
                           />
                         </div>
                       );
@@ -418,50 +421,69 @@ export default function DisplayEntireBlock() {
         )}
 
         {/* Hiển thị các bay của Block đã chọn - mode = bays */}
-        {viewMode === "bays" &&
-          dataAllBlock
-            .filter((block) => block.BLOCK === selectedBlock)
-            .map((block) => (
-              <div
-                key={block.id}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3, 1fr)",
-                  gap: "10px",
-                  justifyContent: "center",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  width: "100%",
-                  height: "100%",
-                }}
-              >
-                {[...Array(block.MXBAY)].map((_, index) => (
-                  <div
-                    key={index}
-                    style={{
-                      cursor: "pointer",
-                    }}
-                    onClick={() => {
-                      setSelectedBay(index + 1);
-                      setViewMode("bayDetail");
-                    }}
-                  >
-                    <YBayDetail
-                      MXROW={block.MXROW}
-                      MXTIER={block.MXTIER}
-                      SIZE={sizeMedium}
-                      BLOCK={block.BLOCK}
-                      index={index + 1}
+        {viewMode === "bays" && (
+          <div style={{ position: "relative" }}>
+            {dataAllBlock
+              .filter((block) => block.BLOCK === selectedBlock)
+              .map((block) => (
+                <div
+                  key={block.id}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(3, 1fr)",
+                    gap: "10px",
+                    justifyContent: "center",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    width: "100%",
+                    height: "100%",
+                  }}
+                >
+                  {[...Array(block.MXBAY)].map((_, index) => (
+                    <div
                       key={index}
-                    />
-                  </div>
-                ))}
-              </div>
-            ))}
-
+                      style={{
+                        cursor: "pointer",
+                      }}
+                      onClick={() => {
+                        setSelectedBay(index + 1);
+                        setViewMode("bayDetail");
+                      }}
+                    >
+                      <YBayDetail
+                        MXROW={block.MXROW}
+                        MXTIER={block.MXTIER}
+                        SIZE={sizeMedium}
+                        BLOCK={block.BLOCK}
+                        index={index + 1}
+                        key={index}
+                        isSelectDetail={isSelectDetail}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            <div
+              className="detail"
+              onClick={() => setIsSelectDetail(!isSelectDetail)}
+              style={{
+                backgroundColor: isSelectDetail
+                  ? "rgb(23, 121, 40, 0.8)"
+                  : "#05cfd6",
+              }}
+            >
+              <Image
+                width={30}
+                height={30}
+                alt="ruler"
+                src="/assets/image/contexthelp.png"
+              />
+            </div>
+          </div>
+        )}
         {/* Hiển thị chi tiết Bay - mode = bayDetails */}
         {viewMode === "bayDetail" && (
-          <div>
+          <>
             {selectedBay !== null && (
               <YBayDetail
                 MXROW={
@@ -479,9 +501,26 @@ export default function DisplayEntireBlock() {
                 SIZE={sizeLarge}
                 index={selectedBay}
                 key={selectedBay}
+                isSelectDetail={isSelectDetail}
               />
             )}
-          </div>
+            <div
+              className="detail"
+              onClick={() => setIsSelectDetail(!isSelectDetail)}
+              style={{
+                backgroundColor: isSelectDetail
+                  ? "rgb(23, 121, 40, 0.8)"
+                  : "#05cfd6",
+              }}
+            >
+              <Image
+                width={30}
+                height={30}
+                alt="ruler"
+                src="/assets/image/contexthelp.png"
+              />
+            </div>
+          </>
         )}
         {/* DownSize */}
         <div
