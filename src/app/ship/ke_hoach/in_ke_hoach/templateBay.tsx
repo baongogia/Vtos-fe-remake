@@ -34,6 +34,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row } from "antd";
+import CustomPinnedRowRenderer from "@/app/rp/thiet_bi/san_luong_co_gioi/CustomPinnedRowRenderer";
 
 export interface SavedData {
   poDischarge?: string;
@@ -83,6 +84,8 @@ interface BayContainerProps {
 
 const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
   ({ blockData, pod, selectedColor }, ref) => {
+    console.log("pod", pod);
+
     const dispatch = useDispatch();
     const gridRef = useRef<AgGridReact>(null);
     const { DECK, COVER, HOLD } = BayDesign;
@@ -222,6 +225,172 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
       ],
       [portStyles] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
     );
+    const columnDefsPOD = [
+      {
+        headerName: "POD",
+        field: "pod",
+        width: 84,
+      },
+      {
+        headerName: "Full", //Hàng
+        children: [
+          {
+            headerName: "20'",
+            field: "haimuoi",
+            cellRenderer: (params: any) => {
+              // Only merge for TEUs row
+              if (params.data.pod === "TEUs") {
+                return params.data.haimuoi;
+              }
+              // For other rows, show both values normally
+              return `${params.data.haimuoi}`;
+            },
+            cellStyle: {
+              textAlign: "center",
+            },
+            colSpan: (params: any) => {
+              // Use colSpan 2 for TEUs row to merge cells
+              return params.data.pod === "TEUs" ? 2 : 1;
+            },
+          },
+          {
+            headerName: "40'",
+            field: "bonmuoi",
+            cellStyle: {
+              textAlign: "center",
+            },
+            hide: false, // Keep column visible but it will be merged for TEUs row
+          },
+        ],
+      },
+      {
+        headerName: "RF", //Hàng
+        children: [
+          {
+            headerName: "20'",
+            field: "haimuoiRf",
+            cellRenderer: (params: any) => {
+              if (params.data.pod === "TEUs") {
+                return params.data.haimuoiRf;
+              }
+              return `${params.data.haimuoiRf}`;
+            },
+            cellStyle: {
+              textAlign: "center",
+            },
+            colSpan: (params: any) => {
+              return params.data.pod === "TEUs" ? 2 : 1;
+            },
+          },
+          {
+            headerName: "40'",
+            field: "bonmuoiRf",
+            cellStyle: {
+              textAlign: "center",
+            },
+            hide: false,
+          },
+        ],
+      },
+      {
+        headerName: "MTY", //Hàng
+        children: [
+          {
+            headerName: "20'",
+            field: "haimuoiMty",
+            cellRenderer: (params: any) => {
+              if (params.data.pod === "TEUs") {
+                return params.data.haimuoiMty;
+              }
+              return `${params.data.haimuoiMty}`;
+            },
+            cellStyle: {
+              textAlign: "center",
+            },
+            colSpan: (params: any) => {
+              return params.data.pod === "TEUs" ? 2 : 1;
+            },
+          },
+          {
+            headerName: "40'",
+            field: "bonmuoiMty",
+            cellStyle: {
+              textAlign: "center",
+            },
+            hide: false,
+          },
+        ],
+      },
+      {
+        headerName: "TTL",
+        field: "ttl",
+        cellRendererSelector: (params: any) => {
+          if (params.node.rowPinned) {
+            return {
+              component: CustomPinnedRowRenderer,
+              params: {
+                style: { color: "#5577CC" },
+              },
+            };
+          }
+          return undefined;
+        },
+      },
+    ];
+    const [rowDataPOD] = useState([
+      {
+        pod: "HCM",
+        haimuoi: 10,
+        bonmuoi: 20,
+        haimuoiRf: 5,
+        bonmuoiRf: 10,
+        haimuoiMty: 3,
+        bonmuoiMty: 6,
+        ttl: 54,
+      },
+      {
+        pod: "DN",
+        haimuoi: 8,
+        bonmuoi: 16,
+        haimuoiRf: 4,
+        bonmuoiRf: 9,
+        haimuoiMty: 2,
+        bonmuoiMty: 5,
+        ttl: 44,
+      },
+      {
+        pod: "HP",
+        haimuoi: 12,
+        bonmuoi: 25,
+        haimuoiRf: 6,
+        bonmuoiRf: 12,
+        haimuoiMty: 4,
+        bonmuoiMty: 8,
+        ttl: 67,
+      },
+      {
+        pod: "Total",
+        haimuoi: 10 + 8 + 12, // Tổng các giá trị từ các dòng trên
+        bonmuoi: 20 + 16 + 25,
+        haimuoiRf: 5 + 4 + 6,
+        bonmuoiRf: 10 + 9 + 12,
+        haimuoiMty: 3 + 2 + 4,
+        bonmuoiMty: 6 + 5 + 8,
+        ttl: 54 + 44 + 67,
+        pinned: "bottom", // Đánh dấu là dòng tổng
+      },
+      {
+        pod: "TEUs",
+        haimuoi: 10 + 8 + 12 + 20 + 16 + 25, // Tổng các giá trị từ các dòng trên
+        bonmuoi: null,
+        haimuoiRf: 5 + 4 + 6 + 10 + 9 + 12,
+        bonmuoiRf: null,
+        haimuoiMty: 3 + 2 + 4 + 6 + 5 + 8,
+        bonmuoiMty: null,
+        ttl: null,
+        pinned: "bottom", // Đánh dấu là dòng tổng
+      },
+    ]);
     // Khai báo state cho rowData
     const [rowData] = useState([
       { port: "MMK", "20F": 10, "20E": 15, "40F": 20, "40E": 25, TTL: 70 },
@@ -507,11 +676,11 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                 ...matchedData,
                 id: id ?? null, // Đảm bảo id luôn là number hoặc null
                 poDischarge:
-                  pod === "POD"
+                  pod === "pod"
                     ? poDischarge ?? ""
-                    : pod === "POL"
+                    : pod === "pol"
                     ? poLoading ?? ""
-                    : pod === "FPOD"
+                    : pod === "finalPod"
                     ? fpoDischarge ?? ""
                     : "", // Đảm bảo poDischarge luôn là string
                 class: className ?? null, // Đảm bảo class luôn là string
@@ -744,25 +913,63 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
             ) : (
               ""
             )}
-
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              maxRowsVisible={22}
-              columnFlex={1}
-              gridRef={gridRef}
-              getRowStyle={(params: any) => {
-                if (params.data.port === "TỔNG") {
-                  return {
-                    color: "red",
-                    fontWeight: "bold",
-                    fontSize: "25px",
-                    // backgroundImage: "url('/assets/image/bg.png')",
-                  }; // Gán lớp CSS cho dòng "TỔNG"
-                }
-                return {};
-              }}
-            />
+            {pod === "pol" ? (
+              <>
+                {" "}
+                {/* POL */}
+                <AgGridComponent
+                  rowData={rowData}
+                  columnDefs={columnDefs}
+                  maxRowsVisible={22}
+                  columnFlex={1}
+                  gridRef={gridRef}
+                  showSTT={false}
+                  enableFilter={false}
+                  getRowStyle={(params: any) => {
+                    if (params.data.port === "TỔNG") {
+                      return {
+                        color: "red",
+                        fontWeight: "bold",
+                        fontSize: "25px",
+                        // backgroundImage: "url('/assets/image/bg.png')",
+                      }; // Gán lớp CSS cho dòng "TỔNG"
+                    }
+                    return {};
+                  }}
+                />
+              </>
+            ) : (
+              ""
+            )}
+            {pod === "pod" ? (
+              <>
+                {" "}
+                {/* POL */}
+                <AgGridComponent
+                  rowData={rowDataPOD}
+                  columnDefs={columnDefsPOD}
+                  maxRowsVisible={22}
+                  columnFlex={1}
+                  enableFilter={false}
+                  headerHeight={50}
+                  gridRef={gridRef}
+                  showSTT={false}
+                  getRowStyle={(params: any) => {
+                    if (params.data.pod === "Total" || params.data.pod === "TEUs") {
+                      return {
+                        color: "red",
+                        fontWeight: "bold",
+                        fontSize: "20px",
+                        // backgroundImage: "url('/assets/image/bg.png')",
+                      }; // Gán lớp CSS cho dòng "TỔNG"
+                    }
+                    return {};
+                  }}
+                />
+              </>
+            ) : (
+              ""
+            )}
           </div>
           {bayPairs.map((selectedBay, colIndex) => (
             <div

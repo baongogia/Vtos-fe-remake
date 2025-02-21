@@ -44,6 +44,8 @@ interface AgGridComponentProps {
   sideBar?: any;
   onGridReady?: (params: any) => void; // Thêm prop onGridReady
   loading?: boolean; // Prop để quản lý trạng thái loading
+  enableFilter?: boolean;
+  showSTT?: boolean; // Add new prop to control STT visibility
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -64,6 +66,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   headerHeight,
   sideBar = {},
   loading = false, // Prop để quản lý trạng thái loading
+  enableFilter = true,
+  showSTT = true, // Add default value
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -253,7 +257,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       editable: true,
       resizable: true,
       sortable: true,
-      filter: true,
+      filter: enableFilter,
       suppressClipboardPaste: false,
       cellStyle: (params: any): CellStyle => {
         const cellId = `${params.rowIndex}-${params.colDef.field}`;
@@ -281,6 +285,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   );
 
   const extendedColumnDefs: ColDef[] = useMemo(() => {
+    if (!showSTT) {
+      return columnDefs;
+    }
+
     const sttColumn: ColDef = {
       headerName: "",
       valueGetter: (params: ValueGetterParams<any, any>) => {
@@ -299,26 +307,26 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       cellStyle: (params: CellClassParams<any>): CellStyle => {
         if (params.data.isSaved) {
           return {
-            backgroundColor: "#8bd8f4 ", // Custom background color when saved
-            textAlign: "center", // Center the text
+            backgroundColor: "#8bd8f4",
+            textAlign: "center",
           };
         } else if (params.data.isError) {
           return {
-            backgroundColor: "#efb008", // Custom background color when saved
-            textAlign: "center", // Center the text
+            backgroundColor: "#efb008",
+            textAlign: "center",
           };
         }
         return {
-          backgroundColor: "#e6f7ff", // Ensure a default value is returned
-          textAlign: "center", // Default alignment for unsaved rows
+          backgroundColor: "#e6f7ff",
+          textAlign: "center",
         };
       },
-      // headerClass: "stt-header-class", // Custom header class if needed
+      //headerClass: "stt-header-class", // Custom header class if needed
       getQuickFilterText: () => "",
     };
 
     return [sttColumn, ...columnDefs];
-  }, [columnDefs]);
+  }, [columnDefs, showSTT]);
 
   const overlayLoadingTemplate = `
   <div class="containerr">
