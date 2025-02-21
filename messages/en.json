@@ -3607,7 +3607,7 @@
   "Allocation2": {
     "shiftNo": "Shift No",
     "allocated": "Allocated",
-    "select":"Select",
+    "select": "Select",
     "successAllocation": "Allocation successful!",
     "failedAllocation": "Allocation failed!",
     "noRowsSelected": "No rows selected!"
@@ -3615,7 +3615,7 @@
   "Unallocation": {
     "shiftNo": "Shift No",
     "unAllocated": "Un allocated",
-    "select":"Select",
+    "select": "Select",
     "successUnallocation": "Unallocation successful!",
     "failedUnallocation": "Unallocation failed!",
     "noRowsSelected": "No rows selected!"
@@ -4118,7 +4118,8 @@
     "medium": "Medium",
     "heavy": "Heavy",
     "super_heavy": "Super Heavy",
-    "reset": "Reset"
+    "reset": "Reset",
+    "save": "Save"
   },
   "ContainerListByRegion": {
     "area": "Area",
@@ -6140,7 +6141,6 @@
     "name": "Name",
     "search": "Search..."
   },
-
   "ApiHistory": {
     "method": "Method",
     "url": "URI",
