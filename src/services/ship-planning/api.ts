@@ -52,6 +52,12 @@ export const getCMC = (
   }
   return api.get(url);
 };
+
+export const getPrintCMC = (ids: string[]) => {
+  const url = "/v1/shipPlanning/print-cmc?" + ids.map(id => `id=${id}`).join("&");
+  return api.get(url);
+};
+
 // Thong tin tau
 export const getVesselInfor = (
   shipCD: string,
@@ -342,6 +348,11 @@ export const createAllocation = (data: dtoAllocationRequest) => {
 
 export const updateUnallocation = (data: dtoUnallocationRequest) => {
   return api.put(`/v1/shipPlanning/huy-phan-bo`, data);
+};
+
+export const getSchedule = (shipKey: string) => {
+  const url = `v1/shipPlanning/schedule?shipKey=${shipKey}`;
+  return api.get(url);
 };
 
 // Lưu sequence kế hoạch dỡ

@@ -14,10 +14,12 @@ import {
   getEquipment,
   getListOrder,
   getListQty,
+  getSchedule,
   updateListOrder,
 } from "@/services/ship-planning/api";
 import { dtoImExQty } from "@/model/ship/ke-hoach/ListQty";
 import { toast } from "react-toastify";
+import moment from "moment";
 
 interface NumberBoxProps {
   number1: string;
@@ -63,17 +65,14 @@ function CraneAllocation() {
   // const [hatchArrange, setHatchArrange] = useState<dtoHatchArrange | undefined>();
   const [bayHatchArrange, setBayHatchArrange] = useState<any[]>([]);
   // const [ImExSeq, setImExSeq] = useState<dtoImExSeq | undefined>();
-  const [ImSeq, setImSeq] = useState<any[]>([]);
   const [firstImSeq, setFirstImSeq] = useState<any[]>([]);
-
-  const [ExSeq, setExSeq] = useState<any[]>([]);
-
+  const [ImSeq, setImSeq] = useState<any[]>([]);
   const [firstExSeq, setFirstExSeq] = useState<any[]>([]);
-
+  const [ExSeq, setExSeq] = useState<any[]>([]);
   const [ImExQty, setImExQty] = useState<dtoImExQty | undefined>();
   const [ImQty, setImQty] = useState<any[]>([]);
   const [ExQty, setExQty] = useState<any[]>([]);
-  // const [hSeq, setHSeq] = useState("");
+  const [schedule, setSchedule] = useState<any[]>([]);
 
   const fetchEquipment = async () => {
     try {
@@ -138,8 +137,19 @@ function CraneAllocation() {
     }
   };
 
+  const fetchSchedule = async () => {
+    try {
+      if (!shipData?.shipKey) return;
+      const response = await getSchedule(shipData.shipKey);
+      setSchedule(response.data);
+    } catch (error) {
+      console.error("Error fetching equipment data:", error);
+    }
+  };
+
   useEffect(() => {
     fetchEquipment();
+    fetchSchedule();
   }, [shipData?.shipKey]);
 
   useEffect(() => {
@@ -170,72 +180,144 @@ function CraneAllocation() {
 
   const data: TimeSlot[] = [
     {
-      time: "19/11/2023 03:00",
+      time: "01:00",
       containers: [
-        { text: "IM(H): QC2 58 TEUs", color: "#128DBA", column: 2, rowSpan: 2 },
+        { 
+          text: "IM(H): QC1 40 TEUs", 
+          color: "red", 
+          column: 2, 
+          rowSpan: 3, 
+          isNamHam: true 
+        },
       ],
     },
     {
-      time: "19/11/2023 03:00",
+      time: "02:00",
+      containers: [
+        {
+          text: "IM(H): QC2 40 TEUs",
+          color: "red",
+          column: 0,
+          rowSpan: 0,
+          isNamHam: true,
+        },
+      ],
+    },
+    {
+      time: "03:00",
       containers: [
         {
           text: "IM(H): QC2 58 TEUs",
-          color: "green",
+          color: "blue",
           column: 5,
-          rowSpan: 2,
+          rowSpan: 3,
           isNamHam: true,
         },
       ],
     },
     {
-      time: "19/11/2023 03:00",
+      time: "04:00",
       containers: [
-        {
-          text: "IM(H): QC2 58 TEUs",
-          color: "#128DBA",
-          column: 4,
-          rowSpan: 2,
-          isNamHam: true,
-        },
+        { text: "IM(D): QC1 36 TEUs", color: "#D83232", column: 0, rowSpan: 0 },
       ],
     },
     {
-      time: "19/11/2023 05:00",
-      containers: [
-        { text: "IM(D): QC1 36 TEUs", color: "#D83232", column: 1, rowSpan: 2 },
-      ],
-    },
-    {
-      time: "19/11/2023 06:00",
+      time: "05:00",
       containers: [
         {
           text: "IM(D): QC2 78 TEUs",
           color: "#5DC9EF",
-          column: 6,
-          rowSpan: 2,
-          isNamHam: true,
+          column: 0,
+          rowSpan: 0
         },
       ],
     },
     {
-      time: "19/11/2023 06:00",
+      time: "06:00",
       containers: [
-        { text: "IM(D): QC2 78 TEUs", color: "#5DC9EF", column: 5, rowSpan: 2 },
+        { text: "IM(D): QC2 78 TEUs", color: "#5DC9EF", column: 5, rowSpan: 3 },
       ],
     },
     {
-      time: "19/11/2023 06:00",
+      time: "07:00",
       containers: [
-        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 0, rowSpan: 1 },
+        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 0, rowSpan: 0 },
       ],
     },
     {
-      time: "19/11/2023 06:00",
+      time: "08:00",
       containers: [
-        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 0, rowSpan: 1 },
+        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 0, rowSpan: 0 },
       ],
+    },
+    {
+      time: "09:00",
+      containers: [
+        { text: "IM(D): QC2 78 TEUs", color: "blue", column: 0, rowSpan: 0 },
+      ],
+    },
+    {
+      time: "10:00",
+      containers: [{ text: "IM(D): QC4 60 TEUs", color: "#33FF57", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "11:00",
+      containers: [{ text: "IM(H): QC5 30 TEUs", color: "#5733FF", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "12:00",
+      containers: [{ text: "IM(D): QC6 50 TEUs", color: "#F1C40F", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "13:00",
+      containers: [{ text: "IM(H): QC7 65 TEUs", color: "#E74C3C", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "14:00",
+      containers: [{ text: "IM(D): QC8 55 TEUs", color: "#2ECC71", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "15:00",
+      containers: [{ text: "IM(H): QC9 40 TEUs", color: "#3498DB", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "16:00",
+      containers: [{ text: "IM(D): QC10 70 TEUs", color: "#9B59B6", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "17:00",
+      containers: [{ text: "IM(H): QC11 85 TEUs", color: "#34495E", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "18:00",
+      containers: [{ text: "IM(D): QC12 90 TEUs", color: "#E67E22", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "19:00",
+      containers: [{ text: "IM(H): QC13 95 TEUs", color: "#1ABC9C", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "20:00",
+      containers: [{ text: "IM(D): QC14 100 TEUs", color: "#D35400", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "21:00",
+      containers: [{ text: "IM(H): QC2 58 TEUs", color: "#128DBA", column: 0, rowSpan: 2 }],
+    },
+    {
+      time: "22:00",
+      containers: [{ text: "IM(D): QC4 60 TEUs", color: "#33FF57", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "23:00",
+      containers: [{ text: "IM(H): QC5 30 TEUs", color: "#5733FF", column: 0, rowSpan: 0 }],
+    },
+    {
+      time: "24:00",
+      containers: [{ text: "IM(D): QC6 50 TEUs", color: "black", column: 0, rowSpan: 0 }],
     },
   ];
+
 
   // Tìm số hàng DeckTier lớn nhất
   const maxDeckTiers = Math.max(
@@ -287,14 +369,14 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [type]: {
-                  ...item[type],
-                  equColor: selectedColor,
-                  equNo: selectedEquNo,
-                  seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
-                },
-              }
+              ...item,
+              [type]: {
+                ...item[type],
+                equColor: selectedColor,
+                equNo: selectedEquNo,
+                seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+              },
+            }
             : item
         )
       );
@@ -303,14 +385,14 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [type]: {
-                  ...item[type],
-                  equColor: selectedColor,
-                  equNo: selectedEquNo,
-                  seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
-                },
-              }
+              ...item,
+              [type]: {
+                ...item[type],
+                equColor: selectedColor,
+                equNo: selectedEquNo,
+                seq: item[type].seq ?? Object.keys(colorSequence).length + 1,
+              },
+            }
             : item
         )
       );
@@ -402,14 +484,14 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [section]: {
-                  ...item[section],
-                  equColor: null,
-                  hatchSeq: null,
-                  equNo: null, // Đặt equNo thành null khi xóa
-                },
-              }
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: null,
+                hatchSeq: null,
+                equNo: null, // Đặt equNo thành null khi xóa
+              },
+            }
             : item
         )
       );
@@ -418,14 +500,14 @@ function CraneAllocation() {
         prev.map((item) =>
           item.hatchIndex === hatchIndex
             ? {
-                ...item,
-                [section]: {
-                  ...item[section],
-                  equColor: null,
-                  hatchSeq: null,
-                  equNo: null, // Đặt equNo thành null khi xóa
-                },
-              }
+              ...item,
+              [section]: {
+                ...item[section],
+                equColor: null,
+                hatchSeq: null,
+                equNo: null, // Đặt equNo thành null khi xóa
+              },
+            }
             : item
         )
       );
@@ -762,7 +844,7 @@ function CraneAllocation() {
                                 <Tooltip
                                   open={
                                     deletingCell?.hatchIndex === imSeq.hatchIndex &&
-                                    deletingCell?.section === section && 
+                                    deletingCell?.section === section &&
                                     deletingCell?.classType === "IM"
                                   }
                                   title={
@@ -1161,101 +1243,104 @@ function CraneAllocation() {
       }
       content3={
         <div className="schedule-container">
-          <Row className="schedule-row">
-            <Col span={3} className="datetime-column">
-              <span className="datetime-column-date">
-                <div style={{ color: "#D83232" }} className="">
-                  Sunday
-                </div>
-                <div className="">1/11/2024</div>
-              </span>
-            </Col>
+          {schedule.map((date) => (
+            <>
+              <Row className="schedule-row">
+                <Col span={3} className="datetime-column">
+                  <span className="datetime-column-date">
+                    <div style={{ color: date.colorDayInWeek }} className="">
+                      {date.dayInWeek}
+                    </div>
+                    <div>{moment(date.dayInMonth).format("DD/MM/YYYY")}</div>
+                  </span>
+                </Col>
 
-            {/* Time Column */}
-            <Col span={2} className="time-column">
-              {data.map((item, index) => (
-                <div key={index} className="time-slot">
-                  {item.time}
-                </div>
-              ))}
-            </Col>
+                {/* Time Column */}
+                <Col span={2} className="time-column">
+                  {data.map((item, index) => (
+                    <div key={index} className="time-slot">
+                      {moment(date.dayInMonth).format("DD/MM/YYYY")} {item.time}
+                    </div>
+                  ))}
+                </Col>
 
-            {/* Containers Grid */}
-            <Col
-              span={19}
-              style={{ position: "relative" }}
-              className="container-column"
-            >
-              {Array.from({ length: 48 }).map((_, rowIndex) => (
-                <div key={rowIndex} className="container-row">
-                  {Array.from({ length: 6 }).map((_, colIndex) => {
-                    const container =
-                      data[rowIndex]?.containers.find(
-                        (c) => c.column === colIndex + 1
-                      ) || null;
-                    const baseRowHeight = 50;
-                    return (
-                      <div
-                        key={colIndex}
-                        className="container-cell"
-                        style={{
-                          backgroundColor: container?.color || "transparent",
-                          gridColumn: container
-                            ? `span ${container.colSpan || 4}`
-                            : undefined,
-                          gridRow: container
-                            ? `span ${container.rowSpan || 1}`
-                            : undefined,
-                        }}
-                      >
-                        <div
-                          style={{
-                            backgroundColor: container?.color,
-                            height: `${
-                              baseRowHeight * (container?.rowSpan || 1)
-                            }px`,
-                            display: "flex",
-                            alignItems: "center",
-                            position: "relative",
-                            padding: "8px",
-                            justifyContent: "center",
-                            color: "white",
-                            fontWeight: "bold",
-                            borderRadius: "4px",
-                            textAlign: "center",
-                            width: "140%",
-                            zIndex: 1,
-                          }}
-                        >
-                          {container?.text}
-                          {container?.isNamHam && (
+                {/* Containers Grid */}
+                <Col
+                  span={19}
+                  style={{ position: "relative" }}
+                  className="container-column"
+                >
+                  {Array.from({ length: 144 }).map((_, rowIndex) => (
+                    <div key={rowIndex} className="container-row">
+                      {Array.from({ length: 5 }).map((_, colIndex) => {
+                        const container =
+                          data[rowIndex]?.containers.find(
+                            (c) => c.column === colIndex + 1
+                          ) || null;
+                        const baseRowHeight = 50;
+                        return (
+                          <div
+                            key={colIndex}
+                            className="container-cell"
+                            style={{
+                              backgroundColor: container?.color || "transparent",
+                              gridColumn: container
+                                ? `span ${container.colSpan || 4}`
+                                : undefined,
+                              gridRow: container
+                                ? `span ${container.rowSpan || 1}`
+                                : undefined,
+                            }}
+                          >
                             <div
                               style={{
-                                position: "absolute",
-                                bottom: -30,
-                                backgroundColor: "#12825F",
-                                height: "22px",
-                                width: "100%",
+                                backgroundColor: container?.color,
+                                height: `${baseRowHeight * (container?.rowSpan || 1)
+                                  }px`,
                                 display: "flex",
                                 alignItems: "center",
+                                position: "relative",
+                                padding: "8px",
                                 justifyContent: "center",
                                 color: "white",
                                 fontWeight: "bold",
                                 borderRadius: "4px",
                                 textAlign: "center",
+                                width: "140%",
+                                zIndex: 1,
                               }}
                             >
-                              Nắp hầm
+                              {container?.text}
+                              {container?.isNamHam && (
+                                <div
+                                  style={{
+                                    position: "absolute",
+                                    bottom: -30,
+                                    backgroundColor: "#12825F",
+                                    height: "22px",
+                                    width: "100%",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    color: "white",
+                                    fontWeight: "bold",
+                                    borderRadius: "4px",
+                                    textAlign: "center",
+                                  }}
+                                >
+                                  Nắp hầm
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </Col>
-          </Row>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </Col>
+              </Row>
+            </>
+          ))}
         </div>
       }
       content4={
@@ -1311,7 +1396,7 @@ function CraneAllocation() {
                       selectedColor === item.color ? "2px solid black" : "none",
                   }}
                   onClick={() => handleSelectColor(item.color, item.equNo)}
-                  // onChange={() => setEquNo(item.equNo)}
+                // onChange={() => setEquNo(item.equNo)}
                 >
                   {item.equNo}
                 </div>
