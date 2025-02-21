@@ -1,6 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -8,40 +8,14 @@ import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useRef, useState } from "react";
 import { RiLock2Line } from "react-icons/ri";
-import Bay from "./Bay";
+import RowView from "./Row";
+import BayView from "./Bay";
+import Cselect from "@/components/basicUI/Cselect";
 
 export default function LiftOnOffOrder() {
   const t = useTranslations("LiftOnOffOrder");
   const gridRef = useRef<AgGridReact>(null);
-
-  // State để kiểm soát lựa chọn
-  const [selectedSize, setSelectedSize] = useState<"20" | "40">("20");
-
-  const rowData = [
-    { typecd: "RS", block: "A1", detail: "" },
-    { typecd: "RS", block: "A2", detail: "" },
-    { typecd: "RS", block: "B1", detail: "" },
-  ];
-
-  const columnDefs = [
-    {
-      headerName: t("typecd"),
-      field: "typecd",
-      sortable: true,
-    },
-    {
-      headerName: "Block",
-      field: "block",
-      editable: true,
-      sortable: true,
-    },
-    {
-      headerName: t("detail"),
-      field: "detail",
-      editable: true,
-      sortable: true,
-    },
-  ];
+  // Disable scroll x
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -51,118 +25,155 @@ export default function LiftOnOffOrder() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+  // State
+  const [viewMode, setViewMode] = useState<"Bay" | "Row">("Bay");
+  const [selectedBlock, setSelectedBlock] = useState<string>("");
+  // Select view
+  const selectView = () => {
+    return (
+      <Col
+        style={{
+          position: "relative",
+          borderRadius: 8,
+          boxShadow: "1px 1px 6px rgba(0, 0, 0, 0.3)",
+          cursor: "pointer",
+        }}
+        span={4}
+      >
+        <div
+          onClick={() => setViewMode("Bay")}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "50%",
+            height: 37,
+            backgroundColor: viewMode === "Bay" ? "#5DC9EF" : "#fff",
+            borderTopLeftRadius: 8,
+            borderBottomLeftRadius: 8,
+            display: "flex",
+            fontWeight: 600,
+            justifyContent: "center",
+            alignItems: "center",
+            color: viewMode === "Bay" ? "#fff" : "#ccc",
+          }}
+        >
+          {"Bay View"}
+        </div>
+        <div
+          onClick={() => setViewMode("Row")}
+          style={{
+            position: "absolute",
+            top: 0,
+            right: "0",
+            width: "50%",
+            height: 36,
+            backgroundColor: viewMode === "Row" ? "#5DC9EF" : "#fff",
+            borderTopRightRadius: 8,
+            borderBottomRightRadius: 8,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontWeight: 600,
+            color: viewMode === "Row" ? "#fff" : "#ccc",
+          }}
+        >
+          {"Row View"}
+        </div>
+      </Col>
+    );
+  };
+  // Data
+  const blockData = [
+    { typecd: "RS", block: "A1", detail: "", MXBAY: 8, MXROW: 5, MXTIER: 5 },
+    { typecd: "RS", block: "A2", detail: "", MXBAY: 5, MXROW: 3, MXTIER: 3 },
+    { typecd: "RS", block: "B1", detail: "", MXBAY: 9, MXROW: 6, MXTIER: 7 },
+  ];
+
+  const columnDefs = [
+    {
+      headerName: t("typecd"),
+      field: "typecd",
+    },
+    {
+      headerName: "Block",
+      field: "block",
+      editable: true,
+    },
+    {
+      headerName: t("detail"),
+      field: "detail",
+      editable: true,
+    },
+  ];
+
   return (
-    <div className="">
-      <LayoutContent
-        layoutType={1}
-        content1={
-          <>
-            <Row>
-              {/* Select block */}
-              <Col span={11}>
-                <Cselect style={{ width: "80%", height: 36 }} label={"Block"} />
-              </Col>
-              {/* Select cont */}
-              <Col
-                style={{
-                  position: "relative",
-                  borderRadius: 8,
-                  boxShadow: "1px 1px 6px rgba(0, 0, 0, 0.3)",
-                  cursor: "pointer",
-                }}
-                span={4}
-              >
-                <div
-                  onClick={() => setSelectedSize("20")}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: "50%",
-                    height: 37,
-                    backgroundColor: selectedSize === "20" ? "#5DC9EF" : "#fff",
-                    borderTopLeftRadius: 8,
-                    borderBottomLeftRadius: 8,
-                    display: "flex",
-                    fontWeight: 600,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    color: selectedSize === "20" ? "#fff" : "#ccc",
-                  }}
-                  className=""
-                >
-                  {"20'"}
-                </div>
-                <div
-                  onClick={() => setSelectedSize("40")}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    right: "0",
-                    width: "50%",
-                    height: 36,
-                    backgroundColor: selectedSize === "40" ? "#5DC9EF" : "#fff",
-                    borderTopRightRadius: 8,
-                    borderBottomRightRadius: 8,
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    fontWeight: 600,
-                    color: selectedSize === "40" ? "#fff" : "#ccc",
-                  }}
-                >
-                  {"40'"}
-                </div>
-              </Col>
-              {/* Button */}
-              <Col
-                style={{ display: "flex", justifyContent: "flex-end" }}
-                span={9}
-              >
-                <Cbutton
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: 12,
-                    gap: 8,
-                  }}
-                  origin={{
-                    bgcolor: "#D83232",
-                    color: "white",
-                    hoverBgColor: "#D83232",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: 8,
-                      color: "white",
-                    }}
-                    className=""
-                  >
-                    <RiLock2Line size={20} />
-                    {t("lockBlock")}
-                  </div>
-                </Cbutton>
-              </Col>
-              {/* Table */}
-            </Row>
-            <div style={{ marginTop: 12 }} className="">
-              <AgGridComponent
-                rowData={rowData}
-                columnDefs={columnDefs}
-                gridRef={gridRef}
-                columnFlex={1}
-                maxRowsVisible={10}
+    <LayoutContent
+      layoutType={13}
+      content1={
+        <>
+          <Row>
+            {/* Select block */}
+            <Col span={11}>
+              <Cselect
+                style={{ width: "80%", height: 36 }}
+                label={"Block"}
+                options={[
+                  { label: "A1", value: "A1" },
+                  { label: "A2", value: "A2" },
+                  { label: "B1", value: "B1" },
+                ]}
+                onChange={(value) => setSelectedBlock(value)}
               />
-            </div>
-          </>
-        }
-      />
-      <div className="">
-        <Bay />
-      </div>
-    </div>
+            </Col>
+            {/* Select view */}
+            {selectView()}
+            {/* Button */}
+            <Col
+              style={{ display: "flex", justifyContent: "flex-end" }}
+              span={9}
+            >
+              <Cbutton
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: 12,
+                  gap: 8,
+                }}
+                origin={{
+                  bgcolor: "#D83232",
+                  color: "white",
+                  hoverBgColor: "#D83232",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    color: "white",
+                  }}
+                >
+                  <RiLock2Line size={20} />
+                  {t("lockBlock")}
+                </div>
+              </Cbutton>
+            </Col>
+            {/* Table */}
+          </Row>
+        </>
+      }
+      content2={
+        <AgGridComponent
+          rowData={blockData}
+          columnDefs={columnDefs}
+          gridRef={gridRef}
+          columnFlex={0}
+        />
+      }
+      content3={
+        viewMode === "Bay" ? <BayView /> : <RowView BLOCK={selectedBlock} />
+      }
+    />
   );
 }

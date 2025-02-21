@@ -5,18 +5,18 @@ import { AiOutlineUnlock } from "react-icons/ai";
 
 const { Text } = Typography;
 
-const Bay: React.FC = () => {
+const BayView: React.FC = () => {
   const rows = 6;
   const columns = 6;
 
   // Data
   const gridData = [
-    [32, 31, 22, 21, 12, 11],
-    [33, 30, 23, 20, 13, 10],
-    [34, 29, 24, 19, 14, 9],
-    [35, 28, 25, 18, 15, 8],
-    [36, 27, 26, 17, 16, 7],
-    [1, 2, 3, 4, 5, 6],
+    [6, 12, 18, 24, 30, 36],
+    [5, 11, 17, 23, 29, 35],
+    [4, 10, 16, 22, 28, 34],
+    [3, 9, 15, 21, 27, 33],
+    [2, 8, 14, 20, 26, 32],
+    [1, 7, 13, 19, 25, 31],
   ];
 
   // Render bay component
@@ -29,7 +29,6 @@ const Bay: React.FC = () => {
           alignItems: "center",
           gap: 24,
         }}
-        className=""
       >
         {/* Tiêu đề */}
         <div style={{ marginBottom: 20, textAlign: "center" }}>
@@ -40,7 +39,7 @@ const Bay: React.FC = () => {
           <AiOutlineUnlock size={20} />
         </div>
 
-        <div className="">
+        <div>
           {/* Col left */}
           <div style={{ display: "flex" }}>
             <div
@@ -151,4 +150,4 @@ const Bay: React.FC = () => {
   );
 };
 
-export default Bay;
+export default BayView;

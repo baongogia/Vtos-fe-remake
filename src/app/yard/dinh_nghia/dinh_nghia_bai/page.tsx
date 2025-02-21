@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
@@ -7,197 +8,46 @@ import { useTranslations } from "next-intl";
 import { HiOutlinePencilAlt } from "react-icons/hi";
 import React, { useEffect, useState } from "react";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-// import Draggable from "react-draggable";
-// import { IoMdClose } from "react-icons/io";
-
 import DraggableComponent from "./yardDesgin";
-export interface Block {
-  id: number;
-  block: string;
-  capacity: string; //block.MXBAY * block.MXROW * block.MXTIER
-  dec: string;
-  yardId: string; //mã cảng
-  fac: string; //thiết bị bốc xếp
-  mxBay: string;
-  mxRow: string;
-  mxTier: string;
-  equNo: string; //thiết bị
-  equipDirection: string; //Hướng thiết bị
-  bayDirection: string; //Bay_Direction
-  rowDirection: string; //Row_Direction
-}
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import { getYardDefine } from "@/services/yard/api";
+import { toast } from "react-toastify";
+import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 
 export default function YardDefine() {
   const t = useTranslations("YardDefine");
-  const [block] = useState<Block[]>([
-    {
-      id: 1,
-      block: "A1",
-      capacity: "100",
-      dec: "0",
-      yardId: "HAP",
-      fac: "T",
-      mxBay: "5",
-      mxRow: "5",
-      mxTier: "5",
-      equNo: "HA1",
-      equipDirection: "Left",
-      bayDirection: "1",
-      rowDirection: "1",
-    },
-    {
-      id: 2,
-      block: "A2",
-      capacity: "200",
-      dec: "90",
-      yardId: "HAP",
-      fac: "S",
-      mxBay: "15",
-      mxRow: "25",
-      mxTier: "6",
-      equNo: "HA2",
-      equipDirection: "Right",
-      bayDirection: "2",
-      rowDirection: "2",
-    },
-    {
-      id: 3,
-      block: "A3",
-      capacity: "300",
-      dec: "180",
-      yardId: "HAP",
-      fac: "R",
-      mxBay: "12",
-      mxRow: "18",
-      mxTier: "4",
-      equNo: "HA3",
-      equipDirection: "Both",
-      bayDirection: "3",
-      rowDirection: "3",
-    },
-    {
-      id: 4,
-      block: "A4",
-      capacity: "150",
-      dec: "270",
-      yardId: "HAP",
-      fac: "F",
-      mxBay: "8",
-      mxRow: "22",
-      mxTier: "5",
-      equNo: "HA4",
-      equipDirection: "Left",
-      bayDirection: "1",
-      rowDirection: "2",
-    },
-    {
-      id: 5,
-      block: "A5",
-      capacity: "250",
-      dec: "0",
-      yardId: "HAP",
-      fac: "T",
-      mxBay: "18",
-      mxRow: "24",
-      mxTier: "7",
-      equNo: "HA1",
-      equipDirection: "Right",
-      bayDirection: "2",
-      rowDirection: "3",
-    },
-    {
-      id: 6,
-      block: "A6",
-      capacity: "180",
-      dec: "180",
-      yardId: "HAP",
-      fac: "S",
-      mxBay: "14",
-      mxRow: "20",
-      mxTier: "6",
-      equNo: "HA2",
-      equipDirection: "Both",
-      bayDirection: "3",
-      rowDirection: "1",
-    },
-    {
-      id: 7,
-      block: "A7",
-      capacity: "220",
-      dec: "90",
-      yardId: "HAP",
-      fac: "R",
-      mxBay: "16",
-      mxRow: "19",
-      mxTier: "5",
-      equNo: "HA3",
-      equipDirection: "Left",
-      bayDirection: "1",
-      rowDirection: "3",
-    },
-    {
-      id: 8,
-      block: "A8",
-      capacity: "260",
-      dec: "90",
-      yardId: "HAP",
-      fac: "F",
-      mxBay: "20",
-      mxRow: "26",
-      mxTier: "8",
-      equNo: "HA4",
-      equipDirection: "Right",
-      bayDirection: "2",
-      rowDirection: "1",
-    },
-    {
-      id: 9,
-      block: "A9",
-      capacity: "190",
-      dec: "90",
-      yardId: "HAP",
-      fac: "T",
-      mxBay: "12",
-      mxRow: "23",
-      mxTier: "6",
-      equNo: "HA1",
-      equipDirection: "Both",
-      bayDirection: "3",
-      rowDirection: "2",
-    },
-    {
-      id: 10,
-      block: "A10",
-      capacity: "300",
-      dec: "90",
-      yardId: "HAP",
-      fac: "S",
-      mxBay: "15",
-      mxRow: "24",
-      mxTier: "7",
-      equNo: "HA2",
-      equipDirection: "Left",
-      bayDirection: "1",
-      rowDirection: "3",
-    },
-  ]);
   const [form] = Form.useForm();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedBlock, setSelectedBlock] = useState<Block | null>(null);
+  const [blockData, setBlockData] = useState([]);
   const toggleModal = () => {
     setIsModalOpen((prev) => !prev);
   };
-  const handleBlockChange = (value: string | null) => {
-    // Find the block object
-    const selected = block.find((b) => b.block === value);
-    // Update form values if the block is found
-    if (selected) {
-      form.setFieldsValue(selected);
-      setSelectedBlock(selected);
-    } else {
-      form.resetFields(); // Reset form if no block is selected
+
+  const fetchBlock = async (value: string) => {
+    try {
+      const res = await getYardDefine(value);
+      setBlockData(res.data);
+      form.setFieldsValue({
+        capacity: res.data.capacity,
+        rotation: res.data.rotation,
+        bay: res.data.bay,
+        row: res.data.row,
+        tier: res.data.tier,
+        thietBiBocXep: res.data.thietBiBocXep,
+        equipment: res.data.equipment,
+        equDirection: res.data.equDirection,
+        bayDirection: res.data.bayDirection,
+        rowDirection: res.data.rowDirection,
+      });
+    } catch (error) {
+      console.log(error);
     }
   };
+
+  const handleBlockChange = (value: string) => {
+    fetchBlock(value);
+  };
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -207,34 +57,67 @@ export default function YardDefine() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
+  const onSave = (values: any) => {
+    try {
+      if (!values.block) {
+        toast.error("Vui lòng chọn block!");
+        return;
+      }
+      // const res = await getAreaYard();
+      // const existingBlocks: any[] = res.data;
+      // const existingBlock = existingBlocks.find(
+      //   (item) => item.equNo === values.equNo
+      // );
+      const payload = {
+        capacity: values.capacity,
+        rotation: values.rotation,
+        bay: values.bay,
+        row: values.row,
+        tier: values.tier,
+        thietBiBocXep: values.thietBiBocXep,
+        equipment: values.equipment,
+        equDirection: values.equDirection,
+        bayDirection: values.bayDirection,
+        rowDirection: values.rowDirection,
+      };
+      console.log(payload);
+      // if (existingArea) {
+      //   await updateYardDefine(existingArea.id, payload);
+      //   toast.success(`Cập nhật vùng phụ ${values.area} thành công!`);
+      // } else {
+      //   await createYardDefine(payload);
+      //   toast.success(`Tạo mới vùng phụ ${values.area} thành công!`);
+      // }
+    } catch (error: any) {
+      toast.error(
+        "Lỗi khi lưu vùng phụ: " + (error.response?.data || error.message)
+      );
+    }
+  };
+
   return (
     <>
-      {" "}
       <LayoutContent
         layoutType={1}
         content1={
-          <Form form={form} className="from-quey" layout="vertical">
+          <Form
+            form={form}
+            className="from-quey"
+            layout="vertical"
+            onFinish={onSave}
+          >
             <Row gutter={[12, 12]}>
-              <Col span={6}>
+              <Col span={8}>
                 <Form.Item name="block">
-                  <Cselect
+                  <CblockSelect
                     style={{ width: "100%", height: 36 }}
                     label={"Block"}
                     onChange={handleBlockChange}
-                    options={[
-                      { value: null, label: "" },
-                      { value: "A1", label: "A1" },
-                      { value: "A2", label: "A2" },
-                      { value: "A3", label: "A3" },
-                      { value: "A4", label: "A4" },
-                      { value: "A5", label: "A5" },
-                      { value: "A6", label: "A6" },
-                      { value: "A7", label: "A7" },
-                    ]}
                   />
                 </Form.Item>
               </Col>
-              <Col span={6}>
+              <Col span={8}>
                 <Form.Item name="capacity">
                   <Cselect
                     disabled
@@ -243,30 +126,11 @@ export default function YardDefine() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={6}>
-                <Form.Item name="dec">
+              <Col span={8}>
+                <Form.Item name="rotation">
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("rotate_angle")}
-                    options={[
-                      { value: null, label: "" },
-                      { value: "0", label: "0" },
-                      { value: "90", label: "90" },
-                      { value: "180", label: "180" },
-                      { value: "270", label: "270" },
-                    ]}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={6}>
-                <Form.Item name="yardId">
-                  <Cselect
-                    style={{ width: "100%", height: 36 }}
-                    label={t("port_code")}
-                    options={[
-                      { value: null, label: "" },
-                      { value: "HAP", label: "HAP" },
-                    ]}
                   />
                 </Form.Item>
               </Col>
@@ -274,7 +138,7 @@ export default function YardDefine() {
                 <Divider style={{ margin: 0, color: "black" }} />
               </Col>
               <Col span={8}>
-                <Form.Item name="mxBay">
+                <Form.Item name="bay">
                   <CInputLabel
                     style={{ width: "100%", height: 36 }}
                     label={"Bay"}
@@ -282,7 +146,7 @@ export default function YardDefine() {
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="mxRow">
+                <Form.Item name="row">
                   <CInputLabel
                     style={{ width: "100%", height: 36 }}
                     label={"Row"}
@@ -290,7 +154,7 @@ export default function YardDefine() {
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item name="mxTier">
+                <Form.Item name="tier">
                   <CInputLabel
                     style={{ width: "100%", height: 36 }}
                     label={"Tier"}
@@ -298,12 +162,11 @@ export default function YardDefine() {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="fac">
+                <Form.Item name="thietBiBocXep">
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("handling_equipment")}
                     options={[
-                      { value: null, label: "" },
                       { value: "T", label: "T/C" },
                       { value: "S", label: "S/C" },
                       { value: "R", label: "R/S" },
@@ -347,7 +210,6 @@ export default function YardDefine() {
                       gap: 8,
                       backgroundColor: "white",
                     }}
-                    className=""
                   >
                     <HiOutlinePencilAlt size={20} />
                     {t("blockDesign")}
@@ -355,27 +217,19 @@ export default function YardDefine() {
                 </Cbutton>
               </Col>
               <Col span={12}>
-                <Form.Item name="equNo">
-                  <Cselect
+                <Form.Item name="equipment">
+                  <CEquipmentSelect
                     style={{ width: "100%", height: 36 }}
                     label={t("device")}
-                    options={[
-                      { value: null, label: "" },
-                      { value: "HA1", label: "HA1" },
-                      { value: "HA2", label: "HA2" },
-                      { value: "HA3", label: "HA3" },
-                      { value: "HA4", label: "HA4" },
-                    ]}
                   />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="equipDirection">
+                <Form.Item name="equDirection">
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("device_direction")}
                     options={[
-                      { value: null, label: "" },
                       { value: "Left", label: "Từ Trái Sang" },
                       { value: "Right", label: "Từ Phải Sang" },
                       { value: "Both", label: "Cả Hai" },
@@ -389,7 +243,6 @@ export default function YardDefine() {
                     style={{ width: "100%", height: 36 }}
                     label={t("bay_direction")}
                     options={[
-                      { value: null, label: "" },
                       { value: "1", label: "Begin" },
                       { value: "2", label: "End" },
                       { value: "3", label: "Both" },
@@ -403,7 +256,6 @@ export default function YardDefine() {
                     style={{ width: "100%", height: 36 }}
                     label={t("row_direction")}
                     options={[
-                      { value: null, label: "" },
                       { value: "1", label: "Left" },
                       { value: "2", label: "Right" },
                       { value: "3", label: "Both" },
@@ -418,7 +270,6 @@ export default function YardDefine() {
                   width: "100%",
                   marginRight: 6,
                 }}
-                className=""
               >
                 <Cbutton
                   style={{
@@ -427,8 +278,20 @@ export default function YardDefine() {
                     padding: "0 24px",
                   }}
                   origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                  onClick={() => form.resetFields()}
                 >
                   {t("reset")}
+                </Cbutton>
+                <Cbutton
+                  style={{
+                    textTransform: "uppercase",
+                    letterSpacing: "1px",
+                    padding: "0 24px",
+                    marginLeft: 12,
+                  }}
+                  onClick={() => form.submit()}
+                >
+                  {t("save")}
                 </Cbutton>
               </div>
             </Row>
@@ -437,7 +300,7 @@ export default function YardDefine() {
       />
       <DraggableComponent
         isOpen={isModalOpen}
-        selectedBlock={selectedBlock}
+        blockData={blockData}
         onClose={toggleModal}
       />
     </>

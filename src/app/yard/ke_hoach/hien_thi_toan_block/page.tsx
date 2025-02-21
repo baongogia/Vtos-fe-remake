@@ -331,7 +331,6 @@ export default function DisplayEntireBlock() {
                       display: "flex",
                       width: `${block.MXBAY * (block.MXROW * 10)}px`,
                       height: 45,
-
                       borderLeft: "1px solid black",
                     }}
                   >

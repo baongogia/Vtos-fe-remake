@@ -1,0 +1,67 @@
+.container {
+  padding: 16px;
+  font-family: Arial, sans-serif;
+}
+
+.rowTitle {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.grid {
+  display: grid;
+  gap: 2px;
+  align-items: center;
+  text-align: center;
+}
+
+.tierCell {
+  width: 40px;
+  height: 40px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid white;
+}
+
+.rowHeader {
+  margin-bottom: 12px;
+}
+
+.cell {
+  width: 80px;
+  height: 40px;
+  background-color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  color: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid white;
+}
+
+.cell.selected {
+  background-color: #ff66cc !important;
+  color: white;
+}
+
+.cell.filled {
+  background-color: #ff66cc;
+  color: white;
+  font-weight: bold;
+}
+
+.emptyCell {
+  width: 100px;
+  height: 40px;
+}
+
+.bayHeader {
+  width: 80px;
+  font-weight: 600;
+  text-align: center;
+  padding: 5px;
+  white-space: nowrap;
+}
