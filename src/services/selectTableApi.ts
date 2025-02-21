@@ -173,3 +173,9 @@ export const getEquipment = () => {
 export const getLane = () => {
   return api.get(`/v1/category/lane`);
 };
+
+
+//get Area 
+export const getAreaInfor = () => {
+  return api.get(`/v1/om/distinct-area`);
+}

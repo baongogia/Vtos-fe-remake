@@ -3642,7 +3642,7 @@
   "Allocation2": {
     "shiftNo": "Mã ca",
     "allocated": "Phân bổ",
-    "select":"Chọn",
+    "select": "Chọn",
     "successAllocation": "Phân bổ thành công!",
     "failedAllocation": "Phân bổ thất bại!",
     "noRowsSelected": "Không có hàng nào được chọn!"
@@ -3650,7 +3650,7 @@
   "Unallocation": {
     "shiftNo": "Mã ca",
     "unAllocated": "Hủy phân bổ",
-    "select":"Chọn",
+    "select": "Chọn",
     "successUnallocation": "Hủy phân bổ thành công!",
     "failedUnallocation": "Hủy phân bổ thất bại!",
     "noRowsSelected": "Không có hàng nào được chọn!"
@@ -4152,7 +4152,8 @@
     "medium": "Trung bình",
     "heavy": "Nặng",
     "super_heavy": "Siêu nặng",
-    "reset": "Đặt lại"
+    "reset": "Đặt lại",
+    "save": "Lưu"
   },
   "ContainerListByRegion": {
     "area": "Khu vực",

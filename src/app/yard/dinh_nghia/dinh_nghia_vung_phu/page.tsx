@@ -14,35 +14,30 @@ import {
 import { getEquipment } from "@/services/ca/api";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { toast } from "react-toastify";
+import CSelectSAreaEdit from "@/components/basicUI/CapiSelect/CSelectSAreaEdit";
+import { getAreaInfor } from "@/services/selectTableApi";
+import useDebounce from "@/hook/useDebounce";
 
 export default function SubAreaDefine() {
   const t = useTranslations("SubAreaDefine");
   const [form] = Form.useForm();
-  const [area, setArea] = useState("");
-  const [AreaOptions, setAreaOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [area, setArea] = useState<string | null>(null);
   const [equipOptions, setEquipOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const fetchAllOptions = useCallback(async () => {
-    const getArea = await getAreaYard();
+  const [initialValues, setInitialValues] = useState<any>(null);
+  const fetchEqOptions = useCallback(async () => {
     const getEq = await getEquipment();
-    const areaData = getArea.data.map((item: any) => ({
-      label: item.area,
-      value: item.area,
-    }));
     const EqData = getEq.data.data.map((item: any) => ({
       label: item.equNo,
       value: item.equNo,
     }));
-    setAreaOptions(areaData);
     setEquipOptions(EqData);
   }, []);
 
   useEffect(() => {
-    fetchAllOptions();
-  }, [fetchAllOptions]);
+    fetchEqOptions();
+  }, [fetchEqOptions]);
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -52,44 +47,47 @@ export default function SubAreaDefine() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+  const debouncedValue = useDebounce(area, 500);
+  const [existingArea, setExistingArea] = useState<boolean>(true);
   useEffect(() => {
     const loadAreaData = async () => {
       try {
-        if (!area) {
+        if (debouncedValue === "" || debouncedValue === null) {
           form.resetFields(["equNo", "capacity", "areaUse", "deg"]);
+          setInitialValues(null);
+          return;
         }
-        const res = await getAreaYard();
+        const resCheck = await getAreaInfor();
+        const existingAreass: any[] = resCheck.data;
+        const checkArea = existingAreass.some(
+          (item) => item.area === debouncedValue
+        );
+        setExistingArea(
+          existingAreass.some((item) => item.area === debouncedValue)
+        );
+        if (checkArea === false) {
+          form.resetFields(["equNo", "capacity", "areaUse", "deg"]);
+          setInitialValues(null);
+          return;
+        }
+        const res = await getAreaYard(debouncedValue);
         const areaList = res.data;
-        const foundArea = areaList.find((item: any) => item.area === area);
-        if (foundArea) {
-          form.setFieldsValue({
-            equNo: foundArea.equNo,
-            capacity: foundArea.capacity,
-            areaUse: foundArea.areaUse,
-            deg: foundArea.deg,
-          });
-        } else {
-          form.resetFields(["equNo", "capacity", "areaUse", "deg"]);
-        }
+        form.setFieldsValue(areaList);
+        setInitialValues(areaList); // Store initial values
       } catch (error) {
         console.error("Lỗi khi tải dữ liệu khu vực:", error);
       }
     };
 
     loadAreaData();
-  }, [form, area]);
+  }, [debouncedValue]);
 
   const onSave = async (values: any) => {
     try {
-      if (!values.area) {
+      if (!area) {
         toast.error("Vui lòng chọn khu vực!");
         return;
       }
-      const res = await getAreaYard();
-      const existingAreas: any[] = res.data;
-      const existingArea = existingAreas.find(
-        (item) => item.equNo === values.equNo
-      );
       const payload = {
         area: values.area,
         equNo: values.equNo,
@@ -99,11 +97,21 @@ export default function SubAreaDefine() {
       };
 
       if (existingArea) {
-        await updateAreaYard(existingArea.id, payload);
+        // Check if values have changed
+        const hasChanges = (
+          Object.keys(payload) as (keyof typeof payload)[]
+        ).some((key) => payload[key] !== initialValues?.[key]);
+        if (!hasChanges) {
+          toast.info("Không có thay đổi nào để cập nhật!");
+          return;
+        }
+        await updateAreaYard(values.id, payload);
         toast.success(`Cập nhật vùng phụ ${values.area} thành công!`);
+        setInitialValues(payload); // Update initial values after successful update
       } else {
         await createAreaYard(payload);
         toast.success(`Tạo mới vùng phụ ${values.area} thành công!`);
+        setInitialValues(payload); // Set initial values after creation
       }
     } catch (error: any) {
       toast.error(
@@ -126,14 +134,13 @@ export default function SubAreaDefine() {
                 />
               </Col>
               <Col span={12}>
-                <Form.Item style={{ margin: 0 }} name={"area"}>
-                  <Cselect
-                    style={{ width: "100%", height: 36 }}
-                    label={t("area")}
-                    options={AreaOptions}
-                    onChange={(value) => setArea(value)}
-                  />
-                </Form.Item>
+                <CSelectSAreaEdit
+                  style={{ width: "100%", height: 36 }}
+                  label={t("area")}
+                  allowClear
+                  value={area || ""}
+                  onChange={(value) => setArea(value)}
+                />
               </Col>
 
               <Col
@@ -216,6 +223,9 @@ export default function SubAreaDefine() {
                     label={t("equipment_code")}
                     options={equipOptions}
                   />
+                </Form.Item>
+                <Form.Item style={{ margin: 0, display: "none" }} name={"id"}>
+                  <Cselect label="id" />
                 </Form.Item>
               </Col>
               <Col span={12}>

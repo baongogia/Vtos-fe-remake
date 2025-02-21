@@ -27,6 +27,7 @@ const Cselect: React.FC<MySelectProps> = ({
   value,
   defaultValue,
   onChange,
+  allowClear,
   placeholder,
   disabled,
   style,
@@ -52,7 +53,7 @@ const Cselect: React.FC<MySelectProps> = ({
     >
       {label && <label className="floating-label">{label}</label>}
       <Select
-        allowClear
+        allowClear={allowClear}
         defaultValue={defaultValue}
         className={`custom-select ${className || ""}`}
         options={options}

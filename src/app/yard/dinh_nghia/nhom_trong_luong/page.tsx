@@ -4,20 +4,35 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
 import { getVessel } from "@/services/om/api";
-import { getWeightGrouping } from "@/services/yard/api";
-import { Col, Input, Row } from "antd";
+import {
+  getWeightGroup,
+  getWeightGrouping,
+  updateWeightGroup,
+} from "@/services/yard/api";
+import { Col, Input, Row, Form, Modal } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./index.scss";
 import { toast } from "react-toastify";
 import { debounce } from "lodash";
+import { WeightGroupData } from "@/model/yard/dinh-dang/weightGroupData";
 
 export default function WeightGrouping() {
   const t = useTranslations("WeightGrouping");
-  const [selectedSize, setSelectedSize] = useState<"20" | "40">("20");
+  const [form] = Form.useForm();
+  const [selectedSize, setSelectedSize] = useState<boolean>(true);
   const [trip, setTrip] = useState<{ value: string; label: string }[]>([]);
+  const [tripCD, setTripCD] = useState<string>("*");
+  const [vesselCD, setVesselCD] = useState<string>("*");
   const [vessel, setVessel] = useState<{ value: string; label: string }[]>([]);
   const [weights, setWeights] = useState({
+    superLight: { from: 0, to: 0 },
+    light: { from: 0, to: 0 },
+    medium: { from: 0, to: 0 },
+    heavy: { from: 0, to: 0 },
+    superHeavy: { from: 0, to: 999999 },
+  });
+  const [defaultWeights] = useState<typeof weights>({
     superLight: { from: 0, to: 0 },
     light: { from: 0, to: 0 },
     medium: { from: 0, to: 0 },
@@ -35,6 +50,10 @@ export default function WeightGrouping() {
     superHeavy: { from: false, to: false },
   });
 
+  const [changedValues, setChangedValues] = useState<Partial<WeightGroupData>>(
+    {}
+  );
+
   const validateWeightInput = (
     category: keyof typeof weights,
     field: "from" | "to",
@@ -46,135 +65,43 @@ export default function WeightGrouping() {
       ...prev,
       [category]: { ...prev[category], [field]: false },
     }));
+    // First check: Validate within the same category (from <= to)
+    if (
+      field === "from" &&
+      value > prevWeights[category].to &&
+      category !== "superHeavy"
+    ) {
+      toast.error(
+        `Giá trị 'Từ' phải nhỏ hơn hoặc bằng giá trị 'Đến' trong cùng nhóm`
+      );
+      setInvalidFields((prev) => ({
+        ...prev,
+        [category]: { ...prev[category], from: true },
+      }));
+      setWeights((prev) => ({
+        ...prev,
+        [category]: { ...prev[category], from: 0 },
+      }));
+      return false;
+    }
 
-    const newWeights = {
-      ...prevWeights,
-      [category]: {
-        ...prevWeights[category],
-        [field]: value,
-      },
-    };
-
-    // Validation rules for each category
-    switch (category) {
-      case "superLight":
-        if (field === "to" && value <= newWeights.superLight.from) {
-          toast.error("Giá trị 'Đến' của Siêu nhẹ phải lớn hơn giá trị 'Từ'");
-          setInvalidFields((prev) => ({
-            ...prev,
-            superLight: { ...prev.superLight, to: true },
-          }));
-          setWeights((prev) => ({
-            ...prev,
-            superLight: { ...prev.superLight, to: 0 },
-          }));
-          return false;
-        }
-        break;
-
-      case "light":
-        if (field === "from" && value <= newWeights.superLight.to) {
-          toast.error(
-            "Giá trị 'Từ' của Nhẹ phải lớn hơn giá trị 'Đến' của Siêu nhẹ"
-          );
-          setInvalidFields((prev) => ({
-            ...prev,
-            light: { ...prev.light, from: true },
-          }));
-          setWeights((prev) => ({
-            ...prev,
-            light: { ...prev.light, from: 0 },
-          }));
-          return false;
-        }
-        if (field === "to" && value <= newWeights.light.from) {
-          toast.error("Giá trị 'Đến' của Nhẹ phải lớn hơn giá trị 'Từ'");
-          setInvalidFields((prev) => ({
-            ...prev,
-            light: { ...prev.light, to: true },
-          }));
-          setWeights((prev) => ({
-            ...prev,
-            light: { ...prev.light, to: 0 },
-          }));
-          return false;
-        }
-        break;
-
-      case "medium":
-        if (field === "from" && value <= newWeights.light.to) {
-          toast.error(
-            "Giá trị 'Từ' của Trung bình phải lớn hơn giá trị 'Đến' của Nhẹ"
-          );
-          setInvalidFields((prev) => ({
-            ...prev,
-            medium: { ...prev.medium, from: true },
-          }));
-          setWeights((prev) => ({
-            ...prev,
-            medium: { ...prev.medium, from: 0 },
-          }));
-          return false;
-        }
-        if (field === "to" && value <= newWeights.medium.from) {
-          toast.error("Giá trị 'Đến' của Trung bình phải lớn hơn giá trị 'Từ'");
-          setInvalidFields((prev) => ({
-            ...prev,
-            medium: { ...prev.medium, to: true },
-          }));
-          setWeights((prev) => ({
-            ...prev,
-            medium: { ...prev.medium, to: 0 },
-          }));
-          return false;
-        }
-        break;
-
-      case "heavy":
-        if (field === "from" && value <= newWeights.medium.to) {
-          toast.error(
-            "Giá trị 'Từ' của Nặng phải lớn hơn giá trị 'Đến' của Trung bình"
-          );
-          setInvalidFields((prev) => ({
-            ...prev,
-            heavy: { ...prev.heavy, from: true },
-          }));
-          setWeights((prev) => ({
-            ...prev,
-            heavy: { ...prev.heavy, from: 0 },
-          }));
-          return false;
-        }
-        if (field === "to" && value <= newWeights.heavy.from) {
-          toast.error("Giá trị 'Đến' của Nặng phải lớn hơn giá trị 'Từ'");
-          setInvalidFields((prev) => ({
-            ...prev,
-            heavy: { ...prev.heavy, to: true },
-          }));
-          setWeights((prev) => ({
-            ...prev,
-            heavy: { ...prev.heavy, to: 0 },
-          }));
-          return false;
-        }
-        break;
-
-      case "superHeavy":
-        if (field === "from" && value <= newWeights.heavy.to) {
-          toast.error(
-            "Giá trị 'Từ' của Siêu nặng phải lớn hơn giá trị 'Đến' của Nặng"
-          );
-          setInvalidFields((prev) => ({
-            ...prev,
-            superHeavy: { ...prev.superHeavy, from: true },
-          }));
-          setWeights((prev) => ({
-            ...prev,
-            superHeavy: { ...prev.superHeavy, from: 0 },
-          }));
-          return false;
-        }
-        break;
+    if (
+      field === "to" &&
+      value < prevWeights[category].from &&
+      category !== "superLight"
+    ) {
+      toast.error(
+        `Giá trị 'Đến' phải lớn hơn hoặc bằng giá trị 'Từ' trong cùng nhóm`
+      );
+      setInvalidFields((prev) => ({
+        ...prev,
+        [category]: { ...prev[category], to: true },
+      }));
+      setWeights((prev) => ({
+        ...prev,
+        [category]: { ...prev[category], to: 0 },
+      }));
+      return false;
     }
 
     return true;
@@ -194,11 +121,56 @@ export default function WeightGrouping() {
               [field]: numValue,
             },
           }));
+
+          // Map the category and field to the corresponding WeightGroupData field
+          const getFieldName = () => {
+            if (selectedSize) {
+              // For 20' container
+              switch (category) {
+                case "superLight":
+                  return field === "to" ? "sLight20To" : null;
+                case "light":
+                  return field === "from" ? "light20From" : "light20To";
+                case "medium":
+                  return field === "from" ? "mid20From" : "mid20To";
+                case "heavy":
+                  return field === "from" ? "heavy20From" : "heavy20To";
+                case "superHeavy":
+                  return field === "from" ? "sHeavy20From" : null;
+                default:
+                  return null;
+              }
+            } else {
+              // For 40' container
+              switch (category) {
+                case "superLight":
+                  return field === "to" ? "sLight40To" : null;
+                case "light":
+                  return field === "from" ? "light40From" : "light40To";
+                case "medium":
+                  return field === "from" ? "mid40From" : "mid40To";
+                case "heavy":
+                  return field === "from" ? "heavy40From" : "heavy40To";
+                case "superHeavy":
+                  return field === "from" ? "sHeavy40From" : null;
+                default:
+                  return null;
+              }
+            }
+          };
+
+          const fieldName = getFieldName();
+          if (fieldName) {
+            setChangedValues((prev) => ({
+              ...prev,
+              [fieldName]: value,
+            }));
+          }
         }
       },
       300
-    ), // 300ms delay
-    [weights] // Dependencies
+    ),
+    [weights, selectedSize]
   );
 
   const getOptions = async () => {
@@ -218,13 +190,98 @@ export default function WeightGrouping() {
   React.useEffect(() => {
     getOptions();
   }, []);
+
+  React.useEffect(() => {
+    const initializeForm = async () => {
+      try {
+        if (!tripCD) return; // Don't fetch if no trip is selected
+
+        const response = await getWeightGroup(tripCD, selectedSize, vesselCD);
+        const data: WeightGroupData = response.data;
+
+        if (!data) {
+          // If data is empty, set default values
+          setWeights(defaultWeights);
+          return;
+        }
+        // Update both form and weights state
+        if (selectedSize) {
+          const values = {
+            sLight20To: data.sLight20To || "0",
+            light20From: data.light20From || "0",
+            light20To: data.light20To || "0",
+            mid20From: data.mid20From || "0",
+            mid20To: data.mid20To || "0",
+            heavy20From: data.heavy20From || "0",
+            heavy20To: data.heavy20To || "0",
+            sHeavy20From: data.sHeavy20From || "0",
+          };
+          form.setFieldsValue(values);
+
+          // Update weights state
+          setWeights({
+            superLight: { from: 0, to: Number(data.sLight20To) || 0 },
+            light: {
+              from: Number(data.light20From) || 0,
+              to: Number(data.light20To) || 0,
+            },
+            medium: {
+              from: Number(data.mid20From) || 0,
+              to: Number(data.mid20To) || 0,
+            },
+            heavy: {
+              from: Number(data.heavy20From) || 0,
+              to: Number(data.heavy20To) || 0,
+            },
+            superHeavy: { from: Number(data.sHeavy20From) || 0, to: 999999 },
+          });
+        } else {
+          const values = {
+            sLight40To: data.sLight40To,
+            light40From: data.light40From,
+            light40To: data.light40To,
+            mid40From: data.mid40From,
+            mid40To: data.mid40To,
+            heavy40From: data.heavy40From,
+            heavy40To: data.heavy40To,
+            sHeavy40From: data.sHeavy40From,
+          };
+          form.setFieldsValue(values);
+
+          // Update weights state for 40' container
+          setWeights({
+            superLight: { from: 0, to: Number(data.sLight40To) || 0 },
+            light: {
+              from: Number(data.light40From) || 0,
+              to: Number(data.light40To) || 0,
+            },
+            medium: {
+              from: Number(data.mid40From) || 0,
+              to: Number(data.mid40To) || 0,
+            },
+            heavy: {
+              from: Number(data.heavy40From) || 0,
+              to: Number(data.heavy40To) || 0,
+            },
+            superHeavy: { from: Number(data.sHeavy40From) || 0, to: 999999 },
+          });
+        }
+      } catch (error) {
+        console.error("Failed to initialize form:", error);
+      }
+    };
+
+    initializeForm();
+  }, [selectedSize, tripCD, form,vesselCD]);
+
   const pick = (
     title: string | number,
     backgroundColor: string,
     haveBoder: boolean,
     onChange?: (value: string) => void,
     category?: keyof typeof weights,
-    field?: "from" | "to"
+    field?: "from" | "to",
+    name?: string // Add name prop for Form.Item
   ) => {
     const isText = typeof title === "string" && isNaN(Number(title));
     const isInvalid = category && field && invalidFields[category][field];
@@ -232,12 +289,14 @@ export default function WeightGrouping() {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (!isText && onChange) {
         onChange(e.target.value);
-        // Clear any previous pending debounced calls when typing
+        if (name) {
+          form.setFieldValue(name, e.target.value);
+        }
         debouncedHandleWeightChange.flush();
       }
     };
 
-    return (
+    const input = (
       <Input
         type={isText ? "text" : "number"}
         value={title}
@@ -260,235 +319,285 @@ export default function WeightGrouping() {
         readOnly={isText}
       />
     );
+
+    // Return simple input for titles/labels
+    if (isText) {
+      return input;
+    }
+
+    // Wrap input with Form.Item if name is provided
+    return name ? (
+      <Form.Item
+        name={name}
+        style={{ marginBottom: 0 }}
+        validateStatus={isInvalid ? "error" : ""}
+      >
+        {input}
+      </Form.Item>
+    ) : (
+      input
+    );
   };
+
+  const handleSaveChange = async () => {
+    try {
+      if (tripCD === "*") {
+        toast.error("Vui lòng chọn chuyến");
+        return;
+      }
+      await updateWeightGroup(tripCD, vesselCD, changedValues);
+      toast.success("Lưu thành công");
+      setChangedValues({});
+      // Call API to save changes
+    } catch (error) {
+      console.error("Failed to save changes:", error);
+    }
+  };
+  useEffect(() => {
+    if (Object.keys(changedValues).length > 0) {
+      Modal.confirm({
+        title: "Xác nhận",
+        content:
+          "Bạn có muốn lưu thay đổi trước khi chuyển đổi kích thước container không?",
+        okText: "Lưu",
+        cancelText: "Không lưu",
+        onOk: async () => {
+          try {
+            await handleSaveChange();
+            setChangedValues({}); // Clear changed values after saving
+          } catch (error) {
+            console.error("Failed to save changes:", error);
+          }
+        },
+        onCancel: () => {
+          setChangedValues({}); // Clear changed values without saving
+        },
+      });
+    }
+  }, [selectedSize]);
+
   return (
     <LayoutContent
       layoutType={1}
       content1={
-        <Row gutter={[12, 12]}>
-          <Col span={10}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label={t("journey")}
-              showSearch
-              options={[{ value: "", label: "*" }, ...trip]}
-            />
-          </Col>
-          <Col
-            style={{
-              position: "relative",
-              borderRadius: 8,
-              boxShadow: "1px 1px 6px rgba(0, 0, 0, 0.3)",
-              cursor: "pointer",
-            }}
-            span={4}
-          >
-            <div
-              onClick={() => setSelectedSize("20")}
+        <Form form={form} layout="vertical">
+          <Row gutter={[12, 12]}>
+            <Col span={10}>
+              <Cselect
+                style={{ width: "100%", height: 36 }}
+                label={t("journey")}
+                onChange={(value) => setTripCD(value || "*")}
+                showSearch
+                allowClear={false}
+                defaultValue={"*"}
+                options={[{ value: "*", label: "*" }, ...trip]}
+              />
+            </Col>
+            <Col
               style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "50%",
-                height: 37,
-                backgroundColor: selectedSize === "20" ? "#5DC9EF" : "#fff",
-                borderTopLeftRadius: 8,
-                borderBottomLeftRadius: 8,
+                position: "relative",
+                borderRadius: 8,
+                boxShadow: "1px 1px 6px rgba(0, 0, 0, 0.3)",
+                cursor: "pointer",
+              }}
+              span={4}
+            >
+              <div
+                onClick={() => setSelectedSize(true)}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "50%",
+                  height: 37,
+                  backgroundColor: selectedSize ? "#5DC9EF" : "#fff",
+                  borderTopLeftRadius: 8,
+                  borderBottomLeftRadius: 8,
+                  display: "flex",
+                  fontWeight: 600,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  color: selectedSize ? "#fff" : "#ccc",
+                }}
+                className=""
+              >
+                {"20'"}
+              </div>
+              <div
+                onClick={() => setSelectedSize(false)}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  right: "0",
+                  width: "50%",
+                  height: 36,
+                  backgroundColor: selectedSize === false ? "#5DC9EF" : "#fff",
+                  borderTopRightRadius: 8,
+                  borderBottomRightRadius: 8,
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  fontWeight: 600,
+                  color: selectedSize === false ? "#fff" : "#ccc",
+                }}
+              >
+                {"40'"}
+              </div>
+            </Col>
+            <Col span={10}>
+              <Cselect
+                defaultValue={"*"}
+                onChange={(value) => setVesselCD(value || "*")}
+                style={{ width: "100%", height: 36 }}
+                label={t("vessel")}
+                options={[{ value: "*", label: "*" }, ...vessel]}
+                showSearch
+              />
+            </Col>
+
+            <Col span={6}>{pick(`${t("weight_tons")}`, "#B9E7F8", false)}</Col>
+            <Col span={9}>{pick(`${t("from")}`, "#B9E7F8", false)}</Col>
+            <Col span={9}>{pick(`${t("to")}`, "#B9E7F8", false)}</Col>
+
+            <Col span={6}>{pick(`${t("super_light")}`, "#E8F7FD", false)}</Col>
+            <Col span={9}>{pick(`${0}`, "#cecece", false)}</Col>
+            <Col span={9}>
+              {pick(
+                `${weights.superLight.to}`,
+                "#FFFFFF",
+                true,
+                (value) => {
+                  debouncedHandleWeightChange("superLight", "to", value);
+                },
+                "superLight",
+                "to"
+              )}
+            </Col>
+
+            <Col span={6}>{pick(`${t("light")}`, "#E8F7FD", false)}</Col>
+            <Col span={9}>
+              {pick(
+                `${weights.light.from}`,
+                "#FFFFFF",
+                true,
+                (value) => {
+                  debouncedHandleWeightChange("light", "from", value);
+                },
+                "light",
+                "from"
+              )}
+            </Col>
+            <Col span={9}>
+              {pick(
+                `${weights.light.to}`,
+                "#FFFFFF",
+                true,
+                (value) => {
+                  debouncedHandleWeightChange("light", "to", value);
+                },
+                "light",
+                "to"
+              )}
+            </Col>
+
+            <Col span={6}>{pick(`${t("medium")}`, "#E8F7FD", false)}</Col>
+            <Col span={9}>
+              {pick(
+                `${weights.medium.from}`,
+                "#FFFFFF",
+                true,
+                (value) => {
+                  debouncedHandleWeightChange("medium", "from", value);
+                },
+                "medium",
+                "from"
+              )}
+            </Col>
+            <Col span={9}>
+              {pick(
+                `${weights.medium.to}`,
+                "#FFFFFF",
+                true,
+                (value) => {
+                  debouncedHandleWeightChange("medium", "to", value);
+                },
+                "medium",
+                "to"
+              )}
+            </Col>
+
+            <Col span={6}>{pick(`${t("heavy")}`, "#E8F7FD", false)}</Col>
+            <Col span={9}>
+              {pick(
+                `${weights.heavy.from}`,
+                "#FFFFFF",
+                true,
+                (value) => {
+                  debouncedHandleWeightChange("heavy", "from", value);
+                },
+                "heavy",
+                "from"
+              )}
+            </Col>
+            <Col span={9}>
+              {pick(
+                `${weights.heavy.to}`,
+                "#FFFFFF",
+                true,
+                (value) => {
+                  debouncedHandleWeightChange("heavy", "to", value);
+                },
+                "heavy",
+                "to"
+              )}
+            </Col>
+
+            <Col span={6}>{pick(`${t("super_heavy")}`, "#E8F7FD", false)}</Col>
+            <Col span={9}>
+              {" "}
+              {pick(
+                `${weights.superHeavy.from}`,
+                "#FFFFFF",
+                true,
+                (value) => {
+                  debouncedHandleWeightChange("superHeavy", "from", value);
+                },
+                "superHeavy",
+                "from"
+              )}
+            </Col>
+            <Col span={9}>{pick(`${999999}`, "#cecece", false)}</Col>
+            <div
+              style={{
                 display: "flex",
-                fontWeight: 600,
-                justifyContent: "center",
-                alignItems: "center",
-                color: selectedSize === "20" ? "#fff" : "#ccc",
+                justifyContent: "flex-end",
+                width: "100%",
+                marginRight: 6,
               }}
               className=""
             >
-              {"20'"}
+              <Cbutton
+                disabled={
+                  Object.keys(changedValues).length === 0 || tripCD === "*"
+                }
+                onClick={handleSaveChange}
+                style={{
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  padding: "0 24px",
+                }}
+                origin={{
+                  bgcolor: "#FFF",
+                  border: "2px solid #C",
+                  color: "#5DC9EF",
+                  hoverBgColor: "#5DC9EF",
+                }}
+              >
+                {t("save")}
+              </Cbutton>
             </div>
-            <div
-              onClick={() => setSelectedSize("40")}
-              style={{
-                position: "absolute",
-                top: 0,
-                right: "0",
-                width: "50%",
-                height: 36,
-                backgroundColor: selectedSize === "40" ? "#5DC9EF" : "#fff",
-                borderTopRightRadius: 8,
-                borderBottomRightRadius: 8,
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                fontWeight: 600,
-                color: selectedSize === "40" ? "#fff" : "#ccc",
-              }}
-            >
-              {"40'"}
-            </div>
-          </Col>
-          <Col span={10}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label={t("vessel")}
-              options={[{ value: "", label: "*" }, ...vessel]}
-              showSearch
-            />
-          </Col>
-
-          <Col span={6}>{pick(`${t("weight_tons")}`, "#B9E7F8", false)}</Col>
-          <Col span={9}>{pick(`${t("from")}`, "#B9E7F8", false)}</Col>
-          <Col span={9}>{pick(`${t("to")}`, "#B9E7F8", false)}</Col>
-
-          <Col span={6}>{pick(`${t("super_light")}`, "#E8F7FD", false)}</Col>
-          <Col span={9}>
-            {pick(
-              `${weights.superLight.from}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("superLight", "from", value);
-              },
-              "superLight",
-              "from"
-            )}
-          </Col>
-          <Col span={9}>
-            {pick(
-              `${weights.superLight.to}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("superLight", "to", value);
-              },
-              "superLight",
-              "to"
-            )}
-          </Col>
-
-          <Col span={6}>{pick(`${t("light")}`, "#E8F7FD", false)}</Col>
-          <Col span={9}>
-            {pick(
-              `${weights.light.from}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("light", "from", value);
-              },
-              "light",
-              "from"
-            )}
-          </Col>
-          <Col span={9}>
-            {pick(
-              `${weights.light.to}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("light", "to", value);
-              },
-              "light",
-              "to"
-            )}
-          </Col>
-
-          <Col span={6}>{pick(`${t("medium")}`, "#E8F7FD", false)}</Col>
-          <Col span={9}>
-            {pick(
-              `${weights.medium.from}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("medium", "from", value);
-              },
-              "medium",
-              "from"
-            )}
-          </Col>
-          <Col span={9}>
-            {pick(
-              `${weights.medium.to}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("medium", "to", value);
-              },
-              "medium",
-              "to"
-            )}
-          </Col>
-
-          <Col span={6}>{pick(`${t("heavy")}`, "#E8F7FD", false)}</Col>
-          <Col span={9}>
-            {pick(
-              `${weights.heavy.from}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("heavy", "from", value);
-              },
-              "heavy",
-              "from"
-            )}
-          </Col>
-          <Col span={9}>
-            {pick(
-              `${weights.heavy.to}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("heavy", "to", value);
-              },
-              "heavy",
-              "to"
-            )}
-          </Col>
-
-          <Col span={6}>{pick(`${t("super_heavy")}`, "#E8F7FD", false)}</Col>
-          <Col span={9}>
-            {" "}
-            {pick(
-              `${weights.superHeavy.from}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("superHeavy", "from", value);
-              },
-              "superHeavy",
-              "from"
-            )}
-          </Col>
-          <Col span={9}>
-            {pick(
-              `${weights.superHeavy.to}`,
-              "#FFFFFF",
-              true,
-              (value) => {
-                debouncedHandleWeightChange("superHeavy", "to", value);
-              },
-              "superHeavy",
-              "to"
-            )}
-          </Col>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              width: "100%",
-              marginRight: 6,
-            }}
-            className=""
-          >
-            <Cbutton
-              style={{
-                textTransform: "uppercase",
-                letterSpacing: "1px",
-                padding: "0 24px",
-              }}
-              origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
-            >
-              {t("reset")}
-            </Cbutton>
-          </div>
-        </Row>
+          </Row>
+        </Form>
       }
     />
   );

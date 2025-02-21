@@ -2,6 +2,7 @@
 import api from "@/config/axios";
 import { filterQueryString } from "./../../utils/client/filterQueryString ";
 import { SearchFilter } from "./../search";
+import { WeightGroupData } from "@/model/yard/dinh-dang/weightGroupData";
 
 export interface ColorSetting {
   code: string;
@@ -61,8 +62,8 @@ export const updateEquipment = (id: number, data: any) => {
   return api.put(`/v1/yardPlanning/equipment-define/${id}`, data);
 };
 // Dinh nghia vung phu
-export const getAreaYard = () => {
-  return api.get(`/v1/yardPlanning/area-group`);
+export const getAreaYard = (area:string) => {
+  return api.get(`/v1/yardPlanning/area-group?area=${area}`);
 };
 
 export const createAreaYard = (data: any) => {
@@ -81,3 +82,17 @@ export const getWeightGrouping = () => {
 export const getContainerListByArea = (cArea: string) => {
   return api.get(`/v1/yardPlanning/area-cont-list?cArea=${cArea}`);
 };
+
+//Nhóm trọng lượng
+export const getWeightGroup = (laneCD:string, is20:boolean, shipCD?:string ) => {
+  let url = `/v1/yardPlanning/weight-group?laneCD=${laneCD}&is20=${is20}`;
+  if (shipCD !== "*") {
+    url +=`&shipCD=${shipCD}`;
+  }
+  return api.get(url);
+}
+
+// update Nhóm trọng lượng
+export const updateWeightGroup = (laneCD:string, shipCD:string, data:Partial<WeightGroupData>) => {
+  return api.put(`/v1/yardPlanning/vessel-voy?laneCD=${laneCD}&shipCD=${shipCD}`,data);
+}
