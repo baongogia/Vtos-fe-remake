@@ -62,7 +62,7 @@ export const updateEquipment = (id: number, data: any) => {
   return api.put(`/v1/yardPlanning/equipment-define/${id}`, data);
 };
 // Dinh nghia vung phu
-export const getAreaYard = (area:string) => {
+export const getAreaYard = (area: string) => {
   return api.get(`/v1/yardPlanning/area-group?area=${area}`);
 };
 
@@ -84,15 +84,39 @@ export const getContainerListByArea = (cArea: string) => {
 };
 
 //Nhóm trọng lượng
-export const getWeightGroup = (laneCD:string, is20:boolean, shipCD?:string ) => {
+export const getWeightGroup = (
+  laneCD: string,
+  is20: boolean,
+  shipCD?: string
+) => {
   let url = `/v1/yardPlanning/weight-group?laneCD=${laneCD}&is20=${is20}`;
   if (shipCD !== "*") {
-    url +=`&shipCD=${shipCD}`;
+    url += `&shipCD=${shipCD}`;
   }
   return api.get(url);
-}
+};
 
 // update Nhóm trọng lượng
-export const updateWeightGroup = (laneCD:string, shipCD:string, data:Partial<WeightGroupData>) => {
-  return api.put(`/v1/yardPlanning/vessel-voy?laneCD=${laneCD}&shipCD=${shipCD}`,data);
-}
+export const updateWeightGroup = (
+  laneCD: string,
+  shipCD: string,
+  data: Partial<WeightGroupData>
+) => {
+  return api.put(
+    `/v1/yardPlanning/vessel-voy?laneCD=${laneCD}&shipCD=${shipCD}`,
+    data
+  );
+};
+
+// Dinh nghia bai
+export const getYardDefine = (block: string) => {
+  return api.get(`v1/yardPlanning/yard-define?block=${block}`);
+};
+
+export const createYardDefine = (data: any) => {
+  return api.post(`v1/yardPlanning/yard-define`, data);
+};
+
+export const updateYardDefine = (id: number, data: any) => {
+  return api.put(`v1/yardPlanning/yard-define/${id}`, data);
+};

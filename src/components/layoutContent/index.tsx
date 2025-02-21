@@ -630,6 +630,79 @@ function LayoutContent({
         </section>
       </section>
     );
+  } else if (layoutType === 13) {
+    return (
+      <section>
+        <section
+          style={{
+            width: "100%",
+            backgroundColor: "#fff",
+            padding: "12px",
+            marginBottom: "12px",
+            borderRadius: "10px",
+            border: "1px solid #e0e0e0",
+          }}
+        >
+          {content1}
+        </section>
+        <section
+          style={{
+            display: "flex",
+            gap: "12px",
+            backgroundColor: "transparent",
+            borderRadius: "10px",
+          }}
+        >
+          <section
+            style={{
+              width: "100%",
+              display: "flex",
+              gap: 12,
+              borderRadius: "10px",
+            }}
+          >
+            <section
+              style={{
+                flex: 2,
+                width: "30%",
+                backgroundColor: "#fff",
+                padding: "12px",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content2}
+            </section>
+            <section
+              style={{
+                backgroundColor: "#fff",
+                padding: "12px",
+                flex: 8,
+                width: "70%",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content3}
+            </section>
+          </section>
+        </section>
+        {content4 && (
+          <section
+            style={{
+              backgroundColor: "#fff",
+              padding: "12px",
+              marginTop: 12,
+              width: "100%",
+              border: "1px solid #e0e0e0",
+              borderRadius: "10px",
+            }}
+          >
+            {content4}
+          </section>
+        )}
+      </section>
+    );
   }
 
   return null;

@@ -6,23 +6,21 @@ import "./index.scss";
 import { Col, Input, Radio, Row } from "antd";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { RadioChangeEvent } from "antd/lib";
-import { Block } from "./page";
 
 interface DraggableComponentProps {
   isOpen: boolean;
-  selectedBlock: Block | null;
+  blockData: any;
   onClose: () => void;
 }
 
 const DraggableComponent: React.FC<DraggableComponentProps> = ({
   isOpen,
-  selectedBlock,
+  blockData,
   onClose,
 }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [value, setValue] = useState("20");
-  const [gridValues, setGridValues] = useState<{ [key: string]: string }>({}); // Track input values
-  console.log(value);
+  const [gridValues, setGridValues] = useState<{ [key: string]: string }>({});
 
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
@@ -34,11 +32,11 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
     setTimeout(() => {
       setIsAnimating(false);
       onClose();
-    }, 300); // Adjust duration to match animation timing
+    }, 300);
   };
   const renderGrid = () => {
-    const rows = Number(selectedBlock?.mxRow) || 0; // Số hàng
-    const columns = Number(selectedBlock?.mxBay) || 0; // Số cột
+    const rows = Number(blockData?.row) || 0; // Số hàng
+    const columns = Number(blockData?.bay) || 0; // Số cột
 
     const grid = [];
 
@@ -53,14 +51,14 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
         const value2 = updatedValues["0-2"];
 
         if (value === "20" && value1 === "01" && value2 === "03") {
-          for (let c = 3; c <= (Number(selectedBlock?.mxBay) || 0); c++) {
+          for (let c = 3; c <= (Number(blockData?.bay) || 0); c++) {
             const colKey = `0-${c}`;
             updatedValues[colKey] = (parseInt(value2, 10) + (c - 2) * 2)
               .toString()
               .padStart(2, "0");
           }
         } else if (value === "40" && value1 === "02" && value2 === "06") {
-          for (let c = 3; c <= (Number(selectedBlock?.mxBay) || 0); c++) {
+          for (let c = 3; c <= (Number(blockData?.bay) || 0); c++) {
             const colKey = `0-${c}`;
             updatedValues[colKey] = (parseInt(value2, 10) + (c - 2) * 4)
               .toString()
@@ -134,10 +132,7 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
                 </div>
               </div>
               <Row gutter={16} className="modal-body">
-                <Col
-                  span={21}
-                  className="modal-body__left"
-                >
+                <Col span={21} className="modal-body__left">
                   {renderGrid()}
                 </Col>
                 <Col span={3} className="modal-body__right">
@@ -152,31 +147,31 @@ const DraggableComponent: React.FC<DraggableComponentProps> = ({
                   </Radio.Group>
                   <CInputLabel
                     disabled
-                    value={selectedBlock?.block}
+                    value={blockData?.block}
                     label="Block"
                     className="input_info"
                   />
                   <CInputLabel
                     disabled
-                    value={selectedBlock?.mxBay}
+                    value={blockData?.bay}
                     label="Bay"
                     className="input_info"
                   />
                   <CInputLabel
                     disabled
-                    value={selectedBlock?.mxRow}
+                    value={blockData?.row}
                     label="Row"
                     className="input_info"
                   />
                   <CInputLabel
                     disabled
-                    value={selectedBlock?.mxTier}
+                    value={blockData?.tier}
                     label="Tier"
                     className="input_info"
                   />
                   <CInputLabel
                     disabled
-                    value={selectedBlock?.equNo}
+                    value={blockData?.equipment}
                     label="Thiết bị"
                     className="input_info"
                   />
