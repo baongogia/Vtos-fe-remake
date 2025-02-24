@@ -1,5 +1,29 @@
 .assignment_EquipmentAllocation-area {
+    height: 100%;
+    width: 100%;
     .ant-form-item {
         margin-bottom: 0px !important;
+    }
+
+    .select_group {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #d9d9d9;
+        border-radius: 8px;
+        padding: 10px;
+        gap: 6px;
+    }
+
+    .flex {
+        display: flex;
+        flex-direction:row;
+        gap: 12px;
+    }
+
+    .select_group-col {
+        display: flex;
+        flex-direction: column;
+        width: max-content;
+        gap: 6px;
     }
 }

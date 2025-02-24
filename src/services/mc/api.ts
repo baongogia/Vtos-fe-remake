@@ -30,7 +30,7 @@ export const getEquipment = (searchFilter: SearchFilter[] = []) => {
 };
 
 export const getAssignedEquipmentAreas = (block: string, equNo: string) => {
-  const url = `/v1/mc/bay-header-by-block?block=${block}&equNo=${equNo}`;
+  const url = `/v1/mc/assigned-equipment-areas?block=${block}&equNo=${equNo}`;
   return api.get(url);
 };
 

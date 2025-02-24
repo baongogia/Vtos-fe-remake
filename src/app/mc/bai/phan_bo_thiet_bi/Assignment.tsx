@@ -5,7 +5,7 @@ import CDistinctBlockSelect from "@/components/basicUI/CapiSelect/DistinctBlock"
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Col, Form, Radio, Row } from "antd";
+import { Col, Form, Radio } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IoMdClose } from "react-icons/io";
@@ -13,8 +13,9 @@ import "./index.scss";
 import { ColDef } from "@ag-grid-community/core";
 import { toast } from "react-toastify";
 import { getAssignedEquipmentAreas, getBayHeaderByBlock, getEquipment } from "@/services/mc/api";
-import { dtoAssignment } from "@/model/mc/bai/equipmentAllocationAssignment";
+import { dtoAssignedEquipmentAreas, dtoAssignment, dtoAssignmentHeader, dtoAssignmentRow } from "@/model/mc/bai/equipmentAllocationAssignment";
 import Cselect from "@/components/basicUI/Cselect";
+import CRadio from "@/components/basicUI/Cradio";
 
 const Assignment: React.FC = () => {
   const t = useTranslations("EquipmentAllocation");
@@ -25,9 +26,21 @@ const Assignment: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [blockSelect, setBlockSelect] = useState("");
   const [equipSelect, setEquipSelect] = useState("");
-  const [rowData, setRowData] = useState<dtoAssignment[]>([]);
+  const [rowData, setRowData] = useState<any[]>([]);
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([]);
+
+  const [activeSelects, setActiveSelects] = useState({
+    block: true,
+    region: false,
+  });
+
+  const handleSelectChange = (option: any) => {
+    setActiveSelects({
+      block: option === "block",
+      region: option === "region",
+    });
+  };
 
   const fetchEquipment = async () => {
     try {
@@ -41,55 +54,174 @@ const Assignment: React.FC = () => {
   const fetchData = useCallback(async () => {
     try {
       const resBay = await getBayHeaderByBlock(blockSelect);
-      const allData = resBay.data; // API trả về object chứa { header, rowNo }
-
+      const allData = resBay.data;
+  
       if (allData?.header) {
-        // Tạo danh sách cột động từ header
+        // Tạo danh sách cột động từ header, kiểm tra bno2 và bno4
         const dynamicColumns: ColDef[] = [
           { field: "rowNo", headerName: "Row No", editable: false },
-          ...allData.header.map((item: any) => ({
-            field: `bay_${item.ndx}`, // Đặt key riêng cho mỗi cột
-            headerName: `Bay ${item.bno2} - ${item.bno4}`,
+          ...allData.header.map((item: dtoAssignmentHeader) => ({
+            field: `bay_${item.ndx}`,
+            headerName: `Bay ${item.bno2 ?? ""} - ${item.bno4 ?? ""}`,
             editable: true,
           })),
         ];
-
         setColumnDefs(dynamicColumns);
       }
+  
+      let assignedData: dtoAssignedEquipmentAreas[] = [];
+      if (equipSelect) {
+        const response = await getAssignedEquipmentAreas(blockSelect, equipSelect);
+        assignedData = response.data || [];
+      }
+  
+      // Chuyển đổi dữ liệu rowNo thành danh sách hàng
+      const transformedData = (allData?.rowNo || []).map((row: dtoAssignmentRow) => {
+        const rowData: any = { rowNo: row.rno, id: row.rno };
+  
+        allData.header.forEach((bay: dtoAssignmentHeader) => {
+          // const bayNumbers = (bay.bno2 ?? "").match(/\d+/g);
+          // const assigned = assignedData.find(
+          //   (item) => bayNumbers?.includes(item.bay.split("(")[0].padStart(2, "0")) && item.row == row.rno
+          // );
+          // rowData[`bay_${bay.ndx}`] = assigned ? assigned.chkOrder : "";
 
-      setRowData(allData?.rowNo || []); // Gán dữ liệu hàng nếu có
+          const assigned = assignedData.find(item => {
+            const bayNumbers = item.bay.match(/\d+/g); // Lấy tất cả số trong chuỗi "01(02)" -> ["01", "02"]
+            return bayNumbers?.includes((bay.bno2 ?? "").padStart(2, "0")) && item.row === row.rno;
+          });
+
+          rowData[`bay_${bay.ndx}`] = assigned ? assigned.chkOrder : "";
+        });
+        return rowData;
+      });
+      
+      setRowData(transformedData);
     } catch (error: any) {
-      toast.error(error.response.data);
-    }
-  }, [blockSelect]);
-
-  const fetchAssignedEquipmentAreas = useCallback(async () => {
-    if (!blockSelect || !equipSelect) return;
-
-    try {
-      const response = await getAssignedEquipmentAreas(blockSelect, equipSelect);
-      setRowData(response.data || []); // Cập nhật dữ liệu bảng từ API
-    } catch (error) {
-      console.error("Error fetching assigned equipment areas:", error);
-      toast.error("Failed to load assigned equipment areas");
+      toast.error(error?.response?.data || "Error fetching data");
     }
   }, [blockSelect, equipSelect]);
+
 
   useEffect(() => {
     fetchEquipment();
   }, []);
 
   useEffect(() => {
-    if (blockSelect) {
+    if (blockSelect || (blockSelect && equipSelect)) {
       fetchData();
     }
-  }, [blockSelect]);
-
-  useEffect(() => {
-    if (blockSelect && equipSelect) {
-      fetchAssignedEquipmentAreas();
-    }
   }, [blockSelect, equipSelect]);
+
+
+  const handleAssign = () => {
+    if (!gridRef.current) return;
+  
+    const selectedNodes = gridRef.current.api.getSelectedNodes();
+    if (selectedNodes.length === 0) return;
+  
+    const updatedData = [...rowData];
+    const direction = form.getFieldValue("direction");
+    const isRowFirst = form.getFieldValue("numberingOrder") === "rowFirst";
+  
+    // Tìm giá trị chkOrder lớn nhất trong dữ liệu hiện tại
+    let maxOrder = Math.max(
+      0,
+      ...updatedData.flatMap(row =>
+        columnDefs.slice(1).map(col => col.field ? Number(row[col.field] || 0) : 0)
+      )
+    );
+  
+    console.log("Max chkOrder:", maxOrder);
+  
+    const assignedOrder: dtoAssignedEquipmentAreas[] = [];
+  
+    if (isRowFirst) {
+      updatedData.forEach((row) => {
+        const cols = direction.includes("rightToLeft") 
+          ? [...columnDefs.slice(1)].reverse() 
+          : [...columnDefs.slice(1)];
+  
+        cols.forEach((col) => {
+          if (selectedNodes.some((node) => node.data.id === row.id) && col.field) {
+            assignedOrder.push({
+              bay: col.headerName?.match(/\d+/g)?.join("") || '',
+              row: row.rowNo,
+              chkOrder: ++maxOrder, // Tăng giá trị chkOrder
+            });
+          }
+        });
+      });
+    } else {
+      const rows = direction.includes("BottomUp") 
+        ? [...updatedData].reverse() 
+        : [...updatedData];
+  
+      columnDefs.slice(1).forEach((col) => {
+        rows.forEach((row) => {
+          if (selectedNodes.some((node) => node.data.id === row.id) && col.field) {
+            assignedOrder.push({
+              bay: col.headerName?.match(/\d+/g)?.join("") || '',
+              row: row.rowNo,
+              chkOrder: ++maxOrder, // Tăng giá trị chkOrder
+            });
+          }
+        });
+      });
+    }
+  
+    // Gán lại dữ liệu vào rowData
+    assignedOrder.forEach(({ bay, row, chkOrder }) => {
+      const foundRow = updatedData.find((r) => r.rowNo === row);
+      if (foundRow) {
+        const colKey = columnDefs.find((col) => col.headerName?.includes(bay))?.field;
+        if (colKey) {
+          foundRow[colKey] = chkOrder;
+        }
+      }
+    });
+  
+    setRowData([...updatedData]);
+    gridRef.current?.api.refreshCells({ force: true });
+  
+    console.log("Assigned Order:", assignedOrder);
+  };
+  
+  
+
+  const handleUnassign = () => {
+    if (!gridRef.current) return;
+
+    const selectedNodes = gridRef.current.api.getSelectedNodes();
+    if (selectedNodes.length === 0) return;
+
+    const updatedData = [...rowData];
+
+    selectedNodes.forEach((node) => {
+      columnDefs.slice(1).forEach((col) => {
+        const foundRow = updatedData.find((row) => row.id === node.data.id);
+        if (foundRow && col.field) {
+          (foundRow as { [key: string]: any })[col.field] = "";
+        }
+      });
+    });
+
+    setRowData(updatedData);
+  };
+
+  const handleClearAll = () => {
+    const clearedData = rowData.map((row) => {
+      const newRow = { ...row } as dtoAssignment;
+      columnDefs.slice(1).forEach((col) => {
+        if (col.field) {
+          (newRow as any)[col.field] = "";
+        }
+      });
+      return newRow;
+    });
+
+    setRowData(clearedData);
+  };
 
   useEffect(() => {
     if (gridRef.current) {
@@ -100,7 +232,6 @@ const Assignment: React.FC = () => {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
 
   // // Lưu các dòng đã chỉnh sửa
   // const onSave = useCallback(() => {
@@ -114,7 +245,7 @@ const Assignment: React.FC = () => {
   }
 
   return (
-    <div className="assignment_EquipmentAllocation-area" style={{ width: "100%", height: "100%" }}>
+    <div className="assignment_EquipmentAllocation-area">
       {/* Select */}
       <div
         style={{
@@ -131,60 +262,81 @@ const Assignment: React.FC = () => {
           layout="vertical"
           className="antd-form"
         >
-          <Row gutter={[24, 24]}>
+          <div style={{ display: "flex", gap: "12px" }}>
             {/* Part 1 */}
-            <div style={{ display: "flex", width: "100%" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "30%" }}>
-                <Col span={4}>
-                  <Radio value="block">{t("block")}</Radio>
-                </Col>
+            <div style={{ display: "flex", width: "100%", gap: "12px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "49%" }}>
+                <div>
+                  <CRadio
+                    value="block"
+                    checked={activeSelects.block}
+                    onChange={() => handleSelectChange("block")}
+                  >
+                    {t("block")}
+                  </CRadio>
+                </div>
 
-                <Col style={{ width: "100%" }}>
-                  <Form.Item name="block">
-                    <CDistinctBlockSelect
-                      placeholder={t("selectBlock")}
-                      style={{ width: "100%", height: 36 }}
-                      onChange={(value) => {
-                        setBlockSelect(value);
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <div style={{ width: "100%" }}>
+                    <Form.Item name="block">
+                      <CDistinctBlockSelect
+                        placeholder={t("selectBlock")}
+                        style={{ width: "100%", height: 36 }}
+                        onChange={(value) => {
+                          setBlockSelect(value);
+                        }}
+                        disabled={!activeSelects.block} // Disable nếu không check
+                      />
+                    </Form.Item>
+                  </div>
 
-                <Col style={{ width: "100%" }}>
-                  <Form.Item name="equNo">
-                    <Cselect
-                      placeholder={t("selectDevice")}
-                      style={{ width: "100%", height: 36 }}
-                      options={equipmentList.map((item) => ({
-                        key: item.equNo,
-                        value: item.equNo,
-                        label: item.equNo,
-                      }))}
-                      onChange={(value) => {
-                        setEquipSelect(value);
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
+                  <div style={{ width: "100%" }}>
+                    <Form.Item name="equNo">
+                      <Cselect
+                        placeholder={t("selectDevice")}
+                        style={{ width: "100%", height: 36 }}
+                        options={equipmentList.map((item) => ({
+                          key: item.equNo,
+                          value: item.equNo,
+                          label: item.equNo,
+                        }))}
+                        onChange={(value) => {
+                          setEquipSelect(value);
+                        }}
+                        disabled={!activeSelects.block} // Disable nếu không check
+                      />
+                    </Form.Item>
+                  </div>
+                </div>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "70%" }}>
-                <div style={{ display: "flex" }}>
-                  <Col span={6} style={{ display: "flex" }}>
-                    <Radio value="region">{t("region")}</Radio>
+              <div style={{ display: "flex", gap: "12px", width: "70%" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  <Col style={{ width: "maxContent" }}>
+                    <CRadio
+                      value="region"
+                      checked={activeSelects.region}
+                      onChange={() => handleSelectChange("region")}
+                    >
+                      {t("region")}
+                    </CRadio>
                   </Col>
                   <div style={{ display: "flex", gap: "12px" }}>
-                    <Col span={6}>
-                      <Cbutton> {t("assign")}</Cbutton>
-                    </Col>
+                    <div>
+                      <Cbutton
+                        onClick={handleAssign}
+                      > {t("assign")}</Cbutton>
+                    </div>
 
-                    <Col span={8}>
-                      <Cbutton> {t("unassign")}</Cbutton>
-                    </Col>
+                    <div>
+                      <Cbutton
+                        onClick={handleUnassign}
+                      > {t("unassign")}</Cbutton>
+                    </div>
 
-                    <Col style={{ marginLeft: "12px" }} span={3}>
+                    <div>
                       <Cbutton
                         origin={{ bgcolor: "#D83232", hoverBgColor: "#D83232" }}
+                        onClick={handleClearAll}
                       >
                         <div
                           style={{ display: "flex", alignItems: "center", gap: 4 }}
@@ -193,44 +345,42 @@ const Assignment: React.FC = () => {
                           {t("clearAll")}
                         </div>
                       </Cbutton>
-                    </Col>
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: "12px" }}>
-                  <div style={{ display: "flex", flexDirection: "column", border: "1px solid #d9d9d9", borderRadius: "8px" }}>
-                    <Col style={{ width: "100%" }}>
-                      <Radio value="rowFirst">{t("numberByRowFirst")}</Radio>
-                    </Col>
-                    <Col style={{ width: "100%" }}>
-                      <Radio value="bayFirst">{t("numberByBayFirst")}</Radio>
-                    </Col>
+                  <div className="select_group">
+                    <Form.Item name="numberingOrder">
+                      <Radio.Group onChange={(e) => form.setFieldsValue({ numberingOrder: e.target.value })}>
+                        <Col style={{ width: "100%" }}>
+                          <CRadio value="rowFirst">{t("numberByRowFirst")}</CRadio>
+                        </Col>
+                        <Col style={{ width: "100%" }}>
+                          <CRadio value="bayFirst">{t("numberByBayFirst")}</CRadio>
+                        </Col>
+                      </Radio.Group>
+                    </Form.Item>
                   </div>
-                  <div style={{ display: "flex", border: "1px solid #d9d9d9", borderRadius: "8px" }}>
-                    <Col span={12}>
-                      <div style={{ display: "flex", flexDirection: "column" }}>
-                        <Radio value="leftToRightTopDown">
-                          {t("leftToRightTopDown")}
-                        </Radio>
-                        <Radio value="rightToLeftTopDown">
-                          {t("rightToLeftTopDown")}
-                        </Radio>
+
+                  <Form.Item name="direction">
+                    <Radio.Group onChange={(e) => form.setFieldsValue({ direction: e.target.value })}>
+                      <div className="select_group flex">
+                        <div className="select_group-col">
+                          <CRadio value="leftToRightTopDown">{t("leftToRightTopDown")}</CRadio>
+                          <CRadio value="rightToLeftTopDown">{t("rightToLeftTopDown")}</CRadio>
+                        </div>
+                        <div className="select_group-col">
+                          <CRadio value="leftToRightBottomUp">{t("leftToRightBottomUp")}</CRadio>
+                          <CRadio value="rightToLeftBottomUp">{t("rightToLeftBottomUp")}</CRadio>
+                        </div>
                       </div>
-                    </Col>
-                    <Col span={12}>
-                      <div style={{ display: "flex", flexDirection: "column" }}>
-                        <Radio value="leftToRightBottomUp">
-                          {t("leftToRightBottomUp")}
-                        </Radio>
-                        <Radio value="rightToLeftBottomUp">
-                          {t("rightToLeftBottomUp")}
-                        </Radio>
-                      </div>
-                    </Col>
-                  </div>
+                    </Radio.Group>
+                  </Form.Item>
+
                 </div>
               </div>
             </div>
-          </Row>
+          </div>
         </Form>
 
         {/* Button */}
@@ -244,8 +394,6 @@ const Assignment: React.FC = () => {
         >
 
           {/* <ActionButtons
-            onAdd={addRow}
-            onDelete={deleteRow}
             onSave={onSave}
             rowSelected={1}
           /> */}
