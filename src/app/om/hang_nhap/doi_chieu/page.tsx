@@ -1423,7 +1423,6 @@ const Reconcile: React.FC = () => {
               type="default"
               htmlType="submit"
               style={{
-                padding: "24px",
                 border: "1px solid #EFB008",
                 borderRadius: "4px",
                 fontWeight: "bold",
@@ -1432,6 +1431,7 @@ const Reconcile: React.FC = () => {
                 color: "#EFB008",
                 whiteSpace: "nowrap",
                 flexShrink: 0,
+                height: "36px",
               }}
             >
               <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
@@ -1441,7 +1441,7 @@ const Reconcile: React.FC = () => {
               className="btn-query"
               type="default"
               style={{
-                padding: "24px",
+                height: "36px",
                 border: "1px solid #5DC9EF",
                 borderRadius: "4px",
                 fontWeight: "bold",

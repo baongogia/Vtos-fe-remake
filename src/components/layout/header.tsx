@@ -377,7 +377,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         menu: "/mc/bai/cong_viec_tai_bai",
         moduleName: t("monitoringNControl"),
         category: mc("title_group_1"),
-        subCategoryName: mc("shipJob"),
+        subCategoryName: mc("yardJob"),
       },
       {
         menu: "/mc/bai/dao_chuyen_tai_bai",
@@ -410,7 +410,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         menu: "/mc/tau/cong_viec_cau_tau",
         moduleName: t("monitoringNControl"),
         category: mc("title_group_3"),
-        subCategoryName: mc("yardJob"),
+        subCategoryName: mc("shipJob"),
       },
       {
         menu: "/mc/cfs/xac_nhan_lenh_dich_vu",
@@ -841,7 +841,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         menu: "/his/hien_thi_lich_su/lich_su_thay_doi_cont_trong_lenh",
         moduleName: t("hisViewer"),
         category: his("title_group_1"),
-        subCategoryName: his("display_n_download_history"),
+        subCategoryName: his("container_change_history_in_order"),
       },
       {
         menu: "/his/hien_thi_lich_su/cong_viec_cau",
