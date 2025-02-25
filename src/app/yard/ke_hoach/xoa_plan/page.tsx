@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Row, Form, Col, Radio, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Row, Form, Col, Radio, Button } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -13,6 +13,9 @@ import "./index.scss";
 import CRadio from "@/components/basicUI/Cradio";
 import { RadioChangeEvent } from "antd/lib";
 import { TiCancel } from "react-icons/ti";
+import { deletePlan, getDeletePlan } from "@/services/yard/api";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import { toast } from "react-toastify";
 
 // Định nghĩa interface DeletePlan
 export interface DeletePlan {
@@ -23,22 +26,69 @@ export interface DeletePlan {
 }
 
 const DeletePlan: React.FC = () => {
-  const t = useTranslations("DeletePlan"); // Use translations for ContainerStatus
+  const t = useTranslations("DeletePlan");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [value, setValue] = useState<string | undefined>();
-  const [rowData] = useState<DeletePlan[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      ship: `DH/2023/${String(index + 1).padStart(4, "0")}`, // Mã tàu với định dạng DH/2023/000X
-      block: `B${index + 1}`, // Block định dạng B1, B2...
-      import: `0/0/0/0/0/0`, // Giá trị mặc định
-      export: `${index % 3}/${index % 2}/2/0/0/0`, // Giá trị biến đổi theo index
-    }))
-  );
-
+  const [beforeDeparture, setBeforeDeparture] = useState<boolean>(true);
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
+  };
+
+  const [rowData, setRowData] = useState<DeletePlan[]>([]);
+  const [columnDefs] = useState<ColDef[]>([
+    { field: "ship", headerName: t("ship"), editable: true },
+    { field: "block", headerName: t("block"), editable: true },
+    { field: "import", headerName: t("import"), editable: true },
+    { field: "export", headerName: t("export"), editable: true },
+  ]);
+
+  const fetchData = async (
+    beforeDeparture: boolean,
+    isExport?: boolean,
+    block?: string
+  ) => {
+    try {
+      const res = await getDeletePlan(beforeDeparture, isExport, block);
+      const allData = res.data.data;
+      setRowData(allData);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  useEffect(() => {
+    fetchData(beforeDeparture);
+  }, [beforeDeparture]);
+
+  const onFinish = async () => {
+    if (gridRef.current) {
+      const selectedNodes = gridRef.current.api.getSelectedNodes();
+      const selectedData = selectedNodes.map((node) => node.data);
+
+      if (selectedData.length === 0) {
+        toast.warn("Vui lòng chọn ít nhất một dòng để xóa.");
+        return;
+      }
+
+      try {
+        // Giả sử bạn có API `deletePlan` nhận vào danh sách các dòng cần xóa
+        const idsToDelete = selectedData.map((row) => row.id);
+        const res = await deletePlan(idsToDelete.join(","));
+        if (res.status === 200) {
+          toast.success("Xóa kế hoạch thành công.");
+
+          // Refresh lại dữ liệu sau khi xóa
+          fetchData(beforeDeparture);
+        } else {
+          toast.error("Xóa kế hoạch thất bại.");
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("Xảy ra lỗi khi gọi API.");
+      }
+    }
   };
 
   useEffect(() => {
@@ -50,19 +100,13 @@ const DeletePlan: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
-  const [columnDefs] = useState<ColDef[]>([
-    { field: "ship", headerName: t("ship"), editable: true },
-    { field: "block", headerName: t("block"), editable: true },
-    { field: "import", headerName: t("import"), editable: true },
-    { field: "export", headerName: t("export"), editable: true },
-  ]);
 
   useEffect(() => {
-    setIsClient(true); // Xác định client-side rendering
+    setIsClient(true);
   }, []);
 
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -71,10 +115,7 @@ const DeletePlan: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form
-              form={form}
-              // layout="inline"
-            >
+            <Form form={form} onFinish={onFinish}>
               <Row
                 gutter={12}
                 className="filter-area"
@@ -90,10 +131,19 @@ const DeletePlan: React.FC = () => {
                         className="radioGroup"
                         defaultValue="beforeExit"
                       >
-                        <CRadio className="radioFirst" value={"beforeExit"}>
+                        <CRadio
+                          className="radioFirst"
+                          onChange={() => setBeforeDeparture(true)}
+                          value={"beforeExit"}
+                        >
                           {t("beforeExit")}
                         </CRadio>
-                        <CRadio value={"afterExit"}>{t("afterExit")}</CRadio>
+                        <CRadio
+                          onChange={() => setBeforeDeparture(false)}
+                          value={"afterExit"}
+                        >
+                          {t("afterExit")}
+                        </CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </div>
@@ -115,6 +165,7 @@ const DeletePlan: React.FC = () => {
                           label={t("vslVoy")}
                           style={{ width: "100%", height: "36px" }}
                           showSearch
+                          allowClear
                           options={[
                             { value: "*", label: "*/*/*" },
                             { value: 1, label: "DH/2023/0001" },
@@ -139,24 +190,18 @@ const DeletePlan: React.FC = () => {
                           showSearch
                           options={[
                             { value: "*", label: "*" },
-                            { value: "i", label: t("import") },
-                            { value: "e", label: t("export") },
+                            { value: "import", label: t("import") },
+                            { value: "export", label: t("export") },
                           ]}
                         />
                       </Form.Item>
                     </Col>
                     <Col className="select-field">
                       <Form.Item name="block">
-                        <Cselect
+                        <CblockSelect
                           label={t("block")}
                           style={{ width: "100%", height: "36px" }}
                           showSearch
-                          options={[
-                            { value: "*", label: "*" },
-                            { value: "a1", label: "A1" },
-                            { value: "a2", label: "A2" },
-                            { value: "b1", label: "B1" },
-                          ]}
                         />
                       </Form.Item>
                     </Col>
@@ -167,7 +212,6 @@ const DeletePlan: React.FC = () => {
                           htmlType="submit"
                           type="default"
                           style={{
-                            // padding: "12px",
                             border: "1px solid #D83232",
                             borderRadius: "4px",
                             fontWeight: "bold",
@@ -176,7 +220,6 @@ const DeletePlan: React.FC = () => {
                             width: "100%",
                             height: "36px",
                           }}
-                          // onClick={() => fetchDataCus(searchTerm)}
                         >
                           <TiCancel size={20} />
                           {t("deletePlan")}

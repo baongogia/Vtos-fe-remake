@@ -30,29 +30,6 @@
   margin-bottom: 12px;
 }
 
-.cell {
-  width: 80px;
-  height: 40px;
-  background-color: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.2) !important;
-  color: black;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid white;
-}
-
-.cell.selected {
-  background-color: #ff66cc !important;
-  color: white;
-}
-
-.cell.filled {
-  background-color: #ff66cc;
-  color: white;
-  font-weight: bold;
-}
-
 .emptyCell {
   width: 100px;
   height: 40px;
@@ -64,4 +41,27 @@
   text-align: center;
   padding: 5px;
   white-space: nowrap;
+}
+
+.cell {
+  width: 80px;
+  height: 40px;
+  background-color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  color: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid white;
+
+  &.filled {
+    background-color: #ff66cc;
+    color: white;
+    font-weight: bold;
+  }
+
+  &.selected {
+    background-color: #ff66cc !important;
+    color: white;
+  }
 }
