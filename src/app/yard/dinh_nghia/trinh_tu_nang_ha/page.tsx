@@ -10,7 +10,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { RiLock2Line } from "react-icons/ri";
 import RowView from "./Row";
 import BayView from "./Bay";
-import Cselect from "@/components/basicUI/Cselect";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import { getBlockData } from "@/services/yard/api";
 
 export default function LiftOnOffOrder() {
   const t = useTranslations("LiftOnOffOrder");
@@ -84,16 +85,20 @@ export default function LiftOnOffOrder() {
     );
   };
   // Data
-  const blockData = [
-    { typecd: "RS", block: "A1", detail: "", MXBAY: 8, MXROW: 5, MXTIER: 5 },
-    { typecd: "RS", block: "A2", detail: "", MXBAY: 5, MXROW: 3, MXTIER: 3 },
-    { typecd: "RS", block: "B1", detail: "", MXBAY: 9, MXROW: 6, MXTIER: 7 },
-  ];
+  const [blockData, setBlockData] = useState([]);
+  const fetchBlockData = async (selectedBlock: string) => {
+    try {
+      const res = await getBlockData(selectedBlock);
+      setBlockData(res.data);
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
   const columnDefs = [
     {
       headerName: t("typecd"),
-      field: "typecd",
+      field: "typeCd",
     },
     {
       headerName: "Block",
@@ -115,15 +120,13 @@ export default function LiftOnOffOrder() {
           <Row>
             {/* Select block */}
             <Col span={11}>
-              <Cselect
-                style={{ width: "80%", height: 36 }}
+              <CblockSelect
+                style={{ width: "70%", height: 36 }}
                 label={"Block"}
-                options={[
-                  { label: "A1", value: "A1" },
-                  { label: "A2", value: "A2" },
-                  { label: "B1", value: "B1" },
-                ]}
-                onChange={(value) => setSelectedBlock(value)}
+                onChange={(value) => {
+                  setSelectedBlock(value);
+                  fetchBlockData(value);
+                }}
               />
             </Col>
             {/* Select view */}
@@ -172,7 +175,11 @@ export default function LiftOnOffOrder() {
         />
       }
       content3={
-        viewMode === "Bay" ? <BayView /> : <RowView BLOCK={selectedBlock} />
+        viewMode === "Bay" ? (
+          <BayView BLOCK={selectedBlock} />
+        ) : (
+          <RowView BLOCK={selectedBlock} />
+        )
       }
     />
   );

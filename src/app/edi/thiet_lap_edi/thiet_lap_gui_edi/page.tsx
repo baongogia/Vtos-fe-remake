@@ -5,7 +5,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { Row, Col, Input, Radio, Checkbox, Divider, Button, Tabs } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { FaPlay } from "react-icons/fa";
 import "./custom.scss";
@@ -15,6 +15,15 @@ import Cinput from "@/components/basicUI/Cinput";
 
 function EDISubmissionSetup() {
   const t = useTranslations("EDISubmissionSetup");
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   // Row, Column data
   const rowData = [
     {
@@ -158,7 +167,7 @@ function EDISubmissionSetup() {
             <CInputLabel label={t("port")} />
           </Col>
           <Col style={{ display: "flex", alignItems: "center" }} span={4}>
-            <Radio className="custom-radio"> {t("ssl")}</Radio>
+            <Checkbox className="custom-checkbox"> {t("ssl")}</Checkbox>
           </Col>
 
           <Col span={24}>
@@ -544,61 +553,62 @@ function EDISubmissionSetup() {
       content3={
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <Row gutter={12}>
-            <Col span={8}>
-              <Cinput placeholder="*" />
+            <Col span={6}>
+              <Cinput style={{ height: 38 }} placeholder="*" />
             </Col>
-            <Col span={8}>
-              <Cinput placeholder="*" />
+            <Col span={6}>
+              <Cinput style={{ height: 38 }} placeholder="*" />
             </Col>
-            <Col span={8}>
+            <Col span={3}>
               <div
                 style={{
                   backgroundColor: "#5DC9EF",
-                  height: "100%",
-                  width: 60,
+                  height: 38,
+                  width: "50%",
                   borderRadius: 8,
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
                   color: "white",
                 }}
-                className=""
               >
                 <FaPlay />
               </div>
             </Col>
+
+            <Col span={9}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 12,
+                  justifyContent: "flex-end",
+                  marginBottom: -12,
+                }}
+              >
+                <Button
+                  className="btn-query"
+                  type="default"
+                  style={{
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    height: 38,
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                </Button>
+                <ActionButtons
+                  onAdd={() => console.log("add")}
+                  onDelete={() => console.log("delete")}
+                  onSave={() => console.log("save")}
+                />
+              </div>
+            </Col>
           </Row>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              gap: 12,
-            }}
-          >
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                padding: 12,
-                height: 38,
-                fontWeight: "bold",
-                backgroundColor: "white",
-                textAlign: "center",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
-            <ActionButtons
-              onAdd={() => console.log("add")}
-              onDelete={() => console.log("delete")}
-              onSave={() => console.log("save")}
-            />
-          </div>
+
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}

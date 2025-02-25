@@ -120,3 +120,37 @@ export const createYardDefine = (data: any) => {
 export const updateYardDefine = (id: number, data: any) => {
   return api.put(`v1/yardPlanning/yard-define/${id}`, data);
 };
+
+// Xoa plan
+export const getDeletePlan = (
+  beforeDeparture: boolean,
+  isExport?: boolean,
+  block?: string
+) => {
+  let url = `/v1/yardPlanning/delete-plan?`;
+  if (beforeDeparture) {
+    url += `beforeDeparture=${beforeDeparture}`;
+  }
+  if (isExport) {
+    url += `&isExport=${isExport}`;
+  }
+  if (block) {
+    url += `&block=${block}`;
+  }
+  return api.get(url);
+};
+
+export const deletePlan = (id: string) => {
+  return api.delete(`/v1/yardPlanning/delete-plan/${id}`);
+};
+
+// Trinh tu nang ha
+export const getBlockData = (block: string) => {
+  return api.get(`/v1/yardPlanning/seqmodel-by-block?block=${block}`);
+};
+export const getBRT = (block: string) => {
+  return api.get(`/v1/yardPlanning/bay-row-view?block=${block}`);
+};
+export const getBayRef = (block: string) => {
+  return api.get(`/v1/yardPlanning/bayref?block=${block}`);
+};
