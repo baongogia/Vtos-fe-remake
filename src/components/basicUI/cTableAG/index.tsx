@@ -46,6 +46,8 @@ interface AgGridComponentProps {
   loading?: boolean; // Prop để quản lý trạng thái loading
   enableFilter?: boolean;
   showSTT?: boolean; // Add new prop to control STT visibility
+  pivotMode?: boolean;
+  defaultColDef?: ColDef;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -68,6 +70,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   loading = false, // Prop để quản lý trạng thái loading
   enableFilter = true,
   showSTT = true, // Add default value
+  pivotMode = false,
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -369,6 +372,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           columnDefs={extendedColumnDefs}
           defaultColDef={defaultColDef}
           editType={"fullRow"}
+          pivotMode={pivotMode}
           onRowDoubleClicked={onRowDoubleClicked}
           onCellValueChanged={onCellValueChanged}
           onCellEditingStarted={onCellEditingStarted}
