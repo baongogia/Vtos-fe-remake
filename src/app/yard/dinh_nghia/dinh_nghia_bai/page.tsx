@@ -9,44 +9,84 @@ import { HiOutlinePencilAlt } from "react-icons/hi";
 import React, { useEffect, useState } from "react";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import DraggableComponent from "./yardDesgin";
-import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
-import { getYardDefine } from "@/services/yard/api";
+import { createYardDefine, deleteYardDefine, getYardDefine, updateYardDefine } from "@/services/yard/api";
 import { toast } from "react-toastify";
 import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
+import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
+import { getBlock } from "@/services/om/api";
+
+type YardDefine = {
+  id: number;
+  block?: string | null;
+  bay: string | null;
+  row: string | null;
+  tier: string | null;
+  capacity: number | null;
+  rotation: number | null;
+  thietBiBocXep: string | null;
+  equipment: string | null;
+  equDirection: string | null;
+  bayDirection: string | null;
+  rowDirection: string | null;
+};
 
 export default function YardDefine() {
   const t = useTranslations("YardDefine");
+  const mes = useTranslations("HandleNotion");
+
   const [form] = Form.useForm();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [blockData, setBlockData] = useState([]);
+  const [selectedBlock, setSelectedBlock] = useState("");
+  const [blockID, setBlockID] = useState(""); // Kiểu `voy` là string
+  const [blockOptions, setBlockOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+
   const toggleModal = () => {
     setIsModalOpen((prev) => !prev);
   };
 
-  const fetchBlock = async (value: string) => {
+  const fetchBlockOptions = async () => {
     try {
-      const res = await getYardDefine(value);
-      setBlockData(res.data);
-      form.setFieldsValue({
-        capacity: res.data.capacity,
-        rotation: res.data.rotation,
-        bay: res.data.bay,
-        row: res.data.row,
-        tier: res.data.tier,
-        thietBiBocXep: res.data.thietBiBocXep,
-        equipment: res.data.equipment,
-        equDirection: res.data.equDirection,
-        bayDirection: res.data.bayDirection,
-        rowDirection: res.data.rowDirection,
-      });
+      const res = await getBlock();
+      const dataBlocks = res.data.data;
+      const blockDropdownOptions = dataBlocks.map((item: any) => ({
+        value: item.block || "",
+        label: item.block || "",
+      }));
+      setBlockOptions(blockDropdownOptions);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const handleBlockChange = (value: string) => {
-    fetchBlock(value);
+  const fetchBlock = async (value: string) => {
+    try {
+      const res = await getYardDefine(value);
+      if (res.data) {
+        setBlockData(res.data);
+        form.setFieldsValue(res.data);
+        setBlockID(res.data?.id); // vesselScheduleID
+      } else {
+        setBlockData([]);
+        const currentBlock = form.getFieldValue("block"); // Lấy giá trị block hiện tại
+        form.resetFields(); // Reset toàn bộ form
+        form.setFieldsValue({ block: currentBlock }); // Giữ lại giá trị block
+      }
+    } catch (error) {
+      console.error("Error fetching block:", error);
+      setBlockData([]);
+      const currentBlock = form.getFieldValue("block");
+      form.resetFields();
+      form.setFieldsValue({ block: currentBlock });
+    }
   };
+
+
+  useEffect(() => {
+    fetchBlockOptions();
+  }, []);
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -58,40 +98,50 @@ export default function YardDefine() {
     };
   }, []);
 
-  const onSave = (values: any) => {
+  const onSave = async (values: any) => {
     try {
-      if (!values.block) {
+      if (!selectedBlock) {
         toast.error("Vui lòng chọn block!");
         return;
       }
-      // const res = await getAreaYard();
-      // const existingBlocks: any[] = res.data;
-      // const existingBlock = existingBlocks.find(
-      //   (item) => item.equNo === values.equNo
-      // );
-      const payload = {
-        capacity: values.capacity,
-        rotation: values.rotation,
-        bay: values.bay,
-        row: values.row,
-        tier: values.tier,
-        thietBiBocXep: values.thietBiBocXep,
-        equipment: values.equipment,
-        equDirection: values.equDirection,
-        bayDirection: values.bayDirection,
-        rowDirection: values.rowDirection,
-      };
-      console.log(payload);
-      // if (existingArea) {
-      //   await updateYardDefine(existingArea.id, payload);
-      //   toast.success(`Cập nhật vùng phụ ${values.area} thành công!`);
-      // } else {
-      //   await createYardDefine(payload);
-      //   toast.success(`Tạo mới vùng phụ ${values.area} thành công!`);
-      // }
+
+      let existingBlock = null;
+      try {
+        const res = await getYardDefine(selectedBlock);
+        existingBlock = res.data;
+      } catch (error) {
+        console.log("Block chưa tồn tại, tiến hành tạo mới...", error);
+      }
+
+      const payload = { ...values };
+
+      if (existingBlock) {
+        await updateYardDefine(existingBlock.id, payload);
+        toast.success(`Cập nhật vùng phụ ${values.block} thành công!`);
+        form.resetFields();
+      } else {
+        await createYardDefine(payload);
+        toast.success(`Tạo mới vùng phụ ${values.block} thành công!`);
+        form.resetFields();
+      }
     } catch (error: any) {
       toast.error(
         "Lỗi khi lưu vùng phụ: " + (error.response?.data || error.message)
+      );
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      if (selectedBlock) {
+        await deleteYardDefine(blockID); // Gửi dữ liệu theo đúng interface
+        toast.success(mes("success.dataDeleted"));
+      } else {
+        toast.error(mes("error.undefineData"));
+      }
+    } catch (error: any) {
+      toast.error(
+        mes("error.deletingDatas") + (error.response?.data || error.message)
       );
     }
   };
@@ -103,34 +153,56 @@ export default function YardDefine() {
         content1={
           <Form
             form={form}
-            className="from-quey"
-            layout="vertical"
             onFinish={onSave}
           >
             <Row gutter={[12, 12]}>
-              <Col span={8}>
+              <Col span={6}>
                 <Form.Item name="block">
-                  <CblockSelect
-                    style={{ width: "100%", height: 36 }}
-                    label={"Block"}
-                    onChange={handleBlockChange}
+                  <AutoCompleteWithLabel
+                    label="Block"
+                    value={form.getFieldValue("block")}
+                    options={blockOptions}
+                    onChange={(value) => {
+                      setSelectedBlock(value);
+                      fetchBlock(value);
+                      form.setFieldsValue({ block: value });
+                    }}
                   />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col span={6}>
                 <Form.Item name="capacity">
-                  <Cselect
-                    disabled
+                  <CInputLabel
+                    // disabled
                     style={{ width: "100%", height: 36 }}
                     label={t("capacity")}
                   />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col span={6}>
                 <Form.Item name="rotation">
                   <Cselect
                     style={{ width: "100%", height: 36 }}
                     label={t("rotate_angle")}
+                    options={[
+                      { value: 0, label: "0" },
+                      { value: 90, label: "90" },
+                      { value: 180, label: "180" },
+                      { value: 270, label: "270" },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={6}>
+                <Form.Item name="podCD">
+                  <Cselect
+                    style={{ width: "100%", height: 36 }}
+                    label={t("port_code")}
+                    options={[
+                      { value: "1", label: "HAP" },
+                      { value: "2", label: "HAPPP" },
+                      { value: "3", label: "HAPAN" },
+                    ]}
                   />
                 </Form.Item>
               </Col>
@@ -266,9 +338,9 @@ export default function YardDefine() {
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "flex-end",
+                  justifyContent: "space-between",
                   width: "100%",
-                  marginRight: 6,
+                  paddingLeft: "6px",
                 }}
               >
                 <Cbutton
@@ -276,23 +348,42 @@ export default function YardDefine() {
                     textTransform: "uppercase",
                     letterSpacing: "1px",
                     padding: "0 24px",
+                    // backgroundColor: "#FC9595"
                   }}
-                  origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
-                  onClick={() => form.resetFields()}
+                  origin={{ bgcolor: "#d83232", hoverBgColor: "#FC9595" }}
+                  onClick={handleDelete} // Gọi hàm update
                 >
-                  {t("reset")}
+                  {t("delete")}
                 </Cbutton>
-                <Cbutton
+                <div
                   style={{
-                    textTransform: "uppercase",
-                    letterSpacing: "1px",
-                    padding: "0 24px",
-                    marginLeft: 12,
+                    display: "flex",
+                    marginRight: 6,
                   }}
-                  onClick={() => form.submit()}
                 >
-                  {t("save")}
-                </Cbutton>
+                  <Cbutton
+                    style={{
+                      textTransform: "uppercase",
+                      letterSpacing: "1px",
+                      padding: "0 24px",
+                    }}
+                    onClick={() => form.resetFields()}
+                  >
+                    {t("reset")}
+                  </Cbutton>
+                  <Cbutton
+                    style={{
+                      textTransform: "uppercase",
+                      letterSpacing: "1px",
+                      padding: "0 24px",
+                      marginLeft: 12,
+                    }}
+                    origin={{ bgcolor: "#349476", hoverBgColor: "#9ddcc8" }}
+                    onClick={() => form.submit()}
+                  >
+                    {t("save")}
+                  </Cbutton>
+                </div>
               </div>
             </Row>
           </Form>

@@ -74,6 +74,10 @@ export const updateAreaYard = (id: number, data: any) => {
   return api.put(`/v1/yardPlanning/area-group/${id}`, data);
 };
 
+export const deleteAreaYard = (id: string) => {
+  return api.delete(`/v1/yardPlanning/area-group/${id}`);
+};
+
 // Nhom trong luong
 export const getWeightGrouping = () => {
   return api.get(`/v1/yardPlanning/vessel-voy`);
@@ -121,6 +125,10 @@ export const updateYardDefine = (id: number, data: any) => {
   return api.put(`v1/yardPlanning/yard-define/${id}`, data);
 };
 
+export const deleteYardDefine = (id: string) => {
+  return api.delete(`/v1/yardPlanning/yard-define/${id}`);
+};
+
 // Xoa plan
 export const getDeletePlan = (
   beforeDeparture: boolean,
@@ -145,6 +153,11 @@ export const deletePlan = (id: string) => {
 };
 
 // Trinh tu nang ha
+
+export const getBlockOtp = () => {
+  return api.get(`/v1/yardPlanning/distinct-block`);
+};
+
 export const getBlockData = (block: string) => {
   return api.get(`/v1/yardPlanning/seqmodel-by-block?block=${block}`);
 };
