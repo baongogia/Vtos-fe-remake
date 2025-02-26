@@ -230,9 +230,12 @@ const Reconcile: React.FC = () => {
   // Track value changes
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
-      const mId = event.data.mId; // Lấy id của dòng
       const { data, newValue, api, node } = event;
       const fieldName: any = event.colDef.field; // Tên trường
+
+      const mId = event.data.mId;
+      const cId = event.data.cId;
+
       // Update function to modify `changedValues` and `editedRows`
       const updateRowChanges = (updatedData: Partial<any>) => {
         // Update rowData
@@ -249,15 +252,22 @@ const Reconcile: React.FC = () => {
             return prev;
           }
           const index = prev.findIndex((item: any) => item.mId === mId);
+          const existingData = index !== -1 ? prev[index].data : {};
+          const mergedData = {
+            ...existingData,
+            ...updatedData,
+            mId,
+            cId,
+          };
+
           if (index !== -1) {
             const updatedChanges = [...prev];
             updatedChanges[index].data = {
-              ...updatedChanges[index].data,
-              ...updatedData,
+              mId, data: mergedData
             };
             return updatedChanges;
           } else {
-            return [...prev, { mId, data: updatedData }];
+            return [...prev, { mId, cId, data: mergedData }];
           }
         });
 
@@ -380,7 +390,7 @@ const Reconcile: React.FC = () => {
               data: {
                 [fieldName]: newValue,
                 mId, // Always include mId
-                cId: data?.cId || null,
+                cId,
               },
             },
           ];
@@ -498,6 +508,7 @@ const Reconcile: React.FC = () => {
         field: "hasCompared",
         headerName: t("reconcile"),
         cellStyle: { display: "flex", justifyContent: "center" },
+
       },
       {
         editable: false,
@@ -1296,25 +1307,28 @@ const Reconcile: React.FC = () => {
       await Promise.all(
         changedValues.map(async (row: any) => {
           const updateData: any = {
-            ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
             shipKey: shipKeyFromForm,
+            mId: row.mId, // Đảm bảo luôn có mId
+            cId: row.cId, // Đảm bảo luôn có cId
+            ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
           };
 
-          // Kiểm tra nếu không có bất kỳ thuộc tính nào bắt đầu bằng "m"
-          const hasMKeys = Object.keys(row.data).some(
-            (key) => key.startsWith("m") && key !== "mId"
-          );
-          if (!hasMKeys) {
-            delete updateData.mId; // Xóa `mId` nếu không có thuộc tính khác bắt đầu bằng "m"
-          }
 
-          // Kiểm tra nếu không có bất kỳ thuộc tính nào bắt đầu bằng "c"
-          const hasCKeys = Object.keys(row.data).some(
-            (key) => key.startsWith("c") && key !== "cId"
-          );
-          if (!hasCKeys) {
-            delete updateData.cId; // Xóa `cId` nếu không có thuộc tính khác bắt đầu bằng "c"
-          }
+          // // Kiểm tra nếu không có bất kỳ thuộc tính nào bắt đầu bằng "m"
+          // const hasMKeys = Object.keys(row.data).some(
+          //   (key) => key.startsWith("m") && key !== "mId"
+          // );
+          // if (!hasMKeys) {
+          //   delete updateData.mId; // Xóa `mId` nếu không có thuộc tính khác bắt đầu bằng "m"
+          // }
+
+          // // Kiểm tra nếu không có bất kỳ thuộc tính nào bắt đầu bằng "c"
+          // const hasCKeys = Object.keys(row.data).some(
+          //   (key) => key.startsWith("c") && key !== "cId"
+          // );
+          // if (!hasCKeys) {
+          //   delete updateData.cId; // Xóa `cId` nếu không có thuộc tính khác bắt đầu bằng "c"
+          // }
           console.log(updateData);
           await updateImportReconcile(updateData);
         })
@@ -1332,6 +1346,35 @@ const Reconcile: React.FC = () => {
       toast.error(mes("error.processingRows", { error: errorMessage }));
     }
   }, [mes, fetchDataCus, changedValues]);
+
+  // Hàm kiểm tra một hàng có hợp lệ hay không
+  const isRowValid = (row: any): boolean => {
+    // Danh sách các cặp field cần so sánh
+    const fieldPairs: [string, string][] = [
+      ['mCntrNo', 'cCntrNo'],
+      ['mOprCD', 'cOprCD'],
+      ['mLocalSztp', 'cLocalSztp'],
+      ['mIsoSztp', 'cIsoSztp'],
+      ['mStatus', 'cStatus'],
+      ['mCmdWeight', 'cCmdWeight'],
+      ['mCCangXD', 'cPortCD'],
+      ['mPod', 'cPod'],
+      ['mFpod', 'cFpod'],
+      ['mCntrClass', 'cCntrClass'],
+      ['mDMethodCD', 'cDMethodCD'],
+      ['mCJModeCD', 'cCJModeCD'],
+      ['mCargoTypeCD', 'cCargoTypeCD'],
+      ['mIsLocal', 'cIsLocal'],
+      ['mClass', 'cClass'],
+      ['mUnno', 'cUnno'],
+      ['mTemperature', 'cTemperature'],
+      ['mTransist', 'cTransist'],
+    ];
+
+    // Nếu có bất kỳ cặp nào mà giá trị không khớp thì hàng đó được coi là có lỗi (sẽ hiển thị màu đỏ)
+    return fieldPairs.every(([mField, cField]) => row[mField] === row[cField]);
+  };
+
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -1453,7 +1496,7 @@ const Reconcile: React.FC = () => {
               onClick={() => {
                 const updatedData = rowData.map((row) => ({
                   ...row,
-                  hasCompared: true,
+                  hasCompared: isRowValid(row) ? true : row.hasCompared,
                 }));
                 setRowData(updatedData);
               }}
@@ -1466,7 +1509,7 @@ const Reconcile: React.FC = () => {
           <>
             <div
               style={{
-                marginBottom: 12,
+                // marginBottom: 12,
                 display: "flex",
                 justifyContent: "space-between",
               }}
@@ -1477,8 +1520,8 @@ const Reconcile: React.FC = () => {
                 onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
-                onAdd={() => {}}
-                onDelete={() => {}}
+                onAdd={() => { }}
+                onDelete={() => { }}
                 onSave={onSave}
               />
             </div>

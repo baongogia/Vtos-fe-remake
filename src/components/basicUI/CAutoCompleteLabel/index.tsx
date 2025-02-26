@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { AutoComplete } from "antd";
 import "@/components/styles/CustomSelect.scss";
 
 interface AutoCompleteWithLabelProps {
-  label: string; // Label cho trường input
-  value?: string; // Giá trị hiện tại của input
-  placeholder?: string; // Placeholder của input
-  defaultValue?: string; // Placeholder của input
-  disabled?: boolean; // Vô hiệu hóa input
-  style?: React.CSSProperties; // Custom style
-  className?: string; // Custom class
-  options: { value: string; label: string }[]; // Dữ liệu cho AutoComplete
-  onChange?: (value: string) => void; // Callback khi giá trị thay đổi
-  onSelect?: (value: string) => void; // Callback khi một lựa chọn được chọn
+  label: string;
+  value?: string;
+  placeholder?: string;
+  defaultValue?: string;
+  disabled?: boolean;
+  style?: React.CSSProperties;
+  className?: string;
+  options: { value: string; label: string }[];
+  onChange?: (value: string) => void;
+  onSelect?: (value: string) => void;
 }
 
 const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
@@ -27,19 +27,31 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
   onChange,
   onSelect,
 }) => {
-  const [inputValue, setInputValue] = useState(value);
-  const [isLabelFloating, setIsLabelFloating] = useState<boolean>(false);
+  const [inputValue, setInputValue] = useState(value || "");
+  const [isLabelFloating, setIsLabelFloating] = useState<boolean>(!!value);
   const [isFocused, setIsFocused] = useState<boolean>(false);
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
+  // Cập nhật state khi nhận giá trị mới từ props
   useEffect(() => {
-    setIsLabelFloating(!!inputValue);
-  }, [inputValue]);
-
-  useEffect(() => {
-    setInputValue(value || ""); // Đồng bộ giá trị props với state nội bộ
+    setInputValue(value || "");
   }, [value]);
 
-  const hasOptions = options && options.length > 0; // Kiểm tra nếu có danh sách dữ liệu
+  // Hàm xử lý debounce input
+  const handleInputChange = (val: string) => {
+    setInputValue(val);
+    setIsLabelFloating(!!val);
+
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
+    }
+
+    debounceTimeout.current = setTimeout(() => {
+      onChange?.(val); // Gọi onChange sau khi dừng nhập 500ms
+    }, 500);
+  };
+
+  const hasOptions = options && options.length > 0;
 
   return (
     <div
@@ -55,13 +67,9 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
           defaultValue={defaultValue}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          onChange={(val) => {
-            setInputValue(val);
-            onChange?.(val); // Gọi callback khi giá trị thay đổi
-            setIsLabelFloating(!!val);
-          }}
+          onChange={handleInputChange}
           onSelect={(val) => {
-            onSelect?.(val); // Gọi callback khi một lựa chọn được chọn
+            onSelect?.(val);
           }}
           disabled={disabled}
           style={{ height: 36, ...style }}

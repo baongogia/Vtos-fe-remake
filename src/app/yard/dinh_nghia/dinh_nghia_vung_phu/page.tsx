@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import Cbutton from "@/components/basicUI/Cbutton";
 import {
   createAreaYard,
+  deleteAreaYard,
   getAreaYard,
   updateAreaYard,
 } from "@/services/yard/api";
@@ -20,8 +21,11 @@ import useDebounce from "@/hook/useDebounce";
 
 export default function SubAreaDefine() {
   const t = useTranslations("SubAreaDefine");
+  const mes = useTranslations("HandleNotion");
+
   const [form] = Form.useForm();
   const [area, setArea] = useState<string | null>(null);
+  const [areaID, setAreaID] = useState(""); // Kiểu `voy` là string
   const [equipOptions, setEquipOptions] = useState<
     { label: string; value: string }[]
   >([]);
@@ -73,6 +77,7 @@ export default function SubAreaDefine() {
         const res = await getAreaYard(debouncedValue);
         const areaList = res.data;
         form.setFieldsValue(areaList);
+        setAreaID(res.data.id);
         setInitialValues(areaList); // Store initial values
       } catch (error) {
         console.error("Lỗi khi tải dữ liệu khu vực:", error);
@@ -116,6 +121,21 @@ export default function SubAreaDefine() {
     } catch (error: any) {
       toast.error(
         "Lỗi khi lưu vùng phụ: " + (error.response?.data || error.message)
+      );
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      if (area) {
+        await deleteAreaYard(areaID); // Gửi dữ liệu theo đúng interface
+        toast.success(mes("success.dataDeleted"));
+      } else {
+        toast.error(mes("error.undefineData"));
+      }
+    } catch (error: any) {
+      toast.error(
+        mes("error.deletingDatas") + (error.response?.data || error.message)
       );
     }
   };
@@ -245,33 +265,51 @@ export default function SubAreaDefine() {
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "flex-end",
+                  justifyContent: "space-between",
                   width: "100%",
-                  marginRight: 6,
+                  paddingLeft: "6px",
                 }}
-                className=""
               >
                 <Cbutton
                   style={{
                     textTransform: "uppercase",
                     letterSpacing: "1px",
                     padding: "0 24px",
+                    // backgroundColor: "#FC9595"
                   }}
-                  origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                  origin={{ bgcolor: "#d83232", hoverBgColor: "#FC9595" }}
+                  onClick={handleDelete} // Gọi hàm update
                 >
-                  {t("reset")}
+                  {t("delete")}
                 </Cbutton>
-                <Cbutton
+                <div
                   style={{
-                    textTransform: "uppercase",
-                    letterSpacing: "1px",
-                    padding: "0 24px",
-                    marginLeft: 12,
+                    display: "flex",
+                    marginRight: 6,
                   }}
-                  onClick={() => form.submit()}
                 >
-                  {t("save")}
-                </Cbutton>
+                  <Cbutton
+                    style={{
+                      textTransform: "uppercase",
+                      letterSpacing: "1px",
+                      padding: "0 24px",
+                    }}
+                    origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                  >
+                    {t("reset")}
+                  </Cbutton>
+                  <Cbutton
+                    style={{
+                      textTransform: "uppercase",
+                      letterSpacing: "1px",
+                      padding: "0 24px",
+                      marginLeft: 12,
+                    }}
+                    onClick={() => form.submit()}
+                  >
+                    {t("save")}
+                  </Cbutton>
+                </div>
               </div>
             </Row>
           </Form>
