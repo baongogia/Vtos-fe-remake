@@ -1,6 +1,22 @@
 .container {
   padding: 16px;
   font-family: Arial, sans-serif;
+  height: 100%;
+  overflow: auto;
+}
+
+.bayview {
+  display: grid;
+  row-gap: 120px;
+  column-gap: 12px;
+  align-items: center;
+  width: auto;
+  background-color: #fff;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 10px;
+  height: 100%;
+  overflow: auto;
 }
 
 .rowTitle {
@@ -24,6 +40,32 @@
   align-items: center;
   justify-content: center;
   border: 1px solid white;
+}
+
+.baycell {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  font-size: 20px;
+  font-weight: bold;
+
+  &.filled {
+    background-color: #ff66cc;
+    color: white;
+    font-weight: bold;
+  }
+
+  &.selected {
+    background-color: #ff66cc !important;
+    color: white;
+  }
+
+  &.highlight {
+    background-color: rgba(247, 0, 255, 0.2);
+  }
 }
 
 .rowHeader {
@@ -63,5 +105,9 @@
   &.selected {
     background-color: #ff66cc !important;
     color: white;
+  }
+
+  &.highlight {
+    background-color: rgba(247, 0, 255, 0.2);
   }
 }
