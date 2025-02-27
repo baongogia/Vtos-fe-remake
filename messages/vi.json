@@ -5040,7 +5040,9 @@
     "searchBtn": "Tìm kiếm",
     "setting": "Cài đặt",
     "areaList": "Danh sách khu vực",
-    "settingList": "Danh sách cài đặt"
+    "settingList": "Danh sách cài đặt",
+    "query":"Truy vấn",
+    "settingForm": "Cập nhập"
   },
   "YardInventoryStatistics_Detail": {
     "oprCD": "Hãng khai thác",

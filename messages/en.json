@@ -5007,7 +5007,9 @@
     "searchBtn": "Search",
     "setting": "Setting",
     "areaList": "Area List",
-    "settingList": "Setting List"
+    "settingList": "Setting List",
+    "query":"Query",
+    "settingForm": "Update"
   },
   "YardInventoryStatistics_Detail": {
     "oprCD": "Operator",
