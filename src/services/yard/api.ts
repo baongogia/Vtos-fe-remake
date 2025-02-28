@@ -167,3 +167,38 @@ export const getBRT = (block: string) => {
 export const getBayRef = (block: string) => {
   return api.get(`/v1/yardPlanning/bayref?block=${block}`);
 };
+
+
+// Kế hoạch vùng
+
+export const getSettingList = (
+  searchFilter: SearchFilter[] = [],
+  shipCD?: string,
+  shipYear?: string,
+  shipVoy?: string,
+  cntrClass?: string,
+  oprCD?: string,
+  status?: string,
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/yardPlanning/list-setting?${queryString}`;
+  if (shipCD !== undefined) {
+    url += `&shipCD=${shipCD}`;
+  }
+  if (shipYear !== undefined) {
+    url += `&shipYear=${shipYear}`;
+  }
+  if (shipVoy !== undefined) {
+    url += `&shipVoy=${shipVoy}`;
+  }
+  if (cntrClass !== undefined) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (oprCD !== undefined) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (status !== undefined) {
+    url += `&status=${status}`;
+  }
+  return api.get(url);
+};

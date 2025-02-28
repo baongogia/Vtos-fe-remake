@@ -3,53 +3,31 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Row, Form, Col, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Form, Col, TabsProps, Tabs, Button, Row } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import Cselect from "@/components/basicUI/Cselect";
 import "./index.scss";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import ActionButtons from "@/components/action-button";
+import AreaList from "./AreaList";
+import SettingForm from "./SettingForm";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
-import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
-import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
-import { FaRegSave } from "react-icons/fa";
-import { CiSearch } from "react-icons/ci";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
+import { getSettingList } from "@/services/yard/api";
+import CVesselSelect from "@/components/basicUI/CapiSelect/VesselSelect";
+import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
+import CVesselVoySelect from "@/components/basicUI/CapiSelect/VesselVoySelect";
 
-// Định nghĩa interface RegionalPlan
-export interface PriorityList {
-  priority: boolean;
-  seq: number;
-  lineID: string;
-  area: string;
-  maxteu: string;
-  capacity: string;
-  remain: string;
-}
-
-export interface SettingList {
-  shipID: string;
-  shipYear: number;
-  shipVoy: string;
-  oprID: string;
-  typeID: string;
-  cargoType: string;
-  dmgCond: string;
-  localSztp: number;
-  hcCHK: string;
-  pod: string;
-  fpod: string;
-  fullEmpty: string;
-  cntrClass: string;
-}
-
-export interface AreaList {
-  area: string;
-  seq: number;
-  maxteu: string;
-  capacity: string;
+interface FormValues {
+  shipCD?: string,
+  shipYear?: string,
+  shipVoy?: string,
+  cntrClass?: string,
+  oprCD?: string,
+  status?: string,
 }
 
 const RegionalPlan: React.FC = () => {
@@ -57,35 +35,49 @@ const RegionalPlan: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [priorityListData] = useState<PriorityList[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      priority: index % 2 === 0, // Ưu tiên là true cho các hàng chẵn
-      seq: index + 1, // Thứ tự tăng dần
-      lineID: `Line${index + 1}`, // ID của tuyến, ví dụ: Line1, Line2...
-      area: `Area${index + 1}`, // Khu vực, ví dụ: Area1, Area2...
-      maxteu: `${100 * (index + 1)} TEU`, // Sức chứa tối đa, ví dụ: 100 TEU, 200 TEU...
-      capacity: `${50 * (index + 1)} TEU`, // Công suất hiện tại
-      remain: `${(50 * (index + 1)) / 2} TEU`, // Số TEU còn lại
-    }))
-  );
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [ship, setShip] = useState<any | undefined>();
+  const [selectedShipCD, setSelectedShipCD] = useState<string>("");
+  const [selectShipYear, setSelectShipYear] = useState<string>("");
+  // const [selectedShipVoy, setSelectedShipVoy] = useState<string>("");
 
-  const [settingListData] = useState<SettingList[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      shipID: `ShipID${index + 1}`, // ID tàu
-      shipYear: 2023, // Năm cố định là 2023
-      shipVoy: `VOY${String(index + 1).padStart(3, "0")}`, // Chuyến tàu, ví dụ: VOY001, VOY002...
-      oprID: `OPR${index + 1}`, // ID của OPR
-      typeID: `Type${index + 1}`, // Loại tàu
-      cargoType: index % 2 === 0 ? "Dry Cargo" : "Reefer Cargo", // Loại hàng hóa (biến đổi)
-      dmgCond: index % 3 === 0 ? "Damaged" : "Good", // Trạng thái hư hại
-      localSztp: index + 10, // Giá trị cố định + biến đổi
-      hcCHK: index % 2 === 0 ? "Checked" : "Unchecked", // Kiểm tra HC
-      pod: `POD${index + 1}`, // Port of Discharge
-      fpod: `FPOD${index + 1}`, // Final Port of Discharge
-      fullEmpty: index % 2 === 0 ? "Full" : "Empty", // Trạng thái đầy/rỗng
-      cntrClass: `Class${index + 1}`, // Lớp container
-    }))
-  );
+  const fetchDataCus = async (
+    shipCD?: string,
+    shipYear?: string,
+    shipVoy?: string,
+    cntrClass?: string,
+    oprCD?: string,
+    status?: string,
+  ) => {
+    try {
+      const searchFilter: any = [];
+      const res = await getSettingList(
+        searchFilter,
+        shipCD,
+        shipYear,
+        shipVoy,
+        cntrClass,
+        oprCD,
+        status,
+      );
+      const allData = res.data.data; // Retrieve all data
+      setRowData(allData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+
+  const onFinish = (values: FormValues) => {
+    fetchDataCus(
+      values.shipCD,
+      values.shipYear,
+      values.shipVoy,
+      values.cntrClass,
+      values.oprCD,
+      values.status
+    );
+  };
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -95,47 +87,52 @@ const RegionalPlan: React.FC = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
-  const [areaListData] = useState<AreaList[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      area: `Area${index + 1}`, // Tên khu vực
-      seq: index + 1, // Thứ tự
-      maxteu: `${100 * (index + 1)} TEU`, // Sức chứa tối đa
-      capacity: `${50 * (index + 1)} TEU`, // Công suất hiện tại
-    }))
-  );
-
-  const [columnDefsPriorityList] = useState<ColDef[]>([
-    { field: "priority", headerName: t("priority"), editable: true },
-    { field: "seq", headerName: t("seq"), editable: true },
-    { field: "lineID", headerName: t("lineID"), editable: true },
-    { field: "area", headerName: t("area"), editable: true },
-    { field: "maxteu", headerName: t("maxteu"), editable: true },
-    { field: "capacity", headerName: t("capacity"), editable: true },
-    { field: "remain", headerName: t("remain"), editable: true },
-  ]);
 
   const [columnDefsSettingList] = useState<ColDef[]>([
-    { field: "shipID", headerName: t("shipID"), editable: true },
+    { field: "shipCD", headerName: t("shipID"), editable: true },
     { field: "shipYear", headerName: t("shipYear"), editable: true },
     { field: "shipVoy", headerName: t("shipVoy"), editable: true },
-    { field: "oprID", headerName: t("oprID"), editable: true },
-    { field: "typeID", headerName: t("typeID"), editable: true },
+    { field: "oprCD", headerName: t("oprID"), editable: true },
+    { field: "typeCD", headerName: t("typeID"), editable: true },
     { field: "cargoType", headerName: t("cargoType"), editable: true },
     { field: "dmgCond", headerName: t("dmgCond"), editable: true },
-    { field: "localSztp", headerName: t("size"), editable: true },
-    { field: "hcCHK", headerName: t("hcCHK"), editable: true },
+    { field: "sz", headerName: t("size"), editable: true },
+    { field: "hcChk", headerName: t("hcCHK"), editable: true },
     { field: "pod", headerName: t("pod"), editable: true },
-    { field: "fpod", headerName: t("fpod"), editable: true },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: true },
+    { field: "fPod", headerName: t("fpod"), editable: true },
+    { field: "fe", headerName: t("fullEmpty"), editable: true },
     { field: "cntrClass", headerName: t("cntrClass"), editable: true },
   ]);
 
-  const [columnDefsAreaList] = useState<ColDef[]>([
-    { field: "area", headerName: t("area"), editable: true },
-    { field: "seq", headerName: t("seq"), editable: true },
-    { field: "maxteu", headerName: t("maxteu"), editable: true },
-    { field: "capacity", headerName: t("capacity"), editable: true },
-  ]);
+  const items: TabsProps["items"] = [
+    {
+      key: "1",
+      label: t("settingForm"),
+      children: <SettingForm shipData={ship}/>,
+    },
+    {
+      key: "2",
+      label: t("areaList"),
+      children: <AreaList />,
+    },
+  ];
+
+  const onRowSelect = async () => {
+    if (!gridRef?.current) {
+      console.error("gridRef is not attached.");
+      return;
+    }
+  
+    const selectedRows = gridRef.current.api.getSelectedRows();
+    
+    if (!selectedRows || selectedRows.length === 0) {
+      toast.warning("No row selected.");
+      setShip(undefined); // Xóa dữ liệu nếu không có hàng nào được chọn
+      return;
+    }
+  
+    setShip(selectedRows[0]); // Gán dữ liệu cho SettingForm
+  };
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -146,336 +143,126 @@ const RegionalPlan: React.FC = () => {
   }
 
   return (
-    <div className="regionalPlan-area">
-      <div style={{ width: "40%" }}>
-        <LayoutContent
-          layoutType={3}
-          content1={
-            <>
-              <Form
-                form={form}
-                // layout="inline"
-              >
-                <h4 className="title-t">{t("setting")}</h4>
-                <div className="vessel-schedule">
-                  <Row gutter={12} className="filter-area">
-                    <Col span={8}>
-                      <Form.Item name="shipCode">
-                        <Cselect
-                          label={t("shipCode")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          options={[
-                            { value: "*", label: "*" },
-                            { value: "LINH", label: t("LINH") },
-                            { value: "DH", label: t("DH") },
-                            { value: "DYTR", label: t("DYTR") },
-                            { value: "EXPT", label: t("EXPT") },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="shipYear">
-                        <Cselect
-                          label={t("shipYear")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          options={[
-                            { value: "*", label: "*" },
-                            { value: "2023", label: t("2023") },
-                            { value: "2024", label: t("2024") },
-                            { value: "2025", label: t("2025") },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item name="shipVoy">
-                        <Cselect
-                          label={t("shipVoy")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          options={[
-                            { value: "*", label: "*" },
-                            { value: "0003", label: t("0003") },
-                            { value: "0002", label: t("0002") },
-                            { value: "0001", label: t("0001") },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="classMode">
-                        <CntrClassSelect
-                          style={{ width: "100%", height: "36px" }}
-                          placeholder={`${t("enterdirection")}`}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="oprCD">
-                        <CoperatorSelect
-                          style={{ width: "100%", height: "36px" }}
-                          placeholder={`${t("operator")}`}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="status">
-                        <CFESelect
-                          style={{ width: "100%", height: "36px" }}
-                          placeholder={`${t("feType")}`}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="localSztp">
-                        <Cselect
-                          label={t("size")}
-                          style={{ width: "100%", height: "36px" }}
-                          showSearch
-                          options={[
-                            { value: "*", label: "*" },
-                            { value: "20", label: t("20") },
-                            { value: "20HC", label: t("20HC") },
-                            { value: "40", label: t("40") },
-                            { value: "40HC", label: t("40HC") },
-                            { value: "45", label: t("45") },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="pod">
-                        <CPodSelect
-                          style={{ width: "100%", height: "36px" }}
-                          placeholder={`${t("pod")}`}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="fpod">
-                        <CportFpodSelect
-                          style={{ width: "100%", height: "36px" }}
-                          placeholder={`${t("fpod")}`}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="type">
-                        <Cselect
-                          label={t("type")}
-                          style={{ height: "36px" }}
-                          showSearch
-                          options={[
-                            { value: "all", label: "*" },
-                            { value: "dry", label: t("dry") },
-                            { value: "reefer", label: t("reefer") },
-                            { value: "openTop", label: t("openTop") },
-                            { value: "tank", label: t("tank") },
-                            { value: "flatRack", label: t("flatRack") },
-                          ]}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="cargoType">
-                        <CcargoTypeSelect
-                          style={{ width: "100%", height: "36px" }}
-                          placeholder={`${t("cargoType")}`}
-                        />
-                      </Form.Item>
-                    </Col>
+    // <div className="regionalPlan-area">
+    <LayoutContent
+      layoutType={2}
+      content1={
+        <>
+          <Form
+            form={form}
+            onFinish={onFinish}
+            className="from-quey"
+            layout="vertical"
+          >
 
-                    {/* Priority List */}
-                    <Col span={24}>
-                      <AgGridComponent
-                        rowData={priorityListData}
-                        columnDefs={columnDefsPriorityList}
-                        // onCellValueChanged={onCellValueChanged}
-                        gridRef={gridRef}
-                        maxRowsVisible={6}
-                        // columnFlex={1}
-                      />
-                    </Col>
-                    <div
-                      className="btnContainer"
-                      style={{
-                        display: "flex",
-                        justifyContent: "flex-end",
-                        width: "100%",
-                        marginTop: "12px",
-                      }}
-                    >
-                      <Col>
-                        <Form.Item name="block">
-                          <Button
-                            className="btn-save"
-                            htmlType="submit"
-                            type="default"
-                            style={{
-                              // padding: "12px",
-                              border: "1px solid #12825F",
-                              borderRadius: "4px",
-                              fontWeight: "bold",
-                              backgroundColor: "white",
-                              color: "#12825F",
-                              width: "100%",
-                              height: "36px",
-                              margin: "0px",
-                            }}
-                            // onClick={() => fetchDataCus(searchTerm)}
-                          >
-                            <FaRegSave size={20} />
-                            {t("save")}
-                          </Button>
-                        </Form.Item>
-                      </Col>
-                    </div>
-                  </Row>
-                </div>
-              </Form>
-            </>
-          }
-          content2={
-            <>
-              <h4 className="title-t">{t("areaList")}</h4>
-              <AgGridComponent
-                rowData={areaListData}
-                columnDefs={columnDefsAreaList}
-                // onCellValueChanged={onCellValueChanged}
-                gridRef={gridRef}
-                maxRowsVisible={6}
-                columnFlex={1}
-              />
-            </>
-          }
-        />
-      </div>
+            <div style={{display: "flex", flexDirection: "column", gap: "12px"}}>
+              <h4 className="title-t">{t("settingList")}</h4>
+              <Row gutter={12} className="filter-area">
+                <Col span={8}>
+                  <Form.Item name="shipCD">
+                    <CVesselSelect
+                  label={t("shipCode")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                  onChange={(value) => setSelectedShipCD(value)}
+                />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="shipYear">
+                    <CVesselYearSelect
+                  label={t("shipYear")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                  shipCD={selectedShipCD}
+                  onChange={(value) => setSelectShipYear(value)}
+                />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="shipVoy">
+                  <CVesselVoySelect
+                  label="Chuyến"
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                  shipCD={selectedShipCD}
+                  shipYear={selectShipYear}
+                  // onChange={(value) => setSelectedShipVoy(value)}
+                />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="cntrClass">
+                    <CntrClassSelect
+                      style={{ width: "100%", height: "36px" }}
+                      placeholder={`${t("enterdirection")}`}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="oprCD">
+                    <CoperatorSelect
+                      style={{ width: "100%", height: "36px" }}
+                      placeholder={`${t("operator")}`}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item name="fe">
+                    <CFESelect
+                      style={{ width: "100%", height: "36px" }}
+                      placeholder={`${t("feType")}`}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  style={{
+                    height: "36px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    opacity: "1",
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} />
+                  {t("query")}
+                </Button>
+                <ActionButtons
+                  onAdd={() => console.log("Add")}
+                  onSave={() => console.log("Save")}
+                  onDelete={() => console.log("Delete")}
+                />
+              </div>
+            </div>
+          </Form>
 
-      <div style={{ width: "60%" }}>
-        <LayoutContent
-          layoutType={1}
-          content1={
-            <>
-              <Form
-                form={form}
-                // layout="inline"
-              >
-                <h4 className="title-t">{t("settingList")}</h4>
-                <Row gutter={12} className="filter-area">
-                  <Col span={8}>
-                    <Form.Item name="shipCode">
-                      <Cselect
-                        label={t("shipCode")}
-                        style={{ width: "100%", height: "36px" }}
-                        showSearch
-                        options={[
-                          { value: "*", label: "*" },
-                          { value: "LINH", label: t("LINH") },
-                          { value: "DH", label: t("DH") },
-                          { value: "DYTR", label: t("DYTR") },
-                          { value: "EXPT", label: t("EXPT") },
-                        ]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={8}>
-                    <Form.Item name="shipYear">
-                      <Cselect
-                        label={t("shipYear")}
-                        style={{ width: "100%", height: "36px" }}
-                        showSearch
-                        options={[
-                          { value: "*", label: "*" },
-                          { value: "2023", label: t("2023") },
-                          { value: "2024", label: t("2024") },
-                          { value: "2025", label: t("2025") },
-                        ]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={8}>
-                    <Form.Item name="shipVoy">
-                      <Cselect
-                        label={t("shipVoy")}
-                        style={{ width: "100%", height: "36px" }}
-                        showSearch
-                        options={[
-                          { value: "*", label: "*" },
-                          { value: "0003", label: t("0003") },
-                          { value: "0002", label: t("0002") },
-                          { value: "0001", label: t("0001") },
-                        ]}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={8}>
-                    <Form.Item name="classMode">
-                      <CntrClassSelect
-                        style={{ width: "100%", height: "36px" }}
-                        placeholder={`${t("enterdirection")}`}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={8}>
-                    <Form.Item name="oprCD">
-                      <CoperatorSelect
-                        style={{ width: "100%", height: "36px" }}
-                        placeholder={`${t("operator")}`}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={8}>
-                    <Form.Item name="status">
-                      <CFESelect
-                        style={{ width: "100%", height: "36px" }}
-                        placeholder={`${t("feType")}`}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <div className="btnContainer">
-                    <Col>
-                      <Form.Item name="block">
-                        <Button
-                          className="btn-query"
-                          htmlType="submit"
-                          type="default"
-                          style={{
-                            // padding: "12px",
-                            border: "1px solid #5dc9ef",
-                            borderRadius: "4px",
-                            fontWeight: "bold",
-                            backgroundColor: "white",
-                            color: "#5dc9ef",
-                            width: "100%",
-                            height: "36px",
-                          }}
-                          // onClick={() => fetchDataCus(searchTerm)}
-                        >
-                          <CiSearch size={20} />
-                          {t("searchBtn")}
-                        </Button>
-                      </Form.Item>
-                    </Col>
-                  </div>
-                </Row>
-              </Form>
-
-              <AgGridComponent
-                rowData={settingListData}
-                columnDefs={columnDefsSettingList}
-                // onCellValueChanged={onCellValueChanged}
-                gridRef={gridRef}
-                maxRowsVisible={13}
-                // columnFlex={1}
-              />
-            </>
-          }
-        />
-      </div>
-    </div>
+          <AgGridComponent
+            rowData={rowData}
+            columnDefs={columnDefsSettingList}
+            gridRef={gridRef}
+            maxRowsVisible={6}
+            rowSelection="single"
+            onSelectionChanged={onRowSelect}
+          />
+        </>
+      }
+      content2={
+        <Tabs defaultActiveKey="1" items={items} />
+      }
+    />
+    // </div>
   );
 };
 
