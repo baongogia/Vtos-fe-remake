@@ -245,3 +245,8 @@ export const getGateJob = (
   const url = `/v1/mc/cong-viec-cong?${params.toString()}`;
   return api.get(url);
 };
+
+// Quan ly thiet bi
+export const getTruck = () => {
+  return api.get(`/v1/mc/truck`);
+};

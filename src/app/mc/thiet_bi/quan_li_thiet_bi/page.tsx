@@ -2,12 +2,20 @@
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { Col, Row } from "antd";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslations } from "next-intl"; // Assuming you're using next-intl for translations
 import { AgGridReact } from "@ag-grid-community/react";
 import "./index.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { ColDef } from "@ag-grid-community/core";
+import { getTruck } from "@/services/mc/api";
+
 interface TractorTruck {
   tractorTruckID: string;
   tractorTruckIDName: string;
@@ -36,6 +44,47 @@ function EquipmentAllocation1() {
   const jettyGridRef = useRef<AgGridReact>(null);
   const gateGridRef = useRef<AgGridReact>(null);
   const [selectedDeviceName, setSelectedDeviceName] = useState("***");
+  const [tractorTruckData, setTractorTruckData] = useState<TractorTruck[]>([]);
+
+  const wharfData: Wharf[] = [
+    { wharfID: "W1", wharfName: "Wharf A", status: true },
+    { wharfID: "W2", wharfName: "Wharf B", status: false },
+    { wharfID: "W1", wharfName: "Wharf A", status: true },
+    { wharfID: "W2", wharfName: "Wharf B", status: false },
+    { wharfID: "W1", wharfName: "Wharf A", status: true },
+    { wharfID: "W2", wharfName: "Wharf B", status: false },
+    { wharfID: "W1", wharfName: "Wharf A", status: true },
+  ];
+  const jettyData: Jetty[] = [
+    { jettyID: "J1", jettyName: "Jetty A", status: true },
+    { jettyID: "J2", jettyName: "Jetty B", status: false },
+    { jettyID: "J1", jettyName: "Jetty A", status: true },
+    { jettyID: "J2", jettyName: "Jetty B", status: false },
+    { jettyID: "J1", jettyName: "Jetty A", status: true },
+    { jettyID: "J2", jettyName: "Jetty B", status: false },
+    { jettyID: "J1", jettyName: "Jetty A", status: true },
+  ];
+  const gateData: Gate[] = [
+    { gateID: "G1", gateName: "Gate A", status: false },
+    { gateID: "G2", gateName: "Gate B", status: true },
+    { gateID: "G1", gateName: "Gate A", status: false },
+    { gateID: "G2", gateName: "Gate B", status: true },
+    { gateID: "G1", gateName: "Gate A", status: false },
+    { gateID: "G2", gateName: "Gate B", status: true },
+  ];
+
+  const fetchData = useCallback(async (): Promise<void> => {
+    try {
+      const truckData = await getTruck();
+      setTractorTruckData(truckData.data);
+    } catch (e) {
+      console.log(e);
+    }
+  }, [setTractorTruckData]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   // Hàm thay đổi `selectedDeviceName` khi chọn thiết bị từ bảng
   const onSelectionChanged = (
@@ -49,13 +98,11 @@ function EquipmentAllocation1() {
     }
   };
 
-  // Define column definitions for each table
-  // Define column definitions for each table using useMemo
   const tractorTruckColumnDefs: ColDef[] = useMemo(
     () => [
       {
         headerName: t("tractorTruckID"),
-        field: "tractorTruckID",
+        field: "equNo",
         editable: false,
       },
       {
@@ -67,15 +114,7 @@ function EquipmentAllocation1() {
     ],
     [t]
   );
-  useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
 
-    return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
-    };
-  }, []);
   const wharfColumnDefs: ColDef[] = useMemo(
     () => [
       { headerName: t("wharfID"), field: "wharfID", editable: false },
@@ -115,45 +154,16 @@ function EquipmentAllocation1() {
     [t]
   );
 
-  // Example row data (replace with actual data fetching logic if necessary)
-  const tractorTruckData: TractorTruck[] = [
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-    { tractorTruckID: "T2", tractorTruckIDName: "Truck B", status: false },
-    { tractorTruckID: "T1", tractorTruckIDName: "Truck A", status: true },
-  ];
-  const wharfData: Wharf[] = [
-    { wharfID: "W1", wharfName: "Wharf A", status: true },
-    { wharfID: "W2", wharfName: "Wharf B", status: false },
-    { wharfID: "W1", wharfName: "Wharf A", status: true },
-    { wharfID: "W2", wharfName: "Wharf B", status: false },
-    { wharfID: "W1", wharfName: "Wharf A", status: true },
-    { wharfID: "W2", wharfName: "Wharf B", status: false },
-    { wharfID: "W1", wharfName: "Wharf A", status: true },
-  ];
-  const jettyData: Jetty[] = [
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-  ];
-  const gateData: Gate[] = [
-    { gateID: "G1", gateName: "Gate A", status: false },
-    { gateID: "G2", gateName: "Gate B", status: true },
-    { gateID: "G1", gateName: "Gate A", status: false },
-    { gateID: "G2", gateName: "Gate B", status: true },
-    { gateID: "G1", gateName: "Gate A", status: false },
-    { gateID: "G2", gateName: "Gate B", status: true },
-  ];
+  // Disable horizontal scrolling
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
 
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
   return (
     <LayoutContent
       layoutType={1}

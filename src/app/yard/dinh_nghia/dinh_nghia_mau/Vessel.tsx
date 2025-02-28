@@ -23,8 +23,7 @@ interface ExtendedColorSetting extends ColorSetting {
 }
 
 export default function Vessel() {
-  const t = useTranslations("Port");
-  // const t = useTranslations("ColorDefine");
+  const t = useTranslations("ColorDefine");
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<ExtendedColorSetting[]>([]);
   const [editedRows, setEditedRows] = useState<ExtendedColorSetting[]>([]);
@@ -167,7 +166,7 @@ export default function Vessel() {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount]);
+  }, [newRowsCount, mes]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
@@ -213,7 +212,7 @@ export default function Vessel() {
     } catch {
       toast.error(mes("delete.error"));
     }
-  }, [rowData]);
+  }, [rowData, mes]);
 
   const onCellValueChanged = useCallback(
     (params: any) => {
@@ -241,7 +240,7 @@ export default function Vessel() {
         return newData;
       });
     },
-    [editedRows, rowData]
+    [editedRows]
   );
 
   const onSave = useCallback(async () => {
@@ -339,6 +338,8 @@ export default function Vessel() {
             setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
           }}
           style={{ marginLeft: "5px" }}
+          title="Number of new rows"
+          placeholder="Enter number of rows"
         />
       </Modal>
 
