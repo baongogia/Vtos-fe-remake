@@ -202,3 +202,41 @@ export const getSettingList = (
   }
   return api.get(url);
 };
+
+export const getAreaListDtl = (code: string) => {
+  return api.get(`/v1/yardPlanning/list-area-dtl?code=${code}`);
+};
+
+export const createSetting = (data: any) => {
+  return api.post(`v1/yardPlanning/list-setting`, data);
+};
+
+export const deleteSetting = (id: string) => {
+  return api.delete(`/v1/yardPlanning/list-setting/${id}`);
+};
+
+// Tieu chi gom nhom
+export const getGroupingCriteria = (
+  isFull: boolean,
+  factor: string,
+  gfName: Array<string>
+) => {
+  let url = `/v1/yardPlanning/group-factor?`;
+  if (isFull) {
+    url += `isFull=${isFull}`;
+  }
+  if (factor) {
+    url += `&factor=${factor}`;
+  }
+  if (gfName.length > 0) {
+    const gfNameParams = gfName
+      .map((name) => `gfName=${encodeURIComponent(name)}`)
+      .join("&");
+    url += `&${gfNameParams}`;
+  }
+  return api.get(url);
+};
+
+export const updateGroupFactor = (data: any) => {
+  return api.put(`v1/yardPlanning/yard-define/`, data);
+};

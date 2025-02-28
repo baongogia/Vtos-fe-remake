@@ -16,6 +16,7 @@
 
   &[readonly] {
     cursor: default;
+    -webkit-user-select: none;
     user-select: none;
   }
 
@@ -26,4 +27,8 @@
       box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2);
     }
   }
+}
+
+.ant-form-item {
+  margin-bottom: 0px ;
 }

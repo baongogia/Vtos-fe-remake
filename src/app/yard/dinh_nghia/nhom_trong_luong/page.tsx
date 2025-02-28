@@ -103,7 +103,6 @@ export default function WeightGrouping() {
       }));
       return false;
     }
-
     return true;
   };
 
@@ -191,88 +190,173 @@ export default function WeightGrouping() {
     getOptions();
   }, []);
 
+  //   React.useEffect(() => {
+  //     const initializeForm = async () => {
+  //       try {
+  //         if (!tripCD) return; // Don't fetch if no trip is selected
+
+  //         const response = await getWeightGroup(tripCD, selectedSize, vesselCD);
+  //         const data: WeightGroupData = response.data;
+
+  //         // Kiểm tra nếu data không tồn tại hoặc là một object rỗng
+  // if (!data) {
+  //   // If data is empty, set default values
+  //   setWeights(defaultWeights);
+  //   return;
+  // }
+
+  //           // Update both form and weights state
+  //         if (selectedSize) {
+  //           const values = {
+  //             sLight20To: data.sLight20To || "0",
+  //             light20From: data.light20From || "0",
+  //             light20To: data.light20To || "0",
+  //             mid20From: data.mid20From || "0",
+  //             mid20To: data.mid20To || "0",
+  //             heavy20From: data.heavy20From || "0",
+  //             heavy20To: data.heavy20To || "0",
+  //             sHeavy20From: data.sHeavy20From || "0",
+  //           };
+  //           form.setFieldsValue(values);
+
+  //           // Update weights state
+  //           setWeights({
+  //             superLight: { from: 0, to: Number(data.sLight20To) || 0 },
+  //             light: {
+  //               from: Number(data.light20From) || 0,
+  //               to: Number(data.light20To) || 0,
+  //             },
+  //             medium: {
+  //               from: Number(data.mid20From) || 0,
+  //               to: Number(data.mid20To) || 0,
+  //             },
+  //             heavy: {
+  //               from: Number(data.heavy20From) || 0,
+  //               to: Number(data.heavy20To) || 0,
+  //             },
+  //             superHeavy: { from: Number(data.sHeavy20From) || 0, to: 999999 },
+  //           });
+  //         } else {
+  //           const values = {
+  //             sLight40To: data.sLight40To,
+  //             light40From: data.light40From,
+  //             light40To: data.light40To,
+  //             mid40From: data.mid40From,
+  //             mid40To: data.mid40To,
+  //             heavy40From: data.heavy40From,
+  //             heavy40To: data.heavy40To,
+  //             sHeavy40From: data.sHeavy40From,
+  //           };
+  //           form.setFieldsValue(values);
+
+  //           // Update weights state for 40' container
+  //           setWeights({
+  //             superLight: { from: 0, to: Number(data.sLight40To) || 0 },
+  //             light: {
+  //               from: Number(data.light40From) || 0,
+  //               to: Number(data.light40To) || 0,
+  //             },
+  //             medium: {
+  //               from: Number(data.mid40From) || 0,
+  //               to: Number(data.mid40To) || 0,
+  //             },
+  //             heavy: {
+  //               from: Number(data.heavy40From) || 0,
+  //               to: Number(data.heavy40To) || 0,
+  //             },
+  //             superHeavy: { from: Number(data.sHeavy40From) || 0, to: 999999 },
+  //           });
+  //         };
+  //         // } 
+
+  //       } catch (error) {
+  //         console.error("Failed to initialize form:", error);
+  //       }
+  //     };
+
+  //     initializeForm();
+  //   }, [selectedSize, tripCD, form,vesselCD]);
+
   React.useEffect(() => {
     const initializeForm = async () => {
       try {
-        if (!tripCD) return; // Don't fetch if no trip is selected
+        if (!tripCD) return; // Đảm bảo có tripCD trước khi fetch
 
         const response = await getWeightGroup(tripCD, selectedSize, vesselCD);
         const data: WeightGroupData = response.data;
 
-        if (!data) {
-          // If data is empty, set default values
-          setWeights(defaultWeights);
-          return;
-        }
-        // Update both form and weights state
-        if (selectedSize) {
-          const values = {
-            sLight20To: data.sLight20To || "0",
-            light20From: data.light20From || "0",
-            light20To: data.light20To || "0",
-            mid20From: data.mid20From || "0",
-            mid20To: data.mid20To || "0",
-            heavy20From: data.heavy20From || "0",
-            heavy20To: data.heavy20To || "0",
-            sHeavy20From: data.sHeavy20From || "0",
-          };
+        if (data && Object.keys(data).length > 0) {
+          // Nếu có dữ liệu, cập nhật form và state bình thường
+          const values = selectedSize
+            ? {
+              sLight20To: data.sLight20To || "0",
+              light20From: data.light20From || "0",
+              light20To: data.light20To || "0",
+              mid20From: data.mid20From || "0",
+              mid20To: data.mid20To || "0",
+              heavy20From: data.heavy20From || "0",
+              heavy20To: data.heavy20To || "0",
+              sHeavy20From: data.sHeavy20From || "0",
+            }
+            : {
+              sLight40To: data.sLight40To || "0",
+              light40From: data.light40From || "0",
+              light40To: data.light40To || "0",
+              mid40From: data.mid40From || "0",
+              mid40To: data.mid40To || "0",
+              heavy40From: data.heavy40From || "0",
+              heavy40To: data.heavy40To || "0",
+              sHeavy40From: data.sHeavy40From || "0",
+            };
+
           form.setFieldsValue(values);
 
-          // Update weights state
-          setWeights({
-            superLight: { from: 0, to: Number(data.sLight20To) || 0 },
-            light: {
-              from: Number(data.light20From) || 0,
-              to: Number(data.light20To) || 0,
-            },
-            medium: {
-              from: Number(data.mid20From) || 0,
-              to: Number(data.mid20To) || 0,
-            },
-            heavy: {
-              from: Number(data.heavy20From) || 0,
-              to: Number(data.heavy20To) || 0,
-            },
-            superHeavy: { from: Number(data.sHeavy20From) || 0, to: 999999 },
-          });
-        } else {
-          const values = {
-            sLight40To: data.sLight40To,
-            light40From: data.light40From,
-            light40To: data.light40To,
-            mid40From: data.mid40From,
-            mid40To: data.mid40To,
-            heavy40From: data.heavy40From,
-            heavy40To: data.heavy40To,
-            sHeavy40From: data.sHeavy40From,
-          };
-          form.setFieldsValue(values);
-
-          // Update weights state for 40' container
-          setWeights({
-            superLight: { from: 0, to: Number(data.sLight40To) || 0 },
-            light: {
-              from: Number(data.light40From) || 0,
-              to: Number(data.light40To) || 0,
-            },
-            medium: {
-              from: Number(data.mid40From) || 0,
-              to: Number(data.mid40To) || 0,
-            },
-            heavy: {
-              from: Number(data.heavy40From) || 0,
-              to: Number(data.heavy40To) || 0,
-            },
-            superHeavy: { from: Number(data.sHeavy40From) || 0, to: 999999 },
-          });
+          setWeights(selectedSize
+            ? {
+              superLight: { from: 0, to: Number(data.sLight20To) || 0 },
+              light: { from: Number(data.light20From) || 0, to: Number(data.light20To) || 0 },
+              medium: { from: Number(data.mid20From) || 0, to: Number(data.mid20To) || 0 },
+              heavy: { from: Number(data.heavy20From) || 0, to: Number(data.heavy20To) || 0 },
+              superHeavy: { from: Number(data.sHeavy20From) || 0, to: 999999 },
+            }
+            : {
+              superLight: { from: 0, to: Number(data.sLight40To) || 0 },
+              light: { from: Number(data.light40From) || 0, to: Number(data.light40To) || 0 },
+              medium: { from: Number(data.mid40From) || 0, to: Number(data.mid40To) || 0 },
+              heavy: { from: Number(data.heavy40From) || 0, to: Number(data.heavy40To) || 0 },
+              superHeavy: { from: Number(data.sHeavy40From) || 0, to: 999999 },
+            }
+          );
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error("Failed to initialize form:", error);
+
+        // Kiểm tra nếu lỗi là 404 (không tìm thấy dữ liệu)
+        if (error?.response?.status === 404) {
+          console.warn("Không tìm thấy dữ liệu, reset form về mặc định");
+
+          // Lưu lại các giá trị quan trọng trước khi reset
+          const currentValues = {
+            tripCD: form.getFieldValue("tripCD") || "*",
+            size: form.getFieldValue("size") || (selectedSize ? "20'" : "40'"),
+            vesselCD: form.getFieldValue("vesselCD") || "*",
+          };
+
+          // Reset toàn bộ form
+          form.resetFields();
+
+          // Đặt lại các giá trị quan trọng
+          form.setFieldsValue(currentValues);
+
+          // Reset trọng số về mặc định (tất cả về 0)
+          setWeights(defaultWeights);
+        }
       }
     };
 
     initializeForm();
-  }, [selectedSize, tripCD, form,vesselCD]);
+  }, [selectedSize, tripCD, vesselCD]);
+
 
   const pick = (
     title: string | number,
@@ -312,8 +396,8 @@ export default function WeightGrouping() {
           border: isInvalid
             ? "1px solid #FF4D4F"
             : haveBoder
-            ? "1px solid #ccc"
-            : "none",
+              ? "1px solid #ccc"
+              : "none",
         }}
         className="center-input-number"
         readOnly={isText}
@@ -393,6 +477,7 @@ export default function WeightGrouping() {
                 options={[{ value: "*", label: "*" }, ...trip]}
               />
             </Col>
+
             <Col
               style={{
                 position: "relative",
@@ -418,6 +503,7 @@ export default function WeightGrouping() {
                   justifyContent: "center",
                   alignItems: "center",
                   color: selectedSize ? "#fff" : "#ccc",
+                  padding: "0px"
                 }}
                 className=""
               >
