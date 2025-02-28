@@ -48,6 +48,7 @@ interface AgGridComponentProps {
   showSTT?: boolean; // Add new prop to control STT visibility
   pivotMode?: boolean;
   defaultColDef?: ColDef;
+  onRowSelected?: (event: any) => void;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -57,6 +58,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onCellEditingStarted,
   onRowDoubleClicked,
   onSelectionChanged,
+  onRowSelected,
   gridRef,
   getRowStyle,
   maxRowsVisible = 11,
@@ -369,6 +371,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         <AgGridReact
           ref={gridRef}
           rowData={rowData}
+          onRowSelected={onRowSelected}
           columnDefs={extendedColumnDefs}
           defaultColDef={defaultColDef}
           editType={"fullRow"}

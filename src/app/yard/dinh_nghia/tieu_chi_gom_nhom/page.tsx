@@ -42,6 +42,7 @@ export default function GroupingCriteria() {
       children: <PrePlan />,
     },
   ];
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
