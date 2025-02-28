@@ -1,31 +1,98 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
-import React, { useRef } from "react";
-import "./style.scss";
+import React, { useEffect, useRef, useState } from "react";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { useTranslations } from "next-intl";
+import "./style.scss";
+import { getGroupingCriteria } from "@/services/yard/api";
+
+type GroupingCriteriaItem = {
+  gfName: string;
+  priority?: number | null;
+  chkMandatory: boolean;
+};
+
+type ApiItem = {
+  priority: number | null;
+  required: boolean;
+};
 
 export default function PrePlan() {
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("GroupingCriteria");
+  const [emptyContData, setEmptyContData] = useState<GroupingCriteriaItem[]>(
+    []
+  );
 
-  const rowData = [
-    { name: "Container Size", priority: 0, required: true },
-    { name: "Hi Cubic", priority: 1, required: false },
-    { name: "Operator", priority: 5, required: false },
-    { name: "Container Type", priority: 2, required: false },
-    { name: "Container Class", priority: 6, required: false },
-    { name: "Full/Empty", priority: null, required: false },
-    { name: "Cargo Type", priority: 4, required: true },
-    { name: "POD", priority: 3, required: false },
-    { name: "FPOD", priority: null, required: false },
-    { name: "Weight Group", priority: null, required: false },
-    { name: "B/L", priority: null, required: false },
-    { name: "Vessel Code", priority: null, required: false },
-    { name: "Lane Service Code", priority: null, required: false },
-    { name: "Sound Grade", priority: null, required: false },
-  ];
+  useEffect(() => {
+    const criteriaMapping: { [key: string]: string } = {
+      SZ: "Container Size",
+      HC_CHK: "Hi Cubic",
+      PTNR_CODE: "Operator",
+      TP: "Container Type",
+      CARGO_TYPE: "Cargo Type",
+      CONTAINER_CLASS: "Container Class",
+      FULL_EMPTY: "Full/Empty",
+      POD: "POD",
+      FPOD: "FPOD",
+      WGT_GRP: "Weight Group",
+      BL: "B/L",
+      VESSEL_CODE: "Vessel Code",
+      LANE_SERVICE_CODE: "Lane Service Code",
+      SOUND_GRADE: "Sound Grade",
+    };
+
+    const emptyCriteria = Object.keys(criteriaMapping);
+
+    const fetchData = async (
+      isFull: boolean,
+      criteriaList: string[],
+      setData: React.Dispatch<React.SetStateAction<GroupingCriteriaItem[]>>
+    ) => {
+      try {
+        const res = await getGroupingCriteria(
+          isFull,
+          "localExport",
+          criteriaList
+        );
+        const allData = res.data;
+
+        const apiDataMap = new Map<string, ApiItem>(
+          allData.map(
+            (item: {
+              gfName: string;
+              priority?: number;
+              chkMandatory: string;
+            }) => [
+              item.gfName,
+              {
+                priority: item.priority !== undefined ? item.priority : null,
+                required: item.chkMandatory === "Y",
+              },
+            ]
+          )
+        );
+
+        const transformedData = criteriaList.map((gfName) => {
+          const apiItem = apiDataMap.get(gfName);
+          return {
+            gfName,
+            name:
+              criteriaMapping[gfName as keyof typeof criteriaMapping] || gfName,
+            priority: apiItem?.priority ?? null,
+            chkMandatory: apiItem?.required ?? false,
+          };
+        });
+
+        setData(transformedData);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    };
+
+    fetchData(false, emptyCriteria, setEmptyContData);
+  }, []);
 
   // Cấu hình cột
   const columnDefs = [
@@ -34,7 +101,7 @@ export default function PrePlan() {
       field: "name",
       checkboxSelection: true,
       sortable: true,
-      flex: 20,
+      flex: 8,
       cellStyle: { display: "flex", alignItems: "center", justifyContent: "" },
     },
     {
@@ -42,7 +109,7 @@ export default function PrePlan() {
       field: "priority",
       editable: true,
       sortable: true,
-      flex: 1.5,
+      flex: 2,
       cellStyle: {
         display: "flex",
         justifyContent: "center",
@@ -51,8 +118,8 @@ export default function PrePlan() {
     },
     {
       headerName: t("required"),
-      field: "required",
-      flex: 1.5,
+      field: "chkMandatory",
+      flex: 2,
       cellStyle: {
         display: "flex",
         justifyContent: "center",
@@ -70,7 +137,7 @@ export default function PrePlan() {
           <div className="custom-header">{t("empty_container")}</div>
           <div style={{ paddingTop: 35 }} className="">
             <AgGridComponent
-              rowData={rowData}
+              rowData={emptyContData}
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={19}
