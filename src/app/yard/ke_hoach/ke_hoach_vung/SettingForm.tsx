@@ -7,8 +7,8 @@ import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import AutoCompleteWithLabel from "@/components/basicUI/CAutoCompleteLabel";
 import Cselect from "@/components/basicUI/Cselect";
-import { getBerthVessel } from "@/services/berth/api";
-import { createYardDefine } from "@/services/yard/api";
+import { getVesselNameBerth } from "@/services/selectTableApi";
+import { createSetting } from "@/services/yard/api";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
@@ -42,9 +42,9 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
 
   const [valueSelect, setValueSelect] = useState("");
 
-  const fetchVesselName = async () => {
+  const fetchVesselOptions = async () => {
     try {
-      const res = await getBerthVessel();
+      const res = await getVesselNameBerth();
       const allData = res.data;
       const blockDropdownOptions = allData.map((item: any) => ({
         value: item.shipCD || "",
@@ -59,36 +59,52 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
   };
 
   const onSave = async (values: any) => {
-      try {
-        if (!valueSelect) {
-          toast.error("Vui lòng chọn block!");
-          return;
-        }
-  
-        let existingBlock = null;
-        try {
-          const res = await getBerthVessel();
-          existingBlock = res.data;
-        } catch (error) {
-          console.log("Block chưa tồn tại, tiến hành tạo mới...", error);
-        }
-  
-        const payload = { ...values };
-  
-        if (!existingBlock) {
-          await createYardDefine(payload); // API TẠMTẠM
-          toast.success(`Tạo mới vùng phụ ${values.block} thành công!`);
-          form.resetFields();
-        }
-      } catch (error: any) {
-        toast.error(
-          "Lỗi khi lưu vùng phụ: " + (error.response?.data || error.message)
-        );
+    try {
+      if (!valueSelect) {
+        toast.error("Vui lòng chọn tàu!");
+        return;
       }
-    };
+  
+      const payload = {
+        shipCD: values.shipCD,
+        shipYear: values.shipYear,
+        shipVoy: values.shipVoy,
+        cntrClass: values.cntrClass,
+        oprCD: values.oprCD,
+        fe: values.fe,
+        sz: values.sz,
+        pod: values.pod,
+        fPod: values.fPod,
+        typeCD: values.typeCD,
+        cargoType: values.cargoType,
+      };
+  
+      await createSetting(payload);
+      toast.success(`Tạo mới vùng phụ ${values.block} thành công!`);
+  
+      form.resetFields();
+      await fetchVesselOptions(); // Cập nhật danh sách tàu
+  
+    } catch (error: any) {
+      console.error("Chi tiết lỗi:", error);
+  
+      let errorMessage = "Lỗi không xác định khi lưu vùng phụ";
+      if (error.response?.data) {
+        errorMessage = typeof error.response.data === "string"
+          ? error.response.data
+          : JSON.stringify(error.response.data, null, 2); // Chuyển object thành JSON để dễ đọc
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+  
+      toast.error("Lỗi khi lưu vùng phụ: " + errorMessage);
+    }
+  };
+  
+  
 
   useEffect(() => {
-    fetchVesselName();
+    fetchVesselOptions();
   }, []);
 
   useEffect(() => {
@@ -144,12 +160,6 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                     label={t("shipVoy")}
                     style={{ width: "100%", height: "36px" }}
                     showSearch
-                    options={[
-                      { value: "*", label: "*" },
-                      { value: "0003", label: t("0003") },
-                      { value: "0002", label: t("0002") },
-                      { value: "0001", label: t("0001") },
-                    ]}
                   />
                 </Form.Item>
               </Col>
@@ -157,7 +167,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="cntrClass">
                   <CntrClassSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("enterdirection")}`}
+                    label={`${t("enterdirection")}`}
                   />
                 </Form.Item>
               </Col>
@@ -165,7 +175,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="oprCD">
                   <CoperatorSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("operator")}`}
+                    label={`${t("operator")}`}
                   />
                 </Form.Item>
               </Col>
@@ -173,7 +183,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="fe">
                   <CFESelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("feType")}`}
+                    label={`${t("feType")}`}
                   />
                 </Form.Item>
               </Col>
@@ -185,11 +195,11 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                     showSearch
                     options={[
                       { value: "*", label: "*" },
-                      { value: "20", label: t("20") },
-                      { value: "20HC", label: t("20HC") },
-                      { value: "40", label: t("40") },
-                      { value: "40HC", label: t("40HC") },
-                      { value: "45", label: t("45") },
+                      { value: "20", label: "20" },
+                      { value: "20HC", label: "20HC" },
+                      { value: "40", label: "40" },
+                      { value: "40HC", label: "40HC" },
+                      { value: "45", label: "45" },
                     ]}
                   />
                 </Form.Item>
@@ -198,7 +208,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="pod">
                   <CPodSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("pod")}`}
+                    label={`${t("pod")}`}
                   />
                 </Form.Item>
               </Col>
@@ -206,7 +216,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="fPod">
                   <CportFpodSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("fpod")}`}
+                    label={`${t("fpod")}`}
                   />
                 </Form.Item>
               </Col>
@@ -217,12 +227,12 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                     style={{ height: "36px" }}
                     showSearch
                     options={[
-                      { value: "all", label: "*" },
-                      { value: "dry", label: t("dry") },
-                      { value: "reefer", label: t("reefer") },
-                      { value: "openTop", label: t("openTop") },
-                      { value: "tank", label: t("tank") },
-                      { value: "flatRack", label: t("flatRack") },
+                      { value: "*", label: "*" },
+                      { value: "G0", label: t("dry") },
+                      { value: "R0", label: t("reefer") },
+                      { value: "U0", label: t("openTop") },
+                      { value: "T0", label: t("tank") },
+                      { value: "P0", label: t("flatRack") },
                     ]}
                   />
                 </Form.Item>
@@ -231,7 +241,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="cargoType">
                   <CcargoTypeSelect
                     style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("cargoType")}`}
+                    label={`${t("cargoType")}`}
                   />
                 </Form.Item>
               </Col>
@@ -264,8 +274,8 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                   height: "36px",
                   margin: "0px",
                 }}
-              // onClick={() => fetchDataCus(searchTerm)}
-              >
+                onClick={() => form.submit()}
+                >
                 <FaRegSave size={20} />
                 {t("save")}
               </Button>

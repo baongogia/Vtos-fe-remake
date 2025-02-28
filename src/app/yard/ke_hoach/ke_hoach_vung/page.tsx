@@ -39,6 +39,7 @@ const RegionalPlan: React.FC = () => {
   const [ship, setShip] = useState<any | undefined>();
   const [selectedShipCD, setSelectedShipCD] = useState<string>("");
   const [selectShipYear, setSelectShipYear] = useState<string>("");
+  const [selectCode, setSelectCode] = useState<string>("");
   // const [selectedShipVoy, setSelectedShipVoy] = useState<string>("");
 
   const fetchDataCus = async (
@@ -113,7 +114,7 @@ const RegionalPlan: React.FC = () => {
     {
       key: "2",
       label: t("areaList"),
-      children: <AreaList />,
+      children: <AreaList code={selectCode}/>,
     },
   ];
 
@@ -132,6 +133,10 @@ const RegionalPlan: React.FC = () => {
     }
   
     setShip(selectedRows[0]); // Gán dữ liệu cho SettingForm
+    setSelectCode(selectedRows[0].code);
+
+    console.log("selectCode", selectCode);
+    
   };
 
   useEffect(() => {
