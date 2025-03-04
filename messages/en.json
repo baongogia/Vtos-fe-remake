@@ -3280,6 +3280,8 @@
     "close": "Close"
   },
   "EquipmentAllocation1": {
+    "equName": "Equipment Name",
+    "status": "ON/OFF",
     "truyvan": "Query",
     "search": "Search...",
     "rownumber": "Number of rows you want to add",
@@ -4063,7 +4065,7 @@
     "save": "Save",
     "blockDesign": "Block Design",
     "reset": "Reset",
-    "delete":"Delete",
+    "delete": "Delete",
     "capacity": "Capacity",
     "rotate_angle": "Rotate Angle",
     "port_code": "Port Code",
@@ -4078,7 +4080,7 @@
     "area": "Area",
     "equipment_code": "Equipment Code",
     "save": "Save",
-    "delete":"Delete",
+    "delete": "Delete",
     "sub_area_info": "Sub-Area Information",
     "purpose_of_use": "Purpose of Use",
     "capacity": "Capacity",
@@ -4856,6 +4858,7 @@
     "totalWeight": "Total Weight"
   },
   "YardFluctuationReport": {
+    "truyvan": "Query",
     "shipArrivingPort": "Ship Arriving Port",
     "shipLeavingPort": "Ship Leaving Port",
     "fromday": "From Day",
@@ -5008,7 +5011,7 @@
     "setting": "Setting",
     "areaList": "Area List",
     "settingList": "Setting List",
-    "query":"Query",
+    "query": "Query",
     "settingForm": "Update"
   },
   "YardInventoryStatistics_Detail": {

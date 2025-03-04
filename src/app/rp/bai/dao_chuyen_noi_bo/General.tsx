@@ -232,6 +232,7 @@ function General() {
                 console.log("Changing mode to: ", newMode);
                 setToggleViewMode(newMode);
               }}
+              title="Switch view mode"
               type="checkbox"
               className="checkbox"
             />

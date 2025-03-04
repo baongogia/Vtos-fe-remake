@@ -234,7 +234,8 @@ const BittList: React.FC = () => {
         rowDataTemp.some(
           (existingRow) =>
             existingRow.berthCD === row.berthCD &&
-            existingRow.bittCD === row.bittCD && existingRow !== row
+            existingRow.bittCD === row.bittCD &&
+            existingRow !== row
         )
       );
 
@@ -247,7 +248,11 @@ const BittList: React.FC = () => {
       }
       const updatedRowIds = new Set<string>();
       const newRows = editedRows.filter(
-        (row) => !rowDataTemp.some((existing) => existing.berthCD === row.berthCD && existing.bittCD === row.bittCD)
+        (row) =>
+          !rowDataTemp.some(
+            (existing) =>
+              existing.berthCD === row.berthCD && existing.bittCD === row.bittCD
+          )
       );
       const updatedRows = editedRows.filter((row) => {
         const isUpdated = rowDataTemp.some(
@@ -481,6 +486,7 @@ const BittList: React.FC = () => {
         <label htmlFor="newRowsCount">{t("enterRowsCount")}</label>
         <input
           type="number"
+          title="newRowsCount"
           id="newRowsCountt"
           value={newRowsCount}
           onChange={(e: any) => {
@@ -514,10 +520,10 @@ const BittList: React.FC = () => {
                   />
                 </Form.Item> */}
                 <InputSearch
-                placeholder={t("search")}
-                id="filter-text-box"
-                onInput={onFilterTextBoxChanged}
-              />
+                  placeholder={t("search")}
+                  id="filter-text-box"
+                  onInput={onFilterTextBoxChanged}
+                />
                 <div style={{ display: "flex" }}>
                   <ActionButtons
                     onAdd={addRow}

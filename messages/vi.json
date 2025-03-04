@@ -3422,22 +3422,15 @@
     "cancel": "Hủy"
   },
   "EquipmentAllocation1": {
-    "tractorTruckID": "Mã Xe Đầu Kéo",
-    "tractorTruckIDName": "Tên Xe Đầu Kéo",
-    "wharfID": "Mã Cảng",
-    "wharfName": "Tên Cảng",
-    "jettyID": "Mã Bến",
-    "jettyName": "Tên Bến",
-    "gateID": "Mã Cổng",
-    "gateName": "Tên Cổng",
-    "status": "Trạng Thái",
+    "equName": "Tên thiết bị",
+    "status": "ON/OFF",
     "deviceNameLabel": "Tên Thiết bị",
     "deviceNameValue": "HA1",
     "changeCraneButton": "Thay đổi cẩu tàu",
     "cancelJobButton": "Hủy công việc",
     "tractorTruckTitle": "Xe đầu kéo",
-    "wharfTitle": "Cầu bãi",
-    "jettyTitle": "Cầu bờ",
+    "wharfTitle": "Cẩu bãi",
+    "jettyTitle": "Cẩu bờ",
     "gateTitle": "Cổng",
     "statusActive": "Hoạt động",
     "statusInactive": "Không hoạt động"
@@ -4096,7 +4089,7 @@
     "save": "Lưu",
     "blockDesign": "Thiết kế block",
     "reset": "Đặt lại",
-    "delete":"Xóa",
+    "delete": "Xóa",
     "capacity": "Sức chứa",
     "rotate_angle": "Xoay góc",
     "port_code": "Mã cảng",
@@ -4111,7 +4104,7 @@
     "area": "Khu vực",
     "equipment_code": "Mã thiết bị",
     "save": "Lưu",
-    "delete":"Xóa",
+    "delete": "Xóa",
     "sub_area_info": "Thông tin vùng phụ",
     "purpose_of_use": "Mục đích sử dụng",
     "capacity": "Sức chứa",
@@ -4889,6 +4882,7 @@
     "totalContainers": "Tổng Container"
   },
   "YardFluctuationReport": {
+    "truyvan": "Truy Vấn",
     "shipArrivingPort": "Tàu đến cảng",
     "shipLeavingPort": "Tàu rời cảng",
     "fromday": "Từ ngày",
@@ -5041,7 +5035,7 @@
     "setting": "Cài đặt",
     "areaList": "Danh sách khu vực",
     "settingList": "Danh sách cài đặt",
-    "query":"Truy vấn",
+    "query": "Truy vấn",
     "settingForm": "Cập nhập"
   },
   "YardInventoryStatistics_Detail": {

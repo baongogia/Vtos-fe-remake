@@ -1,24 +1,32 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import React, { useState } from "react";
 import "./style.scss";
-import { Col, DatePicker, Divider, Row } from "antd";
+import { Button, Col, DatePicker, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
-import { DatePickerProps } from "antd/lib";
-import { RangePickerProps } from "antd/es/date-picker";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
+import { getBienDongBai } from "@/services/rp/api";
+
+interface SizeCheckboxes {
+  all: boolean;
+  "20": boolean;
+  "20HC": boolean;
+  "45": boolean;
+  "40": boolean;
+  "40HC": boolean;
+  "48": boolean;
+}
+
 function YardFluctuationReport() {
+  const [form] = Form.useForm();
   const t = useTranslations("YardFluctuationReport");
-
-  const onOk = (
-    value: DatePickerProps["value"] | RangePickerProps["value"]
-  ) => {
-    console.log("onOk: ", value);
-  };
-
+  // Handle size checkboxes
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     all: false,
     "20": false,
@@ -28,76 +36,35 @@ function YardFluctuationReport() {
     "40HC": false,
     "48": false,
   });
-  // Handle changes for size checkboxes
-  interface SizeCheckboxes {
-    all: boolean;
-    "20": boolean;
-    "20HC": boolean;
-    "45": boolean;
-    "40": boolean;
-    "40HC": boolean;
-    "48": boolean;
-  }
-
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const handleSizeChange = (key: keyof SizeCheckboxes) => {
+    let updatedSizes = [...selectedSizes];
+
     if (key === "all") {
-      const newValue = !sizeCheckboxes.all;
-      setSizeCheckboxes({
-        all: newValue,
-        "20": newValue,
-        "20HC": newValue,
-        "45": newValue,
-        "40": newValue,
-        "40HC": newValue,
-        "48": newValue,
-      });
+      const allSizes = ["20", "20HC", "45", "40", "40HC", "48"];
+      updatedSizes = sizeCheckboxes.all ? [] : allSizes;
+      setSizeCheckboxes((prev) => ({
+        ...prev,
+        all: !prev.all,
+        ...Object.fromEntries(allSizes.map((size) => [size, !prev.all])),
+      }));
     } else {
-      const updatedCheckboxes: SizeCheckboxes = {
-        ...sizeCheckboxes,
-        [key]: !sizeCheckboxes[key],
-        all: false, // Reset "all" when individual checkbox changes
-      };
-      if (Object.values(updatedCheckboxes).every((value) => value)) {
-        updatedCheckboxes.all = true;
+      if (updatedSizes.includes(key)) {
+        updatedSizes = updatedSizes.filter((size) => size !== key);
+      } else {
+        updatedSizes.push(key);
       }
-      setSizeCheckboxes(updatedCheckboxes);
+
+      setSizeCheckboxes((prev) => ({
+        ...prev,
+        [key]: !prev[key],
+        all: updatedSizes.length === 6,
+      }));
     }
+
+    setSelectedSizes(updatedSizes);
   };
-
-  const columnDefs = [
-    { headerName: t("container"), field: "container" },
-    { headerName: t("size"), field: "kichCo" },
-    { headerName: t("ISO size"), field: "kichCoISO" },
-    { headerName: t("operator"), field: "hangKhaiThac" },
-    { headerName: t("shipName"), field: "tenTau" },
-    { headerName: t("importTrip"), field: "chuyenNhap" },
-    { headerName: t("exportTrip"), field: "chuyenXuat" },
-    { headerName: t("entryDate"), field: "ngayVaoBai" },
-    { headerName: t("exitDate"), field: "ngayRaBai" },
-    { headerName: t("truckNumber"), field: "soXe" },
-    { headerName: t("entryPlan"), field: "phuongAnVao" },
-    { headerName: t("entryMethod"), field: "phuongThucVao" },
-    { headerName: t("exitPlan"), field: "phuongAnRa" },
-    { headerName: t("exitMethod"), field: "phuongThucRa" },
-    { headerName: t("direction"), field: "huong" },
-    { headerName: t("F/E"), field: "fe" },
-    { headerName: t("status"), field: "trangThai" },
-    { headerName: t("yardPosition"), field: "viTriBai" },
-    { headerName: t("cargoType"), field: "loaiHang" },
-    { headerName: t("weight"), field: "trongLuong" },
-    { headerName: t("VGM"), field: "vgm" },
-    { headerName: t("temperature"), field: "nhietDo" },
-    { headerName: t("dangerous"), field: "nguyHiem" },
-    { headerName: t("cargo"), field: "hangHoa" },
-    { headerName: t("owner"), field: "chuHang" },
-    { headerName: t("bookingNumber"), field: "soBooking" },
-    { headerName: t("BLNumber"), field: "soBL" },
-    { headerName: t("sealNumber"), field: "soNiemChi" },
-    { headerName: t("customsWeight"), field: "tlhq" },
-    { headerName: t("note"), field: "ghiChu" },
-    { headerName: t("domesticForeign"), field: "hangNoiNgoai" },
-  ];
-
+  // Ag-Grid
   const rowData = [
     {
       container: "SMTK2222221",
@@ -397,156 +364,307 @@ function YardFluctuationReport() {
       hangNoiNgoai: "HÀNG NGOẠI",
     },
   ];
+  const columnDefs = [
+    { headerName: t("container"), field: "container" },
+    { headerName: t("size"), field: "kichCo" },
+    { headerName: t("ISO size"), field: "kichCoISO" },
+    { headerName: t("operator"), field: "hangKhaiThac" },
+    { headerName: t("shipName"), field: "tenTau" },
+    { headerName: t("importTrip"), field: "chuyenNhap" },
+    { headerName: t("exportTrip"), field: "chuyenXuat" },
+    { headerName: t("entryDate"), field: "ngayVaoBai" },
+    { headerName: t("exitDate"), field: "ngayRaBai" },
+    { headerName: t("truckNumber"), field: "soXe" },
+    { headerName: t("entryPlan"), field: "phuongAnVao" },
+    { headerName: t("entryMethod"), field: "phuongThucVao" },
+    { headerName: t("exitPlan"), field: "phuongAnRa" },
+    { headerName: t("exitMethod"), field: "phuongThucRa" },
+    { headerName: t("direction"), field: "huong" },
+    { headerName: t("F/E"), field: "fe" },
+    { headerName: t("status"), field: "trangThai" },
+    { headerName: t("yardPosition"), field: "viTriBai" },
+    { headerName: t("cargoType"), field: "loaiHang" },
+    { headerName: t("weight"), field: "trongLuong" },
+    { headerName: t("VGM"), field: "vgm" },
+    { headerName: t("temperature"), field: "nhietDo" },
+    { headerName: t("dangerous"), field: "nguyHiem" },
+    { headerName: t("cargo"), field: "hangHoa" },
+    { headerName: t("owner"), field: "chuHang" },
+    { headerName: t("bookingNumber"), field: "soBooking" },
+    { headerName: t("BLNumber"), field: "soBL" },
+    { headerName: t("sealNumber"), field: "soNiemChi" },
+    { headerName: t("customsWeight"), field: "tlhq" },
+    { headerName: t("note"), field: "ghiChu" },
+    { headerName: t("domesticForeign"), field: "hangNoiNgoai" },
+  ];
+  // Handle ship selection
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+  // Fetch data
+  const fetchData = async (filters: {
+    fromDate: string;
+    toDate: string;
+    shipKey?: string;
+    operationCode?: string;
+    loaiBienDong?: string;
+    cargoType?: string;
+    cmStatus?: string;
+    containerClass?: string;
+    status?: string;
+    dongRut?: string;
+    isLocal?: string;
+    cjModeCode?: string;
+    dMethodCode?: string;
+    cjModeOutCode?: string;
+    dMethodOutCode?: string;
+    isoSizeType?: string[];
+  }) => {
+    try {
+      const res = await getBienDongBai(
+        filters.fromDate,
+        filters.toDate,
+        filters.shipKey,
+        filters.operationCode,
+        filters.loaiBienDong,
+        filters.cargoType,
+        filters.cmStatus,
+        filters.containerClass,
+        filters.status,
+        filters.dongRut,
+        filters.isLocal,
+        filters.cjModeCode,
+        filters.dMethodCode,
+        filters.cjModeOutCode,
+        filters.dMethodOutCode,
+        filters.isoSizeType
+      );
+      const allData = res.data.data;
+      if (allData.length === 0) {
+        toast.warning("No data found");
+        return;
+      } else {
+        toast.success("Data fetched successfully");
+      }
+    } catch (error: any) {
+      toast.error(error.response.message);
+    }
+  };
+  // Handle filter form submission
+  const onFinish = (values: any) => {
+    const { dateRange, ...filteredValues } = values;
+    const fromDate = dateRange ? dateRange[0].toISOString() : null;
+    const toDate = dateRange ? dateRange[1].toISOString() : null;
+
+    const requestData = {
+      ...filteredValues,
+      isoSizeType: selectedSizes,
+      fromDate,
+      toDate,
+    };
+    if (!fromDate || !toDate) {
+      toast.warning("Please select date range");
+      return;
+    } else {
+      fetchData(requestData);
+    }
+  };
 
   return (
     <LayoutContent
       layoutType={10}
       content1={
-        <Row
-          style={{ display: "flex", alignItems: "center" }}
-          gutter={[12, 12]}
-        >
-          <Col span={8}>
-            <InputShip />
-          </Col>
-
-          <Col span={8}>
-            <DatePicker.RangePicker
-              showTime={{ format: "HH:mm" }}
-              format="YYYY-MM-DD HH:mm"
-              onChange={(dateString) => {
-                console.log("Formatted Selected Time: ", dateString);
-              }}
-              onOk={onOk}
-              style={{ width: "100%", height: "36px" }}
-            />
-          </Col>
-
-          <Col className="gutter-row" span={0.5}>
-            <Divider
-              type="vertical"
-              style={{
-                height: 50,
-                margin: 0,
-                marginRight: 30,
-              }}
-            />
-          </Col>
-
-          <Col style={{ alignSelf: "flex-start" }} span={2}>
-            <Col span={24}>
-              <p style={{ fontWeight: 600 }}>{t("size")}</p>
+        <Form form={form} onFinish={onFinish}>
+          <Row
+            style={{ display: "flex", alignItems: "center" }}
+            gutter={[12, 12]}
+          >
+            <Col span={8}>
+              <Form.Item name="shipKey" style={{ margin: 0 }}>
+                <InputShip onSelectShip={handleSelectShip} />
+              </Form.Item>
             </Col>
-            <Col span={24}>
-              <CcheckBox
-                className="custom-checkbox"
-                checked={sizeCheckboxes.all}
-                onChange={() => handleSizeChange("all")}
+
+            <Col span={7}>
+              <Form.Item name="dateRange" style={{ margin: 0 }}>
+                <DatePicker.RangePicker
+                  showTime={{ format: "HH:mm" }}
+                  format="YYYY-MM-DD HH:mm"
+                  style={{ width: "100%", height: "36px" }}
+                />
+              </Form.Item>
+            </Col>
+
+            <Col style={{ alignSelf: "flex-start" }} span={2}>
+              <Col span={24}>
+                <p style={{ fontWeight: 600 }}>{t("size")}</p>
+              </Col>
+              <Col span={24}>
+                <CcheckBox
+                  className="custom-checkbox"
+                  checked={sizeCheckboxes.all}
+                  onChange={() => handleSizeChange("all")}
+                >
+                  {t("all")}
+                </CcheckBox>
+              </Col>
+            </Col>
+
+            <Col span={5}>
+              <Row gutter={[12, 4]}>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["20"]}
+                    onChange={() => handleSizeChange("20")}
+                  >
+                    {"20'"}
+                  </CcheckBox>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["20HC"]}
+                    onChange={() => handleSizeChange("20HC")}
+                  >
+                    {"20'HC"}
+                  </CcheckBox>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["45"]}
+                    onChange={() => handleSizeChange("45")}
+                  >
+                    {"45'"}
+                  </CcheckBox>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["40"]}
+                    onChange={() => handleSizeChange("40")}
+                  >
+                    {"40'"}
+                  </CcheckBox>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["40HC"]}
+                    onChange={() => handleSizeChange("40HC")}
+                  >
+                    {"40'HC"}
+                  </CcheckBox>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["48"]}
+                    onChange={() => handleSizeChange("48")}
+                  >
+                    {"48'"}
+                  </CcheckBox>
+                </Col>
+              </Row>
+            </Col>
+            <Col span={2}>
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                style={{
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  width: "100%",
+                }}
               >
-                {t("all")}
-              </CcheckBox>
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
             </Col>
-          </Col>
-
-          <Col span={5}>
-            <Row gutter={[12, 4]}>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["20"]}
-                  onChange={() => handleSizeChange("20")}
-                >
-                  {"20'"}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["20HC"]}
-                  onChange={() => handleSizeChange("20HC")}
-                >
-                  {"20'HC"}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["45"]}
-                  onChange={() => handleSizeChange("45")}
-                >
-                  {"45'"}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["40"]}
-                  onChange={() => handleSizeChange("40")}
-                >
-                  {"40'"}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["40HC"]}
-                  onChange={() => handleSizeChange("40HC")}
-                >
-                  {"40'HC"}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["48"]}
-                  onChange={() => handleSizeChange("48")}
-                >
-                  {"48'"}
-                </CcheckBox>
-              </Col>
-            </Row>
-          </Col>
-        </Row>
+          </Row>
+        </Form>
       }
       content2={
-        <Row gutter={[12, 12]}>
-          <Col span={24}>
-            <Cselect className="full" label={t("operator")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("changeType")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("cargoType")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("status")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("direction")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("F/E")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("loadUnload")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("domesticForeign")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("entryPlan")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("entryMethod")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("exitPlan")} />
-          </Col>
-          <Col span={24}>
-            <Cselect className="full" label={t("exitMethod")} />
-          </Col>
-        </Row>
+        <Form form={form} onFinish={onFinish}>
+          <Row gutter={[12, 12]}>
+            <Col span={24}>
+              <Form.Item name="operationCode" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("operator")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="loaiBienDong" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("changeType")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="cargoType" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("cargoType")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="cmStatus" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("status")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="containerClass" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("direction")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="status" style={{ margin: 0 }}>
+                <Cselect
+                  className="full"
+                  label={t("F/E")}
+                  allowClear
+                  options={[
+                    { label: "*", value: "" },
+                    { label: "Full", value: "F" },
+                    { label: "Empty", value: "E" },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="dongRut" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("loadUnload")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="isLocal" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("domesticForeign")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="cjModeCode" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("entryPlan")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="dMethodCode" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("entryMethod")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="cjModeOutCode" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("exitPlan")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="dMethodOutCode" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("exitMethod")} />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
       }
       content3={
         <>
