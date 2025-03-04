@@ -29,52 +29,36 @@ import CareaMultiSelect from "@/components/basicUI/CapiSelect/AreaMultiSelect";
 import CBlockMultiSelect from "@/components/basicUI/CapiSelect/BlockMultiSelect";
 import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
 import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMultiSelect";
+import { getYardInventoryStatistics } from "@/services/rp/api";
+import { toast } from "react-toastify";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
-export interface Detail {
-  oprCD: string; // Hãng khai thác
-  cntrNo: string; // Số ctn
-  size: string; // Kích cỡ
-  sizeIso: string; // Kích cỡ ISO
-  imVoy: string; // Chuyến nhập
-  exVoy: string; // Chuyến xuất
-  cntrClass: string; // Hướng
-  cntrStatus: string; // Trạng thái
-  fullEmpty: string; // F/E
-  solution: string; // Phương án
-  yardPosition: string; // Vị trí bãi
-  loadingPort: string; // Cảng xếp
-  dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích
-  imYardDate: Date; // Ngày nhập bãi
-  exYardDate: Date; // Ngày ra bãi
-  inGateDate: Date; // Ngày vào cổng
-  outGateDate: Date; // Ngày ra cổng
-  YardStorageDate: number; // Số ngày lưu bãi
-  cargoType: string; // Loại hàng
-  cargo: string; // Hàng hóa
-  weight: number; // Trọng lượng
-  vgm: boolean; // VGM
-  temperature: string; // Nhiệt độ
-  class: string; // Class
-  owner: string; // Chủ hàng
-  bookingNo: string; // Số booking
-  blNo: string; // Số vận đơn
-  sealNumber: string; // Số niêm chì
-  sealNumber1: string; // Số niêm chì 1
-  sealNumber2: string; // Số niêm chì 2
-  shellStatus: string; // Tình trạng vỏ
-  liquidationCustomDutiy: string; // Thanh lý hải quan
-  domesticOrForeign: string; // Hàng nội/ngoại
-  note: string; // Ghi chú
-  transferPort: string; // Cảng chuyển
-  deliveryPort: string; // Cảng giao nhận
-  commandNo: string; // Số lệnh
-  ventilation: string; // Thông gió
-  dvtVentilation: string; // ĐVT Thông gió
-  internalNote: string; // Ghi chú nội bộ
-  manufactureYear: string; // Năm sản xuất
-  unNo: string; // UNNO
-  declarationNum: string; // Số tờ khai
+interface FormValues {
+  blockArea: string,
+  operationCd: string,
+  contClass: string,
+  shipK: string,
+  carType: string,
+  contCond: string,
+  pod: string,
+  portCd: string,
+  dateTime: Date,
+  storageDay?: number,
+  // shipKey?: string,
+  block?: string[],
+  area?: string[],
+  transist?: string,
+  terminalCode?: string,
+  isoSizeType?: string[],
+  cargoType?: string[],
+  containerClass?: string,
+  operationCode?: string,
+  fe?: string,
+  cjModeCode?: string,
+  isLocal?: string,
+  contCondition?: string[],
+  portCode?: string,
+  fpod?: string,
 }
 
 function Detail() {
@@ -82,54 +66,212 @@ function Detail() {
   const gridRef = useRef<AgGridReact>(null);
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const t = useTranslations("YardInventoryStatistics_Detail");
-  const [rowData] = useState<Detail[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      oprCD: `OPR${String(index + 1).padStart(3, "0")}`, // Hãng khai thác
-      cntrNo: `CNTR${String(index + 1).padStart(3, "0")}`, // Số container
-      size: index % 2 === 0 ? "20FT" : "40FT", // Kích cỡ
-      sizeIso: index % 2 === 0 ? "22G1" : "45G1", // Kích cỡ ISO
-      imVoy: `IM${index + 1}`, // Chuyến nhập
-      exVoy: `EX${index + 1}`, // Chuyến xuất
-      cntrClass: "3", // Hướng
-      cntrStatus: "Active", // Trạng thái
-      fullEmpty: index % 2 === 0 ? "F" : "E", // F/E
-      solution: `Solution ${index + 1}`, // Phương án
-      yardPosition: `Yard A${index}`, // Vị trí bãi
-      loadingPort: `Port ${index + 1}`, // Cảng xếp
-      dischargePort: `Port ${index + 2}`, // Cảng dỡ
-      destinationPort: `Port ${index + 3}`, // Cảng đích
-      imYardDate: new Date(`2024-11-${30 - index}`), // Ngày nhập bãi
-      exYardDate: new Date(`2024-12-${index + 1}`), // Ngày ra bãi
-      inGateDate: new Date(`2024-11-${29 - index}`), // Ngày vào cổng
-      outGateDate: new Date(`2024-12-${index + 2}`), // Ngày ra cổng
-      YardStorageDate: 10 + index, // Số ngày lưu bãi
-      cargoType: "Dry", // Loại hàng
-      cargo: `Cargo ${index + 1}`, // Hàng hóa
-      weight: 1000 + index * 10, // Trọng lượng
-      vgm: index % 2 === 0, // VGM
-      temperature: "25°C", // Nhiệt độ
-      class: "A", // Class
-      owner: `Owner ${index + 1}`, // Chủ hàng
-      bookingNo: `BOOK${index + 1}`, // Số booking
-      blNo: `BL${index + 1}`, // Số vận đơn
-      sealNumber: `SEAL${index + 1}`, // Số niêm chì
-      sealNumber1: `SEAL1${index + 1}`, // Số niêm chì 1
-      sealNumber2: `SEAL2${index + 1}`, // Số niêm chì 2
-      shellStatus: "Good", // Tình trạng vỏ
-      liquidationCustomDutiy: "Yes", // Thanh lý hải quan
-      domesticOrForeign: index % 2 === 0 ? "Domestic" : "Foreign", // Hàng nội/ngoại
-      note: `Note ${index + 1}`, // Ghi chú
-      transferPort: `TransferPort ${index + 1}`, // Cảng chuyển
-      deliveryPort: `DeliveryPort ${index + 1}`, // Cảng giao nhận
-      commandNo: `CMD${index + 1}`, // Số lệnh
-      ventilation: "Open", // Thông gió
-      dvtVentilation: "Automatic", // ĐVT Thông gió
-      internalNote: `Internal Note ${index + 1}`, // Ghi chú nội bộ
-      manufactureYear: `20${10 + index}`, // Năm sản xuất
-      unNo: `UN${index + 1}`, // UNNO
-      declarationNum: `DECL${index + 1}`, // Số tờ khai
-    }))
-  );
+  const mes = useTranslations("HandleNotion");
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [form] = Form.useForm();
+
+  const fetchDataCus = async (
+    blockArea: string,
+    operationCd: string,
+    contClass: string,
+    shipK: string,
+    carType: string,
+    contCond: string,
+    pod: string,
+    portCd: string,
+    dateTime: Date,
+    storageDay?: number,
+    shipKey?: string,
+    block?: string[],
+    area?: string[],
+    transist?: string,
+    terminalCode?: string,
+    isoSizeType?: string[],
+    cargoType?: string[],
+    containerClass?: string,
+    operationCode?: string,
+    fe?: string,
+    cjModeCode?: string,
+    isLocal?: string,
+    contCondition?: string[],
+    portCode?: string,
+    fpod?: string,
+  ) => {
+    if (!shipKey) {
+      if (!toast.isActive("selectShipFirst")) {
+        toast.warning(mes("warning.selectShipFirst"), {
+          toastId: "selectShipFirst",
+        });
+      }
+      return;
+    }
+    try {
+      const searchFilter: any = [];
+      if (shipKey)
+        searchFilter.push({
+          key: "shipKey",
+          type: "ilike",
+          value: shipKey,
+        });
+      if (storageDay)
+        searchFilter.push({
+          key: "storageDay",
+          type: FilterOperationType.IContains,
+          value: storageDay,
+        });
+      if (block)
+        searchFilter.push({
+          key: "block",
+          type: FilterOperationType.IContains,
+          value: block,
+        });
+      if (area)
+        searchFilter.push({
+          key: "area",
+          type: FilterOperationType.IContains,
+          value: area,
+        });
+      if (transist)
+        searchFilter.push({
+          key: "transist",
+          type: FilterOperationType.IContains,
+          value: transist,
+        });
+      if (terminalCode)
+        searchFilter.push({
+          key: "terminalCode",
+          type: FilterOperationType.IContains,
+          value: terminalCode,
+        });
+      if (isoSizeType)
+        searchFilter.push({
+          key: "isoSizeType",
+          type: FilterOperationType.IContains,
+          value: isoSizeType,
+        });
+      if (cargoType)
+        searchFilter.push({
+          key: "cargoType",
+          type: FilterOperationType.IContains,
+          value: cargoType,
+        });
+      if (containerClass)
+        searchFilter.push({
+          key: "containerClass",
+          type: FilterOperationType.IContains,
+          value: containerClass,
+        });
+      if (operationCode)
+        searchFilter.push({
+          key: "operationCode",
+          type: FilterOperationType.IContains,
+          value: operationCode,
+        });
+      if (fe)
+        searchFilter.push({
+          key: "fe",
+          type: FilterOperationType.IContains,
+          value: fe,
+        });
+      if (cjModeCode)
+        searchFilter.push({
+          key: "cjModeCode",
+          type: FilterOperationType.IContains,
+          value: cjModeCode,
+        });
+      if (isLocal)
+        searchFilter.push({
+          key: "isLocal",
+          type: FilterOperationType.IContains,
+          value: isLocal,
+        });
+      if (contCondition)
+        searchFilter.push({
+          key: "contCondition",
+          type: FilterOperationType.IContains,
+          value: contCondition,
+        });
+      if (portCode)
+        searchFilter.push({
+          key: "portCode",
+          type: FilterOperationType.IContains,
+          value: portCode,
+        });
+      if (fpod)
+        searchFilter.push({
+          key: "fpod",
+          type: FilterOperationType.IContains,
+          value: fpod,
+        });
+      const res = await getYardInventoryStatistics(
+        searchFilter,
+        blockArea,
+        operationCd,
+        contClass,
+        shipK,
+        carType,
+        contCond,
+        pod,
+        portCd,
+        dateTime,
+      );
+      const allData = res.data.data; // Retrieve all data
+      setRowData(allData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+
+  const onFinish = (values: FormValues) => {
+    const blockArea = form.getFieldValue("blockArea");
+    const operationCd = form.getFieldValue("operationCd");
+    const contClass = form.getFieldValue("contClass");
+    const shipK = form.getFieldValue("shipK");
+    const carType = form.getFieldValue("carType");
+    const contCond = form.getFieldValue("contCond");
+    const pod = form.getFieldValue("pod");
+    const portCd = form.getFieldValue("portCd");
+    const dateTime = form.getFieldValue("dateTime");
+    const shipKey = form.getFieldValue("shipKey");
+
+    fetchDataCus(
+      blockArea,
+      operationCd,
+      contClass,
+      shipK,
+      carType,
+      contCond,
+      pod,
+      portCd,
+      dateTime,
+      values.storageDay,
+      shipKey,
+      values.block,
+      values.area,
+      values.transist,
+      values.terminalCode,
+      values.isoSizeType,
+      values.cargoType,
+      values.containerClass,
+      values.operationCode,
+      values.fe,
+      values.cjModeCode,
+      values.isLocal,
+      values.contCondition,
+      values.portCode,
+      values.fpod,
+    );
+  };
+
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -256,7 +398,10 @@ function Detail() {
               className=""
             >
               {/* Select */}
-              <Form>
+              <Form
+                form={form}
+                onFinish={onFinish}
+              >
                 <div style={{ marginBottom: "-1px" }} className="">
                   {/* Select */}
                   <Row
@@ -641,7 +786,7 @@ function Detail() {
                 // onCellValueChanged={onCellValueChanged}
                 gridRef={gridRef}
                 maxRowsVisible={12}
-                // columnFlex={1}
+              // columnFlex={1}
               />
             </div>
           </>
