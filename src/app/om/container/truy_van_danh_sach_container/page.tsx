@@ -227,7 +227,7 @@ const ContainerListQuery: React.FC = () => {
     console.log("value", values.localSztp);
     const isoSztp = values.isoSztp;
     const localSztp = values.localSztp;
-    const shipKeyFromForm = form.getFieldValue("f");
+    const shipKeyFromForm = form.getFieldValue("shipKey");
 
     fetchDataCus(
       shipKeyFromForm,
