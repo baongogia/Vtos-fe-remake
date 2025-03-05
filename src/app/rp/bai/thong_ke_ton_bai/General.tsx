@@ -5,7 +5,7 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import "./index.scss";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +32,10 @@ import {
 import CustomPinnedRowRenderer from "../../thiet_bi/san_luong_co_gioi/CustomPinnedRowRenderer";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
-// import { SetFilterModule } from "@ag-grid-enterprise/set-filter";
+import { toast } from "react-toastify";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { getYardInventoryStatisticsTotal } from "@/services/rp/api";
+
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   ColumnsToolPanelModule,
@@ -80,46 +83,348 @@ export interface General {
   totalTEUS: number;
 }
 
+interface FormValues {
+  shipKeyFromForm?: string;
+  blockArea: string,
+  operationCd: string,
+  contClass: string,
+  shipK: string,
+  carType: string,
+  contCond: string,
+  pod: string,
+  portCd: string,
+  dateTime: Date,
+  storageDay?: number,
+  shipKey?: string,
+  block?: string[],
+  area?: string[],
+  transist?: string,
+  terminalCode?: string,
+  isoSizeType?: string[],
+  cargoType?: string[],
+  containerClass?: string,
+  operationCode?: string,
+  fe?: string,
+  cjModeCode?: string,
+  isLocal?: string,
+  contCondition?: string[],
+  portCode?: string,
+  fpod?: string,
+}
+
 function General() {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("YardInventoryStatistics_General");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
-  const [rowData] = useState<General[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      blockArea: `Block ${String.fromCharCode(65 + (index % 26))}`, // A-Z lặp lại
-      oprID: `OPR${100 + index}`,
-      class: `Class ${index + 1}`,
-      shipVoy: `Voy${String(index).padStart(3, "0")}`,
-      cargoType: index % 2 === 0 ? "Dry" : "Reefer",
-      cntrStatus: index % 2 === 0 ? "Loaded" : "Empty",
-      pod: index % 2 === 0 ? "HCM" : "VND",
-      portcd: index % 2 === 0 ? "SGN" : "HAN",
+  const mes = useTranslations("HandleNotion");
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [form] = Form.useForm();
+  // const { formData } = useFormContext();
 
-      size20: Math.floor(Math.random() * 50),
-      size40: Math.floor(Math.random() * 30),
-      size45: Math.floor(Math.random() * 10),
+  // const fetchDataCus = async (
+  //   searchFilter: any[],
+  //   blockArea: string,
+  //   operationCd: string,
+  //   contClass: string,
+  //   shipK: string,
+  //   carType: string,
+  //   contCond: string,
+  //   pod: string,
+  //   portCd: string,
+  //   dateTime: Date,
+  //   storageDay?: number,
+  //   shipKey?: string,
+  //   block?: string[],
+  //   area?: string[],
+  //   transist?: string,
+  //   terminalCode?: string,
+  //   isoSizeType?: string[],
+  //   cargoType?: string[],
+  //   containerClass?: string,
+  //   operationCode?: string,
+  //   fe?: string,
+  //   cjModeCode?: string,
+  //   isLocal?: string,
+  //   contCondition?: string[],
+  //   portCode?: string,
+  //   fpod?: string,
+  // ) => {
+  //   // if (!shipKey) {
+  //   //   if (!toast.isActive("selectShipFirst")) {
+  //   //     toast.warning(mes("warning.selectShipFirst"), {
+  //   //       toastId: "selectShipFirst",
+  //   //     });
+  //   //   }
+  //   //   return;
+  //   // }
+  //   if (!searchFilter.some((f) => f.key === "shipKey")) {
+  //     if (!toast.isActive("selectShipFirst")) {
+  //       toast.warning(mes("warning.selectShipFirst"), {
+  //         toastId: "selectShipFirst",
+  //       });
+  //     }
+  //     return;
+  //   }
+  //   try {
+  //     const searchFilter: any = [];
+  //     if (shipKey)
+  //       searchFilter.push({
+  //         key: "shipKey",
+  //         type: "ilike",
+  //         value: shipKey,
+  //       });
+  //     if (storageDay)
+  //       searchFilter.push({
+  //         key: "storageDay",
+  //         type: FilterOperationType.IContains,
+  //         value: storageDay,
+  //       });
+  //     if (block)
+  //       searchFilter.push({
+  //         key: "block",
+  //         type: FilterOperationType.IContains,
+  //         value: block,
+  //       });
+  //     if (area)
+  //       searchFilter.push({
+  //         key: "area",
+  //         type: FilterOperationType.IContains,
+  //         value: area,
+  //       });
+  //     if (transist)
+  //       searchFilter.push({
+  //         key: "transist",
+  //         type: FilterOperationType.IContains,
+  //         value: transist,
+  //       });
+  //     if (terminalCode)
+  //       searchFilter.push({
+  //         key: "terminalCode",
+  //         type: FilterOperationType.IContains,
+  //         value: terminalCode,
+  //       });
+  //     if (isoSizeType)
+  //       searchFilter.push({
+  //         key: "isoSizeType",
+  //         type: FilterOperationType.IContains,
+  //         value: isoSizeType,
+  //       });
+  //     if (cargoType)
+  //       searchFilter.push({
+  //         key: "cargoType",
+  //         type: FilterOperationType.IContains,
+  //         value: cargoType,
+  //       });
+  //     if (containerClass)
+  //       searchFilter.push({
+  //         key: "containerClass",
+  //         type: FilterOperationType.IContains,
+  //         value: containerClass,
+  //       });
+  //     if (operationCode)
+  //       searchFilter.push({
+  //         key: "operationCode",
+  //         type: FilterOperationType.IContains,
+  //         value: operationCode,
+  //       });
+  //     if (fe)
+  //       searchFilter.push({
+  //         key: "fe",
+  //         type: FilterOperationType.IContains,
+  //         value: fe,
+  //       });
+  //     if (cjModeCode)
+  //       searchFilter.push({
+  //         key: "cjModeCode",
+  //         type: FilterOperationType.IContains,
+  //         value: cjModeCode,
+  //       });
+  //     if (isLocal)
+  //       searchFilter.push({
+  //         key: "isLocal",
+  //         type: FilterOperationType.IContains,
+  //         value: isLocal,
+  //       });
+  //     if (contCondition)
+  //       searchFilter.push({
+  //         key: "contCondition",
+  //         type: FilterOperationType.IContains,
+  //         value: contCondition,
+  //       });
+  //     if (portCode)
+  //       searchFilter.push({
+  //         key: "portCode",
+  //         type: FilterOperationType.IContains,
+  //         value: portCode,
+  //       });
+  //     if (fpod)
+  //       searchFilter.push({
+  //         key: "fpod",
+  //         type: FilterOperationType.IContains,
+  //         value: fpod,
+  //       });
+  //     const res = await getYardInventoryStatisticsTotal(
+  //       searchFilter,
+  //       blockArea,
+  //       operationCd,
+  //       contClass,
+  //       shipK,
+  //       carType,
+  //       contCond,
+  //       pod,
+  //       portCd,
+  //       dateTime,
+  //     );
+  //     const allData = res.data.data; // Retrieve all data
+  //     setRowData(allData);
+  //   } catch (error: any) {
+  //     toast.error(error.response.data);
+  //   }
+  // };
 
-      f20: Math.floor(Math.random() * 50),
-      f40: Math.floor(Math.random() * 30),
-      f20rf: Math.floor(Math.random() * 10),
-      f40rf: Math.floor(Math.random() * 10),
+  const fetchDataCus = async (
+    searchFilter: any[],
+    blockArea: string,
+      operationCd: string,
+      contClass: string,
+      shipK: string,
+      carType: string,
+      contCond: string,
+      pod: string,
+      portCd: string,
+      dateTime: Date,
+      storageDay?: number,
+      shipKey?: string,
+      block?: string[],
+      area?: string[],
+      transist?: string,
+      terminalCode?: string,
+      isoSizeType?: string[],
+      cargoType?: string[],
+      containerClass?: string,
+      operationCode?: string,
+      fe?: string,
+      cjModeCode?: string,
+      isLocal?: string,
+      contCondition?: string[],
+      portCode?: string,
+      fpod?: string
+  ) => {
+    if (!searchFilter.some((f: any) => f.key === "shipKey")) {
+      if (!toast.isActive("selectShipFirst")) {
+        toast.warning(mes("warning.selectShipFirst"), {
+          toastId: "selectShipFirst",
+        });
+      }
+      return;
+    }
+  
+    try {
+      // const searchFilter: any = [];
+        // if (shipKeyFromForm)
+        //   searchFilter.push({
+        //     key: "shipKey",
+        //     type: "ilike",
+        //     value: shipKeyFromForm,
+        //   });
+        // const values = form.getFieldsValue() as FormValues;
+    // const shipKey = values.shipKey;
+      const res = await getYardInventoryStatisticsTotal(
+        searchFilter,
+        blockArea,
+        operationCd,
+        contClass,
+        shipK,
+        carType,
+        contCond,
+        pod,
+        portCd,
+        dateTime,
+        storageDay || 0,
+        shipKey || "",
+        block || [],
+        area || [],
+        transist || "",
+        terminalCode || "",
+        isoSizeType || [],
+        cargoType || [],
+        containerClass || "",
+        operationCode || "",
+        fe || "",
+        cjModeCode || "",
+        isLocal || "",
+        contCondition || [],
+        portCode || "",
+        fpod || "",
+      );
+      setRowData(res.data.data);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching data");
+    }
+  };
 
-      e20: Math.floor(Math.random() * 20),
-      e40: Math.floor(Math.random() * 15),
-      e20rf: Math.floor(Math.random() * 5),
-      e40rf: Math.floor(Math.random() * 5),
+  const [shipKey, setShipKey] = useState<string | undefined>(undefined);
 
-      fullTotalBOX: Math.floor(Math.random() * 100),
-      fullTotalTEUS: Math.floor(Math.random() * 200),
+useEffect(() => {
+  // const values = form.getFieldsValue() as FormValues;
+  const currentShipKey = form.getFieldValue("shipKey");
 
-      emptyTotalBOX: Math.floor(Math.random() * 50),
-      emptyTotalTEUS: Math.floor(Math.random() * 100),
+  if (!currentShipKey) {
+    console.log("🚨 shipKey is not available yet");
+    return;
+  }
 
-      totalBOX: Math.floor(Math.random() * 50),
-      totalTEUS: Math.floor(Math.random() * 100),
-    }))
+  setShipKey(currentShipKey);
+}, [form]); // 👈 Theo dõi form để cập nhật shipKey
+
+useEffect(() => {
+  if (!shipKey) return;
+
+  const values = form.getFieldsValue() as FormValues;
+  const dateTime = values.dateTime;
+
+  console.log("🚀 shipKey updated:", shipKey);
+  console.log("🚀 Calling fetchDataCus");
+
+  const searchFilter = Object.entries(values)
+    .filter(([, value]) => value !== undefined && value !== "")
+    .map(([key, value]) => ({ key, type: FilterOperationType.IContains, value }));
+
+  if (shipKey) {
+    searchFilter.push({ key: "shipKey", type: FilterOperationType.Like, value: shipKey });
+  }
+
+  fetchDataCus(
+    searchFilter,
+    values.blockArea,
+    values.operationCd,
+    values.contClass,
+    values.shipK,
+    values.carType,
+    values.contCond,
+    values.pod,
+    values.portCd,
+    dateTime,
+    values.storageDay,
+    shipKey,
+    values.block,
+    values.area,
+    values.transist,
+    values.terminalCode,
+    values.isoSizeType,
+    values.cargoType,
+    values.containerClass,
+    values.operationCode,
+    values.fe,
+    values.cjModeCode,
+    values.isLocal,
+    values.contCondition,
+    values.portCode,
+    values.fpod,
   );
+}, [shipKey]); // 👈 Chạy lại khi shipKey thay đổi
+
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -751,7 +1056,7 @@ function General() {
                     pinnedBottomRowData={pinnedBottomRowData}
                     sideBar={sideBar}
                     getRowStyle={getRowStyle}
-                    // columnFlex={1}
+                  // columnFlex={1}
                   />
                 </div>
               </>
