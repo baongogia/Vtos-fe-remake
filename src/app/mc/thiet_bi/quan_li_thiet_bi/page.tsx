@@ -1,9 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { Col, Row } from "antd";
 import React, {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -14,28 +14,8 @@ import { AgGridReact } from "@ag-grid-community/react";
 import "./index.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { ColDef } from "@ag-grid-community/core";
-import { getTruck } from "@/services/mc/api";
-
-interface TractorTruck {
-  tractorTruckID: string;
-  tractorTruckIDName: string;
-  status: boolean;
-}
-interface Wharf {
-  wharfID: string;
-  wharfName: string;
-  status: boolean;
-}
-interface Jetty {
-  jettyID: string;
-  jettyName: string;
-  status: boolean;
-}
-interface Gate {
-  gateID: string;
-  gateName: string;
-  status: boolean;
-}
+import { getEquQuay, getEquYard, getTruck } from "@/services/mc/api";
+import { toast } from "react-toastify";
 
 function EquipmentAllocation1() {
   const t = useTranslations("EquipmentAllocation1");
@@ -44,47 +24,26 @@ function EquipmentAllocation1() {
   const jettyGridRef = useRef<AgGridReact>(null);
   const gateGridRef = useRef<AgGridReact>(null);
   const [selectedDeviceName, setSelectedDeviceName] = useState("***");
-  const [tractorTruckData, setTractorTruckData] = useState<TractorTruck[]>([]);
+  const [rowDataTruck, setRowDataTruck] = useState<any[]>([]);
+  const [rowDataEquYard, setRowDataEquYard] = useState<any[]>([]);
+  const [rowDataEquQuay, setRowDataEquQuay] = useState<any[]>([]);
 
-  const wharfData: Wharf[] = [
-    { wharfID: "W1", wharfName: "Wharf A", status: true },
-    { wharfID: "W2", wharfName: "Wharf B", status: false },
-    { wharfID: "W1", wharfName: "Wharf A", status: true },
-    { wharfID: "W2", wharfName: "Wharf B", status: false },
-    { wharfID: "W1", wharfName: "Wharf A", status: true },
-    { wharfID: "W2", wharfName: "Wharf B", status: false },
-    { wharfID: "W1", wharfName: "Wharf A", status: true },
-  ];
-  const jettyData: Jetty[] = [
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-    { jettyID: "J2", jettyName: "Jetty B", status: false },
-    { jettyID: "J1", jettyName: "Jetty A", status: true },
-  ];
-  const gateData: Gate[] = [
-    { gateID: "G1", gateName: "Gate A", status: false },
-    { gateID: "G2", gateName: "Gate B", status: true },
-    { gateID: "G1", gateName: "Gate A", status: false },
-    { gateID: "G2", gateName: "Gate B", status: true },
-    { gateID: "G1", gateName: "Gate A", status: false },
-    { gateID: "G2", gateName: "Gate B", status: true },
-  ];
-
-  const fetchData = useCallback(async (): Promise<void> => {
+  const fetchData = async () => {
     try {
       const truckData = await getTruck();
-      setTractorTruckData(truckData.data);
-    } catch (e) {
-      console.log(e);
+      setRowDataTruck(truckData.data);
+      const equYardData = await getEquYard();
+      setRowDataEquYard(equYardData.data);
+      const equQuayData = await getEquQuay();
+      setRowDataEquQuay(equQuayData.data);
+    } catch (error: any) {
+      toast.error(error.response.data);
     }
-  }, [setTractorTruckData]);
+  };
 
   useEffect(() => {
     fetchData();
-  }, [fetchData]);
+  }, []);
 
   // Hàm thay đổi `selectedDeviceName` khi chọn thiết bị từ bảng
   const onSelectionChanged = (
@@ -100,16 +59,7 @@ function EquipmentAllocation1() {
 
   const tractorTruckColumnDefs: ColDef[] = useMemo(
     () => [
-      {
-        headerName: t("tractorTruckID"),
-        field: "equNo",
-        editable: false,
-      },
-      {
-        headerName: t("tractorTruckIDName"),
-        field: "tractorTruckIDName",
-        editable: false,
-      },
+      { headerName: t("equName"), field: "equNo", editable: false, },
       { headerName: t("status"), field: "status" },
     ],
     [t]
@@ -117,12 +67,7 @@ function EquipmentAllocation1() {
 
   const wharfColumnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("wharfID"), field: "wharfID", editable: false },
-      {
-        headerName: t("wharfName"),
-        field: "wharfName",
-        editable: false,
-      },
+      { headerName: t("equName"), field: "equNo", editable: false },
       { headerName: t("status"), field: "status" },
     ],
     [t]
@@ -130,12 +75,7 @@ function EquipmentAllocation1() {
 
   const jettyColumnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("jettyID"), field: "jettyID", editable: false },
-      {
-        headerName: t("jettyName"),
-        field: "jettyName",
-        editable: false,
-      },
+      { headerName: t("equName"), field: "equNo", editable: false },
       { headerName: t("status"), field: "status" },
     ],
     [t]
@@ -143,12 +83,7 @@ function EquipmentAllocation1() {
 
   const gateColumnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("gateID"), field: "gateID", editable: false },
-      {
-        headerName: t("gateName"),
-        field: "gateName",
-        editable: false,
-      },
+      { headerName: t("equName"), field: "equNo", editable: false },
       { headerName: t("status"), field: "status" },
     ],
     [t]
@@ -208,52 +143,56 @@ function EquipmentAllocation1() {
           <Col span={12}>
             <h2 className="titleD">{t("tractorTruckTitle")}</h2>
             <AgGridComponent
-              rowData={tractorTruckData}
+              rowData={rowDataTruck}
               columnDefs={tractorTruckColumnDefs}
               gridRef={tractorTruckGridRef}
-              maxRowsVisible={7}
+              maxRowsVisible={3}
               columnFlex={1}
+              rowSelection="single"
               onSelectionChanged={() =>
-                onSelectionChanged(tractorTruckGridRef, "tractorTruckIDName")
+                onSelectionChanged(tractorTruckGridRef, "equNo")
               }
             />
           </Col>
           <Col span={12}>
             <h2 className="titleD">{t("wharfTitle")}</h2>
             <AgGridComponent
-              rowData={wharfData}
+              rowData={rowDataEquYard}
               columnDefs={wharfColumnDefs}
               gridRef={wharfGridRef}
-              maxRowsVisible={7}
+              maxRowsVisible={3}
               columnFlex={1}
+              rowSelection="single"
               onSelectionChanged={() =>
-                onSelectionChanged(wharfGridRef, "wharfName")
+                onSelectionChanged(wharfGridRef, "equNo")
               }
             />
           </Col>
           <Col span={12}>
             <h2 className="titleD">{t("jettyTitle")}</h2>
             <AgGridComponent
-              rowData={jettyData}
+              rowData={rowDataEquQuay}
               columnDefs={jettyColumnDefs}
               gridRef={jettyGridRef}
-              maxRowsVisible={6}
+              maxRowsVisible={3}
               columnFlex={1}
+              rowSelection="single"
               onSelectionChanged={() =>
-                onSelectionChanged(jettyGridRef, "jettyName")
+                onSelectionChanged(jettyGridRef, "equNo")
               }
             />
           </Col>
           <Col span={12}>
             <h2 className="titleD">{t("gateTitle")}</h2>
             <AgGridComponent
-              rowData={gateData}
+              rowData={rowDataEquQuay}
               columnDefs={gateColumnDefs}
               gridRef={gateGridRef}
-              maxRowsVisible={6}
+              maxRowsVisible={3}
               columnFlex={1}
+              rowSelection="single"
               onSelectionChanged={() =>
-                onSelectionChanged(gateGridRef, "gateName")
+                onSelectionChanged(gateGridRef, "gateNo")
               }
             />
           </Col>

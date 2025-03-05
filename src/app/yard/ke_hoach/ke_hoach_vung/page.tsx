@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import { Form, Col, TabsProps, Tabs, Button, Row } from "antd"; // Import Modal và InputNumber từ Ant Design
@@ -16,7 +16,7 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
-import { getSettingList } from "@/services/yard/api";
+import { deleteSetting, getSettingList } from "@/services/yard/api";
 import CVesselSelect from "@/components/basicUI/CapiSelect/VesselSelect";
 import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect";
 import CVesselVoySelect from "@/components/basicUI/CapiSelect/VesselVoySelect";
@@ -31,7 +31,8 @@ interface FormValues {
 }
 
 const RegionalPlan: React.FC = () => {
-  const t = useTranslations("RegionalPlan"); // Use translations for ContainerStatus
+  const t = useTranslations("RegionalPlan");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
@@ -114,7 +115,7 @@ const RegionalPlan: React.FC = () => {
     {
       key: "2",
       label: t("areaList"),
-      children: <AreaList code={selectCode}/>,
+      children: <AreaList shipData={ship}/>,
     },
   ];
 
@@ -138,6 +139,40 @@ const RegionalPlan: React.FC = () => {
     console.log("selectCode", selectCode);
     
   };
+
+  const deleteRow = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
+
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            // Xóa thông qua API nếu có id
+            await deleteSetting(data.id);
+            fetchDataCus();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex(
+            (row) => row.classCode === data.classCode
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+        }
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      toast.warning(mes("warning.noRowsSelected"));
+    }
+  }, [rowData, mes]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -247,7 +282,7 @@ const RegionalPlan: React.FC = () => {
                 <ActionButtons
                   onAdd={() => console.log("Add")}
                   onSave={() => console.log("Save")}
-                  onDelete={() => console.log("Delete")}
+                  onDelete={deleteRow}
                 />
               </div>
             </div>

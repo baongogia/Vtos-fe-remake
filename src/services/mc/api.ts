@@ -250,3 +250,23 @@ export const getGateJob = (
 export const getTruck = () => {
   return api.get(`/v1/mc/truck`);
 };
+
+export const getEquQuay = () => {
+  return api.get(`/v1/mc/equ-quay`);
+};
+
+export const getEquYard = () => {
+  return api.get(`/v1/mc/equ-yard`);
+};
+
+// Xac nhan lenh dich vu
+export const getConfirmService = (fromDate: string, toDate: string) => {
+  let url = `/v1/mc/complete-ssr?`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};

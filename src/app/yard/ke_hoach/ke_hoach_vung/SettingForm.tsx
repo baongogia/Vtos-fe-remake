@@ -27,6 +27,7 @@ interface ShipData {
   fPod: string;
   typeCD: string;
   cargoType: string;
+  dmgCond: string;
 }
 
 interface ShipDataProps {
@@ -39,7 +40,6 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
   const [voyOptions, setVoyOptions] = useState<
     { value: string; label: string }[]
   >([]);
-
   const [valueSelect, setValueSelect] = useState("");
 
   const fetchVesselOptions = async () => {
@@ -77,8 +77,12 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         fPod: values.fPod,
         typeCD: values.typeCD,
         cargoType: values.cargoType,
+        dmgCond: shipData.dmgCond,
+        // ...values
       };
-  
+
+      console.log(payload);
+      
       await createSetting(payload);
       toast.success(`Tạo mới vùng phụ ${values.block} thành công!`);
   
@@ -87,6 +91,8 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
   
     } catch (error: any) {
       console.error("Chi tiết lỗi:", error);
+      console.log("Lỗi chi tiết:", error.response?.status, error.response?.data);
+
   
       let errorMessage = "Lỗi không xác định khi lưu vùng phụ";
       if (error.response?.data) {
@@ -101,8 +107,6 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
     }
   };
   
-  
-
   useEffect(() => {
     fetchVesselOptions();
   }, []);
