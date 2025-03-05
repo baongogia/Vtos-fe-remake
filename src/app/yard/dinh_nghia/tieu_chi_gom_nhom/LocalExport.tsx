@@ -5,12 +5,13 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import React, { useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import { getGroupingCriteria } from "@/services/yard/api";
+import { getGroupingCriteria, updateGroupFactor } from "@/services/yard/api";
 import "./style.scss";
+import { toast } from "react-toastify";
 
 type GroupingCriteriaItem = {
   gfName: string;
-  priority?: number | null;
+  priority: number | null;
   chkMandatory: boolean;
   selected?: boolean;
 };
@@ -23,12 +24,23 @@ type ApiItem = {
 export default function LocalExport() {
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("GroupingCriteria");
-
   const [fullContData, setFullContData] = useState<GroupingCriteriaItem[]>([]);
   const [emptyContData, setEmptyContData] = useState<GroupingCriteriaItem[]>(
     []
   );
+  const [selectedRows, setSelectedRows] = useState<{ [key: string]: boolean }>(
+    {}
+  );
 
+  useEffect(() => {
+    const initialSelectedRows: { [key: string]: boolean } = {};
+    fullContData.forEach((item) => {
+      initialSelectedRows[item.gfName] =
+        item.priority !== null || item.chkMandatory;
+    });
+    setSelectedRows(initialSelectedRows);
+  }, [fullContData]);
+  // Lấy dữ liệu từ API
   useEffect(() => {
     const criteriaMapping: { [key: string]: string } = {
       SZ: "Container Size",
@@ -70,7 +82,7 @@ export default function LocalExport() {
           allData.map(
             (item: {
               gfName: string;
-              priority?: number;
+              priority: number;
               chkMandatory: string;
             }) => [
               item.gfName,
@@ -103,27 +115,32 @@ export default function LocalExport() {
     fetchData(true, fullCriteria, setFullContData);
     fetchData(false, emptyCriteria, setEmptyContData);
   }, []);
+  // Xử lý sự kiện thay đổi checkbox
+  const handleCheckboxChange = (gfName: string) => {
+    setSelectedRows((prev) => ({
+      ...prev,
+      [gfName]: !prev[gfName],
+    }));
 
-  const handleCheckboxChange = (params: any) => {
-    const updatedData = fullContData.map((item) => {
-      if (item.gfName === params.data.gfName) {
-        return { ...item, selected: !item.selected };
-      }
-      return item;
-    });
-
-    setFullContData(updatedData);
+    // Cập nhật dữ liệu bảng để phản ánh trạng thái disable
+    setFullContData((prevData) =>
+      prevData.map((item) =>
+        item.gfName === gfName
+          ? {
+              ...item,
+              priority: !selectedRows[gfName] ? item.priority ?? 1 : null,
+              chkMandatory: !selectedRows[gfName] ? true : false,
+            }
+          : item
+      )
+    );
 
     setTimeout(() => {
       gridRef.current?.api.refreshCells({
-        rowNodes: [params.node],
-        columns: ["priority", "chkMandatory"],
         force: true,
       });
-      gridRef.current?.api.redrawRows({ rowNodes: [params.node] });
     }, 0);
   };
-
   // Cấu hình cột
   const columnDefs = [
     {
@@ -132,7 +149,6 @@ export default function LocalExport() {
       flex: 1,
       cellRendererFramework: (params: any) => (
         <div
-          onMouseDown={() => handleCheckboxChange(params)}
           style={{
             display: "flex",
             justifyContent: "center",
@@ -143,12 +159,11 @@ export default function LocalExport() {
           <input
             title="selected"
             type="checkbox"
-            checked={params.data.selected}
-            readOnly
+            checked={params.data.selected || false}
+            onChange={() => handleCheckboxChange(params)}
           />
         </div>
       ),
-
       cellStyle: {
         display: "flex",
         justifyContent: "center",
@@ -167,7 +182,7 @@ export default function LocalExport() {
       field: "priority",
       sortable: true,
       flex: 2,
-      editable: false,
+      editable: true,
       cellStyle: (params: any) => ({
         display: "flex",
         justifyContent: "center",
@@ -190,33 +205,66 @@ export default function LocalExport() {
       }),
     },
   ];
+  // Xử lý sự kiện thay đổi giá trị của cell
+  const handleCellValueChanged = async (event: any) => {
+    const updatedRow = { ...event.data };
+    const previousRow = event.oldValue;
+    // When change
+    const hasOtherChanges =
+      event.colDef.field !== "selected" &&
+      previousRow !== updatedRow[event.colDef.field];
 
-  const handleCellValueChanged = (event: any) => {
-    const updatedRow = event.data;
-    const updatedData = [...fullContData];
-
+    // Cập nhật giá trị priority
     if (event.colDef.field === "chkMandatory") {
       if (updatedRow.chkMandatory) {
-        const currentPriorities = updatedData
-          .map((item) => item.priority)
-          .filter((priority) => priority !== null) as number[];
+        const currentPriorities = fullContData
+          .map((item) => Number(item.priority))
+          .filter((priority) => !isNaN(priority));
 
-        const nextPriority =
-          currentPriorities.length > 0 ? Math.max(...currentPriorities) + 1 : 1;
+        const maxPriority = currentPriorities.length
+          ? Math.max(...currentPriorities)
+          : 0;
 
-        updatedRow.priority = nextPriority;
+        updatedRow.priority = (maxPriority + 1).toString();
       } else {
-        updatedRow.priority = null;
+        updatedRow.priority = "";
       }
-
-      setFullContData([...updatedData]);
     }
+    setFullContData((prevData) =>
+      prevData.map((item) =>
+        item.gfName === updatedRow.gfName
+          ? { ...item, priority: updatedRow.priority }
+          : item
+      )
+    );
+    // Update row
+    if (hasOtherChanges) {
+      try {
+        const feValue = fullContData.some(
+          (item) => item.gfName === updatedRow.gfName
+        )
+          ? "F"
+          : "E";
+        const payload = {
+          ixCD: "3",
+          fe: feValue,
+          gfName: updatedRow.gfName,
+          priority: updatedRow.priority.toString(),
+          mandatory: updatedRow.chkMandatory,
+          cyType: "C",
+        };
+        await updateGroupFactor([payload]);
 
-    console.log("Updated Row Data:", updatedRow);
+        toast.success("Row updated successfully!");
+      } catch (error: any) {
+        toast.error(error.response?.data?.message);
+      }
+    }
   };
+
   return (
     <>
-      <div style={{ display: "flex", gap: 12 }} className="">
+      <div style={{ display: "flex", gap: 12 }}>
         <div
           className="ag-theme-alpine"
           style={{ width: "50%", position: "relative" }}
@@ -238,11 +286,12 @@ export default function LocalExport() {
           style={{ width: "50%", position: "relative" }}
         >
           <div className="custom-header">{t("empty_container")}</div>
-          <div style={{ paddingTop: 35 }} className="">
+          <div style={{ paddingTop: 35 }}>
             <AgGridComponent
               gridRef={gridRef}
               rowData={emptyContData}
               columnDefs={columnDefs}
+              onCellValueChanged={handleCellValueChanged}
               maxRowsVisible={12}
               rownumber={false}
             />

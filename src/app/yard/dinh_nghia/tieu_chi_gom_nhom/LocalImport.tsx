@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -5,7 +6,8 @@ import Cbutton from "@/components/basicUI/Cbutton";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import "./style.scss";
-import { getGroupingCriteria } from "@/services/yard/api";
+import { getGroupingCriteria, updateGroupFactor } from "@/services/yard/api";
+import { toast } from "react-toastify";
 
 type GroupingCriteriaItem = {
   gfName: string;
@@ -25,6 +27,9 @@ export default function LocalImport() {
   const [fullContData, setFullContData] = useState<GroupingCriteriaItem[]>([]);
   const [emptyContData, setEmptyContData] = useState<GroupingCriteriaItem[]>(
     []
+  );
+  const [selectedRows, setSelectedRows] = useState<{ [key: string]: boolean }>(
+    {}
   );
 
   useEffect(() => {
@@ -84,7 +89,7 @@ export default function LocalImport() {
           allData.map(
             (item: {
               gfName: string;
-              priority?: number;
+              priority: number;
               chkMandatory: string;
             }) => [
               item.gfName,
@@ -104,6 +109,7 @@ export default function LocalImport() {
               criteriaMapping[gfName as keyof typeof criteriaMapping] || gfName,
             priority: apiItem?.priority ?? null,
             chkMandatory: apiItem?.required ?? false,
+            selected: apiItem?.required ?? false,
           };
         });
 
@@ -117,12 +123,65 @@ export default function LocalImport() {
     fetchData(false, emptyCriteria, setEmptyContData);
   }, []);
 
+  // Xử lý sự kiện thay đổi checkbox
+  const handleCheckboxChange = (gfName: string) => {
+    setSelectedRows((prev) => ({
+      ...prev,
+      [gfName]: !prev[gfName],
+    }));
+
+    // Cập nhật dữ liệu bảng để phản ánh trạng thái disable
+    setFullContData((prevData) =>
+      prevData.map((item) =>
+        item.gfName === gfName
+          ? {
+              ...item,
+              priority: !selectedRows[gfName] ? item.priority ?? 1 : null,
+              chkMandatory: !selectedRows[gfName] ? true : false,
+            }
+          : item
+      )
+    );
+
+    setTimeout(() => {
+      gridRef.current?.api.refreshCells({
+        force: true,
+      });
+    }, 0);
+  };
+
   // Cấu hình cột
   const columnDefs = [
     {
+      headerName: t("selected"),
+      field: "selected",
+      flex: 1,
+      cellRendererFramework: (params: any) => (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            cursor: "pointer",
+          }}
+        >
+          <input
+            title="selected"
+            type="checkbox"
+            checked={params.data.selected || false}
+            onChange={() => handleCheckboxChange(params)}
+          />
+        </div>
+      ),
+      cellStyle: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      },
+    },
+    {
       headerName: t("item"),
       field: "name",
-      checkboxSelection: true,
       sortable: true,
       flex: 8,
       cellStyle: { display: "flex", alignItems: "center", justifyContent: "" },
@@ -130,26 +189,87 @@ export default function LocalImport() {
     {
       headerName: t("priority"),
       field: "priority",
-      editable: true,
       sortable: true,
       flex: 2,
-      cellStyle: {
+      editable: true,
+      cellStyle: (params: any) => ({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-      },
+        backgroundColor: params.data.selected ? "white" : "#f0f0f0",
+        cursor: params.data.selected ? "pointer" : "not-allowed",
+      }),
     },
     {
       headerName: t("required"),
       field: "chkMandatory",
       flex: 2,
-      cellStyle: {
+      editable: (params: any) => !!params.data.selected,
+      cellStyle: (params: any) => ({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-      },
+        backgroundColor: params.data.selected ? "white" : "#f0f0f0",
+        cursor: params.data.selected ? "pointer" : "not-allowed",
+      }),
     },
   ];
+
+  const handleCellValueChanged = async (event: any) => {
+    const updatedRow = { ...event.data };
+    const previousRow = event.oldValue;
+    // When change
+    const hasOtherChanges =
+      event.colDef.field !== "selected" &&
+      previousRow !== updatedRow[event.colDef.field];
+
+    // Cập nhật giá trị priority
+    if (event.colDef.field === "chkMandatory") {
+      if (updatedRow.chkMandatory) {
+        const currentPriorities = fullContData
+          .map((item) => Number(item.priority))
+          .filter((priority) => !isNaN(priority));
+
+        const maxPriority = currentPriorities.length
+          ? Math.max(...currentPriorities)
+          : 0;
+
+        updatedRow.priority = (maxPriority + 1).toString();
+      } else {
+        updatedRow.priority = "";
+      }
+    }
+    setFullContData((prevData) =>
+      prevData.map((item) =>
+        item.gfName === updatedRow.gfName
+          ? { ...item, priority: updatedRow.priority }
+          : item
+      )
+    );
+    // Update row
+    if (hasOtherChanges) {
+      try {
+        const feValue = fullContData.some(
+          (item) => item.gfName === updatedRow.gfName
+        )
+          ? "F"
+          : "E";
+        const payload = {
+          ixCD: "3",
+          fe: feValue,
+          gfName: updatedRow.gfName,
+          priority: updatedRow.priority.toString(),
+          mandatory: updatedRow.chkMandatory,
+          cyType: "C",
+        };
+        await updateGroupFactor([payload]);
+
+        toast.success("Row updated successfully!");
+      } catch (error: any) {
+        toast.error(error.response?.data?.message);
+      }
+    }
+  };
   return (
     <>
       <div style={{ display: "flex", gap: 12 }} className="">
@@ -163,6 +283,7 @@ export default function LocalImport() {
               rowData={fullContData}
               columnDefs={columnDefs}
               gridRef={gridRef}
+              onCellValueChanged={handleCellValueChanged}
               maxRowsVisible={12}
               rownumber={false}
             />
@@ -178,6 +299,7 @@ export default function LocalImport() {
               rowData={emptyContData}
               columnDefs={columnDefs}
               gridRef={gridRef}
+              onCellValueChanged={handleCellValueChanged}
               maxRowsVisible={12}
               rownumber={false}
             />

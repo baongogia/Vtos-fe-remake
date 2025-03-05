@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -5,12 +6,14 @@ import React, { useEffect, useRef, useState } from "react";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { useTranslations } from "next-intl";
 import "./style.scss";
-import { getGroupingCriteria } from "@/services/yard/api";
+import { getGroupingCriteria, updateGroupFactor } from "@/services/yard/api";
+import { toast } from "react-toastify";
 
 type GroupingCriteriaItem = {
   gfName: string;
   priority?: number | null;
   chkMandatory: boolean;
+  selected?: boolean;
 };
 
 type ApiItem = {
@@ -23,6 +26,9 @@ export default function PrePlan() {
   const t = useTranslations("GroupingCriteria");
   const [emptyContData, setEmptyContData] = useState<GroupingCriteriaItem[]>(
     []
+  );
+  const [selectedRows, setSelectedRows] = useState<{ [key: string]: boolean }>(
+    {}
   );
 
   useEffect(() => {
@@ -42,9 +48,7 @@ export default function PrePlan() {
       LANE_SERVICE_CODE: "Lane Service Code",
       SOUND_GRADE: "Sound Grade",
     };
-
     const emptyCriteria = Object.keys(criteriaMapping);
-
     const fetchData = async (
       isFull: boolean,
       criteriaList: string[],
@@ -62,7 +66,7 @@ export default function PrePlan() {
           allData.map(
             (item: {
               gfName: string;
-              priority?: number;
+              priority: number;
               chkMandatory: string;
             }) => [
               item.gfName,
@@ -82,6 +86,7 @@ export default function PrePlan() {
               criteriaMapping[gfName as keyof typeof criteriaMapping] || gfName,
             priority: apiItem?.priority ?? null,
             chkMandatory: apiItem?.required ?? false,
+            selected: apiItem?.required ?? false,
           };
         });
 
@@ -93,13 +98,63 @@ export default function PrePlan() {
 
     fetchData(false, emptyCriteria, setEmptyContData);
   }, []);
+  const handleCheckboxChange = (gfName: string) => {
+    setSelectedRows((prev) => ({
+      ...prev,
+      [gfName]: !prev[gfName],
+    }));
 
+    // Cập nhật dữ liệu bảng để phản ánh trạng thái disable
+    setEmptyContData((prevData) =>
+      prevData.map((item) =>
+        item.gfName === gfName
+          ? {
+              ...item,
+              priority: !selectedRows[gfName] ? item.priority ?? 1 : null,
+              chkMandatory: !selectedRows[gfName] ? true : false,
+            }
+          : item
+      )
+    );
+
+    setTimeout(() => {
+      gridRef.current?.api.refreshCells({
+        force: true,
+      });
+    }, 0);
+  };
   // Cấu hình cột
   const columnDefs = [
     {
+      headerName: "",
+      field: "selected",
+      flex: 1,
+      cellRendererFramework: (params: any) => (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            cursor: "pointer",
+          }}
+        >
+          <input
+            title="selected"
+            type="checkbox"
+            checked={params.data.selected || false}
+            onChange={() => handleCheckboxChange(params)}
+          />
+        </div>
+      ),
+      cellStyle: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      },
+    },
+    {
       headerName: t("item"),
       field: "name",
-      checkboxSelection: true,
       sortable: true,
       flex: 8,
       cellStyle: { display: "flex", alignItems: "center", justifyContent: "" },
@@ -107,26 +162,86 @@ export default function PrePlan() {
     {
       headerName: t("priority"),
       field: "priority",
-      editable: true,
       sortable: true,
       flex: 2,
-      cellStyle: {
+      editable: true,
+      cellStyle: (params: any) => ({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-      },
+        backgroundColor: params.data.selected ? "white" : "#f0f0f0",
+        cursor: params.data.selected ? "pointer" : "not-allowed",
+      }),
     },
     {
       headerName: t("required"),
       field: "chkMandatory",
       flex: 2,
-      cellStyle: {
+      editable: (params: any) => !!params.data.selected,
+      cellStyle: (params: any) => ({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-      },
+        backgroundColor: params.data.selected ? "white" : "#f0f0f0",
+        cursor: params.data.selected ? "pointer" : "not-allowed",
+      }),
     },
   ];
+  const handleCellValueChanged = async (event: any) => {
+    const updatedRow = { ...event.data };
+    const previousRow = event.oldValue;
+    // When change
+    const hasOtherChanges =
+      event.colDef.field !== "selected" &&
+      previousRow !== updatedRow[event.colDef.field];
+
+    // Cập nhật giá trị priority
+    if (event.colDef.field === "chkMandatory") {
+      if (updatedRow.chkMandatory) {
+        const currentPriorities = emptyContData
+          .map((item) => Number(item.priority))
+          .filter((priority) => !isNaN(priority));
+
+        const maxPriority = currentPriorities.length
+          ? Math.max(...currentPriorities)
+          : 0;
+
+        updatedRow.priority = (maxPriority + 1).toString();
+      } else {
+        updatedRow.priority = "";
+      }
+    }
+    setEmptyContData((prevData) =>
+      prevData.map((item) =>
+        item.gfName === updatedRow.gfName
+          ? { ...item, priority: updatedRow.priority }
+          : item
+      )
+    );
+    // Update row
+    if (hasOtherChanges) {
+      try {
+        const feValue = emptyContData.some(
+          (item) => item.gfName === updatedRow.gfName
+        )
+          ? "F"
+          : "E";
+        const payload = {
+          ixCD: "3",
+          fe: feValue,
+          gfName: updatedRow.gfName,
+          priority: updatedRow.priority.toString(),
+          mandatory: updatedRow.chkMandatory,
+          cyType: "C",
+        };
+        await updateGroupFactor([payload]);
+
+        toast.success("Row updated successfully!");
+      } catch (error: any) {
+        toast.error(error.response?.data?.message);
+      }
+    }
+  };
   return (
     <>
       <div style={{ display: "flex", gap: 12 }} className="">
@@ -139,6 +254,7 @@ export default function PrePlan() {
             <AgGridComponent
               rowData={emptyContData}
               columnDefs={columnDefs}
+              onCellValueChanged={handleCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={19}
               rownumber={false}
