@@ -435,6 +435,7 @@ function HandlingReconciliation() {
         <label htmlFor="newRowsCount">{t("rownumber")}</label>
         <input
           type="number"
+          title="newRowsCount"
           id="newRowsCountt"
           value={newRowsCount}
           onChange={(e: any) => {

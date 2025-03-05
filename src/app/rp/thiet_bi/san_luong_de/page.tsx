@@ -6,6 +6,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { getSanLuongDe } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Radio, Row } from "antd";
@@ -14,7 +15,12 @@ import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 dayjs.extend(utc);
+
+interface dtoVesselSchedule {
+  shipKey: string;
+}
 
 interface Chassis {
   date: Date;
@@ -31,56 +37,88 @@ function ChassisProductivity() {
   const gridRef = useRef<AgGridReact>(null);
   const [selectedRadio, setSelectedRadio] = useState("dateRange");
   const t = useTranslations("ChassisProductivity");
+  const mes = useTranslations("HandleNotion");
+  const [form] = Form.useForm();
   const handleRadioChange = (value: string) => {
     setSelectedRadio(value);
   };
-  const [rowData] = useState<Chassis[]>([
-    {
-      date: new Date(),
-      ship: "TANCANG VICTORY",
-      F20: "16",
-      E20: "",
-      F40: "",
-      E40: "",
-      total: "16",
-    },
-    {
-      date: new Date(),
-      ship: "TANCANG VICTORY",
-      F20: "7",
-      E20: "10",
-      F40: "",
-      E40: "10",
-      total: "37",
-    },
-    {
-      date: new Date(),
-      ship: "TANCANG VICTORY",
-      F20: "",
-      E20: "8",
-      F40: "15",
-      E40: "5",
-      total: "28",
-    },
-  ]);
+  const [rowData, setRowData] = useState<Chassis[]>([]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "date", headerName: t("date") },
-      { field: "ship", headerName: t("ship") },
+      { field: "fdate", headerName: t("date") },
+      { field: "shipName", headerName: t("ship") },
       {
         headerName: t("quantity"),
         children: [
-          { field: "F20", headerName: "20F" },
-          { field: "E20", headerName: "20E" },
-          { field: "F40", headerName: "40F" },
-          { field: "E40", headerName: "40E" },
+          { field: "total20f", headerName: "20F" },
+          { field: "total20e", headerName: "20E" },
+          { field: "total40f", headerName: "40F" },
+          { field: "total40e", headerName: "40E" },
         ],
       },
       { field: "total", headerName: t("total") },
     ],
     [t]
   );
+
+  const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  const fetchData = async (
+    fromDate: string,
+    toDate: string,
+    isoSizeType?: string,
+    cargoType?: string,
+    jobType?: string,
+    fe?: string,
+    containerClass?: string,
+    operationCode?: string,
+    dMethodCode?: string,
+    shipKey?: string
+  ) => {
+    try {
+      const res = await getSanLuongDe(
+        fromDate,
+        toDate,
+        isoSizeType,
+        cargoType,
+        jobType,
+        fe,
+        containerClass,
+        operationCode,
+        dMethodCode,
+        shipKey
+      );
+      setRowData(res.data);
+      if (res.data[0].shipName === null) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
+    } catch (e: any) {
+      toast.error(e.response?.data?.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const fromDate = dayjs(values.fromDate).toISOString();
+    const toDate = dayjs(values.toDate).toISOString();
+    fetchData(
+      fromDate,
+      toDate,
+      values.isoSizeType,
+      values.cargoType,
+      values.jobType,
+      values.fullEmpty,
+      values.containerClass,
+      values.operationCode,
+      values.dMethodCode,
+      form.getFieldValue("shipKey")
+    );
+  };
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -110,9 +148,11 @@ function ChassisProductivity() {
             >
               {/* Select */}
               <Form
+                form={form}
+                onFinish={onFinish}
                 initialValues={{
-                  fromDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
-                  toDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
+                  fromDate: dayjs().startOf("day"),
+                  toDate: dayjs().endOf("day"),
                   year: dayjs().utc(),
                 }}
               >
@@ -127,7 +167,7 @@ function ChassisProductivity() {
                   <Col
                     style={{ transform: "translateX(20px)", width: "27.7%" }}
                   >
-                    <InputShip />
+                    <InputShip onSelectShip={handleSelectShip} />
                   </Col>
                 </Row>
                 <div className="container" style={{ maxWidth: "1950px" }}>
@@ -260,7 +300,7 @@ function ChassisProductivity() {
                   <div className="container__section2">
                     <Row gutter={12} className="rows">
                       <Col className="gutter-row" span={6}>
-                        <Form.Item style={{ margin: 0 }}>
+                        <Form.Item name="isoSizeType" style={{ margin: 0 }}>
                           <Cselect
                             label={t("isoSztp")}
                             style={{
@@ -271,7 +311,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row" span={6}>
-                        <Form.Item style={{ margin: 0 }}>
+                        <Form.Item name="cargoType" style={{ margin: 0 }}>
                           <Cselect
                             label={t("cargoType")}
                             style={{
@@ -282,18 +322,24 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row" span={6}>
-                        <Form.Item style={{ margin: 0 }}>
+                        <Form.Item name="jobType" style={{ margin: 0 }}>
                           <Cselect
                             label={t("jobType")}
                             style={{
                               width: "100%",
                               height: "36px",
                             }}
+                            options={[
+                              { label: "SD", value: "SD" },
+                              { label: "DS", value: "DS" },
+                              { label: "SL", value: "SL" },
+                              { label: "LD", value: "LD" },
+                            ]}
                           />
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row" span={6}>
-                        <Form.Item style={{ margin: 0 }}>
+                        <Form.Item name="fe" style={{ margin: 0 }}>
                           <Cselect
                             label={t("status")}
                             style={{
@@ -311,7 +357,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row col-space" span={6}>
-                        <Form.Item style={{ margin: 0 }}>
+                        <Form.Item name="containerClass" style={{ margin: 0 }}>
                           <Cselect
                             mode="multiple"
                             style={{ width: "100%", height: "36px" }}
@@ -339,7 +385,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row col-space" span={6}>
-                        <Form.Item style={{ margin: 0 }}>
+                        <Form.Item name="operationCode" style={{ margin: 0 }}>
                           <Cselect
                             label={t("oprCD")}
                             style={{
@@ -350,7 +396,7 @@ function ChassisProductivity() {
                         </Form.Item>
                       </Col>
                       <Col className="gutter-row col-space" span={6}>
-                        <Form.Item style={{ margin: 0 }}>
+                        <Form.Item name="dMethodCode" style={{ margin: 0 }}>
                           <Cselect
                             label={t("deliveryMethod")}
                             style={{
@@ -364,6 +410,7 @@ function ChassisProductivity() {
                         <Button
                           className="btn-query"
                           type="default"
+                          htmlType="submit"
                           style={{
                             padding: "18px",
                             border: "1px solid #EFB008",

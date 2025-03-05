@@ -5115,6 +5115,7 @@
     "method": "Method"
   },
   "OrderIssuance": {
+    "truyvan": "Query",
     "switchOperation": "Switch Operation",
     "totalContainers": "Total Containers",
     "totalTEU": "Total TEU",

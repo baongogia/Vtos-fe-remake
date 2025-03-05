@@ -12,6 +12,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { DatePickerProps } from "antd/lib";
 import { GetProps } from "react-redux";
 import { DatePicker } from "antd";
+import { useState } from "react";
 type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
 const { RangePicker } = DatePicker;
 const onOk = (value: DatePickerProps["value"] | RangePickerProps["value"]) => {
@@ -20,24 +21,53 @@ const onOk = (value: DatePickerProps["value"] | RangePickerProps["value"]) => {
 function InternalYardRelocation() {
   const t = useTranslations("InternalYardRelocation");
   const d = useTranslations("General");
+  const [form] = Form.useForm();
+  const [filter, setFilter] = useState<any>({});
+  const [submitCount, setSubmitCount] = useState(0);
+  const [activeTabKey, setActiveTabKey] = useState("1");
+
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("general"),
-      children: <General />,
+      children: (
+        <General
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+        />
+      ),
     },
     {
       key: "2",
       label: t("detail"),
-      children: <Detail />,
+      children: (
+        <Detail
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+        />
+      ),
     },
   ];
+  const onFinish = (values: any) => {
+    const { dateRange, ...filteredValues } = values;
+    const fromDate = dateRange ? dateRange[0].toISOString() : null;
+    const toDate = dateRange ? dateRange[1].toISOString() : null;
+
+    setFilter({
+      ...filteredValues,
+      fromDate,
+      toDate,
+    });
+    setSubmitCount((prev) => prev + 1);
+  };
   return (
     <LayoutContent
       layoutType={9}
       content1={
         <>
-          <Form>
+          <Form form={form} onFinish={onFinish}>
             <Row
               style={{
                 display: "flex",
@@ -47,7 +77,7 @@ function InternalYardRelocation() {
               gutter={12}
             >
               <Col className="gutter-row" span={5}>
-                <Form.Item style={{ margin: 0 }}>
+                <Form.Item name="dateRange" style={{ margin: 0 }}>
                   <RangePicker
                     showTime={{ format: "HH:mm" }}
                     format="YYYY-MM-DD HH:mm"
@@ -60,7 +90,7 @@ function InternalYardRelocation() {
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <Form.Item style={{ margin: 0 }} name="statusSelected">
+                <Form.Item style={{ margin: 0 }} name="operationCode">
                   <CoperatorSelect
                     isOpr
                     style={{
@@ -72,7 +102,7 @@ function InternalYardRelocation() {
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <Form.Item style={{ margin: 0 }} name="pod">
+                <Form.Item style={{ margin: 0 }} name="isoSztp">
                   <Cselect
                     label={d("isoSztp")}
                     style={{
@@ -80,17 +110,14 @@ function InternalYardRelocation() {
                       height: "36px",
                     }}
                     options={[
-                      { value: "1", label: "HA" },
-                      { value: "2", label: "HA1" },
-                      { value: "3", label: "HA1" },
-                      { value: "4", label: "HA1" },
-                      { value: "5", label: "HA1" },
+                      { value: "20", label: "22G0" },
+                      { value: "45", label: "45G0" },
                     ]}
                   />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={4}>
-                <Form.Item style={{ margin: 0 }} name="cargoTypeCD">
+                <Form.Item style={{ margin: 0 }} name="status">
                   <Cselect
                     label={d("status")}
                     style={{
@@ -98,14 +125,14 @@ function InternalYardRelocation() {
                       height: "36px",
                     }}
                     options={[
-                      { value: "1", label: "F" },
-                      { value: "2", label: "E" },
+                      { value: "F", label: "F" },
+                      { value: "E", label: "E" },
                     ]}
                   />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={5}>
-                <Form.Item style={{ margin: 0 }} name="oprCD">
+                <Form.Item style={{ margin: 0 }} name="upVehicle">
                   <Cselect
                     label={d("upVehicle")}
                     style={{
@@ -113,11 +140,8 @@ function InternalYardRelocation() {
                       height: "36px",
                     }}
                     options={[
-                      { value: "1", label: "HA" },
-                      { value: "2", label: "HA1" },
-                      { value: "3", label: "HA1" },
-                      { value: "4", label: "HA1" },
-                      { value: "5", label: "HA1" },
+                      { value: "YO", label: "YO" },
+                      { value: "YF", label: "YF" },
                     ]}
                   />
                 </Form.Item>
@@ -126,6 +150,7 @@ function InternalYardRelocation() {
                 <Button
                   className="btn-query"
                   type="default"
+                  htmlType="submit"
                   style={{
                     padding: "18px",
                     border: "1px solid #EFB008",
@@ -145,7 +170,16 @@ function InternalYardRelocation() {
           </Form>
         </>
       }
-      content2={<Tabs items={items} />}
+      content2={
+        <Tabs
+          items={items}
+          activeKey={activeTabKey}
+          onChange={(key) => {
+            setActiveTabKey(key);
+            // setSubmitCount(0);
+          }}
+        />
+      }
       content3={
         <>
           <div
