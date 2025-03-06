@@ -366,7 +366,7 @@ export const containerOrderDetails = (
   eirNo?: string,
   cjModeCode?: Array<string>
 ) => {
-  let url = `/v1/report/lenh-giao-nhan?`;
+  let url = `/v1/report/lenh-giao-nhan-container/detail?`;
   if (hoanTat) {
     url += `&hoanTat=${hoanTat}`;
   }
@@ -432,6 +432,135 @@ export const containerOrder = (
   cjModeCode?: Array<string>
 ) => {
   let url = `/v1/report/lenh-giao-nhan-container?`;
+  if (hoanTat) {
+    url += `&hoanTat=${hoanTat}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (transist) {
+    url += `&transist=${transist}`;
+  }
+  if (bookingNo) {
+    url += `&bookingNo=${bookingNo}`;
+  }
+  if (blNo) {
+    url += `&blNo=${blNo}`;
+  }
+  if (isoSize) {
+    url += `&isoSize=${isoSize}`;
+  }
+  if (paymentType) {
+    url += `&paymentType=${paymentType}`;
+  }
+  if (createdBy) {
+    url += `&createdBy=${createdBy}`;
+  }
+  if (eirNo) {
+    url += `&eirNo=${eirNo}`;
+  }
+  if (cjModeCode) {
+    url += `&cjModeCode=${cjModeCode}`;
+  }
+  return api.get(url);
+};
+
+// Lenh dich vu
+export const containerServiceDetails = (
+  hoanTat: string,
+  fromDate: string,
+  toDate: string,
+  shipKey?: string,
+  cargoType?: string,
+  operationCode?: string,
+  transist?: string,
+  bookingNo?: string,
+  blNo?: string,
+  isoSize?: string,
+  paymentType?: string,
+  terminal?: string,
+  createdBy?: string,
+  eirNo?: string,
+  cjModeCode?: Array<string>
+) => {
+  let url = `/v1/report/lenh-dich-vu-container/detail?`;
+  if (hoanTat) {
+    url += `&hoanTat=${hoanTat}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (transist) {
+    url += `&transist=${transist}`;
+  }
+  if (bookingNo) {
+    url += `&bookingNo=${bookingNo}`;
+  }
+  if (blNo) {
+    url += `&blNo=${blNo}`;
+  }
+  if (isoSize) {
+    url += `&isoSize=${isoSize}`;
+  }
+  if (paymentType) {
+    url += `&paymentType=${paymentType}`;
+  }
+  if (terminal) {
+    url += `&terminal=${terminal}`;
+  }
+  if (createdBy) {
+    url += `&createdBy=${createdBy}`;
+  }
+  if (eirNo) {
+    url += `&eirNo=${eirNo}`;
+  }
+  if (cjModeCode) {
+    url += `&cjModeCode=${cjModeCode}`;
+  }
+  return api.get(url);
+};
+
+export const containerService = (
+  hoanTat: string,
+  fromDate: string,
+  toDate: string,
+  shipKey?: string,
+  cargoType?: string,
+  operationCode?: string,
+  transist?: string,
+  bookingNo?: string,
+  blNo?: string,
+  isoSize?: string,
+  paymentType?: string,
+  createdBy?: string,
+  eirNo?: string,
+  cjModeCode?: Array<string>
+) => {
+  let url = `/v1/report/lenh-dich-vu-container?`;
   if (hoanTat) {
     url += `&hoanTat=${hoanTat}`;
   }

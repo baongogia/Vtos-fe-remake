@@ -34,17 +34,17 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 
 interface FormValues {
-  blockArea: string,
-  operationCd: string,
-  contClass: string,
-  shipK: string,
-  carType: string,
-  contCond: string,
-  pod: string,
-  portCd: string,
+  // blockArea: string,
+  // operationCd: string,
+  // contClass: string,
+  // shipK: string,
+  // carType: string,
+  // contCond: string,
+  // pod: string,
+  // portCd: string,
   dateTime: Date,
   storageDay?: number,
-  // shipKey?: string,
+  shipKey?: string,
   block?: string[],
   area?: string[],
   transist?: string,
@@ -61,7 +61,14 @@ interface FormValues {
   fpod?: string,
 }
 
-function Detail() {
+interface DetailProps {
+  filter: FormValues;
+  setFilter: (filter: FormValues) => void;
+  // onSubmit: number;
+  activeTabKey: string;
+}
+
+function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
@@ -71,6 +78,7 @@ function Detail() {
   const [form] = Form.useForm();
   const [totalForm] = Form.useForm();
   const [fullData, setFullData] = useState<any>({ sumCont: {} });
+  // const [filter, setFilter] = useState<any>({});
 
   const fetchDataCus = async (
     dateTime: Date,
@@ -90,6 +98,7 @@ function Detail() {
     contCondition?: string[],
     portCode?: string,
     fpod?: string,
+    
   ) => {
     if (!shipKey) {
       if (!toast.isActive("selectShipFirst")) {
@@ -213,9 +222,29 @@ function Detail() {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
+  if (!setFilter) {
+    console.error("setFilter is undefined! Make sure it's passed as a prop.");
+  }
+
   const onFinish = (values: FormValues) => {
+    
+
     const dateTime = form.getFieldValue("dateTime");
-    const shipKey = form.getFieldValue("shipKey");
+    // const shipKey = form.getFieldValue("shipKey");
+    const newFilter = { ...values, dateTime };
+console.log(newFilter);
+if (!setFilter) {
+  console.error("setFilter is undefined! Check props.");
+} else {
+  setFilter(newFilter);
+}
+
+
+    // if (setFilter) {
+    //   setFilter(newFilter);  // ✅ Đảm bảo setFilter luôn được gọi đúng
+    // } else {
+    //   console.error("setFilter is undefined! Check props.");
+    // }
 
     totalForm.setFieldsValue({
       sum20f: fullData?.sumCont?.sum20f ?? 0,
@@ -232,7 +261,8 @@ function Detail() {
     fetchDataCus(
       dateTime,
       values.storageDay,
-      shipKey,
+      values.shipKey,
+      // shipKey,
       values.block,
       values.area,
       values.transist,
@@ -249,6 +279,30 @@ function Detail() {
       values.fpod,
     );
   };
+
+ useEffect(() => {
+  if (activeTabKey === "1") {
+    fetchDataCus(
+      filter.dateTime,
+      filter.storageDay,
+      filter.shipKey,
+      filter.block,
+      filter.area,
+      filter.transist,
+      filter.terminalCode,
+      filter.isoSizeType,
+      filter.cargoType,
+      filter.containerClass,
+      filter.operationCode,
+      filter.fe,
+      filter.cjModeCode,
+      filter.isLocal,
+      filter.contCondition,
+      filter.portCode,
+      filter.fpod
+    );
+  }
+}, [filter, activeTabKey]); // ✅ Chạy khi filter hoặc activeTabKey thay đổi
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -932,5 +986,4 @@ function Detail() {
     </div>
   );
 }
-
 export default Detail;

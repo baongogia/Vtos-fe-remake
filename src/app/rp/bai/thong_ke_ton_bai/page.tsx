@@ -5,24 +5,40 @@ import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import Detail from "./Detail";
 import General from "./General";
+import { useState } from "react";
 
 function YardInventoryStatistics() {
   const t = useTranslations("YardInventoryStatistics");
+  const [filter, setFilter] = useState<any>({});
+  // const [submitCount, setSubmitCount] = useState(0);
+  const [activeTabKey, setActiveTabKey] = useState("1");
+
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("detail"),
-      children: <Detail />,
+      children: 
+      <Detail
+      filter={filter}
+          setFilter={setFilter}
+          // onSubmit={submitCount}
+          activeTabKey={activeTabKey} 
+      />,
     },
     {
       key: "2",
       label: t("general"), // Translated key for "Đã đặt Trước"
-      children: <General />,
+      children: 
+      <General 
+      filter={filter}
+      // onSubmit={submitCount}
+      activeTabKey={activeTabKey}
+      />,
     },
   ];
   return (
     <div style={{ backgroundColor: "white" }} className="">
-      <Tabs items={items} tabBarStyle={{ paddingLeft: 12, paddingRight: 12, paddingTop: 12 }} />
+      <Tabs items={items} tabBarStyle={{ paddingLeft: 12, paddingRight: 12, paddingTop: 12 }} onChange={setActiveTabKey} />
     </div>
   );
 }

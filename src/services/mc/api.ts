@@ -260,6 +260,17 @@ export const getEquYard = () => {
 };
 
 // Xac nhan lenh dich vu
+export const getUnConfirmService = (fromDate: string, toDate: string) => {
+  let url = `/v1/mc/uncomplete-ssr?`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+
 export const getConfirmService = (fromDate: string, toDate: string) => {
   let url = `/v1/mc/complete-ssr?`;
   if (fromDate !== undefined) {
@@ -268,5 +279,10 @@ export const getConfirmService = (fromDate: string, toDate: string) => {
   if (toDate !== undefined) {
     url += `&toDate=${toDate}`;
   }
+  return api.get(url);
+};
+
+export const getDetailUnConfirmService = (ssOrderNo: string) => {
+  const url = `/v1/mc/detail-uncomplete-ssr?ssOrderNo=${ssOrderNo}`;
   return api.get(url);
 };

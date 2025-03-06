@@ -94,6 +94,7 @@ function FinishedCommandList() {
   const [rowData2] = useState<detailedContainer[]>([]);
   const columnDefsDetail: ColDef[] = useMemo(
     () => [
+      { field: "print", headerName: t("checkPrint"), editable: true, value: false,  },
       { field: "containerNo", headerName: t("containerNo"), editable: true },
       { field: "shipKey", headerName: t("shipKey"), editable: true },
       { field: "operator", headerName: t("operator"), editable: true },
