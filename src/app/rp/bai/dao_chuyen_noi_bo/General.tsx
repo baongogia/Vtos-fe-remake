@@ -4,7 +4,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./style.scss";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
@@ -19,6 +19,8 @@ import {
   Legend,
   Brush,
 } from "recharts";
+import { toast } from "react-toastify";
+import { getDaoChuyenNoiBoTotal } from "@/services/rp/api";
 export interface General {
   id?: string;
   equipment: string;
@@ -29,12 +31,20 @@ export interface General {
   total: number;
 }
 
-function General() {
+function General({
+  filter,
+  onSubmit,
+  activeTabKey,
+}: {
+  filter: any;
+  onSubmit: number;
+  activeTabKey: string;
+}) {
   const t = useTranslations("General");
+  const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [toggleViewMode, setToggleViewMode] = useState("chart");
-
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "equipment", headerName: t("equipment"), editable: false },
@@ -53,7 +63,7 @@ function General() {
     ],
     [t]
   );
-  const [rowData] = useState<General[]>([
+  const [rowData, setRowData] = useState<General[]>([
     {
       id: "1",
       equipment: "KM01",
@@ -136,6 +146,39 @@ function General() {
       total: 28,
     },
   ]);
+
+  const fetchData = useCallback(async () => {
+    if (!filter.fromDate || !filter.toDate) {
+      toast.warning("Please select date");
+      return;
+    } else {
+      try {
+        const response = await getDaoChuyenNoiBoTotal(
+          filter.fromDate,
+          filter.toDate,
+          filter.operationCode,
+          filter.isoSztp,
+          filter.status,
+          filter.upVehicle
+        );
+        const allData = response.data.data;
+        setRowData(allData);
+        if (allData.length === 0) {
+          toast.warning(mes("nofind"));
+        } else {
+          toast.success(mes("successs"));
+        }
+      } catch (error: any) {
+        toast.error(error.response.data.message);
+      }
+    }
+  }, [filter, mes]);
+
+  useEffect(() => {
+    if (onSubmit > 0 && activeTabKey === "1") {
+      fetchData();
+    }
+  }, [onSubmit, fetchData, activeTabKey]);
 
   const totalRow = rowData.reduce(
     (acc, curr) => {

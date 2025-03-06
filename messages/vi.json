@@ -5345,6 +5345,7 @@
     "method": "Phương thức"
   },
   "OrderIssuance": {
+    "truyvan": "Truy Vấn",
     "switchOperation": "Đảo chuyển",
     "totalContainers": "Tổng Container",
     "totalTEU": "Tổng TEU",
