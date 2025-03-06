@@ -6,6 +6,12 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import {
+  containerOrder,
+  containerOrderDetails,
+  containerService,
+  containerServiceDetails,
+} from "@/services/rp/api";
+import {
   Col,
   Row,
   DatePicker,
@@ -21,31 +27,28 @@ import {
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
 function OrderIssuance() {
   const [form1] = Form.useForm();
   const [form2] = Form.useForm();
   const t = useTranslations("OrderIssuance");
+  const [enableDay, setEnableDay] = useState(false);
   // Handle select order
   const [containerCheckboxes, setContainerCheckboxes] = useState({
-    containerDeliveryOrder: false,
+    containerDeliveryOrder: true,
     containerServiceOrder: false,
   });
   const handleContainerCheckboxChange = (
     key: keyof typeof containerCheckboxes
   ) => {
-    setContainerCheckboxes((prev) => {
-      const updatedState = {
-        ...prev,
-        [key]: !prev[key],
-      };
-      console.log("containerCheckboxes:", updatedState); // Log giá trị mới nhất
-      return updatedState;
+    setContainerCheckboxes({
+      containerDeliveryOrder: key === "containerDeliveryOrder",
+      containerServiceOrder: key === "containerServiceOrder",
     });
   };
-  console.log({ containerCheckboxes });
   // Handle filter cjModeCode
-  const allOptions = [
+  const allName = [
     "shipImport",
     "shipExport",
     "yardDrop",
@@ -53,40 +56,48 @@ function OrderIssuance() {
     "provideEmpty",
     "pickupFull",
   ];
+  const allOptions = [
+    "Nhập tàu",
+    "Xuất tàu",
+    "Hạ bãi",
+    "Trả rỗng",
+    "Cấp rỗng",
+    "Lấy nguyên",
+  ];
   const [modeCheckboxes, setModeCheckboxes] = useState({
     all: false,
-    shipImport: false,
-    shipExport: false,
-    yardDrop: false,
-    returnEmpty: false,
-    provideEmpty: false,
-    pickupFull: false,
+    "Nhập tàu": false,
+    "Xuất tàu": false,
+    "Hạ bãi": false,
+    "Trả rỗng": false,
+    "Cấp rỗng": false,
+    "Lấy nguyên": false,
   });
   const [selectedModes, setSelectedModes] = useState<string[]>([]);
   const handleCheckboxChange = (key: keyof typeof modeCheckboxes) => {
     let updatedModes = [...selectedModes];
 
     if (key === "all") {
-      const isAllChecked = !modeCheckboxes.all; // Đảo trạng thái của "ALL"
+      const isAllChecked = !modeCheckboxes.all;
       const allModes = [
-        "shipImport",
-        "shipExport",
-        "yardDrop",
-        "returnEmpty",
-        "provideEmpty",
-        "pickupFull",
+        "Nhập tàu",
+        "Xuất tàu",
+        "Hạ bãi",
+        "Trả rỗng",
+        "Cấp rỗng",
+        "Lấy nguyên",
       ];
 
       updatedModes = isAllChecked ? allModes : [];
 
       setModeCheckboxes({
         all: isAllChecked,
-        shipImport: isAllChecked,
-        shipExport: isAllChecked,
-        yardDrop: isAllChecked,
-        returnEmpty: isAllChecked,
-        provideEmpty: isAllChecked,
-        pickupFull: isAllChecked,
+        "Nhập tàu": isAllChecked,
+        "Xuất tàu": isAllChecked,
+        "Hạ bãi": isAllChecked,
+        "Trả rỗng": isAllChecked,
+        "Cấp rỗng": isAllChecked,
+        "Lấy nguyên": isAllChecked,
       });
     } else {
       if (updatedModes.includes(key)) {
@@ -104,11 +115,10 @@ function OrderIssuance() {
 
     setSelectedModes(updatedModes);
   };
-  console.log({ selectedModes });
   // Handle select status
   const [statusCheckboxes, setStatusCheckboxes] = useState({
     all: false,
-    completed: false,
+    completed: true,
     notCompleted: false,
   });
   const handleStatusCheckboxChange = (key: keyof typeof statusCheckboxes) => {
@@ -130,565 +140,65 @@ function OrderIssuance() {
       return updatedStatus;
     });
   };
-  console.log({ statusCheckboxes });
   // Ag-Grid data
-  const rowData = [
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2301080056",
-      hangKhaiThac: "APT",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      loaiHang: "RF",
-      fe: "F",
-      maTau: "HATM",
-      nam: 2022,
-      chuyen: "320N/321S",
-      phuongAn: "HẠ BÃI",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN TẢI VIỆT Á",
-      hinhThucThanhToan: "THU SAU",
-      soPhieuTinhCuoc: "DR/2022/091707",
-    },
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2301094068",
-      hangKhaiThac: "OCL",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "42G0",
-      loaiHang: "GP",
-      fe: "F",
-      maTau: "HARS",
-      nam: 2022,
-      chuyen: "007N/008S",
-      phuongAn: "HẠ BÃI",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN GIAO NHẬN MIỀN NAM",
-      hinhThucThanhToan: "THU SAU",
-      soPhieuTinhCuoc: "DR/2022/091710",
-    },
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2301102588",
-      hangKhaiThac: "OCL",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "42G0",
-      loaiHang: "GP",
-      fe: "F",
-      maTau: "HARS",
-      nam: 2022,
-      chuyen: "006W/007E",
-      phuongAn: "HẠ BÃI",
-      doiTuongThanhToan: "CÔNG TY TNHH AN PHÚ",
-      hinhThucThanhToan: "THU SAU",
-      soPhieuTinhCuoc: "DR/2022/091711",
-    },
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2301160294",
-      hangKhaiThac: "OCL",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GP",
-      fe: "F",
-      maTau: "HALI",
-      nam: 2023,
-      chuyen: "038N/039E",
-      phuongAn: "HẠ BÃI",
-      doiTuongThanhToan: "CÔNG TY TNHH SẢN PHẨM GIA HƯNG",
-      hinhThucThanhToan: "THU NGAY",
-      soPhieuTinhCuoc: "DR/2022/092371",
-    },
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2301180277",
-      hangKhaiThac: "OCL",
-      kichCoNoiBo: "20DC",
-      kichCoISO: "22G0",
-      loaiHang: "GP",
-      fe: "F",
-      maTau: "HAVI",
-      nam: 2023,
-      chuyen: "110W/111E",
-      phuongAn: "LẤY NGUYÊN",
-      doiTuongThanhToan: "CÔNG TY TNHH BOCA COMMERCIAL",
-      hinhThucThanhToan: "THU NGAY",
-      soPhieuTinhCuoc: "DR/2022/093002",
-    },
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2301201076",
-      hangKhaiThac: "POC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GP",
-      fe: "F",
-      maTau: "DYTR",
-      nam: 2023,
-      chuyen: "2303W/2303E",
-      phuongAn: "HẠ BÃI",
-      doiTuongThanhToan: "CHI NHÁNH CÔNG TY TNHH LIÊN VẬN",
-      hinhThucThanhToan: "THU NGAY",
-      soPhieuTinhCuoc: "DR/2022/094332",
-    },
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2302060018",
-      hangKhaiThac: "ONE",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GP",
-      fe: "F",
-      maTau: "HARS",
-      nam: 2023,
-      chuyen: "008N/009E",
-      phuongAn: "HẠ BÃI",
-      doiTuongThanhToan: "CÔNG TY TNHH DỊCH VỤ TƯ VẤN QUỐC TẾ",
-      hinhThucThanhToan: "THU NGAY",
-      soPhieuTinhCuoc: "DR/2022/094634",
-    },
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2302020073",
-      hangKhaiThac: "ONE",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GP",
-      fe: "F",
-      maTau: "HAVI",
-      nam: 2023,
-      chuyen: "114W/115E",
-      phuongAn: "HẠ BÃI",
-      doiTuongThanhToan: "CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ HÀNG HẢI",
-      hinhThucThanhToan: "THU NGAY",
-      soPhieuTinhCuoc: "DR/2022/093471",
-    },
-    {
-      nguoiPhatHanhLenh: "ADMIN",
-      soLenh: "2302020329",
-      hangKhaiThac: "APT",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      loaiHang: "RF",
-      fe: "F",
-      maTau: "STORAGE",
-      nam: 2023,
-      chuyen: "000N/000E",
-      phuongAn: "TRẢ RỖNG",
-      doiTuongThanhToan: "CÔNG TY TNHH HÀNG HẢI TIỀN PHONG",
-      hinhThucThanhToan: "THU NGAY",
-      soPhieuTinhCuoc: "DR/2022/093202",
-    },
-  ];
-
+  const [rowData, setRowdata] = useState([]);
+  const [rowDataDetails, setRowdataDetails] = useState([]);
   const columnDefs = [
-    { headerName: t("orderIssuer"), field: "nguoiPhatHanhLenh" },
-    { headerName: t("orderNumber"), field: "soLenh" },
-    { headerName: t("operator"), field: "hangKhaiThac" },
-    { headerName: t("internalSize"), field: "kichCoNoiBo" },
-    { headerName: t("ISOSize"), field: "kichCoISO" },
-    { headerName: t("cargoType"), field: "loaiHang" },
-    { headerName: t("F/E"), field: "fe" },
-    { headerName: t("shipCode"), field: "maTau" },
-    { headerName: t("year"), field: "nam" },
-    { headerName: t("voyage"), field: "chuyen" },
-    { headerName: t("plan"), field: "phuongAn" },
-    { headerName: t("paymentObject"), field: "doiTuongThanhToan" },
-    { headerName: t("paymentMethod"), field: "hinhThucThanhToan" },
-    { headerName: t("billingTicketNumber"), field: "soPhieuTinhCuoc" },
+    { headerName: t("orderIssuer"), field: "createdBy" },
+    { headerName: t("orderNumber"), field: "eirNo" },
+    { headerName: t("operator"), field: "operationCode" },
+    { headerName: t("internalSize"), field: "localSizeType" },
+    { headerName: t("ISOSize"), field: "isoSizeType" },
+    { headerName: t("cargoType"), field: "cargoType" },
+    { headerName: t("F/E"), field: "status" },
+    { headerName: t("shipCode"), field: "shipCode" },
+    { headerName: t("year"), field: "shipYear" },
+    { headerName: t("voyage"), field: "shipVoy" },
+    { headerName: t("plan"), field: "cjModeName" },
+    // { headerName: t("paymentObject"), field: "" },
+    { headerName: t("paymentMethod"), field: "paymentType" },
+    { headerName: t("billingTicketNumber"), field: "draftInvNo" },
   ];
-
   const columnDefsDetails = [
-    { headerName: t("containerNumber"), field: "soContainer" },
-    { headerName: t("orderNumber"), field: "soLenh" },
-    { headerName: t("electricityConnectionDate"), field: "ngayCamDien" },
-    { headerName: t("orderDate"), field: "ngayLenh" },
-    { headerName: t("electricityUsageLimit"), field: "hanSuDungDien" },
-    { headerName: t("passThroughPort"), field: "quaCang", type: "boolean" },
-    { headerName: t("operator"), field: "hangKhaiThac" },
+    { headerName: t("containerNumber"), field: "containerNo" },
+    { headerName: t("orderNumber"), field: "eirNo" },
+    { headerName: t("electricityConnectionDate"), field: "datePlugIn" },
+    { headerName: t("orderDate"), field: "issueDate" },
+    { headerName: t("electricityUsageLimit"), field: "expPluginDate" },
+    { headerName: t("passThroughPort"), field: "bXnvc", type: "boolean" },
+    { headerName: t("operator"), field: "operationCode" },
     { headerName: t("internalSize"), field: "kichCoNoiBo" },
-    { headerName: t("ISOSize"), field: "kichCoISO" },
-    { headerName: t("cargoType"), field: "loaiHang" },
-    { headerName: t("F/E"), field: "fe" },
-    { headerName: t("shipName"), field: "tenTau" },
-    { headerName: t("year"), field: "nam" },
-    { headerName: t("voyage"), field: "chuyen" },
-    { headerName: t("plan"), field: "phuongAn" },
-    { headerName: t("method"), field: "phuongThuc" },
-    { headerName: t("vehicle"), field: "phuongTien" },
-    { headerName: t("weight"), field: "trongLuong" },
-    { headerName: t("billNumber"), field: "soBill" },
-    { headerName: t("bookingNumber"), field: "soBooking" },
-    { headerName: t("sealNumber"), field: "soNiemChi" },
-    { headerName: t("sealNumber1"), field: "soNiemChi1" },
-    { headerName: t("sealNumber2"), field: "soNiemChi2" },
-    { headerName: t("containerReturnPlace"), field: "noiTraVo" },
-    { headerName: t("domesticOrForeign"), field: "hangNoiNgoai" },
-    { headerName: t("paymentObjectType"), field: "loaiDoiTuongThanhToan" },
-    { headerName: t("paymentObject"), field: "doiTuongThanhToan" },
-    { headerName: t("paymentMethod"), field: "hinhThucThanhToan" },
-    { headerName: t("note"), field: "ghiChu" },
-    { headerName: t("orderIssuer"), field: "nguoiPhatHanhLenh" },
-    { headerName: t("billingTicketNumber"), field: "soPhieuTinhCuoc" },
-    { headerName: t("invoiceNumber"), field: "soHoaDon" },
-    { headerName: t("issueDate"), field: "ngayCapBien" },
-    { headerName: t("orderHandler"), field: "nguoiLamLenh" },
-    { headerName: t("phoneNumber"), field: "soDienThoai" },
-    { headerName: t("dischargePort"), field: "cangDo" },
-    { headerName: t("destinationPort"), field: "cangDich" },
+    { headerName: t("ISOSize"), field: "localSizeType" },
+    { headerName: t("cargoType"), field: "isoSizeType" },
+    { headerName: t("F/E"), field: "status" },
+    { headerName: t("shipName"), field: "shipName" },
+    { headerName: t("year"), field: "shipYear" },
+    { headerName: t("voyage"), field: "shipVoy" },
+    { headerName: t("plan"), field: "cjModeCode" },
+    { headerName: t("method"), field: "dMethodCode" },
+    { headerName: t("vehicle"), field: "isTruckBarge" },
+    { headerName: t("weight"), field: "cmdWeight" },
+    { headerName: t("billNumber"), field: "blNo" },
+    { headerName: t("bookingNumber"), field: "bookingNo" },
+    { headerName: t("sealNumber"), field: "sealNo" },
+    { headerName: t("sealNumber1"), field: "sealNo1" },
+    { headerName: t("sealNumber2"), field: "sealNo2" },
+    { headerName: t("containerReturnPlace"), field: "retLocation" },
+    { headerName: t("domesticOrForeign"), field: "isLocal" },
+    { headerName: t("paymentObjectType"), field: "payerType" },
+    { headerName: t("paymentObject"), field: "cusName" },
+    { headerName: t("paymentMethod"), field: "paymentType" },
+    { headerName: t("note"), field: "note" },
+    { headerName: t("orderIssuer"), field: "createdBy" },
+    { headerName: t("billingTicketNumber"), field: "draftInvNo" },
+    { headerName: t("invoiceNumber"), field: "invNo" },
+    { headerName: t("issueDate"), field: "berthDate" },
+    { headerName: t("orderHandler"), field: "nameDd" },
+    { headerName: t("phoneNumber"), field: "personalCode" },
+    { headerName: t("dischargePort"), field: "pod" },
+    { headerName: t("destinationPort"), field: "fPod" },
   ];
 
-  const rowDataDetails = [
-    {
-      soContainer: "HACU4214983",
-      soLenh: "2309220319",
-      ngayCamDien: "22/09/2023 10:54:06",
-      ngayLenh: "22/09/2023 10:54:06",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.49,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010318",
-      soNiemChi1: "HAL010324",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000128",
-      soHoaDon: "C237AA54015",
-      ngayCapBien: "10/09/2023 13:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456581",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-    {
-      soContainer: "CAIU4214987",
-      soLenh: "2309220320",
-      ngayCamDien: "22/09/2023 11:00:00",
-      ngayLenh: "22/09/2023 11:00:00",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.5,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010325",
-      soNiemChi1: "HAL010328",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000129",
-      soHoaDon: "C237AA54016",
-      ngayCapBien: "11/09/2023 14:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456582",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-    {
-      soContainer: "HACU4214983",
-      soLenh: "2309220319",
-      ngayCamDien: "22/09/2023 10:54:06",
-      ngayLenh: "22/09/2023 10:54:06",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.49,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010318",
-      soNiemChi1: "HAL010324",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000128",
-      soHoaDon: "C237AA54015",
-      ngayCapBien: "10/09/2023 13:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456581",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-    {
-      soContainer: "CAIU4214987",
-      soLenh: "2309220320",
-      ngayCamDien: "22/09/2023 11:00:00",
-      ngayLenh: "22/09/2023 11:00:00",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.5,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010325",
-      soNiemChi1: "HAL010328",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000129",
-      soHoaDon: "C237AA54016",
-      ngayCapBien: "11/09/2023 14:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456582",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-    {
-      soContainer: "HACU4214983",
-      soLenh: "2309220319",
-      ngayCamDien: "22/09/2023 10:54:06",
-      ngayLenh: "22/09/2023 10:54:06",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.49,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010318",
-      soNiemChi1: "HAL010324",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000128",
-      soHoaDon: "C237AA54015",
-      ngayCapBien: "10/09/2023 13:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456581",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-    {
-      soContainer: "CAIU4214987",
-      soLenh: "2309220320",
-      ngayCamDien: "22/09/2023 11:00:00",
-      ngayLenh: "22/09/2023 11:00:00",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.5,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010325",
-      soNiemChi1: "HAL010328",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000129",
-      soHoaDon: "C237AA54016",
-      ngayCapBien: "11/09/2023 14:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456582",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-    {
-      soContainer: "HACU4214983",
-      soLenh: "2309220319",
-      ngayCamDien: "22/09/2023 10:54:06",
-      ngayLenh: "22/09/2023 10:54:06",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.49,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010318",
-      soNiemChi1: "HAL010324",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000128",
-      soHoaDon: "C237AA54015",
-      ngayCapBien: "10/09/2023 13:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456581",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-    {
-      soContainer: "CAIU4214987",
-      soLenh: "2309220320",
-      ngayCamDien: "22/09/2023 11:00:00",
-      ngayLenh: "22/09/2023 11:00:00",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.5,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010325",
-      soNiemChi1: "HAL010328",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000129",
-      soHoaDon: "C237AA54016",
-      ngayCapBien: "11/09/2023 14:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456582",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-    {
-      soContainer: "HACU4214983",
-      soLenh: "2309220319",
-      ngayCamDien: "22/09/2023 10:54:06",
-      ngayLenh: "22/09/2023 10:54:06",
-      hanSuDungDien: "",
-      quaCang: false,
-      hangKhaiThac: "HAC",
-      kichCoNoiBo: "40HC",
-      kichCoISO: "45G0",
-      loaiHang: "GENERAL",
-      fe: "F",
-      tenTau: "HAIAN WEST",
-      nam: "2023",
-      chuyen: "016W/017E",
-      phuongAn: "LẤY NGUYÊN",
-      phuongThuc: "BAI-XE",
-      phuongTien: "TRUCK",
-      trongLuong: 29.49,
-      soBill: "HAQZH23090006EX",
-      soBooking: "",
-      soNiemChi: "HAL010318",
-      soNiemChi1: "HAL010324",
-      soNiemChi2: "",
-      noiTraVo: "HÀNG NGOẠI",
-      hangNoiNgoai: "CHỦ HÀNG",
-      loaiDoiTuongThanhToan: "CHỦ HÀNG",
-      doiTuongThanhToan: "CÔNG TY CỔ PHẦN VẬN PHÒNG",
-      hinhThucThanhToan: "THU NGAY",
-      ghiChu: "",
-      nguoiPhatHanhLenh: "ADMIN",
-      soPhieuTinhCuoc: "DF/2023/0000128",
-      soHoaDon: "C237AA54015",
-      ngayCapBien: "10/09/2023 13:00 CH",
-      nguoiLamLenh: "PHẠM VĂN TÂN",
-      soDienThoai: "0962456581",
-      cangDo: "VNHAP",
-      cangXep: "",
-    },
-  ];
   // Tabs
   const items: TabsProps["items"] = [
     {
@@ -728,13 +238,175 @@ function OrderIssuance() {
   const handleSelectShip = (selectedShip: { shipKey: string }) => {
     form1.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
+  // Fetch data
+  const fetchData = async (
+    hoanTat: string,
+    fromDate: string,
+    toDate: string,
+    shipKey?: string,
+    cargoType?: string,
+    operationCode?: string,
+    transist?: string,
+    bookingNo?: string,
+    blNo?: string,
+    isoSize?: string,
+    paymentType?: string,
+    terminal?: string,
+    createdBy?: string,
+    eirNo?: string,
+    cjModeCode?: Array<string>
+  ) => {
+    try {
+      let responseDetails;
+      let responseTotal;
+      if (containerCheckboxes.containerDeliveryOrder) {
+        responseDetails = await containerOrderDetails(
+          hoanTat,
+          fromDate,
+          toDate,
+          shipKey,
+          cargoType,
+          operationCode,
+          transist,
+          bookingNo,
+          blNo,
+          isoSize,
+          paymentType,
+          terminal,
+          createdBy,
+          eirNo,
+          cjModeCode
+        );
+        responseTotal = await containerOrder(
+          hoanTat,
+          fromDate,
+          toDate,
+          shipKey,
+          cargoType,
+          operationCode,
+          transist,
+          bookingNo,
+          blNo,
+          isoSize,
+          paymentType,
+          createdBy,
+          eirNo,
+          cjModeCode
+        );
+        const detailsData = responseDetails.data.data;
+        const totalData = responseTotal.data.data;
+        setRowdataDetails(detailsData);
+        setRowdata(totalData);
+
+        if (!detailsData.length || !totalData.length) {
+          toast.warning("No data found!");
+        } else {
+          toast.success("Data fetched successfully!");
+        }
+      } else {
+        responseDetails = await containerServiceDetails(
+          hoanTat,
+          fromDate,
+          toDate,
+          shipKey,
+          cargoType,
+          operationCode,
+          transist,
+          bookingNo,
+          blNo,
+          isoSize,
+          paymentType,
+          terminal,
+          createdBy,
+          eirNo,
+          cjModeCode
+        );
+        responseTotal = await containerService(
+          hoanTat,
+          fromDate,
+          toDate,
+          shipKey,
+          cargoType,
+          operationCode,
+          transist,
+          bookingNo,
+          blNo,
+          isoSize,
+          paymentType,
+          createdBy,
+          eirNo,
+          cjModeCode
+        );
+      }
+      const detailsData = responseDetails.data.data;
+      const totalData = responseTotal.data.data;
+      setRowdataDetails(detailsData);
+      setRowdata(totalData);
+      if (!detailsData.length || !totalData.length) {
+        toast.warning("No data found!");
+      }
+    } catch (error: any) {
+      toast.error(error.response.data.message);
+    }
+  };
   // On submit
-  const onFinish = (values: any) => {
+  const onFinish = () => {
     const values1 = form1.getFieldsValue();
     const values2 = form2.getFieldsValue();
     const combinedValues = { ...values1, ...values2 };
-    console.log("Final merged values:", combinedValues);
-    console.log("cjModeCode Array:", values);
+
+    const orderDate = combinedValues.orderDate;
+
+    // Kiểm tra orderDate trước khi truy xuất phần tử
+    if (!orderDate || !Array.isArray(orderDate) || orderDate.length < 2) {
+      toast.warning("Please select order date!");
+      return;
+    }
+
+    const fromDate = orderDate[0].toISOString();
+    const toDate = orderDate[1].toISOString();
+
+    const payload = {
+      hoanTat: statusCheckboxes.all
+        ? ""
+        : statusCheckboxes.completed
+        ? "Hoàn tất"
+        : "Chưa hoàn tất",
+      fromDate: fromDate,
+      toDate: toDate,
+      shipKey: combinedValues.shipKey,
+      cargoType: combinedValues.cargoType,
+      operationCode: combinedValues.operator,
+      transist: combinedValues.transist,
+      bookingNo: combinedValues.bookingNo,
+      blNo: combinedValues.blNo,
+      isoSize: combinedValues.isoSize,
+      paymentType: combinedValues.paymentType,
+      terminal: combinedValues.terminal,
+      createdBy: combinedValues.createdBy,
+      eirNo: combinedValues.eirNo,
+      cjModeCode: combinedValues.cjModeCode,
+    };
+
+    console.log("Payload:", payload);
+
+    fetchData(
+      payload.hoanTat,
+      payload.fromDate,
+      payload.toDate,
+      payload.shipKey,
+      payload.cargoType,
+      payload.operationCode,
+      payload.transist,
+      payload.bookingNo,
+      payload.blNo,
+      payload.isoSize,
+      payload.paymentType,
+      payload.terminal,
+      payload.createdBy,
+      payload.eirNo,
+      payload.cjModeCode
+    );
   };
 
   return (
@@ -769,20 +441,19 @@ function OrderIssuance() {
                       span={6}
                     >
                       <div>{t("orderDate")}</div>
-                      <Switch />
+                      <Switch onClick={() => setEnableDay(!enableDay)} />
                     </Col>
                     <Col span={18}>
                       <Form.Item name="orderDate" style={{ margin: 0 }}>
                         <DatePicker.RangePicker
                           showTime={{ format: "HH:mm" }}
                           format="YYYY-MM-DD HH:mm"
-                          onChange={(dateString) => {
-                            console.log(
-                              "Formatted Selected Time: ",
-                              dateString
-                            );
+                          style={{
+                            width: "100%",
+                            height: "36px",
+                            backgroundColor: enableDay ? "white" : "#f0f0f0",
                           }}
-                          style={{ width: "100%", height: "36px" }}
+                          disabled={!enableDay}
                         />
                       </Form.Item>
                     </Col>
@@ -818,6 +489,7 @@ function OrderIssuance() {
                   >
                     <Checkbox
                       className="custom-checkbox"
+                      checked={containerCheckboxes.containerDeliveryOrder}
                       onChange={() =>
                         handleContainerCheckboxChange("containerDeliveryOrder")
                       }
@@ -830,6 +502,7 @@ function OrderIssuance() {
                   <Form.Item name="containerServiceOrder" style={{ margin: 0 }}>
                     <Checkbox
                       className="custom-checkbox"
+                      checked={containerCheckboxes.containerServiceOrder}
                       onChange={() =>
                         handleContainerCheckboxChange("containerServiceOrder")
                       }
@@ -1008,7 +681,7 @@ function OrderIssuance() {
                           )
                         }
                       >
-                        {t(option)}
+                        {t(allName[allOptions.indexOf(option)])}
                       </Checkbox>
                     </Col>
                   ))}
