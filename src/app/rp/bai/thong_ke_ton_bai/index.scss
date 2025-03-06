@@ -23,9 +23,11 @@
     /* Giới hạn chiều cao của sidebar */
   }
 
-  // .ant-radio-wrapper span:last-child {
-  //   width: 100%;
-  // }
+  .ant-form-item .ant-form-item-control-input {
+    display: flex;
+    align-items: start;
+    min-height: 32px;
+  }
 }
 
 .yardInventoryStatistics_General-area {

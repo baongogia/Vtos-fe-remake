@@ -9,7 +9,6 @@ import LayoutContent from "@/components/layoutContent";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Checkbox, Col, Form, Radio, Row, Tooltip } from "antd";
-import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -29,9 +28,10 @@ import CareaMultiSelect from "@/components/basicUI/CapiSelect/AreaMultiSelect";
 import CBlockMultiSelect from "@/components/basicUI/CapiSelect/BlockMultiSelect";
 import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
 import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMultiSelect";
-import { getYardInventoryStatistics } from "@/services/rp/api";
+import { getYardInventoryStatisticsDetail } from "@/services/rp/api";
 import { toast } from "react-toastify";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 
 interface FormValues {
   blockArea: string,
@@ -69,16 +69,10 @@ function Detail() {
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
+  const [totalForm] = Form.useForm();
+  const [fullData, setFullData] = useState<any>({ sumCont: {} });
 
   const fetchDataCus = async (
-    blockArea: string,
-    operationCd: string,
-    contClass: string,
-    shipK: string,
-    carType: string,
-    contCond: string,
-    pod: string,
-    portCd: string,
     dateTime: Date,
     storageDay?: number,
     shipKey?: string,
@@ -203,46 +197,39 @@ function Detail() {
           type: FilterOperationType.IContains,
           value: fpod,
         });
-      const res = await getYardInventoryStatistics(
+      const res = await getYardInventoryStatisticsDetail(
         searchFilter,
-        blockArea,
-        operationCd,
-        contClass,
-        shipK,
-        carType,
-        contCond,
-        pod,
-        portCd,
         dateTime,
       );
       const allData = res.data.data; // Retrieve all data
       setRowData(allData);
+      setFullData(res.data ?? { sumCont: {} });
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
 
+  const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
   const onFinish = (values: FormValues) => {
-    const blockArea = form.getFieldValue("blockArea");
-    const operationCd = form.getFieldValue("operationCd");
-    const contClass = form.getFieldValue("contClass");
-    const shipK = form.getFieldValue("shipK");
-    const carType = form.getFieldValue("carType");
-    const contCond = form.getFieldValue("contCond");
-    const pod = form.getFieldValue("pod");
-    const portCd = form.getFieldValue("portCd");
     const dateTime = form.getFieldValue("dateTime");
     const shipKey = form.getFieldValue("shipKey");
 
+    totalForm.setFieldsValue({
+      sum20f: fullData?.sumCont?.sum20f ?? 0,
+      sum20e: fullData?.sumCont?.sum20e ?? 0,
+      sum40f: fullData?.sumCont?.sum40f ?? 0,
+      sum40e: fullData?.sumCont?.sum40e ?? 0,
+      sum45f: fullData?.sumCont?.sum45f ?? 0,
+      sum45e: fullData?.sumCont?.sum45e ?? 0,
+      totalContainers: fullData?.sumCont?.totalContainers ?? 0,
+      totalTeu: fullData?.sumCont?.totalTeu ?? 0,
+      totalWeight: fullData?.sumCont?.totalWeight ?? 0,
+    });
+  
     fetchDataCus(
-      blockArea,
-      operationCd,
-      contClass,
-      shipK,
-      carType,
-      contCond,
-      pod,
-      portCd,
       dateTime,
       values.storageDay,
       shipKey,
@@ -262,16 +249,6 @@ function Detail() {
       values.fpod,
     );
   };
-
-  useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
-
-    return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
-    };
-  }, []);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -415,17 +392,6 @@ function Detail() {
                   >
                     <div style={{ display: "flex", width: "100%", gap: "6px" }}>
                       <div style={{ width: "17.7%" }}>
-                        {/* <Col span={4}
-                        style={{
-                          border: "1px solid #d9d9d9",
-                          padding: "5px 12px 12px 12px",
-                          height: "80%",
-                          borderRadius: "4px",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: "6px",
-                          width: "100%"
-                        }}> */}
                         <div
                           style={{
                             border: "1px solid #d9d9d9",
@@ -440,7 +406,7 @@ function Detail() {
                         >
                           {/* <h4>{t("time")}</h4> */}
                           <Form.Item
-                            name="time"
+                            // name="storageDay"
                             style={{
                               display: "flex",
                               flexDirection: "column",
@@ -452,14 +418,14 @@ function Detail() {
                               style={{
                                 display: "flex",
                                 flexDirection: "column",
-                                gap: "12px",
+                                // gap: "12px",
                                 width: "100%",
                               }}
                             >
                               <Radio.Group
                                 style={{
                                   display: "flex",
-                                  gap: "12px",
+                                  // gap: "12px",
                                   width: "100%",
                                 }}
                               >
@@ -469,17 +435,34 @@ function Detail() {
                                 >
                                   {t("nowDate")}
                                 </Radio>
-                                <Radio
-                                  value="reportDate"
-                                  style={{ width: "100%" }}
+                                <Form.Item
+                                  name="dateTime"
+                                  style={{ width: "max-content" }}
                                 >
-                                  {t("reportDate")}
-                                </Radio>
+                                  <Radio
+                                    value="dateTime"
+                                    style={{ width: "max-content" }}
+                                  >
+                                    {t("reportDate")}
+                                  </Radio>
+                                </Form.Item>
                               </Radio.Group>
-                              <CdatePicker
-                                defaultValue={dayjs()}
-                                style={{ width: "100%" }}
-                              />
+                              <Form.Item
+                                name="dateTime"
+                              >
+                                <CdatePicker
+                                  // defaultValue={dayjs()}
+                                  style={{ width: "100%" }}
+                                  onChange={(dates) => {
+                                    if (dates) {
+                                      const dateTime = dates.toISOString();
+                                      form.setFieldsValue({
+                                        dateTime,
+                                      });
+                                    }
+                                  }}
+                                />
+                              </Form.Item>
                             </div>
                           </Form.Item>
                         </div>
@@ -496,12 +479,12 @@ function Detail() {
                       >
                         <div style={{ width: "auto", display: "flex" }}>
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="statusSelected">
-                              <InputShip />
+                            <Form.Item name="shipKey">
+                              <InputShip onSelectShip={handleSelectShip} />
                             </Form.Item>
                           </Col>
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="size">
+                            <Form.Item name="isoSizeType">
                               <CSizeMultiSelect
                                 mode="multiple"
                                 label={t("size")}
@@ -526,7 +509,7 @@ function Detail() {
                           </Col>
 
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="cargoTypeCD">
+                            <Form.Item name="cargoType">
                               <CcargoTypeMultiSelect
                                 label={t("cargoType")}
                                 mode="multiple"
@@ -591,7 +574,7 @@ function Detail() {
                         </div>
                         <div style={{ width: "auto", display: "flex" }}>
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="yard">
+                            <Form.Item name="terminalCode"> {/* chưa có filter */}
                               <CYardSelect
                                 label={t("yard")}
                                 mode="multiple"
@@ -611,7 +594,7 @@ function Detail() {
                             </Form.Item>
                           </Col>
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="class">
+                            <Form.Item name="containerClass">
                               <CntrClassSelect
                                 style={{ width: "100%", height: "36px" }}
                                 label={t("class")}
@@ -627,7 +610,7 @@ function Detail() {
                             </Form.Item>
                           </Col>
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="domesticForeign">
+                            <Form.Item name="isLocal">
                               <CLFSelect
                                 style={{ width: "100%", height: "36px" }}
                                 label={`${t("domesticForeign")}`}
@@ -635,7 +618,7 @@ function Detail() {
                             </Form.Item>
                           </Col>
                           <Col style={{ width: "20%" }}>
-                            <Form.Item name="operator">
+                            <Form.Item name="operationCode">
                               <CoperatorSelect
                                 style={{ width: "100%", height: "36px" }}
                                 label={`${t("operator")}`}
@@ -647,7 +630,7 @@ function Detail() {
                     </div>
                     <div style={{ width: "100%", display: "flex" }}>
                       <Col style={{ width: "18%" }}>
-                        <Form.Item name="daysOfYardStorage">
+                        <Form.Item name="storageDay">
                           <CInputLabel
                             label={t("daysOfYardStorage")}
                             type="number"
@@ -657,7 +640,7 @@ function Detail() {
                       </Col>
 
                       <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="solution">
+                        <Form.Item name="cjModeCode">
                           <CSolutionSelect
                             style={{ width: "100%", height: "36px" }}
                             label={t("solution")}
@@ -666,7 +649,7 @@ function Detail() {
                       </Col>
 
                       <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="transferPort">
+                        <Form.Item name="transist">
                           <CTransferPortSelect
                             style={{ width: "100%", height: "36px" }}
                             label={`${t("transferPort")}`}
@@ -674,7 +657,7 @@ function Detail() {
                         </Form.Item>
                       </Col>
                       <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="deliveryPort">
+                        <Form.Item name="terminalCode">
                           <CDeliveryPortSelect
                             style={{ width: "100%", height: "36px" }}
                             label={`${t("transferPort")}`}
@@ -682,7 +665,7 @@ function Detail() {
                         </Form.Item>
                       </Col>
                       <Col style={{ width: "16.4%" }}>
-                        <Form.Item name="pod">
+                        <Form.Item name="portCode">
                           <CPodSelect
                             style={{ width: "100%", height: "36px" }}
                             label={`${t("loadingPort")}`}
@@ -713,7 +696,7 @@ function Detail() {
                       >
                         <h4>{t("shellStatus")}</h4>
                         <Form.Item
-                          name="time"
+                          name="contCondition"
                           style={{ display: "flex", gap: "12px" }}
                         >
                           <div
@@ -754,7 +737,7 @@ function Detail() {
                     >
                       <Button
                         className="btn-query"
-                        type="default"
+                        htmlType="submit"
                         style={{
                           padding: "18px",
                           border: "1px solid #EFB008",
@@ -792,9 +775,9 @@ function Detail() {
           </>
         }
         content2={
-          <div
+          <Form
             style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-            className=""
+            form={totalForm}
           >
             <div
               className=""
@@ -812,12 +795,27 @@ function Detail() {
                   gap: "16px",
                 }}
               >
-                <span>
-                  <b>20F: 0</b>
-                </span>
-                <span>
-                  <b>20E: 0</b>
-                </span>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20f" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("sum20f") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20e" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("sum20e") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+
               </div>
               <div
                 style={{
@@ -827,12 +825,26 @@ function Detail() {
                   gap: "16px",
                 }}
               >
-                <span>
-                  <b>40F: 0</b>
-                </span>
-                <span>
-                  <b>40E: 0</b>
-                </span>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40f" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("sum40f") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40e" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("sum40e") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
               </div>
               <div
                 style={{
@@ -842,33 +854,57 @@ function Detail() {
                   gap: "16px",
                 }}
               >
-                <span>
-                  <b>45F: 0</b>
-                </span>
-                <span>
-                  <b>45E: 0</b>
-                </span>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>45F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum45f" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("sum45f") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>45E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum45e" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("sum45e") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
               </div>
               <div
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  alignItems: "center",
+                  alignItems: "end",
                   justifyContent: "flex-start",
                   textAlign: "left",
                   gap: "16px",
                 }}
               >
-                <span>
-                  <b>{t("totalcont")}: 0</b>
-                </span>
-                <span
-                  style={{
-                    textAlign: "left",
-                  }}
-                >
-                  <b>{t("totalteu")}: </b>0.0000
-                </span>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{t("totalcont")}</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalContainers" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("totalContainers") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{t("totalteu")}</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalTeu" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("totalTeu") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
               </div>
             </div>
             <div
@@ -879,9 +915,18 @@ function Detail() {
               }}
               className=""
             >
-              <b> {t("totalweight")}: 0</b>
+              <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{t("totalweight")}</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalWeight" initialValue={0} noStyle>
+                        {totalForm.getFieldValue("totalWeight") || 0}
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
             </div>
-          </div>
+          </Form>
         }
       />
     </div>
