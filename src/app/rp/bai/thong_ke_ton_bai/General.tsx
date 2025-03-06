@@ -112,7 +112,13 @@ interface FormValues {
   fpod?: string,
 }
 
-function General() {
+interface DetailProps {
+  filter: FormValues;
+  // onSubmit: number;
+  activeTabKey: string;
+}
+
+  function General({ filter, activeTabKey }: DetailProps) {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("YardInventoryStatistics_General");
@@ -122,166 +128,6 @@ function General() {
   const [form] = Form.useForm();
   // const { formData } = useFormContext();
 
-  // const fetchDataCus = async (
-  //   searchFilter: any[],
-  //   blockArea: string,
-  //   operationCd: string,
-  //   contClass: string,
-  //   shipK: string,
-  //   carType: string,
-  //   contCond: string,
-  //   pod: string,
-  //   portCd: string,
-  //   dateTime: Date,
-  //   storageDay?: number,
-  //   shipKey?: string,
-  //   block?: string[],
-  //   area?: string[],
-  //   transist?: string,
-  //   terminalCode?: string,
-  //   isoSizeType?: string[],
-  //   cargoType?: string[],
-  //   containerClass?: string,
-  //   operationCode?: string,
-  //   fe?: string,
-  //   cjModeCode?: string,
-  //   isLocal?: string,
-  //   contCondition?: string[],
-  //   portCode?: string,
-  //   fpod?: string,
-  // ) => {
-  //   // if (!shipKey) {
-  //   //   if (!toast.isActive("selectShipFirst")) {
-  //   //     toast.warning(mes("warning.selectShipFirst"), {
-  //   //       toastId: "selectShipFirst",
-  //   //     });
-  //   //   }
-  //   //   return;
-  //   // }
-  //   if (!searchFilter.some((f) => f.key === "shipKey")) {
-  //     if (!toast.isActive("selectShipFirst")) {
-  //       toast.warning(mes("warning.selectShipFirst"), {
-  //         toastId: "selectShipFirst",
-  //       });
-  //     }
-  //     return;
-  //   }
-  //   try {
-  //     const searchFilter: any = [];
-  //     if (shipKey)
-  //       searchFilter.push({
-  //         key: "shipKey",
-  //         type: "ilike",
-  //         value: shipKey,
-  //       });
-  //     if (storageDay)
-  //       searchFilter.push({
-  //         key: "storageDay",
-  //         type: FilterOperationType.IContains,
-  //         value: storageDay,
-  //       });
-  //     if (block)
-  //       searchFilter.push({
-  //         key: "block",
-  //         type: FilterOperationType.IContains,
-  //         value: block,
-  //       });
-  //     if (area)
-  //       searchFilter.push({
-  //         key: "area",
-  //         type: FilterOperationType.IContains,
-  //         value: area,
-  //       });
-  //     if (transist)
-  //       searchFilter.push({
-  //         key: "transist",
-  //         type: FilterOperationType.IContains,
-  //         value: transist,
-  //       });
-  //     if (terminalCode)
-  //       searchFilter.push({
-  //         key: "terminalCode",
-  //         type: FilterOperationType.IContains,
-  //         value: terminalCode,
-  //       });
-  //     if (isoSizeType)
-  //       searchFilter.push({
-  //         key: "isoSizeType",
-  //         type: FilterOperationType.IContains,
-  //         value: isoSizeType,
-  //       });
-  //     if (cargoType)
-  //       searchFilter.push({
-  //         key: "cargoType",
-  //         type: FilterOperationType.IContains,
-  //         value: cargoType,
-  //       });
-  //     if (containerClass)
-  //       searchFilter.push({
-  //         key: "containerClass",
-  //         type: FilterOperationType.IContains,
-  //         value: containerClass,
-  //       });
-  //     if (operationCode)
-  //       searchFilter.push({
-  //         key: "operationCode",
-  //         type: FilterOperationType.IContains,
-  //         value: operationCode,
-  //       });
-  //     if (fe)
-  //       searchFilter.push({
-  //         key: "fe",
-  //         type: FilterOperationType.IContains,
-  //         value: fe,
-  //       });
-  //     if (cjModeCode)
-  //       searchFilter.push({
-  //         key: "cjModeCode",
-  //         type: FilterOperationType.IContains,
-  //         value: cjModeCode,
-  //       });
-  //     if (isLocal)
-  //       searchFilter.push({
-  //         key: "isLocal",
-  //         type: FilterOperationType.IContains,
-  //         value: isLocal,
-  //       });
-  //     if (contCondition)
-  //       searchFilter.push({
-  //         key: "contCondition",
-  //         type: FilterOperationType.IContains,
-  //         value: contCondition,
-  //       });
-  //     if (portCode)
-  //       searchFilter.push({
-  //         key: "portCode",
-  //         type: FilterOperationType.IContains,
-  //         value: portCode,
-  //       });
-  //     if (fpod)
-  //       searchFilter.push({
-  //         key: "fpod",
-  //         type: FilterOperationType.IContains,
-  //         value: fpod,
-  //       });
-  //     const res = await getYardInventoryStatisticsTotal(
-  //       searchFilter,
-  //       blockArea,
-  //       operationCd,
-  //       contClass,
-  //       shipK,
-  //       carType,
-  //       contCond,
-  //       pod,
-  //       portCd,
-  //       dateTime,
-  //     );
-  //     const allData = res.data.data; // Retrieve all data
-  //     setRowData(allData);
-  //   } catch (error: any) {
-  //     toast.error(error.response.data);
-  //   }
-  // };
 
   const fetchDataCus = async (
     searchFilter: any[],
@@ -310,6 +156,8 @@ function General() {
       contCondition?: string[],
       portCode?: string,
       fpod?: string
+
+      // filter: FormValues
   ) => {
     if (!searchFilter.some((f: any) => f.key === "shipKey")) {
       if (!toast.isActive("selectShipFirst")) {
@@ -357,6 +205,7 @@ function General() {
         contCondition || [],
         portCode || "",
         fpod || "",
+        // filter
       );
       setRowData(res.data.data);
     } catch (error: any) {
@@ -379,21 +228,24 @@ useEffect(() => {
 }, [form]); // 👈 Theo dõi form để cập nhật shipKey
 
 useEffect(() => {
-  if (!shipKey) return;
+  if (!filter.shipKey) return;
 
   const values = form.getFieldsValue() as FormValues;
-  const dateTime = values.dateTime;
+  // const dateTime = values.dateTime;
 
-  console.log("🚀 shipKey updated:", shipKey);
+  console.log("🚀 shipKey updated:", filter.shipKey);
   console.log("🚀 Calling fetchDataCus");
 
-  const searchFilter = Object.entries(values)
+  const searchFilter = Object.entries(filter)
     .filter(([, value]) => value !== undefined && value !== "")
     .map(([key, value]) => ({ key, type: FilterOperationType.IContains, value }));
 
   if (shipKey) {
-    searchFilter.push({ key: "shipKey", type: FilterOperationType.Like, value: shipKey });
+    searchFilter.push({ key: "shipKey", type: FilterOperationType.Like, value: filter.shipKey });
   }
+
+  if (activeTabKey === "2") {
+
 
   fetchDataCus(
     searchFilter,
@@ -405,25 +257,27 @@ useEffect(() => {
     values.contCond,
     values.pod,
     values.portCd,
-    dateTime,
-    values.storageDay,
-    shipKey,
-    values.block,
-    values.area,
-    values.transist,
-    values.terminalCode,
-    values.isoSizeType,
-    values.cargoType,
-    values.containerClass,
-    values.operationCode,
-    values.fe,
-    values.cjModeCode,
-    values.isLocal,
-    values.contCondition,
-    values.portCode,
-    values.fpod,
+    // ...filter
+    filter.dateTime,
+    filter.storageDay,
+    filter.shipKey,
+    filter.block,
+    filter.area,
+    filter.transist,
+    filter.terminalCode,
+    filter.isoSizeType,
+    filter.cargoType,
+    filter.containerClass,
+    filter.operationCode,
+    filter.fe,
+    filter.cjModeCode,
+    filter.isLocal,
+    filter.contCondition,
+    filter.portCode,
+    filter.fpod,
   );
-}, [shipKey]); // 👈 Chạy lại khi shipKey thay đổi
+}
+}, [filter, activeTabKey]);
 
 
   const columnDefs: ColDef[] = useMemo(

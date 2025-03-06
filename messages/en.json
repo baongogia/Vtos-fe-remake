@@ -2972,6 +2972,7 @@
     "detailedContainer": "Detailed container list"
   },
   "FinishedCommandList": {
+    "checkPrint":"Check print",
     "commandNo": "Command No.",
     "pinCodeNo": "Pin Code No.",
     "containerNo": "Container No.",

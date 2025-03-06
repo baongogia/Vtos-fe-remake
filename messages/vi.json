@@ -3025,6 +3025,7 @@
     "detailedContainer": "Danh sách chi tiết các container"
   },
   "FinishedCommandList": {
+    "checkPrint":"Chọn in",
     "commandNo": "Số Lệnh",
     "pinCodeNo": "Số PinCode",
     "containerNo": "Số container",
