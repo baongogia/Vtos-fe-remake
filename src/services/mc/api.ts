@@ -214,6 +214,22 @@ export const getLoadingCargo = (
   return api.get(url);
 };
 
+export const getLoadingCargoDetail = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/dong-hang-detail${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+
 export const getUnloadingCargo = (
   searchFilter: SearchFilter[] = [],
   fromDate: string,
@@ -221,6 +237,22 @@ export const getUnloadingCargo = (
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/mc/rut-hang${queryString}`;
+  if (fromDate !== undefined) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate !== undefined) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+
+export const getUnloadingCargoDetail = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/mc/rut-hang-detail${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -284,5 +316,10 @@ export const getConfirmService = (fromDate: string, toDate: string) => {
 
 export const getDetailUnConfirmService = (ssOrderNo: string) => {
   const url = `/v1/mc/detail-uncomplete-ssr?ssOrderNo=${ssOrderNo}`;
+  return api.get(url);
+};
+
+export const getDetailConfirmService = (ssOrderNo: string) => {
+  const url = `/v1/mc/detail-complete-ssr?ssOrderNo=${ssOrderNo}`;
   return api.get(url);
 };
