@@ -4,8 +4,8 @@ import { Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import Detail from "./Detail";
-import General from "./General";
 import { useState } from "react";
+import General from "./General";
 
 function YardInventoryStatistics() {
   const t = useTranslations("YardInventoryStatistics");

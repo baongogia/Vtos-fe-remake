@@ -10,7 +10,7 @@ import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Checkbox, Col, Form, Radio, Row, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
@@ -30,7 +30,6 @@ import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
 import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMultiSelect";
 import { getYardInventoryStatisticsDetail } from "@/services/rp/api";
 import { toast } from "react-toastify";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 
 interface FormValues {
@@ -98,153 +97,193 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
     contCondition?: string[],
     portCode?: string,
     fpod?: string,
-    
+
   ) => {
     if (!shipKey) {
-      if (!toast.isActive("selectShipFirst")) {
-        toast.warning(mes("warning.selectShipFirst"), {
-          toastId: "selectShipFirst",
-        });
-      }
+      toast.warning(mes("warning.selectShipFirst"));
       return;
     }
     try {
       const searchFilter: any = [];
-      if (shipKey)
-        searchFilter.push({
-          key: "shipKey",
-          type: "ilike",
-          value: shipKey,
-        });
-      if (storageDay)
-        searchFilter.push({
-          key: "storageDay",
-          type: FilterOperationType.IContains,
-          value: storageDay,
-        });
-      if (block)
-        searchFilter.push({
-          key: "block",
-          type: FilterOperationType.IContains,
-          value: block,
-        });
-      if (area)
-        searchFilter.push({
-          key: "area",
-          type: FilterOperationType.IContains,
-          value: area,
-        });
-      if (transist)
-        searchFilter.push({
-          key: "transist",
-          type: FilterOperationType.IContains,
-          value: transist,
-        });
-      if (terminalCode)
-        searchFilter.push({
-          key: "terminalCode",
-          type: FilterOperationType.IContains,
-          value: terminalCode,
-        });
-      if (isoSizeType)
-        searchFilter.push({
-          key: "isoSizeType",
-          type: FilterOperationType.IContains,
-          value: isoSizeType,
-        });
-      if (cargoType)
-        searchFilter.push({
-          key: "cargoType",
-          type: FilterOperationType.IContains,
-          value: cargoType,
-        });
-      if (containerClass)
-        searchFilter.push({
-          key: "containerClass",
-          type: FilterOperationType.IContains,
-          value: containerClass,
-        });
-      if (operationCode)
-        searchFilter.push({
-          key: "operationCode",
-          type: FilterOperationType.IContains,
-          value: operationCode,
-        });
-      if (fe)
-        searchFilter.push({
-          key: "fe",
-          type: FilterOperationType.IContains,
-          value: fe,
-        });
-      if (cjModeCode)
-        searchFilter.push({
-          key: "cjModeCode",
-          type: FilterOperationType.IContains,
-          value: cjModeCode,
-        });
-      if (isLocal)
-        searchFilter.push({
-          key: "isLocal",
-          type: FilterOperationType.IContains,
-          value: isLocal,
-        });
-      if (contCondition)
-        searchFilter.push({
-          key: "contCondition",
-          type: FilterOperationType.IContains,
-          value: contCondition,
-        });
-      if (portCode)
-        searchFilter.push({
-          key: "portCode",
-          type: FilterOperationType.IContains,
-          value: portCode,
-        });
-      if (fpod)
-        searchFilter.push({
-          key: "fpod",
-          type: FilterOperationType.IContains,
-          value: fpod,
-        });
+      // if (shipKey)
+      //   searchFilter.push({
+      //     key: "shipKey",
+      //     type: "ilike",
+      //     value: shipKey,
+      //   });
+      // if (storageDay)
+      //   searchFilter.push({
+      //     key: "storageDay",
+      //     type: FilterOperationType.IContains,
+      //     value: storageDay,
+      //   });
+      // if (block)
+      //   searchFilter.push({
+      //     key: "block",
+      //     type: FilterOperationType.IContains,
+      //     value: block,
+      //   });
+      // if (area)
+      //   searchFilter.push({
+      //     key: "area",
+      //     type: FilterOperationType.IContains,
+      //     value: area,
+      //   });
+      // if (transist)
+      //   searchFilter.push({
+      //     key: "transist",
+      //     type: FilterOperationType.IContains,
+      //     value: transist,
+      //   });
+      // if (terminalCode)
+      //   searchFilter.push({
+      //     key: "terminalCode",
+      //     type: FilterOperationType.IContains,
+      //     value: terminalCode,
+      //   });
+      // if (isoSizeType)
+      //   searchFilter.push({
+      //     key: "isoSizeType",
+      //     type: FilterOperationType.IContains,
+      //     value: isoSizeType,
+      //   });
+      // if (cargoType)
+      //   searchFilter.push({
+      //     key: "cargoType",
+      //     type: FilterOperationType.IContains,
+      //     value: cargoType,
+      //   });
+      // if (containerClass)
+      //   searchFilter.push({
+      //     key: "containerClass",
+      //     type: FilterOperationType.IContains,
+      //     value: containerClass,
+      //   });
+      // if (operationCode)
+      //   searchFilter.push({
+      //     key: "operationCode",
+      //     type: FilterOperationType.IContains,
+      //     value: operationCode,
+      //   });
+      // if (fe)
+      //   searchFilter.push({
+      //     key: "fe",
+      //     type: FilterOperationType.IContains,
+      //     value: fe,
+      //   });
+      // if (cjModeCode)
+      //   searchFilter.push({
+      //     key: "cjModeCode",
+      //     type: FilterOperationType.IContains,
+      //     value: cjModeCode,
+      //   });
+      // if (isLocal)
+      //   searchFilter.push({
+      //     key: "isLocal",
+      //     type: FilterOperationType.IContains,
+      //     value: isLocal,
+      //   });
+      // if (contCondition)
+      //   searchFilter.push({
+      //     key: "contCondition",
+      //     type: FilterOperationType.IContains,
+      //     value: contCondition,
+      //   });
+      // if (portCode)
+      //   searchFilter.push({
+      //     key: "portCode",
+      //     type: FilterOperationType.IContains,
+      //     value: portCode,
+      //   });
+      // if (fpod)
+      //   searchFilter.push({
+      //     key: "fpod",
+      //     type: FilterOperationType.IContains,
+      //     value: fpod,
+      //   });
       const res = await getYardInventoryStatisticsDetail(
         searchFilter,
         dateTime,
+        storageDay,
+        shipKey,
+        block,
+        area,
+        transist,
+        terminalCode,
+        isoSizeType,
+        cargoType,
+        containerClass,
+        operationCode,
+        fe,
+        cjModeCode,
+        isLocal,
+        contCondition,
+        portCode,
+        fpod,
+        // storageDay || undefined,
+        // shipKey || undefined,
+        // block || undefined,
+        // area || undefined,
+        // transist || undefined,
+        // terminalCode || undefined,
+        // isoSizeType || undefined,
+        // cargoType || undefined,
+        // containerClass || undefined,
+        // operationCode || undefined,
+        // fe || undefined,
+        // cjModeCode || undefined,
+        // isLocal || undefined,
+        // contCondition || undefined,
+        // portCode || undefined,
+        // fpod || undefined,
       );
-      const allData = res.data.data; // Retrieve all data
-      setRowData(allData);
+      // const allData = res.data.data; 
+      // setRowData(allData);
+      if (res.data && res.data.data) {
+        setRowData(res.data.data);
+      } else {
+        console.error("🚨 API response is missing data:", res);
+      }
+
       setFullData(res.data ?? { sumCont: {} });
     } catch (error: any) {
       toast.error(error.response.data);
     }
   };
 
-  const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
+  const handleSelectShip = useCallback((selectedShip: dtoVesselSchedule) => {
+    console.log("🔍 handleSelectShip called with:", selectedShip);
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
-  };
-
-  if (!setFilter) {
-    console.error("setFilter is undefined! Make sure it's passed as a prop.");
-  }
+  }, [form]);
 
   const onFinish = (values: FormValues) => {
-    
-
     const dateTime = form.getFieldValue("dateTime");
-    // const shipKey = form.getFieldValue("shipKey");
+    const storageDay = values.storageDay;
+    const shipKey = values.shipKey;
+    const block = values.block;
+    const area = values.area;
+    const transist = values.transist;
+const terminalCode = values.terminalCode;
+const isoSizeType = values.isoSizeType;
+const cargoType = values.cargoType;
+const containerClass = values.containerClass;
+const operationCode = values.operationCode;
+const fe = values.fe;
+const cjModeCode = values.cjModeCode;
+const isLocal = values.isLocal;
+const contCondition = values.contCondition;
+const portCode = values.portCode;
+const fpod = values.fpod;
+
     const newFilter = { ...values, dateTime };
-console.log(newFilter);
-if (!setFilter) {
-  console.error("setFilter is undefined! Check props.");
-} else {
-  setFilter(newFilter);
-}
+    console.log(newFilter);
+    if (JSON.stringify(newFilter) !== JSON.stringify(filter)) {
+      console.log("🔍 Updating filter:", newFilter);
+      setFilter(newFilter);
+    } else {
+      console.log("🚫 No filter change, skipping update");
+    }
 
-
-    // if (setFilter) {
-    //   setFilter(newFilter);  // ✅ Đảm bảo setFilter luôn được gọi đúng
-    // } else {
-    //   console.error("setFilter is undefined! Check props.");
-    // }
 
     totalForm.setFieldsValue({
       sum20f: fullData?.sumCont?.sum20f ?? 0,
@@ -257,52 +296,54 @@ if (!setFilter) {
       totalTeu: fullData?.sumCont?.totalTeu ?? 0,
       totalWeight: fullData?.sumCont?.totalWeight ?? 0,
     });
-  
+
     fetchDataCus(
       dateTime,
-      values.storageDay,
-      values.shipKey,
-      // shipKey,
-      values.block,
-      values.area,
-      values.transist,
-      values.terminalCode,
-      values.isoSizeType,
-      values.cargoType,
-      values.containerClass,
-      values.operationCode,
-      values.fe,
-      values.cjModeCode,
-      values.isLocal,
-      values.contCondition,
-      values.portCode,
-      values.fpod,
+      storageDay,
+      shipKey,
+      block,
+      area,
+      transist,
+      terminalCode,
+      isoSizeType,
+      cargoType,
+      containerClass,
+      operationCode,
+      fe,
+      cjModeCode,
+      isLocal,
+      contCondition,
+      portCode,
+      fpod,
     );
   };
+  let prevFilter = {};
 
- useEffect(() => {
-  if (activeTabKey === "1") {
-    fetchDataCus(
-      filter.dateTime,
-      filter.storageDay,
-      filter.shipKey,
-      filter.block,
-      filter.area,
-      filter.transist,
-      filter.terminalCode,
-      filter.isoSizeType,
-      filter.cargoType,
-      filter.containerClass,
-      filter.operationCode,
-      filter.fe,
-      filter.cjModeCode,
-      filter.isLocal,
-      filter.contCondition,
-      filter.portCode,
-      filter.fpod
-    );
-  }
-}, [filter, activeTabKey]); // ✅ Chạy khi filter hoặc activeTabKey thay đổi
+  useEffect(() => {
+    if (activeTabKey === "1" && JSON.stringify(filter) !== JSON.stringify(prevFilter)) {
+      fetchDataCus(
+        filter.dateTime,
+        filter.storageDay,
+        filter.shipKey,
+        filter.block,
+        filter.area,
+        filter.transist,
+        filter.terminalCode,
+        filter.isoSizeType,
+        filter.cargoType,
+        filter.containerClass,
+        filter.operationCode,
+        filter.fe,
+        filter.cjModeCode,
+        filter.isLocal,
+        filter.contCondition,
+        filter.portCode,
+        filter.fpod
+      );
+      prevFilter = filter;
+    }
+  }, [filter, activeTabKey]);
+
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -854,7 +895,7 @@ if (!setFilter) {
                   <span>
                     <b>
                       <Form.Item name="sum20f" initialValue={0} noStyle>
-                        {totalForm.getFieldValue("sum20f") || 0}
+                        {fullData?.sumCont?.sum20f || 22}
                       </Form.Item>
                     </b>
                   </span>
@@ -864,7 +905,7 @@ if (!setFilter) {
                   <span>
                     <b>
                       <Form.Item name="sum20e" initialValue={0} noStyle>
-                        {totalForm.getFieldValue("sum20e") || 0}
+                        {totalForm.getFieldValue("sum20e") || 22}
                       </Form.Item>
                     </b>
                   </span>
@@ -884,7 +925,7 @@ if (!setFilter) {
                   <span>
                     <b>
                       <Form.Item name="sum40f" initialValue={0} noStyle>
-                        {totalForm.getFieldValue("sum40f") || 0}
+                        {totalForm.getFieldValue("sum40f") || 22}
                       </Form.Item>
                     </b>
                   </span>
@@ -970,15 +1011,15 @@ if (!setFilter) {
               className=""
             >
               <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>{t("totalweight")}</b></span>
-                  <span>
-                    <b>
-                      <Form.Item name="totalWeight" initialValue={0} noStyle>
-                        {totalForm.getFieldValue("totalWeight") || 0}
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
+                <span><b>{t("totalweight")}</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalWeight" initialValue={0} noStyle>
+                      {totalForm.getFieldValue("totalWeight") || 0}
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
             </div>
           </Form>
         }
