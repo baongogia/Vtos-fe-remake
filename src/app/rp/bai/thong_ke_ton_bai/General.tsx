@@ -169,15 +169,6 @@ interface DetailProps {
     }
   
     try {
-      // const searchFilter: any = [];
-        // if (shipKeyFromForm)
-        //   searchFilter.push({
-        //     key: "shipKey",
-        //     type: "ilike",
-        //     value: shipKeyFromForm,
-        //   });
-        // const values = form.getFieldsValue() as FormValues;
-    // const shipKey = values.shipKey;
       const res = await getYardInventoryStatisticsTotal(
         searchFilter,
         blockArea,
@@ -189,46 +180,37 @@ interface DetailProps {
         pod,
         portCd,
         dateTime,
-        storageDay || 0,
-        shipKey || "",
-        block || [],
-        area || [],
-        transist || "",
-        terminalCode || "",
-        isoSizeType || [],
-        cargoType || [],
-        containerClass || "",
-        operationCode || "",
-        fe || "",
-        cjModeCode || "",
-        isLocal || "",
-        contCondition || [],
-        portCode || "",
-        fpod || "",
-        // filter
+        storageDay || undefined,
+        shipKey || undefined,
+        block || undefined,
+        area || undefined,
+        transist || undefined,
+        terminalCode || undefined,
+        isoSizeType || undefined,
+        cargoType || undefined,
+        containerClass || undefined,
+        operationCode || undefined,
+        fe || undefined,
+        cjModeCode || undefined,
+        isLocal || undefined,
+        contCondition || undefined,
+        portCode || undefined,
+        fpod || undefined,
+        // ...filter
       );
-      setRowData(res.data.data);
+      // setRowData(res.data.data);
+      if (res.data && res.data.data) {
+        setRowData(res.data.data);
+      } else {
+        console.error("🚨 API response is missing data:", res);
+      }
     } catch (error: any) {
       toast.error(error.response?.data || "Error fetching data");
     }
   };
 
-  const [shipKey, setShipKey] = useState<string | undefined>(undefined);
-
 useEffect(() => {
-  // const values = form.getFieldsValue() as FormValues;
-  const currentShipKey = form.getFieldValue("shipKey");
-
-  if (!currentShipKey) {
-    console.log("🚨 shipKey is not available yet");
-    return;
-  }
-
-  setShipKey(currentShipKey);
-}, [form]); // 👈 Theo dõi form để cập nhật shipKey
-
-useEffect(() => {
-  if (!filter.shipKey) return;
+  if (!filter) return;
 
   const values = form.getFieldsValue() as FormValues;
   // const dateTime = values.dateTime;
@@ -240,9 +222,9 @@ useEffect(() => {
     .filter(([, value]) => value !== undefined && value !== "")
     .map(([key, value]) => ({ key, type: FilterOperationType.IContains, value }));
 
-  if (shipKey) {
-    searchFilter.push({ key: "shipKey", type: FilterOperationType.Like, value: filter.shipKey });
-  }
+  // if (shipKey) {
+  //   searchFilter.push({ key: "shipKey", type: FilterOperationType.Like, value: filter.shipKey });
+  // }
 
   if (activeTabKey === "2") {
 
