@@ -2,7 +2,7 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { getConfirmService } from "@/services/mc/api";
+import { getConfirmService, getDetailConfirmService } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, DatePicker, Form, Row } from "antd";
@@ -91,23 +91,23 @@ function FinishedCommandList() {
   };
 
   // Table 2
-  const [rowData2] = useState<detailedContainer[]>([]);
+   const [rowData2, setRowData2] = useState<detailedContainer[]>([]);  
   const columnDefsDetail: ColDef[] = useMemo(
     () => [
       { field: "print", headerName: t("checkPrint"), editable: true, value: false,  },
-      { field: "containerNo", headerName: t("containerNo"), editable: true },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true },
       { field: "shipKey", headerName: t("shipKey"), editable: true },
       { field: "operator", headerName: t("operator"), editable: true },
-      { field: "internalSize", headerName: t("internalSize"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "fe", headerName: t("fe"), editable: true },
-      { field: "productType", headerName: t("productType"), editable: true },
-      { field: "product", headerName: t("product"), editable: true },
-      { field: "weight", headerName: t("weight"), editable: true },
-      { field: "owner", headerName: t("owner"), editable: true },
-      { field: "sealNumber", headerName: t("sealNumber"), editable: true },
-      { field: "sealNumber1", headerName: t("sealNumber1"), editable: true },
-      { field: "sealNumber2", headerName: t("sealNumber2"), editable: true },
+      { field: "localSztp", headerName: t("internalSize"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
+      { field: "status", headerName: t("fe"), editable: true },
+      { field: "cargoType.description", headerName: t("productType"), editable: true },
+      { field: "cmdCD", headerName: t("product"), editable: true },
+      { field: "cmdWeight", headerName: t("weight"), editable: true },
+      { field: "cusCD", headerName: t("owner"), editable: true },
+      { field: "sealNo", headerName: t("sealNumber"), editable: true },
+      { field: "sealNo1", headerName: t("sealNumber1"), editable: true },
+      { field: "sealNo2", headerName: t("sealNumber2"), editable: true },
       {
         field: "finishContainerDate",
         headerName: t("containerFinishDate"),
@@ -128,6 +128,28 @@ function FinishedCommandList() {
       toast.warning("Please select date range");
     }
   };
+
+    const onRowSelect = async () => {
+      const selectedRows = emptyContainerGridRef.current?.api.getSelectedRows();
+      if (!selectedRows || selectedRows.length === 0) {
+        toast.warning("No row selected.");
+        return;
+      }
+    
+      const rowData = selectedRows[0];
+      const ssOrderNo = rowData.ssOderNo;
+    
+      if (ssOrderNo) {
+        try {
+          const responseShipSchedule = await getDetailConfirmService(ssOrderNo);
+          const detailData = Array.isArray(responseShipSchedule.data.data) ? responseShipSchedule.data.data : [];
+          setRowData2(detailData);
+        } catch (error: any) {
+          console.error("Error fetching ship schedule:", error);
+          toast.error("Unable to fetch ship schedule data.");
+        }
+      }
+    };
 
   // Check if the component is mounted
   useEffect(() => {
@@ -177,6 +199,7 @@ function FinishedCommandList() {
                   fontWeight: "bold",
                   backgroundColor: "white",
                   color: "#EFB008",
+                  height: "36px"
                 }}
               >
                 {t("query")}
@@ -195,6 +218,7 @@ function FinishedCommandList() {
           gridRef={emptyContainerGridRef}
           maxRowsVisible={5}
           columnFlex={1}
+          onSelectionChanged={onRowSelect} // Gọi hàm khi thay đổi dòng được chọn
         />
       </div>
       <div style={{ marginTop: "12px" }}>

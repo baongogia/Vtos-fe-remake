@@ -2,7 +2,7 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { getLoadingCargo } from "@/services/mc/api";
+import { getLoadingCargo, getLoadingCargoDetail } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, DatePicker, Form, Row } from "antd";
@@ -162,10 +162,15 @@ function LoadingCargo() {
     }
     const [fromDate, toDate] = dateRange;
     try {
-      const res = await getLoadingCargo([], fromDate, toDate);
-      const allData = res.data.data;
-      setRowData1(allData);
-      if (allData.length <= 0) {
+      const resEmptyCont = await getLoadingCargo([], fromDate, toDate);
+      const allDataEmptyCont = resEmptyCont.data.data;
+
+      const resFullCont = await getLoadingCargoDetail([], fromDate, toDate);
+      const allDataFullCont = resFullCont.data.data;
+
+      setRowData1(allDataEmptyCont);
+      setRowData2(allDataFullCont);
+      if (allDataEmptyCont.length <= 0 || allDataFullCont.length <= 0) {
         toast.warning(mes("nofind"));
       } else {
         toast.success(mes("successs"));
@@ -176,46 +181,46 @@ function LoadingCargo() {
   }, [dateRange, mes]);
 
   //table 2
-  const [rowData2] = useState<closeContainer[]>([]);
+  const [rowData2, setRowData2] = useState<closeContainer[]>([]);
   const columnDefsClose: ColDef[] = useMemo(
     () => [
       { field: "print", headerName: t("print"), editable: true },
-      { field: "containerNo", headerName: t("containerNo"), editable: true },
-      { field: "commandNo", headerName: t("commandNo"), editable: true },
-      { field: "pinCodeNo", headerName: t("pinCodeNo"), editable: true },
-      { field: "finishDate", headerName: t("finishDate"), editable: true },
-      { field: "operator", headerName: t("operator"), editable: true },
-      { field: "size", headerName: t("size"), editable: true },
-      { field: "isoSize", headerName: t("isoSize"), editable: true },
-      { field: "fe", headerName: t("fe"), editable: true },
-      { field: "owner", headerName: t("owner"), editable: true },
-      { field: "yardPosition", headerName: t("yardPosition"), editable: true },
-      { field: "yardArrivalDate", headerName: t("yardArrivalDate"), editable: true, },
+      { field: "cntrNo", headerName: t("containerNo"), editable: true },
+      { field: "ssOderNo", headerName: t("commandNo"), editable: true },
+      { field: "pinCodeNo", headerName: t("pinCodeNo"), editable: true },  // chưa có
+      { field: "fDate", headerName: t("finishDate"), editable: true }, // chưa có
+      { field: "oprCD", headerName: t("operator"), editable: true },
+      { field: "localSztp", headerName: t("size"), editable: true },
+      { field: "isoSztp", headerName: t("isoSize"), editable: true },
+      { field: "status", headerName: t("fe"), editable: true },
+      { field: "cusCD", headerName: t("owner"), editable: true },
+      { field: "cViTri", headerName: t("yardPosition"), editable: true },
+      { field: "dateIn", headerName: t("yardArrivalDate"), editable: true, },
       { field: "blNo", headerName: t("blNo"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      { field: "productType", headerName: t("productType"), editable: true },
-      { field: "product", headerName: t("product"), editable: true },
-      { field: "direction", headerName: t("direction"), editable: true },
-      { field: "tlhq", headerName: t("tlhq"), editable: true },
-      { field: "loadPort", headerName: t("loadPort"), editable: true },
-      { field: "unloadPort", headerName: t("unloadPort"), editable: true },
-      { field: "arrivalPort", headerName: t("arrivalPort"), editable: true },
+      { field: "cargoType.description", headerName: t("productType"), editable: true },
+      { field: "cmdCD", headerName: t("product"), editable: true },
+      { field: "classMode.className", headerName: t("direction"), editable: true },
+      { field: "cTLHQ", headerName: t("tlhq"), editable: true },
+      { field: "portCD", headerName: t("loadPort"), editable: true },
+      { field: "pod", headerName: t("unloadPort"), editable: true },
+      { field: "fPod", headerName: t("arrivalPort"), editable: true },
       {
-        field: "productWeight",
+        field: "cmdWeight",
         headerName: t("productWeight"),
         editable: true,
       },
       { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "sealNumber", headerName: t("sealNumber"), editable: true },
-      { field: "sealNumber1", headerName: t("sealNumber1"), editable: true },
-      { field: "sealNumber2", headerName: t("sealNumber2"), editable: true },
-      { field: "tem", headerName: t("tem"), editable: true },
+      { field: "sealNo", headerName: t("sealNumber"), editable: true },
+      { field: "sealNo1", headerName: t("sealNumber1"), editable: true },
+      { field: "sealNo2", headerName: t("sealNumber2"), editable: true },
+      { field: "temperature", headerName: t("tem"), editable: true },
       { field: "note", headerName: t("note"), editable: true },
-      { field: "productNote", headerName: t("productNote"), editable: true },
-      { field: "device1", headerName: t("device1"), editable: true },
-      { field: "device2", headerName: t("device2"), editable: true },
-      { field: "device3", headerName: t("device3"), editable: true },
-      { field: "workerGroup", headerName: t("workerGroup"), editable: true },
+      { field: "productNote", headerName: t("productNote"), editable: true }, // chưa có
+      { field: "fl1", headerName: t("device1"), editable: true },
+      { field: "fl2", headerName: t("device2"), editable: true },
+      { field: "fl3", headerName: t("device3"), editable: true },
+      { field: "workerCD", headerName: t("workerGroup"), editable: true },
     ],
     [t]
   );
@@ -234,9 +239,9 @@ function LoadingCargo() {
         <Form form={form} onFinish={fetchData}>
           <Row gutter={12}>
             <Col
-              style={{ borderRight: "1px solid #CBD4E1" }}
+              // style={{ borderRight: "1px solid #CBD4E1" }}
               className="gutter-row"
-              span={10}
+              span={7}
             >
               <RangePicker
                 showTime={{ format: "HH:mm" }}
@@ -245,14 +250,17 @@ function LoadingCargo() {
                 style={{ width: "100%", height: "36px" }}
               />
             </Col>
-
-            <Col className="gutter-row" span={6}>
+            <Col className="gutter-row" span={5}>
+              <Form.Item style={{ margin: "0" }} name={"containerNo"}>
+                <CInputLabel label={t("containerNo")} />
+              </Form.Item>
+            </Col>
+            <Col className="gutter-row" span={5}>
               <Form.Item style={{ margin: "0" }} name={"commandNo"}>
                 <CInputLabel label={t("commandNo")} />
               </Form.Item>
             </Col>
-
-            <Col className="gutter-row" span={6}>
+            <Col className="gutter-row" span={5}>
               <Form.Item style={{ margin: "0" }} name={"pinCodeNo"}>
                 <CInputLabel label={t("pinCodeNo")} />
               </Form.Item>
@@ -263,12 +271,13 @@ function LoadingCargo() {
                 className="query-button"
                 icon={<AiOutlineLoading3Quarters />}
                 style={{
-                  padding: "18px",
                   border: "1px solid #EFB008",
                   borderRadius: "4px",
                   fontWeight: "bold",
                   backgroundColor: "white",
                   color: "#EFB008",
+                  height: "36px",
+                  width: "100%"
                 }}
                 onClick={form.submit}
               >
