@@ -4859,8 +4859,8 @@
     "sealNumber2": "Số niêm chì 2"
   },
   "YardTransferOperations": {
-    "fromday": "Từ ngày",
-    "today": "Đến ngày",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
     "operator": "Hãng khai thác",
     "size": "Kích thước",
     "F/E": "F/E",
@@ -4880,7 +4880,8 @@
     "note": "Ghi chú",
     "totalTEU": "Tổng TEU",
     "totalWeight": "Tổng khối lượng",
-    "totalContainers": "Tổng Container"
+    "totalContainers": "Tổng Container",
+    "query":"Truy vấn"
   },
   "YardFluctuationReport": {
     "truyvan": "Truy Vấn",
@@ -4927,11 +4928,11 @@
     "totalContainers": "Tổng Container"
   },
   "YardDropOffOrPickupStatistics": {
-    "fromday": "Từ ngày",
-    "today": "Đến ngày",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
     "operator": "Hãng khai thác",
     "domesticOrForeign": "Nội/Ngoại",
-    "position": "Vị trí",
+    "position": "Hướng",
     "F/E": "F/E",
     "totalTEU": "Tổng TEU",
     "totalWeight": "Tổng khối lượng",
@@ -4956,7 +4957,8 @@
     "truckNumber": "Số xe",
     "trailerNumber": "Số romooc",
     "invoiceNumber": "Invoice No",
-    "note": "Ghi chú"
+    "note": "Ghi chú",
+    "query":"Truy vấn"
   },
   "InternalYardRelocation": {
     "detail": "Chi tiết",

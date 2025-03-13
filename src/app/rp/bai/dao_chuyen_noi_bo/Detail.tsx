@@ -13,7 +13,7 @@ export interface Detail {
   id?: string;
   cntrNo: string;
   oprCD: string;
-  isoSize: string;
+  isoSizeType: string;
   status: string;
   cntrClass: string;
   fromPos: string;
@@ -22,20 +22,36 @@ export interface Detail {
   reverseDate: Date;
 }
 
+interface SumCont {
+  sum20f: number;
+  sum20e: number;
+  sum40f: number;
+  sum40e: number;
+  sum45f: number;
+  sum45e: number;
+  totalContainers: number;
+  totalTeu: number;
+  totalWeight: number;
+}
+
 function Detail({
   filter,
   onSubmit,
   activeTabKey,
+  setFullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
+  setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
 }) {
   const t = useTranslations("Detail");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<Detail[]>([]);
+  // const [fullData, setFullData] = useState<any>(null);
+  
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "containerNo", headerName: t("cntrNo"), editable: true },
@@ -65,12 +81,14 @@ function Detail({
           filter.fromDate,
           filter.toDate,
           filter.operationCode,
-          filter.isoSztp,
+          filter.isoSizeType,
           filter.status,
-          filter.upVehicle
+          filter.equPre
         );
         const allData = response.data.data;
         setRowData(allData);
+        setFullData(response.data.sumCont);
+
         if (allData.length === 0) {
           toast.warning(mes("nofind"));
         } else {

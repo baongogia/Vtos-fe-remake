@@ -13,6 +13,8 @@ import { DatePickerProps } from "antd/lib";
 import { GetProps } from "react-redux";
 import { DatePicker } from "antd";
 import { useState } from "react";
+import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
 const { RangePicker } = DatePicker;
 const onOk = (value: DatePickerProps["value"] | RangePickerProps["value"]) => {
@@ -25,6 +27,7 @@ function InternalYardRelocation() {
   const [filter, setFilter] = useState<any>({});
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
+  const [fullData, setFullData] = useState<any>({});
 
   const items: TabsProps["items"] = [
     {
@@ -46,6 +49,7 @@ function InternalYardRelocation() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
+          setFullData={setFullData}
         />
       ),
     },
@@ -76,7 +80,7 @@ function InternalYardRelocation() {
               }}
               gutter={12}
             >
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" style={{ width: "20%" }}>
                 <Form.Item name="dateRange" style={{ margin: 0 }}>
                   <RangePicker
                     showTime={{ format: "HH:mm" }}
@@ -89,7 +93,7 @@ function InternalYardRelocation() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={4}>
+              <Col className="gutter-row" style={{ width: "18%" }}>
                 <Form.Item style={{ margin: 0 }} name="operationCode">
                   <CoperatorSelect
                     isOpr
@@ -101,8 +105,8 @@ function InternalYardRelocation() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={4}>
-                <Form.Item style={{ margin: 0 }} name="isoSztp">
+              <Col className="gutter-row" style={{ width: "18%" }}>
+                <Form.Item style={{ margin: 0 }} name="isoSizeType">
                   <Cselect
                     label={d("isoSztp")}
                     style={{
@@ -110,43 +114,35 @@ function InternalYardRelocation() {
                       height: "36px",
                     }}
                     options={[
-                      { value: "20", label: "22G0" },
-                      { value: "45", label: "45G0" },
+                      { value: null, label: "*" },
+                      { value: "20", label: "20" },
+                      { value: "40", label: "40" },
+                      { value: "45", label: "45" },
                     ]}
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={4}>
+              <Col className="gutter-row" style={{ width: "18%" }}>
                 <Form.Item style={{ margin: 0 }} name="status">
-                  <Cselect
+                  <CFESelect
+                    style={{ width: "100%", height: 36 }}
                     label={d("status")}
-                    style={{
-                      width: "100%",
-                      height: "36px",
-                    }}
-                    options={[
-                      { value: "F", label: "F" },
-                      { value: "E", label: "E" },
-                    ]}
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
-                <Form.Item style={{ margin: 0 }} name="upVehicle">
-                  <Cselect
+              <Col className="gutter-row" style={{ width: "18%" }}>
+                <Form.Item style={{ margin: 0 }} name="equPre">
+                  <CEquipmentSelect
                     label={d("upVehicle")}
                     style={{
                       width: "100%",
                       height: "36px",
                     }}
-                    options={[
-                      { value: "YO", label: "YO" },
-                      { value: "YF", label: "YF" },
-                    ]}
+                    filterType="RS"
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={2}>
+              <Col className="gutter-row" style={{ width: "8%" }}>
                 <Button
                   className="btn-query"
                   type="default"
@@ -187,27 +183,39 @@ function InternalYardRelocation() {
             className=""
           >
             <div
-              className=""
               style={{
                 display: "flex",
                 justifyContent: "space-between",
                 gap: "16px",
-              }}
-            >
+              }}>
               <div
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
                   gap: "16px",
-                }}
-              >
-                <span>
-                  <b>20F: 0</b>
-                </span>
-                <span>
-                  <b>20E: 0</b>
-                </span>
+                }}>
+
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20f" initialValue={0} noStyle>
+                        <span>{fullData?.sum20f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20e" initialValue={0} noStyle>
+                        <span>{fullData?.sum20e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
               </div>
               <div
                 style={{
@@ -215,14 +223,27 @@ function InternalYardRelocation() {
                   flexDirection: "column",
                   alignItems: "center",
                   gap: "16px",
-                }}
-              >
-                <span>
-                  <b>40F: 0</b>
-                </span>
-                <span>
-                  <b>40E: 0</b>
-                </span>
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40f" initialValue={0} noStyle>
+                        <span>{fullData?.sum40f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40e" initialValue={0} noStyle>
+                        <span>{fullData?.sum40e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
               </div>
               <div
                 style={{
@@ -230,35 +251,55 @@ function InternalYardRelocation() {
                   flexDirection: "column",
                   alignItems: "center",
                   gap: "16px",
-                }}
-              >
-                <span>
-                  <b>45F: 0</b>
-                </span>
-                <span>
-                  <b>45E: 0</b>
-                </span>
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>45F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum45f" initialValue={0} noStyle>
+                        <span>{fullData?.sum45f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>45E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum45e" initialValue={0} noStyle>
+                        <span>{fullData?.sum45e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
               </div>
               <div
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
-                  justifyContent: "flex-start",
-                  textAlign: "left",
                   gap: "16px",
-                }}
-              >
-                <span>
-                  <b>{d("totalcont")}: 0</b>
-                </span>
-                <span
-                  style={{
-                    textAlign: "left",
-                  }}
-                >
-                  <b>{d("totalteu")}: </b>0.0000
-                </span>
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{d("totalcont")}:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalContainers" initialValue={0} noStyle>
+                        <span>{fullData?.totalContainers ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{d("totalteu")}:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalTeu" initialValue={0} noStyle>
+                        <span>{fullData?.totalTeu ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
               </div>
             </div>
             <div
@@ -269,7 +310,16 @@ function InternalYardRelocation() {
               }}
               className=""
             >
-              <b> {d("totalweight")}: 0</b>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{d("totalweight")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalWeight" initialValue={0} noStyle>
+                      <span>{fullData?.totalWeight ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
             </div>
           </div>
         </>

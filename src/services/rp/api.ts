@@ -114,10 +114,10 @@ export const getYardInventoryStatisticsTotal = (
     url += `&shipKey=${shipKey}`;
   }
   if (block !== undefined && block.length > 0) {
-    url += block.map((id) => `block=${id}`).join("&");
+    url += block.map((id) => `&block=${id}`).join("&");
   }
   if (area !== undefined && area.length > 0) {
-    url += area.map((id) => `area=${id}`).join("&");
+    url += area.map((id) => `&area=${id}`).join("&");
   }
   if (transist !== undefined) {
     url += `&transist=${transist}`;
@@ -126,10 +126,10 @@ export const getYardInventoryStatisticsTotal = (
     url += `&terminalCode=${terminalCode}`;
   }
   if (isoSizeType !== undefined && isoSizeType.length > 0) {
-    url += isoSizeType.map((id) => `isoSizeType=${id}`).join("&");
+    url += isoSizeType.map((id) => `&isoSizeType=${id}`).join("&");
   }
   if (cargoType !== undefined && cargoType.length > 0) {
-    url += cargoType.map((id) => `cargoType=${id}`).join("&");
+    url += cargoType.map((id) => `&cargoType=${id}`).join("&");
   }
   if (containerClass !== undefined) {
     url += `&containerClass=${containerClass}`;
@@ -147,7 +147,7 @@ export const getYardInventoryStatisticsTotal = (
     url += `&isLocal=${isLocal}`;
   }
   if (contCondition !== undefined && contCondition.length > 0) {
-    url += contCondition.map((id) => `contCondition=${id}`).join("&");
+    url += contCondition.map((id) => `&contCondition=${id}`).join("&");
   }
   if (portCode !== undefined) {
     url += `&portCode=${portCode}`;
@@ -184,63 +184,66 @@ export const getYardInventoryStatisticsDetail = (
   isLocal?: string,
   contCondition?: string[],
   portCode?: string,
-  fpod?: string
-) => {
-  const queryString = filterQueryString(searchFilter);
-  let url = `/v1/report/thong-ke-ton-bai/detail?${queryString}`;
-  if (dateTime !== undefined) {
-    url += `&dateTime=${dateTime}`;
-  }
-  if (storageDay !== undefined) {
-    url += `&storageDay=${storageDay}`;
-  }
-  if (shipKey !== undefined) {
-    url += `&shipKey=${shipKey}`;
-  }
-  if (block !== undefined && block.length > 0) {
-    url += block.map((id) => `block=${id}`).join("&");
-  }
-  if (area !== undefined && area.length > 0) {
-    url += area.map((id) => `area=${id}`).join("&");
-  }
-  if (transist !== undefined) {
-    url += `&transist=${transist}`;
-  }
-  if (terminalCode !== undefined) {
-    url += `&terminalCode=${terminalCode}`;
-  }
-  if (isoSizeType !== undefined && isoSizeType.length > 0) {
-    url += isoSizeType.map((id) => `isoSizeType=${id}`).join("&");
-  }
-  if (cargoType !== undefined && cargoType.length > 0) {
-    url += cargoType.map((id) => `cargoType=${id}`).join("&");
-  }
-  if (containerClass !== undefined) {
-    url += `&containerClass=${containerClass}`;
-  }
-  if (operationCode !== undefined) {
-    url += `&operationCode=${operationCode}`;
-  }
-  if (fe !== undefined) {
-    url += `&fe=${fe}`;
-  }
-  if (cjModeCode !== undefined) {
-    url += `&cjModeCode=${cjModeCode}`;
-  }
-  if (isLocal !== undefined) {
-    url += `&isLocal=${isLocal}`;
-  }
-  if (contCondition !== undefined && contCondition.length > 0) {
-    url += contCondition.map((id) => `contCondition=${id}`).join("&");
-  }
-  if (portCode !== undefined) {
-    url += `&portCode=${portCode}`;
-  }
-  if (fpod !== undefined) {
-    url += `&fpod=${fpod}`;
-  }
-  return api.get(url);
-};
+  fpod?: string) => {
+    const queryString = filterQueryString(searchFilter);
+    let url = `/v1/report/thong-ke-ton-bai/detail?${queryString}`;
+    if (dateTime !== undefined) {
+      url += `&dateTime=${dateTime}`;
+    }
+    if (storageDay !== undefined) {
+      url += `&storageDay=${storageDay}`;
+    }
+    if (shipKey !== undefined) {
+      url += `&shipKey=${shipKey}`;
+    }
+    if (block !== undefined && block.length > 0) {
+      url += (url ? "&" : "") + block.map((id) => `block=${id}`).join("&");
+    }
+    if (area !== undefined && area.length > 0) {
+      url += (url ? "&" : "") + area.map((id) => `area=${id}`).join("&");
+    }
+    if (transist !== undefined) {
+      url += `&transist=${transist}`;
+    }
+    if (terminalCode !== undefined) {
+      url += `&terminalCode=${terminalCode}`;
+    }
+    if (isoSizeType !== undefined && isoSizeType.length > 0) {
+      url +=
+        (url ? "&" : "") + isoSizeType.map((id) => `isoSizeType=${id}`).join("&");
+    }
+    if (cargoType !== undefined && cargoType.length > 0) {
+      url +=
+        (url ? "&" : "") + cargoType.map((id) => `cargoType=${id}`).join("&");
+    }
+    if (containerClass !== undefined) {
+      url += `&containerClass=${containerClass}`;
+    }
+    if (operationCode !== undefined) {
+      url += `&operationCode=${operationCode}`;
+    }
+    if (fe !== undefined) {
+      url += `&fe=${fe}`;
+    }
+    if (cjModeCode !== undefined) {
+      url += `&cjModeCode=${cjModeCode}`;
+    }
+    if (isLocal !== undefined) {
+      url += `&isLocal=${isLocal}`;
+    }
+    if (contCondition !== undefined && contCondition.length > 0) {
+      url +=
+        (url ? "&" : "") +
+        contCondition.map((id) => `contCondition=${id}`).join("&");
+    }
+    if (portCode !== undefined) {
+      url += `&portCode=${portCode}`;
+    }
+    if (fpod !== undefined) {
+      url += `&fpod=${fpod}`;
+    }
+    return api.get(url);
+  };
 
 // Dao chuyen noi bo
 export const getDaoChuyenNoiBo = (
@@ -249,9 +252,9 @@ export const getDaoChuyenNoiBo = (
   operationCode?: string,
   isoSizeType?: string,
   fullEmpty?: string,
-  yardJob?: string
+  equPre?: string
 ) => {
-  let url = `/v1/report/dao-chuyen-tren-bai/detail?`;
+  let url = `/v1/report/dao-chuyen-noi-bo-tren-bai/detail?`;
   if (fromDate) {
     url += `&fromDate=${fromDate}`;
   }
@@ -267,8 +270,8 @@ export const getDaoChuyenNoiBo = (
   if (fullEmpty) {
     url += `&fullEmpty=${fullEmpty}`;
   }
-  if (yardJob) {
-    url += `&yardJob=${yardJob}`;
+  if (equPre) {
+    url += `&equPre=${equPre}`;
   }
   return api.get(url);
 };
@@ -751,6 +754,63 @@ export const getBaoCaoSanLuongXepDoContTheoSaLanAll = (
   }
   if (cbQuy) {
     url += `&cbQuy=${cbQuy}`;
+  }
+  return api.get(url);
+};
+
+
+// Thống kê hạ bãi / lấy kho
+export const getYardDropOffOrPickupStatistics = (
+  fromDate: string,
+  toDate: string,
+  isInOut: string,
+  operationCode?: string,
+  isLocal?: string,
+  containerClass?: string,
+  status?: string,
+) => {
+  let url = `/v1/report/thong-ke-ha-bai-lay-nguyen?`;
+  url += `&fromDate=${fromDate}`;
+  url += `&toDate=${toDate}`;
+  url += `&isInOut=${isInOut}`;
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (containerClass) {
+    url += `&containerClass=${containerClass}`;
+  }
+  if (status) {
+    url += `&status=${status}`;
+  }
+  return api.get(url);
+};
+
+// Đão chuyển trên bãi
+export const getYardTransferOperations = (
+  fromDate: string,
+  toDate: string,
+  operationCode?: string,
+  isoSizeType?: string,
+  fullEmpty?: string,
+  yardJob?: string,
+) => {
+  let url = `/v1/report/dao-chuyen-tren-bai/detail?`;
+  url += `&fromDate=${fromDate}`;
+  url += `&toDate=${toDate}`;
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (isoSizeType) {
+    url += `&isoSizeType=${isoSizeType}`;
+  }
+  if (fullEmpty) {
+    url += `&fullEmpty=${fullEmpty}`;
+  }
+  if (yardJob) {
+    url += `&yardJob=${yardJob}`;
   }
   return api.get(url);
 };

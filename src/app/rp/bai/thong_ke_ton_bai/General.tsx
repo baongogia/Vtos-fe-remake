@@ -82,8 +82,7 @@ ModuleRegistry.registerModules([
 //   totalTEUS: number;
 // }
 
-interface FormValues {
-  shipKeyFromForm?: string;
+interface SidebarOptions {
   blockArea: string,
   operationCd: string,
   contClass: string,
@@ -92,6 +91,10 @@ interface FormValues {
   contCond: string,
   pod: string,
   portCd: string,
+}
+
+interface FormValues {
+  // shipKeyFromForm?: string;
   dateTime: Date,
   storageDay?: number,
   shipKey?: string,
@@ -109,6 +112,7 @@ interface FormValues {
   contCondition?: string[],
   portCode?: string,
   fpod?: string,
+  // sidebarOpts?: SidebarOptions
 }
 
 interface DetailProps {
@@ -125,8 +129,10 @@ function General({ filter, activeTabKey }: DetailProps) {
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
-  const [sidebarOptions, setSidebarOptions] = useState({
-    blockArea: "1",
+
+  const [sidebarOptions, setSidebarOptions] = useState<SidebarOptions>(
+    {
+    blockArea: "0",
     operationCd: "1",
     contClass: "1",
     shipK: "1",
@@ -134,27 +140,76 @@ function General({ filter, activeTabKey }: DetailProps) {
     contCond: "1",
     pod: "1",
     portCd: "1",
-  });
-  
+  }
+);
 
-  const toggleColumnVisibility = (column: keyof typeof sidebarOptions) => {
-    setSidebarOptions((prev) => ({
-      ...prev,
-      [column]: prev[column] === "1" ? "0" : "1",
-    }));
-  };
+  const sideBar = useMemo(() => {
+    return {
+      toolPanels: [
+        {
+          id: "columns",
+          labelDefault: t("categorizing"),
+          labelKey: "columns",
+          iconKey: "columns",
+          toolPanel: "agColumnsToolPanel",
+          toolPanelParams: {
+            suppressPivotMode: true,
+            suppressRowGroups: true,
+            suppressValues: true,
+            suppressPivot: true,
+            suppressColumnFilter: true,
+            suppressColumnSelectAll: false,
+            suppressColumnExpandAll: false,
+            contractColumnSelection: false,
+            checkboxSelection: true, // Hiện checkbox cho từng cột
+            columnDefs: Object.keys(sidebarOptions).map((col) => ({
+              field: col,
+              headerName: t(col),
+              hide: sidebarOptions[col as keyof SidebarOptions] === "0",
+              headerCheckboxSelection: true, // Hiện checkbox ở tiêu đề
+              checkboxSelection: true, // Hiện checkbox trên mỗi dòng
+            })),
+            onColumnsChanged: (params: any) => {
+              setSidebarOptions((prev) => {
+                // Sao chép state hiện tại
+                const updatedOptions: SidebarOptions = { ...prev };
+            
+                // Lấy danh sách cột từ Grid API
+                const columnStates = params.columnApi.getColumnState();
+            
+                columnStates.forEach((columnState: any) => {
+                  const colId = columnState.colId;
+                  if (colId in updatedOptions) {
+                    // Cập nhật giá trị trong sidebarOptions theo trạng thái hide của cột
+                    if (colId in updatedOptions) {
+                      updatedOptions[colId as keyof SidebarOptions] = columnState.hide ? "0" : "1";
+                    }
+                  }
+                });
+            
+                console.log("Updated Sidebar Options:", updatedOptions); // Debug log
+                return updatedOptions; // Trả về object mới để React cập nhật state
+              });
+            }
+                          
+          },
+        },
+      ],
+    };
+  }, [t, sidebarOptions]);
+
   
 
   const fetchDataCus = useCallback(async (
     searchFilter: any[],
-    blockArea: string,
-    operationCd: string,
-    contClass: string,
-    shipK: string,
-    carType: string,
-    contCond: string,
-    pod: string,
-    portCd: string,
+    // blockArea: string,
+    // operationCd: string,
+    // contClass: string,
+    // shipK: string,
+    // carType: string,
+    // contCond: string,
+    // pod: string,
+    // portCd: string,
     dateTime: Date,
     storageDay?: number,
     shipKey?: string,
@@ -171,7 +226,8 @@ function General({ filter, activeTabKey }: DetailProps) {
     isLocal?: string,
     contCondition?: string[],
     portCode?: string,
-    fpod?: string
+    fpod?: string,
+    sidebarOpts?: typeof sidebarOptions
 
     // filter: FormValues
   ) => {
@@ -183,20 +239,21 @@ function General({ filter, activeTabKey }: DetailProps) {
       }
       return;
     }
+    console.log("sidebarOpts", sidebarOpts);
+    
 
     try {
       const res = await getYardInventoryStatisticsTotal(
         searchFilter,
-        blockArea,
-        operationCd,
-        contClass,
-        shipK,
-        carType,
-        contCond,
-        pod,
-        portCd,
-        // {...sidebarParams}.
-
+        sidebarOpts?.blockArea || "",
+        sidebarOpts?.operationCd || "",
+        sidebarOpts?.contClass || "",
+        sidebarOpts?.shipK || "",
+        sidebarOpts?.carType || "",
+        sidebarOpts?.contCond || "",
+        sidebarOpts?.pod || "",
+        sidebarOpts?.portCd || "",
+        // ...sidebarOptions,
         dateTime,
         storageDay || undefined,
         shipKey || undefined,
@@ -217,7 +274,7 @@ function General({ filter, activeTabKey }: DetailProps) {
         // { ...sidebarParams }
       );
       // setRowData(res.data.data);
-      if (res.data && res.data.data) {
+      if (res.data && res.data?.data) {
         setRowData(res.data.data);
       } else {
         console.error("🚨 API response is missing data:", res);
@@ -227,7 +284,9 @@ function General({ filter, activeTabKey }: DetailProps) {
     }
   }, [sidebarOptions]);
 
-  const onFinish = (values: FormValues) => {
+  
+
+  const onFinish = () => {
     if (!filter) return;
     // const dateTime = values.dateTime;
 
@@ -245,15 +304,15 @@ function General({ filter, activeTabKey }: DetailProps) {
     if (activeTabKey === "2") {
       fetchDataCus(
         searchFilter,
-        values.blockArea,
-        values.operationCd,
-        values.contClass,
-        values.shipK,
-        values.carType,
-        values.contCond,
-        values.pod,
-        values.portCd,
-        // ...filter
+        // values.blockArea,
+        // values.operationCd,
+        // values.contClass,
+        // values.shipK,
+        // values.carType,
+        // values.contCond,
+        // values.pod,
+        // values.portCd,
+        // ...sidebarOptions,
         filter.dateTime,
         filter.storageDay,
         filter.shipKey,
@@ -263,7 +322,7 @@ function General({ filter, activeTabKey }: DetailProps) {
         filter.terminalCode,
         filter.isoSizeType,
         filter.cargoType,
-        filter.contClass,
+        filter.containerClass,
         filter.operationCode,
         filter.fe,
         filter.cjModeCode,
@@ -271,6 +330,7 @@ function General({ filter, activeTabKey }: DetailProps) {
         filter.contCondition,
         filter.portCode,
         filter.fpod,
+        sidebarOptions,
       );
     }
   };
@@ -282,22 +342,9 @@ function General({ filter, activeTabKey }: DetailProps) {
         field: "blockArea",
         headerName: t("blockArea"),
         editable: false,
-        // cellRendererSelector: (params: any) => {
-        //   if (params.node.rowPinned) {
-        //     return {
-        //       component: CustomPinnedRowRenderer,
-        //       params: {
-        //         style: { color: "#5577CC" },
-        //       },
-        //     };
-        //   } else {
-        //     // rows that are not pinned don't use any cell renderer
-        //     return undefined;
-        //   }
-        // },
-        hide: sidebarOptions.blockArea === "0"
+        // hide: sidebarOptions.blockArea !== "1"
       },
-      { field: "operationCode", headerName: t("operator"), editable: false, hide: sidebarOptions.operationCd === "0" },
+      { field: "operationCode", headerName: t("operator"), editable: false },
       { field: "class", headerName: t("class"), editable: false },
       { field: "shipVoy", headerName: t("shipVoy"), editable: false },
       { field: "cargoType", headerName: t("cargoType"), editable: false },
@@ -435,69 +482,24 @@ function General({ filter, activeTabKey }: DetailProps) {
     ];
   }, [rowData]);
 
-  // const pinnedBottomRowData = useMemo(() => {
-  //   return rowDataWithTotal.filter((row) => row.blockArea === "Tổng");
-  // }, [rowDataWithTotal]);
-
-  // Inside the grid component, modify getRowStyle
   const getRowStyle = (params: any) => {
-    // Apply styles to the pinned "Tổng" row
     if (params.node.rowPinned) {
       return {
-        color: "red", // Example style for pinned row
+        color: "red", 
         fontWeight: "bold",
         fontSize: "25px",
         backgroundImage: "url('/assets/image/bg.png')",
       };
     }
 
-    // Optional: Apply a style if row.solution === "Tổng"
     if (params.data.solution === "Tổng") {
       return {
-        display: "none", // You can hide this row if you need, or apply different styling
+        display: "none", 
       };
     }
 
     return {};
   };
-
-  const sideBar = useMemo(() => {
-    return {
-      toolPanels: [
-        {
-          id: "columns",
-          labelDefault: t("categorizing"),
-          labelKey: "columns",
-          iconKey: "columns",
-          toolPanel: "agColumnsToolPanel",
-          toolPanelParams: {
-            suppressPivotMode: true,
-            suppressRowGroups: true,
-            suppressValues: true,
-            suppressPivot: true,
-            suppressColumnFilter: true,
-            suppressColumnSelectAll: false,
-            suppressColumnExpandAll: false,
-            contractColumnSelection: false,
-            checkboxSelection: false, // Hiện checkbox
-            columnDefs: Object.keys(sidebarOptions).map((col) => ({
-              field: col,
-              hide: sidebarOptions[col as keyof typeof sidebarOptions] === "0",
-              headerName: t(col),
-              checkboxSelection: true,
-            })),
-            onColumnsChanged: (params: any) => {
-              params.columnApi.getAllColumns().forEach((col: any) => {
-                toggleColumnVisibility(col.getColId());
-              });
-            },
-          },
-        },
-      ],
-    };
-  }, [t, sidebarOptions]);
-  
-
 
   useEffect(() => {
     if (gridRef.current) {
@@ -922,7 +924,8 @@ function General({ filter, activeTabKey }: DetailProps) {
                       </div>
                     </div>
                     <AgGridComponent
-                      rowData={rowDataWithTotal}
+                      key={JSON.stringify(sidebarOptions)} // Tạo key động để ép re-render khi sidebarOptions thay đổi
+                      rowData={rowData}
                       columnDefs={columnDefs}
                       gridRef={React.createRef()}
                       maxRowsVisible={12}
