@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
 import { useTranslations } from "next-intl";
@@ -15,7 +16,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-export default function Total() {
+import { toast } from "react-toastify";
+import { getBaoCaoSanLuongXepDoContTheoSaLanAll } from "@/services/rp/api";
+
+interface DetailsProps {
+  filter: any;
+  onSubmit: number;
+}
+export default function Total({ filter, onSubmit }: DetailsProps) {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const columnDefs = [
@@ -419,7 +427,67 @@ export default function Total() {
       totalEmptyTeus: 12,
     },
   ];
+  const fetchData = React.useCallback(
+    async (
+      operationCode: string,
+      cntrClassCd: string,
+      cargoTypeName: string,
+      sizeType: string,
+      isLocal: string,
+      fe: string,
+      terminalCode: string,
+      deliverType: string,
+      shipKey: string,
+      rdOin: string,
+      fromDate: string,
+      toDate: string,
+      cbQuy: string
+    ) => {
+      try {
+        const res = await getBaoCaoSanLuongXepDoContTheoSaLanAll(
+          operationCode,
+          cntrClassCd,
+          cargoTypeName,
+          sizeType,
+          isLocal,
+          fe,
+          terminalCode,
+          deliverType,
+          shipKey,
+          rdOin,
+          fromDate,
+          toDate,
+          cbQuy
+        );
+        const allData = res.data.data;
+        console.log(" Total ~ allData:", allData);
+        toast.success("Load data success !");
+      } catch (error: any) {
+        toast.error(error.message);
+      }
+    },
+    []
+  );
 
+  useEffect(() => {
+    if (onSubmit > 0) {
+      fetchData(
+        filter.operationCode,
+        filter.cntrClassCd,
+        filter.cargoTypeName,
+        filter.sizeType,
+        filter.isLocal,
+        filter.fe,
+        filter.terminalCode,
+        filter.deliverType,
+        filter.shipKey,
+        filter.rdOin,
+        filter.startDate,
+        filter.endDate,
+        ""
+      );
+    }
+  }, [onSubmit, fetchData, filter]);
   // Calculate totals for each field
   const totalRow = rowData.reduce(
     (acc, curr) => {
@@ -490,7 +558,6 @@ export default function Total() {
     "Hàng Rỗng": "#ff8042",
     Tổng: "#a4de6c",
   };
-
   const chartData = [
     // Hàng Nhập (Import)
     { name: "Import 20'", value: totalRow.import20, category: "Hàng Nhập" },
