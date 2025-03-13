@@ -605,3 +605,152 @@ export const containerService = (
   }
   return api.get(url);
 };
+// Bao cao bien ban ket toan giao nhan hang
+export const getBaoCaoBienBanKetToanGiaoNhanHang = (
+  shipKey: string,
+  shipCD?: string,
+  imEx?: string,
+  atw?: string,
+  atcd?: string,
+  atwl?: string,
+  atc?: string
+) => {
+  let url = `/v1/report/bien-ban-ket-toan-giao-nhan-hang?`;
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (shipCD) {
+    url += `&shipCD=${shipCD}`;
+  }
+  if (imEx) {
+    url += `&imEx=${imEx}`;
+  }
+  if (atw) {
+    url += `&atw=${atw}`;
+  }
+  if (atcd) {
+    url += `&atcd=${atcd}`;
+  }
+  if (atwl) {
+    url += `&atwl=${atwl}`;
+  }
+  if (atc) {
+    url += `&atc=${atc}`;
+  }
+  return api.get(url);
+};
+// Bao cao san luong xep do cont theo sa lan
+export const getBaoCaoSanLuongXepDoContTheoSaLan = (
+  operationCode: string,
+  cntrClassCd: string,
+  cargoTypeName: string,
+  sizeType: string,
+  isLocal: string,
+  fe: string,
+  terminalCode: string,
+  deliverType: string,
+  shipKey: string,
+  rdOin: string,
+  fromDate: string,
+  toDate: string,
+  cbQuy: string
+) => {
+  let url = `/v1/report/san-luong-xep-do-cont-theo-salan/detail?`;
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cntrClassCd) {
+    url += `&cntrClassCd=${cntrClassCd}`;
+  }
+  if (cargoTypeName) {
+    url += `&cargoTypeName=${cargoTypeName}`;
+  }
+  if (sizeType) {
+    url += `&sizeType=${sizeType}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  if (terminalCode) {
+    url += `&terminalCode=${terminalCode}`;
+  }
+  if (deliverType) {
+    url += `&deliverType=${deliverType}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (rdOin) {
+    url += `&rdOin=${rdOin}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (cbQuy) {
+    url += `&cbQuy=${cbQuy}`;
+  }
+  return api.get(url);
+};
+export const getBaoCaoSanLuongXepDoContTheoSaLanAll = (
+  operationCode: string,
+  cntrClassCd: string,
+  cargoTypeName: string,
+  sizeType: string,
+  isLocal: string,
+  fe: string,
+  terminalCode: string,
+  deliverType: string,
+  shipKey: string,
+  rdOin: string,
+  fromDate: string,
+  toDate: string,
+  cbQuy: string
+) => {
+  let url = `/v1/report/san-luong-xep-do-cont-theo-salan?`;
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cntrClassCd) {
+    url += `&cntrClassCd=${cntrClassCd}`;
+  }
+  if (cargoTypeName) {
+    url += `&cargoTypeName=${cargoTypeName}`;
+  }
+  if (sizeType) {
+    url += `&sizeType=${sizeType}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  if (terminalCode) {
+    url += `&terminalCode=${terminalCode}`;
+  }
+  if (deliverType) {
+    url += `&deliverType=${deliverType}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (rdOin) {
+    url += `&rdOin=${rdOin}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (cbQuy) {
+    url += `&cbQuy=${cbQuy}`;
+  }
+  return api.get(url);
+};
