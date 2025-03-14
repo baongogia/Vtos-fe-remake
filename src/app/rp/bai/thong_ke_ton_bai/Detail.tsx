@@ -245,7 +245,9 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
         console.error("🚨 API response is missing data:", res);
       }
 
-      setFullData(res.data ?? { sumCont: {} });
+      setFullData(res.data.sumCont);
+      console.log("fullData", fullData);
+      
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -263,17 +265,17 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
     const block = values.block;
     const area = values.area;
     const transist = values.transist;
-const terminalCode = values.terminalCode;
-const isoSizeType = values.isoSizeType;
-const cargoType = values.cargoType;
-const containerClass = values.containerClass;
-const operationCode = values.operationCode;
-const fe = values.fe;
-const cjModeCode = values.cjModeCode;
-const isLocal = values.isLocal;
-const contCondition = values.contCondition;
-const portCode = values.portCode;
-const fpod = values.fpod;
+    const terminalCode = values.terminalCode;
+    const isoSizeType = values.isoSizeType;
+    const cargoType = values.cargoType;
+    const containerClass = values.containerClass;
+    const operationCode = values.operationCode;
+    const fe = values.fe;
+    const cjModeCode = values.cjModeCode;
+    const isLocal = values.isLocal;
+    const contCondition = values.contCondition;
+    const portCode = values.portCode;
+    const fpod = values.fpod;
 
     const newFilter = { ...values, dateTime };
     console.log(newFilter);

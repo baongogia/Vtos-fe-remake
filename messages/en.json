@@ -4835,8 +4835,8 @@
     "sealNumber2": "Seal Number 2"
   },
   "YardTransferOperations": {
-    "fromday": "From Day",
-    "today": "To Day",
+    "fromDate": "From date",
+    "toDate": "To date",
     "operator": "Operator",
     "size": "Size",
     "F/E": "F/E",
@@ -4856,7 +4856,8 @@
     "note": "Note",
     "totalContainers": "Total Containers",
     "totalTEU": "Total TEU",
-    "totalWeight": "Total Weight"
+    "totalWeight": "Total Weight",
+    "query":"Query"
   },
   "YardFluctuationReport": {
     "truyvan": "Query",
@@ -4903,11 +4904,11 @@
     "totalWeight": "Total Weight"
   },
   "YardDropOffOrPickupStatistics": {
-    "fromday": "From Day",
-    "today": "To Day",
+    "fromDate": "From Day",
+    "toDate": "To Day",
     "operator": "Operator",
     "domesticOrForeign": "Domestic/Foreign",
-    "position": "Position",
+    "position": "Class",
     "F/E": "F/E",
     "totalContainers": "Total Containers",
     "totalTEU": "Total TEU",
@@ -4932,7 +4933,8 @@
     "truckNumber": "Truck Number",
     "trailerNumber": "Trailer Number",
     "invoiceNumber": "Invoice Number",
-    "note": "Note"
+    "note": "Note",
+    "query": "Query"
   },
   "InternalYardRelocation": {
     "detail": "Detail",

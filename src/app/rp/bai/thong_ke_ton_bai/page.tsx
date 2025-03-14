@@ -17,23 +17,23 @@ function YardInventoryStatistics() {
     {
       key: "1",
       label: t("detail"),
-      children: 
-      <Detail
-      filter={filter}
+      children:
+        <Detail
+          filter={filter}
           setFilter={setFilter}
           // onSubmit={submitCount}
-          activeTabKey={activeTabKey} 
-      />,
+          activeTabKey={activeTabKey}
+        />,
     },
     {
       key: "2",
       label: t("general"), // Translated key for "Đã đặt Trước"
-      children: 
-      <General 
-      filter={filter}
-      // onSubmit={submitCount}
-      activeTabKey={activeTabKey}
-      />,
+      children:
+        <General
+          filter={filter}
+          // onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+        />,
     },
   ];
   return (

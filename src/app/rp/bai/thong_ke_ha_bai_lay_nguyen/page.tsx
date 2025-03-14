@@ -1,351 +1,262 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import React, { useState } from "react";
-import { Col, DatePicker, Row } from "antd";
+import React, { useMemo, useState } from "react";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import "./style.scss";
-import { DatePickerProps } from "antd/lib";
-import { RangePickerProps } from "antd/es/date-picker";
+import { ColDef } from "@ag-grid-community/core";
+import { toast } from "react-toastify";
+import { getYardDropOffOrPickupStatistics } from "@/services/rp/api";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+
+interface FormValues {
+  fromDate: string,
+  toDate: string,
+  isInOut: string,
+  operationCode?: string,
+  isLocal?: string,
+  containerClass?: string,
+  status?: string,
+}
+
 function YardDropOffOrPickupStatistics() {
   const t = useTranslations("YardDropOffOrPickupStatistics");
-  const [selectedMethod, setSelectedMethod] = useState<"IN" | "OUT">("IN");
-  const onOk = (
-    value: DatePickerProps["value"] | RangePickerProps["value"]
+  const [selectedMethod, setSelectedMethod] = useState<"I" | "O">("I");
+  const [rowData, setRowData] = useState<any[]>([]);
+  // const mes = useTranslations("HandleNotion");
+  const [form] = Form.useForm();
+  const [fullData, setFullData] = useState<any>(null);
+  const [totalForm] = Form.useForm();
+
+  const fetchDataCus = async (
+    fromDate: string,
+    toDate: string,
+    isInOut: string,
+    operationCode?: string,
+    isLocal?: string,
+    containerClass?: string,
+    status?: string,
   ) => {
-    console.log("onOk: ", value);
+    try {
+      // const searchFilter: any = [];
+      const res = await getYardDropOffOrPickupStatistics(
+        // searchFilter,
+        fromDate,
+        toDate,
+        isInOut,
+        operationCode,
+        isLocal,
+        containerClass,
+        status,
+      );
+      if (res.data && res.data.data) {
+        setRowData(res.data.data);
+
+      } else {
+        console.error("🚨 API response is missing data:", res);
+      }
+
+      setFullData(res.data.sumCont);
+      console.log("fullData", res.data.sumCont);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
   };
-  const columnDefs = [
-    { headerName: t("operator"), field: "hangKT" },
-    { headerName: t("containerNumber"), field: "soContainer" },
-    { headerName: t("size"), field: "sz" },
-    { headerName: t("TP"), field: "tp" },
-    { headerName: t("F/E"), field: "fe" },
-    { headerName: t("sealNumber"), field: "soNiemChi" },
-    { headerName: t("weight"), field: "trongLuong" },
-    { headerName: t("VGM"), field: "vgm", type: "boolean" },
-    { headerName: t("billNumber"), field: "soBill" },
-    { headerName: t("dischargePort"), field: "cangDo" },
-    { headerName: t("destinationPort"), field: "cangDich" },
-    { headerName: t("personal"), field: "personal" },
-    { headerName: t("customer"), field: "customer" },
-    { headerName: t("vesselVoyage"), field: "vslVoy" },
-    { headerName: t("refDate"), field: "refDate" },
-    { headerName: t("containerIntoYard"), field: "containerVaoBai" },
-    { headerName: t("containerOutOfYard"), field: "containerRaBai" },
-    { headerName: t("containerStatus"), field: "tinhTrangContainer" },
-    { headerName: t("yardPosition"), field: "viTriBai" },
-    { headerName: t("truckNumber"), field: "soXe" },
-    { headerName: t("trailerNumber"), field: "soRoMooc" },
-    { headerName: t("invoiceNumber"), field: "invoiceNo" },
-    { headerName: t("note"), field: "ghiChu" },
-  ];
-  const rowData = [
-    {
-      hangKT: "ONE",
-      soContainer: "HAPP3132230",
-      sz: "20",
-      tp: "DC",
-      fe: "E",
-      soNiemChi: "SEAL35",
-      trongLuong: 2.3,
-      vgm: true,
-      soBill: "2112",
-      cangDo: "",
-      cangDich: "",
-      personal: "",
-      customer: "HAFR",
-      vslVoy: "HAFR/2112/2112",
-      refDate: "15/11/2023 5:25:02 CH",
-      containerVaoBai: "15/11/2023 5:41:22 CH",
-      containerRaBai: "15/11/2023 5:41:22 CH",
-      tinhTrangContainer: "",
-      viTriBai: "",
-      soXe: "15H00001",
-      soRoMooc: "15R00001",
-      invoiceNo: "K23THA97",
-      ghiChu: "",
-    },
-    {
-      hangKT: "ONE",
-      soContainer: "HAPP3132235",
-      sz: "20",
-      tp: "TK",
-      fe: "F",
-      soNiemChi: "SEAL44",
-      trongLuong: 15.0,
-      vgm: true,
-      soBill: "2112",
-      cangDo: "",
-      cangDich: "",
-      personal: "",
-      customer: "HAFR",
-      vslVoy: "HAFR/2112/2112",
-      refDate: "15/11/2023 5:25:09 CH",
-      containerVaoBai: "15/11/2023 5:41:23 CH",
-      containerRaBai: "15/11/2023 5:41:23 CH",
-      tinhTrangContainer: "",
-      viTriBai: "",
-      soXe: "15H00001",
-      soRoMooc: "15R00001",
-      invoiceNo: "K23THA15",
-      ghiChu: "",
-    },
-    {
-      hangKT: "HAC",
-      soContainer: "NAMH1234567",
-      sz: "40",
-      tp: "DC",
-      fe: "F",
-      soNiemChi: "A1",
-      trongLuong: 15.0,
-      vgm: true,
-      soBill: "2112",
-      cangDo: "",
-      cangDich: "",
-      personal: "",
-      customer: "HABL",
-      vslVoy: "HABL/287N/288S",
-      refDate: "15/11/2023 5:32:01 CH",
-      containerVaoBai: "15/11/2023 5:41:23 CH",
-      containerRaBai: "15/11/2023 5:41:23 CH",
-      tinhTrangContainer: "",
-      viTriBai: "",
-      soXe: "",
-      soRoMooc: "",
-      invoiceNo: "",
-      ghiChu: "",
-    },
-    {
-      hangKT: "HAC",
-      soContainer: "NGTH2424141",
-      sz: "20",
-      tp: "DC",
-      fe: "F",
-      soNiemChi: "005",
-      trongLuong: 11.0,
-      vgm: true,
-      soBill: "",
-      cangDo: "",
-      cangDich: "",
-      personal: "",
-      customer: "HABL",
-      vslVoy: "HABL/239N/240E",
-      refDate: "15/11/2023 5:41:23 CH",
-      containerVaoBai: "15/11/2023 5:42:30 CH",
-      containerRaBai: "15/11/2023 5:42:30 CH",
-      tinhTrangContainer: "",
-      viTriBai: "",
-      soXe: "",
-      soRoMooc: "",
-      invoiceNo: "",
-      ghiChu: "",
-    },
-    {
-      hangKT: "HAC",
-      soContainer: "XGTH1111009",
-      sz: "20",
-      tp: "DC",
-      fe: "F",
-      soNiemChi: "2",
-      trongLuong: 12.0,
-      vgm: true,
-      soBill: "2",
-      cangDo: "",
-      cangDich: "",
-      personal: "",
-      customer: "HAPK",
-      vslVoy: "HAPK/364N/365E",
-      refDate: "15/11/2023 6:26:03 CH",
-      containerVaoBai: "15/11/2023 6:26:03 CH",
-      containerRaBai: "15/11/2023 6:26:03 CH",
-      tinhTrangContainer: "",
-      viTriBai: "",
-      soXe: "",
-      soRoMooc: "",
-      invoiceNo: "",
-      ghiChu: "",
-    },
-    {
-      hangKT: "HAAL",
-      soContainer: "SIM0000033",
-      sz: "40",
-      tp: "DC",
-      fe: "F",
-      soNiemChi: "033",
-      trongLuong: 20.0,
-      vgm: true,
-      soBill: "2112",
-      cangDo: "",
-      cangDich: "",
-      personal: "",
-      customer: "TCVR",
-      vslVoy: "TCVR/TC1/TC2",
-      refDate: "15/11/2023 5:41:23 CH",
-      containerVaoBai: "15/11/2023 5:42:30 CH",
-      containerRaBai: "15/11/2023 5:42:30 CH",
-      tinhTrangContainer: "",
-      viTriBai: "",
-      soXe: "",
-      soRoMooc: "",
-      invoiceNo: "",
-      ghiChu: "",
-    },
-    {
-      hangKT: "HAC",
-      soContainer: "XGTH1111007",
-      sz: "20",
-      tp: "DC",
-      fe: "F",
-      soNiemChi: "2",
-      trongLuong: 12.0,
-      vgm: true,
-      soBill: "BG",
-      cangDo: "",
-      cangDich: "",
-      personal: "",
-      customer: "HAFR",
-      vslVoy: "HAFR/2112/2112",
-      refDate: "15/11/2023 5:42:30 CH",
-      containerVaoBai: "15/11/2023 5:42:30 CH",
-      containerRaBai: "15/11/2023 5:42:30 CH",
-      tinhTrangContainer: "",
-      viTriBai: "",
-      soXe: "",
-      soRoMooc: "",
-      invoiceNo: "",
-      ghiChu: "",
-    },
-    {
-      hangKT: "ONE",
-      soContainer: "HAPP3132218",
-      sz: "20",
-      tp: "RF",
-      fe: "F",
-      soNiemChi: "SEAL18",
-      trongLuong: 15.0,
-      vgm: true,
-      soBill: "2112",
-      cangDo: "",
-      cangDich: "",
-      personal: "",
-      customer: "ALLIED CONTAINER",
-      vslVoy: "HAFR/2112/2112",
-      refDate: "15/11/2023 5:42:30 CH",
-      containerVaoBai: "15/11/2023 5:42:30 CH",
-      containerRaBai: "15/11/2023 5:42:30 CH",
-      tinhTrangContainer: "",
-      viTriBai: "",
-      soXe: "15H00001",
-      soRoMooc: "15R00001",
-      invoiceNo: "",
-      ghiChu: "",
-    },
-  ];
+
+  const onFinish = (values: FormValues) => {
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
+
+    fetchDataCus(
+      fromDate,
+      toDate,
+      selectedMethod,
+      values.operationCode,
+      values.isLocal,
+      values.containerClass,
+      values.status,
+    );
+  };
+
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { headerName: t("operator"), field: "hangKT" },
+      { headerName: t("containerNumber"), field: "soContainer" },
+      { headerName: t("size"), field: "sz" },
+      { headerName: t("TP"), field: "tp" },
+      { headerName: t("F/E"), field: "fe" },
+      { headerName: t("sealNumber"), field: "soNiemChi" },
+      { headerName: t("weight"), field: "trongLuong" },
+      { headerName: t("VGM"), field: "vgm", type: "boolean" },
+      { headerName: t("billNumber"), field: "soBill" },
+      { headerName: t("dischargePort"), field: "cangDo" },
+      { headerName: t("destinationPort"), field: "cangDich" },
+      { headerName: t("personal"), field: "personal" },
+      { headerName: t("customer"), field: "customer" },
+      { headerName: t("vesselVoyage"), field: "vslVoy" },
+      { headerName: t("refDate"), field: "refDate" },
+      { headerName: t("containerIntoYard"), field: "containerVaoBai" },
+      { headerName: t("containerOutOfYard"), field: "containerRaBai" },
+      { headerName: t("containerStatus"), field: "tinhTrangContainer" },
+      { headerName: t("yardPosition"), field: "viTriBai" },
+      { headerName: t("truckNumber"), field: "soXe" },
+      { headerName: t("trailerNumber"), field: "soRoMooc" },
+      { headerName: t("invoiceNumber"), field: "invoiceNo" },
+      { headerName: t("note"), field: "ghiChu" },
+    ],
+    [t]
+  );
+
+
   return (
     <LayoutContent
       layoutType={9}
       content1={
-        <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
-          <Col span={8}>
-            <Row gutter={[12, 12]}>
-              <Col span={24}>
-                <Col
-                  style={{
-                    position: "relative",
-                    borderRadius: 8,
-                    cursor: "pointer",
+        <Form
+          form={form}
+          onFinish={onFinish}
+        >
+          <Row style={{ display: "flex", alignItems: "center" }} gutter={[12, 12]}>
+            <Col span={8}>
+              <Form.Item name="">
+                <CRangePicker
+                  placeholder={[t("fromDate"), t("toDate")]}
+                  className="input-field"
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                      const fromDate = dates[0].toISOString();
+                      const toDate = dates[1].toISOString();
+                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                      form.setFieldsValue({
+                        fromDate,
+                        toDate,
+                      });
+                    }
                   }}
-                  span={24}
-                >
-                  <div style={{ width: "100%", height: 36 }} className="">
-                    <div
-                      onClick={() => setSelectedMethod("IN")}
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        width: "50%",
-                        height: 36,
-                        backgroundColor:
-                          selectedMethod === "IN" ? "#5DC9EF" : "#fff",
-                        borderTopLeftRadius: 8,
-                        borderBottomLeftRadius: 8,
-                        display: "flex",
-                        fontWeight: 600,
-                        justifyContent: "center",
-                        border: "1px solid #ccc",
-                        alignItems: "center",
-                        color: selectedMethod === "IN" ? "#fff" : "#ccc",
-                      }}
-                      className=""
-                    >
-                      IN
-                    </div>
-                    <div
-                      onClick={() => setSelectedMethod("OUT")}
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        right: 0,
-                        width: "50%",
-                        height: 36,
-                        border: "1px solid #ccc",
-                        backgroundColor:
-                          selectedMethod === "OUT" ? "#5DC9EF" : "#fff",
-                        borderTopRightRadius: 8,
-                        borderBottomRightRadius: 8,
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        fontWeight: 600,
-                        color: selectedMethod === "OUT" ? "#fff" : "#ccc",
-                      }}
-                    >
-                      OUT
-                    </div>
-                  </div>
-                </Col>
-              </Col>
-              <Col span={24}>
-                <DatePicker.RangePicker
-                  showTime={{ format: "HH:mm" }}
-                  format="YYYY-MM-DD HH:mm"
-                  onChange={(dateString) => {
-                    console.log("Formatted Selected Time: ", dateString);
-                  }}
-                  onOk={onOk}
-                  style={{ width: "100%", height: "36px" }}
+                  style={{ width: "100%", height: 36 }}
                 />
-              </Col>
-            </Row>
-          </Col>
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="operationCode">
+                <CoperatorSelect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("operator")}
+                />
+              </Form.Item>
+            </Col>
 
-          <Col span={8}>
-            <Row gutter={[12, 12]}>
-              <Col span={24}>
-                <Cselect className="full" label={t("operator")}></Cselect>
-              </Col>
-              <Col span={24}>
-                <Cselect
-                  className="full"
+            <Col span={8}>
+              <div style={{ display: "flex", gap: "12px", width: "100%" }}>
+                {/* <Col span={24}> */}
+                <div style={{ width: "80%" }} >
+                  <Form.Item name="isInOut">
+                    <div style={{ width: "100%", height: 36 }} className="">
+                      <div
+                        onClick={() => setSelectedMethod("I")}
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          width: "50%",
+                          height: 36,
+                          backgroundColor:
+                            selectedMethod === "I" ? "#5DC9EF" : "#fff",
+                          borderTopLeftRadius: 8,
+                          borderBottomLeftRadius: 8,
+                          display: "flex",
+                          fontWeight: 600,
+                          justifyContent: "center",
+                          border: "1px solid #ccc",
+                          alignItems: "center",
+                          color: selectedMethod === "I" ? "#fff" : "#ccc",
+                        }}
+                        className=""
+                      >
+                        IN
+                      </div>
+                      <div
+                        onClick={() => setSelectedMethod("O")}
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          right: 0,
+                          width: "50%",
+                          height: 36,
+                          border: "1px solid #ccc",
+                          backgroundColor:
+                            selectedMethod === "O" ? "#5DC9EF" : "#fff",
+                          borderTopRightRadius: 8,
+                          borderBottomRightRadius: 8,
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          fontWeight: 600,
+                          color: selectedMethod === "O" ? "#fff" : "#ccc",
+                        }}
+                      >
+                        OUT
+                      </div>
+                    </div>
+                  </Form.Item>
+                </div>
+                {/* </Col> */}
+                <div style={{ width: "20%" }}>
+                  <Button
+                    className="btn-query"
+                    htmlType="submit"
+                    style={{
+                      width: "100%",
+                      padding: "17px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                  </Button>
+                </div>
+              </div>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="containerClass">
+                <CntrClassSelect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("position")}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="isLocal">
+                <CLFSelect
+                  style={{ width: "100%", height: 36 }}
                   label={t("domesticOrForeign")}
-                ></Cselect>
-              </Col>
-            </Row>
-          </Col>
-          <Col span={8}>
-            <Row gutter={[12, 12]}>
-              <Col span={24}>
-                <Cselect className="full" label={t("position")}></Cselect>
-              </Col>
-              <Col span={24}>
-                <Cselect className="full" label={t("F/E")}></Cselect>
-              </Col>
-            </Row>
-          </Col>
-        </Row>
+                />
+              </Form.Item>
+            </Col>
+
+            <Col span={8}>
+              <Form.Item name="status">
+                <CFESelect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("F/E")}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
       }
       content2={
         <>
@@ -359,41 +270,127 @@ function YardDropOffOrPickupStatistics() {
         </>
       }
       content3={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 F: 0</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 F: 0</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: 4</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 E: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 E: 1</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 E: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: 4</p>
-          </Col>
-          <Col
-            style={{
-              display: "flex",
-              justifyContent: "center",
-            }}
-            span={24}
-          >
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 4</p>
-          </Col>
-        </Row>
+        <Form
+          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+          form={totalForm}
+        >
+          <Row gutter={[12, 12]}>
+            <Col span={8}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20f" initialValue={0} noStyle>
+                      <span>{fullData?.sum20f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </Col>
+            <Col span={8}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40f" initialValue={0} noStyle>
+                      <span>{fullData?.sum40f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </Col>
+            <Col span={6}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45f" initialValue={0} noStyle>
+                      <span>{fullData?.sum45f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </Col>
+            <Col span={2}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalContainers")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalContainers" initialValue={0} noStyle>
+                      <span>{fullData?.totalContainers ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </Col>
+            <Col span={8}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20e" initialValue={0} noStyle>
+                      <span>{fullData?.sum20e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </Col>
+            <Col span={8}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40e" initialValue={0} noStyle>
+                      <span>{fullData?.sum40e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </Col>
+            <Col span={6}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45e" initialValue={0} noStyle>
+                      <span>{fullData?.sum45e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </Col>
+            <Col span={2}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalTEU")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalTeu" initialValue={0} noStyle>
+                      <span>{fullData?.totalTeu ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </Col>
+            <Col
+              style={{
+                display: "flex",
+                justifyContent: "center",
+              }}
+              span={24}
+            >
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalWeight")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalWeight" initialValue={0} noStyle>
+                      <span>{fullData?.totalWeight ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>            
+              </Col>
+          </Row>
+        </Form>
       }
     />
   );
