@@ -814,33 +814,3 @@ export const getYardTransferOperations = (
   }
   return api.get(url);
 };
-
-
-// Sản lượng cơ giới
-export const getMechanicalEquipment_Detail = (
-  fromDate: string,
-  toDate: string,
-  jobType: string,
-  cntrNo?: string,
-  dMethodCD?: string[],
-  containerClass?: string[],
-  shipKey?: string,
-) => {
-  let url = `/v1/report/san-luong-co-gioi/detail?`;
-  url += `&fromDate=${fromDate}`;
-  url += `&toDate=${toDate}`;
-  url += `&jobType=${jobType}`;
-  if (cntrNo) {
-    url += `&cntrNo=${cntrNo}`;
-  }
-  if (dMethodCD !== undefined && dMethodCD.length > 0) {
-    url += (url ? "&" : "") + dMethodCD.map((id) => `dMethodCD=${id}`).join("&");
-  }
-  if (containerClass !== undefined && containerClass.length > 0) {
-    url += (url ? "&" : "") + containerClass.map((id) => `containerClass=${id}`).join("&");
-  }
-  if (shipKey) {
-    url += `&shipKey=${shipKey}`;
-  }
-  return api.get(url);
-};
