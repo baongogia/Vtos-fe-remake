@@ -11,7 +11,7 @@ import { useSelector } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./index.scss";
-import NewSiderRP from "@/components/layout/(sider_report)/newsider";
+import NewSiderRP from "@/components/layout/(sider_report)/sider";
 
 const { Content } = Layout;
 

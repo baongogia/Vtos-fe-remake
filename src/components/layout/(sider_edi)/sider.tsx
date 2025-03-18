@@ -92,7 +92,7 @@ export default function SiderEDI() {
     cong_cu: {
       title: t("title_group_4"),
       icon: <AiOutlineTool />,
-      order: 3,
+      order: 4,
     },
   };
   return (

@@ -1,0 +1,103 @@
+.template-page {
+  width: calc(100% - 6px);
+  overflow: hidden;
+  padding: 12px;
+  height: 100vh;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  gap: 20px;
+}
+
+.left-section {
+  width: 300px;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  height: 200px;
+}
+.ant-upload-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ant-upload {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.title-section {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.right-section {
+  width: 70%;
+  padding: 10px;
+}
+
+.react-grid-item {
+  width: auto;
+}
+
+.card {
+  margin-bottom: 20px;
+}
+
+.text-box {
+  border: 1px solid #ddd;
+  padding: 10px;
+  resize: both;
+  overflow: auto;
+}
+
+.text-box input {
+  width: 100%;
+  height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th,
+table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+.react-grid-layout {
+  overflow: hidden;
+  height: 100% !important;
+}
+
+.left-section .ant-upload {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.quill {
+  width: 100%;
+  height: 100%;
+}
