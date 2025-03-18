@@ -6,7 +6,10 @@ import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import { dtoExportContainer } from "@/model/ship/ke-hoach/ExportContainer";
 import { dtoImExSeq } from "@/model/ship/ke-hoach/ListOrder";
 import { GoupFactor, Status } from "@/model/ship/ke-hoach/TotalExpport";
-import { dtoAllocationRequest, dtoUnallocationRequest } from "@/model/ship/ke-hoach/Allocation";
+import {
+  dtoAllocationRequest,
+  dtoUnallocationRequest,
+} from "@/model/ship/ke-hoach/Allocation";
 
 // Thiết lập quy luật
 export const getShipRule = (searchFilter: SearchFilter[] = []) => {
@@ -54,7 +57,8 @@ export const getCMC = (
 };
 
 export const getPrintCMC = (ids: string[]) => {
-  const url = "/v1/shipPlanning/print-cmc?" + ids.map(id => `id=${id}`).join("&");
+  const url =
+    "/v1/shipPlanning/print-cmc?" + ids.map((id) => `id=${id}`).join("&");
   return api.get(url);
 };
 
@@ -334,7 +338,12 @@ export const deleteListOrder = (data: dtoImExSeq) => {
   return api.put(`/v1/shipPlanning/delete-gan-cau`, { data });
 };
 
-export const getAllocation = (shipKey: string, inBound: boolean, outBound: boolean, lock?: boolean) => {
+export const getAllocation = (
+  shipKey: string,
+  inBound: boolean,
+  outBound: boolean,
+  lock?: boolean
+) => {
   let url = `v1/shipPlanning/phan-bo-select?shipKey=${shipKey}&inBound=${inBound}&outBound=${outBound}`;
   if (lock !== undefined) {
     url += `&lock=${lock}`;
@@ -370,4 +379,34 @@ export const fetTotalPlaning = (
   return api.get(
     `/v1/shipPlanning/thong-ke-ke-hoach-xep-do?shipKey=${shipKey}&status=${status}&groupFactor=${groupFactor}`
   );
+};
+
+// In kế hoạch Inbound
+export const printInBound = (
+  shipKey: string,
+  options: string[],
+  chkListContROB: boolean
+) => {
+  const params = new URLSearchParams();
+  params.append("shipKey", shipKey);
+  options.forEach((option) => params.append("options", option));
+  params.append("chkListContROB", chkListContROB.toString());
+  const url = `/v1/shipPlanning/in-ke-hoach-inbound?${params.toString()}`;
+  return api.get(url);
+};
+
+// In kế hoạch Outbound
+export const printOutBound = (
+  shipKey: string,
+  options: string[],
+  isPlan: boolean,
+  chkListContROB: boolean
+) => {
+  const params = new URLSearchParams();
+  params.append("shipKey", shipKey);
+  options.forEach((option) => params.append("options", option));
+  params.append("chkListContROB", chkListContROB.toString());
+  params.append("isPlan", isPlan.toString());
+  const url = `/v1/shipPlanning/in-ke-hoach-outbound?${params.toString()}`;
+  return api.get(url);
 };
