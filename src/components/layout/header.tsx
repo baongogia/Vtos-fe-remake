@@ -1133,6 +1133,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         category: rp("title_group_5"),
         subCategoryName: rp("barge_import_export_container_report"),
       },
+      {
+        menu: "/rp/cong_cu/thiet_ke_mau_bao_cao",
+        moduleName: t("statisticalReport"),
+        category: rp("title_group_6"),
+        subCategoryName: rp("barge_import_export_container_report"),
+      },
     ],
     [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om]
   ); // Thêm sys làm dependency

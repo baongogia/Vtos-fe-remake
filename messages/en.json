@@ -2972,7 +2972,7 @@
     "detailedContainer": "Detailed container list"
   },
   "FinishedCommandList": {
-    "checkPrint":"Check print",
+    "checkPrint": "Check print",
     "commandNo": "Command No.",
     "pinCodeNo": "Pin Code No.",
     "containerNo": "Container No.",
@@ -4796,7 +4796,8 @@
       "title_group_2": "Equipment",
       "title_group_3": "Gate",
       "title_group_4": "Ship",
-      "title_group_5": "Barge"
+      "title_group_5": "Barge",
+      "title_group_6": "Tools"
     }
   },
   "ContainerServices": {
@@ -4857,7 +4858,7 @@
     "totalContainers": "Total Containers",
     "totalTEU": "Total TEU",
     "totalWeight": "Total Weight",
-    "query":"Query"
+    "query": "Query"
   },
   "YardFluctuationReport": {
     "truyvan": "Query",
@@ -5293,7 +5294,7 @@
   },
   "MechanicalEquipmentProductivity": {
     "Total": "Total",
-    "Deatil": "Deatil",
+    "Deatil": "Detail",
     "TotalStaff": "TotalStaff",
     "TotalWork": "TotalWork"
   },
@@ -5563,6 +5564,7 @@
     "truyvan": "Query"
   },
   "SealMissingDamageReport": {
+    "truyvan": "Query",
     "Operator": "Operator",
     "F/E": "F/E",
     "Container Number": "Container Number",

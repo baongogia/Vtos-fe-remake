@@ -1,17 +1,23 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import InputShip from "@/components/chooseShip";
 import { DatePickerProps } from "antd/lib";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Row, DatePicker, Button } from "antd";
-import React from "react";
+import { Col, Row, DatePicker, Button, Form } from "antd";
+import React, { useState } from "react";
 import { GetProps } from "react-redux";
 import Cselect from "@/components/basicUI/Cselect";
 import { useTranslations } from "next-intl";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
+import { getContainerThroughputReportOwnerVessel } from "@/services/rp/api";
 
 function ContainerThroughputReportOwnerVessel() {
   const t = useTranslations("ContainerThroughputReportOwnerVessel");
+  const mes = useTranslations("HandleNotion");
+  const [form] = Form.useForm();
+  const [rowData, setRowData] = useState([]);
   type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
   const { RangePicker } = DatePicker;
   const onOk = (
@@ -19,51 +25,50 @@ function ContainerThroughputReportOwnerVessel() {
   ) => {
     console.log("onOk: ", value);
   };
-
   const columnDefs = [
-    { headerName: t("vslVoy"), field: "vslVoy" },
-    { headerName: t("vesselOpr"), field: "vesselOpr" },
+    { headerName: t("vslVoy"), field: "im_voy" },
+    { headerName: t("vesselOpr"), field: "opr_cd" },
     { headerName: t("grt"), field: "grt" },
-    { headerName: t("berthDate"), field: "berthDate" },
+    { headerName: t("berthDate"), field: "berth_date" },
     { headerName: t("departDate"), field: "departDate" },
-    { headerName: t("hrs"), field: "hrs" },
+    { headerName: t("hrs"), field: "hourss" },
     {
       headerName: t("discharge"),
       children: [
         {
           headerName: "20",
           children: [
-            { headerName: "GP", field: "discharge20Gp" },
-            { headerName: "RF", field: "discharge20Rf" },
-            { headerName: "DG", field: "discharge20Dg" },
-            { headerName: "SP", field: "discharge20Sp" },
+            { headerName: "GP", field: "DS_F2_GP" },
+            { headerName: "RF", field: "DS_F2_RF" },
+            { headerName: "DG", field: "DS_F2_DG" },
+            { headerName: "SP", field: "DS_F2_SP" },
           ],
         },
         {
           headerName: "40",
           children: [
-            { headerName: "GP", field: "discharge40Gp" },
-            { headerName: "RF", field: "discharge40Rf" },
-            { headerName: "DG", field: "discharge40Dg" },
-            { headerName: "SP", field: "discharge40Sp" },
+            { headerName: "GP", field: "DS_F4_GP" },
+            { headerName: "RF", field: "DS_F4_RF" },
+            { headerName: "DG", field: "DS_F4_DG" },
+            { headerName: "SP", field: "DS_F4_SP" },
           ],
         },
         {
           headerName: "20MT",
           children: [
-            { headerName: "GP", field: "discharge20MtGp" },
-            { headerName: "RF", field: "discharge20MtRf" },
-            { headerName: "DG", field: "discharge20MtDg" },
-            { headerName: "SP", field: "discharge20MtSp" },
+            { headerName: "GP", field: "DS_E2_GP" },
+            { headerName: "RF", field: "DS_E2_RF" },
+            { headerName: "DG", field: "DS_E2_DG" },
+            { headerName: "SP", field: "DS_E2_SP" },
           ],
         },
         {
           headerName: "40MT",
           children: [
-            { headerName: "GP", field: "discharge40MtGp" },
-            { headerName: "RF", field: "discharge40MtRf" },
-            { headerName: "DG", field: "discharge40MtDg" },
-            { headerName: "SP", field: "discharge40MtSp" },
+            { headerName: "GP", field: "DS_E4_GP" },
+            { headerName: "RF", field: "DS_E4_RF" },
+            { headerName: "DG", field: "DS_E4_DG" },
+            { headerName: "SP", field: "DS_E4_SP" },
           ],
         },
       ],
@@ -74,37 +79,37 @@ function ContainerThroughputReportOwnerVessel() {
         {
           headerName: "20",
           children: [
-            { headerName: "GP", field: "loading20Gp" },
-            { headerName: "RF", field: "loading20Rf" },
-            { headerName: "DG", field: "loading20Dg" },
-            { headerName: "SP", field: "loading20Sp" },
+            { headerName: "GP", field: "LD_F2_GP" },
+            { headerName: "RF", field: "LD_F2_RF" },
+            { headerName: "DG", field: "LD_F2_DG" },
+            { headerName: "SP", field: "LD_F2_SP" },
           ],
         },
         {
           headerName: "40",
           children: [
-            { headerName: "GP", field: "loading40Gp" },
-            { headerName: "RF", field: "loading40Rf" },
-            { headerName: "DG", field: "loading40Dg" },
-            { headerName: "SP", field: "loading40Sp" },
+            { headerName: "GP", field: "LD_F4_GP" },
+            { headerName: "RF", field: "LD_F4_RF" },
+            { headerName: "DG", field: "LD_F4_DG" },
+            { headerName: "SP", field: "LD_F4_SP" },
           ],
         },
         {
           headerName: "20MT",
           children: [
-            { headerName: "GP", field: "loading20MtGp" },
-            { headerName: "RF", field: "loading20MtRf" },
-            { headerName: "DG", field: "loading20MtDg" },
-            { headerName: "SP", field: "loading20MtSp" },
+            { headerName: "GP", field: "LD_E2_GP" },
+            { headerName: "RF", field: "LD_E2_RF" },
+            { headerName: "DG", field: "LD_E2_DG" },
+            { headerName: "SP", field: "LD_E2_SP" },
           ],
         },
         {
           headerName: "40MT",
           children: [
-            { headerName: "GP", field: "loading40MtGp" },
-            { headerName: "RF", field: "loading40MtRf" },
-            { headerName: "DG", field: "loading40MtDg" },
-            { headerName: "SP", field: "loading40MtSp" },
+            { headerName: "GP", field: "LD_E4_GP" },
+            { headerName: "RF", field: "LD_E4_RF" },
+            { headerName: "DG", field: "LD_E4_DG" },
+            { headerName: "SP", field: "LD_E4_SP" },
           ],
         },
       ],
@@ -112,375 +117,126 @@ function ContainerThroughputReportOwnerVessel() {
     {
       headerName: t("restow"),
       children: [
-        { headerName: "20", field: "restow20" },
-        { headerName: "40", field: "restow40" },
+        { headerName: "20", field: "RE20" },
+        { headerName: "40", field: "RE40" },
       ],
     },
-    { headerName: t("box"), field: "box" },
-    { headerName: t("teu"), field: "teu" },
+    { headerName: t("box"), field: "BOX" },
+    { headerName: t("teu"), field: "TEU" },
   ];
-
-  const rowData = [
-    {
-      vslVoy: "TANCANG VICTORY",
-      vesselOpr: "GMD",
-      grt: 6029,
-      berthDate: "11/11/2023 7:42:47",
-      departDate: "",
-      hrs: 24,
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TOTAL",
-      vesselOpr: "",
-      grt: "",
-      berthDate: "",
-      departDate: "",
-      hrs: "",
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TANCANG VICTORY",
-      vesselOpr: "GMD",
-      grt: 6029,
-      berthDate: "11/11/2023 7:42:47",
-      departDate: "",
-      hrs: 24,
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TOTAL",
-      vesselOpr: "",
-      grt: "",
-      berthDate: "",
-      departDate: "",
-      hrs: "",
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TANCANG VICTORY",
-      vesselOpr: "GMD",
-      grt: 6029,
-      berthDate: "11/11/2023 7:42:47",
-      departDate: "",
-      hrs: 24,
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TOTAL",
-      vesselOpr: "",
-      grt: "",
-      berthDate: "",
-      departDate: "",
-      hrs: "",
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TANCANG VICTORY",
-      vesselOpr: "GMD",
-      grt: 6029,
-      berthDate: "11/11/2023 7:42:47",
-      departDate: "",
-      hrs: 24,
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TOTAL",
-      vesselOpr: "",
-      grt: "",
-      berthDate: "",
-      departDate: "",
-      hrs: "",
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TANCANG VICTORY",
-      vesselOpr: "GMD",
-      grt: 6029,
-      berthDate: "11/11/2023 7:42:47",
-      departDate: "",
-      hrs: 24,
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-    {
-      vslVoy: "TOTAL",
-      vesselOpr: "",
-      grt: "",
-      berthDate: "",
-      departDate: "",
-      hrs: "",
-      discharge20Gp: 10,
-      discharge20Rf: 5,
-      discharge20Dg: 2,
-      discharge20Sp: 1,
-      discharge40Gp: 20,
-      discharge40Rf: 10,
-      discharge40Dg: 4,
-      discharge40Sp: 2,
-      discharge20MtGp: 5,
-      discharge20MtRf: 3,
-      discharge20MtDg: 1,
-      discharge20MtSp: 0,
-      discharge40MtGp: 8,
-      discharge40MtRf: 4,
-      discharge40MtDg: 2,
-      discharge40MtSp: 1,
-      loading20Gp: 23,
-      loading40Gp: 23,
-      restow20: 0,
-      restow40: 0,
-      box: 23,
-      teu: 23,
-    },
-  ];
+  const handleSelectedShip = (values: any) => {
+    form.setFieldsValue({ selectedShip: values.shipKey });
+  };
+  const fetchData = async (
+    shipKey?: string,
+    fromDay?: string,
+    toDay?: string,
+    oprCD?: string
+  ) => {
+    if (!shipKey) {
+      toast.warning("Please select a ship !");
+      return;
+    }
+    try {
+      const res = await getContainerThroughputReportOwnerVessel(
+        shipKey,
+        fromDay,
+        toDay,
+        oprCD
+      );
+      const allData = res.data.data;
+      if (allData.length <= 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
+      setRowData(allData);
+    } catch (error: any) {
+      toast.error(error.response?.data || "Error fetching worker data");
+    }
+  };
+  const onFinish = (values: any) => {
+    if (!values?.dateRange || values.dateRange.length < 2) {
+      toast.warning("Please select a date range!");
+      return;
+    }
+    const fromDay = values.dateRange[0]?.toISOString();
+    const toDay = values.dateRange[1]?.toISOString();
+    fetchData(values.selectedShip, fromDay, toDay, values.oprCD);
+  };
 
   return (
     <LayoutContent
       layoutType={3}
       content1={
-        <Row gutter={12}>
-          <Col span={5}>
-            <InputShip />
-          </Col>
-          <Col span={5}>
-            <RangePicker
-              showTime={{ format: "HH:mm" }}
-              format="YYYY-MM-DD HH:mm"
-              onChange={(dateString) => {
-                console.log("Formatted Selected Time: ", dateString);
-              }}
-              onOk={onOk}
-              style={{ width: "100%", height: "36px" }}
-            />
-          </Col>
-          <Col span={6}>
-            <Cselect style={{ width: "100%", height: 36 }} label={t("Owner")} />
-          </Col>
-          <Col style={{ position: "relative" }} span={6}>
-            <textarea
-              style={{
-                position: "absolute",
-                width: "98%",
-                top: 0,
-                padding: 1,
-                textIndent: 4,
-                fontWeight: 600,
-                minHeight: 30,
-                zIndex: 1,
-              }}
-              placeholder={t("remark")}
-            />
-          </Col>
-          <Col span={2}>
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                padding: "17px",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                width: "100%",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                textAlign: "center",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-            </Button>
-          </Col>
-        </Row>
+        <Form form={form} onFinish={onFinish}>
+          <Row gutter={12}>
+            <Col span={5}>
+              <Form.Item style={{ margin: 0 }} name="selectedShip">
+                <InputShip onSelectShip={handleSelectedShip} />
+              </Form.Item>
+            </Col>
+            <Col span={5}>
+              <Form.Item style={{ margin: 0 }} name="dateRange">
+                <RangePicker
+                  showTime={{ format: "HH:mm" }}
+                  format="YYYY-MM-DD HH:mm"
+                  onChange={(dateString) => {
+                    console.log("Formatted Selected Time: ", dateString);
+                  }}
+                  onOk={onOk}
+                  style={{ width: "100%", height: "36px" }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item style={{ margin: 0 }} name="oprCD">
+                <Cselect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("Owner")}
+                />
+              </Form.Item>
+            </Col>
+            <Col style={{ position: "relative" }} span={6}>
+              <Form.Item style={{ margin: 0 }} name="note">
+                <textarea
+                  style={{
+                    position: "absolute",
+                    width: "98%",
+                    top: 0,
+                    padding: 1,
+                    textIndent: 4,
+                    fontWeight: 600,
+                    minHeight: 30,
+                    zIndex: 1,
+                  }}
+                  placeholder={t("remark")}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={2}>
+              <Button
+                className="btn-query"
+                type="default"
+                htmlType="submit"
+                style={{
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  width: "100%",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
       }
       content2={
         <>
