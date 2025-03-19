@@ -1,12 +1,17 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import LayoutContent from "@/components/layoutContent";
 import Loading from "@/components/LoadingPage";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { getOutBound } from "@/services/ship-planning/api";
+import {
+  getOutBound,
+  printInBound,
+  printOutBound,
+} from "@/services/ship-planning/api";
 import { Button, Card, Col, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { IoMdSave } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { useReactToPrint } from "react-to-print";
@@ -34,6 +39,7 @@ function PrintPlan() {
   const [selectedData, setSelectedData] = useState("general");
   const [selectedColor, setSelectedColor] = useState(false);
   const componentRef = React.useRef(null);
+  const [dataBay, setDataBay] = useState<any>([]);
   const [isLoading, setIsLoading] = useState(false); // State để quản lý trạng thái loading
   const handleAfterPrint = React.useCallback(() => {
     console.log("`onAfterPrint` called");
@@ -101,6 +107,17 @@ function PrintPlan() {
   `,
   });
   const [blockData, setBlockData] = useState<BlockData[]>([]);
+  const [containerListROB, setContainerListROB] = useState(false);
+  const [exportVesselContainerList, setExportVesselContainerList] =
+    useState(false);
+  const handleContainerListROBChange = () => {
+    setContainerListROB((prev) => !prev);
+  };
+
+  const handleExportVesselContainerListChange = () => {
+    setExportVesselContainerList((prev) => !prev);
+  };
+
   const { shipData } = useSelector(selectShipData);
   const fetchDataFilter = async () => {
     try {
@@ -220,11 +237,37 @@ function PrintPlan() {
   const handlePrint = () => {
     setIsLoading(true); // Bật trạng thái loading=
     setOptions(selectedOptions);
+    handleFetchInbound();
     setTimeout(() => {
       printFn();
       setIsLoading(false); // Tắt trạng thái loading sau khi hoàn tất
     }, 5000);
   };
+
+  const handleFetchInbound = useCallback(async () => {
+    try {
+      const shipKey = shipData!.shipKey!;
+      const chkListContROB = containerListROB;
+      if (direction === "inbound") {
+        const res = await printInBound(
+          shipKey,
+          selectedOptions,
+          chkListContROB
+        );
+        setDataBay(res.data.data);
+      } else if (direction === "outbound") {
+        const res = await printOutBound(
+          shipKey,
+          selectedOptions,
+          selectedData === "plan",
+          chkListContROB
+        );
+        setDataBay(res.data.data);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }, [direction, selectedOptions, containerListROB]);
 
   // You can now use selectedOptions array anywhere in your component
   // It will contain only the keys that are true in checkboxStates, excluding "all"
@@ -354,7 +397,7 @@ function PrintPlan() {
                               <Radio value="detailed">
                                 {t("detailedFlightPlan")}
                               </Radio>
-                              <Radio value="prelan">{t("prelan")}</Radio>
+                              {/* <Radio value="prelan">{t("prelan")}</Radio> */}
                             </Radio.Group>
                           </Row>
                         </Card>
@@ -406,20 +449,14 @@ function PrintPlan() {
                               className=""
                             >
                               <CcheckBox
-                              // checked={checkboxStates.containerListROB}
-                              // onChange={() =>
-                              //   handleCheckboxChange("containerListROB")
-                              // }
+                                checked={containerListROB}
+                                onChange={handleContainerListROBChange}
                               >
                                 {t("containerListROB")}
                               </CcheckBox>
                               <CcheckBox
-                              // checked={checkboxStates.exportVesselContainerList}
-                              // onChange={() =>
-                              //   handleCheckboxChange(
-                              //     "exportVesselContainerList"
-                              //   )
-                              // }
+                                checked={exportVesselContainerList}
+                                onChange={handleExportVesselContainerListChange}
                               >
                                 {t("exportVesselContainerList")}
                               </CcheckBox>
@@ -472,12 +509,13 @@ function PrintPlan() {
         }
       />
       {/*className="displayNone" */}
-      <div className="displayNone">
+      <div>
         <PrintAllTemplates
           ref={componentRef}
           selectedOptions={options}
           blockData={blockData}
           selectedColor={selectedColor}
+          data={dataBay}
         />
       </div>
     </>

@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CustomPinnedRowRenderer from "@/app/rp/thiet_bi/san_luong_co_gioi/CustomPinnedRowRenderer";
+import AgGridComponent from "@/components/basicUI/cTableAG";
 import {
   saveContainer20,
   saveContainer40,
@@ -9,14 +11,17 @@ import {
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { BayDesign } from "@/model/enums";
 import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
-import { BayData } from "@/model/ship/ship-definition/shipInfo";
+import { BayData, ShipDataPrint } from "@/model/ship/ship-definition/shipInfo";
 import {
   getBayDesignByShipCD,
   getGCWORKDo,
   getShipDesign,
 } from "@/services/ship-planning/api";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Col, Row } from "antd";
 import Image from "next/image";
 import React, {
   useCallback,
@@ -30,11 +35,6 @@ import { PiDiamondThin } from "react-icons/pi";
 import { useDispatch, useSelector } from "react-redux";
 import { getBackgroundColor } from "../ke_hoach_xep_container/getBackgroundColor";
 import "./bayPrint.scss";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { ColDef } from "@ag-grid-community/core";
-import { AgGridReact } from "@ag-grid-community/react";
-import { Col, Row } from "antd";
-import CustomPinnedRowRenderer from "@/app/rp/thiet_bi/san_luong_co_gioi/CustomPinnedRowRenderer";
 
 export interface SavedData {
   poDischarge?: string;
@@ -80,21 +80,32 @@ interface BayContainerProps {
   blockData: BlockData[];
   pod?: string;
   selectedColor?: boolean;
+  dataPrint: string[];
 }
 
 const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
-  ({ blockData, pod, selectedColor }, ref) => {
-    console.log("pod", pod);
-
+  ({ blockData, pod, selectedColor, dataPrint }, ref) => {
     const dispatch = useDispatch();
     const gridRef = useRef<AgGridReact>(null);
     const { DECK, COVER, HOLD } = BayDesign;
     const [dataBay, setDataBay] = useState<BayData[]>([]);
     const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
+    const [printValue, setPrintValue] = useState<ShipDataPrint[]>([]);
+    console.log(printValue);
+
     const [selectedBay, setSelectedBay] = useState<string[]>([]);
     const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
     const shipData = useSelector(selectShipData);
-    // Tòa độ của tất cat bay
+    useEffect(() => {
+      if (
+        Array.isArray(dataPrint) &&
+        dataPrint.every((item) => typeof item === "object")
+      ) {
+        setPrintValue(dataPrint as ShipDataPrint[]);
+      }
+    }, [dataPrint]);
+
+    // Tòa độ của tất cả bay
     const [cBayRow, setCBayRow] = useState<{
       [bay: string]: { [pos: number]: string };
     }>({});
@@ -511,10 +522,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
       const resGC = await getGCWORKDo(searchFilter);
 
       setGC_WORK(resGC.data.data);
-      setAllBayDataGC(
-        res.data.data.map((item: SavedDataGC) => ({
+      setPrintValue(
+        res.data.data.map((item: ShipDataPrint) => ({
           ...item,
-          poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
+          poDischarge: item.podischarge ?? "", // Default poDischarge to an empty string
         }))
       );
     };
@@ -955,7 +966,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                   gridRef={gridRef}
                   showSTT={false}
                   getRowStyle={(params: any) => {
-                    if (params.data.pod === "Total" || params.data.pod === "TEUs") {
+                    if (
+                      params.data.pod === "Total" ||
+                      params.data.pod === "TEUs"
+                    ) {
                       return {
                         color: "red",
                         fontWeight: "bold",
