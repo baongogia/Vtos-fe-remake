@@ -3025,7 +3025,7 @@
     "detailedContainer": "Danh sách chi tiết các container"
   },
   "FinishedCommandList": {
-    "checkPrint":"Chọn in",
+    "checkPrint": "Chọn in",
     "commandNo": "Số Lệnh",
     "pinCodeNo": "Số PinCode",
     "containerNo": "Số container",
@@ -3576,9 +3576,9 @@
     "planActual": "Kế hoạch / Thực tế",
     "plan": "Kế hoạch",
     "actual": "Thực tế",
-    "overviewDetailedPlan": "Tổng quan / Chi tiết kế hoạch chuyến bay",
-    "generalFlightPlan": "Kế hoạch chuyến bay tổng quát",
-    "detailedFlightPlan": "Kế hoạch chuyến bay chi tiết",
+    "overviewDetailedPlan": "Tổng quan / Chi tiết kế hoạch bay",
+    "generalFlightPlan": "Kế hoạch bay tổng quát",
+    "detailedFlightPlan": "Kế hoạch bay chi tiết",
     "prelan": "Dự kiến",
     "definition": "Định nghĩa",
     "color": "Màu sắc",
@@ -4821,7 +4821,8 @@
     "title_group_2": "Thiết bị",
     "title_group_3": "Cổng",
     "title_group_4": "Tàu",
-    "title_group_5": "Sà lan"
+    "title_group_5": "Sà lan",
+    "title_group_6": "Công cụ"
   },
   "ContainerServices": {
     "fromday": "Từ ngày",
@@ -4881,7 +4882,7 @@
     "totalTEU": "Tổng TEU",
     "totalWeight": "Tổng khối lượng",
     "totalContainers": "Tổng Container",
-    "query":"Truy vấn"
+    "query": "Truy vấn"
   },
   "YardFluctuationReport": {
     "truyvan": "Truy Vấn",
@@ -4958,7 +4959,7 @@
     "trailerNumber": "Số romooc",
     "invoiceNumber": "Invoice No",
     "note": "Ghi chú",
-    "query":"Truy vấn"
+    "query": "Truy vấn"
   },
   "InternalYardRelocation": {
     "detail": "Chi tiết",
@@ -5601,6 +5602,7 @@
     "note": "Ghi Chú"
   },
   "SealMissingDamageReport": {
+    "truyvan": "Truy Vấn",
     "Operator": "Hãng khai thác",
     "F/E": "F/E",
     "Container Number": "Số container",
