@@ -11,11 +11,14 @@ import {
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { AddTextElementContext } from "./page";
+import { toast } from "react-toastify";
+import { FaAlignCenter, FaAlignLeft, FaAlignRight } from "react-icons/fa";
+import { IoMdAdd } from "react-icons/io";
 
 const { Option } = Select;
 
 interface ToolbarProps {
-  quillRef: React.RefObject<ReactQuill>;
+  quillRefs: React.MutableRefObject<{ [key: string]: ReactQuill | null }>;
   editingId: string | null;
   setEditingId: React.Dispatch<React.SetStateAction<string | null>>;
   textElements: any[];
@@ -24,60 +27,74 @@ interface ToolbarProps {
   setDefaultTextBoxContent: React.Dispatch<React.SetStateAction<string>>;
   selectedId: string | null;
   setSelectedId: React.Dispatch<React.SetStateAction<string | null>>;
+  handleSave: () => void;
 }
 
 const Toolbar: React.FC<ToolbarProps> = ({
-  quillRef,
+  quillRefs,
   setEditingId,
   textElements,
   setTextElements,
   setDefaultTextBoxContent,
   selectedId,
   setSelectedId,
+  handleSave,
 }) => {
   const [selectedFormat, setSelectedFormat] = useState<Set<string>>(new Set());
   const addTextElement = useContext(AddTextElementContext);
 
   const toggleFormat = (format: string) => {
-    const newFormats = new Set(selectedFormat);
-    if (newFormats.has(format)) {
-      newFormats.delete(format);
-    } else {
-      newFormats.add(format);
-    }
-    setSelectedFormat(newFormats);
-
-    const editor = quillRef.current?.getEditor();
-    if (editor) {
+    const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
+    if (quillEditor) {
+      const editor = quillEditor.getEditor();
       editor.format(format, !editor.getFormat()[format]);
+      const newFormats = new Set(selectedFormat);
+      if (newFormats.has(format)) {
+        newFormats.delete(format);
+      } else {
+        newFormats.add(format);
+      }
+      setSelectedFormat(newFormats);
     }
   };
 
   const handleFontChange = (value: string) => {
-    const editor = quillRef.current?.getEditor();
-    if (editor) {
+    const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
+    if (quillEditor) {
+      const editor = quillEditor.getEditor();
       editor.format("font", value);
     }
   };
 
   const handleFontSizeChange = (value: string) => {
-    const editor = quillRef.current?.getEditor();
-    if (editor) {
+    const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
+    if (quillEditor) {
+      const editor = quillEditor.getEditor();
       editor.format("size", value);
     }
   };
 
   const handleBgColorChange = (color: string) => {
-    const editor = quillRef.current?.getEditor();
-    if (editor) {
+    const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
+    if (quillEditor) {
+      const editor = quillEditor.getEditor();
       editor.format("background", color);
     }
   };
 
   const handleTextColorChange = (color: string) => {
-    const editor = quillRef.current?.getEditor();
-    if (editor) {
+    const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
+    if (quillEditor) {
+      const editor = quillEditor.getEditor();
       editor.format("color", color);
+    }
+  };
+
+  const handleAlignmentChange = (alignment: "left" | "center" | "right") => {
+    const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
+    if (quillEditor) {
+      const editor = quillEditor.getEditor();
+      editor.format("align", alignment);
     }
   };
 
@@ -90,9 +107,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
           style={{
             backgroundColor: selectedFormat.has("bold") ? "lightgray" : "white",
           }}
-        >
-          Bold
-        </Button>
+        ></Button>
         <Button
           icon={<ItalicOutlined />}
           onClick={() => toggleFormat("italic")}
@@ -101,9 +116,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               ? "lightgray"
               : "white",
           }}
-        >
-          Italic
-        </Button>
+        ></Button>
         <Button
           icon={<UnderlineOutlined />}
           onClick={() => toggleFormat("underline")}
@@ -112,17 +125,26 @@ const Toolbar: React.FC<ToolbarProps> = ({
               ? "lightgray"
               : "white",
           }}
-        >
-          Underline
-        </Button>
+        ></Button>
         <Button
           icon={<BgColorsOutlined />}
           onClick={() => handleBgColorChange("#ff0")}
+        ></Button>
+        <Input
+          type="color"
+          style={{
+            width: 50,
+          }}
+          onChange={(e) => handleTextColorChange(e.target.value)}
+        />
+        <Button
+          icon={<IoMdAdd />}
+          style={{
+            backgroundColor: "rgba(6, 160, 191, 0.4)",
+          }}
+          onClick={addTextElement}
         >
-          Background Color
-        </Button>
-        <Button type="primary" onClick={addTextElement}>
-          Add Text Box
+          Text Box
         </Button>
         <Button
           danger
@@ -142,16 +164,29 @@ const Toolbar: React.FC<ToolbarProps> = ({
               }
               setSelectedId(null);
               setEditingId(null);
+              toast.success("Text box deleted successfully");
             }
           }}
         >
           Delete
         </Button>
+        {/* Add Alignment Buttons */}
+        <Button onClick={() => handleAlignmentChange("left")}>
+          <FaAlignLeft />
+        </Button>
+        <Button onClick={() => handleAlignmentChange("center")}>
+          <FaAlignCenter />
+        </Button>
+        <Button onClick={() => handleAlignmentChange("right")}>
+          <FaAlignRight />
+        </Button>
+        {/* Font and Size Selectors */}
         <Select defaultValue="Arial" onChange={handleFontChange}>
           <Option value="Arial">Arial</Option>
           <Option value="Times New Roman">Times New Roman</Option>
           <Option value="Courier New">Courier New</Option>
         </Select>
+
         <Select defaultValue="14px" onChange={handleFontSizeChange}>
           <Option value="12px">12px</Option>
           <Option value="14px">14px</Option>
@@ -159,14 +194,15 @@ const Toolbar: React.FC<ToolbarProps> = ({
           <Option value="18px">18px</Option>
           <Option value="20px">20px</Option>
         </Select>
-
-        <Input
-          type="color"
+        {/* Save */}
+        <Button
           style={{
-            width: 100,
+            backgroundColor: "rgba(6, 160, 191, 0.4)",
           }}
-          onChange={(e) => handleTextColorChange(e.target.value)}
-        />
+          onClick={handleSave}
+        >
+          Save
+        </Button>
       </div>
     </>
   );
