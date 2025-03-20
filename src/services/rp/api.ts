@@ -921,6 +921,7 @@ export const getContainerThroughputReportOwnerVessel = (
   }
   return api.get(url);
 };
+
 // Sản lượng cơ giới
 export const getMechanicalEquipment_Detail = (
   fromDate: string,
@@ -946,6 +947,167 @@ export const getMechanicalEquipment_Detail = (
     url +=
       (url ? "&" : "") +
       containerClass.map((id) => `containerClass=${id}`).join("&");
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+
+// Cổng vào ra
+export const getGateInOut_Detail = (
+  timeIn: string,
+  timeOut: string,
+  chkIn?: string,
+  chkOut?: string,
+  operationCode?: string,
+  cargoType?: string,
+  cjModeCD?: string,
+  dMethodCD?: string,
+  isLocal?: string,
+  isTruckBarge?: string,
+  paymentType?: string,
+  chkQuaHanLenh?: string,
+  cmStatus?: string,
+  status?: string,
+  transistCD?: string,
+  terminalCD?: string,
+  isoSztp?: string,
+  chkStuffUnStuff?: string[],
+  shipKey?: string
+) => {
+  let url = `/v1/report/container-ra-vao-cong/detail?`;
+  url += `&timeIn=${timeIn}`;
+  url += `&timeOut=${timeOut}`;
+  if (chkIn) {
+    url += `&chkIn=${chkIn}`;
+  }
+  if (chkOut) {
+    url += `&chkOut=${chkOut}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (cjModeCD) {
+    url += `&cjModeCD=${cjModeCD}`;
+  }
+  if (dMethodCD) {
+    url += `&dMethodCD=${dMethodCD}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (isTruckBarge) {
+    url += `&isTruckBarge=${isTruckBarge}`;
+  }
+  if (paymentType) {
+    url += `&paymentType=${paymentType}`;
+  }
+  if (chkQuaHanLenh) {
+    url += `&chkQuaHanLenh=${chkQuaHanLenh}`;
+  }
+  if (cmStatus) {
+    url += `&cmStatus=${cmStatus}`;
+  }
+  if (status) {
+    url += `&status=${status}`;
+  }
+  if (transistCD) {
+    url += `&transistCD=${transistCD}`;
+  }
+  if (terminalCD) {
+    url += `&terminalCD=${terminalCD}`;
+  }
+  if (isoSztp) {
+    url += `&isoSztp=${isoSztp}`;
+  }
+  if (chkStuffUnStuff !== undefined && chkStuffUnStuff.length > 0) {
+    url +=
+      (url ? "&" : "") +
+      chkStuffUnStuff.map((id) => `chkStuffUnStuff=${id}`).join("&");
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+
+export const getGateInOut_Total = (
+  timeIn: string,
+  timeOut: string,
+  chkIn?: string,
+  chkOut?: string,
+  operationCode?: string,
+  cargoType?: string,
+  cjModeCD?: string,
+  dMethodCD?: string,
+  isLocal?: string,
+  isTruckBarge?: string,
+  paymentType?: string,
+  chkQuaHanLenh?: string,
+  cmStatus?: string,
+  status?: string,
+  transistCD?: string,
+  terminalCD?: string,
+  isoSztp?: string,
+  chkStuffUnStuff?: string[],
+  shipKey?: string
+) => {
+  let url = `/v1/report/container-ra-vao-cong?`;
+  url += `&timeIn=${timeIn}`;
+  url += `&timeOut=${timeOut}`;
+  if (chkIn) {
+    url += `&chkIn=${chkIn}`;
+  }
+  if (chkOut) {
+    url += `&chkOut=${chkOut}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (cjModeCD) {
+    url += `&cjModeCD=${cjModeCD}`;
+  }
+  if (dMethodCD) {
+    url += `&dMethodCD=${dMethodCD}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (isTruckBarge) {
+    url += `&isTruckBarge=${isTruckBarge}`;
+  }
+  if (paymentType) {
+    url += `&paymentType=${paymentType}`;
+  }
+  if (chkQuaHanLenh) {
+    url += `&chkQuaHanLenh=${chkQuaHanLenh}`;
+  }
+  if (cmStatus) {
+    url += `&cmStatus=${cmStatus}`;
+  }
+  if (status) {
+    url += `&status=${status}`;
+  }
+  if (transistCD) {
+    url += `&transistCD=${transistCD}`;
+  }
+  if (terminalCD) {
+    url += `&terminalCD=${terminalCD}`;
+  }
+  if (isoSztp) {
+    url += `&isoSztp=${isoSztp}`;
+  }
+  if (chkStuffUnStuff !== undefined && chkStuffUnStuff.length > 0) {
+    url +=
+      (url ? "&" : "") +
+      chkStuffUnStuff.map((id) => `chkStuffUnStuff=${id}`).join("&");
   }
   if (shipKey) {
     url += `&shipKey=${shipKey}`;
