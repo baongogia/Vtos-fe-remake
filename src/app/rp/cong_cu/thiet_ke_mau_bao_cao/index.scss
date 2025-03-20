@@ -1,5 +1,5 @@
 .template-page {
-  width: calc(100% - 6px);
+  width: 100%;
   overflow: hidden;
   padding: 12px;
   height: 100vh;
@@ -50,6 +50,7 @@
 
 .react-grid-item {
   width: auto;
+  border: rgba(0, 0, 0, 0.3) 1.2px dashed;
 }
 
 .card {
@@ -135,4 +136,22 @@ table td {
 
 .ag-theme-alpine {
   overflow: hidden;
+}
+
+.ql-align-center {
+  text-align: center;
+}
+.ql-align-right {
+  text-align: right;
+}
+.ql-align-left {
+  text-align: left;
+}
+
+.selected-column {
+  background-color: rgba(6, 160, 191, 0.2) !important;
+}
+
+.react-grid-item {
+  padding: 12px;
 }
