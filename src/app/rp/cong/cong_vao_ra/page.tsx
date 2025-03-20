@@ -72,7 +72,11 @@ function GateInOut() {
     {
       key: "2",
       label: t("Total"),
-      children: <Total />,
+      children: <Total 
+      filter={filter}
+            onSubmit={submitCount}
+            activeTabKey={activeTabKey}
+      />,
     },
   ];
 
@@ -109,25 +113,25 @@ function GateInOut() {
                 {/* <Col span={2}>
                 <p style={{ fontWeight: 600 }}>{t("size")}</p>
               </Col> */}
-                <Col span={8}>
+                <Col span={12}>
                 <Form.Item name="chkIn">
                   <CcheckBox
                     className="custom-checkbox"
                     checked={sizeCheckboxes.chkInCheck}
                     onChange={() => handleSizeChange("chkInCheck")}
                   >
-                    {"chkIn"}
+                    {t("enterGate")}
                   </CcheckBox>
                   </Form.Item>
                 </Col>
-                <Col span={8}>
+                <Col span={12}>
                 <Form.Item name="chkIn">
                   <CcheckBox
                     className="custom-checkbox"
                     checked={sizeCheckboxes.chkOutCheck}
                     onChange={() => handleSizeChange("chkOutCheck")}
                   >
-                    {"chkOut"}
+                    {t("exitGate")}
                   </CcheckBox>
                   </Form.Item>
                 </Col>
@@ -155,15 +159,16 @@ function GateInOut() {
                     });
                   }
                 }}
+                style={{width: "100%", height: "36px"}}
               />
             </Col>
 
             <Col
               style={{
                 display: "flex",
-                justifyContent: "center",
+                justifyContent: "space-around",
                 alignItems: "center",
-                gap: 12,
+                // gap: 6,
                 fontWeight: 600,
               }}
               span={2}
@@ -192,7 +197,7 @@ function GateInOut() {
                   width: "100%",
                 }}
               >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                <AiOutlineLoading3Quarters size={20} /> {t("query")}
               </Button>
             </Col>
           </Row>
@@ -211,7 +216,7 @@ function GateInOut() {
             </Form.Item>
           </Col>
           <Col span={24}>
-          <Form.Item name="operationCode">
+          <Form.Item name="">
             <CntrClassSelect className="full" label={t("direction")} />
             </Form.Item>
           </Col>

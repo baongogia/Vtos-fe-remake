@@ -5253,7 +5253,10 @@
     "totalWeight": "Total Weight",
     "loadCargo": "Load Cargo",
     "unloadCargo": "Unload Cargo",
-    "exclude": "Exclude"
+    "exclude": "Exclude",
+    "timeIn": "From date",
+    "timeOut": "To date",
+    "query":"Query"
   },
   "Output": {
     "device": "Device",
