@@ -16,28 +16,44 @@ import "react-resizable/css/styles.css";
 import "./index.scss";
 import Toolbar from "./Toolbar";
 import { GetProp } from "antd/lib";
+import { toast } from "react-toastify";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import { AgGridReact } from "@ag-grid-community/react";
 
 export const AddTextElementContext = createContext<() => void>(() => {});
 
 const TemplatePage: React.FC = () => {
-  const quillRef = useRef<ReactQuill>(null);
-  const [textElements, setTextElements] = useState<any[]>([]);
+  const gridRef = useRef<AgGridReact>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [defaultTextBoxContent, setDefaultTextBoxContent] = useState(
-    `Address: 1st Floor, Hai An Building, Km2 Dinh Vu Street, Dong Hai 2 Ward, Hai An District,
-Hai Phong City, VietNam\nTel: 0225 710 6886 - 0225 3979 721\nFax: 0225 3979 721`
-  );
-  const [centerTitleContent, setCenterTitleContent] = useState(
-    `<h2>BÁO CÁO TỔNG KẾT GATE IN-OUT</h2><p>Từ ngày: 01/01/2020 00:00:00 Đên ngày: 14/03/2025 23:59:59</p>`
-  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [defaultTextBoxContent, setDefaultTextBoxContent] = useState("");
+  const [centerTitleContent, setCenterTitleContent] = useState<string>("");
+  const [textElements, setTextElements] = useState<any[]>([
+    {
+      i: "defaultTextBox",
+      content: `Address: 1st Floor, Hai An Building, Km2 Dinh Vu Street, Dong Hai 2 Ward, Hai An District,</br>Hai Phong City,
+            VietNam </br>Tel: 0225 710 6886 - 0225 3979 721</br>Fax: 0225 3979 721`,
+      x: 0,
+      y: 8,
+      w: 2,
+      h: 6,
+    },
+    {
+      i: "centerTitle",
+      content: `<h2>BÁO CÁO TỔNG KẾT GATE IN-OUT</h2><p>Từ ngày: 01/01/2020 00:00:00 Đến ngày: 14/03/2025 23:59:59</p>`,
+    },
+    {
+      i: "agGridTable",
+      content: "",
+    },
+  ]);
 
   // Set default layout
   const layout = [
-    { i: "header", x: 0, y: 2, w: 12, h: 5 },
     { i: "imageUpload", x: 0, y: 8, w: 2, h: 6 },
     { i: "defaultTextBox", x: 6.5, y: 14, w: 5.4, h: 6 },
     { i: "centerTitle", x: 3, y: 18, w: 6, h: 2 },
+    { i: "agGridTable", x: 3, y: 20, w: 6, h: 6 },
   ];
   // Set default text element
   const addTextElement = () => {
@@ -138,12 +154,148 @@ Hai Phong City, VietNam\nTel: 0225 710 6886 - 0225 3979 721\nFax: 0225 3979 721`
     };
   }, [editingId, handleClickOutside]);
 
+  // Handle get all template data
+  const quillRefs = useRef<{ [key: string]: ReactQuill | null }>({});
+  const [layoutData, setLayoutData] = useState<any>(null);
+  // Handle layout change
+  const handleLayoutChange = (newLayout: any) => {
+    const updatedLayout = newLayout.filter(
+      (item: any, index: number, self: any) =>
+        index === self.findIndex((t: any) => t.i === item.i)
+    );
+    setLayoutData(updatedLayout);
+    console.log(updatedLayout);
+  };
+  // Lặp qua tất cả các phần tử văn bản
+  const handleSave = () => {
+    // Lấy dữ liệu của các phần tử thêm mới với thông tin layout
+    const updatedElements = textElements.map((element) => {
+      const quillEditor = quillRefs.current[element.i];
+      const delta = quillEditor?.getEditor()?.getContents();
+      const format = quillEditor?.getEditor()?.getFormat();
+
+      // Tìm thông tin layout của phần tử
+      const layoutElement = layoutData.find(
+        (item: any) => item.i === element.i
+      );
+
+      return {
+        id: element.i,
+        content: delta || [],
+        bold: format?.bold || false,
+        italic: format?.italic || false,
+        underline: format?.underline || false,
+        background: format?.background || "transparent",
+        color: format?.color || "black",
+        font: format?.font || "sans-serif",
+        size: format?.size || "16px",
+        lineHeight: format?.lineHeight || "1.5",
+        textDecoration: format?.textDecoration || "none",
+        align: format?.align || "left",
+        // Thêm thông tin layout vào phần tử văn bản
+        x: layoutElement?.x || 0,
+        y: layoutElement?.y || 0,
+        w: layoutElement?.w || 12,
+        h: layoutElement?.h || 2,
+      };
+    });
+
+    // Lấy dữ liệu cho defaultTextBox và centerTitle
+    const defaultTextBoxEditor = quillRefs.current["defaultTextBox"];
+    const defaultTextBoxFormat = defaultTextBoxEditor?.getEditor()?.getFormat();
+
+    const centerTitleEditor = quillRefs.current["centerTitle"];
+    const centerTitleContent = centerTitleEditor?.getEditor()?.getContents();
+    const centerTitleFormat = centerTitleEditor?.getEditor()?.getFormat();
+    const defaultTextBoxContent = defaultTextBoxEditor
+      ?.getEditor()
+      ?.getContents();
+
+    const defaultTextBoxData = {
+      id: "defaultTextBox",
+      content: defaultTextBoxContent || [],
+      bold: defaultTextBoxFormat?.bold || false,
+      italic: defaultTextBoxFormat?.italic || false,
+      underline: defaultTextBoxFormat?.underline || false,
+      background: defaultTextBoxFormat?.background || "transparent",
+      color: defaultTextBoxFormat?.color || "black",
+      font: defaultTextBoxFormat?.font || "sans-serif",
+      size: defaultTextBoxFormat?.size || "16px",
+      lineHeight: defaultTextBoxFormat?.lineHeight || "1.5",
+      textDecoration: defaultTextBoxFormat?.textDecoration || "none",
+      align: defaultTextBoxFormat?.align || "left",
+      x: 6.5,
+      y: 14,
+      w: 5.4,
+      h: 6,
+    };
+    const centerTitleData = {
+      id: "centerTitle",
+      content: centerTitleContent || [],
+      bold: centerTitleFormat?.bold || false,
+      italic: centerTitleFormat?.italic || false,
+      underline: centerTitleFormat?.underline || false,
+      background: centerTitleFormat?.background || "transparent",
+      color: centerTitleFormat?.color || "black",
+      font: centerTitleFormat?.font || "sans-serif",
+      size: centerTitleFormat?.size || "16px",
+      lineHeight: centerTitleFormat?.lineHeight || "1.5",
+      textDecoration: centerTitleFormat?.textDecoration || "none",
+      align: centerTitleFormat?.align || "center",
+      x: 3,
+      y: 18,
+      w: 6,
+      h: 2,
+    };
+
+    const finalData = {
+      layout: layoutData
+        .filter((layoutItem: any) => {
+          return (
+            layoutItem.i !== "defaultTextBox" && layoutItem.i !== "centerTitle"
+          );
+        })
+        .concat([
+          {
+            i: "defaultTextBox",
+            x: 6.5,
+            y: 14,
+            w: 5.4,
+            h: 6,
+          },
+          {
+            i: "centerTitle",
+            x: 3,
+            y: 18,
+            w: 6,
+            h: 2,
+          },
+        ]),
+      elements: [
+        ...updatedElements,
+        ...(updatedElements.find((el) => el.id === "defaultTextBox")
+          ? []
+          : [defaultTextBoxData]),
+        ...(updatedElements.find((el) => el.id === "centerTitle")
+          ? []
+          : [centerTitleData]),
+      ],
+    };
+
+    console.log({ finalData });
+
+    if (!finalData.elements || finalData.elements.length === 0) {
+      toast.error("Error when get data");
+      return;
+    }
+    toast.success("Get data successfully !");
+  };
+
   return (
     <AddTextElementContext.Provider value={addTextElement}>
       <div className="template-page">
         {/* Toolbar */}
         <Toolbar
-          quillRef={quillRef}
           editingId={editingId}
           setEditingId={setEditingId}
           textElements={textElements}
@@ -152,16 +304,19 @@ Hai Phong City, VietNam\nTel: 0225 710 6886 - 0225 3979 721\nFax: 0225 3979 721`
           setDefaultTextBoxContent={setDefaultTextBoxContent}
           selectedId={selectedId}
           setSelectedId={setSelectedId}
+          handleSave={handleSave}
+          quillRefs={quillRefs}
         />
         {/* Content */}
         <ReactGridLayout
           className="layout"
-          layout={layout}
+          layout={layout || []}
           cols={12}
           rowHeight={30}
           width={window.innerWidth - 45}
           isDraggable={!loading && !editingId}
           isResizable={!editingId}
+          onLayoutChange={handleLayoutChange}
         >
           {/* Image & Logo */}
           <div key="imageUpload" className="left-section">
@@ -198,19 +353,24 @@ Hai Phong City, VietNam\nTel: 0225 710 6886 - 0225 3979 721\nFax: 0225 3979 721`
               border: "1px solid #000",
               display: "flex",
               alignItems: "center",
-              padding: "10px",
             }}
             onClick={() => setSelectedId("defaultTextBox")}
           >
             {editingId === "defaultTextBox" ? (
               <div className="editing-container-defaultTextBox">
                 <ReactQuill
-                  ref={quillRef}
+                  ref={(el) => {
+                    quillRefs.current["defaultTextBox"] = el;
+                  }}
                   theme="snow"
                   value={defaultTextBoxContent}
                   placeholder="Edit your text here"
                   onChange={(value) => setDefaultTextBoxContent(value)}
-                  style={{ width: "100%", backgroundColor: "white" }}
+                  style={{
+                    width: "100%",
+                    height: "90%",
+                    backgroundColor: "white",
+                  }}
                 />
               </div>
             ) : (
@@ -232,24 +392,16 @@ Hai Phong City, VietNam\nTel: 0225 710 6886 - 0225 3979 721\nFax: 0225 3979 721`
             )}
           </div>
           {/* Center Title */}
-          <div
-            key="centerTitle"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              border: "1px solid #000",
-              padding: "10px",
-              flexDirection: "column",
-            }}
-          >
+          <div key="centerTitle">
             {editingId === "centerTitle" ? (
               <div
                 className="editing-container-centerTitle"
                 style={{ width: "100%" }}
               >
                 <ReactQuill
-                  ref={quillRef}
+                  ref={(el) => {
+                    quillRefs.current["centerTitle"] = el;
+                  }}
                   theme="snow"
                   value={centerTitleContent}
                   placeholder="Edit your title here"
@@ -270,6 +422,37 @@ Hai Phong City, VietNam\nTel: 0225 710 6886 - 0225 3979 721\nFax: 0225 3979 721`
               />
             )}
           </div>
+          {/* AG Grid Table */}
+          <div
+            key="agGridTable"
+            style={{
+              border: "1px solid #000",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <div
+              style={{ height: "100%", width: "100%" }}
+              className="ag-theme-alpine"
+            >
+              <AgGridComponent
+                columnDefs={[
+                  { headerName: "Column 1", field: "column1" },
+                  { headerName: "Column 2", field: "column2" },
+                  { headerName: "Column 3", field: "column3" },
+                ]}
+                rowData={[
+                  { column1: "Data 1", column2: "Data 2", column3: "Data 3" },
+                  { column1: "Data 4", column2: "Data 5", column3: "Data 6" },
+                  { column1: "Data 7", column2: "Data 8", column3: "Data 9" },
+                ]}
+                maxRowsVisible={12}
+                columnFlex={0}
+                gridRef={gridRef}
+              />
+            </div>
+          </div>
+
           {/* Dynamically added text boxes */}
           {textElements.map((element) => (
             <div
@@ -287,7 +470,9 @@ Hai Phong City, VietNam\nTel: 0225 710 6886 - 0225 3979 721\nFax: 0225 3979 721`
               >
                 {editingId === element.i ? (
                   <ReactQuill
-                    ref={quillRef}
+                    ref={(el) => {
+                      quillRefs.current[element.i] = el;
+                    }}
                     theme="snow"
                     value={element.content}
                     placeholder="Edit your text here"
