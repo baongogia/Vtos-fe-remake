@@ -28,6 +28,7 @@ interface ToolbarProps {
   selectedId: string | null;
   setSelectedId: React.Dispatch<React.SetStateAction<string | null>>;
   handleSave: () => void;
+  handleMergeColumns: () => void;
 }
 
 const Toolbar: React.FC<ToolbarProps> = ({
@@ -39,6 +40,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
   selectedId,
   setSelectedId,
   handleSave,
+  handleMergeColumns,
 }) => {
   const [selectedFormat, setSelectedFormat] = useState<Set<string>>(new Set());
   const addTextElement = useContext(AddTextElementContext);
@@ -94,7 +96,16 @@ const Toolbar: React.FC<ToolbarProps> = ({
     const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
     if (quillEditor) {
       const editor = quillEditor.getEditor();
-      editor.format("align", alignment);
+      const range = editor.getSelection();
+      const currentAlignment = editor.getFormat().align;
+      if (alignment === "left" && currentAlignment !== "left") {
+        editor.format("align", false);
+      } else if (alignment !== "left" && currentAlignment !== alignment) {
+        editor.format("align", alignment);
+      }
+      if (!range) {
+        editor.format("align", alignment);
+      }
     }
   };
 
@@ -145,6 +156,14 @@ const Toolbar: React.FC<ToolbarProps> = ({
           onClick={addTextElement}
         >
           Text Box
+        </Button>
+        <Button
+          style={{
+            backgroundColor: "rgba(6, 160, 191, 0.4)",
+          }}
+          onClick={handleMergeColumns}
+        >
+          Merge Columns
         </Button>
         <Button
           danger
@@ -198,6 +217,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
         <Button
           style={{
             backgroundColor: "rgba(6, 160, 191, 0.4)",
+            padding: "0 20px",
           }}
           onClick={handleSave}
         >
