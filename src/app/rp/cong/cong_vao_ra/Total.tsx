@@ -75,48 +75,6 @@ function Total({
     [t]
   );
 
-
-  // const fetchData = useCallback(async () => {
-  //   if (!filter.timeIn || !filter.timeOut) {
-  //     toast.warning("Please select date");
-  //     return;
-  //   } else {
-  //     try {
-  //       const response = await getGateInOut_Total(
-  //         filter.timeIn,
-  //         filter.timeOut,
-  //         filter.chkIn,
-  //         filter.chkOut,
-  //         filter.operationCode,
-  //         filter.cargoType,
-  //         filter.cjModeCD,
-  //         filter.dMethodCD,
-  //         filter.isLocal,
-  //         filter.isTruckBarge,
-  //         filter.paymentType,
-  //         filter.chkQuaHanLenh,
-  //         filter.cmStatus,
-  //         filter.status,
-  //         filter.transistCD,
-  //         filter.terminalCD,
-  //         filter.isoSztp,
-  //         filter.chkStuffUnStuff,
-  //         filter.shipKey,
-  //       );
-  //       const allData = response.data.data;
-  //       setRowData(allData);
-
-  //       if (allData.length === 0) {
-  //         toast.warning(mes("nofind"));
-  //       } else {
-  //         toast.success(mes("successs"));
-  //       }
-  //     } catch (error: any) {
-  //       toast.error(error.response.data.message);
-  //     }
-  //   }
-  // }, [filter, mes]);
-
   const fetchData = useCallback(async () => {
     if (!filter.timeIn || !filter.timeOut) {
       toast.warning("Please select date");
@@ -176,87 +134,129 @@ function Total({
   const totals = Array.isArray(rowData) && rowData.length > 0
   ? rowData.reduce(
       (acc, curr) => ({
-        f20: acc.f20 + (curr.f20 || 0),
-        f40dc: acc.f40dc + (curr.f40dc || 0),
-        f40hc: acc.f40hc + (curr.f40hc || 0),
-        f45: acc.f45 + (curr.f45 || 0),
-        ref20: acc.ref20 + (curr.ref20 || 0),
-        ref40: acc.ref40 + (curr.ref40 || 0),
-        e20: acc.e20 + (curr.e20 || 0),
-        e40dc: acc.e40dc + (curr.e40dc || 0),
-        e40hc: acc.e40hc + (curr.e40hc || 0),
-        e45: acc.e45 + (curr.e45 || 0),
-        eref20: acc.eref20 + (curr.eref20 || 0),
-        eref40: acc.eref40 + (curr.eref40 || 0),
-        totalUnit: acc.totalUnit + (curr.unit || 0) + (curr.eunit || 0),
-        totalTeus: acc.totalTeus + (curr.teus || 0) + (curr.eteus || 0),
+        _20fi: acc._20fi + (curr._20fi || 0),
+        _40fi_dc: acc._40fi_dc + (curr._40fi_dc || 0),
+        _40fi_hc: acc._40fi_hc + (curr._40fi_hc || 0),
+        _45fi: acc._45fi + (curr._45fi || 0),
+        _20ei: acc._20ei + (curr._20ei || 0),
+        _40ei_dc: acc._40ei_dc + (curr._40ei_dc || 0),
+        _40ei_hc: acc._40ei_hc + (curr._40ei_hc || 0),
+        _45ei: acc._45ei + (curr._45ei || 0),
+        _20firef: acc._20firef + (curr._20firef || 0),
+        _40firef: acc._40firef + (curr._40firef || 0),
+        uniti: acc.uniti + (curr.uniti || 0),
+        teusi: acc.teusi + (curr.teusi || 0),
+
+        _20fo: acc._20fo + (curr._20fo || 0),
+        _40fo_dc: acc._40fo_dc + (curr._40fo_dc || 0),
+        _40fo_hc: acc._40fo_hc + (curr._40fo_hc || 0),
+        _45fo: acc._45fo + (curr._45fo || 0),
+        _20eo: acc._20eo + (curr._20eo || 0),
+        _40eo_dc: acc._40eo_dc + (curr._40eo_dc || 0),
+        _40eo_hc: acc._40eo_hc + (curr._40eo_hc || 0),
+        _45eo: acc._45eo + (curr._45eo || 0),
+        _20foref: acc._20foref + (curr._20foref || 0),
+        _40foref: acc._40foref + (curr._40foref || 0),
+        unito: acc.unito + (curr.unito || 0),
+        teuso: acc.teuso + (curr.teuso || 0),
+
+        unitio: acc.unitio + (curr.unitio || 0),
+        teusio: acc.teusio + (curr.teusio || 0),
       }),
       {
-        f20: 0,
-        f40dc: 0,
-        f40hc: 0,
-        f45: 0,
-        ref20: 0,
-        ref40: 0,
-        e20: 0,
-        e40dc: 0,
-        e40hc: 0,
-        e45: 0,
-        eref20: 0,
-        eref40: 0,
-        totalUnit: 0,
-        totalTeus: 0,
+        _20fi: 0,
+        _40fi_dc: 0,
+        _40fi_hc: 0,
+        _45fi: 0,
+        _20ei: 0,
+        _40ei_dc: 0,
+        _40ei_hc: 0,
+        _45ei: 0,
+        _20firef: 0,
+        _40firef: 0,
+        uniti: 0,
+        teusi: 0,
+
+        _20fo: 0,
+        _40fo_dc: 0,
+        _40fo_hc: 0,
+        _45fo: 0,
+        _20eo: 0,
+        _40eo_dc: 0,
+        _40eo_hc: 0,
+        _45eo: 0,
+        _20foref: 0,
+        _40foref: 0,
+        unito: 0,
+        teuso: 0,
+
+        unitio: 0,
+        teusio: 0,
       }
     )
   : {
-      f20: 0,
-      f40dc: 0,
-      f40hc: 0,
-      f45: 0,
-      ref20: 0,
-      ref40: 0,
-      e20: 0,
-      e40dc: 0,
-      e40hc: 0,
-      e45: 0,
-      eref20: 0,
-      eref40: 0,
-      totalUnit: 0,
-      totalTeus: 0,
+      _20fi: 0,
+      _40fi_dc: 0,
+      _40fi_hc: 0,
+      _45fi: 0,
+      _20ei: 0,
+      _40ei_dc: 0,
+      _40ei_hc: 0,
+      _45ei: 0,
+      _20firef: 0,
+      _40firef: 0,
+      uniti: 0,
+      teusi: 0,
+
+      _20fo: 0,
+      _40fo_dc: 0,
+      _40fo_hc: 0,
+      _45fo: 0,
+      _20eo: 0,
+      _40eo_dc: 0,
+      _40eo_hc: 0,
+      _45eo: 0,
+      _20foref: 0,
+      _40foref: 0,
+      unito: 0,
+      teuso: 0,
+
+      unitio: 0,
+      teusio: 0,
     };
 
-
-
   const rowDataWithTotal = [
-    ...rowData,
-    {
-      hangKhaiThac: "Tổng",
-      ...totals,
-    },
-  ];
+  ...rowData,
+  {
+    hangKhaiThac: "Tổng",
+    ...totals,
+  },
+];
 
-  const pieChartData = {
-    vaoCong: [
-      { name: "20F", value: totals.f20, fill: "url(#gradientF20)" },
-      { name: "40DC", value: totals.f40dc, fill: "url(#gradient40DC)" },
-      { name: "40HC", value: totals.f40hc, fill: "url(#gradient40HC)" },
-      { name: "45F", value: totals.f45, fill: "url(#gradient45F)" },
-      { name: "20Ref", value: totals.ref20, fill: "url(#gradient20Ref)" },
-      { name: "40Ref", value: totals.ref40, fill: "url(#gradient40Ref)" },
-    ],
-    raCong: [
-      { name: "20E", value: totals.e20, fill: "url(#gradientF20)" },
-      { name: "40DC", value: totals.e40dc, fill: "url(#gradient40DC)" },
-      { name: "40HC", value: totals.e40hc, fill: "url(#gradient40HC)" },
-      { name: "45E", value: totals.e45, fill: "url(#gradient45F)" },
-      { name: "20Ref", value: totals.eref20, fill: "url(#gradient20Ref)" },
-      { name: "40Ref", value: totals.eref40, fill: "url(#gradient40Ref)" },
-    ],
-    tongTEUSUnit: [
-      { name: "Tổng Unit", value: totals.totalUnit, fill: "url(#gradientUnit)" },
-      { name: "Tổng TEUS", value: totals.totalTeus, fill: "url(#gradientTEUS)" },
-    ],
-  };
+
+const pieChartData = {
+  vaoCong: [
+    { name: "20F", value: totals._20fi, fill: "url(#gradientF20)" },
+    { name: "40DC", value: totals._40fi_dc, fill: "url(#gradient40DC)" },
+    { name: "40HC", value: totals._40fi_hc, fill: "url(#gradient40HC)" },
+    { name: "45F", value: totals._45fi, fill: "url(#gradient45F)" },
+    { name: "20Ref", value: totals._20firef, fill: "url(#gradient20Ref)" },
+    { name: "40Ref", value: totals._40firef, fill: "url(#gradient40Ref)" },
+  ],
+  raCong: [
+    { name: "20E", value: totals._20eo, fill: "url(#gradientF20)" },
+    { name: "40DC", value: totals._40eo_dc, fill: "url(#gradient40DC)" },
+    { name: "40HC", value: totals._40eo_hc, fill: "url(#gradient40HC)" },
+    { name: "45E", value: totals._45eo, fill: "url(#gradient45F)" },
+    { name: "20Ref", value: totals._20foref, fill: "url(#gradient20Ref)" },
+    { name: "40Ref", value: totals._40foref, fill: "url(#gradient40Ref)" },
+  ],
+  tongTEUSUnit: [
+    { name: "Tổng Unit", value: totals.unitio, fill: "url(#gradientUnit)" },
+    { name: "Tổng TEUS", value: totals.teusio, fill: "url(#gradientTEUS)" },
+  ],
+};
+
   
   const renderPieChart = (data: any, title: any) => (
     <div style={{ width: "50%" }}>

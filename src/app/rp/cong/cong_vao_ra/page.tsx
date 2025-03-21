@@ -46,6 +46,11 @@ function GateInOut() {
     chkOutCheck: false,
   });
 
+  const [stuffUnStuff, setStuffUnStuff] = useState({
+    loadCargo: false,
+    unloadCargo: false,
+    exclude: false,
+  });
 
   const handleSizeChange = (key: "chkInCheck" | "chkOutCheck") => {
     setSizeCheckboxes((prev) => ({
@@ -53,6 +58,14 @@ function GateInOut() {
       [key]: !prev[key], // Đảo giá trị true/false khi click
     }));
   };
+
+  const handleStuffUnStuffChange = (key: "loadCargo" | "unloadCargo" | "exclude") => {
+    setStuffUnStuff((prev) => ({
+      ...prev,
+      [key]: !prev[key], // Đảo trạng thái true/false
+    }));
+  };
+
 
   const items: TabsProps["items"] = [
     {
@@ -72,10 +85,10 @@ function GateInOut() {
     {
       key: "2",
       label: t("Total"),
-      children: <Total 
-      filter={filter}
-            onSubmit={submitCount}
-            activeTabKey={activeTabKey}
+      children: <Total
+        filter={filter}
+        onSubmit={submitCount}
+        activeTabKey={activeTabKey}
       />,
     },
   ];
@@ -85,12 +98,17 @@ function GateInOut() {
   };
 
   const onFinish = (values: any) => {
-    const {...filteredValues } = values;
+    const { ...filteredValues } = values;
     const timeIn = form.getFieldValue("timeIn");
     const timeOut = form.getFieldValue("timeOut");
     const chkIn = sizeCheckboxes.chkInCheck;
     const chkOut = sizeCheckboxes.chkOutCheck;
 
+    // Xây dựng mảng chkStuffUnStuff
+    const chkStuffUnStuff: string[] = [];
+    if (stuffUnStuff.loadCargo) chkStuffUnStuff.push("0");
+    if (stuffUnStuff.unloadCargo) chkStuffUnStuff.push("1");
+    if (stuffUnStuff.exclude) chkStuffUnStuff.push("2");
 
     setFilter({
       ...filteredValues,
@@ -98,6 +116,7 @@ function GateInOut() {
       timeOut,
       chkIn,
       chkOut,
+      chkStuffUnStuff,
     });
     setSubmitCount((prev) => prev + 1);
   };
@@ -114,32 +133,32 @@ function GateInOut() {
                 <p style={{ fontWeight: 600 }}>{t("size")}</p>
               </Col> */}
                 <Col span={12}>
-                <Form.Item name="chkIn">
-                  <CcheckBox
-                    className="custom-checkbox"
-                    checked={sizeCheckboxes.chkInCheck}
-                    onChange={() => handleSizeChange("chkInCheck")}
-                  >
-                    {t("enterGate")}
-                  </CcheckBox>
+                  <Form.Item name="chkIn">
+                    <CcheckBox
+                      className="custom-checkbox"
+                      checked={sizeCheckboxes.chkInCheck}
+                      onChange={() => handleSizeChange("chkInCheck")}
+                    >
+                      {t("enterGate")}
+                    </CcheckBox>
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                <Form.Item name="chkIn">
-                  <CcheckBox
-                    className="custom-checkbox"
-                    checked={sizeCheckboxes.chkOutCheck}
-                    onChange={() => handleSizeChange("chkOutCheck")}
-                  >
-                    {t("exitGate")}
-                  </CcheckBox>
+                  <Form.Item name="chkIn">
+                    <CcheckBox
+                      className="custom-checkbox"
+                      checked={sizeCheckboxes.chkOutCheck}
+                      onChange={() => handleSizeChange("chkOutCheck")}
+                    >
+                      {t("exitGate")}
+                    </CcheckBox>
                   </Form.Item>
                 </Col>
               </Row>
             </Col>
             <Col span={8}>
-            <Form.Item name="shipKey">
-              <InputShip  onSelectShip={handleSelectShip} />
+              <Form.Item name="shipKey">
+                <InputShip onSelectShip={handleSelectShip} />
               </Form.Item>
             </Col>
 
@@ -159,7 +178,7 @@ function GateInOut() {
                     });
                   }
                 }}
-                style={{width: "100%", height: "36px"}}
+                style={{ width: "100%", height: "36px" }}
               />
             </Col>
 
@@ -206,150 +225,160 @@ function GateInOut() {
       content2={
         <Form form={form} onFinish={onFinish}>
 
-        <Row
-          style={{ display: "flex", justifyContent: "center" }}
-          gutter={[12, 12]}
-        >
-          <Col span={24}>
-          <Form.Item name="operationCode">
-            <CoperatorSelect className="full" label={t("operator")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="">
-            <CntrClassSelect className="full" label={t("direction")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="cjModeCD">
-            <CSolutionSelect className="full" label={t("plan")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="isTruckBarge">
-            <Cselect className="full" label={t("vehicle")} 
-            options={[
-              {
-                value: "0",
-                label: "*",
-              },
-              {
-                value: "B",
-                label: "Barge",
-              },
-              {
-                value: "T",
-                label: "Truck",
-              },
-            ]}
-            />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="dMethodCD">
-            <DeliveryMethodSelect className="full" label={t("deliveryMethod")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="cargoType">
-            <CcargoTypeSelect className="full" label={t("cargoType")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="isLocal">
-            <CLFSelect className="full" label={t("domesticOrForeign")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="isoSztp">
-            <Cselect className="full" label={t("size")} 
-            options={[
-              {
-                value: "20",
-                label: "20",
-              },
-              {
-                value: "40",
-                label: "40",
-              },
-              {
-                value: "45",
-                label: "45",
-              },
-            ]}/>
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="status">
-            <CFESelect className="full" label={t("F/E")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="cmStatus">
-            <CStateModeSelect className="full" label={t("status")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="transistCD">
-            <CTransferPortSelect className="full" label={t("transshipmentPort")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="terminalCD">
-            <CDeliveryPortSelect className="full" label={t("deliveryPort")} />
-            </Form.Item>
-          </Col>
-          <Col span={24}>
-          <Form.Item name="paymentType">
-            <Cselect className="full" label={t("paymentMethod")} 
-            options={[
-              {
-                value: null,
-                label: "*",
-              },
-              {
-                value: "C",
-                label: "Thu ngay",
-              },
-              {
-                value: "M",
-                label: "Thu sau",
-              },
-            ]}/>
-            </Form.Item>
-          </Col>
-          <Card
-            style={{
-              width: "97%",
-              borderColor: "#5dc9ef",
-              borderWidth: 2,
-              maxHeight: 200,
-              overflowY: "auto",
-            }}
+          <Row
+            style={{ display: "flex", justifyContent: "center" }}
+            gutter={[12, 12]}
           >
-            <Row gutter={[12, 12]}>
-              <Col span={24}>
+            <Col span={24}>
               <Form.Item name="operationCode">
-                <Checkbox className="custom-checkbox">
-                  {t("loadCargo")}
-                </Checkbox>
+                <CoperatorSelect className="full" label={t("operator")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="">
+                <CntrClassSelect className="full" label={t("direction")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="cjModeCD">
+                <CSolutionSelect className="full" label={t("plan")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="isTruckBarge">
+                <Cselect className="full" label={t("vehicle")}
+                  options={[
+                    {
+                      value: "0",
+                      label: "*",
+                    },
+                    {
+                      value: "B",
+                      label: "Barge",
+                    },
+                    {
+                      value: "T",
+                      label: "Truck",
+                    },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="dMethodCD">
+                <DeliveryMethodSelect className="full" label={t("deliveryMethod")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="cargoType">
+                <CcargoTypeSelect className="full" label={t("cargoType")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="isLocal">
+                <CLFSelect className="full" label={t("domesticOrForeign")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="isoSztp">
+                <Cselect className="full" label={t("size")}
+                  options={[
+                    {
+                      value: "20",
+                      label: "20",
+                    },
+                    {
+                      value: "40",
+                      label: "40",
+                    },
+                    {
+                      value: "45",
+                      label: "45",
+                    },
+                  ]} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="status">
+                <CFESelect className="full" label={t("F/E")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="cmStatus">
+                <CStateModeSelect className="full" label={t("status")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="transistCD">
+                <CTransferPortSelect className="full" label={t("transshipmentPort")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="terminalCD">
+                <CDeliveryPortSelect className="full" label={t("deliveryPort")} />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="paymentType">
+                <Cselect className="full" label={t("paymentMethod")}
+                  options={[
+                    {
+                      value: null,
+                      label: "*",
+                    },
+                    {
+                      value: "C",
+                      label: "Thu ngay",
+                    },
+                    {
+                      value: "M",
+                      label: "Thu sau",
+                    },
+                  ]} />
+              </Form.Item>
+            </Col>
+            <Card
+              style={{
+                width: "97%",
+                borderColor: "#5dc9ef",
+                borderWidth: 2,
+                maxHeight: 200,
+                overflowY: "auto",
+              }}
+            >
+              <Row gutter={[12, 12]}>
+                <Form.Item name="chkStuffUnStuff">
+                  <Col span={24}>
+                    <Checkbox
+                      className="custom-checkbox"
+                      checked={stuffUnStuff.loadCargo}
+                      onChange={() => handleStuffUnStuffChange("loadCargo")}
+                    >
+                      {t("loadCargo")}
+                    </Checkbox>
+                  </Col>
+                  <Col span={24}>
+                    <Checkbox
+                      className="custom-checkbox"
+                      checked={stuffUnStuff.unloadCargo}
+                      onChange={() => handleStuffUnStuffChange("unloadCargo")}
+                    >
+                      {t("unloadCargo")}
+                    </Checkbox>
+                  </Col>
+                  <Col span={24}>
+                    <Checkbox
+                      className="custom-checkbox"
+                      checked={stuffUnStuff.exclude}
+                      onChange={() => handleStuffUnStuffChange("exclude")}
+                    >
+                      {t("exclude")}
+                    </Checkbox>
+                  </Col>
                 </Form.Item>
-              </Col>
-              <Col span={24}>
-              <Form.Item name="operationCode">
-                <Checkbox className="custom-checkbox">
-                  {t("unloadCargo")}
-                </Checkbox>
-                </Form.Item>
-              </Col>
-              <Col span={24}>
-              <Form.Item name="operationCode">
-                <Checkbox className="custom-checkbox">{t("exclude")}</Checkbox>
-                </Form.Item>
-              </Col>
-            </Row>
-          </Card>
-        </Row>
+              </Row>
+            </Card>
+          </Row>
         </Form>
       }
       content3={
@@ -525,7 +554,7 @@ function GateInOut() {
                 gap: "16px",
               }}>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalcont")}:</b></span>
+                <span><b>{t("totalContainers")}:</b></span>
                 <span>
                   <b>
                     <Form.Item name="totalContainers" initialValue={0} noStyle>
@@ -535,7 +564,7 @@ function GateInOut() {
                 </span>
               </div>
               <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalteu")}:</b></span>
+                <span><b>{t("totalTEU")}:</b></span>
                 <span>
                   <b>
                     <Form.Item name="totalTeu" initialValue={0} noStyle>
@@ -555,7 +584,7 @@ function GateInOut() {
             className=""
           >
             <div style={{ display: "flex", gap: "12px" }}>
-              <span><b>{t("totalweight")}:</b></span>
+              <span><b>{t("totalWeight")}:</b></span>
               <span>
                 <b>
                   <Form.Item name="totalWeight" initialValue={0} noStyle>

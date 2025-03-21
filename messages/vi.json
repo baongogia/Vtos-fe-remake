@@ -5602,7 +5602,10 @@
     "finishDate": "Ngày Hoàn Thành",
     "bookingNumber": "Số Booking",
     "cargo": "Hàng Hóa",
-    "note": "Ghi Chú"
+    "note": "Ghi Chú",
+    "totalcont":"Tổng container",
+    "totalteu":"Tổng TEU",
+    "totalweight":"Tổng trọng lượng"
   },
   "SealMissingDamageReport": {
     "truyvan": "Truy Vấn",
