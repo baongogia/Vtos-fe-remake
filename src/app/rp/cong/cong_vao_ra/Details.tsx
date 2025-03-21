@@ -38,7 +38,6 @@ function Detail({
   const t = useTranslations("GateInOut");
   const [isClient, setIsClient] = useState(false);
   const mes = useTranslations("HandleNotion");
-
   const [rowData, setRowData] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
 
@@ -47,74 +46,70 @@ function Detail({
     () => [
       {
         headerName: t("containerNumber"),
-        field: "soContainer",
+        field: "cntrNo",
         pinned: "left" as const,
       },
-      { headerName: t("orderNumber"), field: "soLenh", pinned: "left" as const },
+      { headerName: t("orderNumber"), field: "eirNo", pinned: "left" as const },
       {
         headerName: t("shipSchedule"),
         field: "lichTrinhTau",
-        pinned: "left" as const,
+        pinned: "left" as const, // thiếu
       },
       {
         headerName: t("operator"),
-        field: "hangKhaiThac",
+        field: "oprCD",
         pinned: "left" as const,
       },
       {
         headerName: t("internalSize"),
-        field: "kichCoNoiBo",
+        field: "localSztp",
         pinned: "left" as const,
       },
-      { headerName: t("ISOSize"), field: "kichCoISO" },
-      { headerName: t("F/E"), field: "fe" },
-      { headerName: t("weight"), field: "trongLuong" },
+      { headerName: t("ISOSize"), field: "isoSztp" },
+      { headerName: t("F/E"), field: "status" },
+      { headerName: t("weight"), field: "cmdWeight" },
       { headerName: t("VGM"), field: "vgm", type: "boolean" },
       { headerName: t("class"), field: "class" },
-      { headerName: t("temperature"), field: "nhietDo" },
+      { headerName: t("temperature"), field: "temperature" },
       { headerName: t("vent"), field: "vent" },
-      { headerName: t("sealNumber"), field: "soNiemChi" },
-      { headerName: t("sealNumber1"), field: "soNiemChi1" },
-      { headerName: t("sealNumber2"), field: "soNiemChi2" },
-      { headerName: t("containerCondition"), field: "tinhTrangContainer" },
-      { headerName: t("inOut"), field: "vaoRa" },
-      { headerName: t("containerIntoYard"), field: "containerVaoBai" },
-      { headerName: t("containerOutOfYard"), field: "containerRaBai" },
-      { headerName: t("truckEnterGate"), field: "xeVaoCong" },
-      { headerName: t("truckExitGate"), field: "xeRaCong" },
-      { headerName: t("yardStorageDays"), field: "soNgayLuuBai" },
-      { headerName: t("vehicle"), field: "phuongTien" },
-      { headerName: t("truckOrBargeNumber"), field: "soXe" },
-      { headerName: t("trailerNumber"), field: "soRoMooc" },
-      { headerName: t("equipment"), field: "thietBi" },
-      { headerName: t("yardPosition"), field: "viTriBai" },
-      { headerName: t("plan"), field: "phuongAn" },
-      { headerName: t("owner"), field: "chuHang" },
-      { headerName: t("cargo"), field: "hangHoa" },
-      { headerName: t("cargoType"), field: "loaiHang" },
-      { headerName: t("billNumber"), field: "soBill" },
-      { headerName: t("bookingNumber"), field: "soBooking" },
-      { headerName: t("domesticOrForeign"), field: "hangNoiNgoai" },
-      { headerName: t("transshipmentPort"), field: "cangChuyen" },
-      { headerName: t("deliveryPort"), field: "cangGiaoNhan" },
-      { headerName: t("note"), field: "ghiChu" },
-      { headerName: t("TLHQ"), field: "tlhq" },
-      { headerName: t("TKHNXN"), field: "tkhnxn" },
-      { headerName: t("dischargePort"), field: "cangDo" },
-      { headerName: t("destinationPort"), field: "cangDich" },
+      { headerName: t("sealNumber"), field: "sealNo" },
+      { headerName: t("sealNumber1"), field: "sealNo1" },
+      { headerName: t("sealNumber2"), field: "sealNo2" },
+      { headerName: t("containerCondition"), field: "contCondition" },
+      { headerName: t("inOut"), field: "IsInOut" },
+      { headerName: t("containerIntoYard"), field: "containerVaoBai" }, // thiếu 
+      { headerName: t("containerOutOfYard"), field: "containerRaBai" }, // thiếu  
+      { headerName: t("truckEnterGate"), field: "xeVaoCong" }, // thiếu 
+      { headerName: t("truckExitGate"), field: "xeRaCong" }, // thiếu 
+      { headerName: t("yardStorageDays"), field: "soNgayLuuBai" }, // thiếu  
+      { headerName: t("vehicle"), field: "isTruckBarge" }, 
+      { headerName: t("truckOrBargeNumber"), field: "TruckNo" },
+      { headerName: t("trailerNumber"), field: "trailersNumber" },
+      { headerName: t("equipment"), field: "thietBi" }, // thiếu  
+      { headerName: t("yardPosition"), field: "viTriBai" }, // thiếu 
+      { headerName: t("plan"), field: "cjModeCD" },
+      { headerName: t("owner"), field: "cusCD" },
+      { headerName: t("cargo"), field: "cmdCD" },
+      { headerName: t("cargoType"), field: "cargoType" },
+      { headerName: t("billNumber"), field: "blNo" },
+      { headerName: t("bookingNumber"), field: "bookingNo" },
+      { headerName: t("domesticOrForeign"), field: "isLocal" },
+      { headerName: t("transshipmentPort"), field: "transist" },
+      { headerName: t("deliveryPort"), field: "terminalCD" },
+      { headerName: t("note"), field: "note" },
+      { headerName: t("TLHQ"), field: "cTLHQ" },
+      { headerName: t("TKHNXN"), field: "tkhnxn" }, // thiếu 
+      { headerName: t("dischargePort"), field: "pod" },
+      { headerName: t("destinationPort"), field: "fpod" },
       { headerName: t("UNNO"), field: "unno" },
-      { headerName: t("enterGate"), field: "congVao" },
-      { headerName: t("exitGate"), field: "congRa" },
-      { headerName: t("PTGN"), field: "ptgn" },
-      { headerName: t("DTTT"), field: "dttt" },
-      { headerName: t("paymentMethod"), field: "httt" },
-      { headerName: t("invoiceNumber"), field: "soHoaDon" },
-      { headerName: t("PTCNumber"), field: "soPtc" },
-      {
-        headerName: t("lateOrderDelivery"),
-        field: "giaoQuaHanLenh",
-        type: "boolean",
-      },
+      { headerName: t("enterGate"), field: "gateInName" },
+      { headerName: t("exitGate"), field: "gateOutName" },
+      { headerName: t("PTGN"), field: "dMethodCD" },
+      { headerName: t("DTTT"), field: "dttt" }, // thiếu 
+      { headerName: t("paymentMethod"), field: "paymentType" },
+      { headerName: t("invoiceNumber"), field: "invNo" },
+      { headerName: t("PTCNumber"), field: "soPtc" }, // thiếu 
+      { headerName: t("lateOrderDelivery"), field: "giaoQuaHanLenh", type: "boolean", }, // thiếu 
     ],
     [t]
   );
@@ -188,7 +183,7 @@ function Detail({
         columnDefs={columnDefs}
         maxRowsVisible={12}
         columnFlex={0}
-        gridRef={React.createRef()}
+        gridRef={gridRef}
       />
     </>
   );

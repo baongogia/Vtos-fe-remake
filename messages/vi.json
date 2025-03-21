@@ -5483,7 +5483,10 @@
     "totalWeight": "Tổng trọng lượng",
     "loadCargo": "Đóng hàng",
     "unloadCargo": "Rút hàng",
-    "exclude": "Loại trừ"
+    "exclude": "Loại trừ",
+    "timeIn": "Từ ngày",
+    "timeOut": "Đến ngày",
+    "query":"Truy vấn"
   },
   "Output": {
     "device": "Thiết bị",
