@@ -5564,7 +5564,10 @@
     "cargo": "Cargo",
     "note": "Note",
     "search": "Search...",
-    "truyvan": "Query"
+    "truyvan": "Query",
+    "totalcont":"Total containers",
+    "totalteu":"Total TEU",
+    "totalweight":"Total weight"
   },
   "SealMissingDamageReport": {
     "truyvan": "Query",

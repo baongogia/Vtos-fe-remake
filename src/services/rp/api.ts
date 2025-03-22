@@ -1114,3 +1114,24 @@ export const getGateInOut_Total = (
   }
   return api.get(url);
 };
+
+// Biên bản giao nhận container OOG
+export const getOOGHandoverRecord = (
+  shipKey: string,
+  cntrClass?: string,
+  oprCD?: string,
+  status?: string,
+) => {
+  let url = `/v1/report/bien-ban-giao-nhan-container-oog?`;
+  url += `&shipKey=${shipKey}`;
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (oprCD) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (status) {
+    url += `&status=${status}`;
+  }
+  return api.get(url);
+};
