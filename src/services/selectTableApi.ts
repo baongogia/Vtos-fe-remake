@@ -76,8 +76,9 @@ export const getCargoTypeTable = () => {
   return api.get(`/v1/category/cargo-type`);
 };
 //Phương án  (xài chung với phương án xuất)
-export const getModeTable = () => {
-  return api.get(`/v1/category/delivery-mode`);
+export const getModeTable = (searchFilter: SearchFilter[] = []) => {
+    const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/delivery-mode?${queryString}`);
 };
 //Phương án giao nhận (xài chung với phương án ra)
 export const getMethodTable = () => {

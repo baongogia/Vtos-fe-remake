@@ -4939,7 +4939,9 @@
   },
   "InternalYardRelocation": {
     "detail": "Detail",
-    "general": "General"
+    "general": "General",
+    "fromDate":"From date",
+    "toDate":"To date"
   },
   "Detail": {
     "cntrNo": "Container Number",
@@ -4982,7 +4984,8 @@
     "totalteu": "Total TEU",
     "totalweight": "Total Weight",
     "search": "Search...",
-    "truyvan": "Query"
+    "truyvan": "Query",
+    "switchOperation":"Switch Operation"
   },
   "RegionalPlan": {
     "priority": "Priority",
@@ -5480,7 +5483,10 @@
     "isLocal": "Is Local",
     "domestic": "Domestic",
     "foreign": "Foreign",
-    "truyvan": "Query"
+    "truyvan": "Query",
+    "search": "Search...",
+    "fromDate":"From date",
+    "toDate":"To date"
   },
   "ChassisProductivity": {
     "date": "Date",

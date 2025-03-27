@@ -50,7 +50,6 @@ function Detail({
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<Detail[]>([]);
-  // const [fullData, setFullData] = useState<any>(null);
   
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -101,7 +100,7 @@ function Detail({
   }, [filter, mes]);
 
   useEffect(() => {
-    if (onSubmit > 0 && activeTabKey === "2") {
+    if (onSubmit > 0 && activeTabKey === "1") {
       fetchData();
     }
   }, [onSubmit, fetchData, activeTabKey]);

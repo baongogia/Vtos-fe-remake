@@ -23,7 +23,7 @@ interface ShipData {
   cargoType: string;
   code: string;
   dmgCond: string;
-  hcChk: string; 
+  hcChk: string;
 }
 
 interface ShipDataProps {
@@ -33,19 +33,17 @@ interface ShipDataProps {
 const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
   const t = useTranslations("RegionalPlan");
   const gridRef = useRef<AgGridReact>(null);
-  // const [priorityListData, setPriorityListData] = useState<any[]>([]);
   const [areaListData, setAreaListData] = useState<any[]>([]);
-  const [IDArrea, setIDArrea] = useState<any[]>([]);
   const [clickedPriority, setClickedPriority] = useState<any[]>([]);
   const [form] = Form.useForm();
-  // const [sequence, setSequence] = useState(0);
+  const [priorityRowData, setPriorityRowData] = useState<any[]>([]);
 
   const fetchDataAreaList = async (
     areas?: string[]
   ) => {
     try {
       const res = await getAreaList(areas || []);
-      const allData = res.data.data; 
+      const allData = res.data.data;
       // setPriorityListData(allData);
       setClickedPriority(allData);
     } catch (error: any) {
@@ -53,48 +51,115 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
     }
   };
 
-  const fetchDataAreaListDtl = async (
-  ) => {
+  const fetchDataAreaListDtl = async () => {
     try {
       const res = await getAreaListDtl(shipData.code);
-      const allData = res.data.data; 
-      setAreaListData(allData);
-      const areaIDs = allData.map((item: any) => item.id);
-      setIDArrea(areaIDs);
-      fetchDataAreaList(IDArrea);
+      const allData = res?.data?.data;
+      if (Array.isArray(allData)) {
+        setAreaListData(allData);
+        // setIDArrea(allData.map((item) => item.id));
+        fetchDataAreaList(allData.map((item) => item.id));
+      } else {
+        setAreaListData([]); // Gán giá trị mặc định nếu không phải mảng
+      }
     } catch (error: any) {
-      toast.error(error.response.data);
+      toast.error(error.response?.data || "Lỗi khi lấy dữ liệu danh sách khu vực!");
+      setAreaListData([]); // Đảm bảo không truyền giá trị undefined
     }
   };
+
 
   const handlePriorityClick = (params: any) => {
     const selectedData = params.data;
-    setClickedPriority((prev) => [...prev, { ...selectedData, seq: prev.length + 1 }]);
-    // setSequence(seq);
-  };
+  
+    setClickedPriority((prev: any[]) => {
+      // Kiểm tra nếu item đã có trong danh sách thì bỏ chọn (remove khỏi danh sách)
+      const existingIndex = prev.findIndex((item) => item.area === selectedData.area);
+      let updatedList;
 
-  const handleSaveClick = async () => {
-    try {
-      await updatePriority(shipData.code, clickedPriority);
+      if (existingIndex !== -1) {
+        // Nếu đã có, loại bỏ khỏi danh sách
+        updatedList = prev.filter((item) => item.area !== selectedData.area);
+      } else {
+        // Nếu chưa có, thêm vào danh sách
+        updatedList = [
+          ...prev,
+          {
+            area: selectedData.area,
+            seq: prev.length + 1, // Thứ tự click
+            capacity: selectedData.capacity,
+            maxTeu: selectedData.maxTeu,
+          },
+        ];
+      }
+
+      // Cập nhật lại `seq` ngay lập tức
+      const newPriorityList = updatedList.map((item, index) => ({
+        ...item,
+        seq: index + 1, // Đánh lại thứ tự theo index mới
+      }));
+
+      // 🔥 Cập nhật `priorityRowData` ngay lập tức để phản ánh thay đổi lên bảng
+      setPriorityRowData(newPriorityList);
+      
+      return newPriorityList;
+    });
+};
+
+   
+const handleSaveClick = async () => {
+  try {
+      const formattedData = { areaPriorityList: clickedPriority };
+
+      await updatePriority(shipData.code, formattedData);
       toast.success("Cập nhật priority thành công!");
-      setClickedPriority([]);
-    } catch (error: any) {
+
+      // Cập nhật lại priorityRowData để hiển thị dữ liệu với cột priority = true
+      setPriorityRowData((prev) =>
+          prev.map((item) => ({
+              ...item,
+              priority: true, // Đặt cột priority thành true
+          }))
+      );
+  } catch (error: any) {
       console.error("Lỗi cập nhật priority:", error);
       toast.error(error.response?.data || "Lỗi khi cập nhật priority!");
-    }
-  };
+  }
+};
+
 
   useEffect(() => {
     fetchDataAreaListDtl();
-    
   }, [shipData]);
+
+  useEffect(() => {
+    setPriorityRowData(clickedPriority);
+  }, [clickedPriority]);
+  
+  // useEffect(() => {
+  //   const selectedAreas = new Set(clickedPriority.map((item) => item.area));
+  
+  //   const updatedPriorityData = priorityRowData.map((item) => ({
+  //     ...item,
+  //     priority: selectedAreas.has(item.area),
+  //   }));
+  
+  //   setPriorityRowData(updatedPriorityData); // Không thay đổi clickedPriority
+  // }, [clickedPriority, areaListData]);
+  
+  
+  
 
   const [columnDefsPriorityList] = useState<ColDef[]>([
     {
       field: "priority", headerName: t("priority"), editable: true, checkboxSelection: true,
-      onCellClicked: handlePriorityClick
+      onCellClicked: handlePriorityClick,
+      // cellRenderer: (params: any) => {
+      //   return `<input type="checkbox" ${params.value ? "checked" : ""} disabled />`;
+      // },
     },
-    { field: "seq", headerName: t("seq"), editable: false,       onCellClicked: handlePriorityClick
+    {
+      field: "seq", headerName: t("seq"), editable: false,
     },
     { field: "lineCD", headerName: t("lineID"), editable: false },
     { field: "area", headerName: t("area"), editable: false },
@@ -115,7 +180,7 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
       <div>
         <Form form={form} onFinish={handleSaveClick}>
           <AgGridComponent
-            rowData={clickedPriority}
+            rowData={priorityRowData} 
             columnDefs={columnDefsPriorityList}
             gridRef={gridRef}
             maxRowsVisible={3}
@@ -129,7 +194,7 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
             maxRowsVisible={2}
             columnFlex={0}
           />
-          <div style={{display: "flex", justifyContent: "flex-end"}}>
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <Button
               className="btn-save"
               type="default"

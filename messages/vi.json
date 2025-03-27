@@ -4963,7 +4963,9 @@
   },
   "InternalYardRelocation": {
     "detail": "Chi tiết",
-    "general": "Tổng thể"
+    "general": "Tổng thể",
+    "fromDate":"Từ ngày",
+    "toDate":"Đến ngày"
   },
   "Detail": {
     "cntrNo": "Số Container",
@@ -5006,7 +5008,8 @@
     "totalteu": "Tổng TEU",
     "totalweight": "Tổng trọng lượng",
     "search": "Tìm kiếm",
-    "truyvan": "Truy vấn"
+    "truyvan": "Truy vấn",
+    "switchOperation":"Đảo chuyển"
   },
   "RegionalPlan": {
     "priority": "Ưu tiên",
@@ -5280,7 +5283,10 @@
     "isLocal": "Nội / Ngoại",
     "domestic": "Hàng nội",
     "foreign": "Hàng ngoại",
-    "truyvan": "Truy vấn"
+    "truyvan": "Truy vấn",
+    "search":"Tìm kiếm...",
+    "fromDate":"Từ ngày",
+    "toDate":"Đến ngày"
   },
   "ChassisProductivity": {
     "date": "Ngày",
