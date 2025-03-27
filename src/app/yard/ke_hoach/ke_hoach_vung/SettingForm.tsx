@@ -78,6 +78,8 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         typeCD: values.typeCD,
         cargoType: values.cargoType,
         dmgCond: shipData.dmgCond,
+        hcChk: values.hcChk || "HC",
+        equSeq: values.equSeq || "*",
         // ...values
       };
 
@@ -93,7 +95,6 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
       console.error("Chi tiết lỗi:", error);
       console.log("Lỗi chi tiết:", error.response?.status, error.response?.data);
 
-  
       let errorMessage = "Lỗi không xác định khi lưu vùng phụ";
       if (error.response?.data) {
         errorMessage = typeof error.response.data === "string"
@@ -107,9 +108,9 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
     }
   };
   
-  useEffect(() => {
-    fetchVesselOptions();
-  }, []);
+  // useEffect(() => {
+  //   fetchVesselOptions();
+  // }, []);
 
   useEffect(() => {
     if (shipData) {

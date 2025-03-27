@@ -213,66 +213,70 @@ export const getAreaListDtl = (code: string) => {
 };
 
 export const createSetting = (data: any) => {
-  return api.post(`v1/yardPlanning/list-setting`, data);
+  return api.post(`v1/yardPlanning/create-list-area`, data);
 };
 
-export const updatePriority = (
-  shipCD: string,
-  shipYear: string,
-  shipVoy: string,
-  oprCD: string,
-  typeCD: string,
-  cargoType: string,
-  dmgCond: string,
-  sz: string,
-  hcChk: string,
-  pod: string,
-  fPod: string,
-  fe: string,
-  cntrClass: string,
-  data: any
-) => {
-  let url = `/v1/yardPlanning/update-priority?`;
-  if (shipCD !== undefined) {
-    url += `&shipCD=${shipCD}`;
-  }
-  if (shipYear !== undefined) {
-    url += `&shipYear=${shipYear}`;
-  }
-  if (shipVoy !== undefined) {
-    url += `&shipVoy=${shipVoy}`;
-  }
-  if (oprCD !== undefined) {
-    url += `&oprCD=${oprCD}`;
-  }
-  if (typeCD !== undefined) {
-    url += `&typeCD=${typeCD}`;
-  }
-  if (cargoType !== undefined) {
-    url += `&cargoType=${cargoType}`;
-  }
-  if (dmgCond !== undefined) {
-    url += `&dmgCond=${dmgCond}`;
-  }
-  if (sz !== undefined) {
-    url += `&sz=${sz}`;
-  }
-  if (hcChk !== undefined) {
-    url += `&hcChk=${hcChk}`;
-  }
-  if (pod !== undefined) {
-    url += `&pod=${pod}`;
-  }
-  if (fPod !== undefined) {
-    url += `&fPod=${fPod}`;
-  }
-  if (fe !== undefined) {
-    url += `&fe=${fe}`;
-  }
-  if (cntrClass !== undefined) {
-    url += `&cntrClass=${cntrClass}`;
-  }
-  return api.put(url, data);
+// export const updatePriority = (
+//   shipCD: string,
+//   shipYear: string,
+//   shipVoy: string,
+//   oprCD: string,
+//   typeCD: string,
+//   cargoType: string,
+//   dmgCond: string,
+//   sz: string,
+//   hcChk: string,
+//   pod: string,
+//   fPod: string,
+//   fe: string,
+//   cntrClass: string,
+//   data: any
+// ) => {
+//   let url = `/v1/yardPlanning/update-priority?`;
+//   if (shipCD !== undefined) {
+//     url += `&shipCD=${shipCD}`;
+//   }
+//   if (shipYear !== undefined) {
+//     url += `&shipYear=${shipYear}`;
+//   }
+//   if (shipVoy !== undefined) {
+//     url += `&shipVoy=${shipVoy}`;
+//   }
+//   if (oprCD !== undefined) {
+//     url += `&oprCD=${oprCD}`;
+//   }
+//   if (typeCD !== undefined) {
+//     url += `&typeCD=${typeCD}`;
+//   }
+//   if (cargoType !== undefined) {
+//     url += `&cargoType=${cargoType}`;
+//   }
+//   if (dmgCond !== undefined) {
+//     url += `&dmgCond=${dmgCond}`;
+//   }
+//   if (sz !== undefined) {
+//     url += `&sz=${sz}`;
+//   }
+//   if (hcChk !== undefined) {
+//     url += `&hcChk=${hcChk}`;
+//   }
+//   if (pod !== undefined) {
+//     url += `&pod=${pod}`;
+//   }
+//   if (fPod !== undefined) {
+//     url += `&fPod=${fPod}`;
+//   }
+//   if (fe !== undefined) {
+//     url += `&fe=${fe}`;
+//   }
+//   if (cntrClass !== undefined) {
+//     url += `&cntrClass=${cntrClass}`;
+//   }
+//   return api.put(url, data);
+// };
+
+export const updatePriority = (code: string, data: any) => {
+  return api.put(`/v1/yardPlanning/update-priority/${code}`, data);
 };
 
 export const deleteSetting = (id: string) => {

@@ -33,10 +33,12 @@ interface ShipDataProps {
 const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
   const t = useTranslations("RegionalPlan");
   const gridRef = useRef<AgGridReact>(null);
-  const [priorityListData, setPriorityListData] = useState<any[]>([]);
+  // const [priorityListData, setPriorityListData] = useState<any[]>([]);
   const [areaListData, setAreaListData] = useState<any[]>([]);
   const [IDArrea, setIDArrea] = useState<any[]>([]);
+  const [clickedPriority, setClickedPriority] = useState<any[]>([]);
   const [form] = Form.useForm();
+  // const [sequence, setSequence] = useState(0);
 
   const fetchDataAreaList = async (
     areas?: string[]
@@ -44,7 +46,8 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
     try {
       const res = await getAreaList(areas || []);
       const allData = res.data.data; 
-      setPriorityListData(allData);
+      // setPriorityListData(allData);
+      setClickedPriority(allData);
     } catch (error: any) {
       toast.error(error.response.data);
     }
@@ -56,7 +59,6 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
       const res = await getAreaListDtl(shipData.code);
       const allData = res.data.data; 
       setAreaListData(allData);
-      // Lấy tất cả ID từ danh sách
       const areaIDs = allData.map((item: any) => item.id);
       setIDArrea(areaIDs);
       fetchDataAreaList(IDArrea);
@@ -65,36 +67,17 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
     }
   };
 
-  const handlePriorityClick = async (params: any) => {
-    const selectedData = params.data; // Lấy dòng được chọn
-    console.log("Dữ liệu được chọn:", selectedData);
+  const handlePriorityClick = (params: any) => {
+    const selectedData = params.data;
+    setClickedPriority((prev) => [...prev, { ...selectedData, seq: prev.length + 1 }]);
+    // setSequence(seq);
+  };
 
+  const handleSaveClick = async () => {
     try {
-      const payload = {
-        shipCD: shipData.shipCD,
-        shipYear: shipData.shipYear,
-        shipVoy: shipData.shipVoy,
-        cntrClass: shipData.cntrClass
-      };
-
-      await updatePriority(
-        shipData.shipCD,
-        shipData.shipYear,
-        shipData.shipVoy,
-        shipData.oprCD,
-        shipData.typeCD,
-        shipData.cargoType,
-        shipData.dmgCond, 
-        shipData.sz,
-        shipData.hcChk, 
-        shipData.pod,
-        shipData.fPod,
-        shipData.fe,
-        shipData.cntrClass,
-        payload
-      );
-
+      await updatePriority(shipData.code, clickedPriority);
       toast.success("Cập nhật priority thành công!");
+      setClickedPriority([]);
     } catch (error: any) {
       console.error("Lỗi cập nhật priority:", error);
       toast.error(error.response?.data || "Lỗi khi cập nhật priority!");
@@ -103,14 +86,16 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
 
   useEffect(() => {
     fetchDataAreaListDtl();
+    
   }, [shipData]);
 
   const [columnDefsPriorityList] = useState<ColDef[]>([
     {
-      field: "priority", headerName: t("priority"), editable: true,
-      onCellClicked: (params) => handlePriorityClick(params)
+      field: "priority", headerName: t("priority"), editable: true, checkboxSelection: true,
+      onCellClicked: handlePriorityClick
     },
-    { field: "seq", headerName: t("seq"), editable: false },
+    { field: "seq", headerName: t("seq"), editable: false,       onCellClicked: handlePriorityClick
+    },
     { field: "lineCD", headerName: t("lineID"), editable: false },
     { field: "area", headerName: t("area"), editable: false },
     { field: "maxTeu", headerName: t("maxteu"), editable: false },
@@ -128,14 +113,10 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
   return (
     <>
       <div>
-        <Form
-          form={form}
-        onFinish={handlePriorityClick}
-        >
+        <Form form={form} onFinish={handleSaveClick}>
           <AgGridComponent
-            rowData={priorityListData}
+            rowData={clickedPriority}
             columnDefs={columnDefsPriorityList}
-            // onCellValueChanged={onCellValueChanged}
             gridRef={gridRef}
             maxRowsVisible={3}
             columnFlex={0}
@@ -144,37 +125,28 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
           <AgGridComponent
             rowData={areaListData}
             columnDefs={columnDefsAreaList}
-            // onCellValueChanged={onCellValueChanged}
             gridRef={gridRef}
             maxRowsVisible={2}
             columnFlex={0}
           />
           <div style={{display: "flex", justifyContent: "flex-end"}}>
-          <Button
-            className="btn-save"
-            type="default"
-            style={{
-              border: "1px solid #12825F",
-              borderRadius: "4px",
-              fontWeight: "bold",
-              backgroundColor: "white",
-              color: "#12825F",
-              // width: "100%",
-              height: "36px",
-              margin: "0px",
-              
-            }}
-            // onClick={() => {
-            //   if (gridRef.current) {
-            //     const updatedData = gridRef.current.api.getSelectedRows(); // Lấy dòng được chọn
-            //     updatedData.forEach((row) => handlePriorityClick({ data: row }));
-            //   }
-            // }}
-            onClick={() => form.submit()}
-          >
-            <FaRegSave size={20} />
-            {t("save")}
-          </Button>
+            <Button
+              className="btn-save"
+              type="default"
+              style={{
+                border: "1px solid #12825F",
+                borderRadius: "4px",
+                fontWeight: "bold",
+                backgroundColor: "white",
+                color: "#12825F",
+                height: "36px",
+                margin: "0px",
+              }}
+              onClick={() => form.submit()}
+            >
+              <FaRegSave size={20} />
+              {t("save")}
+            </Button>
           </div>
         </Form>
       </div>
