@@ -22,12 +22,12 @@ import CVesselYearSelect from "@/components/basicUI/CapiSelect/VesselYearSelect"
 import CVesselVoySelect from "@/components/basicUI/CapiSelect/VesselVoySelect";
 
 interface FormValues {
-  shipCD?: string,
-  shipYear?: string,
-  shipVoy?: string,
-  cntrClass?: string,
-  oprCD?: string,
-  status?: string,
+  shipCD?: string;
+  shipYear?: string;
+  shipVoy?: string;
+  cntrClass?: string;
+  oprCD?: string;
+  status?: string;
 }
 
 const RegionalPlan: React.FC = () => {
@@ -40,7 +40,6 @@ const RegionalPlan: React.FC = () => {
   const [ship, setShip] = useState<any | undefined>();
   const [selectedShipCD, setSelectedShipCD] = useState<string>("");
   const [selectShipYear, setSelectShipYear] = useState<string>("");
-  const [selectCode, setSelectCode] = useState<string>("");
   // const [selectedShipVoy, setSelectedShipVoy] = useState<string>("");
 
   const fetchDataCus = async (
@@ -49,7 +48,7 @@ const RegionalPlan: React.FC = () => {
     shipVoy?: string,
     cntrClass?: string,
     oprCD?: string,
-    status?: string,
+    status?: string
   ) => {
     try {
       const searchFilter: any = [];
@@ -60,7 +59,7 @@ const RegionalPlan: React.FC = () => {
         shipVoy,
         cntrClass,
         oprCD,
-        status,
+        status
       );
       const allData = res.data.data; // Retrieve all data
       setRowData(allData);
@@ -110,12 +109,12 @@ const RegionalPlan: React.FC = () => {
     {
       key: "1",
       label: t("settingForm"),
-      children: <SettingForm shipData={ship}/>,
+      children: <SettingForm shipData={ship} />,
     },
     {
       key: "2",
       label: t("areaList"),
-      children: <AreaList shipData={ship}/>,
+      children: <AreaList shipData={ship} />,
     },
   ];
 
@@ -124,20 +123,16 @@ const RegionalPlan: React.FC = () => {
       console.error("gridRef is not attached.");
       return;
     }
-  
+
     const selectedRows = gridRef.current.api.getSelectedRows();
-    
+
     if (!selectedRows || selectedRows.length === 0) {
       toast.warning("No row selected.");
       setShip(undefined); // Xóa dữ liệu nếu không có hàng nào được chọn
       return;
     }
-  
-    setShip(selectedRows[0]); // Gán dữ liệu cho SettingForm
-    setSelectCode(selectedRows[0].code);
 
-    console.log("selectCode", selectCode);
-    
+    setShip(selectedRows[0]); // Gán dữ liệu cho SettingForm
   };
 
   const deleteRow = useCallback(async () => {
@@ -194,47 +189,48 @@ const RegionalPlan: React.FC = () => {
             className="from-quey"
             layout="vertical"
           >
-
-            <div style={{display: "flex", flexDirection: "column", gap: "12px"}}>
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "12px" }}
+            >
               <h4 className="title-t">{t("settingList")}</h4>
               <Row gutter={12} className="filter-area">
                 <Col span={8}>
                   <Form.Item name="shipCD">
                     <CVesselSelect
-                  label={t("shipCode")}
-                  style={{
-                    width: "100%",
-                    height: "36px",
-                  }}
-                  onChange={(value) => setSelectedShipCD(value)}
-                />
+                      label={t("shipCode")}
+                      style={{
+                        width: "100%",
+                        height: "36px",
+                      }}
+                      onChange={(value) => setSelectedShipCD(value)}
+                    />
                   </Form.Item>
                 </Col>
                 <Col span={8}>
                   <Form.Item name="shipYear">
                     <CVesselYearSelect
-                  label={t("shipYear")}
-                  style={{
-                    width: "100%",
-                    height: "36px",
-                  }}
-                  shipCD={selectedShipCD}
-                  onChange={(value) => setSelectShipYear(value)}
-                />
+                      label={t("shipYear")}
+                      style={{
+                        width: "100%",
+                        height: "36px",
+                      }}
+                      shipCD={selectedShipCD}
+                      onChange={(value) => setSelectShipYear(value)}
+                    />
                   </Form.Item>
                 </Col>
                 <Col span={8}>
                   <Form.Item name="shipVoy">
-                  <CVesselVoySelect
-                  label="Chuyến"
-                  style={{
-                    width: "100%",
-                    height: "36px",
-                  }}
-                  shipCD={selectedShipCD}
-                  shipYear={selectShipYear}
-                  // onChange={(value) => setSelectedShipVoy(value)}
-                />
+                    <CVesselVoySelect
+                      label="Chuyến"
+                      style={{
+                        width: "100%",
+                        height: "36px",
+                      }}
+                      shipCD={selectedShipCD}
+                      shipYear={selectShipYear}
+                      // onChange={(value) => setSelectedShipVoy(value)}
+                    />
                   </Form.Item>
                 </Col>
                 <Col span={8}>
@@ -262,7 +258,13 @@ const RegionalPlan: React.FC = () => {
                   </Form.Item>
                 </Col>
               </Row>
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: "12px",
+                }}
+              >
                 <Button
                   className="btn-query"
                   htmlType="submit"
@@ -298,9 +300,7 @@ const RegionalPlan: React.FC = () => {
           />
         </>
       }
-      content2={
-        <Tabs defaultActiveKey="1" items={items} />
-      }
+      content2={<Tabs defaultActiveKey="1" items={items} />}
     />
     // </div>
   );
