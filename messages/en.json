@@ -4801,6 +4801,7 @@
     }
   },
   "ContainerServices": {
+    "truyvan": "Query",
     "fromday": "From Day",
     "today": "To Day",
     "operator": "Operator",
@@ -4940,8 +4941,8 @@
   "InternalYardRelocation": {
     "detail": "Detail",
     "general": "General",
-    "fromDate":"From date",
-    "toDate":"To date"
+    "fromDate": "From date",
+    "toDate": "To date"
   },
   "Detail": {
     "cntrNo": "Container Number",
@@ -4985,7 +4986,7 @@
     "totalweight": "Total Weight",
     "search": "Search...",
     "truyvan": "Query",
-    "switchOperation":"Switch Operation"
+    "switchOperation": "Switch Operation"
   },
   "RegionalPlan": {
     "priority": "Priority",
@@ -5071,6 +5072,7 @@
     "totalweight": "Total weight"
   },
   "StuffingUnstuffingReport": {
+    "truyvan": "Query",
     "row": "Row",
     "withdraw": "Withdraw",
     "container": "Container",
@@ -5259,7 +5261,7 @@
     "exclude": "Exclude",
     "timeIn": "From date",
     "timeOut": "To date",
-    "query":"Query"
+    "query": "Query"
   },
   "Output": {
     "device": "Device",
@@ -5299,6 +5301,7 @@
     "total": "Total"
   },
   "MechanicalEquipmentProductivity": {
+    "truyvan": "Query",
     "Total": "Total",
     "Deatil": "Detail",
     "TotalStaff": "TotalStaff",
@@ -5485,8 +5488,8 @@
     "foreign": "Foreign",
     "truyvan": "Query",
     "search": "Search...",
-    "fromDate":"From date",
-    "toDate":"To date"
+    "fromDate": "From date",
+    "toDate": "To date"
   },
   "ChassisProductivity": {
     "date": "Date",
@@ -5571,9 +5574,9 @@
     "note": "Note",
     "search": "Search...",
     "truyvan": "Query",
-    "totalcont":"Total containers",
-    "totalteu":"Total TEU",
-    "totalweight":"Total weight"
+    "totalcont": "Total containers",
+    "totalteu": "Total TEU",
+    "totalweight": "Total weight"
   },
   "SealMissingDamageReport": {
     "truyvan": "Query",
@@ -5675,10 +5678,10 @@
     "query": "Query",
     "import": "Import",
     "export": "Export",
-    "dischargingCommenced": "Discharging Commenced",
-    "dischargingCompleted": "Discharging Completed",
-    "loadingCommenced": "Loading Commenced",
-    "loadingCompleted": "Loading Completed",
+    "dischargingDate": "Discharging date",
+    "loadingDate": "Loading date",
+    "dateCommenced": "From date",
+    "dateCompleted": "To date",
     "portcd": "Port of Loading",
     "containersDeclaredManifest": "Number of Containers Declared in the Manifest",
     "blNoToblNo": "From Bill of Lading No to Bill of Lading No",

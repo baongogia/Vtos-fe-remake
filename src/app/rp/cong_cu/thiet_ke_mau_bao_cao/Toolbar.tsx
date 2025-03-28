@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useState, useContext } from "react";
+import React, { useContext, useRef, useEffect } from "react";
 import { Button, Select, Input } from "antd";
-import { DeleteOutlined } from "@ant-design/icons";
 import {
   BoldOutlined,
   ItalicOutlined,
@@ -13,7 +12,10 @@ import "react-quill/dist/quill.snow.css";
 import { AddTextElementContext } from "./page";
 import { toast } from "react-toastify";
 import { FaAlignCenter, FaAlignLeft, FaAlignRight } from "react-icons/fa";
-import { IoMdAdd } from "react-icons/io";
+import { IoIosAddCircleOutline } from "react-icons/io";
+import { MdFormatColorText, MdOutlineDelete, MdSaveAlt } from "react-icons/md";
+import Cselect from "@/components/basicUI/Cselect";
+import { AiOutlineMergeCells } from "react-icons/ai";
 
 const { Option } = Select;
 
@@ -29,6 +31,18 @@ interface ToolbarProps {
   setSelectedId: React.Dispatch<React.SetStateAction<string | null>>;
   handleSave: () => void;
   handleMergeColumns: () => void;
+  selectedColor: string;
+  setSelectedColor: React.Dispatch<React.SetStateAction<string>>;
+  selectedBgColor: string;
+  setSelectedBgColor: React.Dispatch<React.SetStateAction<string>>;
+  selectedFont: string;
+  setSelectedFont: React.Dispatch<React.SetStateAction<string>>;
+  selectedFontSize: string;
+  setSelectedFontSize: React.Dispatch<React.SetStateAction<string>>;
+  selectedFormat: Set<string>;
+  setSelectedFormat: React.Dispatch<React.SetStateAction<Set<string>>>;
+  selectedAlign: Set<string>;
+  setSelectedAlign: React.Dispatch<React.SetStateAction<Set<string>>>;
 }
 
 const Toolbar: React.FC<ToolbarProps> = ({
@@ -41,10 +55,40 @@ const Toolbar: React.FC<ToolbarProps> = ({
   setSelectedId,
   handleSave,
   handleMergeColumns,
+  selectedColor,
+  setSelectedColor,
+  selectedBgColor,
+  setSelectedBgColor,
+  selectedFont,
+  setSelectedFont,
+  selectedFontSize,
+  setSelectedFontSize,
+  selectedFormat,
+  setSelectedFormat,
+  selectedAlign,
+  setSelectedAlign,
 }) => {
-  const [selectedFormat, setSelectedFormat] = useState<Set<string>>(new Set());
-  const addTextElement = useContext(AddTextElementContext);
+  // State to manage selected font and size
+  const lastRangeRef = useRef<any>(null);
+  useEffect(() => {
+    const handleMouseDown = () => {
+      const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
+      if (quillEditor) {
+        const editor = quillEditor.getEditor();
+        const range = editor.getSelection();
+        if (range) {
+          lastRangeRef.current = range;
+        }
+      }
+    };
+    document.addEventListener("mousedown", handleMouseDown);
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown);
+    };
+  }, [selectedId, quillRefs]);
 
+  // Context to add text element
+  const addTextElement = useContext(AddTextElementContext);
   const toggleFormat = (format: string) => {
     const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
     if (quillEditor) {
@@ -59,12 +103,16 @@ const Toolbar: React.FC<ToolbarProps> = ({
       setSelectedFormat(newFormats);
     }
   };
-
+  // Handle font and size changes
   const handleFontChange = (value: string) => {
     const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
     if (quillEditor) {
       const editor = quillEditor.getEditor();
-      editor.format("font", value);
+      const range = lastRangeRef.current;
+      if (range) {
+        editor.setSelection(range);
+        editor.format("font", value);
+      }
     }
   };
 
@@ -72,10 +120,14 @@ const Toolbar: React.FC<ToolbarProps> = ({
     const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
     if (quillEditor) {
       const editor = quillEditor.getEditor();
-      editor.format("size", value);
+      const range = lastRangeRef.current;
+      if (range) {
+        editor.setSelection(range);
+        editor.format("size", value);
+      }
     }
   };
-
+  // Handle background color change
   const handleBgColorChange = (color: string) => {
     const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
     if (quillEditor) {
@@ -84,6 +136,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
     }
   };
 
+  // Handle text color change
   const handleTextColorChange = (color: string) => {
     const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
     if (quillEditor) {
@@ -92,7 +145,9 @@ const Toolbar: React.FC<ToolbarProps> = ({
     }
   };
 
+  // Handle alignment change
   const handleAlignmentChange = (alignment: "left" | "center" | "right") => {
+    setSelectedAlign(new Set([alignment]));
     const quillEditor = selectedId ? quillRefs.current[selectedId] : null;
     if (quillEditor) {
       const editor = quillEditor.getEditor();
@@ -109,119 +164,207 @@ const Toolbar: React.FC<ToolbarProps> = ({
     }
   };
 
+  // Handle delete text element
+  const handleDetele = () => {
+    if (selectedId) {
+      const targetElement = textElements.find((el) => el.i === selectedId);
+      if (targetElement) {
+        setTextElements(textElements.filter((el) => el.i !== selectedId));
+      }
+      if (selectedId === "defaultTextBox") {
+        setDefaultTextBoxContent("");
+      }
+      setSelectedId(null);
+      setEditingId(null);
+      toast.success("Text box deleted successfully");
+    }
+  };
+
   return (
     <>
       <div className="toolbar">
-        <Button
-          icon={<BoldOutlined />}
-          onClick={() => toggleFormat("bold")}
-          style={{
-            backgroundColor: selectedFormat.has("bold") ? "lightgray" : "white",
-          }}
-        ></Button>
-        <Button
-          icon={<ItalicOutlined />}
-          onClick={() => toggleFormat("italic")}
-          style={{
-            backgroundColor: selectedFormat.has("italic")
-              ? "lightgray"
-              : "white",
-          }}
-        ></Button>
-        <Button
-          icon={<UnderlineOutlined />}
-          onClick={() => toggleFormat("underline")}
-          style={{
-            backgroundColor: selectedFormat.has("underline")
-              ? "lightgray"
-              : "white",
-          }}
-        ></Button>
-        <Button
-          icon={<BgColorsOutlined />}
-          onClick={() => handleBgColorChange("#ff0")}
-        ></Button>
-        <Input
-          type="color"
-          style={{
-            width: 50,
-          }}
-          onChange={(e) => handleTextColorChange(e.target.value)}
-        />
-        <Button
-          icon={<IoMdAdd />}
-          style={{
-            backgroundColor: "rgba(6, 160, 191, 0.4)",
-          }}
-          onClick={addTextElement}
-        >
-          Text Box
-        </Button>
-        <Button
-          style={{
-            backgroundColor: "rgba(6, 160, 191, 0.4)",
-          }}
-          onClick={handleMergeColumns}
-        >
-          Merge Columns
-        </Button>
-        <Button
-          danger
-          icon={<DeleteOutlined />}
-          onClick={() => {
-            if (selectedId) {
-              const targetElement = textElements.find(
-                (el) => el.i === selectedId
-              );
-              if (targetElement) {
-                setTextElements(
-                  textElements.filter((el) => el.i !== selectedId)
-                );
-              }
-              if (selectedId === "defaultTextBox") {
-                setDefaultTextBoxContent("");
-              }
-              setSelectedId(null);
-              setEditingId(null);
-              toast.success("Text box deleted successfully");
-            }
-          }}
-        >
-          Delete
-        </Button>
-        {/* Add Alignment Buttons */}
-        <Button onClick={() => handleAlignmentChange("left")}>
-          <FaAlignLeft />
-        </Button>
-        <Button onClick={() => handleAlignmentChange("center")}>
-          <FaAlignCenter />
-        </Button>
-        <Button onClick={() => handleAlignmentChange("right")}>
-          <FaAlignRight />
-        </Button>
+        {/* Select screen */}
+        <Cselect
+          style={{ width: 245, height: 32 }}
+          label="Print Screen"
+        ></Cselect>
         {/* Font and Size Selectors */}
-        <Select defaultValue="Arial" onChange={handleFontChange}>
+        <Select
+          value={selectedFont}
+          style={{ width: 200, height: 32 }}
+          onChange={(value) => {
+            handleFontChange(value);
+            setSelectedFont(value);
+          }}
+        >
           <Option value="Arial">Arial</Option>
           <Option value="Times New Roman">Times New Roman</Option>
           <Option value="Courier New">Courier New</Option>
         </Select>
 
-        <Select defaultValue="14px" onChange={handleFontSizeChange}>
+        <Select
+          value={selectedFontSize}
+          style={{ width: 100, height: 32 }}
+          onChange={(value) => {
+            handleFontSizeChange(value);
+            setSelectedFontSize(value);
+          }}
+        >
           <Option value="12px">12px</Option>
           <Option value="14px">14px</Option>
           <Option value="16px">16px</Option>
           <Option value="18px">18px</Option>
           <Option value="20px">20px</Option>
         </Select>
+        <Button
+          icon={<BoldOutlined />}
+          onClick={() => toggleFormat("bold")}
+          style={{
+            color: selectedFormat.has("bold") ? "rgba(12, 166, 218)" : "black",
+            borderColor: selectedFormat.has("bold") ? "rgba(12, 166, 218)" : "",
+          }}
+        ></Button>
+        <Button
+          icon={<ItalicOutlined />}
+          onClick={() => toggleFormat("italic")}
+          style={{
+            color: selectedFormat.has("italic")
+              ? "rgba(12, 166, 218)"
+              : "black",
+            borderColor: selectedFormat.has("italic")
+              ? "rgba(12, 166, 218)"
+              : "",
+          }}
+        ></Button>
+
+        <Button
+          icon={<UnderlineOutlined />}
+          onClick={() => toggleFormat("underline")}
+          style={{
+            color: selectedFormat.has("underline")
+              ? "rgba(12, 166, 218)"
+              : "black",
+            borderColor: selectedFormat.has("underline")
+              ? "rgba(12, 166, 218)"
+              : "",
+          }}
+        ></Button>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            border: "1px solid #ccc",
+            height: 32,
+            borderRadius: 4,
+            padding: "0 10px",
+          }}
+        >
+          <BgColorsOutlined />
+          <Input
+            type="color"
+            value={selectedBgColor}
+            style={{
+              width: 35,
+              backgroundColor: "transparent",
+              border: "none",
+              padding: 3.5,
+            }}
+            onChange={(e) => {
+              handleBgColorChange(e.target.value);
+              setSelectedBgColor(e.target.value);
+            }}
+          />
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            border: "1px solid #ccc",
+            height: 32,
+            borderRadius: 4,
+            padding: "0 10px",
+          }}
+        >
+          <MdFormatColorText />
+          <Input
+            type="color"
+            value={selectedColor}
+            style={{
+              width: 35,
+              backgroundColor: "transparent",
+              border: "none",
+              padding: 3.5,
+            }}
+            onChange={(e) => {
+              handleTextColorChange(e.target.value);
+              setSelectedColor(e.target.value);
+            }}
+          />
+        </div>
+
+        {/* Add Alignment Buttons */}
+        <Button
+          onClick={() => handleAlignmentChange("left")}
+          style={{
+            color: selectedAlign.has("left") ? "rgba(12, 166, 218)" : "black",
+            borderColor: selectedAlign.has("left") ? "rgba(12, 166, 218)" : "",
+          }}
+        >
+          <FaAlignLeft />
+        </Button>
+        <Button
+          onClick={() => handleAlignmentChange("center")}
+          style={{
+            color: selectedAlign.has("center") ? "rgba(12, 166, 218)" : "black",
+            borderColor: selectedAlign.has("center")
+              ? "rgba(12, 166, 218)"
+              : "",
+          }}
+        >
+          <FaAlignCenter />
+        </Button>
+        <Button
+          onClick={() => handleAlignmentChange("right")}
+          style={{
+            color: selectedAlign.has("right") ? "rgba(12, 166, 218)" : "black",
+            borderColor: selectedAlign.has("right") ? "rgba(12, 166, 218)" : "",
+          }}
+        >
+          <FaAlignRight />
+        </Button>
+
+        {/* Function Button */}
+        <Button
+          icon={<IoIosAddCircleOutline size={20} />}
+          className="toolbar_button"
+          onClick={addTextElement}
+        >
+          Text
+        </Button>
+        <Button
+          className="toolbar_button"
+          icon={<AiOutlineMergeCells size={20} />}
+          onClick={handleMergeColumns}
+        >
+          Merge
+        </Button>
+        <Button
+          danger
+          icon={<MdOutlineDelete size={20} />}
+          onClick={handleDetele}
+        >
+          Delete
+        </Button>
+
         {/* Save */}
         <Button
-          style={{
-            backgroundColor: "rgba(6, 160, 191, 0.4)",
-            padding: "0 20px",
-          }}
+          className="toolbar_button"
+          icon={<MdSaveAlt size={20} />}
           onClick={handleSave}
         >
-          Save
+          Apply
         </Button>
       </div>
     </>

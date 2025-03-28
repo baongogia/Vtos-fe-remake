@@ -15,6 +15,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { GetProps } from "react-redux";
 import "@/app/globals.css";
+import { toast } from "react-toastify";
+import { getKetToanNangHaContainer } from "@/services/rp/api";
 
 interface Finalization {
   id?: string;
@@ -46,13 +48,15 @@ interface Finalization {
 }
 
 function HandlingReconciliation() {
+  const [form] = Form.useForm();
+  const { RangePicker } = DatePicker;
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<Finalization[]>([]); // Track các dòng đã được chỉnh sửa
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const gridRef = useRef<AgGridReact>(null);
   type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
-  const { RangePicker } = DatePicker;
+  // #region Handle
   const onOk = (
     value: DatePickerProps["value"] | RangePickerProps["value"]
   ) => {
@@ -370,6 +374,7 @@ function HandlingReconciliation() {
     ],
     [t]
   );
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -420,9 +425,78 @@ function HandlingReconciliation() {
       message.warning(t("norowdel"));
     }
   }, [rowData, t]);
+  // #endregion
 
+  const fetchData = async (
+    fromDate: string,
+    toDate: string,
+    payerType?: string,
+    paymentObject?: string,
+    operationCode?: string,
+    cargoType?: string,
+    isLocal?: string,
+    containerClass?: string,
+    fe?: string,
+    isoSt?: string,
+    cjModeCode?: string,
+    gateJob?: string,
+    dMethodCode?: string,
+    isTruckBarge?: string
+  ) => {
+    try {
+      const res = await getKetToanNangHaContainer(
+        fromDate,
+        toDate,
+        payerType,
+        paymentObject,
+        operationCode,
+        cargoType,
+        isLocal,
+        containerClass,
+        fe,
+        isoSt,
+        cjModeCode,
+        gateJob,
+        dMethodCode,
+        isTruckBarge
+      );
+      const data = res.data.data;
+      console.log("Data fetched: ", data);
+      toast.success("Data fetched successfully");
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const dateRange = values.dateRange;
+    if (!dateRange || dateRange.length !== 2) {
+      toast.warning("Please select a valid date range");
+      return;
+    } else {
+      const fromDate = dateRange[0].format("YYYY-MM-DD HH:mm");
+      const toDate = dateRange[1].format("YYYY-MM-DD HH:mm");
+
+      fetchData(
+        fromDate,
+        toDate,
+        values.payerType,
+        values.paymentObject,
+        values.operationCode,
+        values.cargoType,
+        values.isLocal,
+        values.containerClass,
+        values.fe,
+        values.isoSt,
+        values.cjModeCode,
+        values.gateJob,
+        values.dMethodCode,
+        values.isTruckBarge
+      );
+    }
+  };
   if (!isClient) {
-    return null; // Tránh render trên server
+    return null;
   }
 
   return (
@@ -462,7 +536,7 @@ function HandlingReconciliation() {
               }}
             >
               {/* Select */}
-              <Form>
+              <Form form={form} onFinish={onFinish} layout="vertical">
                 <div
                   style={{
                     marginTop: "12px",
@@ -471,7 +545,7 @@ function HandlingReconciliation() {
                     height: "50px",
                   }}
                 >
-                  <Form.Item>
+                  <Form.Item name={"dateRange"}>
                     <RangePicker
                       showTime={{ format: "HH:mm" }}
                       format="YYYY-MM-DD HH:mm"
@@ -485,6 +559,7 @@ function HandlingReconciliation() {
                   <Button
                     className="btn-query"
                     type="default"
+                    htmlType="submit"
                     style={{
                       padding: "18px",
                       border: "1px solid #EFB008",
@@ -499,7 +574,7 @@ function HandlingReconciliation() {
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
                 </div>
-                <div className="">
+                <div>
                   {/* Select */}
                   <Row
                     style={{
@@ -510,7 +585,7 @@ function HandlingReconciliation() {
                     gutter={12}
                   >
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="statusSelected">
+                      <Form.Item name="payerType">
                         <Cselect
                           style={{
                             width: "100%",
@@ -521,7 +596,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="statusSelected">
+                      <Form.Item name="paymentObject">
                         <Cselect
                           style={{
                             width: "100%",
@@ -532,7 +607,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="pod">
+                      <Form.Item name="operationCode">
                         <CoperatorSelect
                           isOpr
                           label={t("oprCD")}
@@ -544,7 +619,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="cargoTypeCD">
+                      <Form.Item name="isLocal">
                         <Cselect
                           label={t("isLocal")}
                           style={{
@@ -555,7 +630,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="oprCD">
+                      <Form.Item name="fe">
                         <Cselect
                           label={t("status")}
                           style={{
@@ -566,7 +641,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="oprCD">
+                      <Form.Item name="dMethodCode">
                         <Cselect
                           label={t("method")}
                           style={{
@@ -594,7 +669,7 @@ function HandlingReconciliation() {
                     gutter={12}
                   >
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="statusSelected">
+                      <Form.Item name="cjModeCode">
                         <Cselect
                           style={{
                             width: "100%",
@@ -605,7 +680,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="statusSelected">
+                      <Form.Item name="cargoType">
                         <Cselect
                           style={{
                             width: "100%",
@@ -616,7 +691,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="pod">
+                      <Form.Item name="containerClass">
                         <Cselect
                           label={t("class")}
                           style={{
@@ -627,7 +702,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="cargoTypeCD">
+                      <Form.Item name="isoSt">
                         <Cselect
                           label={t("isoSztp")}
                           style={{
@@ -639,7 +714,7 @@ function HandlingReconciliation() {
                     </Col>
 
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="oprCD">
+                      <Form.Item name="gateJob">
                         <Cselect
                           label={t("job")}
                           style={{
@@ -650,7 +725,7 @@ function HandlingReconciliation() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={4}>
-                      <Form.Item name="oprCD">
+                      <Form.Item name="isTruckBarge">
                         <Cselect
                           label={t("vehicle")}
                           style={{
