@@ -11,7 +11,7 @@ import {
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
 import { BayDesign } from "@/model/enums";
 import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
-import { BayData, ShipDataPrint } from "@/model/ship/ship-definition/shipInfo";
+import { BayData } from "@/model/ship/ship-definition/shipInfo";
 import {
   getBayDesignByShipCD,
   getGCWORKDo,
@@ -53,7 +53,7 @@ export interface SavedData {
   weight?: number;
 }
 
-export interface SavedDataGC extends SavedData {
+export interface ShipDataPrint extends SavedData {
   id: string | null;
   poDischarge: string;
   class?: string;
@@ -90,21 +90,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
     const { DECK, COVER, HOLD } = BayDesign;
     const [dataBay, setDataBay] = useState<BayData[]>([]);
     const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
-    const [printValue, setPrintValue] = useState<ShipDataPrint[]>([]);
-    console.log(printValue);
-
     const [selectedBay, setSelectedBay] = useState<string[]>([]);
     const [selectedBayEVEN, setSelectedBayEVEN] = useState<string[]>([]);
     const shipData = useSelector(selectShipData);
-    useEffect(() => {
-      if (
-        Array.isArray(dataPrint) &&
-        dataPrint.every((item) => typeof item === "object")
-      ) {
-        setPrintValue(dataPrint as ShipDataPrint[]);
-      }
-    }, [dataPrint]);
-
+    console.log({ dataPrint });
     // Tòa độ của tất cả bay
     const [cBayRow, setCBayRow] = useState<{
       [bay: string]: { [pos: number]: string };
@@ -486,10 +475,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
     };
 
     const [bayDesign, setBayDesign] = useState<any>([]);
-    const [allBayDataGC, setAllBayDataGC] = useState<
-      Omit<SavedDataGC, "poDischarge">[]
+    const [printValue, setPrintValue] = useState<
+      Omit<ShipDataPrint, "poDischarge">[]
     >(
-      bayDesign.map((item: SavedDataGC) => ({
+      bayDesign.map((item: ShipDataPrint) => ({
         ...item,
         poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
       }))
@@ -525,7 +514,7 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
       setPrintValue(
         res.data.data.map((item: ShipDataPrint) => ({
           ...item,
-          poDischarge: item.podischarge ?? "", // Default poDischarge to an empty string
+          poDischarge: item.poDischarge ?? "", // Default poDischarge to an empty string
         }))
       );
     };
@@ -649,12 +638,12 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
     // let counter = maxCntrSeq ? maxCntrSeq + 1 : 1;
     // console.log("bayPairs", bayPairs);
 
-    const [matchingItems, setMatchingItems] = useState<SavedDataGC[]>([]);
-    const [container20, setContainer20] = useState<SavedDataGC[]>([]);
-    const [container40, setContainer40] = useState<SavedDataGC[]>([]);
+    const [matchingItems, setMatchingItems] = useState<ShipDataPrint[]>([]);
+    const [container20, setContainer20] = useState<ShipDataPrint[]>([]);
+    const [container40, setContainer40] = useState<ShipDataPrint[]>([]);
 
     useEffect(() => {
-      // Tìm các mục phù hợp từ allBayDataGC và thêm thuộc tính từ GC_WORK
+      // Tìm các mục phù hợp từ printValue và thêm thuộc tính từ GC_WORK
       const foundItems = GC_WORK.map(
         ({
           id,
@@ -674,8 +663,8 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
           class: className,
           unno,
         }) => {
-          // Tìm mục tương ứng trong allBayDataGC
-          const matchedData = allBayDataGC.find(
+          // Tìm mục tương ứng trong printValue
+          const matchedData = printValue.find(
             (item) =>
               item.cBay === cVBay &&
               item.cRow === cVRow &&
@@ -703,15 +692,15 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                 status: status ?? null, // Đảm bảo status là string hoặc null
                 oprCD: oprCD ?? null, // Đảm bảo oprCD là string hoặc null
                 nTlCnt: nTlCnt ?? null, // Đảm bảo nTlCnt là number hoặc null
-              } as SavedDataGC) // Đảm bảo kiểu dữ liệu chính xác
+              } as ShipDataPrint) // Đảm bảo kiểu dữ liệu chính xác
             : null;
         }
-      ).filter((item): item is SavedDataGC => item !== null); // Loại bỏ các giá trị null khỏi kết quả
+      ).filter((item): item is ShipDataPrint => item !== null); // Loại bỏ các giá trị null khỏi kết quả
       // console.log("foundItems", foundItems);
 
       // Cập nhật state matchingItems
       setMatchingItems(foundItems);
-    }, [allBayDataGC, pod]); // Chạy lại nếu GC_WORK hoặc allBayDataGC thay đổi
+    }, [printValue, pod]); // Chạy lại nếu GC_WORK hoặc printValue thay đổi
 
     // console.log({ matchingItems });
 
@@ -730,16 +719,16 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
     }, [matchingItems, selectedBay]); // Run whenever matchingItems updates
 
     const [container40IncrementedData, setContainer40IncrementedData] =
-      useState<SavedDataGC[]>([]);
+      useState<ShipDataPrint[]>([]);
     const [container40DecrementedData, setContainer40DecrementedData] =
-      useState<SavedDataGC[]>([]);
+      useState<ShipDataPrint[]>([]);
 
     useEffect(() => {
       // Incremented data logic with poDischarge from container40
-      const incrementedData: SavedDataGC[] = container40
+      const incrementedData: ShipDataPrint[] = container40
         .map((item) => {
           const incrementedBay = (parseInt(item.cBay) + 1).toString();
-          const matchedItem = allBayDataGC.find(
+          const matchedItem = printValue.find(
             (data) =>
               parseInt(data.cBay) === parseInt(incrementedBay) &&
               data.cRow === item.cRow &&
@@ -768,7 +757,7 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
               }
             : null;
         })
-        .filter((item) => item !== null) as SavedDataGC[]; // Filter out null values
+        .filter((item) => item !== null) as ShipDataPrint[]; // Filter out null values
 
       if (
         JSON.stringify(incrementedData) !==
@@ -776,14 +765,14 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
       ) {
         setContainer40IncrementedData(incrementedData);
       }
-    }, [container40, allBayDataGC, container40IncrementedData]);
+    }, [container40, printValue, container40IncrementedData]);
 
     useEffect(() => {
       // Decremented data logic with poDischarge from container40
-      const decrementedData: SavedDataGC[] = container40
+      const decrementedData: ShipDataPrint[] = container40
         .map((item) => {
           const decrementedBay = (parseInt(item.cBay) - 1).toString();
-          const matchedItem = allBayDataGC.find(
+          const matchedItem = printValue.find(
             (data) =>
               parseInt(data.cBay) === parseInt(decrementedBay) &&
               data.cRow === item.cRow &&
@@ -812,7 +801,7 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
               }
             : null;
         })
-        .filter((item) => item !== null) as SavedDataGC[]; // Filter out null values
+        .filter((item) => item !== null) as ShipDataPrint[]; // Filter out null values
 
       if (
         JSON.stringify(decrementedData) !==
@@ -820,7 +809,7 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
       ) {
         setContainer40DecrementedData(decrementedData);
       }
-    }, [container40, allBayDataGC, container40DecrementedData]);
+    }, [container40, printValue, container40DecrementedData]);
 
     // const [container40Data, setContainer40Data] = useState<SavedData[]>([]);
     // const [container20Data, setContainer20Data] = useState<SavedData[]>([]); // New state for container20Data
@@ -853,8 +842,8 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
     //   selectContainer40DecrementedData
     // );
 
-    const firstContainer20 = useRef<SavedDataGC[] | null>(null);
-    const firstContainer40 = useRef<SavedDataGC[] | null>(null);
+    const firstContainer20 = useRef<ShipDataPrint[] | null>(null);
+    const firstContainer40 = useRef<ShipDataPrint[] | null>(null);
     // const countFirstContainer20 = useRef<boolean>(true);
     // const countFirstContainer40 = useRef<boolean>(true);
     useEffect(() => {
@@ -881,7 +870,7 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
       }
       // countFirstContainer40.current = false;
     }, [container40]);
-    // console.log("20", container20);
+    console.log("20", container20);
     // console.log("40", container40);
     // console.log("firstContainer20", firstContainer20);
     // console.log("firstContainer40", firstContainer40);
@@ -1214,7 +1203,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                                 "left center",
                                                             }}
                                                           >
-                                                            {item.cntrSeq !== 0
+                                                            {item.cntrSeq !==
+                                                              0 &&
+                                                            pod !==
+                                                              "specialCargo"
                                                               ? item.cntrSeq
                                                               : ""}
                                                           </div>
@@ -1230,7 +1222,11 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                                 "left center",
                                                             }}
                                                           >
-                                                            {item.cntrNo}
+                                                            {item.cntrNo &&
+                                                            pod !==
+                                                              "specialCargo"
+                                                              ? item.cntrNo
+                                                              : ""}
                                                           </div>
                                                           <div
                                                             style={{
@@ -1359,14 +1355,18 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                               color: "black",
                                                               position:
                                                                 "absolute",
-                                                              top: "20px",
-                                                              right: "2px",
-                                                              fontSize: "6px",
+                                                              top: "8px",
+                                                              right: "18px",
+                                                              fontSize: "25px",
                                                               transformOrigin:
                                                                 "left center",
                                                             }}
                                                           >
-                                                            {item.cargoType}
+                                                            {item.cargoType &&
+                                                            pod ===
+                                                              "specialCargo"
+                                                              ? item.cargoType
+                                                              : ""}
                                                           </div>
                                                           <div
                                                             style={{
@@ -1380,22 +1380,11 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                                 "left center",
                                                             }}
                                                           >
-                                                            {item.isoSztp}
-                                                          </div>
-                                                          <div
-                                                            style={{
-                                                              color: "black",
-                                                              position:
-                                                                "absolute",
-                                                              top: "32px",
-                                                              right: "2px",
-                                                              fontSize: "6px",
-                                                              transformOrigin:
-                                                                "left center",
-                                                            }}
-                                                          >
-                                                            {item.nTlCnt}
-                                                            {item.status}
+                                                            {item.isoSztp &&
+                                                            pod !==
+                                                              "specialCargo"
+                                                              ? item.isoSztp
+                                                              : ""}
                                                           </div>
                                                         </>
                                                       )
@@ -1459,7 +1448,11 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                                 "left center",
                                                             }}
                                                           >
-                                                            {item.cntrNo}
+                                                            {item.cntrNo &&
+                                                            pod !==
+                                                              "specialCargo"
+                                                              ? item.cntrNo
+                                                              : ""}
                                                           </div>
                                                           <div
                                                             style={{
@@ -1587,14 +1580,18 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                               color: "black",
                                                               position:
                                                                 "absolute",
-                                                              top: "20px",
-                                                              right: "2px",
-                                                              fontSize: "6px",
+                                                              top: "8px",
+                                                              right: "18px",
+                                                              fontSize: "25px",
                                                               transformOrigin:
                                                                 "left center",
                                                             }}
                                                           >
-                                                            {item.cargoType}
+                                                            {item.cargoType &&
+                                                            pod ===
+                                                              "specialCargo"
+                                                              ? item.cargoType
+                                                              : ""}
                                                           </div>
                                                           <div
                                                             style={{
@@ -1608,22 +1605,11 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                                 "left center",
                                                             }}
                                                           >
-                                                            {item.isoSztp}
-                                                          </div>
-                                                          <div
-                                                            style={{
-                                                              color: "black",
-                                                              position:
-                                                                "absolute",
-                                                              top: "32px",
-                                                              right: "2px",
-                                                              fontSize: "6px",
-                                                              transformOrigin:
-                                                                "left center",
-                                                            }}
-                                                          >
-                                                            {item.nTlCnt}
-                                                            {item.status}
+                                                            {item.isoSztp &&
+                                                            pod !==
+                                                              "specialCargo"
+                                                              ? item.isoSztp
+                                                              : ""}
                                                           </div>
                                                         </>
                                                       )
@@ -1885,7 +1871,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                             "left center",
                                                         }}
                                                       >
-                                                        {item.cntrNo}
+                                                        {item.cntrNo &&
+                                                        pod !== "specialCargo"
+                                                          ? item.cntrNo
+                                                          : ""}
                                                       </div>
                                                       <div
                                                         style={{
@@ -2005,14 +1994,17 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                         style={{
                                                           color: "black",
                                                           position: "absolute",
-                                                          top: "20px",
-                                                          right: "2px",
-                                                          fontSize: "6px",
+                                                          top: "8px",
+                                                          right: "18px",
+                                                          fontSize: "25px",
                                                           transformOrigin:
                                                             "left center",
                                                         }}
                                                       >
-                                                        {item.cargoType}
+                                                        {item.cargoType &&
+                                                        pod === "specialCargo"
+                                                          ? item.cargoType
+                                                          : ""}
                                                       </div>
                                                       <div
                                                         style={{
@@ -2025,21 +2017,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                             "left center",
                                                         }}
                                                       >
-                                                        {item.isoSztp}
-                                                      </div>
-                                                      <div
-                                                        style={{
-                                                          color: "black",
-                                                          position: "absolute",
-                                                          top: "32px",
-                                                          right: "2px",
-                                                          fontSize: "6px",
-                                                          transformOrigin:
-                                                            "left center",
-                                                        }}
-                                                      >
-                                                        {item.nTlCnt}
-                                                        {item.status}
+                                                        {item.isoSztp &&
+                                                        pod !== "specialCargo"
+                                                          ? item.isoSztp
+                                                          : ""}
                                                       </div>
                                                     </>
                                                   )
@@ -2096,7 +2077,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                             "left center",
                                                         }}
                                                       >
-                                                        {item.cntrNo}
+                                                        {item.cntrNo &&
+                                                        pod !== "specialCargo"
+                                                          ? item.cntrNo
+                                                          : ""}
                                                       </div>
                                                       <div
                                                         style={{
@@ -2216,14 +2200,17 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                         style={{
                                                           color: "black",
                                                           position: "absolute",
-                                                          top: "20px",
-                                                          right: "2px",
-                                                          fontSize: "6px",
+                                                          top: "8px",
+                                                          right: "18px",
+                                                          fontSize: "25px",
                                                           transformOrigin:
                                                             "left center",
                                                         }}
                                                       >
-                                                        {item.cargoType}
+                                                        {item.cargoType &&
+                                                        pod === "specialCargo"
+                                                          ? item.cargoType
+                                                          : ""}
                                                       </div>
                                                       <div
                                                         style={{
@@ -2236,21 +2223,10 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
                                                             "left center",
                                                         }}
                                                       >
-                                                        {item.isoSztp}
-                                                      </div>
-                                                      <div
-                                                        style={{
-                                                          color: "black",
-                                                          position: "absolute",
-                                                          top: "32px",
-                                                          right: "2px",
-                                                          fontSize: "6px",
-                                                          transformOrigin:
-                                                            "left center",
-                                                        }}
-                                                      >
-                                                        {item.nTlCnt}
-                                                        {item.status}
+                                                        {item.isoSztp &&
+                                                        pod !== "specialCargo"
+                                                          ? item.isoSztp
+                                                          : ""}
                                                       </div>
                                                     </>
                                                   )

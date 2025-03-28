@@ -25,8 +25,8 @@ export const getBackgroundColor = (
   // Hằng số màu
   const TEMPORARY_SELECTION_COLOR = "rgba(0, 0, 255, 0.2)";
   const DEFAULT_COLOR = "rgba(255, 255, 255, 0.7)";
-  const FALLBACK_COLOR = "red";
-  const INCREMENTED_COLOR = "blue";
+  const FALLBACK_COLOR = "#FFF";
+  const INCREMENTED_COLOR = "#fff";
   const DECREMENTED_COLOR = "#dcdcdc";
   const SELECTED_BLOCK_COLOR = "pink";
 
