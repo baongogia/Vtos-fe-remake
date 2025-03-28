@@ -1135,3 +1135,64 @@ export const getOOGHandoverRecord = (
   }
   return api.get(url);
 };
+
+// Báo cáo lưu bãi
+export const getYardStorage = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string,
+  traLai: string,
+  contTinhLuuBai: string,
+  shipKey?: string,
+  trangThai?: string,
+  operationCode?: string,
+  cargoType?: string,
+  isoSize?: string,
+  fe?: string,
+  isLocal?: string,
+  isTruckBarge?: string,
+  transist?: string,
+  terminal?: string,
+  cjModeCode?: string[],
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/report/luu-bai-container?${queryString}`;
+  url += `&fromDate=${fromDate}`;
+  url += `&toDate=${toDate}`;
+  url += `&traLai=${traLai}`;
+  url += `&contTinhLuuBai=${contTinhLuuBai}`;
+  if (shipKey !== undefined) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (trangThai !== undefined) {
+    url += `&trangThai=${trangThai}`;
+  }
+  if (operationCode !== undefined) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cargoType !== undefined) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (isoSize !== undefined) {
+    url += `&isoSize=${isoSize}`;
+  }
+  if (fe !== undefined) {
+    url += `&fe=${fe}`;
+  }
+  if (isLocal !== undefined) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (isTruckBarge !== undefined) {
+    url += `&isTruckBarge=${isTruckBarge}`;
+  }
+  if (transist !== undefined) {
+    url += `&transist=${transist}`;
+  }
+  if (terminal !== undefined) {
+    url += `&terminal=${terminal}`;
+  }
+  if (cjModeCode !== undefined && cjModeCode.length > 0) {
+    url += (url ? "&" : "") + cjModeCode.map((id) => `cjModeCode=${id}`).join("&");
+  }
+  return api.get(url);
+};

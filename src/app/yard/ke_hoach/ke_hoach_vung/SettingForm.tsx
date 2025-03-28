@@ -108,17 +108,19 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
     }
   };
   
-  // useEffect(() => {
-  //   fetchVesselOptions();
-  // }, []);
+  useEffect(() => {
+    fetchVesselOptions();
+  }, []);
+  
 
   useEffect(() => {
-    if (shipData) {
-      form.setFieldsValue(shipData);
+    if (shipData && shipData.shipCD) {
+      form.setFieldsValue({ ...shipData, shipCD: shipData.shipCD || "" });
     } else {
       form.resetFields();
     }
   }, [shipData, form]);
+  
 
   return (
     <>
@@ -134,7 +136,9 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 <Form.Item name="shipCD">
                   <AutoCompleteWithLabel
                     label={t("shipCode")}
-                    value={form.getFieldValue("shipCD")} // Đồng bộ giá trị trực tiếp từ form
+                    value={form.getFieldValue("shipCD") || ""}
+                    // defaultValue={form.getFieldValue("shipCD")} 
+
                     options={voyOptions} // Dữ liệu dropdown
                     onChange={(value) => {
                       setValueSelect(value);
@@ -279,7 +283,6 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                   height: "36px",
                   margin: "0px",
                 }}
-                onClick={() => form.submit()}
                 >
                 <FaRegSave size={20} />
                 {t("save")}
@@ -292,4 +295,3 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
   );
 }
 export default SettingForm;
-

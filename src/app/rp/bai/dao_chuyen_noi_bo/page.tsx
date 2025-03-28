@@ -9,17 +9,11 @@ import LayoutContent from "@/components/layoutContent";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { DatePickerProps } from "antd/lib";
-import { GetProps } from "react-redux";
-import { DatePicker } from "antd";
 import { useState } from "react";
 import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
-type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
-const { RangePicker } = DatePicker;
-const onOk = (value: DatePickerProps["value"] | RangePickerProps["value"]) => {
-  console.log("onOk: ", value);
-};
+import CRangePicker from "@/components/basicUI/CrangePicker";
+
 function InternalYardRelocation() {
   const t = useTranslations("InternalYardRelocation");
   const d = useTranslations("General");
@@ -32,17 +26,6 @@ function InternalYardRelocation() {
   const items: TabsProps["items"] = [
     {
       key: "1",
-      label: t("general"),
-      children: (
-        <General
-          filter={filter}
-          onSubmit={submitCount}
-          activeTabKey={activeTabKey}
-        />
-      ),
-    },
-    {
-      key: "2",
       label: t("detail"),
       children: (
         <Detail
@@ -53,14 +36,24 @@ function InternalYardRelocation() {
         />
       ),
     },
+    {
+      key: "2",
+      label: t("general"),
+      children: (
+        <General
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+          setFullData={setFullData}
+        />
+      ),
+    },
   ];
-  const onFinish = (values: any) => {
-    const { dateRange, ...filteredValues } = values;
-    const fromDate = dateRange ? dateRange[0].toISOString() : null;
-    const toDate = dateRange ? dateRange[1].toISOString() : null;
+  const onFinish = () => {
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
 
     setFilter({
-      ...filteredValues,
       fromDate,
       toDate,
     });
@@ -82,14 +75,22 @@ function InternalYardRelocation() {
             >
               <Col className="gutter-row" style={{ width: "20%" }}>
                 <Form.Item name="dateRange" style={{ margin: 0 }}>
-                  <RangePicker
-                    showTime={{ format: "HH:mm" }}
-                    format="YYYY-MM-DD HH:mm"
-                    onChange={(dateString) => {
-                      console.log("Formatted Selected Time: ", dateString);
+                  <CRangePicker
+                    placeholder={[t("fromDate"), t("toDate")]}
+                    className="input-field"
+                    onChange={(dates) => {
+                      if (dates && dates[0] && dates[1]) {
+                        // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                        const fromDate = dates[0].toISOString();
+                        const toDate = dates[1].toISOString();
+                        // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                        form.setFieldsValue({
+                          fromDate,
+                          toDate,
+                        });
+                      }
                     }}
-                    onOk={onOk}
-                    style={{ width: "100%", height: "36px" }}
+                    style={{ width: "100%", height: 36 }}
                   />
                 </Form.Item>
               </Col>
@@ -200,7 +201,7 @@ function InternalYardRelocation() {
                   <span><b>20F:</b></span>
                   <span>
                     <b>
-                      <Form.Item name="sum20f" initialValue={0} noStyle>
+                      <Form.Item name="sum20f" noStyle>
                         <span>{fullData?.sum20f ?? 1}</span>
                       </Form.Item>
                     </b>
@@ -210,7 +211,7 @@ function InternalYardRelocation() {
                   <span><b>20E:</b></span>
                   <span>
                     <b>
-                      <Form.Item name="sum20e" initialValue={0} noStyle>
+                      <Form.Item name="sum20e" noStyle>
                         <span>{fullData?.sum20e ?? 1}</span>
                       </Form.Item>
                     </b>
@@ -228,7 +229,7 @@ function InternalYardRelocation() {
                   <span><b>40F:</b></span>
                   <span>
                     <b>
-                      <Form.Item name="sum40f" initialValue={0} noStyle>
+                      <Form.Item name="sum40f" noStyle>
                         <span>{fullData?.sum40f ?? 1}</span>
                       </Form.Item>
                     </b>
@@ -238,7 +239,7 @@ function InternalYardRelocation() {
                   <span><b>40E:</b></span>
                   <span>
                     <b>
-                      <Form.Item name="sum40e" initialValue={0} noStyle>
+                      <Form.Item name="sum40e" noStyle>
                         <span>{fullData?.sum40e ?? 1}</span>
                       </Form.Item>
                     </b>
@@ -256,7 +257,7 @@ function InternalYardRelocation() {
                   <span><b>45F:</b></span>
                   <span>
                     <b>
-                      <Form.Item name="sum45f" initialValue={0} noStyle>
+                      <Form.Item name="sum45f" noStyle>
                         <span>{fullData?.sum45f ?? 1}</span>
                       </Form.Item>
                     </b>
@@ -266,7 +267,7 @@ function InternalYardRelocation() {
                   <span><b>45E:</b></span>
                   <span>
                     <b>
-                      <Form.Item name="sum45e" initialValue={0} noStyle>
+                      <Form.Item name="sum45e" noStyle>
                         <span>{fullData?.sum45e ?? 1}</span>
                       </Form.Item>
                     </b>
@@ -284,7 +285,7 @@ function InternalYardRelocation() {
                   <span><b>{d("totalcont")}:</b></span>
                   <span>
                     <b>
-                      <Form.Item name="totalContainers" initialValue={0} noStyle>
+                      <Form.Item name="totalContainers" noStyle>
                         <span>{fullData?.totalContainers ?? 1}</span>
                       </Form.Item>
                     </b>
@@ -294,7 +295,7 @@ function InternalYardRelocation() {
                   <span><b>{d("totalteu")}:</b></span>
                   <span>
                     <b>
-                      <Form.Item name="totalTeu" initialValue={0} noStyle>
+                      <Form.Item name="totalTeu" noStyle>
                         <span>{fullData?.totalTeu ?? 1}</span>
                       </Form.Item>
                     </b>
@@ -314,7 +315,7 @@ function InternalYardRelocation() {
                 <span><b>{d("totalweight")}:</b></span>
                 <span>
                   <b>
-                    <Form.Item name="totalWeight" initialValue={0} noStyle>
+                    <Form.Item name="totalWeight" noStyle>
                       <span>{fullData?.totalWeight ?? 1}</span>
                     </Form.Item>
                   </b>

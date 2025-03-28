@@ -24,21 +24,35 @@ import { getDaoChuyenNoiBoTotal } from "@/services/rp/api";
 export interface General {
   id?: string;
   equipment: string;
-  F20: number;
-  F40: number;
-  E20: number;
-  E40: number;
+  daoChuyen20F: number;
+  daoChuyen40F: number;
+  daoChuyen20E: number;
+  daoChuyen40E: number;
   total: number;
+}
+
+interface SumCont {
+  sum20f: number;
+  sum20e: number;
+  sum40f: number;
+  sum40e: number;
+  sum45f: number;
+  sum45e: number;
+  totalContainers: number;
+  totalTeu: number;
+  totalWeight: number;
 }
 
 function General({
   filter,
   onSubmit,
   activeTabKey,
+  setFullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
+  setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
 }) {
   const t = useTranslations("General");
   const mes = useTranslations("HandleNotion");
@@ -53,10 +67,10 @@ function General({
         headerName: t("switchOperation"),
         editable: false,
         children: [
-          { field: "F20", headerName: "20'F", editable: false },
-          { field: "F40", headerName: "40'F", editable: false },
-          { field: "E20", headerName: "20'E", editable: false },
-          { field: "E40", headerName: "40'E", editable: false },
+          { field: "daoChuyen20F", headerName: "20'F", editable: false },
+          { field: "daoChuyen40F", headerName: "40'F", editable: false },
+          { field: "daoChuyen20E", headerName: "20'E", editable: false },
+          { field: "daoChuyen40E", headerName: "40'E", editable: false },
         ],
       },
       { field: "total", headerName: t("total"), editable: false },
@@ -67,82 +81,82 @@ function General({
     {
       id: "1",
       equipment: "KM01",
-      F20: 10,
-      F40: 5,
-      E20: 8,
-      E40: 2,
+      daoChuyen20F: 10,
+      daoChuyen40F: 5,
+      daoChuyen20E: 8,
+      daoChuyen40E: 2,
       total: 25,
     },
     {
       id: "2",
       equipment: "KM02",
-      F20: 7,
-      F40: 3,
-      E20: 6,
-      E40: 1,
+      daoChuyen20F: 7,
+      daoChuyen40F: 3,
+      daoChuyen20E: 6,
+      daoChuyen40E: 1,
       total: 17,
     },
     {
       id: "3",
       equipment: "KM03",
-      F20: 12,
-      F40: 4,
-      E20: 10,
-      E40: 3,
+      daoChuyen20F: 12,
+      daoChuyen40F: 4,
+      daoChuyen20E: 10,
+      daoChuyen40E: 3,
       total: 29,
     },
     {
       id: "4",
       equipment: "KM04",
-      F20: 5,
-      F40: 2,
-      E20: 4,
-      E40: 1,
+      daoChuyen20F: 5,
+      daoChuyen40F: 2,
+      daoChuyen20E: 4,
+      daoChuyen40E: 1,
       total: 12,
     },
     {
       id: "5",
       equipment: "KM05",
-      F20: 8,
-      F40: 6,
-      E20: 7,
-      E40: 2,
+      daoChuyen20F: 8,
+      daoChuyen40F: 6,
+      daoChuyen20E: 7,
+      daoChuyen40E: 2,
       total: 23,
     },
     {
       id: "6",
       equipment: "KM06",
-      F20: 15,
-      F40: 7,
-      E20: 12,
-      E40: 4,
+      daoChuyen20F: 15,
+      daoChuyen40F: 7,
+      daoChuyen20E: 12,
+      daoChuyen40E: 4,
       total: 38,
     },
     {
       id: "7",
       equipment: "KM07",
-      F20: 6,
-      F40: 3,
-      E20: 5,
-      E40: 2,
+      daoChuyen20F: 6,
+      daoChuyen40F: 3,
+      daoChuyen20E: 5,
+      daoChuyen40E: 2,
       total: 16,
     },
     {
       id: "8",
       equipment: "KM08",
-      F20: 9,
-      F40: 4,
-      E20: 8,
-      E40: 3,
+      daoChuyen20F: 9,
+      daoChuyen40F: 4,
+      daoChuyen20E: 8,
+      daoChuyen40E: 3,
       total: 24,
     },
     {
       id: "9",
       equipment: "KM09",
-      F20: 11,
-      F40: 5,
-      E20: 9,
-      E40: 3,
+      daoChuyen20F: 11,
+      daoChuyen40F: 5,
+      daoChuyen20E: 9,
+      daoChuyen40E: 3,
       total: 28,
     },
   ]);
@@ -163,6 +177,8 @@ function General({
         );
         const allData = response.data.data;
         setRowData(allData);
+        setFullData(response.data.sumCont);
+        
         if (allData.length === 0) {
           toast.warning(mes("nofind"));
         } else {
@@ -175,21 +191,21 @@ function General({
   }, [filter, mes]);
 
   useEffect(() => {
-    if (onSubmit > 0 && activeTabKey === "1") {
+    if (onSubmit > 0 && activeTabKey === "2") {
       fetchData();
     }
   }, [onSubmit, fetchData, activeTabKey]);
 
   const totalRow = rowData.reduce(
     (acc, curr) => {
-      acc.F20 += curr.F20 || 0;
-      acc.F40 += curr.F40 || 0;
-      acc.E20 += curr.E20 || 0;
-      acc.E40 += curr.E40 || 0;
+      acc.daoChuyen20F += curr.daoChuyen20F || 0;
+      acc.daoChuyen40F += curr.daoChuyen40F || 0;
+      acc.daoChuyen20E += curr.daoChuyen20E || 0;
+      acc.daoChuyen40E += curr.daoChuyen40E || 0;
       acc.total += curr.total || 0;
       return acc;
     },
-    { id: "11", equipment: "TOTAL", F20: 0, F40: 0, E20: 0, E40: 0, total: 0 }
+    { id: "11", equipment: "TOTAL", daoChuyen20F: 0, daoChuyen40F: 0, daoChuyen20E: 0, daoChuyen40E: 0, total: 0 }
   );
 
   const rowDataWithTotal = [...rowData, totalRow];
@@ -228,10 +244,10 @@ function General({
               <YAxis />
               <Tooltip />
               <Legend />
-              <Bar dataKey="F20" fill="#8884d8" name="20'F" />
-              <Bar dataKey="F40" fill="#82ca9d" name="40'F" />
-              <Bar dataKey="E20" fill="#ffc658" name="20'E" />
-              <Bar dataKey="E40" fill="#d88484" name="40'E" />
+              <Bar dataKey="daoChuyen20F" fill="#8884d8" name="20'F" />
+              <Bar dataKey="daoChuyen40F" fill="#82ca9d" name="40'F" />
+              <Bar dataKey="daoChuyen20E" fill="#ffc658" name="20'E" />
+              <Bar dataKey="daoChuyen40E" fill="#d88484" name="40'E" />
               <Bar dataKey="total" name="Total" fill="#00C49F" />
 
               <Brush
@@ -256,10 +272,10 @@ function General({
           pinnedBottomRowData={[
             {
               equipment: "TOTAL",
-              F20: rowData.reduce((acc, row) => acc + row.F20, 0),
-              F40: rowData.reduce((acc, row) => acc + row.F40, 0),
-              E20: rowData.reduce((acc, row) => acc + row.E20, 0),
-              E40: rowData.reduce((acc, row) => acc + row.E40, 0),
+              daoChuyen20F: rowData.reduce((acc, row) => acc + row.daoChuyen20F, 0),
+              daoChuyen40F: rowData.reduce((acc, row) => acc + row.daoChuyen40F, 0),
+              daoChuyen20E: rowData.reduce((acc, row) => acc + row.daoChuyen20E, 0),
+              daoChuyen40E: rowData.reduce((acc, row) => acc + row.daoChuyen40E, 0),
               total: rowData.reduce((acc, row) => acc + row.total, 0),
             },
           ]}

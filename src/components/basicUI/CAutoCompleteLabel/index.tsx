@@ -51,6 +51,11 @@ const AutoCompleteWithLabel: React.FC<AutoCompleteWithLabelProps> = ({
     }, 500);
   };
 
+  useEffect(() => {
+    setIsLabelFloating(!!inputValue);
+  }, [inputValue]);
+  
+
   const hasOptions = options && options.length > 0;
 
   return (

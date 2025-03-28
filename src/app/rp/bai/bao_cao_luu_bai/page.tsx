@@ -1,246 +1,175 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import ActionButtons from "@/components/action-button";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CDeliveryPortSelect from "@/components/basicUI/CapiSelect/DeliveryPortSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CSolutionMultiSelect from "@/components/basicUI/CapiSelect/SolutionMultiSelect";
+import CTransferPortSelect from "@/components/basicUI/CapiSelect/TransferPortSelect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { getYardStorage } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import {
   Button,
   Checkbox,
   Col,
-  DatePicker,
   Form,
   GetProp,
-  message,
   Radio,
   Row,
+  Tooltip,
 } from "antd";
-import { DatePickerProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { GetProps } from "react-redux";
+import { toast } from "react-toastify";
+import "./index.scss";
 
-interface rpSaveYard {
-  id?: string;
-  cntrNo: string;
-  shipKey: string;
-  shipName: string;
-  shipYear: string;
-  trip: string;
-  atb: Date;
-  imVoy: string;
-  exVoy: string;
-  owner: string;
-  oprCD: string;
-  isoSztp: string;
-  status: string;
-  cargoType: string;
-  cargo: string;
-  startDate: Date;
-  cntrInYard: Date;
-  cntrOutYard: Date;
-  endDate: Date;
-  notSaveDate: Date;
-  totalStacking: number;
-  freeDays: number;
-  stackingDays: number;
-  overDays: number;
-  method: string;
-  bookingNo: string;
-  class: string;
+interface FormValues {
+  fromDate: string,
+  toDate: string,
+  traLai: string,
+  contTinhLuuBai: string,
+  shipKey?: string,
+  trangThai?: string,
+  operationCode?: string,
+  cargoType?: string,
+  isoSize?: string,
+  fe?: string,
+  isLocal?: string,
+  isTruckBarge?: string,
+  transist?: string,
+  terminal?: string,
+  cjModeCode?: string[],
 }
 
 function YardStorageReport() {
   const [isClient, setIsClient] = useState(false);
-  const [editedRows] = useState<rpSaveYard[]>([]); // Track các dòng đã được chỉnh sửa
   const gridRef = useRef<AgGridReact>(null);
-  type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
-  const { RangePicker } = DatePicker;
-  const onOk = (
-    value: DatePickerProps["value"] | RangePickerProps["value"]
-  ) => {
-    console.log("onOk: ", value);
-  };
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [fullData, setFullData] = useState<any>(null);
   const t = useTranslations("YardStorageReport");
-  const [rowData, setRowData] = useState<rpSaveYard[]>([
-    {
-      cntrNo: "CNTR001",
-      shipKey: "SHIP001",
-      shipName: "Ocean Explorer",
-      shipYear: "2021",
-      trip: "TRIP001",
-      atb: new Date("2023-12-01T08:00:00"),
-      imVoy: "IM001",
-      exVoy: "EX001",
-      owner: "Owner A",
-      oprCD: "OPR001",
-      isoSztp: "20GP",
-      status: "Active",
-      cargoType: "General",
-      cargo: "Furniture",
-      startDate: new Date("2023-12-01T10:00:00"),
-      cntrInYard: new Date("2023-12-01T12:00:00"),
-      cntrOutYard: new Date("2023-12-05T15:00:00"),
-      endDate: new Date("2023-12-05T18:00:00"),
-      notSaveDate: new Date("2023-12-06T09:00:00"),
-      totalStacking: 4,
-      freeDays: 2,
-      stackingDays: 2,
-      overDays: 0,
-      method: "Truck",
-      bookingNo: "BK001",
-      class: "IMPORT",
-    },
-    {
-      cntrNo: "CNTR002",
-      shipKey: "SHIP002",
-      shipName: "Sea Voyager",
-      shipYear: "2020",
-      trip: "TRIP002",
-      atb: new Date("2023-12-02T09:00:00"),
-      imVoy: "IM002",
-      exVoy: "EX002",
-      owner: "Owner B",
-      oprCD: "OPR002",
-      isoSztp: "40HQ",
-      status: "Pending",
-      cargoType: "Electronics",
-      cargo: "TVs",
-      startDate: new Date("2023-12-02T11:00:00"),
-      cntrInYard: new Date("2023-12-02T14:00:00"),
-      cntrOutYard: new Date("2023-12-06T16:00:00"),
-      endDate: new Date("2023-12-06T19:00:00"),
-      notSaveDate: new Date("2023-12-07T10:00:00"),
-      totalStacking: 4,
-      freeDays: 3,
-      stackingDays: 1,
-      overDays: 0,
-      method: "Rail",
-      bookingNo: "BK002",
-      class: "IMPORT",
-    },
-    {
-      cntrNo: "CNTR003",
-      shipKey: "SHIP003",
-      shipName: "Global Carrier",
-      shipYear: "2019",
-      trip: "TRIP003",
-      atb: new Date("2023-12-03T07:30:00"),
-      imVoy: "IM003",
-      exVoy: "EX003",
-      owner: "Owner C",
-      oprCD: "OPR003",
-      isoSztp: "20GP",
-      status: "Active",
-      cargoType: "Food",
-      cargo: "Grains",
-      startDate: new Date("2023-12-03T09:00:00"),
-      cntrInYard: new Date("2023-12-03T13:00:00"),
-      cntrOutYard: new Date("2023-12-07T17:00:00"),
-      endDate: new Date("2023-12-07T20:00:00"),
-      notSaveDate: new Date("2023-12-08T10:00:00"),
-      totalStacking: 4,
-      freeDays: 1,
-      stackingDays: 3,
-      overDays: 0,
-      method: "Truck",
-      bookingNo: "BK003",
-      class: "IMPORT",
-    },
-    {
-      cntrNo: "CNTR004",
-      shipKey: "SHIP004",
-      shipName: "Blue Horizon",
-      shipYear: "2018",
-      trip: "TRIP004",
-      atb: new Date("2023-12-04T06:45:00"),
-      imVoy: "IM004",
-      exVoy: "EX004",
-      owner: "Owner D",
-      oprCD: "OPR004",
-      isoSztp: "40GP",
-      status: "Completed",
-      cargoType: "Machinery",
-      cargo: "Engines",
-      startDate: new Date("2023-12-04T08:30:00"),
-      cntrInYard: new Date("2023-12-04T10:30:00"),
-      cntrOutYard: new Date("2023-12-08T18:00:00"),
-      endDate: new Date("2023-12-08T20:30:00"),
-      notSaveDate: new Date("2023-12-09T11:00:00"),
-      totalStacking: 4,
-      freeDays: 2,
-      stackingDays: 2,
-      overDays: 0,
-      method: "Rail",
-      bookingNo: "BK004",
-      class: "IMPORT",
-    },
-    {
-      cntrNo: "CNTR005",
-      shipKey: "SHIP005",
-      shipName: "Star Navigator",
-      shipYear: "2022",
-      trip: "TRIP005",
-      atb: new Date("2023-12-05T10:15:00"),
-      imVoy: "IM005",
-      exVoy: "EX005",
-      owner: "Owner E",
-      oprCD: "OPR005",
-      isoSztp: "20GP",
-      status: "Pending",
-      cargoType: "Chemicals",
-      cargo: "Paint",
-      startDate: new Date("2023-12-05T12:00:00"),
-      cntrInYard: new Date("2023-12-05T14:30:00"),
-      cntrOutYard: new Date("2023-12-09T16:00:00"),
-      endDate: new Date("2023-12-09T18:00:00"),
-      notSaveDate: new Date("2023-12-10T12:00:00"),
-      totalStacking: 4,
-      freeDays: 3,
-      stackingDays: 1,
-      overDays: 0,
-      method: "Truck",
-      bookingNo: "BK005",
-      class: "IMPORT",
-    },
-  ]);
+  const [form] = Form.useForm();
+
+  const fetchDataCus = async (
+    fromDate: string,
+    toDate: string,
+    traLai: string,
+    contTinhLuuBai: string,
+    shipKey?: string,
+    trangThai?: string,
+    operationCode?: string,
+    cargoType?: string,
+    isoSize?: string,
+    fe?: string,
+    isLocal?: string,
+    isTruckBarge?: string,
+    transist?: string,
+    terminal?: string,
+    cjModeCode?: string[],
+  ) => {
+    try {
+      const searchFilter: any = [];
+      const res = await getYardStorage(
+        searchFilter,
+        fromDate,
+        toDate,
+        traLai,
+        contTinhLuuBai,
+        shipKey,
+        trangThai,
+        operationCode,
+        cargoType,
+        isoSize,
+        fe,
+        isLocal,
+        isTruckBarge,
+        transist,
+        terminal,
+        cjModeCode,
+      );
+      if (res.data && res.data.data) {
+        setRowData(res.data.data);
+      } else {
+        console.error("🚨 API response is missing data:", res);
+      }
+
+      setFullData(res.data.sumCont);
+      console.log("fullData", res.data.sumCont);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+
+  const [actionCheckboxes, setActionCheckboxes] = useState({
+    traLaiCheck: false,
+    contTinhLuuBaiCheck: false,
+  });
+
+  const handleSizeChange = (key: "traLaiCheck" | "contTinhLuuBaiCheck") => {
+    setActionCheckboxes((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
   const onChange: GetProp<typeof Checkbox.Group, "onChange"> = (
     checkedValues
   ) => {
     console.log("checked = ", checkedValues);
   };
 
-  const options = [
-    { label: "Stacking", value: "1" },
-    { label: "Delivery", value: "2" },
-  ];
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
 
-  const optionSelect = [
-    { label: t("return"), value: "1" },
-    { label: t("saveYard"), value: "2" },
-  ];
+  const onFinish = (values: FormValues) => {
+    const fromDate = form.getFieldValue("fromDate");
+    const toDate = form.getFieldValue("toDate");
+    const traLai = actionCheckboxes.traLaiCheck === true ? "1" : "0";
+    const contTinhLuuBai = actionCheckboxes.contTinhLuuBaiCheck === true ? "1" : "0";
+
+    fetchDataCus(
+      fromDate,
+      toDate,
+      traLai,
+      contTinhLuuBai,
+      values.shipKey,
+      values.trangThai,
+      values.operationCode,
+      values.cargoType,
+      values.isoSize,
+      values.fe,
+      values.isLocal,
+      values.isTruckBarge,
+      values.transist,
+      values.terminal,
+      values.cjModeCode,
+    );
+  };
+
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("cntrNo"), editable: true },
-      { field: "shipKey", headerName: t("shipKey"), editable: true },
+      { field: "containerNo", headerName: t("cntrNo"), editable: true },
+      { field: "shipCode", headerName: t("shipKey"), editable: true },
       { field: "shipName", headerName: t("shipName"), editable: true },
       { field: "shipYear", headerName: t("shipYear"), editable: true },
-      { field: "trip", headerName: t("trip"), editable: true },
-      { field: "atb", headerName: t("atb"), editable: true, type: "date" },
+      { field: "shipVoy", headerName: t("trip"), editable: true },
+      { field: "berthDate", headerName: t("atb"), editable: true, type: "date" },
       { field: "imVoy", headerName: t("imVoy"), editable: true },
       { field: "exVoy", headerName: t("exVoy"), editable: true },
-      { field: "owner", headerName: t("owner"), editable: true },
-      { field: "oprCD", headerName: t("oprCD"), editable: true },
-      { field: "isoSztp", headerName: t("isoSztp"), editable: true },
+      { field: "cusCode", headerName: t("owner"), editable: true },
+      { field: "operationCode", headerName: t("oprCD"), editable: true },
+      { field: "isoSizeType", headerName: t("isoSztp"), editable: true },
       { field: "status", headerName: t("status"), editable: true },
       { field: "cargoType", headerName: t("cargoType"), editable: true },
-      { field: "cargo", headerName: t("cargo"), editable: true },
+      { field: "cmdCode", headerName: t("cargo"), editable: true },
       {
         field: "startDate",
         headerName: t("startDate"),
@@ -248,13 +177,13 @@ function YardStorageReport() {
         type: "date",
       },
       {
-        field: "cntrInYard",
+        field: "dateIn",
         headerName: t("cntrInYard"),
         editable: true,
         type: "date",
       },
       {
-        field: "cntrOutYard",
+        field: "dateOut",
         headerName: t("cntrOutYard"),
         editable: true,
         type: "date",
@@ -266,41 +195,49 @@ function YardStorageReport() {
         type: "date",
       },
       {
-        field: "notSaveDate",
+        field: "ngayMienLuu",
         headerName: t("notSaveDate"),
         editable: true,
         type: "date",
       },
       {
-        field: "totalStacking",
+        field: "soNgayLuuBai",
         headerName: t("totalStacking"),
         editable: true,
         type: "number",
       },
       {
-        field: "freeDays",
+        field: "soNgayMienLuuBai",
         headerName: t("freeDays"),
         editable: true,
         type: "number",
       },
       {
-        field: "stackingDays",
+        field: "soNgayTinhLuuBai",
         headerName: t("stackingDays"),
         editable: true,
         type: "number",
       },
       {
-        field: "overDays",
+        field: "overStacking",
         headerName: t("overDays"),
         editable: true,
         type: "number",
       },
-      { field: "method", headerName: t("method"), editable: true },
-      { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      { field: "class", headerName: t("class"), editable: true },
+      { field: "cjModeCode", headerName: t("method"), editable: true },
+      { field: "blBooking", headerName: t("bookingNo"), editable: true },
+      { field: "cntrClass", headerName: t("class"), editable: true },
     ],
     [t]
   );
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -311,28 +248,6 @@ function YardStorageReport() {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  // Lưu các dòng đã chỉnh sửa
-  const onSave = useCallback(() => {
-    gridRef.current?.api.stopEditing();
-    console.log("All Edited Rows: ", editedRows);
-    message.success(t("datasave"));
-  }, [editedRows, t]);
-
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(() => {
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = rowData.filter(
-        (row) => !selectedData.includes(row)
-      );
-      setRowData(remainingRows);
-      message.success(t("selectrowdel"));
-    } else {
-      message.warning(t("norowdel"));
-    }
-  }, [rowData, t]);
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -341,51 +256,92 @@ function YardStorageReport() {
     <LayoutContent
       layoutType={9}
       content1={
-        <Form>
+        <Form
+          form={form}
+          onFinish={onFinish}
+        >
           {/* Filter */}
           <Row gutter={12}>
-            <Col className="gutter-row" span={5}>
-              <InputShip />
+            <Col className="gutter-row" style={{width: "20%"}}>
+              <Form.Item name="shipKey">
+                <InputShip onSelectShip={handleSelectShip} />
+              </Form.Item>
             </Col>
-            <Col className="gutter-row" span={5}>
+            <Col className="gutter-row" style={{width: "20%"}}>
               <Form.Item style={{ marginBottom: 12 }}>
-                <RangePicker
-                  showTime={{ format: "HH:mm" }}
-                  format="YYYY-MM-DD HH:mm"
-                  onChange={(dateString) => {
-                    console.log("Formatted Selected Time: ", dateString);
+                <CRangePicker
+                  placeholder={[t("fromDate"), t("toDate")]}
+                  className="input-field"
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                      const fromDate = dates[0].toISOString();
+                      const toDate = dates[1].toISOString();
+                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                      form.setFieldsValue({
+                        fromDate,
+                        toDate,
+                      });
+                    }
                   }}
-                  onOk={onOk}
-                  style={{ width: "100%", height: "36px" }}
+                  style={{ width: "100%", height: 36 }}
                 />
               </Form.Item>
             </Col>
-            <Col className="gutter-row" span={4}>
-              <Form.Item style={{ margin: 0 }}>
-                <CoperatorSelect
-                  isOpr
+            <Col className="gutter-row" style={{width: "20%"}}>
+              <Form.Item style={{ margin: 0 }} name="cjModeCode">
+                <CSolutionMultiSelect
                   label={t("method")}
                   style={{
                     width: "100%",
                     height: "36px",
                   }}
+                  isLoLo
+                  isNonContSrv={false}
+                  mode="multiple"
+                  maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                  maxTagPlaceholder={(omittedValues) => (
+                    <Tooltip
+                      overlayStyle={{ pointerEvents: "none" }}
+                      title={omittedValues
+                        .map(({ label }) => label)
+                        .join(", ")}
+                    >
+                      <span>+{omittedValues.length} more</span>
+                    </Tooltip>
+                  )}
+                  allowClear
                 />
               </Form.Item>
             </Col>
-            <Col className="gutter-row" span={4}>
-              <Form.Item style={{ margin: 0 }}>
+            <Col className="gutter-row" style={{width: "20%"}}>
+              <Form.Item style={{ margin: 0 }} name="isTruckBarge">
                 <Cselect
                   label={t("transport")}
                   style={{
                     width: "100%",
                     height: "36px",
                   }}
+                  options={[
+                    {
+                      value: "0",
+                      label: "*",
+                    },
+                    {
+                      value: "B",
+                      label: "Barge",
+                    },
+                    {
+                      value: "T",
+                      label: "Truck",
+                    },
+                  ]}
                 />
               </Form.Item>
             </Col>
-            <Col className="gutter-row" span={4}>
-              <Form.Item style={{ margin: 0 }}>
-                <Cselect
+            <Col className="gutter-row" style={{width: "20%"}}>
+              <Form.Item style={{ margin: 0 }} name="terminal">
+                <CDeliveryPortSelect
                   label={t("deliveryPod")}
                   style={{
                     width: "100%",
@@ -394,33 +350,12 @@ function YardStorageReport() {
                 />
               </Form.Item>
             </Col>
-            <Col className="gutter-row" span={1}>
-              <Form.Item style={{ margin: 0 }}>
-                <Button
-                  className="btn-query"
-                  type="default"
-                  style={{
-                    padding: "18px",
-                    width: 138,
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                </Button>
-              </Form.Item>
-            </Col>
           </Row>
 
           <Row gutter={[12, 12]}>
             {/* Select */}
             <Col className="gutter-row" span={6}>
-              <Form.Item style={{ margin: 0 }}>
+              <Form.Item style={{ margin: 0 }} name="operationCode">
                 <CoperatorSelect
                   isOpr
                   label={t("oprCD")}
@@ -432,19 +367,37 @@ function YardStorageReport() {
               </Form.Item>
             </Col>
             <Col className="gutter-row" span={6}>
-              <Form.Item style={{ margin: 0 }}>
+              <Form.Item style={{ margin: 0 }} name="isoSize">
                 <Cselect
                   label={t("isoSztp")}
                   style={{
                     width: "100%",
                     height: "36px",
                   }}
+                  options={[
+                    {
+                      value: null,
+                      label: "*",
+                    },
+                    {
+                      value: "20",
+                      label: "20",
+                    },
+                    {
+                      value: "40",
+                      label: "40",
+                    },
+                    {
+                      value: "45",
+                      label: "45",
+                    },
+                  ]}
                 />
               </Form.Item>
             </Col>
             <Col className="gutter-row" span={6}>
-              <Form.Item style={{ margin: 0 }}>
-                <Cselect
+              <Form.Item style={{ margin: 0 }} name="transist">
+                <CTransferPortSelect
                   label={t("cangChuyen")}
                   style={{
                     width: "100%",
@@ -455,7 +408,7 @@ function YardStorageReport() {
             </Col>
             <Col className="gutter-row" span={6}>
               <Form.Item style={{ margin: 0 }}>
-                <Cselect
+                <CcargoTypeSelect
                   label={t("cargoType")}
                   style={{
                     width: "100%",
@@ -470,15 +423,20 @@ function YardStorageReport() {
                 style={{
                   width: "100%",
                   border: "1px solid #d9d9d9",
-                  padding: 6,
+                  padding: "0px 6px",
                   borderRadius: "4px",
+                  display: "flex",
+                  gap: "20px",
+                  alignItems: "center"
                 }}
               >
                 <h4>{t("statusInYard")}</h4>
-                <Form.Item style={{ margin: 0 }}>
+                <Form.Item style={{ margin: 0 }} name="trangThai">
                   <Checkbox.Group
-                    options={options}
-                    defaultValue={["1", "2"]}
+                    options={[
+                      { label: "Stacking", value: "Stacking" },
+                      { label: "Delivery", value: "Delivery" }
+                    ]}
                     onChange={onChange}
                   />
                 </Form.Item>
@@ -490,132 +448,287 @@ function YardStorageReport() {
                 style={{
                   width: "100%",
                   border: "1px solid #d9d9d9",
-                  padding: 6,
+                  padding: "0px 6px",
                   borderRadius: "4px",
+                  display: "flex",
+                  gap: "20px",
+                  alignItems: "center"
                 }}
               >
                 <h4>{t("statusInYard")}</h4>
-                <Form.Item style={{ margin: 0 }}>
-                  <Checkbox.Group
-                    options={optionSelect}
-                    defaultValue={["2"]}
-                    onChange={onChange}
-                  />
-                </Form.Item>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <Col span={12}>
+                    <Form.Item name="traLai"
+                      style={{ width: "max-content" }}
+                    >
+                      <CcheckBox
+                        className="custom-checkbox"
+                        checked={actionCheckboxes.traLaiCheck}
+                        onChange={() => handleSizeChange("traLaiCheck")}
+                      >
+                        {t("return")}
+                      </CcheckBox>
+                    </Form.Item>
+                  </Col>
+                  <Col span={12}>
+                    <Form.Item name="contTinhLuuBai"
+                      style={{ width: "max-content" }}
+                    >
+                      <CcheckBox
+                        className="custom-checkbox"
+                        checked={actionCheckboxes.contTinhLuuBaiCheck}
+                        onChange={() => handleSizeChange("contTinhLuuBaiCheck")}
+                      >
+                        {t("saveYard")}
+                      </CcheckBox>
+                    </Form.Item>
+                  </Col>
+                </div>
               </div>
             </Col>
 
-            {[
-              {
-                span: 6,
-                title: t("isLocal"),
-                name: "isLocal",
-                options: [
-                  { defaultValue: "all", label: "*" },
-                  { value: "L", label: t("domestic") },
-                  { value: "F", label: t("foreign") },
-                ],
-              },
-              {
-                span: 6,
-                title: t("status"),
-                name: "status",
-                options: [
-                  { defaultValue: null, label: "*" },
-                  { value: "F", label: "F" },
-                  { value: "E", label: "E" },
-                ],
-              },
-            ].map((item, index) => (
-              <Col key={index} className="gutter-row" span={item.span}>
-                <div
+            <Col className="gutter-row" span={6}>
+  <div
+    style={{
+      border: "1px solid #d9d9d9",
+      padding: "0px 6px",
+      borderRadius: "4px",
+      display: "flex",
+      gap: "20px",
+      alignItems: "center",
+    }}
+  >
+    <h4>{t("isLocal")}</h4>
+    <Form.Item name="isLocal" style={{ margin: 0 }}>
+      <Radio.Group
+        style={{
+          display: "flex",
+          gap: "12px",
+          width: "100%",
+        }}
+      >
+        <Radio value={null}>{"*"}</Radio>
+        <Radio value="L">{t("domestic")}</Radio>
+        <Radio value="F">{t("foreign")}</Radio>
+      </Radio.Group>
+    </Form.Item>
+  </div>
+</Col>
+
+<Col className="gutter-row" span={4}>
+  <div
+    style={{
+      border: "1px solid #d9d9d9",
+      padding: "0px 6px",
+      borderRadius: "4px",
+      display: "flex",
+      gap: "20px",
+      alignItems: "center",
+    }}
+  >
+    <h4>{t("status")}</h4>
+    <Form.Item name="fe" style={{ margin: 0 }}>
+      <Radio.Group
+        style={{
+          display: "flex",
+          gap: "12px",
+          width: "100%",
+        }}
+      >
+        <Radio value={null}>{"*"}</Radio>
+        <Radio value="F">F</Radio>
+        <Radio value="E">E</Radio>
+      </Radio.Group>
+    </Form.Item>
+  </div>
+</Col>
+<Col className="gutter-row" span={2}>
+              <Form.Item style={{ margin: 0 }}>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  type="default"
                   style={{
-                    border: "1px solid #d9d9d9",
-                    padding: 6,
+                    padding: "18px",
+                    width: "100%",
+                    border: "1px solid #EFB008",
                     borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                   }}
                 >
-                  <h4>{item.title}</h4>
-                  <Form.Item name={item.name} style={{ margin: 0 }}>
-                    <Radio.Group
-                      style={{
-                        display: "flex",
-                        gap: "12px",
-                        width: "100%",
-                      }}
-                    >
-                      {item.options.map((option, idx) => (
-                        <Radio key={idx} value={option.value}>
-                          {option.label}
-                        </Radio>
-                      ))}
-                    </Radio.Group>
-                  </Form.Item>
-                </div>
-              </Col>
-            ))}
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                </Button>
+              </Form.Item>
+            </Col>
+
           </Row>
         </Form>
       }
       content2={
         <>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <InputSearch placeholder={t("search")} />
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: "12px",
-              }}
-            >
-              <ActionButtons onDelete={deleteRow} onSave={onSave} />
-            </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+            <InputSearch placeholder={t("search")} onInput={onFilterTextBoxChanged}
+            />
+
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              maxRowsVisible={12}
+              columnFlex={0}
+              gridRef={gridRef}
+            />
           </div>
-          <AgGridComponent
-            rowData={rowData}
-            columnDefs={columnDefs}
-            maxRowsVisible={12}
-            columnFlex={0}
-            gridRef={gridRef}
-          />
         </>
       }
       content3={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 F: 0</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 F: 0</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalcont")}: 4</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 E: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 E: 1</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 E: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalteu")}: 4</p>
-          </Col>
-          <Col
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+          className=""
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: "16px",
+            }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20f" initialValue={0} noStyle>
+                      <span>{fullData?.sum20f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20e" initialValue={0} noStyle>
+                      <span>{fullData?.sum20e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40f" initialValue={0} noStyle>
+                      <span>{fullData?.sum40f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40e" initialValue={0} noStyle>
+                      <span>{fullData?.sum40e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45f" initialValue={0} noStyle>
+                      <span>{fullData?.sum45f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45e" initialValue={0} noStyle>
+                      <span>{fullData?.sum45e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalcont")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalContainers" initialValue={0} noStyle>
+                      <span>{fullData?.totalContainers ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalteu")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalTeu" initialValue={0} noStyle>
+                      <span>{fullData?.totalTeu ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
             style={{
               display: "flex",
               justifyContent: "center",
+              gap: "2px",
             }}
-            span={24}
+            className=""
           >
-            <p style={{ fontWeight: 600 }}>{t("totalweight")}: 4</p>
-          </Col>
-        </Row>
+            <div style={{ display: "flex", gap: "12px" }}>
+              <span><b>{t("totalweight")}:</b></span>
+              <span>
+                <b>
+                  <Form.Item name="totalWeight" initialValue={0} noStyle>
+                    <span>{fullData?.totalWeight ?? 1}</span>
+                  </Form.Item>
+                </b>
+              </span>
+            </div>
+          </div>
+        </div>
       }
     />
   );

@@ -106,7 +106,7 @@ function YardTransferOperations() {
           onFinish={onFinish}
         >
           <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
-            <Col style={{width: "21%"}}>
+            <Col style={{ width: "21%" }}>
               <Form.Item name="">
                 <CRangePicker
                   placeholder={[t("fromday"), t("toDate")]}
@@ -128,39 +128,39 @@ function YardTransferOperations() {
               </Form.Item>
             </Col>
 
-                <Col style={{width: "17%"}}>
-                  <Form.Item name="operationCode">
-                    <CoperatorSelect
-                      style={{ width: "100%", height: 36 }}
-                      label={t("operator")}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col style={{width: "17%"}}>
-                  <Form.Item style={{ margin: 0 }} name="isoSizeType">
-                    <Cselect
-                      label={t("size")}
-                      style={{
-                        width: "100%",
-                        height: "36px",
-                      }}
-                      options={[
-                        { value: null, label: "*" },
-                        { value: "20", label: "20" },
-                        { value: "40", label: "40" },
-                        { value: "45", label: "45" },
-                      ]}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col style={{width: "17%"}}>
-                  <Form.Item name="status">
-                    <CFESelect
-                      style={{ width: "100%", height: 36 }}
-                      label={t("F/E")}
-                    />
-                  </Form.Item>
-                </Col>
+            <Col style={{ width: "17%" }}>
+              <Form.Item name="operationCode">
+                <CoperatorSelect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("operator")}
+                />
+              </Form.Item>
+            </Col>
+            <Col style={{ width: "17%" }}>
+              <Form.Item style={{ margin: 0 }} name="isoSizeType">
+                <Cselect
+                  label={t("size")}
+                  style={{
+                    width: "100%",
+                    height: "36px",
+                  }}
+                  options={[
+                    { value: null, label: "*" },
+                    { value: "20", label: "20" },
+                    { value: "40", label: "40" },
+                    { value: "45", label: "45" },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col style={{ width: "17%" }}>
+              <Form.Item name="status">
+                <CFESelect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("F/E")}
+                />
+              </Form.Item>
+            </Col>
 
             <Col className="gutter-row" span={0.5}>
               <Divider
@@ -175,7 +175,7 @@ function YardTransferOperations() {
             <Col style={{ alignSelf: "flex-start", width: "17%" }} >
               <Row gutter={12}>
                 <Col span={24}>
-                  <p style={{ fontWeight: 600}}>
+                  <p style={{ fontWeight: 600 }}>
                     {t("transferType")}
                   </p>
                 </Col>
@@ -193,24 +193,24 @@ function YardTransferOperations() {
                 </Col>
               </Row>
             </Col>
-            <Col style={{width: "10%"}}>
-                              <Button
-                                className="btn-query"
-                                htmlType="submit"
-                                style={{
-                                  width: "100%",
-                                  padding: "17px",
-                                  border: "1px solid #EFB008",
-                                  borderRadius: "4px",
-                                  fontWeight: "bold",
-                                  backgroundColor: "white",
-                                  color: "#EFB008",
-                                  whiteSpace: "nowrap",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                              </Button>
+            <Col style={{ width: "10%" }}>
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                style={{
+                  width: "100%",
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("query")}
+              </Button>
             </Col>
           </Row>
         </Form>
