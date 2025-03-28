@@ -1,15 +1,74 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Col, Row } from "antd";
+import { getRestowContainer } from "@/services/rp/api";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useCallback, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
+import "./index.scss";
+
+interface FormValues {
+  shipKey: string,
+  operationCode?: string,
+  fe?: string,
+  jobTypeRf?: string,
+}
 
 function RestowContainerReport() {
   const t = useTranslations("RestowContainerReport");
+  const mes = useTranslations("HandleNotion");
+  const [fullData, setFullData] = useState<any>(null);
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [form] = Form.useForm();
+
+  const fetchData = useCallback(async (
+    shipKey: string,
+    operationCode?: string,
+  fe?: string,
+  jobTypeRf?: string,
+  ) => {
+    if (!shipKey) {
+      toast.warning(mes("warning.selectShipFirst"));
+      return;
+    }
+    try {
+      const response = await getRestowContainer(
+        shipKey,
+        operationCode,
+        fe,
+        jobTypeRf,
+      )
+      const allData = response.data.data;
+      setRowData(allData);
+      setFullData(response.data.sumCont);
+
+      if (allData.length === 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
+    } catch (error: any) {
+      toast.error(error.response.data.message);
+    }
+
+  }, [mes]);
+
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  const onFinish = (values: FormValues) => {
+    const shipKey = form.getFieldValue("shipKey");
+    fetchData(shipKey, values.operationCode, values.fe, values.jobTypeRf);
+  };
+
   const columnDefs = [
     { headerName: t("Operator"), field: "hangKhaiThac" },
     { headerName: "Container", field: "container" },
@@ -29,242 +88,70 @@ function RestowContainerReport() {
     { headerName: t("Note"), field: "ghiChu" },
     { headerName: t("Work Direction"), field: "huongCongViec" },
   ];
-  const rowData = [
-    {
-      hangKhaiThac: "SOC",
-      container: "WHLU5377425",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      fe: "F",
-      loaiHang: "General",
-      trongLuong: 24.5,
-      cangXep: "VNHPH",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "A5-01-02",
-      viTriBai: "A5-01-03",
-      viTriMoi: "A5-02-01",
-      shiftTime: "2024-12-04 08:00:00",
-      ngayHoanTat: "2024-12-04 09:00:00",
-      ghiChu: "",
-      huongCongViec: "Xếp hàng",
-    },
-    {
-      hangKhaiThac: "YML",
-      container: "YMLU1234567",
-      kichCo: "20DC",
-      kichCoISO: "22G1",
-      fe: "E",
-      loaiHang: "General",
-      trongLuong: 15.0,
-      cangXep: "VNSGN",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "B3-01-05",
-      viTriBai: "B3-01-06",
-      viTriMoi: "B3-01-07",
-      shiftTime: "2024-12-04 10:00:00",
-      ngayHoanTat: "2024-12-04 11:00:00",
-      ghiChu: "",
-      huongCongViec: "Hạ hàng",
-    },
-    {
-      hangKhaiThac: "APL",
-      container: "APLU6543210",
-      kichCo: "40RF",
-      kichCoISO: "45R1",
-      fe: "F",
-      loaiHang: "Refrigerated",
-      trongLuong: 30.0,
-      cangXep: "VNHCM",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "C2-04-01",
-      viTriBai: "C2-04-02",
-      viTriMoi: "C2-04-03",
-      shiftTime: "2024-12-04 12:00:00",
-      ngayHoanTat: "2024-12-04 13:00:00",
-      ghiChu: "",
-      huongCongViec: "Giao hàng",
-    },
-    {
-      hangKhaiThac: "MAERSK",
-      container: "MAEU7654321",
-      kichCo: "20DC",
-      kichCoISO: "22G0",
-      fe: "E",
-      loaiHang: "Dangerous",
-      trongLuong: 18.0,
-      cangXep: "VNHCM",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "D1-02-01",
-      viTriBai: "D1-02-02",
-      viTriMoi: "D1-02-03",
-      shiftTime: "2024-12-04 14:00:00",
-      ngayHoanTat: "2024-12-04 15:00:00",
-      ghiChu: "Cảnh báo nguy hiểm",
-      huongCongViec: "Hạ hàng",
-    },
-    {
-      hangKhaiThac: "CMA",
-      container: "CMAU5432109",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      fe: "F",
-      loaiHang: "General",
-      trongLuong: 25.0,
-      cangXep: "VNHCM",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "E1-03-01",
-      viTriBai: "E1-03-02",
-      viTriMoi: "E1-03-03",
-      shiftTime: "2024-12-04 16:00:00",
-      ngayHoanTat: "2024-12-04 17:00:00",
-      ghiChu: "",
-      huongCongViec: "Xếp hàng",
-    },
-    {
-      hangKhaiThac: "ZIM",
-      container: "ZIMU6789012",
-      kichCo: "40RF",
-      kichCoISO: "45R1",
-      fe: "F",
-      loaiHang: "Refrigerated",
-      trongLuong: 28.0,
-      cangXep: "VNHPH",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "F3-02-04",
-      viTriBai: "F3-02-05",
-      viTriMoi: "F3-02-06",
-      shiftTime: "2024-12-04 18:00:00",
-      ngayHoanTat: "2024-12-04 19:00:00",
-      ghiChu: "",
-      huongCongViec: "Giao hàng",
-    },
-    {
-      hangKhaiThac: "COSCO",
-      container: "COSU9876543",
-      kichCo: "20DC",
-      kichCoISO: "22G1",
-      fe: "E",
-      loaiHang: "General",
-      trongLuong: 16.5,
-      cangXep: "VNSGN",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "G4-01-01",
-      viTriBai: "G4-01-02",
-      viTriMoi: "G4-01-03",
-      shiftTime: "2024-12-04 20:00:00",
-      ngayHoanTat: "2024-12-04 21:00:00",
-      ghiChu: "",
-      huongCongViec: "Hạ hàng",
-    },
-    {
-      hangKhaiThac: "ONE",
-      container: "ONEU5432109",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      fe: "F",
-      loaiHang: "General",
-      trongLuong: 26.0,
-      cangXep: "VNHPH",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "H5-03-01",
-      viTriBai: "H5-03-02",
-      viTriMoi: "H5-03-03",
-      shiftTime: "2024-12-04 22:00:00",
-      ngayHoanTat: "2024-12-04 23:00:00",
-      ghiChu: "",
-      huongCongViec: "Xếp hàng",
-    },
-    {
-      hangKhaiThac: "HAPAG",
-      container: "HAPU7654321",
-      kichCo: "20DC",
-      kichCoISO: "22G0",
-      fe: "E",
-      loaiHang: "Dangerous",
-      trongLuong: 20.0,
-      cangXep: "VNHPH",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "I6-04-01",
-      viTriBai: "I6-04-02",
-      viTriMoi: "I6-04-03",
-      shiftTime: "2024-12-04 00:00:00",
-      ngayHoanTat: "2024-12-05 01:00:00",
-      ghiChu: "Chú ý nguy hiểm",
-      huongCongViec: "Giao hàng",
-    },
-    {
-      hangKhaiThac: "MSC",
-      container: "MSCU8765432",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      fe: "F",
-      loaiHang: "General",
-      trongLuong: 23.0,
-      cangXep: "VNSGN",
-      cangDo: "VNHPH",
-      cangDich: "VNHPH",
-      viTriCu: "J7-05-01",
-      viTriBai: "J7-05-02",
-      viTriMoi: "J7-05-03",
-      shiftTime: "2024-12-05 02:00:00",
-      ngayHoanTat: "2024-12-05 03:00:00",
-      ghiChu: "",
-      huongCongViec: "Hạ hàng",
-    },
-  ];
   return (
     <LayoutContent
       layoutType={9}
       content1={
-        <Row gutter={12}>
-          <Col span={6}>
-            <InputShip />
-          </Col>
-          <Col span={6}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label={t("Operator")}
-            />
-          </Col>
-          <Col span={5}>
-            <Cselect style={{ width: "100%", height: 36 }} label={"F/E"} />
-          </Col>
-          <Col span={5}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label={t("Work Direction")}
-            />
-          </Col>
-          <Col span={2}>
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                padding: "17px",
-                border: "1px solid #EFB008",
-                borderRadius: "4px",
-                width: "100%",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                textAlign: "center",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("Query")}
-            </Button>
-          </Col>
-        </Row>
+        <Form
+          form={form}
+          onFinish={onFinish}
+        >
+          <Row gutter={12}>
+            <Col span={6}>
+              <Form.Item style={{ marginBottom: 0 }} name="shipKey">
+                <InputShip onSelectShip={handleSelectShip} />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item style={{ marginBottom: 0 }} name="operationCode">
+                <CoperatorSelect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("Operator")}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={5}>
+              <Form.Item name="fe">
+                <CFESelect style={{ width: "100%", height: 36 }} label={"F/E"} />
+              </Form.Item>
+            </Col>
+            <Col span={5}>
+              <Form.Item name="jobTypeRf">
+                <Cselect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("Work Direction")}
+                  options={[
+                    { value: null, label: "*" },
+                    { value: "SL", label: "Shifting Loading" },
+                    { value: "SD", label: "Shifting Discharge" },
+                    { value: "SS", label: "Shifting In Bay" },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={2}>
+              <Button
+                className="btn-query"
+                type="default"
+                htmlType="submit"
+                style={{
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  width: "100%",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("Query")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
       }
       content2={
         <>
@@ -278,41 +165,150 @@ function RestowContainerReport() {
         </>
       }
       content3={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 F: 0</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 F: 0</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: 4</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 E: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 E: 1</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 E: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: 4</p>
-          </Col>
-          <Col
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+          className=""
+        >
+          <div
             style={{
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "space-between",
+              gap: "16px",
+            }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20f" initialValue={0} noStyle>
+                      <span>{fullData?.sum20f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20e" initialValue={0} noStyle>
+                      <span>{fullData?.sum20e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40f" initialValue={0} noStyle>
+                      <span>{fullData?.sum40f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40e" initialValue={0} noStyle>
+                      <span>{fullData?.sum40e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45f" initialValue={0} noStyle>
+                      <span>{fullData?.sum45f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45e" initialValue={0} noStyle>
+                      <span>{fullData?.sum45e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalContainers")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalContainers" initialValue={0} noStyle>
+                      <span>{fullData?.totalContainers ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalTEU")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalTeu" initialValue={0} noStyle>
+                      <span>{fullData?.totalTeu ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: "2px",
             }}
-            span={24}
+            className=""
           >
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 88,0</p>
-          </Col>
-        </Row>
+            <div style={{ display: "flex", gap: "12px" }}>
+              <span><b>{t("totalWeight")}:</b></span>
+              <span>
+                <b>
+                  <Form.Item name="totalWeight" initialValue={0} noStyle>
+                    <span>{fullData?.totalWeight ?? 1}</span>
+                  </Form.Item>
+                </b>
+              </span>
+            </div>
+          </div>
+        </div>
       }
     />
   );

@@ -34,10 +34,16 @@ const CRangePicker: React.FC<MyRangePickerProps> = ({
   label,
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
+  // useEffect(() => {
+  //   // Sử dụng Boolean để đảm bảo giá trị là boolean
+  //   setIsLabelFloating(Boolean(value || value === null || disabled));
+  // }, [value, disabled]);
+
   useEffect(() => {
-    // Sử dụng Boolean để đảm bảo giá trị là boolean
-    setIsLabelFloating(Boolean(value || value === null || disabled));
-  }, [value, disabled]);
+    setIsLabelFloating(Boolean(value || isFocused || disabled));
+  }, [value, isFocused, disabled]);
 
   return (
     <div
@@ -56,6 +62,8 @@ const CRangePicker: React.FC<MyRangePickerProps> = ({
         style={style}
         format={format}
         showTime={showTime}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
       />
     </div>
 

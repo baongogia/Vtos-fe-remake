@@ -41,60 +41,60 @@ function OOGContainerHandoverRecord() {
   const [form] = Form.useForm();
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-    const [rowData, setRowData] = useState<any[]>([]);
-    const [fullData, setFullData] = useState<SumCont>({
-      sum20f: 0,
-      sum20e: 0,
-      sum40f: 0,
-      sum40e: 0,
-      sum45f: 0,
-      sum45e: 0,
-      totalContainers: 0,
-      totalTeu: 0,
-      totalWeight: 0,
-    });
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [fullData, setFullData] = useState<SumCont>({
+    sum20f: 0,
+    sum20e: 0,
+    sum40f: 0,
+    sum40e: 0,
+    sum45f: 0,
+    sum45e: 0,
+    totalContainers: 0,
+    totalTeu: 0,
+    totalWeight: 0,
+  });
 
-    const fetchData = useCallback(async (
-      shipKey: string,
-      cntrClass?: string,
-      oprCD?: string,
-      status?: string,
-    ) => {
-      if (!shipKey) {
-        toast.warning(mes("warning.selectShipFirst"));
-        return;
+  const fetchData = useCallback(async (
+    shipKey: string,
+    cntrClass?: string,
+    oprCD?: string,
+    status?: string,
+  ) => {
+    if (!shipKey) {
+      toast.warning(mes("warning.selectShipFirst"));
+      return;
+    }
+    try {
+      const response = await getOOGHandoverRecord(
+        shipKey,
+        cntrClass,
+        oprCD,
+        status,
+      )
+      const allData = response.data.data;
+      setRowData(allData);
+      setFullData(response.data.sumCont);
+
+      if (allData.length === 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
       }
-          try {
-            const response = await getOOGHandoverRecord(
-              shipKey,
-              cntrClass,
-              oprCD,
-              status,
-            )
-            const allData = response.data.data;
-            setRowData(allData);
-            setFullData(response.data.sumCont);
+    } catch (error: any) {
+      toast.error(error.response.data.message);
+    }
 
-            if (allData.length === 0) {
-              toast.warning(mes("nofind"));
-            } else {
-              toast.success(mes("successs"));
-            }
-          } catch (error: any) {
-            toast.error(error.response.data.message);
-          }
-        
-      }, [mes]);
+  }, [mes]);
 
-      const handleSelectShip = (selectedShip: any) => {
-          form.setFieldsValue({ shipKey: selectedShip.shipKey });
-        };
-      
-        const onFinish = (values: FormValues) => {
-          const shipKey = form.getFieldValue("shipKey");
-          fetchData(shipKey, values.cntrClass, values.oprCD, values.status);
-        };
-  
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  const onFinish = (values: FormValues) => {
+    const shipKey = form.getFieldValue("shipKey");
+    fetchData(shipKey, values.cntrClass, values.oprCD, values.status);
+  };
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cntrNo", headerName: t("containerNumber") },
@@ -139,13 +139,13 @@ function OOGContainerHandoverRecord() {
       content1={
         <>
           <Form
-          form={form}
-          onFinish={onFinish}
+            form={form}
+            onFinish={onFinish}
           >
             <Row gutter={12} style={{ display: "flex", alignItems: "center" }}>
               <Col className="gutter-row" span={6}>
                 <Form.Item style={{ marginBottom: 0 }} name="shipKey">
-                <InputShip onSelectShip={handleSelectShip} />
+                  <InputShip onSelectShip={handleSelectShip} />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={6}>
@@ -220,153 +220,153 @@ function OOGContainerHandoverRecord() {
         </>
       }
       content3={
-              <>
-                <div
-                  style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-                  className=""
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: "16px",
-                    }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "16px",
-                      }}>
-      
-                      <div style={{ display: "flex", gap: "12px" }}>
-                        <span><b>20F:</b></span>
-                        <span>
-                          <b>
-                            <Form.Item name="sum20f" initialValue={0} noStyle>
-                              <span>{fullData?.sum20f ?? 1}</span>
-                            </Form.Item>
-                          </b>
-                        </span>
-                      </div>
-                      <div style={{ display: "flex", gap: "12px" }}>
-                        <span><b>20E:</b></span>
-                        <span>
-                          <b>
-                            <Form.Item name="sum20e" initialValue={0} noStyle>
-                              <span>{fullData?.sum20e ?? 1}</span>
-                            </Form.Item>
-                          </b>
-                        </span>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "16px",
-                      }}>
-                      <div style={{ display: "flex", gap: "12px" }}>
-                        <span><b>40F:</b></span>
-                        <span>
-                          <b>
-                            <Form.Item name="sum40f" initialValue={0} noStyle>
-                              <span>{fullData?.sum40f ?? 1}</span>
-                            </Form.Item>
-                          </b>
-                        </span>
-                      </div>
-                      <div style={{ display: "flex", gap: "12px" }}>
-                        <span><b>40E:</b></span>
-                        <span>
-                          <b>
-                            <Form.Item name="sum40e" initialValue={0} noStyle>
-                              <span>{fullData?.sum40e ?? 1}</span>
-                            </Form.Item>
-                          </b>
-                        </span>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "16px",
-                      }}>
-                      <div style={{ display: "flex", gap: "12px" }}>
-                        <span><b>45F:</b></span>
-                        <span>
-                          <b>
-                            <Form.Item name="sum45f" initialValue={0} noStyle>
-                              <span>{fullData?.sum45f ?? 1}</span>
-                            </Form.Item>
-                          </b>
-                        </span>
-                      </div>
-                      <div style={{ display: "flex", gap: "12px" }}>
-                        <span><b>45E:</b></span>
-                        <span>
-                          <b>
-                            <Form.Item name="sum45e" initialValue={0} noStyle>
-                              <span>{fullData?.sum45e ?? 1}</span>
-                            </Form.Item>
-                          </b>
-                        </span>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "16px",
-                      }}>
-                      <div style={{ display: "flex", gap: "12px" }}>
-                        <span><b>{t("totalcont")}:</b></span>
-                        <span>
-                          <b>
-                            <Form.Item name="totalContainers" initialValue={0} noStyle>
-                              <span>{fullData?.totalContainers ?? 1}</span>
-                            </Form.Item>
-                          </b>
-                        </span>
-                      </div>
-                      <div style={{ display: "flex", gap: "12px" }}>
-                        <span><b>{t("totalteu")}:</b></span>
-                        <span>
-                          <b>
-                            <Form.Item name="totalTeu" initialValue={0} noStyle>
-                              <span>{fullData?.totalTeu ?? 1}</span>
-                            </Form.Item>
-                          </b>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "center",
-                      gap: "2px",
-                    }}
-                    className=""
-                  >
-                    <div style={{ display: "flex", gap: "12px" }}>
-                      <span><b>{t("totalweight")}:</b></span>
-                      <span>
-                        <b>
-                          <Form.Item name="totalWeight" initialValue={0} noStyle>
-                            <span>{fullData?.totalWeight ?? 1}</span>
-                          </Form.Item>
-                        </b>
-                      </span>
-                    </div>
-                  </div>
+        <>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+            className=""
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20f" initialValue={0} noStyle>
+                        <span>{fullData?.sum20f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
                 </div>
-              </>
-            }
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20e" initialValue={0} noStyle>
+                        <span>{fullData?.sum20e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40f" initialValue={0} noStyle>
+                        <span>{fullData?.sum40f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40e" initialValue={0} noStyle>
+                        <span>{fullData?.sum40e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>45F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum45f" initialValue={0} noStyle>
+                        <span>{fullData?.sum45f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>45E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum45e" initialValue={0} noStyle>
+                        <span>{fullData?.sum45e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{t("totalcont")}:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalContainers" initialValue={0} noStyle>
+                        <span>{fullData?.totalContainers ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{t("totalteu")}:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalTeu" initialValue={0} noStyle>
+                        <span>{fullData?.totalTeu ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: "2px",
+              }}
+              className=""
+            >
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalweight")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalWeight" initialValue={0} noStyle>
+                      <span>{fullData?.totalWeight ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+          </div>
+        </>
+      }
     />
   );
 }
