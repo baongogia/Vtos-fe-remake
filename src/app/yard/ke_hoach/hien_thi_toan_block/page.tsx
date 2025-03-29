@@ -4,7 +4,7 @@ import ActionButtons from "@/components/action-button";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Row } from "antd";
+import { Col, Row, Spin } from "antd";
 import { ColorPicker } from "antd";
 import { SlSizeActual } from "react-icons/sl";
 import Image from "next/image";
@@ -14,20 +14,13 @@ import YBayDetail from "./YBayDetail";
 import "./index.scss";
 import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
 import Cbutton from "@/components/basicUI/Cbutton";
+import { BlockData } from "@/model/yard/ke-hoach/blockdata";
+import { geBlockAllData } from "@/services/yard/api";
+import { toast } from "react-toastify";
 type Color = Extract<
   GetProp<ColorPickerProps, "value">,
   string | { cleared: any }
 >;
-
-interface BlockData {
-  id: string;
-  BLOCK: string;
-  MXBAY: number;
-  MXROW: number;
-  MXTIER: number;
-  x: number;
-  y: number;
-}
 
 const sizeMedium = {
   nameDisplay: "block",
@@ -83,6 +76,12 @@ export default function DisplayEntireBlock() {
   const [viewMode, setViewMode] = useState<"blocks" | "bays" | "bayDetail">(
     "blocks"
   );
+  const [loadedBlocks, setLoadedBlocks] = useState<Record<string, boolean>>({});
+  const [loadedBays, setLoadedBays] = useState<
+    Record<string, Record<number, boolean>>
+  >({});
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -104,36 +103,71 @@ export default function DisplayEntireBlock() {
     borderRadius: "4px",
     padding: "5px",
   };
+
+  const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>();
+  const fetchDataAllBlock = async () => {
+    // Fetch data
+    setIsLoading(true);
+    try {
+      const res = await geBlockAllData();
+      const data = res.data;
+      //chuyển x y thành number
+      data.forEach((item: any) => {
+        item.mxbay = Number(item.mxbay);
+        item.mxrow = Number(item.mxrow);
+        item.mxtier = Number(item.mxtier);
+        item.x = Number(item.x);
+        item.y = Number(item.y);
+      });
+
+      // Initialize loading states
+      const blockLoadState: Record<string, boolean> = {};
+      const bayLoadState: Record<string, Record<number, boolean>> = {};
+
+      data.forEach((block: BlockData) => {
+        blockLoadState[block.id] = false;
+        bayLoadState[block.block] = {};
+        for (let i = 1; i <= block.mxbay; i++) {
+          bayLoadState[block.block][i] = false;
+        }
+      });
+
+      setLoadedBlocks(blockLoadState);
+      setLoadedBays(bayLoadState);
+      setDataAllBlock(data);
+
+      // Load blocks gradually
+      data.forEach((block: BlockData, blockIndex: number) => {
+        setTimeout(() => {
+          setLoadedBlocks((prev) => ({ ...prev, [block.id]: true }));
+
+          // Load bays gradually for each block
+          for (let bayIndex = 1; bayIndex <= block.mxbay; bayIndex++) {
+            setTimeout(() => {
+              setLoadedBays((prev) => ({
+                ...prev,
+                [block.block]: {
+                  ...prev[block.block],
+                  [bayIndex]: true,
+                },
+              }));
+            }, bayIndex * 150); // Each bay loads with a delay
+          }
+        }, blockIndex * 300); // Each block loads with a delay
+      });
+
+      setTimeout(() => setIsLoading(false), 500);
+      toast.success("Nạp dữ liệu thành công");
+    } catch (error) {
+      console.log(error);
+      setIsLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchDataAllBlock();
+  }, []);
+
   // Block Data
-  const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>([
-    {
-      id: "1",
-      BLOCK: "A2",
-      MXBAY: 8,
-      MXROW: 5,
-      MXTIER: 5,
-      x: 0,
-      y: 0,
-    },
-    {
-      id: "2",
-      BLOCK: "A1",
-      MXBAY: 5,
-      MXROW: 3,
-      MXTIER: 3,
-      x: 0,
-      y: 0,
-    },
-    {
-      id: "3",
-      BLOCK: "A3",
-      MXBAY: 9,
-      MXROW: 6,
-      MXTIER: 7,
-      x: 0,
-      y: 0,
-    },
-  ]);
   // OPR Data
   const oprData = [
     { color: "#FF5733", name: "HAC", quantity: 1200 },
@@ -191,7 +225,7 @@ export default function DisplayEntireBlock() {
         setIsDragging(true);
       }
       setDataAllBlock((prevBlocks) =>
-        prevBlocks.map((block, index) =>
+        (prevBlocks ?? []).map((block, index) =>
           index === blockIndex
             ? { ...block, x: Math.max(0, data.x), y: Math.max(0, data.y) }
             : block
@@ -283,147 +317,185 @@ export default function DisplayEntireBlock() {
         {/* Hiển thị toàn bộ các block - mode = blocks */}
         {viewMode === "blocks" && (
           <>
-            {/* Display all block */}
-            {dataAllBlock.map((block: any, index: any) => (
-              <Draggable
-                key={block.id}
-                disabled={!isDraggable}
-                position={{ x: block.x, y: block.y }}
-                onDrag={handleBlockDrag(index)}
-                onStart={handleDragStart}
-                onStop={handleDragEnd}
+            {isLoading ? (
+              <div
+                className="loading-container"
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  height: "100%",
+                }}
               >
-                <div
-                  key={block.id}
-                  className="main-container"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    cursor: isDraggable ? "grab" : "default",
-                    width: `${
-                      block.MXBAY * (block.MXROW * 10) +
-                      50 +
-                      (block.MXROW * 2 + 3)
-                    }px`,
-                  }}
-                >
-                  {/* Block name */}
-                  <div
-                    style={{
-                      width: "50px",
-                      height: "30px",
-                    }}
-                    className="main-container__blockName"
-                    onClick={
-                      isDragging === false
-                        ? () => {
-                            setSelectedBlock(block.BLOCK);
-                            setViewMode("bays");
-                          }
-                        : () => {}
-                    }
+                <Spin size="large" tip="Đang tải dữ liệu..." />
+              </div>
+            ) : (
+              <>
+                {/* Display all block */}
+                {(dataAllBlock ?? []).map((block: BlockData, index: any) => (
+                  <Draggable
+                    key={block.id}
+                    disabled={!isDraggable}
+                    position={{ x: block.x, y: block.y }}
+                    onDrag={handleBlockDrag(index)}
+                    onStart={handleDragStart}
+                    onStop={handleDragEnd}
                   >
-                    {block.BLOCK}
-                  </div>
-                  {/* Block Bay */}
-                  <div
-                    style={{
-                      display: "flex",
-                      width: `${block.MXBAY * (block.MXROW * 10)}px`,
-                      height: 45,
-                      borderLeft: "1px solid black",
-                    }}
-                  >
-                    {[...Array(block.MXBAY)].map((_, index) => {
-                      return (
-                        <div
-                          key={index}
-                          style={{
-                            borderRight: "1px solid black",
-                            cursor: "pointer",
-                            display: "flex",
-                            justifyContent: "flex-end",
-                          }}
-                          onClick={
-                            !isDragging
-                              ? () => {
-                                  setSelectedBlock(block.BLOCK);
-                                  setSelectedBay(index + 1);
-                                  setViewMode("bayDetail");
-                                }
-                              : () => {}
-                          }
-                        >
-                          <YBayDetail
-                            key={index}
-                            index={index + 1}
-                            MXROW={block.MXROW}
-                            MXTIER={block.MXTIER}
-                            BLOCK={block.BLOCK}
-                            SIZE={sizeSmall}
-                            oprData={oprData}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </Draggable>
-            ))}
-            {/* Display all area */}
-            {areaData.map((area, index) => (
-              <Draggable
-                key={area.id}
-                disabled={!isDraggable}
-                position={{ x: area.x, y: area.y }}
-                axis="both"
-                onDrag={handleDragArea(index)}
-                onStart={handleDragStart}
-                onStop={handleDragEnd}
-              >
-                <div
-                  style={{
-                    position: "relative",
-                    cursor: isDraggable ? "grab" : "default",
-                  }}
-                >
-                  <div
+                    <div
+                      key={block.id}
+                      className={`main-container ${
+                        loadedBlocks[block.id] ? "fade-in" : "hidden"
+                      }`}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        cursor: isDraggable ? "grab" : "default",
+                        width: `${
+                          block.mxbay * (block.mxrow * 10) +
+                          50 +
+                          (block.mxrow * 2 + 3)
+                        }px`,
+                        opacity: loadedBlocks[block.id] ? 1 : 0,
+                        transition: "opacity 0.5s ease-in-out",
+                      }}
+                    >
+                      {/* Block name */}
+                      <div
+                        style={{
+                          width: "50px",
+                          height: "30px",
+                        }}
+                        className="main-container__blockName"
+                        onClick={
+                          isDragging === false
+                            ? () => {
+                                setSelectedBlock(block.block);
+                                setViewMode("bays");
+                              }
+                            : () => {}
+                        }
+                      >
+                        {block.block}
+                      </div>
+                      {/* Block Bay */}
+                      <div
+                        style={{
+                          display: "flex",
+                          width: `${block.mxbay * (block.mxrow * 10)}px`,
+                          height: 45,
+                          borderLeft: "1px solid black",
+                        }}
+                      >
+                        {[...Array(block.mxbay)].map((_, bayIndex) => {
+                          const isLoaded =
+                            loadedBays[block.block]?.[bayIndex + 1] || false;
+                          return (
+                            <div
+                              key={bayIndex}
+                              style={{
+                                borderRight: "1px solid black",
+                                cursor: "pointer",
+                                display: "flex",
+                                justifyContent: "flex-end",
+                              }}
+                              onClick={
+                                !isDragging
+                                  ? () => {
+                                      setSelectedBlock(block.block);
+                                      setSelectedBay(bayIndex + 1);
+                                      setViewMode("bayDetail");
+                                    }
+                                  : () => {}
+                              }
+                            >
+                              {isLoaded ? (
+                                <YBayDetail
+                                  key={bayIndex}
+                                  index={bayIndex + 1}
+                                  MXROW={block.mxrow}
+                                  MXTIER={block.mxtier}
+                                  BLOCK={block.block}
+                                  SIZE={sizeSmall}
+                                  oprData={oprData}
+                                />
+                              ) : (
+                                <div
+                                  className="bay-loading"
+                                  style={{
+                                    width: block.mxrow * 10,
+                                    height: 45,
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    alignItems: "center",
+                                  }}
+                                >
+                                  <Spin size="small" />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </Draggable>
+                ))}
+
+                {/* Display all area */}
+                {areaData.map((area, index) => (
+                  <Draggable
                     key={area.id}
-                    style={{
-                      position: "absolute",
-                      width: 80,
-                      height: 45,
-                      border: "1px solid black",
-                      borderRight: "none",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      fontWeight: "bold",
-                    }}
+                    disabled={!isDraggable}
+                    position={{ x: area.x, y: area.y }}
+                    axis="both"
+                    onDrag={handleDragArea(index)}
+                    onStart={handleDragStart}
+                    onStop={handleDragEnd}
                   >
-                    {area.area}
-                  </div>
-                  <div
-                    key={area.id}
-                    style={{
-                      height: 45,
-                      width: area.capacity,
-                      border: "2px dotted black",
-                      position: "absolute",
-                      left: 80,
-                    }}
-                  ></div>
-                </div>
-              </Draggable>
-            ))}
+                    <div
+                      style={{
+                        position: "relative",
+                        cursor: isDraggable ? "grab" : "default",
+                      }}
+                    >
+                      <div
+                        key={area.id}
+                        style={{
+                          position: "absolute",
+                          width: 80,
+                          height: 45,
+                          border: "1px solid black",
+                          borderRight: "none",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        {area.area}
+                      </div>
+                      <div
+                        key={area.id}
+                        style={{
+                          height: 45,
+                          width: area.capacity,
+                          border: "2px dotted black",
+                          position: "absolute",
+                          left: 80,
+                        }}
+                      ></div>
+                    </div>
+                  </Draggable>
+                ))}
+              </>
+            )}
           </>
         )}
 
         {/* Hiển thị các bay của Block đã chọn - mode = bays */}
         {viewMode === "bays" && (
           <div style={{ position: "relative" }}>
-            {dataAllBlock
-              .filter((block) => block.BLOCK === selectedBlock)
+            {(dataAllBlock ?? [])
+              .filter((block) => block.block === selectedBlock)
               .map((block) => (
                 <div
                   key={block.id}
@@ -438,7 +510,7 @@ export default function DisplayEntireBlock() {
                     height: "100%",
                   }}
                 >
-                  {[...Array(block.MXBAY)].map((_, index) => (
+                  {[...Array(block.mxbay)].map((_, index) => (
                     <div
                       key={index}
                       style={{
@@ -450,10 +522,10 @@ export default function DisplayEntireBlock() {
                       }}
                     >
                       <YBayDetail
-                        MXROW={block.MXROW}
-                        MXTIER={block.MXTIER}
+                        MXROW={block.mxrow}
+                        MXTIER={block.mxtier}
                         SIZE={sizeMedium}
-                        BLOCK={block.BLOCK}
+                        BLOCK={block.block}
                         index={index + 1}
                         key={index}
                         isSelectDetail={isSelectDetail}
@@ -486,16 +558,19 @@ export default function DisplayEntireBlock() {
             {selectedBay !== null && (
               <YBayDetail
                 MXROW={
-                  dataAllBlock.find((block) => block.BLOCK === selectedBlock)
-                    ?.MXROW || 0
+                  (dataAllBlock ?? []).find(
+                    (block) => block.block === selectedBlock
+                  )?.mxrow || 0
                 }
                 MXTIER={
-                  dataAllBlock.find((block) => block.BLOCK === selectedBlock)
-                    ?.MXTIER || 0
+                  (dataAllBlock ?? []).find(
+                    (block) => block.block === selectedBlock
+                  )?.mxtier || 0
                 }
                 BLOCK={
-                  dataAllBlock.find((block) => block.BLOCK === selectedBlock)
-                    ?.BLOCK || ""
+                  (dataAllBlock ?? []).find(
+                    (block) => block.block === selectedBlock
+                  )?.block || ""
                 }
                 SIZE={sizeLarge}
                 index={selectedBay}

@@ -168,7 +168,6 @@ export const getBayRef = (block: string) => {
   return api.get(`/v1/yardPlanning/bayref?block=${block}`);
 };
 
-
 // Kế hoạch vùng
 
 export const getSettingList = (
@@ -178,7 +177,7 @@ export const getSettingList = (
   shipVoy?: string,
   cntrClass?: string,
   oprCD?: string,
-  status?: string,
+  status?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/yardPlanning/list-setting?${queryString}`;
@@ -204,7 +203,8 @@ export const getSettingList = (
 };
 
 export const getAreaList = (areas: string[]) => {
-  const url = "/v1/yardPlanning/list-area?" + areas.map(id => `area=${id}`).join("&");
+  const url =
+    "/v1/yardPlanning/list-area?" + areas.map((id) => `area=${id}`).join("&");
   return api.get(url);
 };
 
@@ -307,4 +307,8 @@ export const getGroupingCriteria = (
 
 export const updateGroupFactor = (prtyItems: any[]) => {
   return api.put(`/v1/yardPlanning/group-factor`, { prtyItems });
+};
+
+export const geBlockAllData = () => {
+  return api.get("/v1/yardPlanning/hien-thi-toan-block");
 };

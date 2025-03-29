@@ -887,6 +887,9 @@ const TemplateBay = React.forwardRef<HTMLDivElement, BayContainerProps>(
     return (
       <div ref={ref} className="print-container">
         <div>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <h2>INBOUND</h2>
+          </div>
           <div
             style={{
               width: "717px",
