@@ -1120,7 +1120,7 @@ export const getOOGHandoverRecord = (
   shipKey: string,
   cntrClass?: string,
   oprCD?: string,
-  status?: string,
+  status?: string
 ) => {
   let url = `/v1/report/bien-ban-giao-nhan-container-oog?`;
   url += `&shipKey=${shipKey}`;
@@ -1153,7 +1153,7 @@ export const getYardStorage = (
   isTruckBarge?: string,
   transist?: string,
   terminal?: string,
-  cjModeCode?: string[],
+  cjModeCode?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/report/luu-bai-container?${queryString}`;
@@ -1192,7 +1192,170 @@ export const getYardStorage = (
     url += `&terminal=${terminal}`;
   }
   if (cjModeCode !== undefined && cjModeCode.length > 0) {
-    url += (url ? "&" : "") + cjModeCode.map((id) => `cjModeCode=${id}`).join("&");
+    url +=
+      (url ? "&" : "") + cjModeCode.map((id) => `cjModeCode=${id}`).join("&");
+  }
+  return api.get(url);
+};
+// Bao cao dong / rut
+export const getBaoCaoDongRut = (
+  fromDate: string,
+  toDate: string,
+  selectType?: string,
+  operationCode?: string,
+  cjModeCode?: string,
+  dMethodCode?: string,
+  isoSizeType?: Array<string>,
+  isLocal?: string,
+  paymentType?: string
+) => {
+  let url = `/v1/report/san-luong-dong-rut/detail?`;
+  if (selectType) {
+    url += `&selectType=${selectType}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cjModeCode) {
+    url += `&cjModeCode=${cjModeCode}`;
+  }
+  if (dMethodCode) {
+    url += `&dMethodCode=${dMethodCode}`;
+  }
+  if (isoSizeType) {
+    url += `&isoSizeType=${isoSizeType}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (paymentType) {
+    url += `&paymentType=${paymentType}`;
+  }
+  return api.get(url);
+};
+// Ket toan nang ha container
+export const getKetToanNangHaContainer = (
+  fromDate: string,
+  toDate: string,
+  payerType?: string,
+  paymentObject?: string,
+  operationCode?: string,
+  cargoType?: string,
+  isLocal?: string,
+  containerClass?: string,
+  fe?: string,
+  isoSt?: string,
+  cjModeCode?: string,
+  gateJob?: string,
+  dMethodCode?: string,
+  isTruckBarge?: string
+) => {
+  let url = `/v1/report/ket-toan-nang-ha-container?`;
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (payerType) {
+    url += `&payerType=${payerType}`;
+  }
+  if (paymentObject) {
+    url += `&paymentObject=${paymentObject}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (containerClass) {
+    url += `&containerClass=${containerClass}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  if (isoSt) {
+    url += `&isoSt=${isoSt}`;
+  }
+  if (cjModeCode) {
+    url += `&cjModeCode=${cjModeCode}`;
+  }
+  if (gateJob) {
+    url += `&gateJob=${gateJob}`;
+  }
+  if (dMethodCode) {
+    url += `&dMethodCode=${dMethodCode}`;
+  }
+  if (isTruckBarge) {
+    url += `&isTruckBarge=${isTruckBarge}`;
+  }
+  return api.get(url);
+};
+// Dich vu container
+export const getContainerService = (
+  fromDate: string,
+  toDate: string,
+  operationCode?: string,
+  isoSizeType?: Array<string>,
+  isLocal?: string,
+  cjModeCode?: string,
+  containerClass?: string,
+  paymentType?: string
+) => {
+  let url = `/v1/report/san-luong-container-dich-vu/detail?`;
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (isoSizeType) {
+    url += `&isoSizeType=${isoSizeType}`;
+  }
+  if (cjModeCode) {
+    url += `&cjModeCode=${cjModeCode}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (containerClass) {
+    url += `&containerClass=${containerClass}`;
+  }
+  if (paymentType) {
+    url += `&paymentType=${paymentType}`;
+  }
+  return api.get(url);
+};
+// Báo cáo container retow
+export const getRestowContainer = (
+  shipKey: string,
+  operationCode?: string,
+  fe?: string,
+  jobTypeRf?: string
+) => {
+  let url = `/v1/report/container-restow?`;
+  url += `&shipKey=${shipKey}`;
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  if (jobTypeRf) {
+    url += `&jobTypeRf=${jobTypeRf}`;
   }
   return api.get(url);
 };

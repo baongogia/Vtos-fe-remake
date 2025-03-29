@@ -49,6 +49,8 @@ interface AgGridComponentProps {
   pivotMode?: boolean;
   defaultColDef?: ColDef;
   onRowSelected?: (event: any) => void;
+  onColumnHeaderClicked?: (event: any) => void;
+  domLayout?: string;
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
@@ -73,6 +75,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   enableFilter = true,
   showSTT = true, // Add default value
   pivotMode = false,
+  onGridReady,
+  onColumnHeaderClicked,
+  domLayout = "normal" as "normal" | "autoHeight" | "print",
 }) => {
   const t = useTranslations("AgGridComponent");
   const [totalRows, setTotalRows] = useState<number>(0); // Initialize totalRows with 0
@@ -385,7 +390,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           getRowStyle={getRowStyle}
           suppressRowClickSelection={false}
           rowSelection={rowSelection}
-          domLayout="normal"
+          domLayout={domLayout as "normal" | "autoHeight" | "print"}
           rowHeight={56}
           headerHeight={headerHeight}
           stopEditingWhenCellsLoseFocus={true}
@@ -393,9 +398,13 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           pinnedBottomRowData={pinnedBottomRowData}
           animateRows={true}
           sideBar={sideBar}
+          onColumnHeaderClicked={onColumnHeaderClicked}
           onGridReady={(params) => {
             if (loading) params.api.showLoadingOverlay();
             else params.api.hideOverlay();
+            if (onGridReady) {
+              onGridReady(params);
+            }
           }}
           overlayLoadingTemplate={overlayLoadingTemplate} // Updated loading template
           overlayNoRowsTemplate={`<span style="font-size: 16px; color: #666;">${t(

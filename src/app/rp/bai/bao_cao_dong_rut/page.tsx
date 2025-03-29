@@ -1,14 +1,19 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "./style.scss";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { Col, DatePicker, Divider, Row } from "antd";
+import { getBaoCaoDongRut } from "@/services/rp/api";
+import { Button, Col, DatePicker, Divider, Row } from "antd";
+import { Form } from "antd";
 import { RangePickerProps } from "antd/es/date-picker";
 import { DatePickerProps } from "antd/lib";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
 interface Checkboxes {
   allcheck: boolean;
@@ -481,211 +486,323 @@ function StuffingUnstuffingReport() {
     },
   ];
 
+  const fetchData = async (
+    fromDate: string,
+    toDate: string,
+    selectType?: string,
+    operationCode?: string,
+    cjModeCode?: string,
+    dMethodCode?: string,
+    isoSizeType?: Array<string>,
+    isLocal?: string,
+    paymentType?: string
+  ) => {
+    try {
+      const res = await getBaoCaoDongRut(
+        fromDate,
+        toDate,
+        selectType,
+        operationCode,
+        cjModeCode,
+        dMethodCode,
+        isoSizeType,
+        isLocal,
+        paymentType
+      );
+      const allData = res.data.data;
+      console.log("allData: ", allData);
+      toast.success("Data fetched successfully!");
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const [form] = Form.useForm();
+  const onFinish = (values: any) => {
+    if (!values.dateRange) {
+      toast.warning("Please select a date range");
+      return;
+    } else {
+      // Date
+      const startDate = values.dateRange[0].toISOString();
+      const endDate = values.dateRange[1].toISOString();
+      // Option
+      const selectedTypes = [];
+      if (Checkboxes.row) selectedTypes.push("Đóng hàng");
+      if (Checkboxes.withdraw) selectedTypes.push("Rút hàng");
+      if (selectedTypes.length === 2) {
+        selectedTypes.length = 0;
+      }
+      // Size
+      const selectedSizes = Object.keys(sizeCheckboxes).filter(
+        (key) => sizeCheckboxes[key as keyof SizeCheckboxes]
+      );
+      // Payment
+      const selectedPaymentTypes = [];
+      if (httCheckboxes.payNow) selectedPaymentTypes.push("M");
+      if (httCheckboxes.payLater) selectedPaymentTypes.push("C");
+      if (selectedPaymentTypes.length === 2) {
+        selectedPaymentTypes.length = 0;
+      }
+      fetchData(
+        startDate,
+        endDate,
+        selectedTypes.join(","),
+        values.operationCode,
+        values.cjModeCode,
+        values.dMethodCode,
+        selectedSizes,
+        values.domesticForeign,
+        selectedPaymentTypes.join(",")
+      );
+    }
+  };
   return (
     <LayoutContent
       layoutType={9}
       content1={
-        <Row
-          style={{ display: "flex", alignItems: "center" }}
-          gutter={[12, 12]}
+        <Form
+          form={form}
+          onFinish={onFinish}
+          layout="vertical"
+          style={{ width: "100%" }}
         >
-          <Col span={6}>
-            <Row gutter={[12, 12]}>
-              <Col span={24}>
-                <DatePicker.RangePicker
-                  showTime={{ format: "HH:mm" }}
-                  format="YYYY-MM-DD HH:mm"
-                  onChange={(dateString) => {
-                    console.log("Formatted Selected Time: ", dateString);
-                  }}
-                  onOk={onOk}
-                  style={{ width: "100%", height: "36px" }}
-                />
-              </Col>
-              <Col span={24}>
-                <Row
-                  style={{
-                    height: 36,
-                    display: "flex",
-                    justifyContent: "space-around",
-                    alignItems: "center",
-                  }}
-                  gutter={12}
-                >
+          <Row
+            style={{ display: "flex", alignItems: "center" }}
+            gutter={[12, 12]}
+          >
+            <Col span={6}>
+              <Row gutter={[12, 12]}>
+                <Col span={24}>
+                  <Form.Item name="dateRange" style={{ margin: 0 }}>
+                    <DatePicker.RangePicker
+                      showTime={{ format: "HH:mm" }}
+                      format="YYYY-MM-DD HH:mm"
+                      onChange={(dateString) => {
+                        console.log("Formatted Selected Time: ", dateString);
+                      }}
+                      onOk={onOk}
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Form.Item>
+                </Col>
+                {/* Check box */}
+                <Col span={24}>
+                  <Row
+                    style={{
+                      height: 36,
+                      display: "flex",
+                      justifyContent: "space-around",
+                      alignItems: "center",
+                    }}
+                    gutter={12}
+                  >
+                    <CcheckBox
+                      className="custom-checkbox"
+                      checked={Checkboxes.allcheck}
+                      onChange={() => handleCheckboxs("allcheck")}
+                    >
+                      {t("all")}
+                    </CcheckBox>
+                    <CcheckBox
+                      className="custom-checkbox"
+                      checked={Checkboxes.row}
+                      onChange={() => handleCheckboxs("row")}
+                    >
+                      {t("loadCargo")}
+                    </CcheckBox>
+                    <CcheckBox
+                      className="custom-checkbox"
+                      checked={Checkboxes.withdraw}
+                      onChange={() => handleCheckboxs("withdraw")}
+                    >
+                      {t("unloadCargo")}
+                    </CcheckBox>
+                  </Row>
+                </Col>
+              </Row>
+            </Col>
+
+            <Col span={7}>
+              <Row gutter={[12, 12]}>
+                <Col span={12}>
+                  <Form.Item name="operationCode" style={{ margin: 0 }}>
+                    <Cselect className="full" label={t("operator")}></Cselect>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="isLocal" style={{ margin: 0 }}>
+                    <Cselect
+                      className="full"
+                      label={t("domestic/foreign")}
+                    ></Cselect>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="cjModeCode" style={{ margin: 0 }}>
+                    <Cselect className="full" label={t("option")}></Cselect>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="dMethodCode" style={{ margin: 0 }}>
+                    <Cselect className="full" label={t("method")}></Cselect>
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Col>
+
+            <Col className="gutter-row" span={0.5}>
+              <Divider
+                type="vertical"
+                style={{
+                  height: 80,
+                  margin: 0,
+                }}
+              />
+            </Col>
+
+            <Col style={{ alignSelf: "flex-start" }} span={1.5}>
+              <p style={{ fontWeight: 600, marginBottom: 14 }}>{t("size")}</p>
+              <CcheckBox
+                className="custom-checkbox"
+                checked={sizeCheckboxes.all}
+                onChange={() => handleSizeChange("all")}
+              >
+                {t("all")}
+              </CcheckBox>
+            </Col>
+
+            <Col style={{ transform: "translateX(20px)" }} span={5}>
+              <Row gutter={[12, 4]}>
+                <Col span={8}>
                   <CcheckBox
                     className="custom-checkbox"
-                    checked={Checkboxes.allcheck}
-                    onChange={() => handleCheckboxs("allcheck")}
+                    checked={sizeCheckboxes["20"]}
+                    onChange={() => handleSizeChange("20")}
+                  >
+                    {"20'"}
+                  </CcheckBox>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["20HC"]}
+                    onChange={() => handleSizeChange("20HC")}
+                  >
+                    {"20'HC"}
+                  </CcheckBox>
+                </Col>
+                <Col style={{ transform: "translateX(20px)" }} span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["45"]}
+                    onChange={() => handleSizeChange("45")}
+                  >
+                    {"45'"}
+                  </CcheckBox>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["40"]}
+                    onChange={() => handleSizeChange("40")}
+                  >
+                    {"40'"}
+                  </CcheckBox>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["40HC"]}
+                    onChange={() => handleSizeChange("40HC")}
+                  >
+                    {"40'HC"}
+                  </CcheckBox>
+                </Col>
+                <Col style={{ transform: "translateX(20px)" }} span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["48"]}
+                    onChange={() => handleSizeChange("48")}
+                  >
+                    {"48'"}
+                  </CcheckBox>
+                </Col>
+              </Row>
+            </Col>
+
+            <Col className="gutter-row" span={0.5}>
+              <Divider
+                type="vertical"
+                style={{
+                  height: 80,
+                  margin: 0,
+                }}
+              />
+            </Col>
+
+            <Col
+              style={{ alignSelf: "flex-start", transform: "translateX(20px)" }}
+              span={4.5}
+            >
+              <Row gutter={[12, 4]}>
+                <Col style={{ marginBottom: 8 }} span={24}>
+                  <p style={{ fontWeight: 600 }}>HTTT</p>
+                </Col>
+                <Col span={8}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={httCheckboxes.all}
+                    onChange={() => handleHttChange("all")}
                   >
                     {t("all")}
                   </CcheckBox>
+                </Col>
+                <Col span={8}>
                   <CcheckBox
                     className="custom-checkbox"
-                    checked={Checkboxes.row}
-                    onChange={() => handleCheckboxs("row")}
+                    checked={httCheckboxes.payNow}
+                    onChange={() => handleHttChange("payNow")}
                   >
-                    {t("loadCargo")}
+                    {t("pay now")}
                   </CcheckBox>
+                </Col>
+                <Col span={8}>
                   <CcheckBox
                     className="custom-checkbox"
-                    checked={Checkboxes.withdraw}
-                    onChange={() => handleCheckboxs("withdraw")}
+                    checked={httCheckboxes.payLater}
+                    onChange={() => handleHttChange("payLater")}
                   >
-                    {t("unloadCargo")}
+                    {t("pay later")}
                   </CcheckBox>
-                </Row>
-              </Col>
-            </Row>
-          </Col>
-
-          <Col span={7}>
-            <Row gutter={[12, 12]}>
-              <Col span={12}>
-                <Cselect className="full" label={t("operator")}></Cselect>
-              </Col>
-              <Col span={12}>
-                <Cselect
-                  className="full"
-                  label={t("domestic/foreign")}
-                ></Cselect>
-              </Col>
-              <Col span={12}>
-                <Cselect className="full" label={t("option")}></Cselect>
-              </Col>
-              <Col span={12}>
-                <Cselect className="full" label={t("method")}></Cselect>
-              </Col>
-            </Row>
-          </Col>
-
-          <Col className="gutter-row" span={0.5}>
-            <Divider
-              type="vertical"
-              style={{
-                height: 80,
-                margin: 0,
-              }}
-            />
-          </Col>
-
-          <Col style={{ alignSelf: "flex-start" }} span={1.5}>
-            <p style={{ fontWeight: 600, marginBottom: 14 }}>{t("size")}</p>
-            <CcheckBox
-              className="custom-checkbox"
-              checked={sizeCheckboxes.all}
-              onChange={() => handleSizeChange("all")}
+                </Col>
+              </Row>
+            </Col>
+            <Col
+              style={{ display: "flex", justifyContent: "flex-end" }}
+              span={24}
             >
-              {t("all")}
-            </CcheckBox>
-          </Col>
-
-          <Col style={{ transform: "translateX(20px)" }} span={5}>
-            <Row gutter={[12, 4]}>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["20"]}
-                  onChange={() => handleSizeChange("20")}
-                >
-                  {"20'"}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["20HC"]}
-                  onChange={() => handleSizeChange("20HC")}
-                >
-                  {"20'HC"}
-                </CcheckBox>
-              </Col>
-              <Col style={{ transform: "translateX(20px)" }} span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["45"]}
-                  onChange={() => handleSizeChange("45")}
-                >
-                  {"45'"}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["40"]}
-                  onChange={() => handleSizeChange("40")}
-                >
-                  {"40'"}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["40HC"]}
-                  onChange={() => handleSizeChange("40HC")}
-                >
-                  {"40'HC"}
-                </CcheckBox>
-              </Col>
-              <Col style={{ transform: "translateX(20px)" }} span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["48"]}
-                  onChange={() => handleSizeChange("48")}
-                >
-                  {"48'"}
-                </CcheckBox>
-              </Col>
-            </Row>
-          </Col>
-
-          <Col className="gutter-row" span={0.5}>
-            <Divider
-              type="vertical"
-              style={{
-                height: 80,
-                margin: 0,
-              }}
-            />
-          </Col>
-
-          <Col
-            style={{ alignSelf: "flex-start", transform: "translateX(20px)" }}
-            span={4.5}
-          >
-            <Row gutter={[12, 4]}>
-              <Col style={{ marginBottom: 8 }} span={24}>
-                <p style={{ fontWeight: 600 }}>HTTT</p>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={httCheckboxes.all}
-                  onChange={() => handleHttChange("all")}
-                >
-                  {t("all")}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={httCheckboxes.payNow}
-                  onChange={() => handleHttChange("payNow")}
-                >
-                  {t("pay now")}
-                </CcheckBox>
-              </Col>
-              <Col span={8}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={httCheckboxes.payLater}
-                  onChange={() => handleHttChange("payLater")}
-                >
-                  {t("pay later")}
-                </CcheckBox>
-              </Col>
-            </Row>
-          </Col>
-        </Row>
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                style={{
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  width: "8%",
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
       }
       content2={
         <>

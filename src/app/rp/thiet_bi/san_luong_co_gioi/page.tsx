@@ -41,42 +41,50 @@ function MechanicalEquipmentProductivity() {
     {
       key: "1",
       label: t("Deatil"),
-      children: <Detail
-        filter={filter}
-        onSubmit={submitCount}
-        activeTabKey={activeTabKey}
-      // setFullData={setFullData}
-      />,
+      children: (
+        <Detail
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+          // setFullData={setFullData}
+        />
+      ),
     },
     {
       key: "2",
       label: t("Total"),
-      children: <Total
-        // filter={filter}
-        // onSubmit={submitCount}
-        // activeTabKey={activeTabKey}
-        shipKey={shipKey}
-      />,
+      children: (
+        <Total
+          // filter={filter}
+          // onSubmit={submitCount}
+          // activeTabKey={activeTabKey}
+          shipKey={shipKey}
+        />
+      ),
     },
     {
       key: "3",
       label: t("TotalStaff"),
-      children: <TotalStaff
-        // filter={filter}
-        // onSubmit={submitCount}
-        // activeTabKey={activeTabKey}
-        shipKey={shipKey}
-      />,
+      children: (
+        <TotalStaff
+          // filter={filter}
+          // onSubmit={submitCount}
+          // activeTabKey={activeTabKey}
+          shipKey={shipKey}
+        />
+      ),
     },
     {
       key: "4",
       label: t("TotalWork"),
-      children: <TotalWork
-        // filter={filter}
-        // onSubmit={submitCount}
-        // activeTabKey={activeTabKey}
-        shipKey={shipKey}
-      />,
+      children: (
+        <TotalWork
+          // filter={filter}
+          // onSubmit={submitCount}
+          // activeTabKey={activeTabKey}
+          shipKey={shipKey}
+        />
+      ),
     },
   ];
 
@@ -120,7 +128,7 @@ function MechanicalEquipmentProductivity() {
               layout="vertical"
               initialValues={{
                 fromDate: dayjs().startOf("day").toISOString(),
-    toDate: dayjs().endOf("day").toISOString(),
+                toDate: dayjs().endOf("day").toISOString(),
                 year: dayjs().utc(),
                 fromCaDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
                 toCaDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
@@ -174,10 +182,7 @@ function MechanicalEquipmentProductivity() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col
-                      className="gutter-row"
-                      span={1}
-                    >
+                    <Col className="gutter-row" span={1}>
                       <Form.Item name="XN">
                         <Radio
                           checked={selectedRadio === "xenang"}
@@ -195,10 +200,7 @@ function MechanicalEquipmentProductivity() {
                         />
                       </Form.Item>
                     </Col>
-                    <Col
-                      className="gutter-row"
-                      span={1}
-                    >
+                    <Col className="gutter-row" span={1}>
                       <Form.Item name="XDK">
                         <Radio
                           checked={selectedRadio === "xedaukeo"}
@@ -279,7 +281,13 @@ function MechanicalEquipmentProductivity() {
                     gutter={12}
                     className="container__rows"
                   >
-                    <Col style={{ width: "26%", marginTop: "0px", alignContent: "center" }}>
+                    <Col
+                      style={{
+                        width: "26%",
+                        marginTop: "0px",
+                        alignContent: "center",
+                      }}
+                    >
                       <Radio
                         checked={selectedRadioDate === "monthYear"}
                         onChange={() => handleRadioChangeDate("monthYear")}
@@ -319,7 +327,7 @@ function MechanicalEquipmentProductivity() {
                           flexShrink: 0,
                         }}
                       >
-                        <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                        <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                       </Button>
                     </Col>
                   </Row>
@@ -395,7 +403,10 @@ function MechanicalEquipmentProductivity() {
                               placeholder={[t("fromDate"), t("toDate")]}
                               className="input-field"
                               showTime
-                              defaultValue={[dayjs().startOf("day"), dayjs().endOf("day")]} 
+                              defaultValue={[
+                                dayjs().startOf("day"),
+                                dayjs().endOf("day"),
+                              ]}
                               format="YYYY-MM-DD HH:mm:ss"
                               onChange={(dates) => {
                                 if (dates && dates[0] && dates[1]) {
@@ -459,7 +470,10 @@ function MechanicalEquipmentProductivity() {
                               placeholder={[t("fromDate"), t("toDate")]}
                               className="input-field"
                               showTime
-                              defaultValue={[dayjs().startOf("day"), dayjs().endOf("day")]} 
+                              defaultValue={[
+                                dayjs().startOf("day"),
+                                dayjs().endOf("day"),
+                              ]}
                               format="YYYY-MM-DD"
                               onChange={(dates) => {
                                 if (dates && dates[0] && dates[1]) {

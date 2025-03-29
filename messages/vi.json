@@ -4825,6 +4825,7 @@
     "title_group_6": "Công cụ"
   },
   "ContainerServices": {
+    "truyvan": "Truy Vấn",
     "fromday": "Từ ngày",
     "today": "Đến ngày",
     "operator": "Hãng khai thác",
@@ -4964,8 +4965,8 @@
   "InternalYardRelocation": {
     "detail": "Chi tiết",
     "general": "Tổng thể",
-    "fromDate":"Từ ngày",
-    "toDate":"Đến ngày"
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày"
   },
   "Detail": {
     "cntrNo": "Số Container",
@@ -5009,7 +5010,7 @@
     "totalweight": "Tổng trọng lượng",
     "search": "Tìm kiếm",
     "truyvan": "Truy vấn",
-    "switchOperation":"Đảo chuyển"
+    "switchOperation": "Đảo chuyển"
   },
   "RegionalPlan": {
     "priority": "Ưu tiên",
@@ -5284,9 +5285,9 @@
     "domestic": "Hàng nội",
     "foreign": "Hàng ngoại",
     "truyvan": "Truy vấn",
-    "search":"Tìm kiếm...",
-    "fromDate":"Từ ngày",
-    "toDate":"Đến ngày"
+    "search": "Tìm kiếm...",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày"
   },
   "ChassisProductivity": {
     "date": "Ngày",
@@ -5304,6 +5305,7 @@
     "quantity": "Sản lượng"
   },
   "StuffingUnstuffingReport": {
+    "truyvan": "Truy Vấn",
     "row": "Dòng",
     "withdraw": "Rút",
     "container": "Container",
@@ -5492,7 +5494,7 @@
     "exclude": "Loại trừ",
     "timeIn": "Từ ngày",
     "timeOut": "Đến ngày",
-    "query":"Truy vấn"
+    "query": "Truy vấn"
   },
   "Output": {
     "device": "Thiết bị",
@@ -5532,6 +5534,7 @@
     "total": "Tổng"
   },
   "MechanicalEquipmentProductivity": {
+    "truyvan": "Truy vấn",
     "Total": "Tổng kết",
     "Deatil": "Chi tiết",
     "TotalStaff": "Tổng kết nhân viên",
@@ -5609,9 +5612,9 @@
     "bookingNumber": "Số Booking",
     "cargo": "Hàng Hóa",
     "note": "Ghi Chú",
-    "totalcont":"Tổng container",
-    "totalteu":"Tổng TEU",
-    "totalweight":"Tổng trọng lượng"
+    "totalcont": "Tổng container",
+    "totalteu": "Tổng TEU",
+    "totalweight": "Tổng trọng lượng"
   },
   "SealMissingDamageReport": {
     "truyvan": "Truy Vấn",
@@ -5713,10 +5716,10 @@
     "query": "Truy vấn",
     "import": "Nhập",
     "export": "Xuất",
-    "dischargingCommenced": "Ngày bắt đầu dỡ hàng",
-    "dischargingCompleted": "Ngày hoàn thành dỡ hàng",
-    "loadingCommenced": "Ngày bắt đầu xếp hàng",
-    "loadingCompleted": "Ngày hoàn thành xếp hàng",
+    "dischargingDate": "Ngày dỡ hàng",
+    "loadingDate": "Ngày xếp hàng",
+    "dateCommenced": "Từ ngày",
+    "dateCompleted": "Đến ngày",
     "portcd": "Cảng xếp hàng",
     "containersDeclaredManifest": "Số lượng container ghi trong lược khai",
     "blNoToblNo": "Từ vận đơn số đến vận đơn số",
