@@ -15,7 +15,8 @@
     "berthPlanning": "Lập kế hoạch cầu cảng",
     "hisViewer": "Trình xem lịch sử",
     "electronicDataInterchange": "Trao đổi dữ liệu điện tử",
-    "statisticalReport": "Báo cáo thống kê"
+    "statisticalReport": "Báo cáo thống kê",
+    "onSite": "Hiện trường"
   },
   "Profile": {
     "changepass": "Thay đổi mật khẩu"
@@ -4823,6 +4824,15 @@
     "title_group_4": "Tàu",
     "title_group_5": "Sà lan",
     "title_group_6": "Công cụ"
+  },
+  "SiderSite": {
+    "title_group_1": "Hiện trường",
+    "che": "CHE",
+    "empty_request": "Empty Request",
+    "gate": "Gate",
+    "gate_survey": "Gate Survey",
+    "tally": "Tally",
+    "truck": "Truck"
   },
   "ContainerServices": {
     "truyvan": "Truy Vấn",

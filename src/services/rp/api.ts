@@ -1359,3 +1359,24 @@ export const getRestowContainer = (
   }
   return api.get(url);
 };
+
+// Container lạnh xếp dỡ tàu
+export const getColdContainerLoading = (
+  shipKey: string,
+  cntrClass?: string,
+  oprCD?: string,
+  status?: string
+) => {
+  let url = `/v1/report/bao-cao-container-lanh-xep-do-tau?`;
+  url += `&shipKey=${shipKey}`;
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (oprCD) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (status) {
+    url += `&status=${status}`;
+  }
+  return api.get(url);
+};
