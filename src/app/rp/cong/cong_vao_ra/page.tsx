@@ -40,6 +40,7 @@ function GateInOut() {
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
   const [fullData, setFullData] = useState<any>({});
+  const [orderOverdue, setOrderOverdue] = useState(false);
 
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     chkInCheck: false,
@@ -103,6 +104,7 @@ function GateInOut() {
     const timeOut = form.getFieldValue("timeOut");
     const chkIn = sizeCheckboxes.chkInCheck;
     const chkOut = sizeCheckboxes.chkOutCheck;
+    const chkQuaHanLenh = orderOverdue;
 
     // Xây dựng mảng chkStuffUnStuff
     const chkStuffUnStuff: string[] = [];
@@ -112,6 +114,7 @@ function GateInOut() {
 
     setFilter({
       ...filteredValues,
+      chkQuaHanLenh,
       timeIn,
       timeOut,
       chkIn,
@@ -144,7 +147,7 @@ function GateInOut() {
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item name="chkIn">
+                  <Form.Item name="chkOut">
                     <CcheckBox
                       className="custom-checkbox"
                       checked={sizeCheckboxes.chkOutCheck}
@@ -194,6 +197,8 @@ function GateInOut() {
             >
               <p>{t("orderOverdue")}</p>
               <Switch
+              checked={orderOverdue}
+              onChange={(checked) => setOrderOverdue(checked)}
                 style={{
                   border: "1.5px solid #5dc9ef",
                 }}
