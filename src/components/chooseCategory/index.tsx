@@ -79,8 +79,8 @@ const ChooseCategory = () => {
       case "EDI":
         navigate("/edi");
         break;
-        case "SITE":
-        navigate("/site");
+      case "SO":
+        navigate("/so");
         break;
       case "SA":
         // document.cookie = `_url=/sa/nguoi_dung; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
@@ -103,7 +103,7 @@ const ChooseCategory = () => {
         {listModule?.map((module: Module, index: number) => (
           <Col
             key={index}
-            span={index === listModule.length - 1 ? 24 : 12}
+            span={12}
             onClick={() => handleClick(module.moduleCode)}
           >
             <div className="category__name">
