@@ -34,7 +34,7 @@ interface MenuMapping {
     link?: string;
   };
 }
-export default function NewSiderRP() {
+export default function SiderSite() {
   const [openMenu, setOpenMenu] = useState(false);
   useEffect(() => {
     const handleBodyClick = (event: MouseEvent) => {
@@ -77,7 +77,7 @@ export default function NewSiderRP() {
     }, 
   };
   const groupMapping: GroupMapping = {
-    on_site: {
+    hien_truong: {
       title: t("title_group_1"),
       icon: <FiMap />,
       order: 1,

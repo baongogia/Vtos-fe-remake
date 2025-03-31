@@ -15,6 +15,7 @@ const submodules = [
   "/his",
   "/edi",
   "/rp",
+  "/so",
 ];
 
 export function middleware(req: NextRequest) {
@@ -81,6 +82,7 @@ export const config = {
     "/his/:path*",
     "/edi/:path*",
     "/rp/:path*",
+    "/so/:path*",
   ], // Áp dụng cho mọi phân hệ
   // Match only internationalized pathnames
 };

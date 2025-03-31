@@ -1146,40 +1146,40 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         menu: "/so/hien_truong/che",
         moduleName: t("onSite"),
         category: os("title_group_1"),
-        subCategoryName: rp("che"),
+        subCategoryName: os("che"),
       },
       {
         menu: "/so/hien_truong/empty_request",
         moduleName: t("onSite"),
         category: os("title_group_1"),
-        subCategoryName: rp("empty_request"),
+        subCategoryName: os("empty_request"),
       },
       {
         menu: "/so/hien_truong/gate",
         moduleName: t("onSite"),
         category: os("title_group_1"),
-        subCategoryName: rp("gate"),
+        subCategoryName: os("gate"),
       },
       {
         menu: "/so/hien_truong/gate_survey",
         moduleName: t("onSite"),
         category: os("title_group_1"),
-        subCategoryName: rp("gate_survey"),
+        subCategoryName: os("gate_survey"),
       },
       {
         menu: "/so/hien_truong/tally",
         moduleName: t("onSite"),
         category: os("title_group_1"),
-        subCategoryName: rp("tally"),
+        subCategoryName: os("tally"),
       },
       {
         menu: "/so/hien_truong/truck",
         moduleName: t("onSite"),
         category: os("title_group_1"),
-        subCategoryName: rp("truck"),
+        subCategoryName: os("truck"),
       },
     ],
-    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om]
+    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os]
   ); // Thêm sys làm dependency
   const findBreadcrumbItem = (path: string) => {
     return menuBreadcrumbMap.find((item) => item.menu === path);
