@@ -130,7 +130,7 @@ export default function NewSiderRP() {
           >
             <SiderComponents2
               setOpenMenu={setOpenMenu}
-              phanhe="rp"
+              phanhe="so"
               menuMapping={menuMapping}
               groupMapping={groupMapping}
             />
