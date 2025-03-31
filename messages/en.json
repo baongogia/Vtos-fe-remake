@@ -15,7 +15,8 @@
     "berthPlanning": "Berth Planning",
     "hisViewer": "His Viewer",
     "electronicDataInterchange": "Electronic Data Interchange",
-    "statisticalReport": "Statistical Report"
+    "statisticalReport": "Statistical Report",
+    "onSite": "Site Operation"
   },
   "Profile": {
     "changepass": "Change password"
@@ -4799,6 +4800,15 @@
       "title_group_5": "Barge",
       "title_group_6": "Tools"
     }
+  },
+  "SiderSite": {
+    "title_group_1": "Site Operation",
+    "che": "CHE",
+    "empty_request": "Empty Request",
+    "gate": "Gate",
+    "gate_survey": "Gate Survey",
+    "tally": "Tally",
+    "truck": "Truck"
   },
   "ContainerServices": {
     "truyvan": "Query",

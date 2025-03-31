@@ -49,6 +49,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const his = useTranslations("SiderHisViewer");
   const edi = useTranslations("SiderEDI");
   const rp = useTranslations("SiderReport");
+  const os = useTranslations("SiderSite");
   const [submoduleName, setSubmoduleName] = useState<string>("");
   const [subCategoryName, setSubCategoryName] = useState<string>("");
   const [category, setCategory] = useState<string>("");
@@ -1138,6 +1139,44 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         moduleName: t("statisticalReport"),
         category: rp("title_group_6"),
         subCategoryName: rp("barge_import_export_container_report"),
+      },
+
+      // Hiện trường
+      {
+        menu: "/so/hien_truong/che",
+        moduleName: t("onSite"),
+        category: os("title_group_1"),
+        subCategoryName: rp("che"),
+      },
+      {
+        menu: "/so/hien_truong/empty_request",
+        moduleName: t("onSite"),
+        category: os("title_group_1"),
+        subCategoryName: rp("empty_request"),
+      },
+      {
+        menu: "/so/hien_truong/gate",
+        moduleName: t("onSite"),
+        category: os("title_group_1"),
+        subCategoryName: rp("gate"),
+      },
+      {
+        menu: "/so/hien_truong/gate_survey",
+        moduleName: t("onSite"),
+        category: os("title_group_1"),
+        subCategoryName: rp("gate_survey"),
+      },
+      {
+        menu: "/so/hien_truong/tally",
+        moduleName: t("onSite"),
+        category: os("title_group_1"),
+        subCategoryName: rp("tally"),
+      },
+      {
+        menu: "/so/hien_truong/truck",
+        moduleName: t("onSite"),
+        category: os("title_group_1"),
+        subCategoryName: rp("truck"),
       },
     ],
     [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om]

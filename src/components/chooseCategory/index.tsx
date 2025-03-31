@@ -79,6 +79,9 @@ const ChooseCategory = () => {
       case "EDI":
         navigate("/edi");
         break;
+        case "SITE":
+        navigate("/site");
+        break;
       case "SA":
         // document.cookie = `_url=/sa/nguoi_dung; expires=Fri, 31 Dec 9999 23:59:59 GMT; path=/; secure; SameSite=Strict`;
         navigate("/sa");

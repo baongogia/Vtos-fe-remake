@@ -1,324 +1,170 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import Cselect from "@/components/basicUI/Cselect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Col, Row } from "antd";
+import { getColdContainerLoading } from "@/services/rp/api";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
+interface FormValues {
+  shipKey: string,
+  cntrClass?: string,
+  oprCD?: string,
+  status?: string
+}
 function ColdContainerLoadingUnloadingReport() {
   const t = useTranslations("ColdContainerLoadingUnloadingReport");
+  const mes = useTranslations("HandleNotion");
+  const [fullData, setFullData] = useState<any>();
+  const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [form] = Form.useForm();
+  const [isClient, setIsClient] = useState(false);
+
+  const fetchData = useCallback(async (
+    shipKey: string,
+    cntrClass?: string,
+    oprCD?: string,
+    status?: string,
+  ) => {
+    if (!shipKey) {
+      toast.warning(mes("warning.selectShipFirst"));
+      return;
+    }
+    try {
+      const response = await getColdContainerLoading(
+        shipKey,
+        cntrClass,
+        oprCD,
+        status,
+      )
+      const allData = response.data.data;
+      setRowData(allData);
+      setFullData(response.data.sumCont);
+
+      if (allData.length === 0) {
+        toast.warning(mes("nofind"));
+      } else {
+        toast.success(mes("successs"));
+      }
+    } catch (error: any) {
+      toast.error(error.response.data.message);
+    }
+  }, [mes]);
+
+  const handleSelectShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  const onFinish = (values: FormValues) => {
+    const shipKey = form.getFieldValue("shipKey");
+    fetchData(shipKey, values.cntrClass, values.oprCD, values.status);
+  };
+
   const columnDefs = [
-    { headerName: t("Operator"), field: "hangKt" },
-    { headerName: t("Container Number"), field: "soContainer" },
-    { headerName: t("Internal Size"), field: "kichCoNoiBo" },
-    { headerName: t("ISO Size"), field: "kichCoISO" },
-    { headerName: t("F/E"), field: "fe" },
-    { headerName: t("Direction"), field: "huong" },
-    { headerName: t("Cargo Type"), field: "loaiHang" },
-    { headerName: t("Weight"), field: "trongLuong" },
-    { headerName: t("Seal Number"), field: "soNiemChi" },
-    { headerName: t("Set Temp"), field: "setTemp" },
-    { headerName: t("Actual Temp"), field: "actualTemp" },
+    { headerName: t("Operator"), field: "oprCD" },
+    { headerName: t("Container Number"), field: "cntrNo" },
+    { headerName: t("Internal Size"), field: "localSztp" },
+    { headerName: t("ISO Size"), field: "isoSztp" },
+    { headerName: t("F/E"), field: "status" },
+    { headerName: t("Direction"), field: "cntrClass" },
+    { headerName: t("Cargo Type"), field: "cargoType" },
+    { headerName: t("Weight"), field: "cmdWeight" },
+    { headerName: t("Seal Number"), field: "sealNo" },
+    { headerName: t("Set Temp"), field: "temperature" },
+    { headerName: t("Actual Temp"), field: "actualTemp" }, // chua biet
     { headerName: t("Vent"), field: "vent" },
     { headerName: t("Vent Unit"), field: "ventUnit" },
-    { headerName: t("Plug-In"), field: "plugIn" },
-    { headerName: t("Plug-Out"), field: "plugOut" },
+    { headerName: t("Plug-In"), field: "datePlugIn" },
+    { headerName: t("Plug-Out"), field: "datePlugOut" },
     { headerName: t("Plugging Time"), field: "pluggingTime" },
     { headerName: t("POD"), field: "pod" },
-    { headerName: t("Vessel Position"), field: "viTriTau" },
-    { headerName: t("Loading Date"), field: "loadingDate" },
-    { headerName: t("Booking Number"), field: "soBooking" },
-    { headerName: t("Cargo"), field: "hangHoa" },
-    { headerName: t("Notes"), field: "ghiChu" },
+    { headerName: t("Vessel Position"), field: "shipLocations" },
+    { headerName: t("Loading Date"), field: "fdate" },
+    { headerName: t("Booking Number"), field: "bookingNo" },
+    { headerName: t("Cargo"), field: "cmdCD" },
+    { headerName: t("Notes"), field: "remark" },
   ];
-  const rowData = [
-    {
-      hangKt: "POS",
-      soContainer: "TEMU9643390",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 10.0,
-      soNiemChi: "POS886595",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 10:16:00",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "22-03-82",
-      loadingDate: "11/10/2023 2:50:01 CH",
-      soBooking: "HAHPH23090042EX",
-      hangHoa: "",
-      ghiChu: "",
-    },
-    {
-      hangKt: "POS",
-      soContainer: "TEMU9643410",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 9.0,
-      soNiemChi: "POS886594",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 10:14:32",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-01-02",
-      loadingDate: "11/10/2023 2:19:58 CH",
-      soBooking: "HAHPH23090042EX",
-      hangHoa: "",
-      ghiChu: "",
-    },
-    {
-      hangKt: "POS",
-      soContainer: "TEMU9643425",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 9.0,
-      soNiemChi: "POS886596",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 10:07:35",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-05-04",
-      loadingDate: "11/10/2023 2:20:46 CH",
-      soBooking: "HAHPH23090042EX",
-      hangHoa: "",
-      ghiChu: "",
-    },
-    {
-      hangKt: "AOS",
-      soContainer: "AVNU9000705",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 34.69,
-      soNiemChi: "A00169",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 4:28:56",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-02-04",
-      loadingDate: "11/10/2023 2:04:14 CH",
-      soBooking: "AOEXP23000228",
-      hangHoa: "",
-      ghiChu: "GHI CHU",
-    },
-    {
-      hangKt: "AOS",
-      soContainer: "AVNU9000290",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 29.03,
-      soNiemChi: "A00164",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 3:15:25",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-02-02",
-      loadingDate: "11/10/2023 2:19:33 CH",
-      soBooking: "AOEXP23000228",
-      hangHoa: "",
-      ghiChu: "",
-    },
-    {
-      hangKt: "DHL1",
-      soContainer: "EISU5702293",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 33.47,
-      soNiemChi: "DH001475",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 1:23:32",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-02-82",
-      loadingDate: "11/10/2023 2:04:56 CH",
-      soBooking: "DHHKGR2309003",
-      hangHoa: "",
-      ghiChu: "1",
-    },
-    {
-      hangKt: "APL",
-      soContainer: "APL8643251",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R1",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 32.0,
-      soNiemChi: "APL00123",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 2:14:32",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-04-02",
-      loadingDate: "11/10/2023 2:14:32 CH",
-      soBooking: "APLHKR2304001",
-      hangHoa: "",
-      ghiChu: "",
-    },
-    {
-      hangKt: "CMA",
-      soContainer: "CMA7654321",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R0",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 31.8,
-      soNiemChi: "CMA12345",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 3:15:00",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-01-32",
-      loadingDate: "11/10/2023 2:15:00 CH",
-      soBooking: "CMAHKR2305001",
-      hangHoa: "",
-      ghiChu: "",
-    },
-    {
-      hangKt: "MSC",
-      soContainer: "MSC8765432",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R1",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 35.0,
-      soNiemChi: "MSC45678",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 1:45:12",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-02-41",
-      loadingDate: "11/10/2023 2:45:12 CH",
-      soBooking: "MSCHKR2306002",
-      hangHoa: "",
-      ghiChu: "",
-    },
-    {
-      hangKt: "MSC",
-      soContainer: "MSC8765432",
-      kichCoNoiBo: "40RF",
-      kichCoISO: "45R1",
-      fe: "FULL",
-      huong: "EXPORT",
-      loaiHang: "REEFER",
-      trongLuong: 35.0,
-      soNiemChi: "MSC45678",
-      setTemp: "",
-      actualTemp: "",
-      vent: "",
-      ventUnit: "",
-      plugIn: "28/09/2023 1:45:12",
-      plugOut: "",
-      pluggingTime: "",
-      pod: "HKHKG",
-      viTriTau: "14-02-41",
-      loadingDate: "11/10/2023 2:45:12 CH",
-      soBooking: "MSCHKR2306002",
-      hangHoa: "",
-      ghiChu: "",
-    },
-  ];
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
+
   return (
     <LayoutContent
       layoutType={9}
       content1={
-        <Row gutter={12}>
-          <Col span={6}>
-            <InputShip />
-          </Col>
-          <Col span={6}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label={t("Operator")}
-            />
-          </Col>
-          <Col span={5}>
-            <Cselect style={{ width: "100%", height: 36 }} label={"F/E"} />
-          </Col>
-          <Col span={5}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label={t("Direction")}
-            />
-          </Col>
-          <Col span={2}>
-            <Button
-              className="btn-query"
-              type="default"
-              style={{
-                padding: "17px",
-                border: "1px solid #EFB008",
-                width: "100%",
-                borderRadius: "4px",
-                fontWeight: "bold",
-                backgroundColor: "white",
-                textAlign: "center",
-                color: "#EFB008",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <AiOutlineLoading3Quarters size={20} /> {t("Query")}
-            </Button>
-          </Col>
-        </Row>
+        <Form
+          form={form}
+          onFinish={onFinish}
+        >
+          <Row gutter={12}>
+            <Col span={6}>
+              <Form.Item name="shipKey">
+                <InputShip onSelectShip={handleSelectShip} />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item name="oprCD">
+                <CoperatorSelect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("Operator")}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={5}>
+              <Form.Item name="status">
+                <CFESelect style={{ width: "100%", height: 36 }} label={"F/E"} />
+              </Form.Item>
+            </Col>
+            <Col span={5}>
+              <Form.Item name="cntrClass">
+                <CntrClassSelect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("Direction")}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={2}>
+              <Button
+                className="btn-query"
+                type="default"
+                htmlType="submit"
+                style={{
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  width: "100%",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("Query")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
       }
       content2={
         <>
@@ -332,41 +178,150 @@ function ColdContainerLoadingUnloadingReport() {
         </>
       }
       content3={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 F: 0</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 F: 0</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: 4</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 E: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 E: 1</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 E: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: 4</p>
-          </Col>
-          <Col
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+          className=""
+        >
+          <div
             style={{
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "space-between",
+              gap: "16px",
+            }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20f" initialValue={0} noStyle>
+                      <span>{fullData?.sum20f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20e" initialValue={0} noStyle>
+                      <span>{fullData?.sum20e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40f" initialValue={0} noStyle>
+                      <span>{fullData?.sum40f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40e" initialValue={0} noStyle>
+                      <span>{fullData?.sum40e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45f" initialValue={0} noStyle>
+                      <span>{fullData?.sum45f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45e" initialValue={0} noStyle>
+                      <span>{fullData?.sum45e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalContainers")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalContainers" initialValue={0} noStyle>
+                      <span>{fullData?.totalContainers ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalTEU")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalTeu" initialValue={0} noStyle>
+                      <span>{fullData?.totalTeu ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: "2px",
             }}
-            span={24}
+            className=""
           >
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 88,0</p>
-          </Col>
-        </Row>
+            <div style={{ display: "flex", gap: "12px" }}>
+              <span><b>{t("totalWeight")}:</b></span>
+              <span>
+                <b>
+                  <Form.Item name="totalWeight" initialValue={0} noStyle>
+                    <span>{fullData?.totalWeight ?? 1}</span>
+                  </Form.Item>
+                </b>
+              </span>
+            </div>
+          </div>
+        </div>
       }
     />
   );
