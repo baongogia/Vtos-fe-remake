@@ -1,14 +1,19 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useState } from "react";
 import "./style.scss";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
+import { getXepDoTauTheoChuyen } from "@/services/rp/api";
 
 function VesselLoadingUnloadingReportByVoyage() {
+  const [form] = Form.useForm();
   const t = useTranslations("VesselLoadingUnloadingReportByVoyage");
   const columnDefs = [
     { headerName: t("Item"), field: "item" },
@@ -18,28 +23,28 @@ function VesselLoadingUnloadingReportByVoyage() {
         {
           headerName: "20'",
           children: [
-            { headerName: "LD", field: "vslCy20Ld" },
-            { headerName: "MT", field: "vslCy20Mt" },
-            { headerName: "DG", field: "vslCy20Dg" },
-            { headerName: "OG", field: "vslCy20Og" },
+            { headerName: "LD", field: "CY_20F" },
+            { headerName: "MT", field: "CY_20E" },
+            { headerName: "DG", field: "CY_20D" },
+            { headerName: "OG", field: "CY_20O" },
           ],
         },
         {
           headerName: "40'",
           children: [
-            { headerName: "LD", field: "vslCy40Ld" },
-            { headerName: "MT", field: "vslCy40Mt" },
-            { headerName: "DG", field: "vslCy40Dg" },
-            { headerName: "OG", field: "vslCy40Og" },
+            { headerName: "LD", field: "CY_40F" },
+            { headerName: "MT", field: "CY_40E" },
+            { headerName: "DG", field: "CY_40D" },
+            { headerName: "OG", field: "CY_40O" },
           ],
         },
         {
           headerName: "45'",
           children: [
-            { headerName: "LD", field: "vslCy45Ld" },
-            { headerName: "MT", field: "vslCy45Mt" },
-            { headerName: "DG", field: "vslCy45Dg" },
-            { headerName: "OG", field: "vslCy45Og" },
+            { headerName: "LD", field: "CY_45F" },
+            { headerName: "MT", field: "CY_45E" },
+            { headerName: "DG", field: "CY_45D" },
+            { headerName: "OG", field: "CY_45O" },
           ],
         },
       ],
@@ -50,28 +55,28 @@ function VesselLoadingUnloadingReportByVoyage() {
         {
           headerName: "20'",
           children: [
-            { headerName: "LD", field: "shipSide20Ld" },
-            { headerName: "MT", field: "shipSide20Mt" },
-            { headerName: "DG", field: "shipSide20Dg" },
-            { headerName: "OG", field: "shipSide20Og" },
+            { headerName: "LD", field: "SS_20F" },
+            { headerName: "MT", field: "SS_20E" },
+            { headerName: "DG", field: "SS_20D" },
+            { headerName: "OG", field: "SS_20O" },
           ],
         },
         {
           headerName: "40'",
           children: [
-            { headerName: "LD", field: "shipSide40Ld" },
-            { headerName: "MT", field: "shipSide40Mt" },
-            { headerName: "DG", field: "shipSide40Dg" },
-            { headerName: "OG", field: "shipSide40Og" },
+            { headerName: "LD", field: "SS_40F" },
+            { headerName: "MT", field: "SS_40E" },
+            { headerName: "DG", field: "SS_40D" },
+            { headerName: "OG", field: "SS_40O" },
           ],
         },
         {
           headerName: "45'",
           children: [
-            { headerName: "LD", field: "shipSide45Ld" },
-            { headerName: "MT", field: "shipSide45Mt" },
-            { headerName: "DG", field: "shipSide45Dg" },
-            { headerName: "OG", field: "shipSide45Og" },
+            { headerName: "LD", field: "SS_45F" },
+            { headerName: "MT", field: "SS_45E" },
+            { headerName: "DG", field: "SS_45D" },
+            { headerName: "OG", field: "SS_45G" },
           ],
         },
       ],
@@ -82,39 +87,39 @@ function VesselLoadingUnloadingReportByVoyage() {
         {
           headerName: "20'",
           children: [
-            { headerName: "LD", field: "total20Ld" },
-            { headerName: "MT", field: "total20Mt" },
-            { headerName: "DG", field: "total20Dg" },
-            { headerName: "OG", field: "total20Og" },
+            { headerName: "LD", field: "T_20F" },
+            { headerName: "MT", field: "T_20E" },
+            { headerName: "DG", field: "T_20D" },
+            { headerName: "OG", field: "T_20O" },
           ],
         },
         {
           headerName: "40'",
           children: [
-            { headerName: "LD", field: "total40Ld" },
-            { headerName: "MT", field: "total40Mt" },
-            { headerName: "DG", field: "total40Dg" },
-            { headerName: "OG", field: "total40Og" },
+            { headerName: "LD", field: "T_40F" },
+            { headerName: "MT", field: "T_40E" },
+            { headerName: "DG", field: "T_40D" },
+            { headerName: "OG", field: "T_40O" },
           ],
         },
         {
           headerName: "45'",
           children: [
-            { headerName: "LD", field: "total45Ld" },
-            { headerName: "MT", field: "total45Mt" },
-            { headerName: "DG", field: "total45Dg" },
-            { headerName: "OG", field: "total45Og" },
+            { headerName: "LD", field: "T_45F" },
+            { headerName: "MT", field: "T_45E" },
+            { headerName: "DG", field: "T_45D" },
+            { headerName: "OG", field: "T_45O" },
           ],
         },
         {
           headerName: "BOX",
-          field: "total40Box",
+          field: "BOX",
         },
       ],
     },
     {
       headerName: "TEUS",
-      field: "total45Teus",
+      field: "TEUS",
     },
   ];
   const columnDefs2 = [
@@ -220,7 +225,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       ],
     },
   ];
-  const rowData = [
+  const [rowData, setRowData] = useState([
     {
       item: "DISCHARGED",
       vslCy20Ld: 10,
@@ -590,37 +595,88 @@ function VesselLoadingUnloadingReportByVoyage() {
       total40Box: 520,
       total45Teus: 1040,
     },
-  ];
+  ]);
+  const handleSelectedShip = (selectedShip: any) => {
+    form.setFieldsValue({
+      shipKey: selectedShip.shipKey,
+    });
+  };
+
+  const fetchData = async (shipKey?: string, oprId?: string) => {
+    try {
+      const res = await getXepDoTauTheoChuyen(shipKey, oprId);
+      const data = res.data.data;
+      setRowData(data);
+      if (data) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      console.log("error", error);
+      toast.error(error.message);
+    }
+  };
+
+  const onFisnish = (values: any) => {
+    console.log("values", values);
+    fetchData(values.shipKey || "", values.oprId || "");
+  };
   return (
     <LayoutContent
       layoutType={9}
       content1={
-        <Row gutter={12}>
-          <Col span={8}>
-            <InputShip />
-          </Col>
-          <Col span={8}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label={t("Operator")}
-            />
-          </Col>
-          <Col style={{ position: "relative" }} span={8}>
-            <textarea
-              style={{
-                position: "absolute",
-                width: "98%",
-                top: 0,
-                padding: 1,
-                textIndent: 4,
-                fontWeight: 600,
-                minHeight: 30,
-                zIndex: 1,
-              }}
-              placeholder={t("note")}
-            />
-          </Col>
-        </Row>
+        <Form form={form} onFinish={onFisnish}>
+          <Row gutter={12}>
+            <Col span={7}>
+              <Form.Item name={"shipKey"} style={{ margin: 0 }}>
+                <InputShip onSelectShip={handleSelectedShip} />
+              </Form.Item>
+            </Col>
+            <Col span={7}>
+              <Form.Item name={"oprId"} style={{ margin: 0 }}>
+                <Cselect
+                  style={{ width: "100%", height: 36 }}
+                  label={t("Operator")}
+                />
+              </Form.Item>
+            </Col>
+            <Col style={{ position: "relative" }} span={8}>
+              <textarea
+                style={{
+                  position: "absolute",
+                  width: "98%",
+                  top: 0,
+                  padding: 1,
+                  textIndent: 4,
+                  fontWeight: 600,
+                  minHeight: 30,
+                  zIndex: 1,
+                }}
+                placeholder={t("note")}
+              />
+            </Col>
+            <Col className="gutter-row" span={2}>
+              <Button
+                className="btn-query"
+                type="default"
+                htmlType="submit"
+                style={{
+                  padding: "18px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
       }
       content2={
         <>
