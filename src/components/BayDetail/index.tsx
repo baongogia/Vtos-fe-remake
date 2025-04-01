@@ -1,0 +1,1751 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { getBackgroundColor } from "@/app/ship/ke_hoach/ke_hoach_xep_container/getBackgroundColor";
+import {
+  saveContainer20,
+  saveContainer40,
+  saveContainer40DecrementedData,
+  saveContainer40IncrementedData,
+} from "@/lib/store/slices/bayDataGCSlice";
+import { selectShipData } from "@/lib/store/slices/shipDataSlice";
+import { BayDesign } from "@/model/enums";
+import { dtoGCWORK } from "@/model/ship/ke-hoach/GC_WORK";
+import { BayData } from "@/model/ship/ship-definition/shipInfo";
+import {
+  getBayDesignByShipCD,
+  getGCWORKDo,
+  getOutBound,
+  getShipDesign,
+} from "@/services/ship-planning/api";
+import { enhanceBackgroundColor } from "@/utils/client/enhanceBackgroundColor";
+import { getContrastColor } from "@/utils/client/getContrastColor";
+import { getProcessedBayData } from "@/utils/client/om/processBayData";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import "./index.scss";
+interface BlockData {
+  portCD: string;
+  backColor: string;
+  foreColor?: string;
+}
+
+export interface SavedData {
+  poDischarge?: string;
+  cBay: string;
+  cLoai: string;
+  cRow: string;
+  cTier: string;
+  position: string;
+  cCntDg?: boolean;
+  cCntHc?: boolean;
+  cntRf?: boolean;
+  iCntDg?: boolean;
+  iCntHc?: boolean;
+  iCntRf?: boolean;
+  iCnt45?: boolean;
+  weight?: number;
+  cmdWeight?: string;
+  contCondition?: string;
+}
+
+export interface SavedDataGC extends SavedData {
+  id: string | null;
+  poDischarge: string;
+  class?: string;
+  weight?: number;
+  unno?: string;
+  cntrNo?: string;
+  cntrSeq?: number | null;
+  isoSztp?: string | null;
+  cargoType?: string | null;
+  status?: string | null;
+  oprCD?: string | null;
+  nTlCnt?: number | null;
+}
+
+const data = { row: 24, tier: 17 };
+const dataNap = { rowNap: 118, tierNap: 2 };
+
+interface BayDetailProps {
+  selectedBayToDisplay?: string | null;
+}
+
+function BayDetail({ selectedBayToDisplay }: BayDetailProps) {
+  console.log("BayDetail render", selectedBayToDisplay);
+
+  const dispatch = useDispatch();
+  const { DECK, COVER, HOLD } = BayDesign;
+  const [dataBay, setDataBay] = useState<BayData[]>([]);
+  const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
+  const [selectedBay, setSelectedBay] = useState<string[]>([]);
+  const { shipData } = useSelector(selectShipData);
+  const [cBayRow, setCBayRow] = useState<{
+    [bay: string]: { [pos: number]: string };
+  }>({});
+  const [cBayTier, setCBayTier] = useState<{
+    [bay: string]: { [pos: number]: string };
+  }>({});
+  const [cBayHamRow, setCBayHamRow] = useState<{
+    [bay: string]: { [pos: number]: string };
+  }>({});
+  const [cBayHamTier, setCBayHamTier] = useState<{
+    [bay: string]: { [pos: number]: string };
+  }>({});
+  const [blockData, setBlockData] = useState<BlockData[]>([]);
+  const fetchDataFilter = async () => {
+    try {
+      if (!shipData?.shipKey || !shipData?.laneCD) return;
+      const responseBlock = await getOutBound(shipData.laneCD);
+      setBlockData(responseBlock.data.data);
+    } catch (error) {
+      console.error("Error fetching destination pod:", error);
+    }
+  };
+  useEffect(() => {
+    fetchDataFilter();
+  }, [shipData?.shipKey]);
+
+  const findMaxLengths = () => {
+    let maxCBayTierLength = 0;
+    let maxCBayHamTierLength = 0;
+
+    Object.keys(cBayTier).forEach((bay) => {
+      const tierLength = Object.keys(cBayTier[bay]).length;
+      if (tierLength > maxCBayTierLength) {
+        maxCBayTierLength = tierLength;
+      }
+    });
+
+    Object.keys(cBayHamTier).forEach((bay) => {
+      const hamTierLength = Object.keys(cBayHamTier[bay]).length;
+      if (hamTierLength > maxCBayHamTierLength) {
+        maxCBayHamTierLength = hamTierLength;
+      }
+    });
+
+    return { maxCBayTierLength, maxCBayHamTierLength };
+  };
+
+  const getRowHeightDifference = (currentBay: string) => {
+    const maxHeight = findMaxLengths().maxCBayTierLength;
+    const currentBayHeight = cBayTier[currentBay]
+      ? Object.keys(cBayTier[currentBay]).length
+      : 0;
+    return maxHeight - currentBayHeight;
+  };
+
+  const [bayDesign, setBayDesign] = useState<any>([]);
+  const [allBayDataGC, setAllBayDataGC] = useState<
+    Omit<SavedDataGC, "poDischarge">[]
+  >(
+    bayDesign.map((item: SavedDataGC) => ({
+      ...item,
+      poDischarge: item.poDischarge ?? "",
+    }))
+  );
+
+  const getBayDesign = async () => {
+    if (!shipData?.shipCD) return;
+    const res = await getBayDesignByShipCD(shipData.shipCD);
+    setBayDesign(res.data.data);
+    const response = await getShipDesign(shipData?.shipCD || "");
+    setDataBay(response.data);
+    const searchFilter: any = [];
+    if (shipData.shipCD)
+      searchFilter.push({
+        key: "shipCD",
+        type: FilterOperationType.Contains,
+        value: shipData.shipCD,
+      });
+    if (shipData.shipYear)
+      searchFilter.push({
+        key: "shipYear",
+        type: FilterOperationType.Contains,
+        value: shipData.shipYear,
+      });
+    if (shipData.shipVoy)
+      searchFilter.push({
+        key: "shipVoy",
+        type: FilterOperationType.Contains,
+        value: shipData.shipVoy,
+      });
+    const resGC = await getGCWORKDo(searchFilter);
+
+    setGC_WORK(resGC.data.data);
+    setAllBayDataGC(
+      res.data.data.map((item: SavedDataGC) => ({
+        ...item,
+        poDischarge: item.poDischarge ?? "",
+      }))
+    );
+  };
+
+  useEffect(() => {
+    getBayDesign();
+  }, [shipData?.shipCD, shipData?.shipVoy, shipData?.shipYear]);
+
+  useEffect(() => {
+    const cBay: SavedData[] = bayDesign;
+    const processedData = getProcessedBayData(cBay);
+    setCBayRow(processedData.tempCBayRow);
+    setCBayTier(processedData.tempCBayTier);
+    setCBayHamRow(processedData.tempCBayHamRow);
+    setCBayHamTier(processedData.tempCBayHamTier);
+  }, [bayDesign]);
+
+  const [selectedDivsMap, setSelectedDivsMap] = useState<{
+    [bay: string]: Set<string>;
+  }>({});
+  const [blockedDivsMap, setBlockedDivsMap] = useState<{
+    [bay: string]: Set<string>;
+  }>({});
+  const [dangeredDivsMap, setDangeredDivsMap] = useState<{
+    [bay: string]: Set<string>;
+  }>({});
+  const [highedDivsMap, setHighedDivsMap] = useState<{
+    [bay: string]: Set<string>;
+  }>({});
+  const [snowedDivsMap, setSnowedDivsMap] = useState<{
+    [bay: string]: Set<string>;
+  }>({});
+
+  useEffect(() => {
+    const allBayData: SavedData[] = bayDesign;
+    const uniqueBays = Array.from(new Set(allBayData.map((item) => item.cBay)));
+    const bayOrderMap = dataBay.reduce((acc, { bayAmount }, index) => {
+      acc[bayAmount] = index;
+      return acc;
+    }, {} as { [key: string]: number });
+
+    const sortedOddBays = uniqueBays
+      .filter((bay) => parseInt(bay) % 2 !== 0)
+      .sort(
+        (a, b) => (bayOrderMap[a] ?? Infinity) - (bayOrderMap[b] ?? Infinity)
+      );
+    setSelectedBay(sortedOddBays);
+
+    const tempSelectedDivsMap: { [bay: string]: Set<string> } = {};
+    const tempBlockedDivsMap: { [bay: string]: Set<string> } = {};
+    const tempDangeredDivsMap: { [bay: string]: Set<string> } = {};
+    const tempHighedDivsMap: { [bay: string]: Set<string> } = {};
+    const tempSnowedDivsMap: { [bay: string]: Set<string> } = {};
+
+    allBayData.forEach((data) => {
+      const { cBay, cLoai, position, cCntDg, cCntHc, cntRf } = data;
+
+      if (!tempSelectedDivsMap[cBay]) tempSelectedDivsMap[cBay] = new Set();
+      if (!tempBlockedDivsMap[cBay]) tempBlockedDivsMap[cBay] = new Set();
+      if (!tempDangeredDivsMap[cBay]) tempDangeredDivsMap[cBay] = new Set();
+      if (!tempHighedDivsMap[cBay]) tempHighedDivsMap[cBay] = new Set();
+      if (!tempSnowedDivsMap[cBay]) tempSnowedDivsMap[cBay] = new Set();
+
+      if (cLoai === DECK || cLoai === HOLD || cLoai === COVER) {
+        tempSelectedDivsMap[cBay].add(position);
+      }
+      if (cLoai === "block") {
+        tempBlockedDivsMap[cBay].add(position);
+      }
+      if (cCntDg) {
+        tempDangeredDivsMap[cBay].add(position);
+      }
+      if (cCntHc) {
+        tempHighedDivsMap[cBay].add(position);
+      }
+      if (cntRf) {
+        tempSnowedDivsMap[cBay].add(position);
+      }
+    });
+
+    setSelectedDivsMap(tempSelectedDivsMap);
+    setBlockedDivsMap(tempBlockedDivsMap);
+    setDangeredDivsMap(tempDangeredDivsMap);
+    setHighedDivsMap(tempHighedDivsMap);
+    setSnowedDivsMap(tempSnowedDivsMap);
+  }, [dataBay, COVER, DECK, HOLD, bayDesign]);
+
+  const bayToDisplay = useMemo(() => {
+    if (selectedBayToDisplay) {
+      return selectedBay.includes(selectedBayToDisplay)
+        ? [selectedBayToDisplay]
+        : [];
+    }
+    return selectedBay;
+  }, [selectedBay, selectedBayToDisplay]);
+
+  const [matchingItems, setMatchingItems] = useState<SavedDataGC[]>([]);
+  const [container20, setContainer20] = useState<SavedDataGC[]>([]);
+  const [container40, setContainer40] = useState<SavedDataGC[]>([]);
+
+  useEffect(() => {
+    const foundItems = GC_WORK.map(
+      ({
+        id,
+        cVBay,
+        cVRow,
+        cVTier,
+        poDischarge,
+        cntrNo,
+        cntrSeq,
+        isoSztp,
+        cargoType,
+        status,
+        oprCD,
+        nTlCnt,
+        class: className,
+        unno,
+      }) => {
+        const matchedData = allBayDataGC.find(
+          (item) =>
+            item.cBay === cVBay && item.cRow === cVRow && item.cTier === cVTier
+        );
+        return matchedData
+          ? ({
+              ...matchedData,
+              id: id ?? null,
+              poDischarge: poDischarge ?? "",
+              class: className ?? null,
+              unno: unno ?? "",
+              cmdWeight: "26.6",
+              contCondition: "A",
+              cntrNo: cntrNo ?? null,
+              cntrSeq: cntrSeq ?? 0,
+              isoSztp: isoSztp ?? null,
+              cargoType: cargoType ?? null,
+              status: status ?? null,
+              oprCD: oprCD ?? "SVM",
+              nTlCnt: nTlCnt ?? null,
+            } as SavedDataGC)
+          : null;
+      }
+    ).filter((item): item is SavedDataGC => item !== null);
+    setMatchingItems(foundItems);
+  }, [allBayDataGC]);
+
+  useEffect(() => {
+    const container20Items = matchingItems.filter((item) =>
+      selectedBay.includes(item.cBay)
+    );
+    const container40Items = matchingItems.filter(
+      (item) => !selectedBay.includes(item.cBay)
+    );
+    setContainer20(container20Items);
+    setContainer40(container40Items);
+  }, [matchingItems, selectedBay]);
+
+  const [container40IncrementedData, setContainer40IncrementedData] = useState<
+    SavedDataGC[]
+  >([]);
+  const [container40DecrementedData, setContainer40DecrementedData] = useState<
+    SavedDataGC[]
+  >([]);
+
+  useEffect(() => {
+    const incrementedData: SavedDataGC[] = container40
+      .map((item) => {
+        const incrementedBay = (parseInt(item.cBay) + 1).toString();
+        const matchedItem = allBayDataGC.find(
+          (data) =>
+            parseInt(data.cBay) === parseInt(incrementedBay) &&
+            data.cRow === item.cRow &&
+            data.cTier === item.cTier
+        );
+        return matchedItem
+          ? {
+              ...matchedItem,
+              id: item.id,
+              iCnt45: item.iCnt45,
+              iCntDg: item.iCntDg,
+              iCntHc: item.iCntHc,
+              iCntRf: item.iCntRf,
+              cmdWeight: item.cmdWeight,
+              contCondition: item.contCondition,
+              oprCD: item.oprCD,
+              weight: item.weight,
+              class: item.class,
+              unno: item.unno,
+              poDischarge: item.poDischarge,
+              cntrNo: item.cntrNo,
+              cntrSeq: item.cntrSeq,
+              isoSztp: item.isoSztp,
+              nTlCnt: item.nTlCnt,
+              cargoType: item.cargoType,
+              status: item.status,
+            }
+          : null;
+      })
+      .filter((item) => item !== null) as SavedDataGC[];
+
+    if (
+      JSON.stringify(incrementedData) !==
+      JSON.stringify(container40IncrementedData)
+    ) {
+      setContainer40IncrementedData(incrementedData);
+    }
+  }, [container40, allBayDataGC, container40IncrementedData]);
+
+  useEffect(() => {
+    const decrementedData: SavedDataGC[] = container40
+      .map((item) => {
+        const decrementedBay = (parseInt(item.cBay) - 1).toString();
+        const matchedItem = allBayDataGC.find(
+          (data) =>
+            parseInt(data.cBay) === parseInt(decrementedBay) &&
+            data.cRow === item.cRow &&
+            data.cTier === item.cTier
+        );
+        return matchedItem
+          ? {
+              ...matchedItem,
+              id: item.id,
+              iCnt45: item.iCnt45,
+              iCntDg: item.iCntDg,
+              iCntHc: item.iCntHc,
+              iCntRf: item.iCntRf,
+              cmdWeight: item.cmdWeight,
+              contCondition: item.contCondition,
+              oprCD: item.oprCD,
+              weight: item.weight,
+              class: item.class,
+              unno: item.unno,
+              poDischarge: item.poDischarge,
+              cntrNo: item.cntrNo,
+              cntrSeq: item.cntrSeq,
+              isoSztp: item.isoSztp,
+              nTlCnt: item.nTlCnt,
+              cargoType: item.cargoType,
+              status: item.status,
+            }
+          : null;
+      })
+      .filter((item) => item !== null) as SavedDataGC[];
+
+    if (
+      JSON.stringify(decrementedData) !==
+      JSON.stringify(container40DecrementedData)
+    ) {
+      setContainer40DecrementedData(decrementedData);
+    }
+  }, [container40, allBayDataGC, container40DecrementedData]);
+
+  const updateReduxState = useCallback(() => {
+    dispatch(saveContainer20(container20));
+    dispatch(saveContainer40(container40));
+    dispatch(saveContainer40IncrementedData(container40IncrementedData));
+    dispatch(saveContainer40DecrementedData(container40DecrementedData));
+  }, [
+    container20,
+    container40,
+    container40IncrementedData,
+    container40DecrementedData,
+    dispatch,
+  ]);
+  // console.log("container20", container20);
+  // console.log("container40", container40);
+
+  useEffect(() => {
+    updateReduxState();
+  }, [updateReduxState]);
+
+  if (!selectedBayToDisplay) {
+    return (
+      <div className="print-container empty-state">
+        <p>No data available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="print-container">
+      <div className="print-container-bay">
+        {bayToDisplay.map((currBay) => (
+          <div key={currBay} className="section__bay">
+            <div className="modal-content-container  no-copy">
+              <div className="boogn-mainn">
+                {/* <div className="boong-title">D</div> */}
+                <div className="row-boong-main">
+                  <div
+                    className="row-boong"
+                    style={{
+                      marginBottom: `${
+                        28 * 1.5 * getRowHeightDifference(currBay)
+                      }px`,
+                    }}
+                  >
+                    {cBayRow[currBay] &&
+                      Object.entries(cBayRow[currBay]).map(
+                        ([rowIndex, value]) => (
+                          <div key={rowIndex} className="row-item">
+                            {value}
+                          </div>
+                        )
+                      )}
+                  </div>
+                  <div className="tier-boong-main">
+                    <div className="modal-grid-horizontal">
+                      {Array.from({ length: data.row }).map((_, rowIndex) => {
+                        const tierHasSelectedOrBlockedCells = Array.from({
+                          length: data.tier,
+                        }).some((_, tierIndex) => {
+                          const key = `${DECK}-${tierIndex}-${rowIndex}`;
+                          return (
+                            selectedDivsMap[currBay]?.has(key) ||
+                            blockedDivsMap[currBay]?.has(key) ||
+                            dangeredDivsMap[currBay]?.has(key) ||
+                            highedDivsMap[currBay]?.has(key) ||
+                            snowedDivsMap[currBay]?.has(key)
+                          );
+                        });
+
+                        if (!tierHasSelectedOrBlockedCells) return null;
+
+                        return (
+                          <div
+                            className="modal-row"
+                            key={`boong-tier-${rowIndex}`}
+                          >
+                            {Array.from({ length: data.tier }).map(
+                              (_, tierIndex) => {
+                                const key = `${DECK}-${tierIndex}-${rowIndex}`;
+                                const isSelected =
+                                  selectedDivsMap[currBay]?.has(key);
+                                const isBlocked =
+                                  blockedDivsMap[currBay]?.has(key);
+                                const isDanger =
+                                  dangeredDivsMap[currBay]?.has(key);
+                                const isHigh = highedDivsMap[currBay]?.has(key);
+                                const isSnow = snowedDivsMap[currBay]?.has(key);
+
+                                let displayText = null;
+                                if (isBlocked) displayText = "";
+                                else if (isDanger) displayText = "";
+                                else if (isHigh) displayText = "";
+                                else if (isSnow) displayText = "";
+                                else if (isSelected) displayText = "";
+
+                                const rowHasSelectedOrBlockedOrOtherCells =
+                                  Array.from({
+                                    length: data.row,
+                                  }).some((_, rowIndex) => {
+                                    const key = `${DECK}-${tierIndex}-${rowIndex}`;
+                                    return (
+                                      selectedDivsMap[currBay]?.has(key) ||
+                                      blockedDivsMap[currBay]?.has(key) ||
+                                      dangeredDivsMap[currBay]?.has(key) ||
+                                      highedDivsMap[currBay]?.has(key) ||
+                                      snowedDivsMap[currBay]?.has(key)
+                                    );
+                                  });
+
+                                if (!rowHasSelectedOrBlockedOrOtherCells)
+                                  return null;
+
+                                return (
+                                  <div
+                                    key={key}
+                                    style={{
+                                      backgroundColor: getBackgroundColor(
+                                        currBay,
+                                        key,
+                                        container20,
+                                        container40IncrementedData,
+                                        container40DecrementedData,
+                                        blockData
+                                      ),
+                                      WebkitPrintColorAdjust: "exact",
+                                      printColorAdjust: "exact",
+                                      colorAdjust: "exact",
+                                    }}
+                                    className={`modal-cell ${
+                                      isBlocked
+                                        ? "blocked"
+                                        : isDanger
+                                        ? "danger"
+                                        : isHigh
+                                        ? "high"
+                                        : isSnow
+                                        ? "snow"
+                                        : isSelected
+                                        ? "selected"
+                                        : "unselected"
+                                    }`}
+                                  >
+                                    {displayText}
+                                    <div
+                                      style={{
+                                        position: "relative",
+                                        width: "100%",
+                                        overflow: "hidden",
+                                        height: "100%",
+                                      }}
+                                    >
+                                      {container20.some(
+                                        (item) =>
+                                          item.cBay === currBay &&
+                                          item.position === key
+                                      ) ? (
+                                        container20.map(
+                                          (item) =>
+                                            item.cBay === currBay &&
+                                            item.position === key && (
+                                              <React.Fragment
+                                                key={`${
+                                                  item.id || item.cntrNo
+                                                }-${key}`}
+                                              >
+                                                <div
+                                                  style={{
+                                                    position: "absolute",
+                                                    left: "-8px",
+                                                    top: "0",
+                                                    borderRight:
+                                                      "1px solid #4c6c8b",
+                                                    borderBottom:
+                                                      "1px solid #4c6c8b",
+                                                    backgroundColor:
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      ),
+                                                    WebkitPrintColorAdjust:
+                                                      "exact",
+                                                    printColorAdjust: "exact",
+                                                    colorAdjust: "exact",
+                                                    width: "99%",
+                                                    padding: "0.2em 0.1em",
+                                                    display: "inline-block",
+                                                    transform: "skew(-30deg)",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    paddingLeft: "12px",
+                                                    zIndex: 1,
+                                                    boxShadow:
+                                                      "0 2px 4px rgba(0,0,0,0.2)", // Adding box shadow for depth
+                                                  }}
+                                                >
+                                                  <span
+                                                    style={{
+                                                      display: "inline-block",
+                                                      transform:
+                                                        "skew(30deg)" /* Counter-skew to make text straight */,
+                                                      transformOrigin:
+                                                        "left center",
+                                                      color: getContrastColor(
+                                                        enhanceBackgroundColor(
+                                                          getBackgroundColor(
+                                                            currBay,
+                                                            key,
+                                                            container20,
+                                                            container40IncrementedData,
+                                                            container40DecrementedData,
+                                                            blockData
+                                                          )
+                                                        )
+                                                      ),
+                                                    }}
+                                                  >
+                                                    {item.cntrNo}
+                                                  </span>
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "40px",
+                                                    right: "50px",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.status}
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "40px",
+                                                    right: "23px",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.contCondition
+                                                    ? `(${item.contCondition})`
+                                                    : "(-)"}
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "40px",
+                                                    left: "2px",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.oprCD}
+                                                </div>
+
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "15px",
+                                                    left: "85px",
+                                                    fontSize: "20px",
+                                                    zIndex: 1,
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.cmdWeight}
+                                                </div>
+
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    top: "70px",
+                                                    left: "2px",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.poDischarge}
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "40px",
+                                                    left: "65px",
+                                                    fontSize: "20px",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.isoSztp}
+                                                </div>
+                                              </React.Fragment>
+                                            )
+                                        )
+                                      ) : container40IncrementedData.some(
+                                          (item) =>
+                                            item.cBay === currBay &&
+                                            item.position === key
+                                        ) ? (
+                                        container40IncrementedData.map(
+                                          (item) =>
+                                            item.cBay === currBay &&
+                                            item.position === key && (
+                                              <React.Fragment
+                                                key={`${
+                                                  item.id || item.cntrNo
+                                                }-${key}-inc`}
+                                              >
+                                                <div
+                                                  style={{
+                                                    position: "absolute",
+                                                    left: "-8px",
+                                                    top: "0",
+                                                    borderRight:
+                                                      "1px solid #4c6c8b",
+                                                    borderBottom:
+                                                      "1px solid #4c6c8b",
+                                                    backgroundColor:
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      ),
+                                                    WebkitPrintColorAdjust:
+                                                      "exact",
+                                                    printColorAdjust: "exact",
+                                                    colorAdjust: "exact",
+                                                    width: "99%",
+                                                    padding: "0.2em 0.1em",
+                                                    display: "inline-block",
+                                                    transform: "skew(-30deg)",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    paddingLeft: "12px",
+                                                    zIndex: 1,
+                                                    boxShadow:
+                                                      "0 2px 4px rgba(0,0,0,0.2)", // Adding box shadow for depth
+                                                  }}
+                                                >
+                                                  <span
+                                                    style={{
+                                                      display: "inline-block",
+                                                      transform:
+                                                        "skew(30deg)" /* Counter-skew to make text straight */,
+                                                      transformOrigin:
+                                                        "left center",
+                                                      color: getContrastColor(
+                                                        enhanceBackgroundColor(
+                                                          getBackgroundColor(
+                                                            currBay,
+                                                            key,
+                                                            container20,
+                                                            container40IncrementedData,
+                                                            container40DecrementedData,
+                                                            blockData
+                                                          )
+                                                        )
+                                                      ),
+                                                    }}
+                                                  >
+                                                    {item.cntrNo}
+                                                  </span>
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "40px",
+                                                    right: "50px",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.status}
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "40px",
+                                                    right: "23px",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.contCondition
+                                                    ? `(${item.contCondition})`
+                                                    : "(-)"}
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "40px",
+                                                    left: "2px",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.oprCD}
+                                                </div>
+
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "15px",
+                                                    left: "85px",
+                                                    fontSize: "20px",
+                                                    zIndex: 1,
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.cmdWeight}
+                                                </div>
+
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    top: "70px",
+                                                    left: "2px",
+                                                    fontSize: "20px",
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.poDischarge}
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    color: getContrastColor(
+                                                      enhanceBackgroundColor(
+                                                        getBackgroundColor(
+                                                          currBay,
+                                                          key,
+                                                          container20,
+                                                          container40IncrementedData,
+                                                          container40DecrementedData,
+                                                          blockData
+                                                        )
+                                                      )
+                                                    ),
+                                                    position: "absolute",
+                                                    bottom: "40px",
+                                                    left: "65px",
+                                                    fontSize: "20px",
+                                                    transformOrigin:
+                                                      "left center",
+                                                  }}
+                                                >
+                                                  {item.isoSztp}
+                                                </div>
+                                              </React.Fragment>
+                                            )
+                                        )
+                                      ) : container40DecrementedData.some(
+                                          (item) =>
+                                            item.cBay === currBay &&
+                                            item.position === key
+                                        ) ? (
+                                        <div
+                                          style={{
+                                            position: "relative",
+                                            width: "100%",
+                                            height: "100%",
+                                          }}
+                                        >
+                                          {/* Đường chéo 1 */}
+                                          <div
+                                            className="diagonal-line diagonal-line-1"
+                                            style={{
+                                              position: "absolute",
+                                              width: "215px",
+                                              height: "2px",
+                                              backgroundColor: "gray",
+                                              transform: "rotate(29deg)",
+                                              top: "0",
+                                              left: "0",
+                                              transformOrigin: "left center",
+                                            }}
+                                          ></div>
+                                          {/* Đường chéo 2 */}
+                                          <div
+                                            className="diagonal-line diagonal-line-2"
+                                            style={{
+                                              position: "absolute",
+                                              width: "215px",
+                                              height: "2px",
+                                              backgroundColor: "gray",
+                                              transform: "rotate(-29deg)",
+                                              bottom: "0",
+                                              left: "0",
+                                              transformOrigin: "left center",
+                                            }}
+                                          ></div>
+                                        </div>
+                                      ) : null}
+                                    </div>
+                                  </div>
+                                );
+                              }
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="tier-boong">
+                      {cBayTier[currBay] &&
+                        Object.entries(cBayTier[currBay]).map(
+                          ([rowIndex, value]) => (
+                            <div key={rowIndex} className="tier-item">
+                              {value}
+                            </div>
+                          )
+                        )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="modal-grid-horizontal nap__ham">
+                {Array.from({ length: dataNap.rowNap }).map((_, rowIndex) => {
+                  const rowHasSelectedOrBlockedCells = Array.from({
+                    length: dataNap.tierNap,
+                  }).some((_, tierIndex) => {
+                    const key = `${COVER}-${tierIndex}-${rowIndex}`;
+                    return (
+                      selectedDivsMap[currBay]?.has(key) ||
+                      blockedDivsMap[currBay]?.has(key)
+                    );
+                  });
+
+                  return rowHasSelectedOrBlockedCells ? (
+                    <div
+                      className="modal-column"
+                      key={`${COVER}-row-${rowIndex}`}
+                    >
+                      {Array.from({ length: dataNap.tierNap }).map(
+                        (_, tierIndex) => {
+                          const key = `${COVER}-${tierIndex}-${rowIndex}`;
+                          return (
+                            <div
+                              key={key}
+                              className={`modal-cell_nap ${
+                                selectedDivsMap[currBay]?.has(key)
+                                  ? "selected"
+                                  : "unselected"
+                              }`}
+                            ></div>
+                          );
+                        }
+                      )}
+                    </div>
+                  ) : null;
+                })}
+              </div>
+
+              <div className="tier-ham-main">
+                {/* <div className="ham_title">H</div> */}
+                <div className="row-ham-main">
+                  <div className="modal-grid-horizontal">
+                    {Array.from({ length: data.row }).map((_, rowIndex) => {
+                      const rowHasSelectedOrBlockedCells = Array.from({
+                        length: data.tier,
+                      }).some((_, tierIndex) => {
+                        const key = `${DECK}-${tierIndex}-${rowIndex}`;
+                        return (
+                          selectedDivsMap[currBay]?.has(key) ||
+                          blockedDivsMap[currBay]?.has(key) ||
+                          dangeredDivsMap[currBay]?.has(key) ||
+                          highedDivsMap[currBay]?.has(key) ||
+                          snowedDivsMap[currBay]?.has(key)
+                        );
+                      });
+
+                      return rowHasSelectedOrBlockedCells ? (
+                        <div
+                          className="modal-column"
+                          key={`ham-row-${rowIndex}`}
+                        >
+                          {Array.from({
+                            length:
+                              dataBay.find((b) => b.bayAmount === currBay)
+                                ?.maxHoldTier || 0,
+                          }).map((_, tierIndex) => {
+                            const key = `${HOLD}-${tierIndex}-${rowIndex}`;
+                            const isSelected =
+                              selectedDivsMap[currBay]?.has(key);
+                            const isBlocked = blockedDivsMap[currBay]?.has(key);
+                            const isDanger = dangeredDivsMap[currBay]?.has(key);
+                            const isHigh = highedDivsMap[currBay]?.has(key);
+                            const isSnow = snowedDivsMap[currBay]?.has(key);
+
+                            let displayText = "";
+                            if (isBlocked) displayText = "";
+                            else if (isDanger) displayText = "";
+                            else if (isHigh) displayText = "";
+                            else if (isSnow) displayText = "";
+                            else if (isSelected) displayText = "";
+
+                            return (
+                              <div
+                                key={key}
+                                style={{
+                                  backgroundColor: getBackgroundColor(
+                                    currBay,
+                                    key,
+                                    container20,
+                                    container40IncrementedData,
+                                    container40DecrementedData,
+                                    blockData
+                                  ),
+                                  WebkitPrintColorAdjust: "exact",
+                                  printColorAdjust: "exact",
+                                  colorAdjust: "exact",
+                                }}
+                                className={`modal-cell ${
+                                  isBlocked
+                                    ? "blocked"
+                                    : isDanger
+                                    ? "danger"
+                                    : isHigh
+                                    ? "high"
+                                    : isSnow
+                                    ? "snow"
+                                    : isSelected
+                                    ? "selected"
+                                    : "unselected"
+                                }`}
+                              >
+                                {displayText}
+                                <div
+                                  style={{
+                                    position: "relative",
+                                    width: "100%",
+                                    height: "100%",
+                                  }}
+                                >
+                                  {container20.some(
+                                    (item) =>
+                                      item.cBay === currBay &&
+                                      item.position === key
+                                  ) ? (
+                                    container20.map(
+                                      (item) =>
+                                        item.cBay === currBay &&
+                                        item.position === key && (
+                                          <React.Fragment
+                                            key={`${
+                                              item.id || item.cntrNo
+                                            }-${key}`}
+                                          >
+                                            <div
+                                              style={{
+                                                position: "absolute",
+                                                left: "-8px",
+                                                top: "0",
+                                                borderRight:
+                                                  "1px solid #4c6c8b",
+                                                borderBottom:
+                                                  "1px solid #4c6c8b",
+                                                backgroundColor:
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  ),
+                                                WebkitPrintColorAdjust: "exact",
+                                                printColorAdjust: "exact",
+                                                colorAdjust: "exact",
+                                                width: "99%",
+                                                padding: "0.2em 0.1em",
+                                                display: "inline-block",
+                                                transform: "skew(-30deg)",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                paddingLeft: "12px",
+                                                zIndex: 1,
+                                                boxShadow:
+                                                  "0 2px 4px rgba(0,0,0,0.2)", // Adding box shadow for depth
+                                              }}
+                                            >
+                                              <span
+                                                style={{
+                                                  display: "inline-block",
+                                                  transform:
+                                                    "skew(30deg)" /* Counter-skew to make text straight */,
+                                                  transformOrigin:
+                                                    "left center",
+                                                  color: getContrastColor(
+                                                    enhanceBackgroundColor(
+                                                      getBackgroundColor(
+                                                        currBay,
+                                                        key,
+                                                        container20,
+                                                        container40IncrementedData,
+                                                        container40DecrementedData,
+                                                        blockData
+                                                      )
+                                                    )
+                                                  ),
+                                                }}
+                                              >
+                                                {item.cntrNo}
+                                              </span>
+                                            </div>
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "40px",
+                                                right: "50px",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.status}
+                                            </div>
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "40px",
+                                                right: "23px",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.contCondition
+                                                ? `(${item.contCondition})`
+                                                : "(-)"}
+                                            </div>
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "40px",
+                                                left: "2px",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.oprCD}
+                                            </div>
+
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "15px",
+                                                left: "85px",
+                                                fontSize: "20px",
+                                                zIndex: 1,
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.cmdWeight}
+                                            </div>
+
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                top: "70px",
+                                                left: "2px",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.poDischarge}
+                                            </div>
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "40px",
+                                                left: "65px",
+                                                fontSize: "20px",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.isoSztp}
+                                            </div>
+                                          </React.Fragment>
+                                        )
+                                    )
+                                  ) : container40IncrementedData.some(
+                                      (item) =>
+                                        item.cBay === currBay &&
+                                        item.position === key
+                                    ) ? (
+                                    container40IncrementedData.map(
+                                      (item) =>
+                                        item.cBay === currBay &&
+                                        item.position === key && (
+                                          <React.Fragment
+                                            key={`${
+                                              item.id || item.cntrNo
+                                            }-${key}-inc`}
+                                          >
+                                            <div
+                                              style={{
+                                                position: "absolute",
+                                                left: "-8px",
+                                                top: "0",
+                                                borderRight:
+                                                  "1px solid #4c6c8b",
+                                                borderBottom:
+                                                  "1px solid #4c6c8b",
+                                                backgroundColor:
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  ),
+                                                WebkitPrintColorAdjust: "exact",
+                                                printColorAdjust: "exact",
+                                                colorAdjust: "exact",
+                                                width: "99%",
+                                                padding: "0.2em 0.1em",
+                                                display: "inline-block",
+                                                transform: "skew(-30deg)",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                paddingLeft: "12px",
+                                                zIndex: 1,
+                                                boxShadow:
+                                                  "0 2px 4px rgba(0,0,0,0.2)", // Adding box shadow for depth
+                                              }}
+                                            >
+                                              <span
+                                                style={{
+                                                  display: "inline-block",
+                                                  transform:
+                                                    "skew(30deg)" /* Counter-skew to make text straight */,
+                                                  transformOrigin:
+                                                    "left center",
+                                                  color: getContrastColor(
+                                                    enhanceBackgroundColor(
+                                                      getBackgroundColor(
+                                                        currBay,
+                                                        key,
+                                                        container20,
+                                                        container40IncrementedData,
+                                                        container40DecrementedData,
+                                                        blockData
+                                                      )
+                                                    )
+                                                  ),
+                                                }}
+                                              >
+                                                {item.cntrNo}
+                                              </span>
+                                            </div>
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "40px",
+                                                right: "50px",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.status}
+                                            </div>
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "40px",
+                                                right: "23px",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.contCondition
+                                                ? `(${item.contCondition})`
+                                                : "(-)"}
+                                            </div>
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "40px",
+                                                left: "2px",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.oprCD}
+                                            </div>
+
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "15px",
+                                                left: "85px",
+                                                fontSize: "20px",
+                                                zIndex: 1,
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.cmdWeight}
+                                            </div>
+
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                top: "70px",
+                                                left: "2px",
+                                                fontSize: "20px",
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.poDischarge}
+                                            </div>
+                                            <div
+                                              style={{
+                                                color: getContrastColor(
+                                                  enhanceBackgroundColor(
+                                                    getBackgroundColor(
+                                                      currBay,
+                                                      key,
+                                                      container20,
+                                                      container40IncrementedData,
+                                                      container40DecrementedData,
+                                                      blockData
+                                                    )
+                                                  )
+                                                ),
+                                                position: "absolute",
+                                                bottom: "40px",
+                                                left: "65px",
+                                                fontSize: "20px",
+                                                transformOrigin: "left center",
+                                              }}
+                                            >
+                                              {item.isoSztp}
+                                            </div>
+                                          </React.Fragment>
+                                        )
+                                    )
+                                  ) : container40DecrementedData.some(
+                                      (item) =>
+                                        item.cBay === currBay &&
+                                        item.position === key
+                                    ) ? (
+                                    <div
+                                      style={{
+                                        position: "relative",
+                                        width: "100%",
+                                        height: "100%",
+                                      }}
+                                    >
+                                      {/* Đường chéo 1 */}
+                                      <div
+                                        className="diagonal-line diagonal-line-1"
+                                        style={{
+                                          position: "absolute",
+                                          width: "215px",
+                                          height: "2px",
+                                          backgroundColor: "gray",
+                                          transform: "rotate(29deg)",
+                                          top: "0",
+                                          left: "0",
+                                          transformOrigin: "left center",
+                                        }}
+                                      ></div>
+                                      {/* Đường chéo 2 */}
+                                      <div
+                                        className="diagonal-line diagonal-line-2"
+                                        style={{
+                                          position: "absolute",
+                                          width: "215px",
+                                          height: "2px",
+                                          backgroundColor: "gray",
+                                          transform: "rotate(-29deg)",
+                                          bottom: "0",
+                                          left: "0",
+                                          transformOrigin: "left center",
+                                        }}
+                                      ></div>
+                                    </div>
+                                  ) : null}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : null;
+                    })}
+                  </div>
+                  <div className="row-ham">
+                    {cBayHamRow[currBay] &&
+                      Object.entries(cBayHamRow[currBay]).map(
+                        ([rowIndex, value]) => (
+                          <div key={rowIndex} className="row-item">
+                            {value}
+                          </div>
+                        )
+                      )}
+                  </div>
+                </div>
+
+                <div className="tier-ham">
+                  {cBayHamTier[currBay] &&
+                    Object.entries(cBayHamTier[currBay]).map(
+                      ([rowIndex, value]) => (
+                        <div key={rowIndex} className="tier-item">
+                          {value}
+                        </div>
+                      )
+                    )}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default BayDetail;

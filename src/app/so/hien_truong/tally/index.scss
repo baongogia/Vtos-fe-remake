@@ -880,3 +880,371 @@ $section-header-bg: linear-gradient(
     height: 150px;
   }
 }
+
+/* Container Cards Styles */
+.tally-container-list {
+  padding: 10px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.tally-container-card {
+  margin-bottom: 12px;
+  position: relative;
+  border-radius: 6px;
+  border-left: 4px solid #1890ff;
+  background: linear-gradient(to right, #f0f9ff, #e6f7ff);
+  padding-top: 10px; // Add padding for badges at top
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .badge {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 3px;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.15);
+    z-index: 2;
+
+    // Pseudo element to create appearance of being stuck on with a pin/tack
+    &::before {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #f5f5f5;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: inset 0px 0px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    &.status-badge,
+    &.job-type-badge {
+      transition: all 0.3s ease;
+
+      &:hover {
+        animation: badgeSpin 0.8s ease-in-out;
+        transform-origin: center;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+      }
+    }
+  }
+
+  .status-badge {
+    top: 5px;
+    left: 5px;
+    padding: 2px 6px;
+    background-color: #52c41a;
+    color: white;
+
+    &::before {
+      top: -2px;
+      right: -2px;
+    }
+  }
+
+  .job-type-badge {
+    bottom: -5px;
+    right: -5px;
+    padding: 2px 6px;
+    background-color: #faad14;
+    color: white;
+
+    &::before {
+      top: -2px;
+      right: -2px;
+    }
+  }
+
+  .sequence-badges {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    z-index: 2;
+  }
+
+  .sequence-badge {
+    background: linear-gradient(135deg, #e6f7ff, #bae7ff);
+    border: 1px solid #91d5ff;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #0050b3;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    position: relative;
+
+    &::before {
+      top: -2px;
+      right: -2px;
+      width: 6px;
+      height: 6px;
+    }
+
+    .seq-item {
+      display: flex;
+      align-items: center;
+      font-size: 10px;
+
+      &:first-child {
+        margin-bottom: 2px;
+        padding-bottom: 2px;
+        border-bottom: 1px dashed rgba(24, 144, 255, 0.4);
+      }
+
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        margin-right: 3px;
+      }
+
+      &.cntr::before {
+        background-color: #1890ff;
+      }
+
+      &.hatch::before {
+        background-color: #722ed1;
+      }
+    }
+  }
+
+  .container-card-content {
+    display: flex;
+    // padding: 5px;
+    // margin-top: 10px;
+  }
+
+  .container-number {
+    flex: 0 0 120px; // Make this narrower
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 5px;
+    border-right: 2px solid #91d5ff;
+    background: linear-gradient(
+      to bottom,
+      rgba(230, 247, 255, 0.9),
+      rgba(207, 236, 255, 0.9)
+    );
+    border-radius: 4px;
+
+    .prefix {
+      font-size: 22px; // Slightly smaller
+      font-weight: 800;
+      color: #0050b3;
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
+
+    .suffix {
+      font-size: 16px; // Slightly smaller
+      font-weight: 600;
+      color: #1890ff;
+      letter-spacing: 1px;
+    }
+  }
+
+  .container-details {
+    flex: 1;
+    padding: 0 8px;
+    background: rgba(240, 249, 255, 0.5);
+    border-radius: 4px;
+    margin-left: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    .detail-row {
+      display: flex;
+      padding: 3px 0;
+
+      &:first-child {
+        border-bottom: 1px dashed rgba(24, 144, 255, 0.2);
+        padding-bottom: 4px;
+        margin-bottom: 4px;
+      }
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+
+      .detail-value {
+        font-size: 12px; // Make smaller
+        font-weight: 500;
+        color: #262626;
+        position: relative;
+        cursor: default;
+        background: rgba(230, 247, 255, 0.5);
+        padding: 2px 6px;
+        border-radius: 3px;
+        margin: 0 2px 2px 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 110px;
+
+        &::after {
+          content: "";
+          position: absolute;
+          right: -4px;
+          top: 50%;
+          transform: translateY(-50%);
+          height: 80%;
+          width: 2px;
+          background: linear-gradient(
+            to bottom,
+            rgba(24, 144, 255, 0.1),
+            rgba(24, 144, 255, 0.6),
+            rgba(24, 144, 255, 0.1)
+          );
+          border-radius: 1px;
+        }
+
+        &:last-child::after {
+          content: none;
+        }
+
+        &.emphasized {
+          font-weight: 600;
+          color: #0050b3;
+          background: rgba(207, 236, 255, 0.8);
+        }
+      }
+    }
+  }
+}
+
+// Responsive container cards for different screen sizes
+@media (max-width: 1199px) {
+  .tally-container-card {
+    .container-number {
+      flex: 0 0 100px;
+
+      .prefix {
+        font-size: 20px;
+      }
+
+      .suffix {
+        font-size: 14px;
+      }
+    }
+
+    .container-details {
+      .detail-value {
+        font-size: 11px;
+        padding: 2px 5px;
+        max-width: 90px;
+      }
+    }
+  }
+}
+
+@media (max-width: 991px) {
+  .tally-container-card {
+    .container-card-content {
+      flex-direction: column;
+    }
+
+    .container-number {
+      flex: 0 0 auto;
+      width: 100%;
+      border-right: none;
+      border-bottom: 2px solid #91d5ff;
+      margin-bottom: 8px;
+      flex-direction: row;
+      justify-content: center;
+      padding: 4px;
+
+      .prefix {
+        font-size: 18px;
+        margin-right: 5px;
+      }
+
+      .suffix {
+        font-size: 16px;
+      }
+    }
+
+    .container-details {
+      margin-left: 0;
+      margin-top: 5px;
+    }
+  }
+
+  .sequence-badges {
+    top: 5px !important;
+    right: 5px !important;
+  }
+
+  .job-type-badge {
+    bottom: -5px !important;
+    right: -5px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .tally-container-card {
+    .detail-row {
+      flex-direction: column;
+
+      &:first-child {
+        border-bottom: 1px solid rgba(24, 144, 255, 0.3);
+        padding-bottom: 6px;
+        margin-bottom: 6px;
+      }
+    }
+
+    .detail-item {
+      .detail-value {
+        max-width: none;
+        width: 100%;
+        margin-bottom: 4px;
+
+        &::after {
+          content: none;
+        }
+      }
+    }
+  }
+}
+
+// Tooltip styling for container details
+.container-tooltip {
+  max-width: 250px !important;
+
+  .ant-tooltip-inner {
+    background-color: #003a8c;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .ant-tooltip-arrow-content {
+    background-color: #003a8c;
+  }
+}
+
+// Add badge rotation animations
+@keyframes badgeSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}

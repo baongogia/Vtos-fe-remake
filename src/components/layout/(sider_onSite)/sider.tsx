@@ -7,15 +7,9 @@ import {
   AiOutlineSwap,
 } from "react-icons/ai";
 import { FiMap } from "react-icons/fi";
-import {
-  GiCargoShip,
-} from "react-icons/gi";
-import {
-  IoCubeOutline,
-} from "react-icons/io5";
-import {
-  RiExchangeLine,
-} from "react-icons/ri";
+import { GiCargoShip } from "react-icons/gi";
+import { IoCubeOutline } from "react-icons/io5";
+import { RiExchangeLine } from "react-icons/ri";
 import SiderComponents2 from "@/components/siderComponents/sider";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
@@ -57,7 +51,7 @@ export default function SiderSite() {
     che: {
       icon: <AiOutlineDatabase />,
       title: t("che"),
-    }, 
+    },
     empty_request: { icon: <IoCubeOutline />, title: t("empty_request") },
     gate: {
       icon: <RiExchangeLine />,
@@ -66,7 +60,7 @@ export default function SiderSite() {
     gate_survey: {
       icon: <AiOutlineSwap />,
       title: t("gate_survey"),
-    }, 
+    },
     tally: {
       icon: <GiCargoShip />,
       title: t("tally"),
@@ -74,7 +68,7 @@ export default function SiderSite() {
     truck: {
       icon: <AiOutlineBarChart />,
       title: t("truck"),
-    }, 
+    },
   };
   const groupMapping: GroupMapping = {
     hien_truong: {
@@ -104,7 +98,7 @@ export default function SiderSite() {
         style={{
           height: 500,
           zIndex: 2,
-          width: "calc(100vw)",
+          width: "calc(99.6vw)",
           backgroundColor: "rgba(0, 0, 0, 0.6)",
           background:
             "linear-gradient(to right,rgba(20, 56, 79, 0.76),rgba(4, 120, 140, 0.76))",

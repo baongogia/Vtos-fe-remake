@@ -7,10 +7,28 @@ import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Card, Col, Form, Modal, notification, Row, Table } from "antd";
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Modal,
+  notification,
+  Row,
+  Table,
+  Tooltip,
+} from "antd";
 import { useEffect, useState } from "react";
 import "./index.scss";
-import BayDetail from "@/app/ship/ke_hoach/ke_hoach_xep_container/BayDetail";
+import { dtoShipSchedule } from "@/model/ship/ship-schedule/shipSchedule";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "@/lib/store";
+import {
+  clearShipData,
+  updateShipData,
+} from "@/lib/store/slices/shipDataSlice";
+import BayDetail from "@/components/BayDetail";
+import { stubString } from "lodash";
 
 export default function Tally() {
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -18,21 +36,149 @@ export default function Tally() {
   const [selectedBay, setSelectedBay] = useState<any>(null);
 
   // State for selected items
-  const [selectedShip, setSelectedShip] = useState<any>(null);
+  const [selectedShip, setSelectedShip] = useState<dtoShipSchedule>();
   const [selectedWorkerTeam, setSelectedWorkerTeam] = useState<any>(null);
   const [selectedEquipment, setSelectedEquipment] = useState<any>(null);
 
   // Initialize form
   const [form] = Form.useForm();
 
+  const dispatch = useDispatch<AppDispatch>();
+
   const [api, contextHolder] = notification.useNotification();
 
-  const [ships, setShips] = useState([
-    { id: 1, name: "Tàu COSCO", code: "COS001", voyage: "V001" },
-    { id: 2, name: "Tàu MSC ANNA", code: "MSC002", voyage: "V002" },
-    { id: 3, name: "Tàu MAERSK", code: "MAE003", voyage: "V003" },
-    { id: 4, name: "Tàu CSCL GLOBE", code: "CSC004", voyage: "V004" },
-    { id: 5, name: "Tàu EVERGREEN", code: "EVE005", voyage: "V005" },
+  const [jobData, setJobData] = useState<any>([
+    {
+      rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
+      ID: "10435",
+      ShipKey: "BDNA20250305163526",
+      CntrClass: "1",
+      CntrNo: "GMDU7563654",
+      CNTR_JOB_SEQ: "0",
+      ShipID: "BDNA",
+      ShipYear: "2025",
+      ShipVoy: "0009",
+      Status: "F",
+      POLoading: "VNTTS",
+      PODischarge: "VNTTS",
+      FPODischarge: "HKHKG",
+      ISO_SZTP: "22G0",
+      OprID: "OCL",
+      Job_Type_RF: "DS",
+      Job_Status: "A",
+      CreateDate: "2025-03-05 16:45:48.507",
+      StartDate: null,
+      Fdate: null,
+      cVBay: "01",
+      cVRow: "00",
+      cVTier: "04",
+      cBlock: null,
+      cBay: null,
+      cRow: null,
+      cTier: null,
+      BAY_IDX: null,
+      ROW_IDX: null,
+      cArea: null,
+      cMaLoaiPT1: "GW03",
+      cMaLoaiPT2: null,
+      PAYMENT_TYPE: "C",
+      INV_NO: null,
+      GROUP_ID: null,
+      WORKER_ID: null,
+      REMARK: null,
+      GROUP_BX_ID: null,
+      BARGE_CODE: null,
+      BARGE_YEAR: null,
+      BARGE_CALL_SEQ: null,
+      BERTH_NO: null,
+      OOG_TOP: ".00",
+      OOG_LEFT: ".00",
+      OOG_RIGHT: ".00",
+      OOG_BACK: ".00",
+      OOG_FRONT: ".00",
+      OLD_VSL_CODE: null,
+      OLD_YEAR: null,
+      OLD_CALL_SEQ: null,
+      TIME_TYPE_ID: null,
+      ASSIGNMENT_ID: null,
+      PRE_VOTES_NO: null,
+      OnYard: null,
+      HatchSeq: "1",
+      BAY_SEQ: null,
+      EquSeq: "1",
+      CntrSeq: "1",
+      RS: null,
+      CJMODE_CD: "Đảo chuyển",
+      CJMODE_OUT_CD: null,
+      SealNo: "1",
+      SealNo1: null,
+      SealNo2: null,
+      BILL_CHK: "0",
+      MASTER_ROWGUID: "DF12CD15-3196-489E-B5E3-C9F57CE760FF",
+      Transist: null,
+      TERMINAL_CD: null,
+      ExVoy: "0009N",
+      ImVoy: "0009N",
+      CreatedBy: "NGOCNTK",
+      ModifiedBy: null,
+      insert_time: "2025-03-05 16:45:48.507",
+      update_time: "2025-03-05 16:45:48.507",
+      YARD_ID: "TTS",
+      cVBay_Old: null,
+      cVRow_Old: null,
+      cVTier_Old: null,
+      ContCondition: null,
+      CMDWeight: "20.00",
+      DRAFT_INV_NO: null,
+    },
+  ]);
+
+  const [ships, setShips] = useState<dtoShipSchedule[]>([
+    {
+      id: "1",
+      shipKey: "CONC20250102145118",
+      laneCD: "JSCL", //JSCL
+      shipName: "Tàu COSCO",
+      shipCD: "CONC",
+      shipVoy: "1",
+      shipYear: "2025",
+    },
+    {
+      id: "2",
+      shipKey: "2",
+      laneCD: "MSC",
+      shipName: "Tàu MSC ANNA",
+      shipCD: "MSC002",
+      shipVoy: "V002",
+      shipYear: "2023",
+    },
+    {
+      id: "3",
+      shipKey: "3",
+      laneCD: "MAE",
+      shipName: "Tàu MAERSK",
+      shipCD: "MAE003",
+      shipVoy: "V003",
+      shipYear: "2023",
+    },
+    {
+      id: " 4",
+      shipKey: "4",
+      laneCD: "CSC",
+      shipName: "Tàu CSCL GLOBE",
+      shipCD: "CSC004",
+      shipVoy: "V004",
+      shipYear: "2023",
+    },
+    {
+      id: "5",
+      shipKey: "5",
+      laneCD: "EVE",
+      shipName: "Tàu EVERGREEN",
+      shipCD: "EVE005",
+      shipVoy: "V005",
+      shipYear: "2023",
+    },
   ]);
 
   const [workerTeams, setWorkerTeams] = useState([
@@ -70,9 +216,9 @@ export default function Tally() {
 
   // Table columns
   const shipColumns = [
-    { title: "Tên tàu", dataIndex: "name", key: "name" },
-    { title: "Mã tàu", dataIndex: "code", key: "code" },
-    { title: "Chuyến", dataIndex: "voyage", key: "voyage" },
+    { title: "Tên tàu", dataIndex: "shipName", key: "shipName" },
+    { title: "Mã tàu", dataIndex: "shipCD", key: "shipCD" },
+    { title: "Chuyến", dataIndex: "shipVoy", key: "shipVoy" },
   ];
 
   // Open modal to show all lists
@@ -87,6 +233,7 @@ export default function Tally() {
 
   // Enhanced handleShipSelection to check for auto-close
   const handleShipSelection = (record: any) => {
+    dispatch(updateShipData(record));
     setSelectedShip(record);
     // checkAutoClose();
   };
@@ -200,8 +347,10 @@ export default function Tally() {
   // Enhanced save and close with animation timing
   const handleSave = () => {
     form.setFieldsValue({
-      ship: selectedShip ? `${selectedShip.name} - ${selectedShip.code}` : "",
-      voyage: selectedShip ? selectedShip.voyage : "",
+      ship: selectedShip
+        ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
+        : "",
+      shipVoy: selectedShip ? selectedShip.shipVoy : "",
       workerTeam: selectedWorkerTeam ? selectedWorkerTeam.name : "",
       equipment: selectedEquipment ? selectedEquipment.name : "",
     });
@@ -215,8 +364,10 @@ export default function Tally() {
   // Set initial form values
   useEffect(() => {
     form.setFieldsValue({
-      ship: selectedShip ? `${selectedShip.name} - ${selectedShip.code}` : "",
-      voyage: selectedShip ? selectedShip.voyage : "",
+      ship: selectedShip
+        ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
+        : "",
+      shipVoy: selectedShip ? selectedShip.shipVoy : "",
       workerTeam: selectedWorkerTeam ? selectedWorkerTeam.name : "",
       equipment: selectedEquipment ? selectedEquipment.name : "",
       bay: selectedBay ? formatBayWithPair(selectedBay) : "",
@@ -225,7 +376,17 @@ export default function Tally() {
       containerSize: null,
       containerStatus: null,
     });
-  }, [form, selectedShip, selectedWorkerTeam, selectedEquipment, selectedBay]);
+    if (!selectedShip) {
+      dispatch(clearShipData());
+    }
+  }, [
+    form,
+    selectedShip,
+    selectedWorkerTeam,
+    dispatch,
+    selectedEquipment,
+    selectedBay,
+  ]);
 
   return (
     <>
@@ -249,7 +410,7 @@ export default function Tally() {
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item name="voyage" className="tally-form-item">
+                      <Form.Item name="shipVoy" className="tally-form-item">
                         <CInputLabel label="Chuyến" readOnly />
                       </Form.Item>
                     </Col>
@@ -370,10 +531,204 @@ export default function Tally() {
             </Form>
           </div>
         }
-        content2={<div>b</div>}
+        content2={
+          <div className="tally-container-list">
+            {jobData.length > 0 ? (
+              jobData.map((job: any, index: any) => (
+                <Card
+                  key={index}
+                  className="tally-container-card"
+                  bordered={true}
+                  hoverable
+                >
+                  {/* All badges are positioned as stickers with animation class */}
+                  <Tooltip
+                    title="Job Status"
+                    placement="top"
+                    overlayClassName="container-tooltip"
+                  >
+                    <div className="status-badge badge">{job.Job_Status}</div>
+                  </Tooltip>
+
+                  <Tooltip
+                    title="Job Type"
+                    placement="bottom"
+                    overlayClassName="container-tooltip"
+                  >
+                    <div className="job-type-badge badge">
+                      {job.Job_Type_RF}
+                    </div>
+                  </Tooltip>
+
+                  {/* Sequence badge in top-right corner */}
+                  <Tooltip
+                    title="Container and Hatch Sequence"
+                    placement="left"
+                    overlayClassName="container-tooltip"
+                  >
+                    <div className="sequence-badges">
+                      <div className="sequence-badge badge">
+                        <div className="seq-item cntr">
+                          {job.CntrSeq || "..."}
+                        </div>
+                        <div className="seq-item hatch">
+                          {job.HatchSeq || "..."}
+                        </div>
+                      </div>
+                    </div>
+                  </Tooltip>
+
+                  <div className="container-card-content">
+                    {/* Container number (split display) */}
+                    <div className="container-number">
+                      {job.CntrNo ? (
+                        <>
+                          <span className="prefix">
+                            {job.CntrNo.substring(0, 4)}
+                          </span>
+                          <span className="suffix">
+                            {job.CntrNo.substring(4)}
+                          </span>
+                        </>
+                      ) : (
+                        "N/A"
+                      )}
+                    </div>
+
+                    {/* Condensed details in just 2 rows */}
+                    <div className="container-details">
+                      {/* Row 1: Size, Type, Operator, Weight */}
+                      <div className="detail-row">
+                        <div className="detail-item">
+                          <Tooltip
+                            title="Hãng khai thác"
+                            placement="top"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.OprID || "N/A"}
+                            </span>
+                          </Tooltip>
+
+                          <Tooltip
+                            title="Kích cở ISO"
+                            placement="top"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.ISO_SZTP || "N/A"}
+                            </span>
+                          </Tooltip>
+
+                          <Tooltip
+                            title="Full/Empty"
+                            placement="top"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.Status || "N/A"}
+                            </span>
+                          </Tooltip>
+                          <Tooltip
+                            title="Phương án"
+                            placement="top"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.CJMODE_CD || "N/A"}
+                            </span>
+                          </Tooltip>
+                        </div>
+                      </div>
+
+                      {/* Row 2: PODs, Position, Seal, etc. */}
+                      <div className="detail-row">
+                        <div className="detail-item">
+                          <Tooltip
+                            title="Cảng xếp (POL)"
+                            placement="top"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.POLoading.substring(2, 5) || "N/A"}
+                            </span>
+                          </Tooltip>
+                          <Tooltip
+                            title="Cảng dỡ (POD)"
+                            placement="bottom"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.PODischarge.substring(2, 5) || "N/A"}
+                            </span>
+                          </Tooltip>
+
+                          <Tooltip
+                            title="Trọng lượng"
+                            placement="top"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.CMDWeight || "N/A"}
+                            </span>
+                          </Tooltip>
+
+                          <Tooltip
+                            title="Mã loại"
+                            placement="bottom"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.cMaLoaiPT2 || "..."}
+                            </span>
+                          </Tooltip>
+
+                          <Tooltip
+                            title="Vị trí tàu"
+                            placement="bottom"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value emphasized">
+                              {job.cVBay && job.cVRow && job.cVTier
+                                ? `${job.cVBay}-${job.cVRow}-${job.cVTier}`
+                                : "..."}
+                            </span>
+                          </Tooltip>
+                          <Tooltip
+                            title="Vị trí bãi"
+                            placement="bottom"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value emphasized">
+                              {job.cBlock && job.cBay && job.cRow && job.cTier
+                                ? `${job.cBlock}-${job.cBay}-${job.cRow}-${job.cTier}`
+                                : "..."}
+                            </span>
+                          </Tooltip>
+
+                          <Tooltip
+                            title="REMARK"
+                            placement="bottom"
+                            overlayClassName="container-tooltip"
+                          >
+                            <span className="detail-value">
+                              {job.REMARK || "..."}
+                            </span>
+                          </Tooltip>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))
+            ) : (
+              <div className="tally-no-data">Không có dữ liệu container</div>
+            )}
+          </div>
+        }
         content3={
           <div>
-            <BayDetail selectedBay="03" />
+            <BayDetail selectedBayToDisplay={selectedBay?.bayAmount} />
           </div>
         }
         key={1}
@@ -391,17 +746,17 @@ export default function Tally() {
           <Button key="cancel" onClick={() => setIsOpenModal(false)}>
             Hủy
           </Button>,
-          // <Button
-          //   key="save"
-          //   type="primary"
-          //   onClick={handleSave}
-          //   className="tally-save-btn"
-          //   disabled={
-          //     !selectedShip && !selectedWorkerTeam && !selectedEquipment
-          //   }
-          // >
-          //   Lưu
-          // </Button>,
+          <Button
+            key="save"
+            type="primary"
+            onClick={handleSave}
+            className="tally-save-btn"
+            disabled={
+              !selectedShip && !selectedWorkerTeam && !selectedEquipment
+            }
+          >
+            Lưu
+          </Button>,
         ]}
         width={1000}
         className="tally-modal fade-in-modal"
@@ -498,14 +853,14 @@ export default function Tally() {
                   <strong className="tally-summary-label">Tàu đã chọn:</strong>{" "}
                   <span className="tally-summary-value">
                     {selectedShip
-                      ? `${selectedShip.name} - ${selectedShip.code}`
+                      ? `${selectedShip.shipName} - ${selectedShip.shipCD}`
                       : "Chưa chọn"}
                   </span>
                 </Col>
                 <Col span={8}>
                   <strong className="tally-summary-label">Chuyến:</strong>{" "}
                   <span className="tally-summary-value">
-                    {selectedShip ? selectedShip.voyage : "Chưa chọn"}
+                    {selectedShip ? selectedShip.shipVoy : "Chưa chọn"}
                   </span>
                 </Col>
                 <Col span={8}>
