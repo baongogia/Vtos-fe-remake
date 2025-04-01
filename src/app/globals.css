@@ -32,5 +32,6 @@
 }
 
 .ant-layout {
-  height: 100vh !important;
+  height: auto;
+  min-height: 100vh;
 }

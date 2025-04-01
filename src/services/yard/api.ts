@@ -312,3 +312,8 @@ export const updateGroupFactor = (prtyItems: any[]) => {
 export const geBlockAllData = () => {
   return api.get("/v1/yardPlanning/hien-thi-toan-block");
 };
+export const geBlockDetail = (params = { offset: 1, limit: 15 }) => {
+  return api.get(
+    `/v1/yardPlanning/hien-thi-toan-block/container-info?offset=${params.offset}`
+  );
+};
