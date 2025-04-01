@@ -1,0 +1,108 @@
+ul li {
+  list-style: none;
+}
+
+.equipment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 400px;
+  overflow-y: scroll;
+
+  .equipment-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    font-weight: 600;
+    font-size: 1rem;
+    background-color: #e6f7ff;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+
+    &:hover {
+      background-color: #d1e7ff;
+      .equipment-checkbox {
+        background-color: #1890ff;
+        border-color: #1890ff;
+      }
+    }
+    .equipment-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #1890ff;
+      appearance: none;
+      outline: none;
+      background-color: #fff;
+      transition: all 0.2s ease-in-out;
+      &:checked {
+        background-color: #1890ff;
+        border-color: #1890ff;
+      }
+    }
+  }
+  .equipment-list::-webkit-scrollbar {
+    width: 8px;
+  }
+  .equipment-list::-webkit-scrollbar-thumb {
+    background-color: #1890ff;
+    border-radius: 4px;
+  }
+}
+
+.selection-button {
+  position: relative;
+  &:hover {
+    .selection-checkbox {
+      background-color: #02b8fa;
+      border-color: #ffff;
+    }
+  }
+  .selection-checkbox {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    border-radius: 50%;
+    appearance: none;
+    outline: none;
+    width: 15px;
+    height: 15px;
+    background-color: #fff;
+    border: 2px solid #02b8fa;
+    transition: all 0.2s ease-in-out;
+    &:checked {
+      background-color: #02b8fa;
+      border-color: #ffff;
+    }
+  }
+}
+
+.container-table {
+  margin-top: 12px;
+  .ant-table {
+    .ant-table-thead > tr > th {
+      background-color: #1c83e0;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1.2rem;
+      text-align: center;
+      border: 1px solid #5a94c7;
+      padding: 8px;
+    }
+
+    .ant-table-tbody > tr > td {
+      font-weight: 600;
+      font-size: 1.2rem;
+      text-align: center;
+      border: 1px solid #5a94c7;
+      padding: 8px;
+    }
+
+    .ant-table-tbody > tr:hover > td {
+      background-color: #faf5f5;
+    }
+  }
+}
