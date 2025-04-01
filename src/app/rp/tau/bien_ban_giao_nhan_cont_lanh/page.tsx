@@ -5,6 +5,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { getColdContainerHandover } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Row } from "antd";
@@ -12,6 +13,7 @@ import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
 interface ColdContainer {
   cntrNo: string;
@@ -31,190 +33,62 @@ interface ColdContainer {
 }
 
 function ColdContainerHandoverRecord() {
+  const [form] = Form.useForm();
   const t = useTranslations("ColdContainerHandoverRecord");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<ColdContainer[]>([
-    {
-      cntrNo: "CNTR001",
-      oprCD: "OP001",
-      isoSize: "20RF",
-      class: "IMPORT",
-      sealNo: "S001",
-      sealNo1: "S001A",
-      sealNo2: "S001B",
-      pod: "SGN",
-      CangXep: "TanCang",
-      setUpTem: "5°C",
-      realTem1: "4.8°C",
-      realTem2: "5.1°C",
-      realTem3: "5.0°C",
-      note: "Container in good condition",
-    },
-    {
-      cntrNo: "CNTR002",
-      oprCD: "OP002",
-      isoSize: "40RH",
-      class: "IMPORT",
-      sealNo: "S002",
-      sealNo1: "S002A",
-      sealNo2: "S002B",
-      pod: "HPH",
-      CangXep: "HaiPhong",
-      setUpTem: "-18°C",
-      realTem1: "-18.2°C",
-      realTem2: "-18.1°C",
-      realTem3: "-18.0°C",
-      note: "No issues reported",
-    },
-    {
-      cntrNo: "CNTR003",
-      oprCD: "OP003",
-      isoSize: "20RF",
-      class: "IMPORT",
-      sealNo: "S003",
-      sealNo1: "S003A",
-      sealNo2: "S003B",
-      pod: "DAD",
-      CangXep: "DaNang",
-      setUpTem: "0°C",
-      realTem1: "-0.2°C",
-      realTem2: "0.1°C",
-      realTem3: "0.0°C",
-      note: "Minor temperature fluctuations",
-    },
-    {
-      cntrNo: "CNTR004",
-      oprCD: "OP004",
-      isoSize: "40RH",
-      class: "IMPORT",
-      sealNo: "S004",
-      sealNo1: "S004A",
-      sealNo2: "S004B",
-      pod: "VUT",
-      CangXep: "VungTau",
-      setUpTem: "-20°C",
-      realTem1: "-20.1°C",
-      realTem2: "-20.0°C",
-      realTem3: "-20.2°C",
-      note: "Stable temperature",
-    },
-    {
-      cntrNo: "CNTR005",
-      oprCD: "OP005",
-      isoSize: "20RF",
-      class: "IMPORT",
-      sealNo: "S005",
-      sealNo1: "S005A",
-      sealNo2: "S005B",
-      pod: "SGN",
-      CangXep: "TanCang",
-      setUpTem: "10°C",
-      realTem1: "9.8°C",
-      realTem2: "10.2°C",
-      realTem3: "10.1°C",
-      note: "Temperature slightly fluctuating",
-    },
-    {
-      cntrNo: "CNTR006",
-      oprCD: "OP006",
-      isoSize: "40RH",
-      class: "IMPORT",
-      sealNo: "S006",
-      sealNo1: "S006A",
-      sealNo2: "S006B",
-      pod: "HPH",
-      CangXep: "HaiPhong",
-      setUpTem: "-25°C",
-      realTem1: "-25.2°C",
-      realTem2: "-25.1°C",
-      realTem3: "-25.0°C",
-      note: "Good performance",
-    },
-    {
-      cntrNo: "CNTR007",
-      oprCD: "OP007",
-      isoSize: "20RF",
-      class: "IMPORT",
-      sealNo: "S007",
-      sealNo1: "S007A",
-      sealNo2: "S007B",
-      pod: "DAD",
-      CangXep: "DaNang",
-      setUpTem: "15°C",
-      realTem1: "15.0°C",
-      realTem2: "14.9°C",
-      realTem3: "15.1°C",
-      note: "All parameters normal",
-    },
-    {
-      cntrNo: "CNTR008",
-      oprCD: "OP008",
-      isoSize: "40RH",
-      class: "IMPORT",
-      sealNo: "S008",
-      sealNo1: "S008A",
-      sealNo2: "S008B",
-      pod: "VUT",
-      CangXep: "VungTau",
-      setUpTem: "7°C",
-      realTem1: "6.8°C",
-      realTem2: "7.1°C",
-      realTem3: "7.0°C",
-      note: "Minor deviations observed",
-    },
-    {
-      cntrNo: "CNTR009",
-      oprCD: "OP009",
-      isoSize: "20RF",
-      class: "IMPORT",
-      sealNo: "S009",
-      sealNo1: "S009A",
-      sealNo2: "S009B",
-      pod: "SGN",
-      CangXep: "TanCang",
-      setUpTem: "0°C",
-      realTem1: "0.1°C",
-      realTem2: "-0.1°C",
-      realTem3: "0.0°C",
-      note: "Container inspected",
-    },
-    {
-      cntrNo: "CNTR010",
-      oprCD: "OP010",
-      isoSize: "40RH",
-      class: "IMPORT",
-      sealNo: "S010",
-      sealNo1: "S010A",
-      sealNo2: "S010B",
-      pod: "HPH",
-      CangXep: "HaiPhong",
-      setUpTem: "-22°C",
-      realTem1: "-22.1°C",
-      realTem2: "-22.0°C",
-      realTem3: "-22.2°C",
-      note: "No anomalies found",
-    },
-  ]);
+  const [rowData, setRowData] = useState<ColdContainer[]>([]);
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cntrNo", headerName: t("containerNumber") },
-      { field: "oprCD", headerName: t("operatorCode") },
-      { field: "isoSize", headerName: t("isoSize") },
-      { field: "class", headerName: t("class") },
+      { field: "oprCd", headerName: t("operatorCode") },
+      { field: "isoSizeType", headerName: t("isoSize") },
+      { field: "cntrClass", headerName: t("class") },
       { field: "sealNo", headerName: t("sealNumber") },
       { field: "sealNo1", headerName: t("sealNumber1") },
       { field: "sealNo2", headerName: t("sealNumber2") },
       { field: "pod", headerName: t("portOfDestination") },
-      { field: "CangXep", headerName: t("loadingPort") },
-      { field: "setUpTem", headerName: t("setUpTemperature") },
+      { field: "portCd", headerName: t("loadingPort") },
+      { field: "temperature", headerName: t("setUpTemperature") },
       { field: "realTem1", headerName: t("realTemperature1") },
-      { field: "realTem2", headerName: t("realTemperature2") },
-      { field: "realTem3", headerName: t("realTemperature3") },
+      { field: "temperature02", headerName: t("realTemperature2") },
+      { field: "temperature03", headerName: t("realTemperature3") },
       { field: "note", headerName: t("note") },
     ],
     [t]
   );
+  const handleSelectedShip = (ship: any) => {
+    form.setFieldsValue({
+      shipKey: ship.shipKey,
+    });
+  };
+
+  const fetchData = async (
+    shipKey: string,
+    oprCd?: string,
+    cntrClass?: string
+  ) => {
+    try {
+      const res = await getColdContainerHandover(shipKey, oprCd, cntrClass);
+      const data = res.data.data;
+      setRowData(data);
+      if (data.length === 0) {
+        toast.warning("No data found!");
+      } else {
+        toast.success("Data fetched successfully !");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    if (!values.shipKey) {
+      toast.warning("Please select a ship!");
+      return;
+    }
+    fetchData(values.shipKey, values.oprCd, values.cntrClass);
+  };
 
   useEffect(() => {
     if (gridRef.current) {
@@ -235,7 +109,11 @@ function ColdContainerHandoverRecord() {
       layoutType={9}
       content1={
         <>
-          <Form style={{ display: "flex", alignItems: "center" }}>
+          <Form
+            form={form}
+            onFinish={onFinish}
+            style={{ display: "flex", alignItems: "center" }}
+          >
             <div style={{ width: "60%", height: "auto" }}>
               <Row
                 gutter={12}
@@ -245,12 +123,18 @@ function ColdContainerHandoverRecord() {
                 }}
               >
                 <Col className="gutter-row" span={12}>
-                  <Form.Item style={{ margin: 0, marginBottom: "12px" }}>
-                    <InputShip />
+                  <Form.Item
+                    name={"shipKey"}
+                    style={{ margin: 0, marginBottom: "12px" }}
+                  >
+                    <InputShip onSelectShip={handleSelectedShip} />
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={12}>
-                  <Form.Item style={{ margin: 0, marginBottom: "12px" }}>
+                  <Form.Item
+                    name={"isoSize"}
+                    style={{ margin: 0, marginBottom: "12px" }}
+                  >
                     <Cselect
                       label={t("isoSize")}
                       style={{
@@ -261,7 +145,7 @@ function ColdContainerHandoverRecord() {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={12}>
-                  <Form.Item style={{ margin: 0 }}>
+                  <Form.Item name="cntrClass" style={{ margin: 0 }}>
                     <Cselect
                       label={t("class")}
                       style={{
@@ -272,7 +156,7 @@ function ColdContainerHandoverRecord() {
                   </Form.Item>
                 </Col>
                 <Col className="gutter-row" span={12}>
-                  <Form.Item style={{ margin: 0 }}>
+                  <Form.Item name={"oprCd"} style={{ margin: 0 }}>
                     <Cselect
                       label={t("operatorCode")}
                       style={{
@@ -299,7 +183,7 @@ function ColdContainerHandoverRecord() {
                 gutter={12}
               >
                 <Col className="gutter-row" span={20}>
-                  <Form.Item style={{ margin: 0 }}>
+                  <Form.Item name={"note"} style={{ margin: 0 }}>
                     <TextArea
                       showCount
                       maxLength={200}
@@ -316,6 +200,7 @@ function ColdContainerHandoverRecord() {
                   <Button
                     className="btn-query"
                     type="default"
+                    htmlType="submit"
                     style={{
                       padding: "18px",
                       border: "1px solid #EFB008",

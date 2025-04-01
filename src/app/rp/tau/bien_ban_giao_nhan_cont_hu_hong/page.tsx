@@ -1,13 +1,17 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import { Col, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import React, { useState } from "react";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import "./style.scss";
 import Cselect from "@/components/basicUI/Cselect";
+import { toast } from "react-toastify";
+import { getHandoverRecordDamagedContainer } from "@/services/rp/api";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 interface SizeCheckboxes {
   all: boolean;
@@ -20,6 +24,7 @@ interface SizeCheckboxes {
 }
 
 function DamagedContainerHandoverRecord() {
+  const [form] = Form.useForm();
   const t = useTranslations("DamagedContainerHandoverRecord");
   const [sizeCheckboxes, setSizeCheckboxes] = useState<SizeCheckboxes>({
     all: false,
@@ -30,7 +35,11 @@ function DamagedContainerHandoverRecord() {
     "40HC": false,
     "48": false,
   });
-
+  const handleSelectedShip = (ship: any) => {
+    form.setFieldsValue({
+      shipKey: ship.shipKey,
+    });
+  };
   const handleSizeChange = (key: keyof SizeCheckboxes) => {
     if (key === "all") {
       const newValue = !sizeCheckboxes.all;
@@ -71,219 +80,181 @@ function DamagedContainerHandoverRecord() {
     { headerName: t("Seal Number 1"), field: "soNiemChi1" },
     { headerName: t("Container Condition"), field: "tinhTrangContainer" },
   ];
-  const rowData = [
-    {
-      chon: false,
-      soContainer: "SMTK2222222",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 1,
-      soNiemChi1: "IHUUJKK",
-      tinhTrangContainer: "IHUUJKK",
-    },
-    {
-      chon: true,
-      soContainer: "SMTK2222227",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 1,
-      soNiemChi1: "121212",
-      tinhTrangContainer: "121212",
-    },
-    {
-      chon: true,
-      soContainer: "SMTK2222220",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 1,
-      soNiemChi1: "JBGGHJJJ.",
-      tinhTrangContainer: "JBGGHJJJ.",
-    },
-    {
-      chon: true,
-      soContainer: "SMTK2222224",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 1,
-      soNiemChi1: "122456IOP987654345678912344444",
-      tinhTrangContainer: "122456IOP987654345678912344444",
-    },
-    {
-      chon: true,
-      soContainer: "NGTH0511002",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 2,
-      soNiemChi1: "12",
-      tinhTrangContainer: "12",
-    },
-    {
-      chon: true,
-      soContainer: "NGTH0511004",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 2,
-      soNiemChi1: "GGHJKLJYGGGH",
-      tinhTrangContainer: "GGHJKLJYGGGH",
-    },
-    {
-      chon: true,
-      soContainer: "NGTH0511005",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 2,
-      soNiemChi1: "JKKK",
-      tinhTrangContainer: "JKKK",
-    },
-    {
-      chon: true,
-      soContainer: "NGTH0511006",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 2,
-      soNiemChi1: "TGHJJ",
-      tinhTrangContainer: "TGHJJ",
-    },
-    {
-      chon: true,
-      soContainer: "NGTH0511007",
-      huong: "IMPORT",
-      kichCoISO: "22G0",
-      hangKt: "HAC",
-      soNiemChi: 2,
-      soNiemChi1: "6YUK,JU",
-      tinhTrangContainer: "6YUK,JU",
-    },
-    {
-      chon: false,
-      soContainer: "SMTK3333333",
-      huong: "EXPORT",
-      kichCoISO: "45G0",
-      hangKt: "YML",
-      soNiemChi: 1,
-      soNiemChi1: "ABCDEFG",
-      tinhTrangContainer: "Container sạch",
-    },
-  ];
+  const [rowData, setRowData] = useState([]);
+  const fetchData = async (
+    shipKey: string,
+    fe?: string,
+    cntrClass?: string
+  ) => {
+    try {
+      const res = await getHandoverRecordDamagedContainer(
+        shipKey,
+        fe,
+        cntrClass
+      );
+      const data = res.data.data;
+      setRowData(data);
+      if (data.length === 0) {
+        toast.warning("No data found!");
+      } else {
+        toast.success("Data fetched successfully !");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    if (!values.shipKey) {
+      toast.warning("Please select a ship");
+      return;
+    }
+    const { shipKey, fe, cntrClass } = values;
+    fetchData(shipKey, fe, cntrClass);
+  };
+
   return (
     <LayoutContent
       layoutType={9}
       content1={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <InputShip />
-          </Col>
+        <Form onFinish={onFinish} form={form}>
+          <Row gutter={[12, 12]}>
+            <Col span={8}>
+              <Form.Item name={"shipKey"} style={{ margin: 0 }}>
+                <InputShip onSelectShip={handleSelectedShip} />
+              </Form.Item>
+            </Col>
 
-          <Col span={8}>
-            <Cselect className="full" label={t("Direction")} />
-          </Col>
+            <Col span={6}>
+              <Form.Item name="cntrClass" style={{ margin: 0 }}>
+                <Cselect className="full" label={t("Direction")} />
+              </Form.Item>
+            </Col>
 
-          <Col style={{ position: "relative" }} span={8}>
-            <textarea
-              style={{
-                position: "absolute",
-                width: "98%",
-                top: 0,
-                padding: 8,
-                fontWeight: 600,
-                minHeight: 84,
-                zIndex: 1,
-              }}
-              placeholder={t("note")}
-            />
-          </Col>
+            <Col style={{ position: "relative" }} span={8}>
+              <textarea
+                style={{
+                  position: "absolute",
+                  width: "98%",
+                  top: 0,
+                  padding: 8,
+                  fontWeight: 600,
+                  minHeight: 84,
+                  zIndex: 1,
+                }}
+                placeholder={t("note")}
+              />
+            </Col>
 
-          <Col style={{ marginTop: 8 }} span={2}>
-            <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
-              <Col span={10}>
-                <p style={{ fontWeight: 600 }}>{t("size")}</p>
-              </Col>
-              <Col span={14}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes.all}
-                  onChange={() => handleSizeChange("all")}
-                >
-                  {t("all")}
-                </CcheckBox>
-              </Col>
-            </Row>
-          </Col>
+            <Col className="gutter-row" span={2}>
+              <Button
+                className="btn-query"
+                type="default"
+                htmlType="submit"
+                style={{
+                  padding: "18px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
 
-          <Col style={{ marginTop: 8 }} span={6}>
-            <Row
-              style={{ display: "flex", alignItems: "center" }}
-              gutter={[16, 4]}
-            >
-              <Col span={4}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["20"]}
-                  onChange={() => handleSizeChange("20")}
-                >
-                  {"20'"}
-                </CcheckBox>
-              </Col>
-              <Col span={4}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["20HC"]}
-                  onChange={() => handleSizeChange("20HC")}
-                >
-                  {"20'HC"}
-                </CcheckBox>
-              </Col>
-              <Col style={{ transform: "translateX(12px)" }} span={4}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["40"]}
-                  onChange={() => handleSizeChange("40")}
-                >
-                  {"40'"}
-                </CcheckBox>
-              </Col>
-              <Col span={4}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["40HC"]}
-                  onChange={() => handleSizeChange("40HC")}
-                >
-                  {"40'HC"}
-                </CcheckBox>
-              </Col>
-              <Col style={{ transform: "translateX(18px)" }} span={4}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["45"]}
-                  onChange={() => handleSizeChange("45")}
-                >
-                  {"45'"}
-                </CcheckBox>
-              </Col>
-              <Col style={{ transform: "translateX(12px)" }} span={4}>
-                <CcheckBox
-                  className="custom-checkbox"
-                  checked={sizeCheckboxes["48"]}
-                  onChange={() => handleSizeChange("48")}
-                >
-                  {"48'"}
-                </CcheckBox>
-              </Col>
-            </Row>
-          </Col>
+            <Col style={{ marginTop: 8 }} span={2}>
+              <Row
+                style={{ display: "flex", alignItems: "center" }}
+                gutter={12}
+              >
+                <Col span={10}>
+                  <p style={{ fontWeight: 600 }}>{t("size")}</p>
+                </Col>
+                <Col span={14}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes.all}
+                    onChange={() => handleSizeChange("all")}
+                  >
+                    {t("all")}
+                  </CcheckBox>
+                </Col>
+              </Row>
+            </Col>
 
-          <Col span={8}>
-            <Cselect className="full" label={"F/E"} />
-          </Col>
-        </Row>
+            <Col style={{ marginTop: 8 }} span={6}>
+              <Row
+                style={{ display: "flex", alignItems: "center" }}
+                gutter={[16, 4]}
+              >
+                <Col span={4}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["20"]}
+                    onChange={() => handleSizeChange("20")}
+                  >
+                    {"20'"}
+                  </CcheckBox>
+                </Col>
+                <Col span={4}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["20HC"]}
+                    onChange={() => handleSizeChange("20HC")}
+                  >
+                    {"20'HC"}
+                  </CcheckBox>
+                </Col>
+                <Col style={{ transform: "translateX(12px)" }} span={4}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["40"]}
+                    onChange={() => handleSizeChange("40")}
+                  >
+                    {"40'"}
+                  </CcheckBox>
+                </Col>
+                <Col span={4}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["40HC"]}
+                    onChange={() => handleSizeChange("40HC")}
+                  >
+                    {"40'HC"}
+                  </CcheckBox>
+                </Col>
+                <Col style={{ transform: "translateX(18px)" }} span={4}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["45"]}
+                    onChange={() => handleSizeChange("45")}
+                  >
+                    {"45'"}
+                  </CcheckBox>
+                </Col>
+                <Col style={{ transform: "translateX(12px)" }} span={4}>
+                  <CcheckBox
+                    className="custom-checkbox"
+                    checked={sizeCheckboxes["48"]}
+                    onChange={() => handleSizeChange("48")}
+                  >
+                    {"48'"}
+                  </CcheckBox>
+                </Col>
+              </Row>
+            </Col>
+
+            <Col span={6}>
+              <Form.Item name="fe" style={{ margin: 0 }}>
+                <Cselect className="full" label={"F/E"} />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
       }
       content2={
         <>
