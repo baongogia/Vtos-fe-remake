@@ -104,7 +104,7 @@ const ChooseCategory = () => {
           <Col
             key={index}
             span={12}
-            onClick={() => handleClick(module.moduleCode)}
+            onClick={() => handleClick(module?.moduleCode)}
           >
             <div className="category__name">
               {loadingModule === module?.moduleCode ? (
