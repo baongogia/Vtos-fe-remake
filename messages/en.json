@@ -5642,7 +5642,8 @@
     "Container Condition": "Container Condition",
     "size": "Size",
     "all": "All",
-    "note": "Note"
+    "note": "Note",
+    "truyvan": "Query"
   },
   "ColdContainerLoadingUnloadingReport": {
     "Operator": "Operator",
@@ -5682,6 +5683,7 @@
     "Loading SHIPSIDE": "Loading SHIPSIDE",
     "TOTAL": "TOTAL",
     "BOX": "BOX",
+    "truyvan": "Query",
     "TEUS": "TEUS"
   },
   "CargoHandoverReconciliationRecord": {
@@ -6339,5 +6341,18 @@
     "blacklist": {
       "title": "Add Blacklist"
     }
-  }
+  },
+  "InputEquipment": {
+    "selectEquipment": "Equipment...",
+    "titleModal": "Select Equipment, Block, Bay",
+    "device": "Equipment",
+    "cancel": "Cancel",
+    "choose": "Select"
+},
+"InputNumKeyboard": {
+    "searchPlaceholder": "Search...",
+    "clear": "Clear",
+    "search": "Find"
+}
+
 }

@@ -5680,6 +5680,7 @@
     "Container Condition": "Tình trạng Container",
     "size": "Kích cỡ",
     "all": "Tất cả",
+    "truyvan": "Truy Vấn",
     "note": "Ghi Chú"
   },
   "ColdContainerLoadingUnloadingReport": {
@@ -5720,6 +5721,7 @@
     "Loading SHIPSIDE": "Xếp hàng tàu",
     "TOTAL": "TỔNG",
     "BOX": "HỘP",
+    "truyvan": "Truy Vấn",
     "TEUS": "TEUS"
   },
   "CargoHandoverReconciliationRecord": {
@@ -6378,5 +6380,17 @@
     "blacklist": {
       "title": "Danh sách đen"
     }
+  },
+  "InputEquipment": {
+    "selectEquipment": "Thiết bị...",
+    "titleModal": "Chọn Thiết bị, Block, Bay",
+    "device": "Thiết bị",
+    "cancel":"Hủy",
+    "choose":"Chọn"
+  },
+  "InputNumKeyboard": {
+    "searchPlaceholder": "Tìm kiếm...",
+    "clear":"Xóa",
+    "search": "Tìm"
   }
 }
