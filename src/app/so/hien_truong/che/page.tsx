@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import LayoutContent from "@/components/layoutContent";
-import React, { useEffect, useState } from "react";
-import { Button, Card, Col, Form, Input, Row, Segmented, Typography } from "antd";
-import { useTranslations } from "next-intl";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import React, { useState } from "react";
+import { Card, Col, Form, Input, Row, Segmented, Typography } from "antd";
 import InputEquipment from "@/components/basicUI/CapiSelect/ChooseEquipment";
-import InputSearch from "@/components/basicUI/InputSearch";
 import "./index.scss";
+import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
 
 const mockData = {
   YARDJOB: [
@@ -62,51 +60,103 @@ const containerData = {
     {
       ID: "67538",
       CntrNo: "THUU2323233",
+      OprID: "OCL",
+      ISO_SZTP: "22G0",
       Status: "E",
+      ContCondition: "A",
       cBlock: "A",
       cBay: "02",
       cRow: "03",
       cTier: "1",
-      TruckNo: "GDTW5343"
+      TruckNo: "GDTW5343",
+      CMDWeight: "4.00",
+      POD: null,
+      CntrClass: "1",
+      contCode: "H"
     },
     {
       ID: "67551",
       CntrNo: "NHFY2424244",
+      OprID: "OCL",
+      ISO_SZTP: "22G0",
       Status: "E",
+      ContCondition: null,
       cBlock: "A",
       cBay: "01",
       cRow: "01",
       cTier: "2",
-      TruckNo: "GDTW5343"
+      TruckNo: "GDTW5343",
+      CMDWeight: "4.00",
+      POD: "VNNDV",
+      CntrClass: "2",
+      contCode: "H"
     }
-  ]
+  ],
+  tail: [
+    {
+      ID: "67538",
+      CntrNo: "THUU2323233",
+      OprID: "OCL",
+      ISO_SZTP: "22G0",
+      Status: "E",
+      ContCondition: "A",
+      cBlock: "A",
+      cBay: "02",
+      cRow: "04",
+      cTier: "2",
+      TruckNo: "GDTW5343",
+      CMDWeight: "4.00",
+      POD: null,
+      CntrClass: "1",
+      contCode: "H"
+    },
+    {
+      ID: "67551",
+      CntrNo: "NHFY2424244",
+      OprID: "OCL",
+      ISO_SZTP: "22G0",
+      Status: "E",
+      ContCondition: null,
+      cBlock: "A",
+      cBay: "01",
+      cRow: "01",
+      cTier: "3",
+      TruckNo: "GDTW5343",
+      CMDWeight: "4.00",
+      POD: "VNNDV",
+      CntrClass: "2",
+      contCode: "H"
+    }
+  ],
 };
 
 interface ContainerData {
   ID: string;
   CntrNo: string;
+  OprID: string;
+  ISO_SZTP: string;
   Status: string;
+  ContCondition: string | null;
   cBlock: string;
   cBay: string;
   cRow: string;
   cTier: string;
   TruckNo: string;
+  CMDWeight: string;
+  POD: string | null;
+  CntrClass: string | null;
+  contCode: string | null;
 }
 
 
 function CHE() {
   const [form] = Form.useForm();
-  const t = useTranslations("CHE");
+  // const t = useTranslations("CHE");
   const [yardJobs] = useState(mockData.YARDJOB);
   const [filteredJobs, setFilteredJobs] = useState(mockData.YARDJOB);
   const [equip, setEquip] = useState("");
   const [block, setBlock] = useState("");
   const [bay, setBay] = useState("");
-  const [filteredData, setFilteredData] = useState<ContainerData[]>([]);
-
-  console.log(filteredData);
-  console.log(bayMapData);
-
 
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
@@ -124,26 +174,182 @@ function CHE() {
   };
 
   // Hàm lọc dữ liệu khi tìm kiếm
-  const onFilterTextBoxChanged = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const searchText = e.target.value.toLowerCase();
+  const onSearch = (searchText: string) => {
     const filtered = yardJobs.filter((job: any) =>
-      job.CntrNo.toLowerCase().includes(searchText)
+      job.CntrNo.toLowerCase().includes(searchText.toLowerCase())
     );
     setFilteredJobs(filtered);
   };
+  
+  const renderBayMap = (tier: string, row: string, containerData: { main: ContainerData[], tail: ContainerData[] }) => {
+    const tierNum = parseInt(tier, 10);
+    const rowNum = parseInt(row, 10);
 
-  useEffect(() => {
-    if (
-      equip === "Thiết bị 1" &&
-      block === "Block 1" &&
-      bay === "Bay A"
-    ) {
-      setFilteredData(containerData.main);
-    } else {
-      setFilteredData([]);
-    }
-  }, []);
+    return (
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        {/* Bảng chính */}
+        <div className="grid-container" style={{ display: "flex", flexDirection: "row", alignItems: "flex-end" }}>
+          {/* Cột số bên trái (Tier) */}
+          <div style={{ display: "flex", flexDirection: "column", marginRight: "15px" }}>
+            {[...Array(tierNum)].map((_, tierIndex) => (
+              <div key={tierIndex} style={{ height: "80px", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold" }}>
+                {tierNum - tierIndex} {/* Đếm ngược từ trên xuống dưới */}
+              </div>
+            ))}
+          </div>
 
+          {/* Lưới chính */}
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {[...Array(tierNum)].map((_, tierIndex) => (
+              <div key={tierIndex} style={{ display: "flex" }}>
+                {[...Array(rowNum)].map((_, rowIndex) => {
+                  const mainData = containerData.main.find(
+                    (container) =>
+                      parseInt(container.cTier) === tierIndex + 1 &&
+                      parseInt(container.cRow) === rowIndex + 1
+                  );
+
+                  const tailData = containerData.tail.find(
+                    (container) =>
+                      parseInt(container.cTier) === tierIndex + 1 &&
+                      parseInt(container.cRow) === rowIndex + 1
+                  );
+
+                  return (
+                    <div key={rowIndex} className="grid-cell" style={{
+                      width: "180px",
+                      height: "80px",
+                      border: "1px solid #3eb5e0",
+                      display: "flex",
+                      flexDirection: "column",
+                      background: tailData ? "rgb(220, 220, 220)" : "white", // Nếu là tail thì tô xám
+                      fontFamily: "Arial, sans-serif",
+                      fontSize: "16px",
+                      position: "relative",
+                      justifyContent: "space-between",
+                      overflow: "hidden",
+                    }}>
+                      {mainData ? (
+                        <>
+                          {/* Container Number */}
+                          <div style={{
+                            backgroundColor: "lightblue",
+                            width: "90%",
+                            position: "relative",
+                            left: "-1vw",
+                            top: "0",
+                            borderRight:
+                              "1px solid #0056b3",
+                            borderBottom:
+                              "1px solid #0056b3",
+                            padding: "0.2em 0.1em",
+                            display: "inline-block",
+                            transform: "skew(-30deg)",
+                            fontSize: "20px",
+                            fontWeight: "bold",
+                            paddingLeft: "1vw",
+                            zIndex: 1,
+                          }}>
+                            <strong style={{
+                              fontSize: "20px",
+                              fontWeight: "bold",
+                              alignSelf: "flex-start",
+                              transform: "skew(30deg)",
+                              display: "inline-block",
+                            }}>{mainData.CntrNo}</strong>
+                          </div>
+
+                          {/* Operator & ISO Code */}
+                          <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                            <span style={{ fontWeight: "bold" }}>{mainData.OprID}</span>
+                            <span>{mainData.ISO_SZTP}</span>
+                            <span>
+                              {mainData.Status}
+                              <span style={{ fontWeight: "bold" }}>({mainData.ContCondition ?? "-"})</span>
+                            </span>
+                          </div>
+
+                          {/* Status & Condition */}
+                          <div style={{ display: "flex", justifyContent: "space-between", width: "100%", alignContent: "center" }}>
+                            <span style={{ fontWeight: "bold", width: "40%" }}>{mainData.POD ?? ""}</span>
+                            <span style={{ width: "25%" }}>{mainData.CMDWeight}</span>
+                            <span style={{ width: "20%" }}>{mainData.CntrClass === "1" ? "IM" : mainData.CntrClass === "2" ? "EX" : ""}</span>
+                            <div style={{
+                              fontWeight: "bold",
+                              backgroundColor: "lightblue",
+                              width: "33px",
+                              textAlign: "end",
+                              position: "relative",
+                              right: "-0.5em",
+                              bottom: "0px",
+                              borderTop: "1px solid #0056b3",
+                              borderLeft: "1px solid #0056b3",
+                              padding: "0.2em 0.5em",
+                              transform: "skew(-30deg)",
+                              display: "inline-block",
+                            }}>
+                              <strong style={{
+                                fontSize: "20px",
+                                fontWeight: "bold",
+                                alignSelf: "flex-start",
+                                transform: "skew(30deg)",
+                                display: "inline-block",
+                              }}>{mainData.contCode ?? ""}</strong>
+                            </div>
+                          </div>
+                        </>
+                      ) : tailData ? (
+                        <div style={{
+                          width: "100%",
+                          height: "100%",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "24px",
+                          fontWeight: "bold"
+                        }}>
+                          <div
+                            style={{
+                              width: "194px",
+                              height: "1px",
+                              backgroundColor: "gray",
+                              transform: "rotate(23deg)",
+                              transformOrigin: "-1px 0px",
+                            }}
+                          ></div>
+                          <div
+                            style={{
+                              width: "193px",
+                              height: "1px",
+                              backgroundColor: "gray",
+                              transform: "rotate(-23deg)",
+                              transformOrigin: "96% 38px",
+                            }}
+                          ></div>
+                        </div>
+                      ) : ""}
+                    </div>
+                  );
+                })}
+              </div>
+            )).reverse() /* Đảo ngược để lấy từ dưới lên */}
+          </div>
+        </div>
+
+        {/* Dòng số bên dưới (Row) */}
+        <div style={{ display: "flex", marginTop: "5px", marginLeft: "20px" }}>
+          {[...Array(rowNum)].map((_, rowIndex) => (
+            <div key={rowIndex} style={{
+              width: "180px",
+              textAlign: "center",
+              fontWeight: "bold"
+            }}>
+              {rowIndex + 1}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="cheArea">
@@ -205,7 +411,7 @@ function CHE() {
               </Col>
 
               {/* Chọn thao tác bằng Segmented */}
-              <Col span={7}>
+              <Col span={9}>
                 <Form.Item name="selection" style={{ margin: 0 }}>
                   <Segmented
                     options={["Tất cả", "Nhập tàu", "Xuất tàu", "Hạ bãi", "Xuất bãi", "Đảo chuyển"]}
@@ -222,7 +428,7 @@ function CHE() {
                 </Form.Item>
               </Col>
 
-              {/* Nút truy vấn */}
+              {/* Nút truy vấn
               <Col span={2}>
                 <Button
                   className="btn-query"
@@ -242,7 +448,7 @@ function CHE() {
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
-              </Col>
+              </Col> */}
             </Row>
           </Form>
         }
@@ -251,66 +457,79 @@ function CHE() {
             <Row gutter={[12, 12]}>
               {/* Ô tìm kiếm */}
               <Col span={24}>
-                <InputSearch placeholder="Tìm kiếm..." onInput={onFilterTextBoxChanged} />
+                <InputNumKeyboard onSearch={onSearch} />
               </Col>
 
               {/* Danh sách công việc */}
-              <Col span={24}>
-                <Form.Item name="operationCode" style={{ margin: 0 }}>
-                  {filteredJobs.map((job: any, index: any) => (
-                    <Card
-                      key={index}
-                      style={{
-                        marginBottom: 10,
-                        display: "flex",
-                        border: "1px solid #0056b3",
-                        borderRadius: "4px",
-                        width: "100%"
-                      }}
-                    >
-                      <div
+              {equip === "Thiết bị A" &&
+                block === "Block 1" &&
+                bay === "Bay A" ? (
+
+                <Col span={24}>
+                  <Form.Item name="operationCode" style={{ margin: 0 }}>
+                    {filteredJobs.map((job: any, index: any) => (
+                      <Card
+                        key={index}
                         style={{
-                          background: "#0056b3",
-                          color: "white",
-                          width: "30%",
-                          padding: "10px",
+                          marginBottom: 10,
                           display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          justifyContent: "center",
+                          border: "1px solid #0056b3",
+                          borderRadius: "4px",
+                          width: "100%"
                         }}
                       >
-                        <Typography.Title level={4} style={{ color: "white", margin: 0 }}>
-                          {job.CntrNo.substring(0, 4)}
-                        </Typography.Title>
-                        <Typography.Text style={{ color: "white", fontSize: "18px" }}>
-                          {job.CntrNo.substring(4)}
-                        </Typography.Text>
-                      </div>
-                      <div style={{ background: "#e6f7ff", color: "black", width: "70%", padding: "10px" }}>
-                        <Typography.Text>
-                          {job.OprID} | {job.ISO_SZTP} | {job.cFE} | {job.CJMode_CD}
-                        </Typography.Text>
-                        <br />
-                        <Typography.Text>
-                          {job.CMDWeight} Tấn | {job.ctractor || "Không có xe kéo"}
-                        </Typography.Text>
-                        <br />
-                        <Typography.Text>
-                          Khu vực: {job.cBlock}-{job.cBay}-{job.cRow}-{job.cTier}
-                        </Typography.Text>
-                      </div>
-                    </Card>
-                  ))}
-                </Form.Item>
-              </Col>
+                        <div
+                          style={{
+                            background: "#0056b3",
+                            color: "white",
+                            width: "30%",
+                            padding: "10px",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <Typography.Title level={4} style={{ color: "white", margin: 0 }}>
+                            {job.CntrNo.substring(0, 4)}
+                          </Typography.Title>
+                          <Typography.Text style={{ color: "white", fontSize: "18px" }}>
+                            {job.CntrNo.substring(4)}
+                          </Typography.Text>
+                        </div>
+                        <div style={{ background: "#e6f7ff", color: "black", width: "70%", padding: "10px" }}>
+                          <Typography.Text>
+                            {job.OprID} | {job.ISO_SZTP} | {job.cFE} | {job.CJMode_CD}
+                          </Typography.Text>
+                          <br />
+                          <Typography.Text>
+                            {job.CMDWeight} Tấn | {job.ctractor || "Không có xe kéo"}
+                          </Typography.Text>
+                          <br />
+                          <Typography.Text>
+                            Khu vực: {job.cBlock}-{job.cBay}-{job.cRow}-{job.cTier}
+                          </Typography.Text>
+                        </div>
+                      </Card>
+                    ))}
+                  </Form.Item>
+                </Col>
+              ) : (
+                ""
+              )}
             </Row>
           </Form>
         }
         content3={
-          <>
-            {/* SƠ ĐỒ */}
-          </>
+          <div style={{ overflowX: "auto" }}>
+            {equip === "Thiết bị A" &&
+              block === "Block 1" &&
+              bay === "Bay A" ? (
+              renderBayMap(bayMapData.tier, bayMapData.row, containerData)
+            ) : (
+              ""
+            )}
+          </div>
         }
 
       />
