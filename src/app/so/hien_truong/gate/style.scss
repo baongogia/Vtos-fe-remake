@@ -5,7 +5,7 @@
         border-radius: 10px;
         ul{
             height: 670px;
-            margin: 20px 0;
+            padding-top: 20px;
             li{ 
                 height: 80px;
                 list-style: none;
@@ -114,23 +114,32 @@
         }
         .left {
             width: 40%;
+            height: 100%;
         }
         .right {
+            height: 100%;
             width: 60%;
             display: flex;
             justify-content: center;
             align-items: center;
             flex-direction: column;
-            .top{
+            .wrapper{
                 display: flex;
                 justify-content: center;
-                align-items: center;
+                align-items: flex-start;
                 flex-direction: row;
+                height: 100%;
                 .left {
-                    width: 50%;
+                    flex: 5;
+                    height: 100%;
                 }
                 .right {
-                    width: 50%;
+                    flex: 5;
+                    height: 100%;
+                    justify-content: center;
+                    align-items: flex-start;
+                    flex-direction: column;
+                    gap: 35px;
                 }
             }
         }
