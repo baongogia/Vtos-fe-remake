@@ -6,9 +6,9 @@ import CradioGroup from "@/components/basicUI/CradioGroup";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { useTranslations } from "next-intl";
 import { Button, Modal, Form, Divider, Row, Col, Tooltip } from "antd";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import {  } from "react-icons/ai";
 import "./index.scss";
-import { FaList } from "react-icons/fa";
+import { FaCloudDownloadAlt, FaList } from "react-icons/fa";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import { FaFileExcel } from "react-icons/fa6";
@@ -170,7 +170,7 @@ export default function GateSurvey() {
                   width: "150px",
                 }}
               >
-                <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                <FaCloudDownloadAlt  size={20} /> {t("query")}
               </Button>
             </Form.Item>
           </Form>
@@ -202,11 +202,14 @@ export default function GateSurvey() {
 
           <Modal
             title={t("list")}
+            className="modal-list"
             open={isListModalOpen}
             onOk={handleOk}
             onCancel={handleCancel}
             footer={null}
             width={1300}
+            maskClosable={false}
+            keyboard={false}
           >
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <Form
@@ -229,6 +232,7 @@ export default function GateSurvey() {
                 <Form.Item name="plan" style={{ width: "200px" }}>
                   <Cselect
                     label={t("plan")}
+                    defaultValue={"*"}
                     options={[
                       { value: "*", label: "*" },
                       { value: "haBai", label: "Hạ bãi" },
@@ -256,7 +260,7 @@ export default function GateSurvey() {
                       width: "150px",
                     }}
                   >
-                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                    <FaCloudDownloadAlt  size={20} /> {t("query")}
                   </Button>
                 </Form.Item>
               </Form>
@@ -290,7 +294,7 @@ export default function GateSurvey() {
             >
               <div style={{ display: "flex", gap: "12px" }}>
                 <Button>Chọn tất cả</Button>
-                <Button>Bỏ chọn</Button>
+                <Button disabled>Bỏ chọn</Button>
               </div>
               <InputSearch placeholder={t("search")} />
             </div>

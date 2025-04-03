@@ -89,142 +89,143 @@ export default function Page() {
     BARGE_CALL_SEQ: string | null;
     BARGE_CODE: string | null;
     BARGE_YEAR: string | null;
-    BAY_IDX: string;
+    BAY_IDX: string | null;
     BLNo: string | null;
     BerthDate: string | null;
     BookingNo: string | null;
-    CARGO_TYPE: string;
+    CARGO_TYPE: string | null;
     CHZ_GROUP: string | null;
-    CJModeName: string;
-    CJMode_CD: string;
+    CJModeName: string | null;
+    CJMode_CD: string | null;
     CLASS: string | null;
-    CMDWeight: string;
-    CMStatus: string;
+    CMDWeight: string | null;
+    CMStatus: string | null;
     CmdID: string | null;
-    CntrClass: string;
-    CntrNo: string;
+    CntrClass: string | null;
+    CntrNo: string | null;
     CntrNo2: string | null;
-    ContCondition: string;
-    CusID: string;
+    ContCondition: string | null;
+    CusID: string | null;
     DG_CD: string | null;
     DG_CHK: string | null;
-    DMethod_CD: string;
+    DMethod_CD: string | null;
     Driver_PhoneNo: string | null;
-    EIRNo: string;
-    EIR_SEQ: string;
-    EQU_NO: string;
-    ETB: string;
-    ETD: string;
+    EIRNo: string | null;
+    EIR_SEQ: string | null;
+    EQU_NO: string | null;
+    ETB: string | null;
+    ETD: string | null;
     ExVoy: string | null;
-    ExpDate: string;
+    ExpDate: string | null;
     ExpPluginDate: string | null;
     FPOD: string | null;
     Gate_Plate: string | null;
-    ISO_SZTP: string;
+    ISO_SZTP: string | null;
     ImVoy: string | null;
     InvNo: string | null;
-    IsLocal: string;
-    IsTruckBarge: string;
-    IssueDate: string;
-    LocalSZPT: string;
-    Note: string;
+    IsLocal: string | null;
+    IsTruckBarge: string | null;
+    IssueDate: string | null;
+    LocalSZPT: string | null;
+    Note: string | null;
     OOG_BACK: string | null;
     OOG_FRONT: string | null;
     OOG_LEFT: string | null;
     OOG_RIGHT: string | null;
     OOG_TOP: string | null;
     OprExpDate: string | null;
-    OprID: string;
-    PAYMENT_TYPE: string;
+    OprID: string | null;
+    PAYMENT_TYPE: string | null;
     POD: string | null;
-    PayerType: string;
-    PinCode: string;
+    PayerType: string | null;
+    PinCode: string | null;
     Port_CD: string | null;
-    ROW_IDX: string;
+    ROW_IDX: string | null;
     RetLocation: string | null;
-    SHIPPER_NAME: string;
+    SHIPPER_NAME: string | null;
     SealNo: string | null;
     SealNo1: string | null;
     SealNo2: string | null;
-    ShipID: string;
-    ShipKey: string;
-    ShipName: string;
-    ShipVoy: string;
-    ShipYear: string;
-    Status: string;
+    ShipID: string | null;
+    ShipKey: string | null;
+    ShipName: string | null;
+    ShipVoy: string | null;
+    ShipYear: string | null;
+    Status: string | null;
     Survey_CHK: string | null;
     TERMINAL_CD: string | null;
     Temperature: string | null;
     Transist: string | null;
-    TruckNo: string;
+    TruckNo: string | null;
     UNNO: string | null;
     VGM: string | null;
     Vent: string | null;
     Vent_Unit: string | null;
-    YARD_ID: string;
-    allowed_romooc_weight: string;
-    allowed_trailer_weight: string;
+    YARD_ID: string | null;
+    allowed_romooc_weight: string | null;
+    allowed_trailer_weight: string | null;
     cArea: string | null;
-    cBay: string;
-    cBlock: string;
-    cRow: string;
-    cTier: string;
+    cBay: string | null;
+    cBlock: string | null;
+    cRow: string | null;
+    cTier: string | null;
     romooc_date: string | null;
-    romooc_weight: string;
-    rowguid: string;
+    romooc_weight: string | null;
+    rowguid: string | null;
     trailer_date: string | null;
-    trailer_weight: string;
-    trailers_number: string;
-  };
+    trailer_weight: string | null;
+    trailers_number: string | null;
+};
+
 
   const rowDataContainerDetail : ContainerInfoDetail[] = [
     {
-      "ShipName": "STORAGE",
-      "ETB": "2022-11-08 16:27:23.230",
-      "ETD": "2022-11-08 16:27:23.230",
+      "ShipName": null,
+      "ETB": null,
+      "ETD": null,
       "CMStatus": "S",
-      "SHIPPER_NAME": "A",
-      "CJModeName": "Trả rỗng",
-      "ShipKey": "STORE",
-      "CntrClass": "2",
-      "CntrNo": "CAIU2837493",
-      "EIRNo": "2410150006",
-      "ShipID": "STORAGE",
+      "SHIPPER_NAME": "DFDF",
+      "CJModeName": "Hạ bãi",
+      "ShipKey": "NIN20230609100214",
+      "CntrClass": "3",
+      "CntrNo": "KMTC4444444",
+      "EIRNo": "240524011014",
+      "ShipID": "NIN",
       "BerthDate": null,
-      "ImVoy": null,
-      "ExVoy": null,
-      "IssueDate": "2024-10-15 11:24:38.000",
-      "ExpDate": "2024-10-15 23:59:59.000",
+      "ImVoy": "199X",
+      "ExVoy": "199N",
+      "IssueDate": "2024-05-24 16:22:22.000",
+      "ExpDate": null,
       "InvNo": null,
       "BLNo": null,
-      "BookingNo": null,
-      "OprID": "MSC",
-      "CusID": "0301484227",
-      "CJMode_CD": "TRAR",
-      "Status": "E",
+      "BookingNo": "23123",
+      "OprID": "COS",
+      "CusID": "ESL",
+      "CJMode_CD": "HBAI",
+      "Status": "F",
       "Temperature": null,
-      "SealNo": null,
+      "SealNo": "234234",
       "SealNo1": null,
       "SealNo2": null,
-      "cBlock": "A",
-      "cBay": "02",
-      "cRow": "06",
-      "cTier": "1",
+      "cBlock": "K",
+      "cBay": "01",
+      "cRow": "03",
+      "cTier": "3",
       "cArea": null,
       "BAY_IDX": "1",
-      "ROW_IDX": "6",
-      "LocalSZPT": "40HC",
-      "ISO_SZTP": "45G0",
+      "ROW_IDX": "3",
+      "LocalSZPT": "20GP",
+      "ISO_SZTP": "22G0",
       "DG_CD": null,
-      "CMDWeight": "4.00",
+      "CMDWeight": "18.00",
       "DMethod_CD": "BAI-XE",
-      "CmdID": null,
+      "CmdID": "234234",
       "RetLocation": null,
       "Note": " ",
-      "FPOD": null,
-      "POD": null,
-      "Port_CD": null,
-      "CARGO_TYPE": "MT",
+      "FPOD": "CNSHK",
+      "POD": "SGSIN",
+      "Port_CD": "VNTTS",
+      "CARGO_TYPE": "GP",
       "PAYMENT_TYPE": "C",
       "UNNO": null,
       "CLASS": null,
@@ -237,32 +238,32 @@ export default function Page() {
       "OOG_RIGHT": null,
       "OOG_BACK": null,
       "OOG_FRONT": null,
-      "IsLocal": "L",
+      "IsLocal": "F",
       "EIR_SEQ": "1",
-      "rowguid": "65BE14D7-5A35-4404-8E6F-54872CD56315",
-      "EQU_NO": "KM02",
+      "rowguid": "223AE360-B92F-432F-A260-225E75DEC9EC",
+      "EQU_NO": "KM04",
       "Vent": null,
       "Vent_Unit": null,
       "Transist": null,
       "ExpPluginDate": null,
       "TERMINAL_CD": null,
-      "ShipYear": "0000",
-      "ShipVoy": "0000",
+      "ShipYear": null,
+      "ShipVoy": null,
       "IsTruckBarge": "T",
-      "trailers_number": "51R88299",
+      "trailers_number": "51R94722",
       "Gate_Plate": null,
       "Driver_PhoneNo": null,
-      "TruckNo": "51A88887",
-      "PayerType": "CNS",
-      "CHZ_GROUP": "40-40",
-      "ContCondition": "B",
-      "trailer_weight": "1000.00",
-      "allowed_trailer_weight": "1000.00",
-      "romooc_weight": "1000.00",
-      "allowed_romooc_weight": "1000.00",
-      "PinCode": "TOS24101587402-001",
+      "TruckNo": "5144H51",
+      "PayerType": null,
+      "CHZ_GROUP": null,
+      "ContCondition": null,
+      "trailer_weight": "5000.00",
+      "allowed_trailer_weight": "32000.00",
+      "romooc_weight": "4000.00",
+      "allowed_romooc_weight": "32000.00",
+      "PinCode": "TTP24052436755-001",
       "YARD_ID": "TTS",
-      "VGM": null,
+      "VGM": "1",
       "CntrNo2": null,
       "Survey_CHK": null,
       "OprExpDate": null,
@@ -543,6 +544,8 @@ const options = [
 
   const [containerData, setContainerData] = useState<ContainerData>({});
   const [showSelection, setShowSelection] = useState(false);
+  const [containerDetailSelected, setContainerDetailSelected] = useState<ContainerInfoDetail>();
+  
 
   const handleSelectionChanged = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -553,16 +556,19 @@ const options = [
   const handleRowClick = (event: any) => {
     const selectedRow = event.data;
     const truckNo = selectedRow.TruckNo;
+    setSelectedContainer(selectedRow);
+    setContainerDetailSelected(rowDataContainerDetail[0]);
+    setOpenSearchModal(false)
 
-    const filteredContainers = rowDataContainer.filter((item) => item.TruckNo === truckNo);
+    // const filteredContainers = rowDataContainer.filter((item) => item.TruckNo === truckNo);
 
-    if (filteredContainers.length > 1) {
-      setSelectedContainers(filteredContainers);
-      setOpenSelectionModal(true);
-    } else {
-      setSelectedContainer(selectedRow);
-      setOpenSelectionModal(false);
-    }
+    // if (filteredContainers.length > 1) {
+    //   setSelectedContainers(filteredContainers);
+    //   setOpenSelectionModal(true);
+    // } else {
+    //   setSelectedContainer(selectedRow);
+    //   setOpenSelectionModal(false);
+    // }
   };
 
   // const handleRowClickDetail = () => {
@@ -592,11 +598,11 @@ const options = [
 
   return (
     <LayoutContent
-      layoutType={1}
+      layoutType={5}
+      sizeAdjust={[1,9]}
       content1={
         <>
-          <Row className="gate">
-            <Col span={2} className="gate__sider">
+            <div className="gate__sider">
               <ul>
                 <li key="1">
                   <Tooltip title="Làm mới">
@@ -634,8 +640,12 @@ const options = [
                   </Tooltip>
                 </li>
               </ul>
-            </Col>
-            <Col span={22} className="gate__content">
+            </div>
+            </>}
+            content2={
+              <>
+          <Row className="gate">
+            <Col span={24} className="gate__content">
               <div className="choose-gate">
                 <span>
                   <ul className="gate-list">
@@ -669,7 +679,7 @@ const options = [
                     <Row className="custom-row">
                       <Col span="24" className="custom-col">
                         <label>{t("commandInfo.shipName")}</label>
-                        <Input name="shipName" disabled />
+                        <Input name="shipName" value={containerDetailSelected?.ShipName ?? ""} disabled />
                       </Col>
                     </Row>
                     <Row className="custom-row">
@@ -678,48 +688,49 @@ const options = [
                         <Input
                           name="importExportTrip"
                           disabled
+                          value={containerDetailSelected?.ImVoy ? `${containerDetailSelected?.ImVoy} / ${containerDetailSelected?.ExVoy}` : ""} 
                         />
                       </Col>
                       <Col span="6" className="custom-col">
                         <label>{t("commandInfo.carrier")}</label>
-                        <Input name="carrier" disabled />
+                        <Input name="OprID" disabled value={containerDetailSelected?.OprID ?? ""}/>
                       </Col>
                       <Col span="6" className="custom-col">
                         <label>{t("commandInfo.cargo")}</label>
-                        <Input name="cargo" disabled />
+                        <Input name="cargo" disabled value={containerDetailSelected?.CARGO_TYPE ?? ""}/>
                       </Col>
                     </Row>
                     <Row className="custom-row">
                       <Col span="12" className="custom-col">
                         <label>{t("commandInfo.etb")}</label>
-                        <Input name="etb" disabled />
+                        <Input name="etb" disabled value={containerDetailSelected?.ETB ?? ""}/>
                       </Col>
                       <Col span="12" className="custom-col">
                         <label>{t("commandInfo.etd")}</label>
-                        <Input name="etd" disabled />
+                        <Input name="etd" disabled value={containerDetailSelected?.ETD ?? ""}/>
                       </Col>
                     </Row>
                     <Row className="custom-row">
                       <Col span="24" className="custom-col">
                         <label>{t("commandInfo.consignee")}</label>
-                        <Input name="consignee" disabled />
+                        <Input name="shipperName" disabled value={containerDetailSelected?.SHIPPER_NAME ?? ""} />
                       </Col>
                     </Row>
                     <Row className="custom-row">
                       <Col span="12" className="custom-col">
                         <label>{t("commandInfo.solution")}</label>
-                        <Input name="solution" disabled />
+                        <Input name="CJModeName" disabled value={containerDetailSelected?.CJModeName ?? ""}/>
                       </Col>
                       <Col span="12" className="custom-col">
                         <label>{t("commandInfo.method")}</label>
-                        <Input name="method" disabled />
+                        <Input name="DMethod_CD" disabled value={containerDetailSelected?.DMethod_CD ?? ""}/>
                       </Col>
                     </Row>
                     <Row className="custom-row">
                       <Col span="12" className="custom-col">
                         <label>{t("commandInfo.orderCreationDate")}</label>
                         <Input
-                          name="orderCreationDate"
+                          name="IssueDate"
                           disabled
                         />
                       </Col>
@@ -727,6 +738,7 @@ const options = [
                         <label>{t("commandInfo.orderDeadlineDate")}</label>
                         <Input
                           name="orderDeadlineDate"
+                          value={containerDetailSelected?.IssueDate ?? ""}
                           disabled
                         />
                       </Col>
@@ -736,6 +748,7 @@ const options = [
                         <label>{t("commandInfo.billOfLadingBookingNo")}</label>
                         <Input
                           name="billOfLadingBookingNo"
+                          value={containerDetailSelected?.BookingNo ?? ""}
                           disabled
                         />
                       </Col>
@@ -744,23 +757,28 @@ const options = [
                         <Input
                           name="electronicDeadlineDate"
                           disabled
+                          value={containerDetailSelected?.ExpDate ?? ""}
                         />
                       </Col>
                     </Row>
                     <Row className="custom-row">
                       <Col span="6" className="custom-col">
                         <label>{t("commandInfo.class")}</label>
-                        <Input name="class" disabled />
+                        <Input name="class" disabled 
+                        value={containerDetailSelected?.InvNo ?? ""}
+                        />
                       </Col>
                       <Col span="6" className="custom-col">
                         <label>{t("commandInfo.unno")}</label>
-                        <Input name="unno" disabled />
+                        <Input name="unno" disabled 
+                        value={containerDetailSelected?.Status ?? ""}/>
                       </Col>
                       <Col span="6" className="custom-col">
                         <label>
                           {t("commandInfo.ventilation")}
                         </label>
                         <Input
+                        value={containerDetailSelected?.CLASS ?? ""}
                           name="ventilation"
                           disabled
                         />
@@ -770,6 +788,7 @@ const options = [
                           {t("commandInfo.unit")}
                         </label>
                         <Input
+                        value={containerDetailSelected?.UNNO ?? ""}
                           name="unit"
                           disabled
                         />
@@ -778,17 +797,23 @@ const options = [
                     <Row className="custom-row">
                       <Col span="12" className="custom-col">
                         <label>{t("commandInfo.cargoType")}</label>
-                        <Input name="cargoType" disabled />
+                        <Input name="cargoType" disabled 
+                        value={containerDetailSelected?.CARGO_TYPE ?? ""}
+                        />
                       </Col>
                       <Col span="12" className="custom-col">
                         <label>{t("commandInfo.podFpod")}</label>
-                        <Input name="podFpod" disabled />
+                        <Input name="podFpod" disabled 
+                        value={containerDetailSelected?.FPOD ?? ""}
+                        />
                       </Col>
                     </Row>
                     <Row className="custom-row">
                       <Col span="12" className="custom-col">
                         <label>{t("commandInfo.transitMode")}</label>
-                        <Input name="transitMode" disabled />
+                        <Input name="transitMode" disabled 
+                        value={containerDetailSelected?.Transist ?? ""}
+                        />
                       </Col>
                       <Col span="12" className="custom-col">
                         <label>
@@ -796,6 +821,7 @@ const options = [
                         </label>
                         <Input
                           name="containerReturnLocation"
+                          value={containerDetailSelected?.Gate_Plate ?? ""}
                           disabled
                         />
                       </Col>
@@ -803,18 +829,19 @@ const options = [
                   </Card>
                 </div>
                 <div className="right">
-                  <div className="top">
+                  <div className="wrapper">
                     <div className="left">
                       <Card className="card" title={t("queryInfo.queryInfo")}>
                         <Row className="custom-row">
                           <Col span="12" className="custom-col">
                             <label>{t("queryInfo.pinNumber")}</label>
-                            <Input name="pinNumber" disabled />
+                            <Input name="pinNumber" disabled value={containerDetailSelected?.PinCode ?? ""}/>
                           </Col>
                           <Col span="12" className="custom-col">
                             <label>{t("queryInfo.orderNumber")}</label>
                             <Input
                               name="orderNumber"
+                              value={containerDetailSelected?.EIRNo ?? ""}
                               disabled
                             />
                           </Col>
@@ -824,16 +851,21 @@ const options = [
                             <label>{t("queryInfo.containerNumber")}</label>
                             <Input
                               name="containerNumber"
+                              value={containerDetailSelected?.CntrClass ?? ""}
                               disabled
                             />
                           </Col>
                           <Col span="6" className="custom-col">
                             <label>{t("queryInfo.size")}</label>
-                            <Input name="size" disabled />
+                            <Input name="size" disabled 
+                            value={containerDetailSelected?.LocalSZPT ?? ""}
+                            />
                           </Col>
                           <Col span="6" className="custom-col">
                             <label>{t("queryInfo.isoSize")}</label>
-                            <Input name="isoSize" disabled />
+                            <Input name="isoSize" disabled 
+                            value={containerDetailSelected?.ISO_SZTP ?? ""}
+                            />
                           </Col>
                         </Row>
                         <Row className="custom-row">
@@ -900,12 +932,14 @@ const options = [
                         <Row className="custom-row">
                           <Col span="12" className="custom-col">
                             <label>{t("vehicleInfo.driverInformation")}</label>
-                            <Input name="driverInformation" />
+                            <Input name="driverInformation"
+                            />
                           </Col>
                           <Col span="12" className="custom-col">
                             <label>{t("vehicleInfo.phoneNumber")}</label>
                             <Input
                               name="phoneNumber"
+                              value={containerDetailSelected?.Driver_PhoneNo ?? ""}
                             />
                           </Col>
                         </Row>
@@ -914,48 +948,53 @@ const options = [
                             <label>{t("vehicleInfo.truckNo")}</label>
                             <Input
                               name="truckNo"
+                              value={containerDetailSelected?.TruckNo ?? ""}
                             />
                           </Col>
                           <Col span="6" className="custom-col">
                             <label>{t("vehicleInfo.tldk")}</label>
-                            <Input name="tldk"/>
+                            <Input name="tldk"
+                            value={containerDetailSelected?.trailer_weight ?? ""}
+                            />
                           </Col>
                           <Col span="6" className="custom-col">
                             <label>{t("vehicleInfo.ttcpDk")}</label>
-                            <Input name="ttcpDk" />
+                            <Input name="ttcpDk" value={containerDetailSelected?.allowed_trailer_weight ?? ""} />
                           </Col>
                         </Row>
                         <Row className="custom-row">
                           <Col span="8" className="custom-col">
                             <label>{t("vehicleInfo.remoocNumber")}</label>
-                            <Input name="remoocNumber"/>
+                            <Input name="remoocNumber"
+                            value={containerDetailSelected?.trailers_number ?? ""}
+                            />
                           </Col>
                           <Col span="8" className="custom-col">
                             <label>{t("vehicleInfo.remoocWeight")}</label>
-                            <Input name="remoocWeight" />
+                            <Input name="remoocWeight" value={containerDetailSelected?.romooc_weight ?? ""} />
                           </Col>
                           <Col span="8" className="custom-col">
                             <label>{t("vehicleInfo.ttcpRemooc")}</label>
-                            <Input name="ttcpRemooc" />
+                            <Input name="ttcpRemooc" value={containerDetailSelected?.allowed_romooc_weight ?? ""}/>
                           </Col>
                         </Row>
                         <Row className="custom-row">
                           <Col span="12" className="custom-col">
                             <label>{t("vehicleInfo.tractorRegistrationDeadline")}</label>
-                            <Input name="tractorRegistrationDeadline" disabled />
+                            <Input name="tractorRegistrationDeadline" value={containerDetailSelected?.trailer_date ?? ""} disabled />
                           </Col>
                           <Col span="12" className="custom-col">
                             <label>{t("vehicleInfo.remoocRegistrationDeadline")}</label>
-                            <Input name="remoocRegistrationDeadline" disabled />
+                            <Input name="remoocRegistrationDeadline" value={containerDetailSelected?.romooc_date ?? ""} disabled />
                           </Col>
                         </Row>
                       </Card>
                     </div>
                     <div className="right">
-                    <Card style={{marginBottom: "10px"}} className="card" title={t("containerList.containerList")}>
+                    <Card style={{height: 130}} className="card" title={t("containerList.containerList")}>
                       <Row className="custom-row">
                         <Col span="24" className="custom-col">
-                        <Button style={{width: "70%", padding: "10px", margin: "0 auto"}} type="primary" onClick={() => setOpenSearchModal(true)} name={t("containerList.label")}>{t("containerList.label")}</Button>
+                        <Button style={{width: "80%", padding: "25px", margin: "0 auto", fontWeight: "bold"}} type="primary" onClick={() => setOpenSearchModal(true)} name={t("containerList.label")}>{t("containerList.label")}</Button>
                         </Col>
                       </Row>
                       </Card>
@@ -963,25 +1002,27 @@ const options = [
                         <Row className="custom-row">
                           <Col span="12" className="custom-col">
                             <label>{t("checkInfo.sealNumberHT")}</label>
-                            <Input name="checkInfo.sealNumberHT" />
+                            <Input name="checkInfo.sealNumberHT" value={containerDetailSelected?.SealNo ?? ""}/>
                           </Col>
                           <Col span="12" className="custom-col">
                             <label>{t("checkInfo.sealNumberTT")}</label>
                             <Input
                               name="sealNumberTT"
                               disabled
+                              value={containerDetailSelected?.SealNo1 ?? ""}
                             />
                           </Col>
                         </Row>
                         <Row className="custom-row">
                           <Col span="12" className="custom-col">
                             <label>{t("checkInfo.sealNumberKH")}</label>
-                            <Input name="sealNumberKH" />
+                            <Input name="sealNumberKH" value={containerDetailSelected?.SealNo2 ?? ""}/>
                           </Col>
                           <Col span="12" className="custom-col">
                             <label>{t("checkInfo.containerWeight")}</label>
                             <Input
                               name="containerWeight"
+                              value={containerDetailSelected?.CMDWeight ?? ""}
                               disabled
                             />
                           </Col>
@@ -989,13 +1030,14 @@ const options = [
                         <Row className="custom-row">
                           <Col span="12" className="custom-col">
                             <label>{t("checkInfo.containerStatus")}</label>
-                            <Input name="containerStatus" />
+                            <Input name="containerStatus" value={containerDetailSelected?.DG_CD ?? ""} />
                           </Col>
                           <Col span="12" className="custom-col">
                             <label>{t("checkInfo.containerNotInYard")}</label>
-                            <Select
-                              onChange={(value) => handleChange(value)}
-                              options={options}
+                            <Input
+                              name="containerWeight"
+                              value={containerDetailSelected?.DG_CD ?? ""}
+                              disabled
                             />
                           </Col>
                         </Row>
@@ -1010,7 +1052,7 @@ const options = [
                           <Checkbox>{t("checkInfo.inspection")}</Checkbox>
                         </Col>
                         <Col span={24} className="custom-col">
-                          <Input.TextArea rows={3} placeholder="" />
+                          <Input.TextArea autoSize={{ minRows: 8, maxRows: 8 }} placeholder="" />
                         </Col>
                       </Row>
 
@@ -1033,8 +1075,8 @@ const options = [
           <Col span={24}>
           <Input
             placeholder={t("containerList.placeholder")}
-            value={searchDetail}
-            onChange={handleSearchDetail}
+            value={search}
+            onChange={handleSearch}
             allowClear
           />
           </Col>
@@ -1046,14 +1088,14 @@ const options = [
                 columnDefs={columnDefsContainer}
                 gridRef={gridRef2 as React.RefObject<AgGridReact<any>>}
                 rowSelection="single"
-                onRowDoubleClicked={(event) => setSelectedContainer(event.data)}
+                onRowSelected={(event) => handleRowClick(event)}
               />
             </Col>
           </Row>
         </Modal>
       )}
 
-      {openSelectionModal && (
+      {/* {openSelectionModal && (
         <Modal
           title={t("containerList.chooseContainer")}
           open={openSelectionModal}
@@ -1073,7 +1115,7 @@ const options = [
             </Col>
           </Row>
         </Modal>
-      )}
+      )} */}
             {openPrintModal && (
               <Modal
                 width={1400}
