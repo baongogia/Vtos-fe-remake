@@ -61,6 +61,13 @@ const InputNumKeyboard: React.FC<InputNumKeyboardProps> = ({
         bodyStyle={{ backgroundColor: "#0056b3", color: "white" }} // Đổi màu nền modal
         footer={null} // Xóa footer để đặt nút vào giao diện bàn phím
       >
+        <Input
+        value={inputValue}
+        placeholder={t("searchPlaceholder")}
+        className="input-container"
+        onClick={showModal}
+        readOnly
+      />
         <div className="number-pad">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
             <button key={num} className="num-button" onClick={() => handleKeyPress(num.toString())}>

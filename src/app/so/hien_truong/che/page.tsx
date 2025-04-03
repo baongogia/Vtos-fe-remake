@@ -2,7 +2,7 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import React, { useState } from "react";
-import { Card, Col, Form, Input, Row, Segmented, Typography } from "antd";
+import { Card, Col, Form, Input, Row, Segmented, Tooltip } from "antd";
 import InputEquipment from "@/components/basicUI/CapiSelect/ChooseEquipment";
 import "./index.scss";
 import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
@@ -22,6 +22,12 @@ const mockData = {
       cRow: "04",
       cTier: "1",
       cYardJob: "DF",
+      POD: null,
+      ContCondition: "A",
+      cOldBlock: "B",
+      cOldBay: "02",
+      cOldRow: "03",
+      cOldTier: "2",
     },
     {
       CntrNo: "CAIU8705690",
@@ -35,6 +41,8 @@ const mockData = {
       cRow: "05",
       cTier: "4",
       cYardJob: "GO",
+      POD: null,
+      ContCondition: "A",
     },
     {
       CntrNo: "CAIU9112549",
@@ -48,6 +56,8 @@ const mockData = {
       cRow: "08",
       cTier: "1",
       cYardJob: "YO",
+      POD: "VNNDV",
+      ContCondition: null,
     },
   ],
 };
@@ -180,7 +190,7 @@ function CHE() {
     );
     setFilteredJobs(filtered);
   };
-  
+
   const renderBayMap = (tier: string, row: string, containerData: { main: ContainerData[], tail: ContainerData[] }) => {
     const tierNum = parseInt(tier, 10);
     const rowNum = parseInt(row, 10);
@@ -468,47 +478,207 @@ function CHE() {
                 <Col span={24}>
                   <Form.Item name="operationCode" style={{ margin: 0 }}>
                     {filteredJobs.map((job: any, index: any) => (
+                      // <Card
+                      //   key={index}
+                      //   style={{
+                      //     marginBottom: 10,
+                      //     display: "flex",
+                      //     border: "1px solid #0056b3",
+                      //     borderRadius: "4px",
+                      //     width: "100%"
+                      //   }}
+                      // >
+                      //   <div
+                      //     style={{
+                      //       background: "#0056b3",
+                      //       color: "white",
+                      //       width: "30%",
+                      //       padding: "10px",
+                      //       display: "flex",
+                      //       flexDirection: "column",
+                      //       alignItems: "center",
+                      //       justifyContent: "center",
+                      //     }}
+                      //   >
+                      //     <Typography.Title level={4} style={{ color: "white", margin: 0 }}>
+                      //       {job.CntrNo.substring(0, 4)}
+                      //     </Typography.Title>
+                      //     <Typography.Text style={{ color: "white", fontSize: "18px" }}>
+                      //       {job.CntrNo.substring(4)}
+                      //     </Typography.Text>
+                      //   </div>
+                      //   <div style={{ background: "#e6f7ff", color: "black", width: "70%", padding: "10px" }}>
+                      //     <Typography.Text>
+                      //       {job.OprID} | {job.ISO_SZTP} | {job.cFE} | {job.CJMode_CD}
+                      //     </Typography.Text>
+                      //     <br />
+                      //     <Typography.Text>
+                      //       {job.CMDWeight} Tấn | {job.ctractor || "Không có xe kéo"}
+                      //     </Typography.Text>
+                      //     <br />
+                      //     <Typography.Text>
+                      //       Khu vực: {job.cBlock}-{job.cBay}-{job.cRow}-{job.cTier}
+                      //     </Typography.Text>
+                      //   </div>
+                      // </Card>
+
                       <Card
                         key={index}
-                        style={{
-                          marginBottom: 10,
-                          display: "flex",
-                          border: "1px solid #0056b3",
-                          borderRadius: "4px",
-                          width: "100%"
-                        }}
+                        className="tally-container-card"
+                        bordered={true}
+                        hoverable
                       >
-                        <div
-                          style={{
-                            background: "#0056b3",
-                            color: "white",
-                            width: "30%",
-                            padding: "10px",
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
+                        {/* All badges are positioned as stickers with animation class */}
+                        <Tooltip
+                          title="Job Type"
+                          placement="bottom"
+                          overlayClassName="container-tooltip"
                         >
-                          <Typography.Title level={4} style={{ color: "white", margin: 0 }}>
-                            {job.CntrNo.substring(0, 4)}
-                          </Typography.Title>
-                          <Typography.Text style={{ color: "white", fontSize: "18px" }}>
-                            {job.CntrNo.substring(4)}
-                          </Typography.Text>
-                        </div>
-                        <div style={{ background: "#e6f7ff", color: "black", width: "70%", padding: "10px" }}>
-                          <Typography.Text>
-                            {job.OprID} | {job.ISO_SZTP} | {job.cFE} | {job.CJMode_CD}
-                          </Typography.Text>
-                          <br />
-                          <Typography.Text>
-                            {job.CMDWeight} Tấn | {job.ctractor || "Không có xe kéo"}
-                          </Typography.Text>
-                          <br />
-                          <Typography.Text>
-                            Khu vực: {job.cBlock}-{job.cBay}-{job.cRow}-{job.cTier}
-                          </Typography.Text>
+                          <div className="job-type-badge badge">
+                            {job.cYardJob}
+                          </div>
+                        </Tooltip>
+
+                        <div className="container-card-content">
+                          {/* Container number (split display) */}
+                          <div className="container-number">
+                            {job.CntrNo ? (
+                              <>
+                                <span className="prefix">
+                                  {job.CntrNo.substring(0, 4)}
+                                </span>
+                                <span className="suffix">
+                                  {job.CntrNo.substring(4)}
+                                </span>
+                              </>
+                            ) : (
+                              "N/A"
+                            )}
+                          </div>
+
+                          {/* Condensed details in just 2 rows */}
+                          <div className="container-details">
+                            {/* Row 1: Size, Type, Operator, Weight */}
+                            <div className="detail-row">
+                              <div className="detail-item">
+                                <Tooltip
+                                  title="Hãng khai thác"
+                                  placement="top"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value">
+                                    {job.OprID || "N/A"}
+                                  </span>
+                                </Tooltip>
+
+                                <Tooltip
+                                  title="Kích cỡ ISO"
+                                  placement="top"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value">
+                                    {job.ISO_SZTP || "N/A"}
+                                  </span>
+                                </Tooltip>
+
+                                <Tooltip
+                                  title="Full/Empty"
+                                  placement="top"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value">
+                                    {job.cFE || "N/A"}
+                                  </span>
+                                </Tooltip>
+                                <Tooltip
+                                  title="Phương án"
+                                  placement="top"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value">
+                                    {job.CJMODE_CD || "N/A"}
+                                  </span>
+                                </Tooltip>
+                              </div>
+                            </div>
+
+                            {/* Row 2: PODs, Position, Seal, etc. */}
+                            <div className="detail-row">
+                              <div className="detail-item">
+                                <Tooltip
+                                  title="Cảng"
+                                  placement="top"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value">
+                                    {job.POD || "N/A"}
+                                  </span>
+                                </Tooltip>
+                                {/* <Tooltip
+                                                  title="Cảng dỡ (POD)"
+                                                  placement="bottom"
+                                                  overlayClassName="container-tooltip"
+                                                >
+                                                  <span className="detail-value">
+                                                    {job.PODischarge.substring(2, 5) || "N/A"}
+                                                  </span>
+                                                </Tooltip> */}
+
+                                <Tooltip
+                                  title="Trọng lượng"
+                                  placement="top"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value">
+                                    {job.CMDWeight || "N/A"}
+                                  </span>
+                                </Tooltip>
+
+                                <Tooltip
+                                  title="Mã kéo"
+                                  placement="bottom"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value">
+                                    {job.ctractor || "..."}
+                                  </span>
+                                </Tooltip>
+
+                                <Tooltip
+                                  title="Điều kiện Container"
+                                  placement="bottom"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value">
+                                    {job.ContCondition || "..."}
+                                  </span>
+                                </Tooltip>
+
+                                <Tooltip
+                                  title="Vị trí tàu"
+                                  placement="bottom"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value emphasized">
+                                    {job.cBlock && job.cBay && job.cRow && job.cTier
+                                      ? `${job.cBlock}-${job.cBay}-${job.cRow}-${job.cTier}`
+                                      : "..."}
+                                  </span>
+                                </Tooltip>
+                                <Tooltip
+                                  title="Vị trí bãi"
+                                  placement="bottom"
+                                  overlayClassName="container-tooltip"
+                                >
+                                  <span className="detail-value emphasized">
+                                    {job.cBlock && job.cBay && job.cRow && job.cTier
+                                      ? `${job.cBlock}-${job.cBay}-${job.cRow}-${job.cTier}`
+                                      : "..."}
+                                  </span>
+                                </Tooltip>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </Card>
                     ))}
