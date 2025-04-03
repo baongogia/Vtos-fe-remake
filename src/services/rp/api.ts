@@ -1473,3 +1473,223 @@ export const getXepDoTauTheoChuyen = (shipKey?: string, oprId?: string) => {
   }
   return api.get(url);
 };
+// Danh sach nhap / xuat container
+export const getContainerInOut = (
+  direction: string,
+  shipKey?: string,
+  operationCode?: string,
+  cargoType?: string,
+  isLocal?: string,
+  cjModeCode?: string,
+  dMethodOutCode?: string,
+  cmStatus?: string,
+  fe?: string,
+  isoSt?: string,
+  pod?: string,
+  equipment?: string
+) => {
+  let url = `/v1/report/danh-sach-cont-nhap-xuat-tau?`;
+  if (direction) {
+    url += `&direction=${direction}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (cjModeCode) {
+    url += `&cjModeCode=${cjModeCode}`;
+  }
+  if (dMethodOutCode) {
+    url += `&dMethodOutCode=${dMethodOutCode}`;
+  }
+  if (cmStatus) {
+    url += `&cmStatus=${cmStatus}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  if (isoSt) {
+    url += `&isoSt=${isoSt}`;
+  }
+  if (pod) {
+    url += `&pod=${pod}`;
+  }
+  if (equipment) {
+    url += `&equipment=${equipment}`;
+  }
+  return api.get(url);
+};
+export const getContainerInOutDetail = (
+  direction: string,
+  shipKey?: string,
+  operationCode?: string,
+  cargoType?: string,
+  isLocal?: string,
+  cjModeCode?: string,
+  dMethodOutCode?: string,
+  cmStatus?: string,
+  fe?: string,
+  isoSt?: string,
+  pod?: string,
+  equipment?: string
+) => {
+  let url = `/v1/report/danh-sach-cont-nhap-xuat-tau/detail?`;
+  if (direction) {
+    url += `&direction=${direction}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (cjModeCode) {
+    url += `&cjModeCode=${cjModeCode}`;
+  }
+  if (dMethodOutCode) {
+    url += `&dMethodOutCode=${dMethodOutCode}`;
+  }
+  if (cmStatus) {
+    url += `&cmStatus=${cmStatus}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  if (isoSt) {
+    url += `&isoSt=${isoSt}`;
+  }
+  if (pod) {
+    url += `&pod=${pod}`;
+  }
+  if (equipment) {
+    url += `&equipment=${equipment}`;
+  }
+  return api.get(url);
+};
+// Bien ban giao nhan container nguy hiem
+export const getHandoverRecordDangerousContainer = (
+  shipKey?: string,
+  contClass?: string,
+  operationCode?: string,
+  status?: string
+) => {
+  let url = `/v1/report/bien-ban-giao-nhan-container-nguy-hiem?`;
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (contClass) {
+    url += `&contClass=${contClass}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (status) {
+    url += `&status=${status}`;
+  }
+  return api.get(url);
+};
+// San luong container thong qua cang
+export const getContainerThroughputReportPort = (
+  fromDate: string,
+  toDate: string,
+  oprCD?: string,
+  berthNo?: string,
+  cargoType?: string,
+  isLocal?: string,
+  status?: string,
+  isoSztp?: string,
+  cntrClass?: string,
+  shipKey?: string
+) => {
+  let url = `/v1/report/san-luong-container-thong-qua-cang?`;
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (oprCD) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (berthNo) {
+    url += `&berthNo=${berthNo}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (status) {
+    url += `&status=${status}`;
+  }
+  if (isoSztp) {
+    url += `&isoSztp=${isoSztp}`;
+  }
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+export const getContainerThroughputReportPortDetail = (
+  fromDate: string,
+  toDate: string,
+  oprCD?: string,
+  berthNo?: string,
+  cargoType?: string,
+  isLocal?: string,
+  status?: string,
+  isoSztp?: string,
+  cntrClass?: string,
+  shipKey?: string
+) => {
+  let url = `/v1/report/san-luong-container-thong-qua-cang/detail?`;
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (oprCD) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (berthNo) {
+    url += `&berthNo=${berthNo}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (status) {
+    url += `&status=${status}`;
+  }
+  if (isoSztp) {
+    url += `&isoSztp=${isoSztp}`;
+  }
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};

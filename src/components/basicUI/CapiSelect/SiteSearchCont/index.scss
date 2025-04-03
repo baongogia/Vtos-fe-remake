@@ -1,62 +1,181 @@
 .number-pad {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    padding: 10px;
-    justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 10px;
+  justify-content: center;
 }
 
 .num-button {
-    width: 100%;
-    height: 50px;
-    font-size: 18px;
-    font-weight: bold;
-    border: none;
-    background-color: lightblue;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s;
+  width: 100%;
+  height: 50px;
+  font-size: 18px;
+  font-weight: bold;
+  border: none;
+  background-color: lightblue;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
 .num-button:hover {
-    background-color: #dcdcdc;
+  background-color: #dcdcdc;
 }
 
 /* Nút hành động (Xóa & Tìm) */
 .action-button {
-    width: 100%;
-    height: 50px;
-    font-size: 16px;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s;
-    justify-content: center;
+  width: 100%;
+  height: 50px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  justify-content: center;
 }
 
 .clear {
-    background-color: #D83232;
-    color: white;
+  background-color: #d83232;
+  color: white;
 }
 
 .clear:hover {
-    background-color: #b22222;
+  background-color: #b22222;
 }
 
 .search {
-    background-color: green !important;
-    color: white;
+  background-color: green !important;
+  color: white;
 }
 
 .search:hover {
-    background-color: rgb(9, 97, 9) !important;
+  background-color: rgb(9, 97, 9) !important;
 }
 
 .ant-modal .ant-modal-close {
-    display: none;
+  display: none;
 }
 
 .input-container {
-    width: 100%;
+  width: 100%;
+}
+// Numpad CSS
+@import url("https://fonts.googleapis.com/css?family=Nova+Round&display=swap");
+
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.calculator {
+  position: absolute;
+  min-height: 370px;
+  max-width: 430px;
+  border-radius: 24px;
+  font-family: Nova Round;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 24px;
+  line-height: 29px;
+  transition: background-color 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
+  padding: 16px;
+  background-color: rgb(20, 55, 112, 0.9);
+  border-radius: 8px;
+}
+
+.numpad-modal .ant-modal-content {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.screen {
+  width: 100%;
+  height: 100px;
+  margin-bottom: 20px;
+  background-color: rgba(0, 217, 255, 0.1);
+  box-shadow: inset 1.5px 1.5px 3px #cbcbcb, inset -1.5px -1.5px 3px #ffffff;
+  border-radius: 24px 24px 10px 10px;
+  border: 0.3px solid #dcdcdc;
+  transition: background-color 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
+}
+
+.screenContent {
+  text-align: end;
+  padding: 17px;
+  font-size: 30px;
+  height: 100%;
+}
+
+#result {
+  font-size: 30px;
+  line-height: 36px;
+  margin-bottom: 5px;
+  overflow: auto;
+  user-select: all;
+}
+
+#resultText {
+  transition: color 0.5s ease-in-out;
+  cursor: copy;
+}
+
+.resultTextNM {
+  color: #f7b731 !important;
+}
+
+.calculation {
+  font-size: 35px;
+  line-height: 35px;
+  height: 100%;
+  color: white;
+  overflow: auto;
+  transition: color 0.5s ease-in-out;
+}
+
+.calculationNM {
+  color: white;
+}
+
+.numPad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(1, 1fr);
+  grid-column-gap: 19px;
+  grid-row-gap: 19px;
+}
+
+.style {
+  box-shadow: 1px 1px 1px #b5b5b5, 1px 2px 4px #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.5s ease-in-out, box-shadow 0.5s ease-in-out,
+    color 0.5s ease-in-out;
+}
+
+.styleOnClick {
+  box-shadow: inset 2px 2px 4px #cbcbcb, inset -2px -2px 4px #ffffff;
+  font-size: 20px;
+  opacity: 0.8;
+}
+
+.trashCan {
+  width: 15px;
+  height: 15px;
+}
+
+.zero {
+  width: 120px;
+  height: 44px;
+  border-radius: 6px;
+  color: white;
 }

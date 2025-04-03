@@ -1,15 +1,29 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { getContainerThroughputReportPortDetail } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
 interface DetailProps {
-  shipKey: string;
+  filter?: {
+    fromDate: string;
+    toDate: string;
+    cntrClass: string;
+    shipKey: string;
+    oprCD: string;
+    cargoType: string;
+    isLocal: string;
+    status: string;
+    berthNo: string;
+    isoSztp: string;
+  };
+  count?: number;
 }
-const Detail: React.FC<DetailProps> = ({ shipKey }) => {
-  console.log(shipKey);
+
+const Detail: React.FC<DetailProps> = ({ filter, count }) => {
   const t = useTranslations("ContainerThroughputReportPortDeatail");
   const gridRef = useRef<AgGridReact>(null);
 
@@ -123,7 +137,7 @@ const Detail: React.FC<DetailProps> = ({ shipKey }) => {
     ],
     [t]
   );
-  const rowData = [
+  const [rowData, setRowData] = useState([
     {
       cntrNo: "C123456",
       oprCode: "HKT001",
@@ -439,11 +453,39 @@ const Detail: React.FC<DetailProps> = ({ shipKey }) => {
       owner: "Owner D",
       tlhq: "TL004",
     },
-  ];
+  ]);
+
+  const fetchData = React.useCallback(async () => {
+    if (!filter) return;
+    try {
+      const response = await getContainerThroughputReportPortDetail(
+        filter.fromDate,
+        filter.toDate,
+        filter.oprCD,
+        filter.berthNo,
+        filter.cargoType,
+        filter.isLocal,
+        filter.status,
+        filter.isoSztp,
+        filter.cntrClass,
+        filter.shipKey
+      );
+      const allData = response.data.data;
+      setRowData(allData);
+      toast.success("Lấy dữ liệu thành công");
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    if (count ? count > 0 : "") {
+      fetchData();
+    }
+  }, [count, fetchData]);
 
   return (
     <div>
-      {" "}
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}

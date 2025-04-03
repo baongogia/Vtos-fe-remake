@@ -5,13 +5,10 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React, {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./index.scss";
+import { toast } from "react-toastify";
+import { getContainerInOutDetail } from "@/services/rp/api";
 
 export interface Detail {
   cntrNo: string; // Số ctn
@@ -20,18 +17,18 @@ export interface Detail {
   sizeIso: string; // Kích cỡ ISO
   fullEmpty: string; // F/E
   shipName: string; // Tên tàu
-  arrivalDate: Date; // Ngày cập 
+  arrivalDate: Date; // Ngày cập
   imVoy: string; // Chuyến nhập
   exVoy: string; // Chuyến xuất
-  cargoType: string; // Loại hàng 
-  cargo: string; // Hàng hóa 
+  cargoType: string; // Loại hàng
+  cargo: string; // Hàng hóa
   temperature: string; // Nhiệt độ
   class: string; // Class
   unNo: string; // UNNO
   dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích 
-  weight: number; // Trọng lượng 
-  sealNumber: string; // Số niêm chì 
+  destinationPort: string; // Cảng đích
+  weight: number; // Trọng lượng
+  sealNumber: string; // Số niêm chì
   sealNumber1: string; // Số niêm chì 1
   sealNumber2: string; // Số niêm chì 2
   yardPosition: string; // Vị trí bãi
@@ -39,26 +36,44 @@ export interface Detail {
   imYardDate: Date; // Ngày nhập bãi
   exYardDate: Date; // Ngày ra bãi
   equipment: string; // Thiết bị
-  truckTractor: string; // Xe đầu kéo 
-  inboundSolution: string; // Phương án vào 
-  inboundDeliveryMethod: string; // Phương thức giao nhận vào 
-  outboundSolution: string; // Phương án ra 
+  truckTractor: string; // Xe đầu kéo
+  inboundSolution: string; // Phương án vào
+  inboundDeliveryMethod: string; // Phương thức giao nhận vào
+  outboundSolution: string; // Phương án ra
   outboundDeliveryMethod: string; // Phương thức giao nhận ra
-  owner: string; // Chủ hàng 
+  owner: string; // Chủ hàng
   blNo: string; // Số vận đơn
   bookingNo: string; // Số booking
-  liquidationCustomDutiy: string; // Thanh lý hải quan 
-  domesticOrForeign: string; // Hàng nội/ngoại 
+  liquidationCustomDutiy: string; // Thanh lý hải quan
+  domesticOrForeign: string; // Hàng nội/ngoại
   note: string; // Ghi chú
-  transferPort: string; // Cảng chuyển 
-  deliveryPort: string; // Cảng giao nhận 
+  transferPort: string; // Cảng chuyển
+  deliveryPort: string; // Cảng giao nhận
 }
 
-function Detail() {
+interface DetailProps {
+  filter?: {
+    direction: string;
+    shipKey: string;
+    operationCode?: string;
+    cargoType?: string;
+    isLocal?: string;
+    cjModeCode?: string;
+    dMethodOutCode?: string;
+    cmStatus?: string;
+    fe?: string;
+    isoSt?: string;
+    pod?: string;
+    equipment?: string;
+  };
+  count?: number;
+}
+
+const Detail: React.FC<DetailProps> = ({ filter, count }) => {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("ContainerImportExportList_Detail");
-  const [rowData] = useState<Detail[]>(
+  const [rowData, setRowData] = useState<Detail[]>(
     Array.from({ length: 10 }, (_, index) => ({
       cntrNo: `CNTR${String(index + 1).padStart(3, "0")}`, // Số container
       oprCD: `OPR${String(index + 1).padStart(3, "0")}`, // Hãng khai thác
@@ -97,10 +112,10 @@ function Detail() {
       domesticOrForeign: index % 2 === 0 ? "Domestic" : "Foreign", // Hàng nội/ngoại
       note: `Note ${index + 1}`, // Ghi chú
       transferPort: `Transfer Port ${index + 1}`, // Cảng chuyển
-      deliveryPort: `Delivery Port ${index + 1}` // Cảng giao nhận
+      deliveryPort: `Delivery Port ${index + 1}`, // Cảng giao nhận
     }))
   );
-  
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "cntrNo", headerName: t("cntrNo"), editable: true },
@@ -113,19 +128,64 @@ function Detail() {
       { field: "cargoType", headerName: t("cargoType"), editable: true },
       { field: "cargo", headerName: t("cargo"), editable: true },
       { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "dischargePort", headerName: t("dischargePort"), editable: true },
-      { field: "destinationPort", headerName: t("destinationPort"), editable: true },
-      { field: "weight", headerName: t("weight"), editable: true }
+      {
+        field: "dischargePort",
+        headerName: t("dischargePort"),
+        editable: true,
+      },
+      {
+        field: "destinationPort",
+        headerName: t("destinationPort"),
+        editable: true,
+      },
+      { field: "weight", headerName: t("weight"), editable: true },
     ],
     [t]
   );
+
+  const fetchData = React.useCallback(async () => {
+    if (!filter?.direction) {
+      toast.warning("Vui lòng chọn hướng");
+      return;
+    }
+    try {
+      const response = await getContainerInOutDetail(
+        filter.direction,
+        filter.shipKey,
+        filter.operationCode,
+        filter.cargoType,
+        filter.isLocal,
+        filter.cjModeCode,
+        filter.dMethodOutCode,
+        filter.cmStatus,
+        filter.fe,
+        filter.isoSt,
+        filter.pod,
+        filter.equipment
+      );
+      const allData = response.data.data;
+      setRowData(allData);
+      if (allData.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    if (count ? count > 0 : "") {
+      fetchData();
+    }
+  }, [count, fetchData]);
 
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
     }
   }, [t]);
-
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -136,34 +196,32 @@ function Detail() {
   }
   return (
     <div className="yardInventoryStatistics_Detail">
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "12px"
-                // marginTop: "-30px",
-              }}
-              className=""
-            >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "12px",
+          // marginTop: "-30px",
+        }}
+        className=""
+      >
+        {/* Button */}
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <InputSearch placeholder={t("search")} />
+        </div>
 
-              {/* Button */}
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <InputSearch placeholder={t("search")} />
-              </div>
-
-              {/* Table */}
-              <AgGridComponent
-                rowData={rowData}
-                columnDefs={columnDefs}
-                // onCellValueChanged={onCellValueChanged}
-                gridRef={gridRef}
-                maxRowsVisible={6}
-              // columnFlex={1}
-              />
-            </div>
-         
+        {/* Table */}
+        <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          // onCellValueChanged={onCellValueChanged}
+          gridRef={gridRef}
+          maxRowsVisible={6}
+          // columnFlex={1}
+        />
+      </div>
     </div>
   );
-}
+};
 
 export default Detail;
