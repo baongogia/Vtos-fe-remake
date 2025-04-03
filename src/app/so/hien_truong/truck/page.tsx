@@ -8,6 +8,7 @@ import { Equipment } from "@/model/so/truck/dtoTrucker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
+import classNames from "classnames";
 
 const equipmentList: Equipment[] = [
   { EQU_NO: "CP1", MKR_NAME: "DK CP1" },
@@ -87,7 +88,6 @@ interface RowData {
 }
 
 const rowData: RowData[] = [];
-  
 
 export default function Trucker() {
   const t = useTranslations("Trucker");
@@ -98,6 +98,7 @@ export default function Trucker() {
     null
   );
   const [selectedButton, setSelectedButton] = useState<string | null>(null);
+  const [isShaking, setIsShaking] = useState(false);
 
   const handleButtonClick = (buttonType: string) => {
     setSelectedButton(buttonType);
@@ -154,18 +155,15 @@ export default function Trucker() {
     setIsTractorModalOpen(true);
   };
 
-  const handleOk = () => {
-    setIsTractorModalOpen(false);
-  };
-
-  const handleCancel = () => {
-    setIsTractorModalOpen(false);
-  };
-
   const handleCheck = (equipment: Equipment) => {
     setSelectedEquipmentId(equipment.EQU_NO); // Lưu ID của thiết bị được chọn
     setSelectedEquipment(equipment.MKR_NAME);
     setIsTractorModalOpen(false);
+  };
+
+  const handleCancel = () => {
+    setIsShaking(true); 
+    setTimeout(() => setIsShaking(false), 500); 
   };
 
   return (
@@ -261,10 +259,20 @@ export default function Trucker() {
           </div>
 
           <Modal
+            className={classNames("modal-tractor", {
+              "modal-shake": isShaking,
+            })}
             title={t("tractor")}
             open={isTractorModalOpen}
-            onOk={handleOk}
             onCancel={handleCancel}
+            closeIcon={
+              <span
+                onClick={() => setIsTractorModalOpen(false)}
+                className="modal-tractor__closeIcon"
+              >
+                ✖
+              </span>
+            }
             footer={null}
           >
             <ul className="equipment-list">
