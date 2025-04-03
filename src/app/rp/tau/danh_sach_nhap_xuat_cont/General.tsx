@@ -4,11 +4,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import {
-  Button,
-  Col,
-  Row,
-} from "antd";
+import { Button, Col, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
@@ -23,6 +19,8 @@ import CustomPinnedRowRenderer from "../../thiet_bi/san_luong_co_gioi/CustomPinn
 import { Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
+import { toast } from "react-toastify";
+import { getContainerInOut } from "@/services/rp/api";
 // import { SetFilterModule } from "@ag-grid-enterprise/set-filter";
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -35,7 +33,7 @@ ModuleRegistry.registerModules([
 export interface General {
   solution: string; // Phương án
   oprCD: string; // Hãng khai thác
-  cargoType: string; // Loại hàng 
+  cargoType: string; // Loại hàng
   fullQTY: string; // Full QTY (20/20hc/40/40hc/45)
   f20: number;
   f20hc: number;
@@ -58,23 +56,39 @@ export interface General {
   totalVAN: number;
   totalTEU: number;
 }
+interface DetailProps {
+  filter?: {
+    direction: string;
+    shipKey: string;
+    operationCode?: string;
+    cargoType?: string;
+    isLocal?: string;
+    cjModeCode?: string;
+    dMethodOutCode?: string;
+    cmStatus?: string;
+    fe?: string;
+    isoSt?: string;
+    pod?: string;
+    equipment?: string;
+  };
+  count?: number;
+}
 
-
-function General() {
+const General: React.FC<DetailProps> = ({ filter, count }) => {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const t = useTranslations("YardInventoryStatistics_General");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
-  const [rowData] = useState<General[]>(
+  const [rowData, setRowData] = useState<General[]>(
     Array.from({ length: 4 }, (_, index) => ({
       solution:
         index === 0
           ? "General"
           : index === 1
-            ? "Total(HAC)"
-            : index === 2
-              ? "Total(NTAU)"
-              : "GRAND TOTAL", // Phương án
+          ? "Total(HAC)"
+          : index === 2
+          ? "Total(NTAU)"
+          : "GRAND TOTAL", // Phương án
       oprCD: `OPR${String(index + 1).padStart(3, "0")}`, // Hãng khai thác
       cargoType: "General", // Loại hàng
 
@@ -112,13 +126,15 @@ function General() {
       total: "0/0",
       totalVAN: 0,
       totalTEU: 0,
-    })),
+    }))
   );
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "solution", headerName: t("solution"), editable: false,
+        field: "solution",
+        headerName: t("solution"),
+        editable: false,
         cellRendererSelector: (params: any) => {
           if (params.node.rowPinned) {
             return {
@@ -143,6 +159,44 @@ function General() {
     ],
     [t]
   );
+
+  const fetchData = React.useCallback(async () => {
+    if (!filter?.direction) {
+      toast.warning("Vui lòng chọn hướng");
+      return;
+    }
+    try {
+      const response = await getContainerInOut(
+        filter.direction,
+        filter.shipKey,
+        filter.operationCode,
+        filter.cargoType,
+        filter.isLocal,
+        filter.cjModeCode,
+        filter.dMethodOutCode,
+        filter.cmStatus,
+        filter.fe,
+        filter.isoSt,
+        filter.pod,
+        filter.equipment
+      );
+      const allData = response.data.data;
+      setRowData(allData);
+      if (allData.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    if (count ? count > 0 : "") {
+      fetchData();
+    }
+  }, [count, fetchData]);
 
   const rowDataWithTotal = useMemo(() => {
     const totals = rowData.reduce(
@@ -221,8 +275,6 @@ function General() {
     ];
   }, [rowData]); // Recalculate only when `rowData` changes
 
-
-
   // const totalItem = rowDataWithTotal.filter((item) => item.solution !== "Tổng");
 
   const pinnedBottomRowData = useMemo(() => {
@@ -261,7 +313,6 @@ function General() {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -341,8 +392,20 @@ function General() {
                     <Pie
                       dataKey="value"
                       data={[
-                        { name: "Total VAN", value: rowDataWithTotal[rowDataWithTotal.length - 1].totalVAN, fill: "url(#gradientF20)" },
-                        { name: "Total TEU", value: rowDataWithTotal[rowDataWithTotal.length - 1].totalTEU, fill: "url(#gradient40DC)" },
+                        {
+                          name: "Total VAN",
+                          value:
+                            rowDataWithTotal[rowDataWithTotal.length - 1]
+                              .totalVAN,
+                          fill: "url(#gradientF20)",
+                        },
+                        {
+                          name: "Total TEU",
+                          value:
+                            rowDataWithTotal[rowDataWithTotal.length - 1]
+                              .totalTEU,
+                          fill: "url(#gradient40DC)",
+                        },
                       ]}
                       cx="50%"
                       cy="50%"
@@ -443,8 +506,20 @@ function General() {
                     <Pie
                       dataKey="value"
                       data={[
-                        { name: "Full BOX", value: rowDataWithTotal[rowDataWithTotal.length - 1].fullTotal_VAN, fill: "url(#gradientF20)" },
-                        { name: "Full TEUS", value: rowDataWithTotal[rowDataWithTotal.length - 1].fullTotal_TEU, fill: "url(#gradient40DC)" },
+                        {
+                          name: "Full BOX",
+                          value:
+                            rowDataWithTotal[rowDataWithTotal.length - 1]
+                              .fullTotal_VAN,
+                          fill: "url(#gradientF20)",
+                        },
+                        {
+                          name: "Full TEUS",
+                          value:
+                            rowDataWithTotal[rowDataWithTotal.length - 1]
+                              .fullTotal_TEU,
+                          fill: "url(#gradient40DC)",
+                        },
                       ]}
                       cx="50%"
                       cy="50%"
@@ -546,8 +621,20 @@ function General() {
                     <Pie
                       dataKey="value"
                       data={[
-                        { name: "Empty VAN", value: rowDataWithTotal[rowDataWithTotal.length - 1].emptyTotal_VAN, fill: "url(#gradientF20)" },
-                        { name: "Empty TEU", value: rowDataWithTotal[rowDataWithTotal.length - 1].emptyTotal_TEU, fill: "url(#gradient40DC)" },
+                        {
+                          name: "Empty VAN",
+                          value:
+                            rowDataWithTotal[rowDataWithTotal.length - 1]
+                              .emptyTotal_VAN,
+                          fill: "url(#gradientF20)",
+                        },
+                        {
+                          name: "Empty TEU",
+                          value:
+                            rowDataWithTotal[rowDataWithTotal.length - 1]
+                              .emptyTotal_TEU,
+                          fill: "url(#gradient40DC)",
+                        },
                       ]}
                       cx="50%"
                       cy="50%"
@@ -590,7 +677,13 @@ function General() {
           className=""
         >
           {/* Button */}
-          <div style={{ display: "flex", justifyContent: "space-between", margin: "12px 0px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              margin: "12px 0px",
+            }}
+          >
             <InputSearch placeholder={t("search")} />
             <div
               style={{
@@ -659,6 +752,6 @@ function General() {
       </div>
     </div>
   );
-}
+};
 
 export default General;

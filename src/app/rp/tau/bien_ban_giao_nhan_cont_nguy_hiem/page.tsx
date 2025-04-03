@@ -5,12 +5,14 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { getHandoverRecordDangerousContainer } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
 interface DangerousContainer {
   oprCD: string;
@@ -36,8 +38,9 @@ interface DangerousContainer {
 function DangerousGoodsContainerHandoverRecord() {
   const t = useTranslations("DangerousGoodsContainerHandoverRecord");
   const [isClient, setIsClient] = useState(false);
+  const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<DangerousContainer[]>([
+  const [rowData, setRowData] = useState<DangerousContainer[]>([
     {
       oprCD: "OP001",
       cntrNo: "CNTR001",
@@ -242,6 +245,45 @@ function DangerousGoodsContainerHandoverRecord() {
     ],
     [t]
   );
+  const handleSelectedShip = (ship: any) => {
+    form.setFieldsValue({
+      shipKey: ship.shipKey,
+    });
+  };
+
+  const fetchData = useCallback(
+    async (
+      shipKey?: string,
+      contClass?: string,
+      operationCode?: string,
+      status?: string
+    ) => {
+      try {
+        const response = await getHandoverRecordDangerousContainer(
+          shipKey,
+          contClass,
+          operationCode,
+          status
+        );
+        const allData = response.data.data;
+        setRowData(allData);
+        if (allData.length === 0) {
+          toast.warning("Không có dữ liệu");
+        } else {
+          toast.success("Lấy dữ liệu thành công");
+        }
+      } catch (error: any) {
+        toast.error(error?.message);
+      }
+    },
+    []
+  );
+
+  const onFinish = async (values: any) => {
+    const { shipKey, contClass, operationCode, status } = values;
+    fetchData(shipKey, contClass, operationCode, status);
+  };
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -261,7 +303,7 @@ function DangerousGoodsContainerHandoverRecord() {
       layoutType={9}
       content1={
         <>
-          <Form>
+          <Form form={form} onFinish={onFinish}>
             <Row
               gutter={12}
               style={{
@@ -270,14 +312,14 @@ function DangerousGoodsContainerHandoverRecord() {
               }}
             >
               <Col className="gutter-row" span={6}>
-                <Form.Item style={{ marginBottom: 0 }}>
-                  <InputShip />
+                <Form.Item name={"shipKey"} style={{ marginBottom: 0 }}>
+                  <InputShip onSelectShip={handleSelectedShip} />
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={6}>
-                <Form.Item style={{ marginBottom: 0 }}>
+                <Form.Item name={"status"} style={{ marginBottom: 0 }}>
                   <Cselect
-                    label={t("isoSize")}
+                    label={t("status")}
                     style={{
                       width: "100%",
                       height: "36px",
@@ -286,7 +328,7 @@ function DangerousGoodsContainerHandoverRecord() {
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={5}>
-                <Form.Item style={{ marginBottom: 0 }}>
+                <Form.Item name={"contClass"} style={{ marginBottom: 0 }}>
                   <Cselect
                     label={t("class")}
                     style={{
@@ -297,7 +339,7 @@ function DangerousGoodsContainerHandoverRecord() {
                 </Form.Item>
               </Col>
               <Col className="gutter-row" span={5}>
-                <Form.Item style={{ marginBottom: 0 }}>
+                <Form.Item name={"operationCode"} style={{ marginBottom: 0 }}>
                   <Cselect
                     label={t("operatorCode")}
                     style={{
@@ -311,6 +353,7 @@ function DangerousGoodsContainerHandoverRecord() {
                 <Button
                   className="btn-query"
                   type="default"
+                  htmlType="submit"
                   style={{
                     padding: "18px",
                     border: "1px solid #EFB008",

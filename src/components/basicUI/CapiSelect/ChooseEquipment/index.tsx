@@ -15,7 +15,11 @@ interface InputEquipmentProps {
   onSelectBay?: (selectedBay: any) => void;
 }
 
-const InputEquipment: React.FC<InputEquipmentProps> = ({ onSelectEquip, onSelectBlock, onSelectBay }) => {
+const InputEquipment: React.FC<InputEquipmentProps> = ({
+  onSelectEquip,
+  onSelectBlock,
+  onSelectBay,
+}) => {
   const t = useTranslations("InputEquipment");
   const mes = useTranslations("HandleNotion");
   const [inputValue, setInputValue] = useState("");
@@ -35,7 +39,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({ onSelectEquip, onSelect
   // Danh sách dữ liệu (có thể thay thế bằng API)
   const devices = ["Thiết bị A", "Thiết bị B", "Thiết bị C"];
   const blocksByDevice: Record<string, string[]> = {
-    "Thiết bị A": ["Block 1", "Block 2"],
+    "Thiết bị A": ["Block 1", "Block 2", "APRON", "MR"],
     "Thiết bị B": ["Block 3", "Block 4"],
     "Thiết bị C": ["Block 5", "Block 6"],
   };
@@ -85,7 +89,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({ onSelectEquip, onSelect
             onClick={showModal}
           />
         }
-      // disabled={disabled}
+        // disabled={disabled}
       />
       <Modal
         //   visible={visible}
@@ -105,7 +109,6 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({ onSelectEquip, onSelect
           <Cbutton key="submit" onClick={handleOk}>
             {t("choose")}
           </Cbutton>,
-          
         ]}
       >
         <div style={{ display: "flex", gap: "20px" }}>

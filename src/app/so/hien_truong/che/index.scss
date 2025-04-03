@@ -19,8 +19,7 @@
     width: 100% !important;
   }
 
-
-  // Job Card 
+  // Job Card
   .tally-container-card {
     margin-bottom: 12px;
     position: relative;
@@ -161,9 +160,11 @@
       justify-content: center;
       padding: 8px 5px;
       border-right: 2px solid #91d5ff;
-      background: linear-gradient(to bottom,
-          rgba(230, 247, 255, 0.9),
-          rgba(207, 236, 255, 0.9));
+      background: linear-gradient(
+        to bottom,
+        rgba(230, 247, 255, 0.9),
+        rgba(207, 236, 255, 0.9)
+      );
       border-radius: 4px;
 
       .prefix {
@@ -232,10 +233,12 @@
             transform: translateY(-50%);
             height: 80%;
             width: 2px;
-            background: linear-gradient(to bottom,
-                rgba(24, 144, 255, 0.1),
-                rgba(24, 144, 255, 0.6),
-                rgba(24, 144, 255, 0.1));
+            background: linear-gradient(
+              to bottom,
+              rgba(24, 144, 255, 0.1),
+              rgba(24, 144, 255, 0.6),
+              rgba(24, 144, 255, 0.1)
+            );
             border-radius: 1px;
           }
 
@@ -380,5 +383,4 @@
       transform: rotate(0deg);
     }
   }
-
 }

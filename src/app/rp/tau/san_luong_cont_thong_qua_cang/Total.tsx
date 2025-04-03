@@ -1,11 +1,12 @@
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { getContainerThroughputReportPort } from "@/services/rp/api";
 import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
 import { GrDocumentText } from "react-icons/gr";
+import { toast } from "react-toastify";
 import {
   Bar,
   BarChart,
@@ -19,10 +20,23 @@ import {
   YAxis,
 } from "recharts";
 interface TotalProps {
-  shipKey: string;
+  filter?: {
+    fromDate: string;
+    toDate: string;
+    cntrClass: string;
+    shipKey: string;
+    berthNo: string;
+    oprCD: string;
+    cargoType: string;
+    isLocal: string;
+    status: string;
+    isoSztp: string;
+  };
+  count?: number;
 }
-const Total: React.FC<TotalProps> = ({ shipKey }) => {
-  console.log(shipKey);
+const Total: React.FC<TotalProps> = ({ filter, count }) => {
+  console.log("filter", filter);
+
   const t = useTranslations("ContainerThroughputReportPortTotal");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const columnDefs = [
@@ -203,7 +217,7 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
       ],
     },
   ];
-  const rowData = [
+  const [rowData, setRowData] = useState([
     // Các item trước đó
     {
       vessel: "Vessel 1",
@@ -233,7 +247,8 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
       unitL: 1100,
       teuL: 520,
       tonL: 2100,
-    }, {
+    },
+    {
       vessel: "Vessel 1",
       voy: "Voy 1",
       arr: "2024-01-01",
@@ -261,7 +276,8 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
       unitL: 1100,
       teuL: 520,
       tonL: 2100,
-    }, {
+    },
+    {
       vessel: "Vessel 1",
       voy: "Voy 1",
       arr: "2024-01-01",
@@ -289,7 +305,8 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
       unitL: 1100,
       teuL: 520,
       tonL: 2100,
-    }, {
+    },
+    {
       vessel: "Vessel 1",
       voy: "Voy 1",
       arr: "2024-01-01",
@@ -317,7 +334,8 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
       unitL: 1100,
       teuL: 520,
       tonL: 2100,
-    }, {
+    },
+    {
       vessel: "Vessel 1",
       voy: "Voy 1",
       arr: "2024-01-01",
@@ -345,7 +363,8 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
       unitL: 1100,
       teuL: 520,
       tonL: 2100,
-    }, {
+    },
+    {
       vessel: "Vessel 1",
       voy: "Voy 1",
       arr: "2024-01-01",
@@ -373,7 +392,8 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
       unitL: 1100,
       teuL: 520,
       tonL: 2100,
-    }, {
+    },
+    {
       vessel: "Vessel 1",
       voy: "Voy 1",
       arr: "2024-01-01",
@@ -548,33 +568,68 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
       teuL: 2655, // Tổng các giá trị teuL
       tonL: 10755, // Tổng các giá trị tonL
     },
-  ];
+  ]);
 
-  const totalItem = rowData.filter((item) => item.vessel !== "TỔNG");
+  const fetchData = React.useCallback(async () => {
+    if (!filter) {
+      toast.warning("Không có dữ liệu");
+      return;
+    }
+    try {
+      const response = await getContainerThroughputReportPort(
+        filter.fromDate,
+        filter.toDate,
+        filter.oprCD,
+        filter.berthNo,
+        filter.cargoType,
+        filter.isLocal,
+        filter.status,
+        filter.isoSztp,
+        filter.cntrClass,
+        filter.shipKey
+      );
+      const allData = response.data.data;
+      setRowData(allData);
+      toast.success("Lấy dữ liệu thành công");
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  }, [filter]);
 
+  useEffect(() => {
+    if (count ? count > 0 : "") {
+      fetchData();
+    }
+  }, [count, fetchData, filter]);
+
+  const totalItem = rowData?.filter((item) => item.vessel !== "TỔNG");
   const pinnedBottomRowData = useMemo(() => {
     // Lọc dữ liệu có "thietbi" = "TỔNG" để pin vào đầu bảng
-    return rowData.filter((row) => row.vessel === "TỔNG");
+    return rowData?.filter((row) => row.vessel === "TỔNG");
   }, [rowData]);
-  const convertData = (data: any) => {
-    const result = [
-      {
-        name: "VSL-CY",
-        f20: data[0].ld2,
-        f40: data[0].mt2,
-        e20: data[0].ld4,
-        e40: data[0].mt4,
-      },
-      {
-        name: "SHIPSIDE",
-        f20: data[0].ld2S,
-        f40: data[0].mt2S,
-        e20: data[0].ld4S,
-        e40: data[0].mt4S,
-      },
-    ];
 
-    return result;
+  const convertData = (data: any) => {
+    if (data) {
+      const result = [
+        {
+          name: "VSL-CY",
+          f20: data[0].ld2,
+          f40: data[0].mt2,
+          e20: data[0].ld4,
+          e40: data[0].mt4,
+        },
+        {
+          name: "SHIPSIDE",
+          f20: data[0].ld2S,
+          f40: data[0].mt2S,
+          e20: data[0].ld4S,
+          e40: data[0].mt4S,
+        },
+      ];
+      return result;
+    } else {
+      return [];
+    }
   };
 
   const data = convertData(pinnedBottomRowData);
@@ -651,23 +706,27 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
                     </defs>
                     <Pie
                       dataKey="value"
-                      data={[
-                        {
-                          name: "20",
-                          value: pinnedBottomRowData[0].unit,
-                          fill: "url(#gradientF20)",
-                        },
-                        {
-                          name: "20HC",
-                          value: pinnedBottomRowData[0].teu,
-                          fill: "url(#gradient40DC)",
-                        },
-                        {
-                          name: "40",
-                          value: pinnedBottomRowData[0].ton,
-                          fill: "url(#gradient40HC)",
-                        },
-                      ]}
+                      data={
+                        pinnedBottomRowData
+                          ? [
+                              {
+                                name: "20",
+                                value: pinnedBottomRowData[0].unit,
+                                fill: "url(#gradientF20)",
+                              },
+                              {
+                                name: "20HC",
+                                value: pinnedBottomRowData[0].teu,
+                                fill: "url(#gradient40DC)",
+                              },
+                              {
+                                name: "40",
+                                value: pinnedBottomRowData[0].ton,
+                                fill: "url(#gradient40HC)",
+                              },
+                            ]
+                          : []
+                      }
                       cx="50%"
                       cy="50%"
                       outerRadius={120}
@@ -770,23 +829,27 @@ const Total: React.FC<TotalProps> = ({ shipKey }) => {
                     </defs>
                     <Pie
                       dataKey="value"
-                      data={[
-                        {
-                          name: "20",
-                          value: pinnedBottomRowData[0].unit,
-                          fill: "url(#gradientF20)",
-                        },
-                        {
-                          name: "20HC",
-                          value: pinnedBottomRowData[0].teu,
-                          fill: "url(#gradient40DC)",
-                        },
-                        {
-                          name: "40",
-                          value: pinnedBottomRowData[0].ton,
-                          fill: "url(#gradient40HC)",
-                        },
-                      ]}
+                      data={
+                        pinnedBottomRowData
+                          ? [
+                              {
+                                name: "20",
+                                value: pinnedBottomRowData[0].unit,
+                                fill: "url(#gradientF20)",
+                              },
+                              {
+                                name: "20HC",
+                                value: pinnedBottomRowData[0].teu,
+                                fill: "url(#gradient40DC)",
+                              },
+                              {
+                                name: "40",
+                                value: pinnedBottomRowData[0].ton,
+                                fill: "url(#gradient40HC)",
+                              },
+                            ]
+                          : []
+                      }
                       cx="50%"
                       cy="50%"
                       outerRadius={120}
