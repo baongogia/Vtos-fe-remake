@@ -1,4 +1,8 @@
 import React from "react";
+import FloatButton from "../floatButton";
+import CloseOpenModal from "../closeOpenModal";
+
+type sizeArray = [number, number];
 
 type LayoutContentProps = {
   layoutType: number;
@@ -6,7 +10,10 @@ type LayoutContentProps = {
   content2?: React.ReactNode; // Content for the right section
   content3?: React.ReactNode; // Content for the bottom section
   content4?: React.ReactNode; // Content for the bottest section
+  sizeAdjust?: sizeArray // Optional size adjustment
+  fullScreen?: boolean // Optional full size adjustment
 };
+
 
 function LayoutContent({
   layoutType,
@@ -14,7 +21,15 @@ function LayoutContent({
   content2,
   content3,
   content4,
+  sizeAdjust,
+  fullScreen = true
 }: LayoutContentProps) {
+  let defaultLeft = 1.8;
+  let defaultRight = 8.2;
+    if(sizeAdjust){
+      defaultLeft = sizeAdjust[0];
+      defaultRight = sizeAdjust[1];
+    }
   //layout đơn
   if (layoutType === 1) {
     return (
@@ -32,7 +47,10 @@ function LayoutContent({
     );
     //layout trái phải
   } else if (layoutType === 2) {
+    defaultLeft = 6.5;
+    defaultRight = 3.5;
     return (
+      <CloseOpenModal layoutType={2}>
       <section
         style={{
           display: "flex",
@@ -42,8 +60,9 @@ function LayoutContent({
         }}
       >
         <section
+        className="content1"
           style={{
-            flex: 6.5,
+            flex: defaultLeft,
             padding: "12px",
             width: "65%",
             height: "auto",
@@ -54,8 +73,9 @@ function LayoutContent({
           {content1} {/* Left content */}
         </section>
         <section
+        className="content2"
           style={{
-            flex: 3.5,
+            flex: defaultRight,
             width: "35%",
             height: "fit-content",
             padding: "12px",
@@ -66,10 +86,12 @@ function LayoutContent({
           {content2} {/* Right content */}
         </section>
       </section>
+      </CloseOpenModal>
     );
     //layout trên dưới
   } else if (layoutType === 3) {
     return (
+      <CloseOpenModal layoutType={3} fullScreen={fullScreen}>
       <div
         style={{
           display: "flex",
@@ -79,6 +101,7 @@ function LayoutContent({
         }}
       >
         <div
+        className="content1"
           style={{
             flex: 2,
             backgroundColor: "#fff",
@@ -91,6 +114,7 @@ function LayoutContent({
           {content1}
         </div>
         <div
+          className="content2"
           style={{
             flex: 8,
             backgroundColor: "#fff",
@@ -101,9 +125,11 @@ function LayoutContent({
           {content2}
         </div>
       </div>
+      </CloseOpenModal>
     );
   } else if (layoutType === 4) {
     return (
+      <CloseOpenModal layoutType={4} fullScreen={fullScreen}>
       <div
         style={{
           display: "flex",
@@ -113,6 +139,7 @@ function LayoutContent({
         }}
       >
         <div
+        className="content1"
           style={{
             flex: 7,
             backgroundColor: "#fff",
@@ -124,6 +151,7 @@ function LayoutContent({
           {content1}
         </div>
         <div
+        className="content2"
           style={{
             flex: 3,
             backgroundColor: "#fff",
@@ -136,9 +164,11 @@ function LayoutContent({
           {content2}
         </div>
       </div>
+      </CloseOpenModal>
     );
   } else if (layoutType === 5) {
-    return (
+    return (  
+      <CloseOpenModal layoutType={5}>
       <div
         style={{
           display: "flex",
@@ -146,9 +176,9 @@ function LayoutContent({
           gap: "12px",
         }}
       >
-        <div
+        <div className="content1"
           style={{
-            flex: 1.8,
+            flex: defaultLeft,
             backgroundColor: "#fff",
             height: "auto",
             padding: "12px",
@@ -157,9 +187,9 @@ function LayoutContent({
         >
           {content1}
         </div>
-        <div
+        <div className="content2"
           style={{
-            flex: 8.2,
+            flex: defaultRight,
             backgroundColor: "#fff",
             height: "auto",
             maxHeight: "950px",
@@ -172,9 +202,11 @@ function LayoutContent({
           {content2}
         </div>
       </div>
+      </CloseOpenModal>
     );
   } else if (layoutType === 6) {
     return (
+      <CloseOpenModal layoutType={6} fullScreen={fullScreen}>
       <section
         style={{
           display: "flex",
@@ -192,6 +224,7 @@ function LayoutContent({
           }}
         >
           <section
+          className="content1"
             style={{
               flex: 6.5,
               padding: "12px",
@@ -204,6 +237,7 @@ function LayoutContent({
             {content1} {/* Left content */}
           </section>
           <section
+          className="content2"
             style={{
               flex: 3.5,
               width: "35%",
@@ -219,6 +253,7 @@ function LayoutContent({
 
         {/* Bottom section for content3 */}
         <section
+        className="content3"
           style={{
             width: "auto",
             height: "auto",
@@ -230,6 +265,7 @@ function LayoutContent({
           {content3} {/* Bottom content */}
         </section>
         <section
+        className="content4"
           style={{
             width: "auto",
             height: "auto",
@@ -241,9 +277,11 @@ function LayoutContent({
           {content4} {/* Bottom content */}
         </section>
       </section>
+      </CloseOpenModal>
     );
   } else if (layoutType === 7) {
     return (
+      <CloseOpenModal layoutType={7} fullScreen={fullScreen}>
       <section
         style={{
           display: "flex",
@@ -260,6 +298,7 @@ function LayoutContent({
           }}
         >
           <section
+            className="content1"
             style={{
               width: "100%",
               backgroundColor: "#fff",
@@ -271,6 +310,7 @@ function LayoutContent({
             {content1}
           </section>
           <section
+            className="content2"
             style={{
               width: "100%",
               backgroundColor: "#fff",
@@ -283,6 +323,7 @@ function LayoutContent({
             {content2}
           </section>
           <section
+            className="content3"
             style={{
               width: "100%",
               backgroundColor: "#fff",
@@ -297,6 +338,7 @@ function LayoutContent({
         </section>
 
         <section
+          className="content4"
           style={{
             flex: 3,
             width: "30%",
@@ -310,11 +352,14 @@ function LayoutContent({
           {content4}
         </section>
       </section>
+      </CloseOpenModal>
     );
   } else if (layoutType === 8) {
     return (
+      <CloseOpenModal layoutType={8} fullScreen={fullScreen}>
       <section>
         <section
+          className="content1"
           style={{
             width: "100%",
             backgroundColor: "#fff",
@@ -342,6 +387,7 @@ function LayoutContent({
             }}
           >
             <section
+              className="content2"
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
@@ -353,6 +399,7 @@ function LayoutContent({
               {content2}
             </section>
             <section
+              className="content3"
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
@@ -367,6 +414,7 @@ function LayoutContent({
           </section>
 
           <section
+            className="content4"
             style={{
               flex: 3,
               width: "30%",
@@ -381,11 +429,14 @@ function LayoutContent({
           </section>
         </section>
       </section>
+      </CloseOpenModal>
     );
   } else if (layoutType === 9) {
     return (
+      <CloseOpenModal layoutType={9} fullScreen={fullScreen}>
       <section>
         <section
+          className="content1"
           style={{
             width: "100%",
             backgroundColor: "#fff",
@@ -413,6 +464,7 @@ function LayoutContent({
             }}
           >
             <section
+              className="content2"
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
@@ -424,6 +476,7 @@ function LayoutContent({
               {content2}
             </section>
             <section
+              className="content3"
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
@@ -438,11 +491,14 @@ function LayoutContent({
           </section>
         </section>
       </section>
+      </CloseOpenModal>
     );
   } else if (layoutType === 10) {
     return (
+      <CloseOpenModal layoutType={10} fullScreen={fullScreen}>
       <section>
         <section
+          className="content1"
           style={{
             width: "100%",
             backgroundColor: "#fff",
@@ -471,6 +527,7 @@ function LayoutContent({
             }}
           >
             <section
+              className="content2"
               style={{
                 flex: 2,
                 width: "20%",
@@ -483,6 +540,7 @@ function LayoutContent({
               {content2}
             </section>
             <section
+              className="content3"
               style={{
                 backgroundColor: "#fff",
                 padding: "12px",
@@ -498,6 +556,7 @@ function LayoutContent({
         </section>
         {content4 && (
           <section
+            className="content4"
             style={{
               backgroundColor: "#fff",
               padding: "12px",
@@ -511,11 +570,14 @@ function LayoutContent({
           </section>
         )}
       </section>
+      </CloseOpenModal>
     );
   } else if (layoutType === 11) {
     return (
+      <CloseOpenModal layoutType={11} fullScreen={fullScreen}>
       <section>
         <section
+          className="content1"
           style={{
             width: "100%",
             backgroundColor: "#fff",
@@ -544,6 +606,7 @@ function LayoutContent({
             }}
           >
             <section
+              className="content2"
               style={{
                 flex: 6.5,
                 width: "20%",
@@ -556,6 +619,7 @@ function LayoutContent({
               {content2}
             </section>
             <section
+              className="content3"
               style={{
                 backgroundColor: "#fff",
                 padding: "12px",
@@ -570,6 +634,7 @@ function LayoutContent({
           </section>
         </section>
       </section>
+      </CloseOpenModal>
     );
   } else if (layoutType === 12) {
     return (
@@ -632,8 +697,10 @@ function LayoutContent({
     );
   } else if (layoutType === 13) {
     return (
+      <CloseOpenModal layoutType={13} fullScreen={fullScreen}>
       <section>
         <section
+          className="content1"
           style={{
             width: "100%",
             backgroundColor: "#fff",
@@ -662,6 +729,7 @@ function LayoutContent({
             }}
           >
             <section
+              className="content2"
               style={{
                 flex: 2,
                 width: "30%",
@@ -674,6 +742,7 @@ function LayoutContent({
               {content2}
             </section>
             <section
+              className="content3"
               style={{
                 backgroundColor: "#fff",
                 padding: "12px",
@@ -689,6 +758,7 @@ function LayoutContent({
         </section>
         {content4 && (
           <section
+            className="content4"
             style={{
               backgroundColor: "#fff",
               padding: "12px",
@@ -702,6 +772,7 @@ function LayoutContent({
           </section>
         )}
       </section>
+      </CloseOpenModal>
     );
   }else if (layoutType === 14) {
     return (
