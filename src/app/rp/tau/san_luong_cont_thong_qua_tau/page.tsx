@@ -24,26 +24,58 @@ dayjs.extend(utc);
 function ContainerThroughputReportVessel() {
   const t = useTranslations("ContainerThroughputReportVessel");
   const [form] = Form.useForm();
-  const [shipKey, setShipKey] = useState("");
   const [selectedRadioDate, setSelectedRadioDate] = useState("month");
+  const [count, setCount] = useState(0);
+  const [allFilter, setAllFilter] = useState<any>({
+    shipKey: "",
+    oprCode: "",
+    cntrClass: "",
+    fromDate: "",
+    toDate: "",
+    monthForm: "",
+    monthTo: "",
+    yearFrom: "",
+    yearTo: "",
+    yearQuy: "",
+    quy: "",
+  });
   const handleRadioChangeDate = (value: any) => {
     setSelectedRadioDate(value);
   };
-  const handleSelectShip = (selectedShip: any) => {
-    setShipKey(selectedShip.shipKey);
+  const handleSelectedShip = (ship: any) => {
+    form.setFieldsValue({
+      shipKey: ship.shipKey,
+    });
   };
+
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("Total"),
-      children: <Total shipKey={shipKey} />,
+      children: <Total filter={allFilter} count={count} />,
     },
     {
       key: "2",
       label: t("Deatil"),
-      children: <Detail shipKey={shipKey} />,
+      children: <Detail filter={allFilter} count={count} />,
     },
   ];
+  const onFinish = (values: any) => {
+    setAllFilter({
+      shipKey: values.shipKey,
+      oprCode: values.oprCode,
+      cntrClass: values.cntrClass,
+      fromDate: values.fromDate.toISOString(),
+      toDate: values.toDate.toISOString(),
+      monthForm: values.monthForm,
+      monthTo: values.monthTo,
+      yearFrom: values.yearFrom,
+      yearTo: values.yearTo,
+      yearQuy: values.yearQuy,
+      quy: values.quy,
+    });
+    setCount((prev) => prev + 1);
+  };
   return (
     <>
       <LayoutContent
@@ -52,7 +84,7 @@ function ContainerThroughputReportVessel() {
           <>
             <Form
               form={form}
-              onFinish={() => {}}
+              onFinish={onFinish}
               className="from-quey"
               layout="vertical"
               initialValues={{
@@ -67,8 +99,11 @@ function ContainerThroughputReportVessel() {
                 <Col span={8}>
                   <Row gutter={12} className="container__rows">
                     <Col className="gutter-row" span={24}>
-                      <Form.Item name="shipKey" style={{ marginBottom: 12 }}>
-                        <InputShip onSelectShip={handleSelectShip} />
+                      <Form.Item
+                        name={"shipKey"}
+                        style={{ margin: 0, marginBottom: 12 }}
+                      >
+                        <InputShip onSelectShip={handleSelectedShip} />
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row col-space" span={24}>

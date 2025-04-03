@@ -17,6 +17,7 @@ interface InputEquipmentProps {
 
 const InputEquipment: React.FC<InputEquipmentProps> = ({ onSelectEquip, onSelectBlock, onSelectBay }) => {
   const t = useTranslations("InputEquipment");
+  const mes = useTranslations("HandleNotion");
   const [inputValue, setInputValue] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<string | null>(null);
@@ -25,7 +26,7 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({ onSelectEquip, onSelect
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value === "") {
-      toast.info(t("cannotEmpty"));
+      toast.info(mes("nofind"));
     } else {
       setInputValue(e.target.value);
     }
@@ -88,15 +89,12 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({ onSelectEquip, onSelect
       />
       <Modal
         //   visible={visible}
-        title="Chọn Thiết bị, Block, Bay"
+        title={t("titleModal")}
         width={800}
         onCancel={handleCancel}
         onOk={handleOk}
         open={isModalOpen}
         footer={[
-          <Cbutton key="submit" onClick={handleOk}>
-            {t("choose")}
-          </Cbutton>,
           <Cbutton
             onClick={handleCancel}
             origin={{ color: "white", bgcolor: "#D83232" }}
@@ -104,12 +102,16 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({ onSelectEquip, onSelect
           >
             {t("cancel")}
           </Cbutton>,
+          <Cbutton key="submit" onClick={handleOk}>
+            {t("choose")}
+          </Cbutton>,
+          
         ]}
       >
         <div style={{ display: "flex", gap: "20px" }}>
           {/* Danh sách Thiết bị */}
           <div style={{ flex: 1 }}>
-            <Typography.Title level={4}>Thiết bị</Typography.Title>
+            <Typography.Title level={4}>{t("device")}</Typography.Title>
             <List
               bordered
               dataSource={devices}

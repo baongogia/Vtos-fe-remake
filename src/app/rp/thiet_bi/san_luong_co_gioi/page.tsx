@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import InputShip from "@/components/chooseShip";
 import { Button, Col, Form, Radio, Row, Tabs } from "antd";
@@ -19,10 +20,8 @@ import TotalStaff from "./TotalStaff";
 import TotalWork from "./TotalWork";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Define the SharedDirectory interface
-
 function MechanicalEquipmentProductivity() {
   const t = useTranslations("MechanicalEquipmentProductivity");
   const [form] = Form.useForm();

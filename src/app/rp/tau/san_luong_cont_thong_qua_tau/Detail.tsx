@@ -1,15 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import { getContainerThroughputReportDetail } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
 interface DetailProps {
-  shipKey: string;
+  filter?: {
+    fromDate: string;
+    toDate: string;
+    cntrClass: string;
+    shipKey: string;
+    oprCode: string;
+  };
+  count?: number;
 }
-const Detail: React.FC<DetailProps> = ({ shipKey }) => {
-  console.log(shipKey);
+const Detail: React.FC<DetailProps> = ({ filter, count }) => {
   const t = useTranslations("ContainerThroughputReportVesselDeatail");
   const gridRef = useRef<AgGridReact>(null);
 
@@ -132,7 +140,7 @@ const Detail: React.FC<DetailProps> = ({ shipKey }) => {
     [t]
   );
 
-  const rowData = [
+  const [rowData, setRowData] = useState([
     {
       cntrNo: "C12345",
       oprCode: "MSC",
@@ -358,7 +366,35 @@ const Detail: React.FC<DetailProps> = ({ shipKey }) => {
       cRow: "R7",
       cTier: "T8",
     },
-  ];
+  ]);
+
+  const fetchData = React.useCallback(async () => {
+    if (!filter) return;
+    try {
+      const response = await getContainerThroughputReportDetail(
+        filter.fromDate,
+        filter.toDate,
+        filter.cntrClass,
+        filter.shipKey,
+        filter.oprCode?.toString() || ""
+      );
+      const allData = response.data.data;
+      setRowData(allData);
+      if (allData.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    if (count ? count > 0 : "") {
+      fetchData();
+    }
+  }, [count, fetchData]);
 
   return (
     <div>

@@ -1359,7 +1359,6 @@ export const getRestowContainer = (
   }
   return api.get(url);
 };
-
 // Container lạnh xếp dỡ tàu
 export const getColdContainerLoading = (
   shipKey: string,
@@ -1377,6 +1376,100 @@ export const getColdContainerLoading = (
   }
   if (status) {
     url += `&status=${status}`;
+  }
+  return api.get(url);
+};
+// Báo cáo giao nhận container lạnh
+export const getColdContainerHandover = (
+  shipKey: string,
+  oprCd?: string,
+  cntrClass?: string
+) => {
+  let url = `/v1/report/bien-ban-giao-nhan-cont-lanh?`;
+  url += `&shipKey=${shipKey}`;
+  if (oprCd) {
+    url += `&oprCd=${oprCd}`;
+  }
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  return api.get(url);
+};
+// Biên bản giao nhận cont hư hỏng
+export const getHandoverRecordDamagedContainer = (
+  shipKey: string,
+  fe?: string,
+  cntrClass?: string
+) => {
+  let url = `/v1/report/bien-ban-giao-nhan-container-hu-hong?`;
+  url += `&shipKey=${shipKey}`;
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  return api.get(url);
+};
+// Bao cao san luong container thong qua tau
+export const getContainerThroughputReport = (
+  fromDate: string,
+  toDate: string,
+  cntrClass: string,
+  shipKey: string,
+  oprCd: string
+) => {
+  let url = `/v1/report/san-luong-container-thong-qua-tau?`;
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (oprCd) {
+    url += `&oprCd=${oprCd}`;
+  }
+  return api.get(url);
+};
+export const getContainerThroughputReportDetail = (
+  fromDate: string,
+  toDate: string,
+  cntrClass: string,
+  shipKey: string,
+  oprCd: string
+) => {
+  let url = `/v1/report/gisan-luong-container-thong-qua-tau/detail?`;
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
+  }
+  if (oprCd) {
+    url += `&oprCd=${oprCd}`;
+  }
+  return api.get(url);
+};
+// Bao cao xep do tau theo chuyen
+export const getXepDoTauTheoChuyen = (shipKey?: string, oprId?: string) => {
+  let url = `/v1/report/xep-do-tau-theo-chuyen?`;
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (oprId) {
+    url += `&oprId=${oprId}`;
   }
   return api.get(url);
 };
