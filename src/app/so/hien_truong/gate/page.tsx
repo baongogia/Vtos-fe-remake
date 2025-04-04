@@ -599,7 +599,7 @@ const options = [
   return (
     <LayoutContent
       layoutType={5}
-      sizeAdjust={[1,9]}
+      option={{sizeAdjust:[1, 9], floatButton: true}}
       content1={
         <>
             <div className="gate__sider">
