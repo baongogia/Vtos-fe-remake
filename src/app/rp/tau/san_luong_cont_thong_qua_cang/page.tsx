@@ -24,20 +24,31 @@ dayjs.extend(utc);
 function ContainerThroughputReportPort() {
   const t = useTranslations("ContainerThroughputReportPort");
   const [form] = Form.useForm();
-  const [shipKey, setShipKey] = useState("");
   const handleSelectShip = (selectedShip: any) => {
-    setShipKey(selectedShip.shipKey);
+    form.setFieldsValue({
+      shipKey: selectedShip.shipKey,
+    });
+  };
+  const [count, setCount] = useState(0);
+  const [allFilter, setAllFilter] = useState<any>({});
+  const onFinish = (values: any) => {
+    setAllFilter({
+      ...values,
+      fromDate: values.fromDate?.toISOString(),
+      toDate: values.toDate?.toISOString(),
+    });
+    setCount((prev) => prev + 1);
   };
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("Total"),
-      children: <Total shipKey={shipKey} />,
+      children: <Total filter={allFilter} count={count} />,
     },
     {
       key: "2",
       label: t("Deatil"),
-      children: <Detail shipKey={shipKey} />,
+      children: <Detail filter={allFilter} count={count} />,
     },
   ];
   return (
@@ -48,7 +59,7 @@ function ContainerThroughputReportPort() {
           <>
             <Form
               form={form}
-              onFinish={() => {}}
+              onFinish={onFinish}
               className="from-quey"
               layout="vertical"
               initialValues={{
@@ -147,7 +158,7 @@ function ContainerThroughputReportPort() {
                 >
                   <Row gutter={12} className="rows">
                     <Col className="gutter-row" span={6}>
-                      <Form.Item name="oprCode" style={{ margin: 0 }}>
+                      <Form.Item name="oprCD" style={{ margin: 0 }}>
                         <CoperatorSelect
                           isOpr
                           label={t("operator")} //Hãng khai thác
@@ -156,7 +167,7 @@ function ContainerThroughputReportPort() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row" span={6}>
-                      <Form.Item name="cntrSize" style={{ margin: 0 }}>
+                      <Form.Item name="isoSztp" style={{ margin: 0 }}>
                         <Cselect
                           label={t("isoSize")} //Kichs thước ISO
                           style={{ width: "100%", height: "36px" }}
@@ -190,7 +201,7 @@ function ContainerThroughputReportPort() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row col-space" span={7}>
-                      <Form.Item name="huong" style={{ margin: 0 }}>
+                      <Form.Item name="isLocal" style={{ margin: 0 }}>
                         <Cselect
                           style={{ width: "100%", height: "36px" }}
                           label={t("plugDirection")} //Nội/ Ngoại
@@ -203,7 +214,7 @@ function ContainerThroughputReportPort() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row col-space" span={7}>
-                      <Form.Item name="huong" style={{ margin: 0 }}>
+                      <Form.Item name="note" style={{ margin: 0 }}>
                         <CInputLabel
                           label="Remark"
                           style={{
@@ -213,7 +224,7 @@ function ContainerThroughputReportPort() {
                       </Form.Item>
                     </Col>
                     <Col className="gutter-row col-space" span={7}>
-                      <Form.Item name="typeGoods" style={{ margin: 0 }}>
+                      <Form.Item name="cargoType" style={{ margin: 0 }}>
                         <Cselect
                           style={{ width: "100%", height: "36px" }}
                           label={t("typeGoods")} //Loại hàng

@@ -204,7 +204,7 @@ export default function page() {
 
 
   return (
-    <LayoutContent layoutType={5} sizeAdjust={[3.5, 6.5]} content1={
+    <LayoutContent layoutType={5} option={{sizeAdjust:[3.5, 6.5], floatButton: true}} content1={
       <div className="left">
         <Row>
           <Col span={16}>

@@ -17,21 +17,65 @@ import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import "./index.scss";
 import CdatePicker from "@/components/basicUI/CdatePicker";
+import { useState } from "react";
 
 function ContainerImportExportList() {
+  const [form] = Form.useForm();
   const t = useTranslations("ContainerImportExportList");
+  const [count, setCount] = useState(0);
+  const [allFilter, setAllFilter] = useState<any>({
+    direction: "",
+    shipKey: "",
+    operationCode: "",
+    cargoType: "",
+    isLocal: "",
+    cjModeCode: "",
+    dMethodOutCode: "",
+    cmStatus: "",
+    fe: "",
+    isoSt: "",
+    pod: "",
+    equipment: "",
+  });
+
+  const handleSelectedShip = (ship: any) => {
+    form.setFieldsValue({
+      shipKey: ship.shipKey,
+    });
+  };
+
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("detail"),
-      children: <Detail />,
+      children: <Detail filter={allFilter} count={count} />,
     },
     {
       key: "2",
-      label: t("general"), // Translated key for "Đã đặt Trước"
-      children: <General />,
+      label: t("general"),
+      children: <General filter={allFilter} count={count} />,
     },
   ];
+
+  const onFinish = (values: any) => {
+    setAllFilter({
+      direction: values.direction,
+      shipKey: values.shipKey,
+      operationCode: values.operationCode,
+      cargoType: values.cargoType,
+      isLocal: values.isLocal,
+      cjModeCode: values.cjModeCode,
+      dMethodOutCode: values.dMethodOutCode,
+      cmStatus: values.cmStatus,
+      fe: values.fe,
+      isoSt: values.isoSt,
+      pod: values.pod,
+      equipment: values.equipment,
+      startCargoDate: values.startCargoDate,
+      endCargoDate: values.endCargoDate,
+    });
+    setCount((prev) => prev + 1);
+  };
   return (
     <>
       <div className="containerImportExportList-area">
@@ -43,13 +87,11 @@ function ContainerImportExportList() {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "12px"
-                  // marginTop: "-30px",
+                  gap: "12px",
                 }}
-                className=""
               >
                 {/* Select */}
-                <Form>
+                <Form form={form} onFinish={onFinish}>
                   <div style={{ marginBottom: "-1px" }} className="">
                     {/* Select */}
                     <Row
@@ -57,13 +99,13 @@ function ContainerImportExportList() {
                         display: "flex",
                         justifyContent: "space-between",
                         height: "auto",
-                        gap: "12px"
+                        gap: "12px",
                       }}
                       gutter={12}
                     >
                       <div style={{ display: "flex", width: "100%" }}>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item name="class">
+                          <Form.Item name="direction">
                             <Cselect
                               label={t("class")}
                               style={{
@@ -71,16 +113,19 @@ function ContainerImportExportList() {
                                 height: "36px",
                               }}
                               options={[
-                                { value: "import", label: t("import") },
-                                { value: "export", label: t("export") },
+                                { value: "Nhập", label: t("import") },
+                                { value: "Xuất", label: t("export") },
                               ]}
-                              // value={selectedValues}
-                              // onChange={handleChange}
-                              maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                              onChange={(val) =>
+                                console.log("Selected direction:", val)
+                              }
+                              maxTagCount="responsive"
                               maxTagPlaceholder={(omittedValues) => (
                                 <Tooltip
                                   overlayStyle={{ pointerEvents: "none" }}
-                                  title={omittedValues.map(({ label }) => label).join(", ")}
+                                  title={omittedValues
+                                    .map(({ label }) => label)
+                                    .join(", ")}
                                 >
                                   <span>+{omittedValues.length} more</span>
                                 </Tooltip>
@@ -89,14 +134,12 @@ function ContainerImportExportList() {
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item name="statusSelected">
-                            <InputShip />
+                          <Form.Item name="shipKey">
+                            <InputShip onSelectShip={handleSelectedShip} />
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="operator"
-                          >
+                          <Form.Item name="operationCode">
                             <CoperatorSelect
                               style={{ width: "100%", height: "36px" }}
                               label={`${t("operator")}`}
@@ -104,9 +147,7 @@ function ContainerImportExportList() {
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="cargoTypeCD"
-                          >
+                          <Form.Item name="cargoType">
                             <CcargoTypeSelect
                               label={t("cargoType")}
                               style={{ height: "36px", width: "100%" }}
@@ -114,22 +155,17 @@ function ContainerImportExportList() {
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="domesticForeign"
-                          >
+                          <Form.Item name="isLocal">
                             <CLFSelect
                               style={{ width: "100%", height: "36px" }}
                               label={`${t("domesticForeign")}`}
                             />
                           </Form.Item>
                         </Col>
-                        
                       </div>
                       <div style={{ width: "100%", display: "flex" }}>
-                      <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="solution"
-                          >
+                        <Col style={{ width: "20%" }}>
+                          <Form.Item name="cjModeCode">
                             <Cselect
                               label={t("solution")}
                               style={{
@@ -149,15 +185,13 @@ function ContainerImportExportList() {
                                 { value: "9", label: t("shipImport") },
                                 { value: "10", label: t("shipExport") },
                               ]}
-                            // value={selectedValues}
-                            // onChange={handleChange}
+                              // value={selectedValues}
+                              // onChange={handleChange}
                             />
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="deliveryMethod"
-                          >
+                          <Form.Item name="dMethodOutCode">
                             <Cselect
                               label={t("deliveryMethod")}
                               style={{
@@ -177,15 +211,13 @@ function ContainerImportExportList() {
                                 { value: "9", label: t("shipImport") },
                                 { value: "10", label: t("shipExport") },
                               ]}
-                            // value={selectedValues}
-                            // onChange={handleChange}
+                              // value={selectedValues}
+                              // onChange={handleChange}
                             />
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="status"
-                          >
+                          <Form.Item name="cmStatus">
                             <CStateModeSelect
                               label={t("status")}
                               style={{ height: "36px", width: "100%" }}
@@ -193,9 +225,7 @@ function ContainerImportExportList() {
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="fe"
-                          >
+                          <Form.Item name="fe">
                             <CFESelect
                               style={{ width: "100%", height: "36px" }}
                               label={t("fullEmpty")}
@@ -203,7 +233,7 @@ function ContainerImportExportList() {
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item name="size">
+                          <Form.Item name="isoSt">
                             <Cselect
                               label={t("size")}
                               style={{
@@ -219,13 +249,10 @@ function ContainerImportExportList() {
                             />
                           </Form.Item>
                         </Col>
-                        
                       </div>
                       <div style={{ display: "flex", width: "100%" }}>
-                      <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="pod"
-                          >
+                        <Col style={{ width: "20%" }}>
+                          <Form.Item name="pod">
                             <CPodSelect
                               style={{ width: "100%", height: "36px" }}
                               label={`${t("dischargePort")}`}
@@ -233,9 +260,7 @@ function ContainerImportExportList() {
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="equipment"
-                          >
+                          <Form.Item name="equipment">
                             <Cselect
                               mode="multiple"
                               label={t("equipment")}
@@ -244,21 +269,28 @@ function ContainerImportExportList() {
                                 height: "36px",
                               }}
                               options={[
-                                { value: "1", label: t("TO:Trans-Terminal Out") },
-                                { value: "2", label: t("TI:Trans-Terminal In") },
+                                {
+                                  value: "1",
+                                  label: t("TO:Trans-Terminal Out"),
+                                },
+                                {
+                                  value: "2",
+                                  label: t("TI:Trans-Terminal In"),
+                                },
                                 { value: "3", label: t("TS:Transhipment") },
-                                { value: "4", label: t("DT:Domestic Transist") },
+                                {
+                                  value: "4",
+                                  label: t("DT:Domestic Transist"),
+                                },
                                 { value: "5", label: t("CFS:CFS") },
                               ]}
-                            // value={selectedValues}
-                            // onChange={handleChange}
+                              // value={selectedValues}
+                              // onChange={handleChange}
                             />
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="startCargoDate"
-                          >
+                          <Form.Item name="startCargoDate">
                             <CdatePicker
                               label={t("startCargoDate")}
                               style={{
@@ -266,13 +298,11 @@ function ContainerImportExportList() {
                                 height: "36px",
                               }}
                               disabled
-                              />
+                            />
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "20%" }}>
-                          <Form.Item
-                            name="endCargoDate"
-                          >
+                          <Form.Item name="endCargoDate">
                             <CdatePicker
                               label={t("endCargoDate")}
                               style={{
@@ -280,53 +310,50 @@ function ContainerImportExportList() {
                                 height: "36px",
                               }}
                               disabled
-                              />
+                            />
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "11%" }}>
-                          <Form.Item
-                            name=""
-                          >
+                          <Form.Item name="">
                             <Button
-                          className="btn-query"
-                          type="default"
-                          style={{
-                            padding: "18px",
-                            border: "1px solid #5dc9ef",
-                            borderRadius: "4px",
-                            fontWeight: "bold",
-                            backgroundColor: "white",
-                            color: "#5dc9ef",
-                            whiteSpace: "nowrap",
-                            flexShrink: 0,
-                            width: "100%"
-                          }}
-                        >
-                          <AiOutlineExport size={20} /> {t("inList")}
-                        </Button>
+                              className="btn-query"
+                              type="default"
+                              style={{
+                                padding: "18px",
+                                border: "1px solid #5dc9ef",
+                                borderRadius: "4px",
+                                fontWeight: "bold",
+                                backgroundColor: "white",
+                                color: "#5dc9ef",
+                                whiteSpace: "nowrap",
+                                flexShrink: 0,
+                                width: "100%",
+                              }}
+                            >
+                              <AiOutlineExport size={20} /> {t("inList")}
+                            </Button>
                           </Form.Item>
                         </Col>
                         <Col style={{ width: "9%" }}>
-                          <Form.Item
-                            name=""
-                          >
+                          <Form.Item name="">
                             <Button
-                          className="btn-query"
-                          htmlType="submit"
-                          style={{
-                            padding: "18px",
-                            border: "1px solid #EFB008",
-                            borderRadius: "4px",
-                            fontWeight: "bold",
-                            backgroundColor: "white",
-                            color: "#EFB008",
-                            whiteSpace: "nowrap",
-                            flexShrink: 0,
-                            width: "100%"
-                          }}
-                        >
-                          <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                        </Button>
+                              className="btn-query"
+                              htmlType="submit"
+                              style={{
+                                padding: "18px",
+                                border: "1px solid #EFB008",
+                                borderRadius: "4px",
+                                fontWeight: "bold",
+                                backgroundColor: "white",
+                                color: "#EFB008",
+                                whiteSpace: "nowrap",
+                                flexShrink: 0,
+                                width: "100%",
+                              }}
+                            >
+                              <AiOutlineLoading3Quarters size={20} />{" "}
+                              {t("query")}
+                            </Button>
                           </Form.Item>
                         </Col>
                       </div>
@@ -336,12 +363,18 @@ function ContainerImportExportList() {
               </div>
             </>
           }
-          content2={
-            <Tabs items={items} tabBarStyle={{ paddingLeft: 12 }} />
-          }
+          content2={<Tabs items={items} tabBarStyle={{ paddingLeft: 12 }} />}
         />
 
-        <div style={{ backgroundColor: "white", marginTop: "12px", padding: "12px", borderRadius: "8px" }} className="">
+        <div
+          style={{
+            backgroundColor: "white",
+            marginTop: "12px",
+            padding: "12px",
+            borderRadius: "8px",
+          }}
+          className=""
+        >
           <div
             style={{ display: "flex", flexDirection: "column", gap: "24px" }}
             className=""
