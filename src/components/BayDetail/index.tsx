@@ -21,6 +21,7 @@ import { getContrastColor } from "@/utils/client/getContrastColor";
 import { getProcessedBayData } from "@/utils/client/om/processBayData";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import "./index.scss";
 interface BlockData {
@@ -61,6 +62,8 @@ export interface SavedDataGC extends SavedData {
   status?: string | null;
   oprCD?: string | null;
   nTlCnt?: number | null;
+  Job_Type_RF?: string | null;
+  isStatus?: boolean;
 }
 
 const data = { row: 24, tier: 17 };
@@ -68,16 +71,16 @@ const dataNap = { rowNap: 118, tierNap: 2 };
 
 interface BayDetailProps {
   selectedBayToDisplay?: string | null;
+  jobData?: any;
 }
 
-function BayDetail({ selectedBayToDisplay }: BayDetailProps) {
-  console.log("BayDetail render", selectedBayToDisplay);
-
+function BayDetail({ selectedBayToDisplay, jobData }: BayDetailProps) {
   const dispatch = useDispatch();
   const { DECK, COVER, HOLD } = BayDesign;
   const [dataBay, setDataBay] = useState<BayData[]>([]);
   const [GC_WORK, setGC_WORK] = useState<dtoGCWORK[]>([]);
   const [selectedBay, setSelectedBay] = useState<string[]>([]);
+  const [isStatus, setIsStatus] = useState<boolean>(true);
   const { shipData } = useSelector(selectShipData);
   const [cBayRow, setCBayRow] = useState<{
     [bay: string]: { [pos: number]: string };
@@ -381,7 +384,7 @@ function BayDetail({ selectedBayToDisplay }: BayDetailProps) {
     ) {
       setContainer40IncrementedData(incrementedData);
     }
-  }, [container40, allBayDataGC, container40IncrementedData]);
+  }, [container40, allBayDataGC]);
 
   useEffect(() => {
     const decrementedData: SavedDataGC[] = container40
@@ -432,15 +435,175 @@ function BayDetail({ selectedBayToDisplay }: BayDetailProps) {
     dispatch(saveContainer40(container40));
     dispatch(saveContainer40IncrementedData(container40IncrementedData));
     dispatch(saveContainer40DecrementedData(container40DecrementedData));
-  }, [
-    container20,
-    container40,
-    container40IncrementedData,
-    container40DecrementedData,
-    dispatch,
-  ]);
-  // console.log("container20", container20);
-  // console.log("container40", container40);
+  }, [container20, container40, container40DecrementedData, dispatch]);
+
+  useEffect(() => {
+    // Deep copy the current arrays to avoid mutating state directly
+    const updatedContainer20: SavedDataGC[] = JSON.parse(
+      JSON.stringify(container20)
+    );
+    const updatedContainer40IncrementedData: SavedDataGC[] = JSON.parse(
+      JSON.stringify(container40IncrementedData)
+    );
+
+    setIsStatus(true);
+    // Clear previous job data properties from all containers
+    updatedContainer20.forEach((item) => {
+      delete item.Job_Type_RF;
+    });
+
+    updatedContainer40IncrementedData.forEach((item) => {
+      delete item.Job_Type_RF;
+    });
+
+    // If jobData exists, find matching container and add properties
+    if (jobData) {
+      const { cntrNo, cVBay, cVRow, cVTier, Job_Type_RF } = jobData;
+
+      if (cntrNo && cVBay && cVRow && cVTier) {
+        const bayNumber = parseInt(cVBay);
+        const tierNumber = parseInt(cVTier);
+        const isOdd = bayNumber % 2 !== 0;
+
+        // Process container20 (for odd bay numbers)
+        if (isOdd) {
+          // First, find and mark the exact matching container
+          const matchIndex = updatedContainer20.findIndex(
+            (item) =>
+              item.cntrNo === cntrNo &&
+              item.cBay === cVBay &&
+              item.cRow === cVRow &&
+              item.cTier === cVTier
+          );
+
+          if (matchIndex !== -1) {
+            // Add job properties to the matched container
+            setIsStatus(false);
+            updatedContainer20[matchIndex].Job_Type_RF = Job_Type_RF;
+          }
+          // Check if there are any containers with higher tier numbers
+          const hasHigherTiers = updatedContainer20.some(
+            (container) =>
+              container.cBay === cVBay &&
+              container.cRow === cVRow &&
+              parseInt(container.cTier) > tierNumber
+          );
+          const hasHigherTiers40 = updatedContainer40IncrementedData.some(
+            (container) =>
+              container.cBay === cVBay &&
+              container.cRow === cVRow &&
+              parseInt(container.cTier) > tierNumber
+          );
+
+          // Check if there are any containers at tierNumber - 2 with ISO size type not starting with "2"
+          const hasTierMinusTwoNonStandard =
+            updatedContainer40IncrementedData.some((container) => {
+              // First find containers at position tierNumber - 2
+              if (
+                container.cBay === cVBay &&
+                container.cRow === cVRow &&
+                parseInt(container.cTier) === tierNumber - 2
+              ) {
+                // Then check if ISO size type exists and doesn't start with "2"
+                return container.isoSztp && !container.isoSztp.startsWith("2");
+              }
+              return false;
+            });
+
+          // Set status based on conditions
+          if (hasTierMinusTwoNonStandard) {
+            setIsStatus(true);
+          } else if (hasHigherTiers || hasHigherTiers40) {
+            setIsStatus(true);
+          } else if (!hasHigherTiers || !hasHigherTiers40) {
+            setIsStatus(false);
+          } else {
+            setIsStatus(false);
+          }
+        } else {
+          // Process container40 (for even bay numbers)
+          const matchIndex = updatedContainer40IncrementedData.findIndex(
+            (item) =>
+              item.cntrNo === cntrNo &&
+              Number(item.cBay) - 1 === bayNumber &&
+              item.cRow === cVRow &&
+              item.cTier === cVTier
+          );
+          console.log("matchIndex", matchIndex);
+
+          if (matchIndex !== -1) {
+            // Add job properties to the matched container
+            setIsStatus(false);
+            updatedContainer40IncrementedData[matchIndex].Job_Type_RF =
+              Job_Type_RF;
+          }
+          // Check if there are any containers with higher tier numbers
+          const hasHigherTiers20 = updatedContainer20.some(
+            (container) =>
+              parseInt(container.cBay) - 1 === bayNumber &&
+              container.cRow === cVRow &&
+              parseInt(container.cTier) > tierNumber
+          );
+          // Check if there are any containers with higher tier numbers
+          const hasHigherTiers = updatedContainer40IncrementedData.some(
+            (container) =>
+              parseInt(container.cBay) - 1 === bayNumber &&
+              container.cRow === cVRow &&
+              parseInt(container.cTier) > tierNumber
+          );
+
+          // Also check if there's no container at tierNumber - 2
+          const hasTierMinusTwo = updatedContainer40IncrementedData.some(
+            (container) =>
+              parseInt(container.cBay) - 1 === bayNumber &&
+              container.cRow === cVRow &&
+              parseInt(container.cTier) === tierNumber - 2
+          );
+          // Check if there are any containers at tierNumber - 2 with ISO size type not starting with "2"
+          const hasTierMinusTwoNonStandard = updatedContainer20.some(
+            (container) => {
+              // First find containers at position tierNumber - 2
+              if (
+                container.cBay === cVBay + 1 &&
+                container.cRow === cVRow &&
+                parseInt(container.cTier) === tierNumber - 2
+              ) {
+                // Then check if ISO size type exists and doesn't start with "2"
+                return container.isoSztp && container.isoSztp.startsWith("2");
+              }
+              return false;
+            }
+          );
+
+          if (hasHigherTiers || hasHigherTiers20) {
+            setIsStatus(true);
+          } else if (!hasHigherTiers || !hasHigherTiers20) {
+            setIsStatus(false);
+          } else if (tierNumber >= 2 && !hasTierMinusTwo) {
+            setIsStatus(true);
+          } else if (hasTierMinusTwoNonStandard) {
+            setIsStatus(true);
+          } else {
+            setIsStatus(false);
+          }
+        }
+      }
+    }
+    console.log(
+      "updatedContainer40IncrementedData",
+      updatedContainer40IncrementedData
+    );
+
+    // Update state with the modified arrays
+    setContainer20(updatedContainer20);
+    setContainer40IncrementedData(updatedContainer40IncrementedData);
+  }, [jobData]);
+
+  console.log("container20", container20);
+  console.log("container40", container40);
+  console.log("container40IncrementedData", container40IncrementedData);
+  console.log("jobData", jobData);
+  console.log("isStatus", isStatus);
 
   useEffect(() => {
     updateReduxState();
@@ -671,11 +834,66 @@ function BayDetail({ selectedBayToDisplay }: BayDetailProps) {
                                                     right: "50px",
                                                     fontSize: "20px",
                                                     fontWeight: "bold",
+                                                    zIndex: 1,
                                                     transformOrigin:
                                                       "left center",
                                                   }}
                                                 >
                                                   {item.status}
+                                                </div>
+                                                <div
+                                                  className="blink-container"
+                                                  style={{
+                                                    position: "absolute",
+                                                    bottom: "10px",
+                                                    right: "40px",
+                                                    fontSize: "24px", // Increased font size
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                    padding: "8px 12px", // Increased padding for larger icon
+                                                    borderRadius: "50%", // Make it a circle
+                                                    backgroundColor: isStatus
+                                                      ? "red"
+                                                      : "green",
+                                                    display: item.Job_Type_RF
+                                                      ? "flex"
+                                                      : "none",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    boxShadow:
+                                                      "0 2px 4px rgba(0,0,0,0.3)", // Adding shadow for depth
+                                                    animation:
+                                                      "pulse 1.5s infinite", // Add pulsing animation
+                                                  }}
+                                                >
+                                                  {item.Job_Type_RF ? (
+                                                    <>
+                                                      <div className="arrow-container">
+                                                        {[
+                                                          "DS",
+                                                          "SD",
+                                                          "SS",
+                                                        ].includes(
+                                                          item.Job_Type_RF
+                                                        ) ? (
+                                                          <FaArrowUp
+                                                            style={{
+                                                              color: "white",
+                                                            }}
+                                                            size={80}
+                                                          /> // White arrow for contrast
+                                                        ) : (
+                                                          <FaArrowDown
+                                                            style={{
+                                                              color: "white",
+                                                            }}
+                                                            size={80}
+                                                          /> // White arrow for contrast
+                                                        )}
+                                                      </div>
+                                                    </>
+                                                  ) : null}
                                                 </div>
                                                 <div
                                                   style={{
@@ -901,11 +1119,66 @@ function BayDetail({ selectedBayToDisplay }: BayDetailProps) {
                                                     right: "50px",
                                                     fontSize: "20px",
                                                     fontWeight: "bold",
+                                                    zIndex: 1,
                                                     transformOrigin:
                                                       "left center",
                                                   }}
                                                 >
                                                   {item.status}
+                                                </div>
+                                                <div
+                                                  className="blink-container"
+                                                  style={{
+                                                    position: "absolute",
+                                                    bottom: "10px",
+                                                    right: "40px",
+                                                    fontSize: "24px", // Increased font size
+                                                    fontWeight: "bold",
+                                                    transformOrigin:
+                                                      "left center",
+                                                    padding: "8px 12px", // Increased padding for larger icon
+                                                    borderRadius: "50%", // Make it a circle
+                                                    backgroundColor: isStatus
+                                                      ? "red"
+                                                      : "green",
+                                                    display: item.Job_Type_RF
+                                                      ? "flex"
+                                                      : "none",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    boxShadow:
+                                                      "0 2px 4px rgba(0,0,0,0.3)", // Adding shadow for depth
+                                                    animation:
+                                                      "pulse 1.5s infinite", // Add pulsing animation
+                                                  }}
+                                                >
+                                                  {item.Job_Type_RF ? (
+                                                    <>
+                                                      <div className="arrow-container">
+                                                        {[
+                                                          "DS",
+                                                          "SD",
+                                                          "SS",
+                                                        ].includes(
+                                                          item.Job_Type_RF
+                                                        ) ? (
+                                                          <FaArrowUp
+                                                            style={{
+                                                              color: "white",
+                                                            }}
+                                                            size={80}
+                                                          /> // White arrow for contrast
+                                                        ) : (
+                                                          <FaArrowDown
+                                                            style={{
+                                                              color: "white",
+                                                            }}
+                                                            size={80}
+                                                          /> // White arrow for contrast
+                                                        )}
+                                                      </div>
+                                                    </>
+                                                  ) : null}
                                                 </div>
                                                 <div
                                                   style={{
@@ -1313,10 +1586,64 @@ function BayDetail({ selectedBayToDisplay }: BayDetailProps) {
                                                 right: "50px",
                                                 fontSize: "20px",
                                                 fontWeight: "bold",
+                                                zIndex: 1,
                                                 transformOrigin: "left center",
                                               }}
                                             >
                                               {item.status}
+                                            </div>
+                                            <div
+                                              className="blink-container"
+                                              style={{
+                                                position: "absolute",
+                                                bottom: "10px",
+                                                right: "40px",
+                                                fontSize: "24px", // Increased font size
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                                padding: "8px 12px", // Increased padding for larger icon
+                                                borderRadius: "50%", // Make it a circle
+                                                backgroundColor: isStatus
+                                                  ? "red"
+                                                  : "green",
+                                                display: item.Job_Type_RF
+                                                  ? "flex"
+                                                  : "none",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                boxShadow:
+                                                  "0 2px 4px rgba(0,0,0,0.3)", // Adding shadow for depth
+                                                animation:
+                                                  "pulse 1.5s infinite", // Add pulsing animation
+                                              }}
+                                            >
+                                              {item.Job_Type_RF ? (
+                                                <>
+                                                  <div className="arrow-container">
+                                                    {[
+                                                      "DS",
+                                                      "SD",
+                                                      "SS",
+                                                    ].includes(
+                                                      item.Job_Type_RF
+                                                    ) ? (
+                                                      <FaArrowUp
+                                                        style={{
+                                                          color: "white",
+                                                        }}
+                                                        size={80}
+                                                      /> // White arrow for contrast
+                                                    ) : (
+                                                      <FaArrowDown
+                                                        style={{
+                                                          color: "white",
+                                                        }}
+                                                        size={80}
+                                                      /> // White arrow for contrast
+                                                    )}
+                                                  </div>
+                                                </>
+                                              ) : null}
                                             </div>
                                             <div
                                               style={{
@@ -1536,10 +1863,64 @@ function BayDetail({ selectedBayToDisplay }: BayDetailProps) {
                                                 right: "50px",
                                                 fontSize: "20px",
                                                 fontWeight: "bold",
+                                                zIndex: 1,
                                                 transformOrigin: "left center",
                                               }}
                                             >
                                               {item.status}
+                                            </div>
+                                            <div
+                                              className="blink-container"
+                                              style={{
+                                                position: "absolute",
+                                                bottom: "10px",
+                                                right: "40px",
+                                                fontSize: "24px", // Increased font size
+                                                fontWeight: "bold",
+                                                transformOrigin: "left center",
+                                                padding: "8px 12px", // Increased padding for larger icon
+                                                borderRadius: "50%", // Make it a circle
+                                                backgroundColor: isStatus
+                                                  ? "red"
+                                                  : "green",
+                                                display: item.Job_Type_RF
+                                                  ? "flex"
+                                                  : "none",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                boxShadow:
+                                                  "0 2px 4px rgba(0,0,0,0.3)", // Adding shadow for depth
+                                                animation:
+                                                  "pulse 1.5s infinite", // Add pulsing animation
+                                              }}
+                                            >
+                                              {item.Job_Type_RF ? (
+                                                <>
+                                                  <div className="arrow-container">
+                                                    {[
+                                                      "DS",
+                                                      "SD",
+                                                      "SS",
+                                                    ].includes(
+                                                      item.Job_Type_RF
+                                                    ) ? (
+                                                      <FaArrowUp
+                                                        style={{
+                                                          color: "white",
+                                                        }}
+                                                        size={80}
+                                                      /> // White arrow for contrast
+                                                    ) : (
+                                                      <FaArrowDown
+                                                        style={{
+                                                          color: "white",
+                                                        }}
+                                                        size={80}
+                                                      /> // White arrow for contrast
+                                                    )}
+                                                  </div>
+                                                </>
+                                              ) : null}
                                             </div>
                                             <div
                                               style={{

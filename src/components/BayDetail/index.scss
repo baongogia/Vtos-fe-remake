@@ -305,3 +305,31 @@
 //     margin: 10mm; /* Lề nhỏ để tối ưu diện tích in */
 //   }
 // }
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.blink-container {
+  animation: blink 2s infinite; // Used steps() for instant transitions
+}
+
+.arrow-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: blink 1s infinite; // Add blinking animation to the container
+
+  svg {
+    filter: drop-shadow(
+      0 0 3px rgba(255, 255, 255, 0.5)
+    ); // Add a glow effect to the icon
+    font-size: 28px; // Make icon larger
+  }
+}
