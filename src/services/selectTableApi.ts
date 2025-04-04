@@ -8,7 +8,7 @@ export const getVesselName = () => {
 };
 // select by shipCD
 export const getVesseDetail = (shipCD: string, shipYear: string) => {
-  return api.get(`/v1/om/vessel-detail?shipCD=${shipCD}&shipYear=${shipYear}`);
+  return api.get(`/v1/category/vessel-detail?shipCD=${shipCD}&shipYear=${shipYear}`);
 };
 //Hãng khai thác
 export const getOPR = (searchFilter: SearchFilter[] = []) => {
@@ -114,7 +114,7 @@ export const getTransitMode = () => {
 //Trạng thái Block
 export const getBlockBayRowTier = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/block?${queryString}`);
+  return api.get(`/v1/category/block?${queryString}`);
 };
 
 //Trạng thái Vùng

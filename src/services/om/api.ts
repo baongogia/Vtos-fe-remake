@@ -57,7 +57,7 @@ export const addRefeerOnOff = (data: dtoRfOnOffCommand) => {
   return api.post("/v1/om/rf-on-off", data);
 };
 export const updateRefeerOnOff = (id: string, data: dtoRfOnOffCommand) => {
-  return api.put(`/v1/om/vermass-info/${id}`, data);
+  return api.put(`/v1/category/vermass-info/${id}`, data);
 };
 
 export const deteleRefeerOnOff = (id: string) => {
@@ -156,11 +156,11 @@ export const getReportStorageReefer = (
 //Cập nhật thông tin VGM
 export const getVermassInfo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/vermass-info?${queryString}`);
+  return api.get(`/v1/category/vermass-info?${queryString}`);
 };
 
 export const updateVermassInfo = (id: string, data: dtoVermassInfoCommand) => {
-  return api.put(`/v1/om/vermass-info/${id}`, data);
+  return api.put(`/v1/category/vermass-info/${id}`, data);
 };
 
 export const getVGMInforUpdate = (
@@ -348,18 +348,18 @@ export const getOneCntrDetails = (id: string) => {
 
 //Block
 export const getBlock = () => {
-  return api.get(`/v1/om/block`);
+  return api.get(`/v1/category/block`);
 };
 
 export const addBlock = (data: dtoBlock) => {
-  return api.post("/v1/om/block", data);
+  return api.post("/v1/category/block", data);
 };
 export const updateBlock = (id: string, data: dtoBlock) => {
-  return api.put(`/v1/om/block/${id}`, data);
+  return api.put(`/v1/category/block/${id}`, data);
 };
 
 export const deteleBlock = (id: string) => {
-  return api.delete(`/v1/om/block/${id}`);
+  return api.delete(`/v1/category/block/${id}`);
 };
 
 export const getDistinctBlock = () => {
@@ -369,7 +369,7 @@ export const getDistinctBlock = () => {
 //Area
 export const getArea = () => {
   return api.get(`/v1/om/area`);
-};
+}; 
 
 export const addArea = (data: dtoArea) => {
   return api.post("/v1/om/area", data);
