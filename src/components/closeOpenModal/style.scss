@@ -329,6 +329,78 @@
     }
 }
 
+.layoutType2, .layoutType3, .layoutType4, .layoutType5, .layoutType6, .layoutType7, .layoutType8, .layoutType9,
+.layoutType10, .layoutType11, .layoutType12, .layoutType13, .layoutType14 {
+    .content1{
+        display: block !important;
+        opacity: 1;
+        animation: LeftShow 0.5s;
+        &.hide {
+            display: none !important;
+            opacity: 0;
+            animation: LeftHide 0.4s;
+        }
+    }
+    .content2{
+        display: block !important;
+        opacity: 1;
+        animation: RightShow 0.5s;
+        &.hide {
+            display: none !important;
+            opacity: 0;
+            animation: RightHide 0.4s;
+        }
+    }
+
+    .content3{
+        display: block !important;
+        opacity: 1;
+        animation: LeftShow 0.5s;
+        &.hide {
+            display: none !important;
+            opacity: 0;
+            animation: LeftHide 0.4s;
+        }
+    }
+    
+    .content4 {
+        display: block !important;
+        opacity: 1;
+        animation: RightShow 0.5s;
+        &.hide {
+            display: none !important;
+            opacity: 0;
+            animation: RightHide 0.4s;
+        }
+    }
+}
+
+.layoutType8,
+.layoutType10, .layoutType11, .layoutType12, .layoutType13, .layoutType14{
+    .content2{
+        animation: LeftShow 0.5s;
+        &.hide {
+            animation: LeftHide 0.4s;
+        }
+    }
+}
+.layoutType10, .layoutType12, .layoutType13{
+    .content3{
+        animation: RightShow 0.5s;
+        &.hide {
+            animation: RightHide 0.4s;
+        }
+    }
+}
+
+.layoutType14{
+    .content3{
+        animation: DownShow 0.5s;
+        &.hide {
+            animation: DownHide 0.4s;
+        }
+    }
+}
 
 @keyframes LeftHide {
     0% {
@@ -375,5 +447,27 @@
     100%{
         opacity: 1;
         transform: translateX(0);
+    }
+}
+
+@keyframes DownShow {
+    0% {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+    100%{
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes DownHide {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100%{
+        opacity: 0;
+        transform: translateY(100%);
     }
 }
