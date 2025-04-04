@@ -4,9 +4,18 @@ import CPortSelect from "@/components/basicUI/CapiSelect/CangXepSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
 import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
+import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
+import BayDetail from "@/components/BayDetail";
+import ContainerCard from "@/components/ContainerCard";
 import LayoutContent from "@/components/layoutContent";
+import { AppDispatch } from "@/lib/store";
+import {
+  clearShipData,
+  updateShipData,
+} from "@/lib/store/slices/shipDataSlice";
+import { dtoShipSchedule } from "@/model/ship/ship-schedule/shipSchedule";
 import {
   Button,
   Card,
@@ -14,32 +23,28 @@ import {
   Form,
   Modal,
   notification,
+  Radio,
   Row,
   Table,
-  Tooltip,
 } from "antd";
 import { useEffect, useState } from "react";
-import "./index.scss";
-import { dtoShipSchedule } from "@/model/ship/ship-schedule/shipSchedule";
 import { useDispatch } from "react-redux";
-import { AppDispatch } from "@/lib/store";
-import {
-  clearShipData,
-  updateShipData,
-} from "@/lib/store/slices/shipDataSlice";
-import BayDetail from "@/components/BayDetail";
-import { stubString } from "lodash";
+import "./index.scss";
 
 export default function Tally() {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [isBayModalOpen, setIsBayModalOpen] = useState(false);
   const [selectedBay, setSelectedBay] = useState<any>(null);
+  const [loadingJobIndex, setLoadingJobIndex] = useState<number | null>(null);
+  const [selectedJobIndex, setSelectedJobIndex] = useState<number | null>(null);
+  const [selectedJob, setSelectedJob] = useState<any>();
 
   // State for selected items
   const [selectedShip, setSelectedShip] = useState<dtoShipSchedule>();
   const [selectedWorkerTeam, setSelectedWorkerTeam] = useState<any>(null);
   const [selectedEquipment, setSelectedEquipment] = useState<any>(null);
-
+  // Add this near your other state declarations
+  const [isAutoGetJob, setAutoGetJob] = useState<boolean>(false);
   // Initialize form
   const [form] = Form.useForm();
 
@@ -53,7 +58,7 @@ export default function Tally() {
       ID: "10435",
       ShipKey: "BDNA20250305163526",
       CntrClass: "1",
-      CntrNo: "GMDU7563654",
+      CntrNo: "AVIU2210377",
       CNTR_JOB_SEQ: "0",
       ShipID: "BDNA",
       ShipYear: "2025",
@@ -64,14 +69,264 @@ export default function Tally() {
       FPODischarge: "HKHKG",
       ISO_SZTP: "22G0",
       OprID: "OCL",
-      Job_Type_RF: "DS",
+      Job_Type_RF: "AA",
       Job_Status: "A",
       CreateDate: "2025-03-05 16:45:48.507",
       StartDate: null,
       Fdate: null,
-      cVBay: "01",
-      cVRow: "00",
-      cVTier: "04",
+      cVBay: "03",
+      cVRow: "04",
+      cVTier: "84",
+      cBlock: null,
+      cBay: null,
+      cRow: null,
+      cTier: null,
+      BAY_IDX: null,
+      ROW_IDX: null,
+      cArea: null,
+      cMaLoaiPT1: "GW03",
+      cMaLoaiPT2: null,
+      PAYMENT_TYPE: "C",
+      INV_NO: null,
+      GROUP_ID: null,
+      WORKER_ID: null,
+      REMARK: null,
+      GROUP_BX_ID: null,
+      BARGE_CODE: null,
+      BARGE_YEAR: null,
+      BARGE_CALL_SEQ: null,
+      BERTH_NO: null,
+      OOG_TOP: ".00",
+      OOG_LEFT: ".00",
+      OOG_RIGHT: ".00",
+      OOG_BACK: ".00",
+      OOG_FRONT: ".00",
+      OLD_VSL_CODE: null,
+      OLD_YEAR: null,
+      OLD_CALL_SEQ: null,
+      TIME_TYPE_ID: null,
+      ASSIGNMENT_ID: null,
+      PRE_VOTES_NO: null,
+      OnYard: null,
+      HatchSeq: "1",
+      BAY_SEQ: null,
+      EquSeq: "1",
+      CntrSeq: "1",
+      RS: null,
+      CJMODE_CD: "Đảo chuyển",
+      CJMODE_OUT_CD: null,
+      SealNo: "1",
+      SealNo1: null,
+      SealNo2: null,
+      BILL_CHK: "0",
+      MASTER_ROWGUID: "DF12CD15-3196-489E-B5E3-C9F57CE760FF",
+      Transist: null,
+      TERMINAL_CD: null,
+      ExVoy: "0009N",
+      ImVoy: "0009N",
+      CreatedBy: "NGOCNTK",
+      ModifiedBy: null,
+      insert_time: "2025-03-05 16:45:48.507",
+      update_time: "2025-03-05 16:45:48.507",
+      YARD_ID: "TTS",
+      cVBay_Old: null,
+      cVRow_Old: null,
+      cVTier_Old: null,
+      ContCondition: null,
+      CMDWeight: "20.00",
+      DRAFT_INV_NO: null,
+    },
+    {
+      rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
+      ID: "10435",
+      ShipKey: "BDNA20250305163526",
+      CntrClass: "1",
+      CntrNo: "AVIU2210396",
+      CNTR_JOB_SEQ: "0",
+      ShipID: "BDNA",
+      ShipYear: "2025",
+      ShipVoy: "0009",
+      Status: "F",
+      POLoading: "VNTTS",
+      PODischarge: "VNTTS",
+      FPODischarge: "HKHKG",
+      ISO_SZTP: "22G0",
+      OprID: "OCL",
+      Job_Type_RF: "aa",
+      Job_Status: "A",
+      CreateDate: "2025-03-05 16:45:48.507",
+      StartDate: null,
+      Fdate: null,
+      cVBay: "03",
+      cVRow: "04",
+      cVTier: "82",
+      cBlock: null,
+      cBay: null,
+      cRow: null,
+      cTier: null,
+      BAY_IDX: null,
+      ROW_IDX: null,
+      cArea: null,
+      cMaLoaiPT1: "GW03",
+      cMaLoaiPT2: null,
+      PAYMENT_TYPE: "C",
+      INV_NO: null,
+      GROUP_ID: null,
+      WORKER_ID: null,
+      REMARK: null,
+      GROUP_BX_ID: null,
+      BARGE_CODE: null,
+      BARGE_YEAR: null,
+      BARGE_CALL_SEQ: null,
+      BERTH_NO: null,
+      OOG_TOP: ".00",
+      OOG_LEFT: ".00",
+      OOG_RIGHT: ".00",
+      OOG_BACK: ".00",
+      OOG_FRONT: ".00",
+      OLD_VSL_CODE: null,
+      OLD_YEAR: null,
+      OLD_CALL_SEQ: null,
+      TIME_TYPE_ID: null,
+      ASSIGNMENT_ID: null,
+      PRE_VOTES_NO: null,
+      OnYard: null,
+      HatchSeq: "1",
+      BAY_SEQ: null,
+      EquSeq: "1",
+      CntrSeq: "1",
+      RS: null,
+      CJMODE_CD: "Đảo chuyển",
+      CJMODE_OUT_CD: null,
+      SealNo: "1",
+      SealNo1: null,
+      SealNo2: null,
+      BILL_CHK: "0",
+      MASTER_ROWGUID: "DF12CD15-3196-489E-B5E3-C9F57CE760FF",
+      Transist: null,
+      TERMINAL_CD: null,
+      ExVoy: "0009N",
+      ImVoy: "0009N",
+      CreatedBy: "NGOCNTK",
+      ModifiedBy: null,
+      insert_time: "2025-03-05 16:45:48.507",
+      update_time: "2025-03-05 16:45:48.507",
+      YARD_ID: "TTS",
+      cVBay_Old: null,
+      cVRow_Old: null,
+      cVTier_Old: null,
+      ContCondition: null,
+      CMDWeight: "20.00",
+      DRAFT_INV_NO: null,
+    },
+    {
+      rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
+      ID: "10435",
+      ShipKey: "BDNA20250305163526",
+      CntrClass: "1",
+      CntrNo: "AVIU2210397",
+      CNTR_JOB_SEQ: "0",
+      ShipID: "BDNA",
+      ShipYear: "2025",
+      ShipVoy: "0009",
+      Status: "F",
+      POLoading: "VNTTS",
+      PODischarge: "VNTTS",
+      FPODischarge: "HKHKG",
+      ISO_SZTP: "22G0",
+      OprID: "OCL",
+      Job_Type_RF: "AA",
+      Job_Status: "A",
+      CreateDate: "2025-03-05 16:45:48.507",
+      StartDate: null,
+      Fdate: null,
+      cVBay: "03",
+      cVRow: "02",
+      cVTier: "86",
+      cBlock: null,
+      cBay: null,
+      cRow: null,
+      cTier: null,
+      BAY_IDX: null,
+      ROW_IDX: null,
+      cArea: null,
+      cMaLoaiPT1: "GW03",
+      cMaLoaiPT2: null,
+      PAYMENT_TYPE: "C",
+      INV_NO: null,
+      GROUP_ID: null,
+      WORKER_ID: null,
+      REMARK: null,
+      GROUP_BX_ID: null,
+      BARGE_CODE: null,
+      BARGE_YEAR: null,
+      BARGE_CALL_SEQ: null,
+      BERTH_NO: null,
+      OOG_TOP: ".00",
+      OOG_LEFT: ".00",
+      OOG_RIGHT: ".00",
+      OOG_BACK: ".00",
+      OOG_FRONT: ".00",
+      OLD_VSL_CODE: null,
+      OLD_YEAR: null,
+      OLD_CALL_SEQ: null,
+      TIME_TYPE_ID: null,
+      ASSIGNMENT_ID: null,
+      PRE_VOTES_NO: null,
+      OnYard: null,
+      HatchSeq: "1",
+      BAY_SEQ: null,
+      EquSeq: "1",
+      CntrSeq: "1",
+      RS: null,
+      CJMODE_CD: "Đảo chuyển",
+      CJMODE_OUT_CD: null,
+      SealNo: "1",
+      SealNo1: null,
+      SealNo2: null,
+      BILL_CHK: "0",
+      MASTER_ROWGUID: "DF12CD15-3196-489E-B5E3-C9F57CE760FF",
+      Transist: null,
+      TERMINAL_CD: null,
+      ExVoy: "0009N",
+      ImVoy: "0009N",
+      CreatedBy: "NGOCNTK",
+      ModifiedBy: null,
+      insert_time: "2025-03-05 16:45:48.507",
+      update_time: "2025-03-05 16:45:48.507",
+      YARD_ID: "TTS",
+      cVBay_Old: null,
+      cVRow_Old: null,
+      cVTier_Old: null,
+      ContCondition: null,
+      CMDWeight: "20.00",
+      DRAFT_INV_NO: null,
+    },
+    ,
+    {
+      rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
+      ID: "10435",
+      ShipKey: "BDNA20250305163526",
+      CntrClass: "1",
+      CntrNo: "AVIU2210393",
+      CNTR_JOB_SEQ: "0",
+      ShipID: "BDNA",
+      ShipYear: "2025",
+      ShipVoy: "0009",
+      Status: "F",
+      POLoading: "VNTTS",
+      PODischarge: "VNTTS",
+      FPODischarge: "HKHKG",
+      ISO_SZTP: "40G0",
+      OprID: "OCL",
+      Job_Type_RF: "AA",
+      Job_Status: "A",
+      CreateDate: "2025-03-05 16:45:48.507",
+      StartDate: null,
+      Fdate: null,
+      cVBay: "02",
+      cVRow: "02",
+      cVTier: "82",
       cBlock: null,
       cBay: null,
       cRow: null,
@@ -361,6 +616,40 @@ export default function Tally() {
     }, 100);
   };
 
+  // Handle container card click with loading state
+  const handleContainerCardClick = (index: number) => {
+    setLoadingJobIndex(index);
+
+    // If this container was already selected, you can toggle the selection off
+    if (selectedJobIndex === index) {
+      setSelectedJobIndex(null);
+      setSelectedJob(null);
+    } else {
+      setSelectedJobIndex(index);
+      setSelectedJob({
+        cntrNo: jobData[index].CntrNo,
+        cVBay: jobData[index].cVBay,
+        cVRow: jobData[index].cVRow,
+        cVTier: jobData[index].cVTier,
+        Job_Type_RF: jobData[index].Job_Type_RF,
+        isoSztp: jobData[index].ISO_SZTP,
+      });
+    }
+
+    // Simulate loading process
+    setTimeout(() => {
+      // Here you would normally do something with the selected container
+      api.info({
+        message: "Container Selected",
+        description: `Selected container ${jobData[index].CntrNo}`,
+        placement: "topRight",
+        duration: 2,
+      });
+
+      setLoadingJobIndex(null);
+    }, 2000);
+  };
+
   // Set initial form values
   useEffect(() => {
     form.setFieldsValue({
@@ -387,11 +676,9 @@ export default function Tally() {
     selectedEquipment,
     selectedBay,
   ]);
-
   return (
     <>
       {contextHolder}
-
       <LayoutContent
         layoutType={13}
         content1={
@@ -532,203 +819,49 @@ export default function Tally() {
           </div>
         }
         content2={
-          <div className="tally-container-list">
-            {jobData.length > 0 ? (
-              jobData.map((job: any, index: any) => (
-                <Card
-                  key={index}
-                  className="tally-container-card"
-                  bordered={true}
-                  hoverable
-                >
-                  {/* All badges are positioned as stickers with animation class */}
-                  <Tooltip
-                    title="Job Status"
-                    placement="top"
-                    overlayClassName="container-tooltip"
-                  >
-                    <div className="status-badge badge">{job.Job_Status}</div>
-                  </Tooltip>
-
-                  <Tooltip
-                    title="Job Type"
-                    placement="bottom"
-                    overlayClassName="container-tooltip"
-                  >
-                    <div className="job-type-badge badge">
-                      {job.Job_Type_RF}
-                    </div>
-                  </Tooltip>
-
-                  {/* Sequence badge in top-right corner */}
-                  <Tooltip
-                    title="Container and Hatch Sequence"
-                    placement="left"
-                    overlayClassName="container-tooltip"
-                  >
-                    <div className="sequence-badges">
-                      <div className="sequence-badge badge">
-                        <div className="seq-item cntr">
-                          {job.CntrSeq || "..."}
-                        </div>
-                        <div className="seq-item hatch">
-                          {job.HatchSeq || "..."}
-                        </div>
-                      </div>
-                    </div>
-                  </Tooltip>
-
-                  <div className="container-card-content">
-                    {/* Container number (split display) */}
-                    <div className="container-number">
-                      {job.CntrNo ? (
-                        <>
-                          <span className="prefix">
-                            {job.CntrNo.substring(0, 4)}
-                          </span>
-                          <span className="suffix">
-                            {job.CntrNo.substring(4)}
-                          </span>
-                        </>
-                      ) : (
-                        "N/A"
-                      )}
-                    </div>
-
-                    {/* Condensed details in just 2 rows */}
-                    <div className="container-details">
-                      {/* Row 1: Size, Type, Operator, Weight */}
-                      <div className="detail-row">
-                        <div className="detail-item">
-                          <Tooltip
-                            title="Hãng khai thác"
-                            placement="top"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.OprID || "N/A"}
-                            </span>
-                          </Tooltip>
-
-                          <Tooltip
-                            title="Kích cở ISO"
-                            placement="top"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.ISO_SZTP || "N/A"}
-                            </span>
-                          </Tooltip>
-
-                          <Tooltip
-                            title="Full/Empty"
-                            placement="top"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.Status || "N/A"}
-                            </span>
-                          </Tooltip>
-                          <Tooltip
-                            title="Phương án"
-                            placement="top"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.CJMODE_CD || "N/A"}
-                            </span>
-                          </Tooltip>
-                        </div>
-                      </div>
-
-                      {/* Row 2: PODs, Position, Seal, etc. */}
-                      <div className="detail-row">
-                        <div className="detail-item">
-                          <Tooltip
-                            title="Cảng xếp (POL)"
-                            placement="top"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.POLoading.substring(2, 5) || "N/A"}
-                            </span>
-                          </Tooltip>
-                          <Tooltip
-                            title="Cảng dỡ (POD)"
-                            placement="bottom"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.PODischarge.substring(2, 5) || "N/A"}
-                            </span>
-                          </Tooltip>
-
-                          <Tooltip
-                            title="Trọng lượng"
-                            placement="top"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.CMDWeight || "N/A"}
-                            </span>
-                          </Tooltip>
-
-                          <Tooltip
-                            title="Mã loại"
-                            placement="bottom"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.cMaLoaiPT2 || "..."}
-                            </span>
-                          </Tooltip>
-
-                          <Tooltip
-                            title="Vị trí tàu"
-                            placement="bottom"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value emphasized">
-                              {job.cVBay && job.cVRow && job.cVTier
-                                ? `${job.cVBay}-${job.cVRow}-${job.cVTier}`
-                                : "..."}
-                            </span>
-                          </Tooltip>
-                          <Tooltip
-                            title="Vị trí bãi"
-                            placement="bottom"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value emphasized">
-                              {job.cBlock && job.cBay && job.cRow && job.cTier
-                                ? `${job.cBlock}-${job.cBay}-${job.cRow}-${job.cTier}`
-                                : "..."}
-                            </span>
-                          </Tooltip>
-
-                          <Tooltip
-                            title="REMARK"
-                            placement="bottom"
-                            overlayClassName="container-tooltip"
-                          >
-                            <span className="detail-value">
-                              {job.REMARK || "..."}
-                            </span>
-                          </Tooltip>
-                        </div>
-                      </div>
-                    </div>
+          <>
+            <Row gutter={[5, 5]}>
+              <Col span={24}>
+                <InputNumKeyboard key={1} />
+              </Col>
+              <Col span={24}>
+                <div className="job-toggle-section">
+                  <div className="title-main">Lấy công việc</div>
+                  <div className="radio-container">
+                    <Radio
+                      checked={isAutoGetJob}
+                      onClick={() => setAutoGetJob(!isAutoGetJob)}
+                      className="job-toggle-radio"
+                    ></Radio>
                   </div>
-                </Card>
-              ))
-            ) : (
-              <div className="tally-no-data">Không có dữ liệu container</div>
-            )}
-          </div>
+                </div>
+              </Col>
+              <Col span={24} className="tally-container-list">
+                {jobData.length > 0 ? (
+                  jobData.map((job: any, index: any) => (
+                    <ContainerCard
+                      key={index}
+                      job={job}
+                      onClick={() => handleContainerCardClick(index)}
+                      loading={loadingJobIndex === index}
+                      selected={selectedJobIndex === index}
+                    />
+                  ))
+                ) : (
+                  <div className="tally-no-data">
+                    Không có dữ liệu container
+                  </div>
+                )}
+              </Col>
+            </Row>
+          </>
         }
         content3={
           <div>
-            <BayDetail selectedBayToDisplay={selectedBay?.bayAmount} />
+            <BayDetail
+              jobData={selectedJob}
+              selectedBayToDisplay={selectedBay?.bayAmount}
+            />
           </div>
         }
         key={1}
