@@ -1,5 +1,6 @@
 // Login page
 .page-container {
+  overflow: hidden;
   position: relative;
   height: 100vh;
   display: flex;
@@ -639,3 +640,105 @@
   position: absolute;
   width: 180px;
 }
+
+@media (max-width: 1024px) {
+  .page-container {
+    overflow: hidden;
+    box-sizing: border-box;
+    .ant-form-item .ant-form-item-explain-error {
+      font-size: 22px;
+      margin-top: 2px;
+    }
+    html, body {
+      overflow-x: hidden;
+      position: relative;
+    }
+    .category__name {
+      padding: 25px 20px;
+      font-size: 20;
+    }
+    .antd-box__header-icon {
+      left: -65px;
+      top: 0px;
+      svg{
+        height: 50px !important;
+        width: 50px !important;
+      }
+    }
+    &__form-category{
+      width: 70%;
+      height: 65vh;
+      left: 50%;
+      flex: 6.5;
+      transform: translateX(-50%) !important;
+    }
+    .ant-input-suffix{
+      width: 35px;
+      padding-left: 5px;
+      margin-right: 4px;
+      svg {
+        width: 32px !important;
+        height: 32px !important;
+      }
+    }
+    &__logo{
+      width: 20vw;
+      height: 8vh;
+    }
+    &__background-image {
+      display: none;
+    }
+    .login_form {
+      width: 80%;
+      transform: none;
+      &.slide {
+        button {
+          display: none;
+        }
+      }
+      &__title {
+        font-size: 32px;
+      }
+      .ant-form{
+        flex: 7;
+        font-size: 20px;
+      }
+      .antd-form {
+        &__submit{
+          height: 68px !important;
+          font-size: 22px;
+        }
+        &__forgot-password{
+          width: 200px;
+          font-size: 22px;
+          font-weight: 500;
+        }
+      }
+    }
+    &__form-container {
+      flex: 4;
+    }
+    &__background-image {
+      flex: 6;
+    }
+    .antd-form__item input {
+      padding-left: 5vw;
+      height: 70px;
+      font-size: 22px;
+  }
+  }
+  // .antd-box {
+  //   &__title {
+  //     padding: 5px 15px;
+  //     border-radius: 10px;
+  //     border-bottom: 1px solid white;
+  //     margin-bottom: 10px;
+  //   }
+  // }
+
+}
+
+// @media (max-width: 1366px) {
+//   .page-container {
+//   }
+// }
