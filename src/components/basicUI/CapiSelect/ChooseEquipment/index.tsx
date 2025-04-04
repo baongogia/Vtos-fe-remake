@@ -91,70 +91,69 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
         }
         // disabled={disabled}
       />
+      {/* Modal */}
       <Modal
-        //   visible={visible}
-        title={t("titleModal")}
+        // title=
         width={800}
+        height={400}
         onCancel={handleCancel}
         onOk={handleOk}
         open={isModalOpen}
-        footer={[
-          <Cbutton
-            onClick={handleCancel}
-            origin={{ color: "white", bgcolor: "#D83232" }}
-            key="back"
-          >
-            {t("cancel")}
-          </Cbutton>,
-          <Cbutton key="submit" onClick={handleOk}>
-            {t("choose")}
-          </Cbutton>,
-        ]}
+        centered
+        footer={null}
+        title={null}
+        className="equipment-modal"
+        style={{ position: "relative" }}
       >
-        <div style={{ display: "flex", gap: "20px" }}>
-          {/* Danh sách Thiết bị */}
-          <div style={{ flex: 1 }}>
-            <Typography.Title level={4}>{t("device")}</Typography.Title>
-            <List
-              bordered
-              dataSource={devices}
-              renderItem={(item) => (
-                <List.Item
-                  onClick={() => {
-                    setSelectedDevice(item);
-                    setInputValue(item);
-                    setSelectedBlock(null);
-                    setSelectedBay(null);
-                  }}
-                  style={{
-                    cursor: "pointer",
-                    background: selectedDevice === item ? "#0056b3" : "white",
-                    color: selectedDevice === item ? "white" : "black",
-                  }}
-                >
-                  {item}
-                </List.Item>
-              )}
-            />
-          </div>
-
-          {/* Danh sách Block (hiện khi chọn Thiết bị) */}
-          {selectedDevice && (
+        <div
+          style={{
+            position: "absolute",
+            width: "100%",
+            backgroundColor: "rgba(35, 85, 173, 1)",
+            color: "white",
+            padding: 12,
+            borderRadius: 8,
+            boxShadow: "0 2px 4px #fff",
+          }}
+        >
+          {/* Title */}
+          <h2
+            style={{
+              marginBottom: 12,
+              textTransform: "uppercase",
+              color: "rgba(35, 85, 173, 1)",
+              backgroundColor: "white",
+              borderRadius: 4,
+              textAlign: "center",
+            }}
+          >
+            {t("titleModal")}
+          </h2>
+          {/* Content */}
+          <div style={{ display: "flex", gap: "20px", width: "100%" }}>
+            {/* Danh sách Thiết bị */}
             <div style={{ flex: 1 }}>
-              <Typography.Title level={4}>Block</Typography.Title>
+              <Typography.Title style={{ color: "white" }} level={4}>
+                {t("device")}
+              </Typography.Title>
               <List
-                bordered
-                dataSource={blocksByDevice[selectedDevice] || []}
+                dataSource={devices}
+                style={{ border: "1px solid #fff", borderRadius: "4px" }}
                 renderItem={(item) => (
                   <List.Item
                     onClick={() => {
-                      setSelectedBlock(item);
+                      setSelectedDevice(item);
+                      setInputValue(item);
+                      setSelectedBlock(null);
                       setSelectedBay(null);
                     }}
                     style={{
                       cursor: "pointer",
-                      background: selectedBlock === item ? "#0056b3" : "white",
-                      color: selectedBlock === item ? "white" : "black",
+                      paddingLeft: "12px",
+                      borderBottom: "1px solid #fff",
+                      background:
+                        selectedDevice === item ? "white" : "transparent",
+                      color: selectedDevice === item ? "#0056b3" : "white",
                     }}
                   >
                     {item}
@@ -162,32 +161,90 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
                 )}
               />
             </div>
-          )}
 
-          {/* Danh sách Bay (hiện khi chọn Block) */}
-          {selectedBlock && (
-            <div style={{ flex: 1 }}>
-              <Typography.Title level={4}>Bay</Typography.Title>
-              <List
-                bordered
-                dataSource={baysByBlock[selectedBlock] || []}
-                renderItem={(item) => (
-                  <List.Item
-                    onClick={() => {
-                      setSelectedBay(item);
-                    }}
-                    style={{
-                      cursor: "pointer",
-                      background: selectedBay === item ? "#0056b3" : "white",
-                      color: selectedBay === item ? "white" : "black",
-                    }}
-                  >
-                    {item}
-                  </List.Item>
-                )}
-              />
-            </div>
-          )}
+            {/* Danh sách Block (hiện khi chọn Thiết bị) */}
+            {selectedDevice && (
+              <div style={{ flex: 1 }}>
+                <Typography.Title style={{ color: "white" }} level={4}>
+                  Block
+                </Typography.Title>
+                <List
+                  style={{ border: "1px solid #fff", borderRadius: "4px" }}
+                  dataSource={blocksByDevice[selectedDevice] || []}
+                  renderItem={(item) => (
+                    <List.Item
+                      onClick={() => {
+                        setSelectedBlock(item);
+                        setSelectedBay(null);
+                      }}
+                      style={{
+                        cursor: "pointer",
+                        paddingLeft: "12px",
+                        borderBottom: "1px solid #fff",
+                        background:
+                          selectedBlock === item ? "white" : "transparent",
+                        color: selectedBlock === item ? "#0056b3" : "white",
+                      }}
+                    >
+                      {item}
+                    </List.Item>
+                  )}
+                />
+              </div>
+            )}
+
+            {/* Danh sách Bay (hiện khi chọn Block) */}
+            {selectedBlock && (
+              <div style={{ flex: 1 }}>
+                <Typography.Title style={{ color: "white" }} level={4}>
+                  Bay
+                </Typography.Title>
+                <List
+                  style={{ border: "1px solid #fff", borderRadius: "4px" }}
+                  dataSource={baysByBlock[selectedBlock] || []}
+                  renderItem={(item) => (
+                    <List.Item
+                      onClick={() => {
+                        setSelectedBay(item);
+                      }}
+                      style={{
+                        cursor: "pointer",
+                        paddingLeft: "12px",
+                        borderBottom: "1px solid #fff",
+                        background:
+                          selectedBay === item ? "white" : "transparent",
+                        color: selectedBay === item ? "#0056b3" : "white",
+                      }}
+                    >
+                      {item}
+                    </List.Item>
+                  )}
+                />
+              </div>
+            )}
+          </div>
+          {/* Button */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              marginTop: "12px",
+              gap: "12px",
+            }}
+          >
+            <Cbutton
+              onClick={handleCancel}
+              origin={{ color: "white", bgcolor: "#D83232" }}
+              style={{ padding: "0 20px" }}
+              key="back"
+            >
+              {t("cancel")}
+            </Cbutton>
+
+            <Cbutton key="submit" onClick={handleOk}>
+              {t("choose")}
+            </Cbutton>
+          </div>
         </div>
       </Modal>
     </>

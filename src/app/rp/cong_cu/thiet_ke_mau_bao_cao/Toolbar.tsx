@@ -43,6 +43,10 @@ interface ToolbarProps {
   setSelectedFormat: React.Dispatch<React.SetStateAction<Set<string>>>;
   selectedAlign: Set<string>;
   setSelectedAlign: React.Dispatch<React.SetStateAction<Set<string>>>;
+  printOrientation: "portrait" | "landscape";
+  setPrintOrientation: React.Dispatch<
+    React.SetStateAction<"portrait" | "landscape">
+  >;
 }
 
 const Toolbar: React.FC<ToolbarProps> = ({
@@ -67,6 +71,8 @@ const Toolbar: React.FC<ToolbarProps> = ({
   setSelectedFormat,
   selectedAlign,
   setSelectedAlign,
+  printOrientation,
+  setPrintOrientation,
 }) => {
   // State to manage selected font and size
   const lastRangeRef = useRef<any>(null);
@@ -188,6 +194,15 @@ const Toolbar: React.FC<ToolbarProps> = ({
           style={{ width: 245, height: 32 }}
           label="Print Screen"
         ></Cselect>
+        <Select
+          style={{ width: 140, height: 32 }}
+          value={printOrientation}
+          placeholder="Select mode"
+          onChange={(value) => setPrintOrientation(value)}
+        >
+          <Option value="portrait">Portrait</Option>
+          <Option value="landscape">Landscape</Option>
+        </Select>
         {/* Font and Size Selectors */}
         <Select
           value={selectedFont}

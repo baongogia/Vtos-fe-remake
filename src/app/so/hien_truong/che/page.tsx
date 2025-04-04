@@ -451,7 +451,7 @@ function CHE() {
   return (
     <div className="cheArea">
       <LayoutContent
-        layoutType={13}
+        layoutType={15}
         content1={
           <Form form={form}>
             <Row
@@ -487,19 +487,23 @@ function CHE() {
                     gap: "8px",
                     color: "white",
                     padding: "5px 10px",
-                    // background: "#1D4F71",
                     borderLeft: "1px solid #fff",
                     borderRight: "1px solid #fff",
                     width: "100%",
-                    height: "36px", // Đảm bảo full chiều cao
+                    height: "36px",
                     justifyContent: "space-between",
                   }}
                 >
                   <button
                     style={{
-                      background: "lightblue",
-                      border: "none",
+                      background: "transparent",
+                      border: "1px solid #fff",
+                      color: "white",
                       padding: "5px",
+                      height: 36,
+                      cursor: "pointer",
+                      width: 36,
+                      fontWeight: "bold",
                       borderRadius: "4px",
                     }}
                   >
@@ -513,56 +517,77 @@ function CHE() {
                       gap: "10px",
                     }}
                   >
-                    <Form.Item name="block" style={{ margin: 0, flexGrow: 1 }}>
+                    <Form.Item name="block" style={{ margin: 0, width: "30%" }}>
                       <Input
-                        defaultValue="Block..."
+                        defaultValue="Block"
                         style={{
                           width: "100%",
+                          height: 36,
                           textAlign: "center",
                           fontStyle: "italic",
                           borderRadius: "4px",
+                          backgroundColor: "rgba(255,255,255,0.1)",
+                          fontWeight: "bold",
+                          color: "white",
                         }}
                       />
                     </Form.Item>
-                    <Form.Item name="bay" style={{ margin: 0, flexGrow: 1 }}>
+                    <Form.Item name="bay" style={{ margin: 0, width: "30%" }}>
                       <Input
-                        defaultValue="Bay..."
+                        defaultValue="Bay"
                         style={{
                           width: "100%",
-                          textAlign: "center",
-                          fontWeight: "italic",
-                          borderRadius: "4px",
-                        }}
-                      />
-                    </Form.Item>
-                    <Form.Item name="area" style={{ margin: 0, flexGrow: 1 }}>
-                      <Input
-                        defaultValue="Area..."
-                        style={{
-                          width: "100%",
+                          height: 36,
                           textAlign: "center",
                           fontStyle: "italic",
                           borderRadius: "4px",
+                          backgroundColor: "rgba(255,255,255,0.1)",
+                          fontWeight: "bold",
+                          color: "white",
+                        }}
+                      />
+                    </Form.Item>
+                    <Form.Item name="area" style={{ margin: 0, width: "30%" }}>
+                      <Input
+                        defaultValue="Area"
+                        style={{
+                          width: "100%",
+                          height: 36,
+                          textAlign: "center",
+                          fontStyle: "italic",
+                          borderRadius: "4px",
+                          backgroundColor: "rgba(255,255,255,0.1)",
+                          fontWeight: "bold",
+                          color: "white",
                         }}
                       />
                     </Form.Item>
                     <Form.Item name="cntrNo" style={{ margin: 0, flexGrow: 1 }}>
                       <Input
-                        defaultValue="Container NO..."
+                        defaultValue="Container No"
                         style={{
                           width: "100%",
+                          height: 36,
                           textAlign: "center",
                           fontStyle: "italic",
                           borderRadius: "4px",
+                          backgroundColor: "rgba(255,255,255,0.1)",
+                          fontWeight: "bold",
+                          color: "white",
                         }}
                       />
                     </Form.Item>
                   </div>
                   <button
                     style={{
-                      background: "lightblue",
-                      border: "none",
+                      background: "transparent",
+                      border: "1px solid #fff",
+                      color: "white",
                       padding: "5px",
+                      height: 36,
+                      width: 36,
+                      fontWeight: "bold",
+                      cursor: "pointer",
                       borderRadius: "4px",
                     }}
                   >
@@ -794,14 +819,21 @@ function CHE() {
               >
                 <div
                   style={{
-                    width: "100%",
-                    height: 120,
+                    width: "76.2%",
+                    height: 140,
+                  }}
+                ></div>
+                <div
+                  style={{
+                    width: "76.2%",
+                    height: 140,
                     backgroundColor: "rgb(35, 85, 173)",
                     borderRadius: 8,
                     display: "flex",
                     alignItems: "center",
                     padding: 12,
                     justifyContent: "space-between",
+                    position: "fixed",
                   }}
                 >
                   <div style={{ color: "white", fontWeight: "500" }}>
@@ -816,6 +848,7 @@ function CHE() {
                       flexDirection: "column",
                     }}
                   >
+                    <InputNumKeyboard onSearch={onSearch} />
                     <Button
                       style={{
                         backgroundColor: "rgba(0, 180, 255)",
@@ -839,7 +872,7 @@ function CHE() {
                 {renderBayMap(bayMapData.tier, bayMapData.row, containerData)}
               </div>
             ) : (
-              <div className=""></div>
+              <></>
             )}
           </div>
         }

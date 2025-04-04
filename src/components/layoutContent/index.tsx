@@ -1,5 +1,4 @@
 import React from "react";
-import FloatButton from "../floatButton";
 import CloseOpenModal from "../closeOpenModal";
 
 type sizeArray = [number, number];
@@ -10,10 +9,9 @@ type LayoutContentProps = {
   content2?: React.ReactNode; // Content for the right section
   content3?: React.ReactNode; // Content for the bottom section
   content4?: React.ReactNode; // Content for the bottest section
-  sizeAdjust?: sizeArray // Optional size adjustment
-  fullScreen?: boolean // Optional full size adjustment
+  sizeAdjust?: sizeArray; // Optional size adjustment
+  fullScreen?: boolean; // Optional full size adjustment
 };
-
 
 function LayoutContent({
   layoutType,
@@ -22,14 +20,14 @@ function LayoutContent({
   content3,
   content4,
   sizeAdjust,
-  fullScreen = true
+  fullScreen = true,
 }: LayoutContentProps) {
   let defaultLeft = 1.8;
   let defaultRight = 8.2;
-    if(sizeAdjust){
-      defaultLeft = sizeAdjust[0];
-      defaultRight = sizeAdjust[1];
-    }
+  if (sizeAdjust) {
+    defaultLeft = sizeAdjust[0];
+    defaultRight = sizeAdjust[1];
+  }
   //layout đơn
   if (layoutType === 1) {
     return (
@@ -51,182 +49,18 @@ function LayoutContent({
     defaultRight = 3.5;
     return (
       <CloseOpenModal layoutType={2}>
-      <section
-        style={{
-          display: "flex",
-          gap: "12px",
-          backgroundColor: "transparent",
-          borderRadius: "10px",
-        }}
-      >
-        <section
-        className="content1"
-          style={{
-            flex: defaultLeft,
-            padding: "12px",
-            width: "65%",
-            height: "auto",
-            backgroundColor: "#fff",
-            borderRadius: "10px",
-          }}
-        >
-          {content1} {/* Left content */}
-        </section>
-        <section
-        className="content2"
-          style={{
-            flex: defaultRight,
-            width: "35%",
-            height: "fit-content",
-            padding: "12px",
-            backgroundColor: "#fff",
-            borderRadius: "10px",
-          }}
-        >
-          {content2} {/* Right content */}
-        </section>
-      </section>
-      </CloseOpenModal>
-    );
-    //layout trên dưới
-  } else if (layoutType === 3) {
-    return (
-      <CloseOpenModal layoutType={3} fullScreen={fullScreen}>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          borderRadius: "10px",
-          gap: "12px",
-        }}
-      >
-        <div
-        className="content1"
-          style={{
-            flex: 2,
-            backgroundColor: "#fff",
-            height: "auto",
-            padding: "12px",
-            borderRadius: "10px",
-          }}
-        >
-          <div className="feature">{/* Thêm xóa lưu ở đây */}</div>
-          {content1}
-        </div>
-        <div
-          className="content2"
-          style={{
-            flex: 8,
-            backgroundColor: "#fff",
-            padding: "12px",
-            borderRadius: "10px",
-          }}
-        >
-          {content2}
-        </div>
-      </div>
-      </CloseOpenModal>
-    );
-  } else if (layoutType === 4) {
-    return (
-      <CloseOpenModal layoutType={4} fullScreen={fullScreen}>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          borderRadius: "10px",
-          gap: "12px",
-        }}
-      >
-        <div
-        className="content1"
-          style={{
-            flex: 7,
-            backgroundColor: "#fff",
-            height: "auto",
-            padding: "12px",
-            borderRadius: "10px",
-          }}
-        >
-          {content1}
-        </div>
-        <div
-        className="content2"
-          style={{
-            flex: 3,
-            backgroundColor: "#fff",
-            height: "auto",
-            padding: "12px",
-            borderRadius: "10px",
-          }}
-        >
-          <div className="feature">{/* Thêm xóa lưu ở đây */}</div>
-          {content2}
-        </div>
-      </div>
-      </CloseOpenModal>
-    );
-  } else if (layoutType === 5) {
-    return (  
-      <CloseOpenModal layoutType={5}>
-      <div
-        style={{
-          display: "flex",
-          borderRadius: "10px",
-          gap: "12px",
-        }}
-      >
-        <div className="content1"
-          style={{
-            flex: defaultLeft,
-            backgroundColor: "#fff",
-            height: "auto",
-            padding: "12px",
-            borderRadius: "10px",
-          }}
-        >
-          {content1}
-        </div>
-        <div className="content2"
-          style={{
-            flex: defaultRight,
-            backgroundColor: "#fff",
-            height: "auto",
-            maxHeight: "950px",
-            padding: "12px",
-            borderRadius: "10px",
-            overflow: "auto",
-          }}
-        >
-          <div className="feature">{/* Thêm xóa lưu ở đây */}</div>
-          {content2}
-        </div>
-      </div>
-      </CloseOpenModal>
-    );
-  } else if (layoutType === 6) {
-    return (
-      <CloseOpenModal layoutType={6} fullScreen={fullScreen}>
-      <section
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
-          backgroundColor: "transparent",
-          borderRadius: "10px",
-        }}
-      >
-        {/* Flex container for content1 and content2 */}
         <section
           style={{
             display: "flex",
             gap: "12px",
+            backgroundColor: "transparent",
+            borderRadius: "10px",
           }}
         >
           <section
-          className="content1"
+            className="content1"
             style={{
-              flex: 6.5,
+              flex: defaultLeft,
               padding: "12px",
               width: "65%",
               height: "auto",
@@ -237,9 +71,9 @@ function LayoutContent({
             {content1} {/* Left content */}
           </section>
           <section
-          className="content2"
+            className="content2"
             style={{
-              flex: 3.5,
+              flex: defaultRight,
               width: "35%",
               height: "fit-content",
               padding: "12px",
@@ -250,127 +84,204 @@ function LayoutContent({
             {content2} {/* Right content */}
           </section>
         </section>
+      </CloseOpenModal>
+    );
+    //layout trên dưới
+  } else if (layoutType === 3) {
+    return (
+      <CloseOpenModal layoutType={3} fullScreen={fullScreen}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            borderRadius: "10px",
+            gap: "12px",
+          }}
+        >
+          <div
+            className="content1"
+            style={{
+              flex: 2,
+              backgroundColor: "#fff",
+              height: "auto",
+              padding: "12px",
+              borderRadius: "10px",
+            }}
+          >
+            <div className="feature">{/* Thêm xóa lưu ở đây */}</div>
+            {content1}
+          </div>
+          <div
+            className="content2"
+            style={{
+              flex: 8,
+              backgroundColor: "#fff",
+              padding: "12px",
+              borderRadius: "10px",
+            }}
+          >
+            {content2}
+          </div>
+        </div>
+      </CloseOpenModal>
+    );
+  } else if (layoutType === 4) {
+    return (
+      <CloseOpenModal layoutType={4} fullScreen={fullScreen}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            borderRadius: "10px",
+            gap: "12px",
+          }}
+        >
+          <div
+            className="content1"
+            style={{
+              flex: 7,
+              backgroundColor: "#fff",
+              height: "auto",
+              padding: "12px",
+              borderRadius: "10px",
+            }}
+          >
+            {content1}
+          </div>
+          <div
+            className="content2"
+            style={{
+              flex: 3,
+              backgroundColor: "#fff",
+              height: "auto",
+              padding: "12px",
+              borderRadius: "10px",
+            }}
+          >
+            <div className="feature">{/* Thêm xóa lưu ở đây */}</div>
+            {content2}
+          </div>
+        </div>
+      </CloseOpenModal>
+    );
+  } else if (layoutType === 5) {
+    return (
+      <CloseOpenModal layoutType={5}>
+        <div
+          style={{
+            display: "flex",
+            borderRadius: "10px",
+            gap: "12px",
+          }}
+        >
+          <div
+            className="content1"
+            style={{
+              flex: defaultLeft,
+              backgroundColor: "#fff",
+              height: "auto",
+              padding: "12px",
+              borderRadius: "10px",
+            }}
+          >
+            {content1}
+          </div>
+          <div
+            className="content2"
+            style={{
+              flex: defaultRight,
+              backgroundColor: "#fff",
+              height: "auto",
+              maxHeight: "950px",
+              padding: "12px",
+              borderRadius: "10px",
+              overflow: "auto",
+            }}
+          >
+            <div className="feature">{/* Thêm xóa lưu ở đây */}</div>
+            {content2}
+          </div>
+        </div>
+      </CloseOpenModal>
+    );
+  } else if (layoutType === 6) {
+    return (
+      <CloseOpenModal layoutType={6} fullScreen={fullScreen}>
+        <section
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px",
+            backgroundColor: "transparent",
+            borderRadius: "10px",
+          }}
+        >
+          {/* Flex container for content1 and content2 */}
+          <section
+            style={{
+              display: "flex",
+              gap: "12px",
+            }}
+          >
+            <section
+              className="content1"
+              style={{
+                flex: 6.5,
+                padding: "12px",
+                width: "65%",
+                height: "auto",
+                backgroundColor: "#fff",
+                borderRadius: "10px",
+              }}
+            >
+              {content1} {/* Left content */}
+            </section>
+            <section
+              className="content2"
+              style={{
+                flex: 3.5,
+                width: "35%",
+                height: "fit-content",
+                padding: "12px",
+                backgroundColor: "#fff",
+                borderRadius: "10px",
+              }}
+            >
+              {content2} {/* Right content */}
+            </section>
+          </section>
 
-        {/* Bottom section for content3 */}
-        <section
-        className="content3"
-          style={{
-            width: "auto",
-            height: "auto",
-            backgroundColor: "#fff",
-            padding: "12px",
-            borderRadius: "10px",
-          }}
-        >
-          {content3} {/* Bottom content */}
+          {/* Bottom section for content3 */}
+          <section
+            className="content3"
+            style={{
+              width: "auto",
+              height: "auto",
+              backgroundColor: "#fff",
+              padding: "12px",
+              borderRadius: "10px",
+            }}
+          >
+            {content3} {/* Bottom content */}
+          </section>
+          <section
+            className="content4"
+            style={{
+              width: "auto",
+              height: "auto",
+              backgroundColor: "#fff",
+              padding: "12px",
+              borderRadius: "10px",
+            }}
+          >
+            {content4} {/* Bottom content */}
+          </section>
         </section>
-        <section
-        className="content4"
-          style={{
-            width: "auto",
-            height: "auto",
-            backgroundColor: "#fff",
-            padding: "12px",
-            borderRadius: "10px",
-          }}
-        >
-          {content4} {/* Bottom content */}
-        </section>
-      </section>
       </CloseOpenModal>
     );
   } else if (layoutType === 7) {
     return (
       <CloseOpenModal layoutType={7} fullScreen={fullScreen}>
-      <section
-        style={{
-          display: "flex",
-          gap: "12px",
-          backgroundColor: "transparent",
-          borderRadius: "10px",
-        }}
-      >
-        <section
-          style={{
-            flex: 7,
-            width: "70%",
-            borderRadius: "10px",
-          }}
-        >
-          <section
-            className="content1"
-            style={{
-              width: "100%",
-              backgroundColor: "#fff",
-              padding: "12px",
-              borderRadius: "10px",
-              border: "1px solid #e0e0e0",
-            }}
-          >
-            {content1}
-          </section>
-          <section
-            className="content2"
-            style={{
-              width: "100%",
-              backgroundColor: "#fff",
-              padding: "12px",
-              border: "1px solid #e0e0e0",
-              marginTop: "12px",
-              borderRadius: "10px",
-            }}
-          >
-            {content2}
-          </section>
-          <section
-            className="content3"
-            style={{
-              width: "100%",
-              backgroundColor: "#fff",
-              padding: "12px",
-              marginTop: "12px",
-              border: "1px solid #e0e0e0",
-              borderRadius: "10px",
-            }}
-          >
-            {content3}
-          </section>
-        </section>
-
-        <section
-          className="content4"
-          style={{
-            flex: 3,
-            width: "30%",
-            height: "fit-content",
-            padding: "12px",
-            border: "1px solid #e0e0e0",
-            backgroundColor: "#fff",
-            borderRadius: "10px",
-          }}
-        >
-          {content4}
-        </section>
-      </section>
-      </CloseOpenModal>
-    );
-  } else if (layoutType === 8) {
-    return (
-      <CloseOpenModal layoutType={8} fullScreen={fullScreen}>
-      <section>
-        <section
-          className="content1"
-          style={{
-            width: "100%",
-            backgroundColor: "#fff",
-            padding: "12px",
-            marginBottom: "12px",
-            borderRadius: "10px",
-            border: "1px solid #e0e0e0",
-          }}
-        >
-          {content1}
-        </section>
         <section
           style={{
             display: "flex",
@@ -387,12 +298,25 @@ function LayoutContent({
             }}
           >
             <section
+              className="content1"
+              style={{
+                width: "100%",
+                backgroundColor: "#fff",
+                padding: "12px",
+                borderRadius: "10px",
+                border: "1px solid #e0e0e0",
+              }}
+            >
+              {content1}
+            </section>
+            <section
               className="content2"
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
                 padding: "12px",
                 border: "1px solid #e0e0e0",
+                marginTop: "12px",
                 borderRadius: "10px",
               }}
             >
@@ -428,212 +352,288 @@ function LayoutContent({
             {content4}
           </section>
         </section>
-      </section>
+      </CloseOpenModal>
+    );
+  } else if (layoutType === 8) {
+    return (
+      <CloseOpenModal layoutType={8} fullScreen={fullScreen}>
+        <section>
+          <section
+            className="content1"
+            style={{
+              width: "100%",
+              backgroundColor: "#fff",
+              padding: "12px",
+              marginBottom: "12px",
+              borderRadius: "10px",
+              border: "1px solid #e0e0e0",
+            }}
+          >
+            {content1}
+          </section>
+          <section
+            style={{
+              display: "flex",
+              gap: "12px",
+              backgroundColor: "transparent",
+              borderRadius: "10px",
+            }}
+          >
+            <section
+              style={{
+                flex: 7,
+                width: "70%",
+                borderRadius: "10px",
+              }}
+            >
+              <section
+                className="content2"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content2}
+              </section>
+              <section
+                className="content3"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  marginTop: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content3}
+              </section>
+            </section>
+
+            <section
+              className="content4"
+              style={{
+                flex: 3,
+                width: "30%",
+                height: "fit-content",
+                padding: "12px",
+                border: "1px solid #e0e0e0",
+                backgroundColor: "#fff",
+                borderRadius: "10px",
+              }}
+            >
+              {content4}
+            </section>
+          </section>
+        </section>
       </CloseOpenModal>
     );
   } else if (layoutType === 9) {
     return (
       <CloseOpenModal layoutType={9} fullScreen={fullScreen}>
-      <section>
-        <section
-          className="content1"
-          style={{
-            width: "100%",
-            backgroundColor: "#fff",
-            padding: "12px",
-            marginBottom: "12px",
-            borderRadius: "10px",
-            border: "1px solid #e0e0e0",
-          }}
-        >
-          {content1}
-        </section>
-        <section
-          style={{
-            display: "flex",
-            gap: "12px",
-            backgroundColor: "transparent",
-            borderRadius: "10px",
-          }}
-        >
+        <section>
+          <section
+            className="content1"
+            style={{
+              width: "100%",
+              backgroundColor: "#fff",
+              padding: "12px",
+              marginBottom: "12px",
+              borderRadius: "10px",
+              border: "1px solid #e0e0e0",
+            }}
+          >
+            {content1}
+          </section>
           <section
             style={{
-              flex: 7,
-              width: "70%",
+              display: "flex",
+              gap: "12px",
+              backgroundColor: "transparent",
               borderRadius: "10px",
             }}
           >
             <section
-              className="content2"
               style={{
-                width: "100%",
-                backgroundColor: "#fff",
-                padding: "12px",
-                border: "1px solid #e0e0e0",
+                flex: 7,
+                width: "70%",
                 borderRadius: "10px",
               }}
             >
-              {content2}
-            </section>
-            <section
-              className="content3"
-              style={{
-                width: "100%",
-                backgroundColor: "#fff",
-                padding: "12px",
-                marginTop: "12px",
-                border: "1px solid #e0e0e0",
-                borderRadius: "10px",
-              }}
-            >
-              {content3}
+              <section
+                className="content2"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content2}
+              </section>
+              <section
+                className="content3"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  marginTop: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content3}
+              </section>
             </section>
           </section>
         </section>
-      </section>
       </CloseOpenModal>
     );
   } else if (layoutType === 10) {
     return (
       <CloseOpenModal layoutType={10} fullScreen={fullScreen}>
-      <section>
-        <section
-          className="content1"
-          style={{
-            width: "100%",
-            backgroundColor: "#fff",
-            padding: "12px",
-            marginBottom: "12px",
-            borderRadius: "10px",
-            border: "1px solid #e0e0e0",
-          }}
-        >
-          {content1}
-        </section>
-        <section
-          style={{
-            display: "flex",
-            gap: "12px",
-            backgroundColor: "transparent",
-            borderRadius: "10px",
-          }}
-        >
+        <section>
           <section
+            className="content1"
             style={{
               width: "100%",
-              display: "flex",
-              gap: 12,
-              borderRadius: "10px",
-            }}
-          >
-            <section
-              className="content2"
-              style={{
-                flex: 2,
-                width: "20%",
-                backgroundColor: "#fff",
-                padding: "12px",
-                border: "1px solid #e0e0e0",
-                borderRadius: "10px",
-              }}
-            >
-              {content2}
-            </section>
-            <section
-              className="content3"
-              style={{
-                backgroundColor: "#fff",
-                padding: "12px",
-                flex: 8,
-                width: "80%",
-                border: "1px solid #e0e0e0",
-                borderRadius: "10px",
-              }}
-            >
-              {content3}
-            </section>
-          </section>
-        </section>
-        {content4 && (
-          <section
-            className="content4"
-            style={{
               backgroundColor: "#fff",
               padding: "12px",
-              marginTop: 12,
-              width: "100%",
+              marginBottom: "12px",
+              borderRadius: "10px",
               border: "1px solid #e0e0e0",
+            }}
+          >
+            {content1}
+          </section>
+          <section
+            style={{
+              display: "flex",
+              gap: "12px",
+              backgroundColor: "transparent",
               borderRadius: "10px",
             }}
           >
-            {content4}
+            <section
+              style={{
+                width: "100%",
+                display: "flex",
+                gap: 12,
+                borderRadius: "10px",
+              }}
+            >
+              <section
+                className="content2"
+                style={{
+                  flex: 2,
+                  width: "20%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content2}
+              </section>
+              <section
+                className="content3"
+                style={{
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  flex: 8,
+                  width: "80%",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content3}
+              </section>
+            </section>
           </section>
-        )}
-      </section>
+          {content4 && (
+            <section
+              className="content4"
+              style={{
+                backgroundColor: "#fff",
+                padding: "12px",
+                marginTop: 12,
+                width: "100%",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content4}
+            </section>
+          )}
+        </section>
       </CloseOpenModal>
     );
   } else if (layoutType === 11) {
     return (
       <CloseOpenModal layoutType={11} fullScreen={fullScreen}>
-      <section>
-        <section
-          className="content1"
-          style={{
-            width: "100%",
-            backgroundColor: "#fff",
-            padding: "12px",
-            marginBottom: "12px",
-            borderRadius: "10px",
-            border: "1px solid #e0e0e0",
-          }}
-        >
-          {content1}
-        </section>
-        <section
-          style={{
-            display: "flex",
-            gap: "12px",
-            backgroundColor: "transparent",
-            borderRadius: "10px",
-          }}
-        >
+        <section>
           <section
+            className="content1"
             style={{
               width: "100%",
+              backgroundColor: "#fff",
+              padding: "12px",
+              marginBottom: "12px",
+              borderRadius: "10px",
+              border: "1px solid #e0e0e0",
+            }}
+          >
+            {content1}
+          </section>
+          <section
+            style={{
               display: "flex",
-              gap: 12,
+              gap: "12px",
+              backgroundColor: "transparent",
               borderRadius: "10px",
             }}
           >
             <section
-              className="content2"
               style={{
-                flex: 6.5,
-                width: "20%",
-                backgroundColor: "#fff",
-                padding: "12px",
-                border: "1px solid #e0e0e0",
+                width: "100%",
+                display: "flex",
+                gap: 12,
                 borderRadius: "10px",
               }}
             >
-              {content2}
-            </section>
-            <section
-              className="content3"
-              style={{
-                backgroundColor: "#fff",
-                padding: "12px",
-                flex: 3.5,
-                width: "80%",
-                border: "1px solid #e0e0e0",
-                borderRadius: "10px",
-              }}
-            >
-              {content3}
+              <section
+                className="content2"
+                style={{
+                  flex: 6.5,
+                  width: "20%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content2}
+              </section>
+              <section
+                className="content3"
+                style={{
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  flex: 3.5,
+                  width: "80%",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content3}
+              </section>
             </section>
           </section>
         </section>
-      </section>
       </CloseOpenModal>
     );
   } else if (layoutType === 12) {
@@ -698,83 +698,83 @@ function LayoutContent({
   } else if (layoutType === 13) {
     return (
       <CloseOpenModal layoutType={13} fullScreen={fullScreen}>
-      <section>
-        <section
-          className="content1"
-          style={{
-            width: "100%",
-            backgroundColor: "#fff",
-            padding: "12px",
-            marginBottom: "12px",
-            borderRadius: "10px",
-            border: "1px solid #e0e0e0",
-          }}
-        >
-          {content1}
-        </section>
-        <section
-          style={{
-            display: "flex",
-            gap: "12px",
-            backgroundColor: "transparent",
-            borderRadius: "10px",
-          }}
-        >
+        <section>
           <section
+            className="content1"
             style={{
               width: "100%",
-              display: "flex",
-              gap: 12,
-              borderRadius: "10px",
-            }}
-          >
-            <section
-              className="content2"
-              style={{
-                flex: 2,
-                width: "30%",
-                backgroundColor: "#fff",
-                padding: "12px",
-                border: "1px solid #e0e0e0",
-                borderRadius: "10px",
-              }}
-            >
-              {content2}
-            </section>
-            <section
-              className="content3"
-              style={{
-                backgroundColor: "#fff",
-                padding: "12px",
-                flex: 8,
-                width: "70%",
-                border: "1px solid #e0e0e0",
-                borderRadius: "10px",
-              }}
-            >
-              {content3}
-            </section>
-          </section>
-        </section>
-        {content4 && (
-          <section
-            className="content4"
-            style={{
               backgroundColor: "#fff",
               padding: "12px",
-              marginTop: 12,
-              width: "100%",
+              marginBottom: "12px",
+              borderRadius: "10px",
               border: "1px solid #e0e0e0",
+            }}
+          >
+            {content1}
+          </section>
+          <section
+            style={{
+              display: "flex",
+              gap: "12px",
+              backgroundColor: "transparent",
               borderRadius: "10px",
             }}
           >
-            {content4}
+            <section
+              style={{
+                width: "100%",
+                display: "flex",
+                gap: 12,
+                borderRadius: "10px",
+              }}
+            >
+              <section
+                className="content2"
+                style={{
+                  flex: 2,
+                  width: "30%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content2}
+              </section>
+              <section
+                className="content3"
+                style={{
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  flex: 8,
+                  width: "70%",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content3}
+              </section>
+            </section>
           </section>
-        )}
-      </section>
+          {content4 && (
+            <section
+              className="content4"
+              style={{
+                backgroundColor: "#fff",
+                padding: "12px",
+                marginTop: 12,
+                width: "100%",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content4}
+            </section>
+          )}
+        </section>
       </CloseOpenModal>
     );
-  }else if (layoutType === 14) {
+  } else if (layoutType === 14) {
     return (
       <section>
         <section
@@ -829,7 +829,7 @@ function LayoutContent({
             >
               {content3}
             </section>
-            
+
             <section
               style={{
                 flex: 3,
@@ -845,6 +845,84 @@ function LayoutContent({
           </section>
         </section>
       </section>
+    );
+  } else if (layoutType === 15) {
+    return (
+      <CloseOpenModal layoutType={13} fullScreen={fullScreen}>
+        <section>
+          <section
+            className="content1"
+            style={{
+              width: "100%",
+              backgroundColor: "#fff",
+              padding: "8px",
+              marginBottom: "12px",
+              borderRadius: "10px",
+            }}
+          >
+            {content1}
+          </section>
+          <section
+            style={{
+              display: "flex",
+              gap: "12px",
+              backgroundColor: "transparent",
+              borderRadius: "10px",
+            }}
+          >
+            <section
+              style={{
+                width: "100%",
+                display: "flex",
+                gap: 12,
+                borderRadius: "10px",
+              }}
+            >
+              <section
+                className="content2"
+                style={{
+                  flex: 2,
+                  width: "30%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content2}
+              </section>
+              <section
+                className="content3"
+                style={{
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  flex: 8,
+                  width: "70%",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content3}
+              </section>
+            </section>
+          </section>
+          {content4 && (
+            <section
+              className="content4"
+              style={{
+                backgroundColor: "#fff",
+                padding: "12px",
+                marginTop: 12,
+                width: "100%",
+                border: "1px solid #e0e0e0",
+                borderRadius: "10px",
+              }}
+            >
+              {content4}
+            </section>
+          )}
+        </section>
+      </CloseOpenModal>
     );
   }
 
