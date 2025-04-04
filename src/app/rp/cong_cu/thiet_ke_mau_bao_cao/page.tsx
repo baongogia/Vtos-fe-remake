@@ -38,7 +38,9 @@ const TemplatePage: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [data, setData] = useState<any>([]);
   const quillRefs = useRef<{ [key: string]: ReactQuill | null }>({});
-
+  const [printOrientation, setPrintOrientation] = useState<
+    "portrait" | "landscape"
+  >("portrait");
   // State to manage the layout of the grid
   const [layoutData, setLayoutData] = useState<any>([
     { i: "imageUpload", x: 0, y: 8, w: 2, h: 6 },
@@ -609,6 +611,8 @@ const TemplatePage: React.FC = () => {
               setSelectedFontSize={setSelectedFontSize}
               defaultTextBoxContent={defaultTextBoxContent}
               setDefaultTextBoxContent={setDefaultTextBoxContent}
+              printOrientation={printOrientation}
+              setPrintOrientation={setPrintOrientation}
             />
 
             {/* Vertical Ruler */}
@@ -853,7 +857,10 @@ const TemplatePage: React.FC = () => {
         </div>
       </AddTextElementContext.Provider>
       <div style={{ position: "fixed", bottom: 20, right: 20 }}>
-        <PrintPreview printTemplateData={data} />
+        <PrintPreview
+          printTemplateData={data}
+          printOrientation={printOrientation}
+        />
       </div>
     </>
   );

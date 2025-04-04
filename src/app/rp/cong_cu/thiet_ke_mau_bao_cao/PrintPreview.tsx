@@ -3,7 +3,7 @@ import React, { FC, useRef } from "react";
 import ReactGridLayout from "react-grid-layout";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Popover } from "antd";
+import { Button } from "antd";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 import html2canvas from "html2canvas";
@@ -38,16 +38,16 @@ interface PrintTemplateData {
 
 interface PrintPreviewProps {
   printTemplateData: PrintTemplateData;
+  printOrientation: "portrait" | "landscape";
 }
 // #endregion
 
-export const PrintPreview: FC<PrintPreviewProps> = ({ printTemplateData }) => {
+export const PrintPreview: FC<PrintPreviewProps> = ({
+  printTemplateData,
+  printOrientation,
+}) => {
   const { elements, gridConfig } = printTemplateData;
   const gridRef = useRef<AgGridReact>(null);
-
-  const [printOrientation, setPrintOrientation] = React.useState<
-    "portrait" | "landscape"
-  >("portrait");
 
   const [pendingPrint, setPendingPrint] = React.useState(false);
 
@@ -56,134 +56,103 @@ export const PrintPreview: FC<PrintPreviewProps> = ({ printTemplateData }) => {
   const PAGE_HEIGHT = printOrientation === "landscape" ? 794 : 1123;
 
   // #region Print;
-  const handlePrint = async () => {
-    const previewElement = document.getElementById("print-preview");
-    if (!previewElement) return;
-
-    // Ẩn border dashed trước khi chụp
-    previewElement?.querySelectorAll(".react-grid-item").forEach((el) => {
-      (el as HTMLElement).style.border = "none";
-    });
-    // Xóa màu sắc của các phần tử
-    Array.from(previewElement.querySelectorAll("*")).forEach((el) => {
-      const style = getComputedStyle(el);
-      const element = el as HTMLElement;
-
-      if (style.color.includes("color(")) {
-        element.style.color = "#000";
-      }
-      if (style.backgroundColor.includes("color(")) {
-        element.style.backgroundColor = "transparent";
-      }
-      if (style.borderColor.includes("color(")) {
-        element.style.borderColor = "transparent";
-      }
-    });
-
-    const canvas = await html2canvas(previewElement, {
-      useCORS: true,
-      scale: 2,
-      logging: false,
-      backgroundColor: null,
-      ignoreElements: (el) => {
-        const style = window.getComputedStyle(el);
-        return style.color.includes("color(");
-      },
-    });
-
-    const dataUrl = canvas.toDataURL("image/png");
-
-    const printWindow = window.open("", "_blank", "width=900,height=600");
-    if (!printWindow) return;
-
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title></title>
-          <style>
-            @page { size: ${printOrientation}; }
-            body {
-              margin: 0;
-              padding: 0;
-            }
-            img {
-              width: 100%;
-              height: auto;
-            }
-          </style>
-        </head>
-        <body>
-          <img src="${dataUrl}" />
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
-    printWindow.onload = () => {
-      printWindow.focus();
-      printWindow.print();
-      printWindow.close();
-      setTimeout(() => {
-        setPendingPrint(false);
-      }, 100);
-    };
-  };
-  // #endregion
+  // handlePrint moved inside useEffect to avoid dependency issues
 
   React.useEffect(() => {
     if (pendingPrint) {
+      const handlePrint = async () => {
+        const previewElement = document.getElementById("print-preview");
+        if (!previewElement) return;
+
+        // Ẩn border dashed trước khi chụp
+        previewElement?.querySelectorAll(".react-grid-item").forEach((el) => {
+          (el as HTMLElement).style.border = "none";
+        });
+        // Xóa màu sắc của các phần tử
+        Array.from(previewElement.querySelectorAll("*")).forEach((el) => {
+          const style = getComputedStyle(el);
+          const element = el as HTMLElement;
+
+          if (style.color.includes("color(")) {
+            element.style.color = "#000";
+          }
+          if (style.backgroundColor.includes("color(")) {
+            element.style.backgroundColor = "transparent";
+          }
+          if (style.borderColor.includes("color(")) {
+            element.style.borderColor = "transparent";
+          }
+        });
+
+        const canvas = await html2canvas(previewElement, {
+          useCORS: true,
+          scale: 2,
+          logging: false,
+          backgroundColor: null,
+          ignoreElements: (el) => {
+            const style = window.getComputedStyle(el);
+            return style.color.includes("color(");
+          },
+        });
+
+        const dataUrl = canvas.toDataURL("image/png");
+
+        const printWindow = window.open("", "_blank", "width=900,height=600");
+        if (!printWindow) return;
+
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title></title>
+              <style>
+                @page { size: ${printOrientation}; }
+                body {
+                  margin: 0;
+                  padding: 0;
+                }
+                img {
+                  width: 100%;
+                  height: auto;
+                }
+              </style>
+            </head>
+            <body>
+              <img src="${dataUrl}" />
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.onload = () => {
+          printWindow.focus();
+          printWindow.print();
+          printWindow.close();
+          setTimeout(() => {
+            setPendingPrint(false);
+          }, 100);
+        };
+      };
+
       const timeout = setTimeout(() => {
         handlePrint();
       }, 100); // Delay nhỏ để DOM update xong
       return () => clearTimeout(timeout);
     }
-  }, [printOrientation, pendingPrint, handlePrint]);
-
+  }, [printOrientation, pendingPrint]);
+  // #endregion
   return (
     <>
-      {/* Button */}
-      <Popover
-        content={
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Button
-              type="text"
-              style={{ borderBottom: "1.2px solid #ccc", borderRadius: 0 }}
-              onClick={() => {
-                setPrintOrientation("portrait");
-                setPendingPrint(true);
-              }}
-            >
-              Portrait
-            </Button>
-            <Button
-              type="text"
-              onClick={() => {
-                setPrintOrientation("landscape");
-                setPendingPrint(true);
-              }}
-            >
-              Landscape
-            </Button>
-          </div>
-        }
-        trigger="click"
+      {/* Print button */}
+      <Button
+        type="primary"
+        style={{
+          zIndex: 9999,
+          padding: "6px 12px",
+          width: 100,
+          height: 40,
+        }}
       >
-        <Button
-          type="primary"
-          style={{
-            zIndex: 9999,
-            padding: "6px 12px",
-            width: 100,
-            height: 40,
-          }}
-        >
-          In
-        </Button>
-      </Popover>
+        In
+      </Button>
       {/* Print preview */}
       {elements ? (
         <div

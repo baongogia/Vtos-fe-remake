@@ -60,6 +60,7 @@
 .input-container {
   width: 100%;
 }
+
 // Numpad CSS
 @import url("https://fonts.googleapis.com/css?family=Nova+Round&display=swap");
 
@@ -73,6 +74,10 @@
   100% {
     background-position: 0% 50%;
   }
+}
+.input-container::placeholder {
+  color: #0056b3;
+  opacity: 0.8;
 }
 
 .calculator {
