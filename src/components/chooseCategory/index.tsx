@@ -1,4 +1,6 @@
 import { Col, Row, Spin } from "antd";
+import { BiSolidCategory } from "react-icons/bi"; 
+import { MdManageAccounts } from "react-icons/md";
 import "./index.scss";
 import { useEffect, useState } from "react";
 import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
@@ -93,6 +95,37 @@ const ChooseCategory = () => {
     }
   };
 
+  const icon = (module: string) => {
+    switch (module) {
+      case "SHIP":
+        return "🚢";
+      case "CA":
+        return <BiSolidCategory />;
+      case "OM":
+        return "📊";
+      case "MC":
+        return "🛠️";
+      case "YARD":
+        return "🏗️";
+      case "CD":
+        return "🔄";
+      case "BERTH":
+        return "⚓";
+      case "HIS":
+        return "📜";
+      case "RP":
+        return "📈";
+      case "EDI":
+        return "📡";
+      case "SO":
+        return "📝";
+      case "SA":
+        return <MdManageAccounts/>;
+      default:
+        return "";
+    }
+  }
+
   useEffect(() => {
     setLoadingModule(null);
   }, []);
@@ -110,7 +143,7 @@ const ChooseCategory = () => {
               {loadingModule === module?.moduleCode ? (
                 <Spin />
               ) : (
-                module?.moduleName
+                <div style={{textAlign: "center", lineHeight: "100%"}}>{icon(module?.moduleCode)} {module?.moduleName}</div>
               )}
             </div>
           </Col>
