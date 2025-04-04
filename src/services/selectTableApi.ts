@@ -114,7 +114,7 @@ export const getTransitMode = () => {
 //Trạng thái Block
 export const getBlockBayRowTier = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/block?${queryString}`);
+  return api.get(`/v1/category/block?${queryString}`);
 };
 
 //Trạng thái Vùng
