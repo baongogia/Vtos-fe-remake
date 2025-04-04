@@ -8,7 +8,7 @@ export const getVesselName = () => {
 };
 // select by shipCD
 export const getVesseDetail = (shipCD: string, shipYear: string) => {
-  return api.get(`/v1/om/vessel-detail?shipCD=${shipCD}&shipYear=${shipYear}`);
+  return api.get(`/v1/category/vessel-detail?shipCD=${shipCD}&shipYear=${shipYear}`);
 };
 //Hãng khai thác
 export const getOPR = (searchFilter: SearchFilter[] = []) => {
