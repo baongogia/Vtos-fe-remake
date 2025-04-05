@@ -1253,7 +1253,7 @@ const options = [
                   </Col>
 
                   <Col span={24}>
-                    <Card title={t("containerList.containerInfo")}>
+                    <Card>
                       <Row gutter={16}>
                         <Col span={12}>
                           <label>Kích cỡ</label>
@@ -1370,7 +1370,7 @@ const options = [
                 footer={null}
                 width={800}
               >
-                <Card title={t("blacklist.title")}>
+                <Card>
                   <Form form={form} layout="vertical">
                     <Row gutter={16}>
                       <Col span={24}>
