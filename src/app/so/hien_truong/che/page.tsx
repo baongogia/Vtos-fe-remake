@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import LayoutContent from "@/components/layoutContent";
 import React, { useState } from "react";
 import { Button, Card, Col, Form, Input, Row, Segmented, Tooltip } from "antd";
 import InputEquipment from "@/components/basicUI/CapiSelect/ChooseEquipment";
 import "./index.scss";
 import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
+import LayoutContent from "@/components/layoutContent";
 
 const mockData = {
   YARDJOB: [
