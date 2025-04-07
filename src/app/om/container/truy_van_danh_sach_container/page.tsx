@@ -563,7 +563,7 @@ const ContainerListQuery: React.FC = () => {
               }}
             >
               <Button
-                className="btn-query"
+                className="button-query"
                 htmlType="submit"
                 type="default"
                 style={{

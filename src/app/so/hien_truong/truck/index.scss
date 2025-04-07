@@ -56,6 +56,12 @@ ul li {
   }
 }
 
+html.dark .equipment-list{
+  .equipment-box{
+    color: var(--bg-card) !important;
+  }
+}
+
 .selection-button {
   position: relative;
   &:hover {
@@ -106,6 +112,14 @@ ul li {
 
     .ant-table-tbody > tr:hover > td {
       background-color: #faf5f5;
+    }
+  }
+}
+
+html.dark .container-table{
+  .ant-table{
+    .ant-table-tbody > tr:hover > td {
+      background-color: #1f1f1f;
     }
   }
 }

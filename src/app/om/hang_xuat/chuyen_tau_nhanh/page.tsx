@@ -207,7 +207,7 @@ const FastVesselTransfer: React.FC = () => {
                 <div style={{ display: "flex", gap: "12px" }} className="">
                   <Button
                     htmlType="submit"
-                    className="query-button"
+                    className="button-query"
                     icon={<AiOutlineLoading3Quarters />}
                     style={{
                       padding: "18px",

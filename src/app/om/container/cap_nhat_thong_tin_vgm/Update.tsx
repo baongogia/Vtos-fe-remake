@@ -207,7 +207,7 @@ const UpdateVGMInfor = () => {
               />
             </Form.Item>
             <Button
-              className="btn-query"
+              className="button-query"
               type="default"
               style={{
                 padding: "18px",

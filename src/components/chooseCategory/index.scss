@@ -19,3 +19,17 @@
     background-color: #e8f7fd;
   }
 }
+
+html.dark .category{
+  &__name {
+    background-color: #2b2b2b;
+    border: 2.5px solid #4f545c;
+    color: #fff;
+  }
+
+  &__name:hover {
+    border-color: #128dba;
+    color: #128dba;
+    background-color: #1a1a1a;
+  }
+}

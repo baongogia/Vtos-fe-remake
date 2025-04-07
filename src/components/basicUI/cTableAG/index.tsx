@@ -19,6 +19,7 @@ import { MenuModule } from "@ag-grid-enterprise/menu";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./index.scss"; // Assuming the SCSS styling is shared
+import { useTheme } from "next-themes";
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
   ColumnsToolPanelModule,
@@ -360,6 +361,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     return Math.max(calculatedHeight, minHeight);
   }, [rowData.length, maxRowsVisible, rowHeight]);
 
+  const { theme } = useTheme(); // Lấy trạng thái theme từ next-themes
+
   return (
     <div>
       <div
@@ -371,7 +374,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "auto",
         }}
-        className={"ag-theme-quartz"}
+        className={theme === "dark" ? "ag-theme-quartz-dark" : "ag-theme-quartz"} // Áp dụng theme dựa trên trạng thái
       >
         <AgGridReact
           ref={gridRef}

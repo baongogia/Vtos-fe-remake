@@ -25,7 +25,7 @@
   &.disabled {
     .floating-label {
       color: #4f575e;
-      background-color: #f5f5f5;
+      background-color: rgba(245, 245, 245, 0.568) !important;
     }
     .ant-select-selector {
       background-color: #f5f5f5 !important;
@@ -54,6 +54,29 @@
   }
 }
 
+html.dark .custom-select-container {
+  .floating-label {
+    background-color: var(--bg-card) !important;
+  }
+  &.focused .floating-label {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+  }
+  &.disabled {
+    .floating-label {
+      color: var(--text-primary) !important;
+      background-color: inherit !important;
+    }
+    .ant-select-selector {
+      background-color: var(--bg-hover) !important;
+    }
+    .custom-select {
+      background-color: var(--bg-hover) !important;
+      cursor: not-allowed;
+      border-color: var(--bg-hover) !important;
+    }
+  }
+}
 
 .custom-autocomplete-container {
   position: relative;

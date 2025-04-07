@@ -265,6 +265,7 @@ const EmptyContTransVesselExport: React.FC = () => {
               className=""
             >
               <Cbutton
+                className="btn-add"
                 style={{ height: "36px", padding: "0 12px" }}
                 origin={{
                   bgcolor: "#FFF",

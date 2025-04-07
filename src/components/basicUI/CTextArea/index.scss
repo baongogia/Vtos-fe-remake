@@ -42,3 +42,13 @@
     }
   }
 }
+
+html.dark .textarea-with-label {
+  .label {
+    background-color: var(--bg-card) !important;
+    &.active {
+      background-color: var(--bg-card) !important;
+      color: var(--text-primary) !important;
+    }
+  }
+}

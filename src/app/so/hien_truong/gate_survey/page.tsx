@@ -477,6 +477,7 @@ export default function GateSurvey() {
                 <Form.Item name="shellCondition">
                   <Cselect
                     label={t("shellCondition")}
+                    defaultValue={"contCondition"}
                     options={[
                       { value: "contCondition", label: "Cont Condition" },
                       { value: "gradeA", label: "Grade A" },

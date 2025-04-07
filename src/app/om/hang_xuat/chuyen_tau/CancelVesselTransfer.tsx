@@ -462,6 +462,7 @@ const CancelVesselTransfer: React.FC = () => {
                   </Col>
                   <Col>
                     <Cbutton
+                    className="btn-add"
                       origin={{
                         bgcolor: "#FFF",
                         color: "#5DC9EF",

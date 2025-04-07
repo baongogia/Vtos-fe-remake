@@ -89,3 +89,35 @@
   gap: 8px;
   margin-top: 12px;
 }
+
+html.dark {
+  .draggable-handle {
+    background: #2c2c2c; // Màu nền tối
+    border: 2px solid #555; // Viền tối hơn
+    color: #fff; // Màu chữ sáng
+  }
+
+  .span_cnrt {
+    background-color: #333; // Màu nền tối
+    color: #fff; // Màu chữ sáng
+    border: 1px solid #555; // Viền tối hơn
+
+    &:hover {
+      background-color: #444; // Màu nền khi hover
+      color: #ddd; // Màu chữ khi hover
+    }
+
+    &.active {
+      background-color: #555; // Màu nền khi active
+      color: #fff; // Màu chữ khi active
+    }
+  }
+
+  .furute-right {
+    gap: 12px;
+    &_kid {
+      background-color: #2c2c2c; // Màu nền tối
+      color: #fff; // Màu chữ sáng
+    }
+  }
+}

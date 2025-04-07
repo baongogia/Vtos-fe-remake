@@ -429,6 +429,7 @@ const OMReconcile: React.FC = () => {
                 {/* Search cont button */}
                 <div style={{ display: "flex", gap: "12px" }}>
                   <Cbutton
+                    className="btn-add"
                     origin={{
                       bgcolor: "#FFF",
                       color: "#5DC9EF",
