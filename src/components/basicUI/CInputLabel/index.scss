@@ -38,7 +38,20 @@
       z-index: 1 !important;
     }
     &.disabled {
-      background-color: #f5f5f5 !important;
+      background-color: rgba(245, 245, 245, 0.568) !important;
+    }
+  }
+}
+
+html.dark .input-with-label {
+  .label {
+    background-color: var(--bg-card) !important;
+    &.active {
+      background-color: var(--bg-card) !important;
+      color: var(--text-primary) !important;
+    }
+    &.disabled {
+      background-color: inherit !important;
     }
   }
 }

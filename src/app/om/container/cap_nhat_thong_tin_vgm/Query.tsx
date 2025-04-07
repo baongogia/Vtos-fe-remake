@@ -199,7 +199,7 @@ const QueryVGMInfor: React.FC = () => {
           </div>
           <div style={{ width: "7%", display: "flex", justifyContent: "end" }}>
             <Button
-              className="btn-query"
+              className="button-query"
               htmlType="submit"
               style={{
                 height: "36px",

@@ -41,7 +41,7 @@ const VesselTransfer: React.FC = () => {
     };
   }, []);
   return (
-    <div style={{ backgroundColor: "white", height: 150 }} className="">
+    <div style={{ backgroundColor: "white", height: 150 }} className="chuyen-tau-div">
       <Tabs
         defaultActiveKey="1"
         items={items}

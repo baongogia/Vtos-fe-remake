@@ -23,10 +23,7 @@ import DefinitionChooseShip from "../modalDefinitionShip";
 import "./index.scss";
 import { AppDispatch } from "@/lib/store";
 import { Ship, ShipDefinition } from "@/model/ship/ship-definition/ship";
-// import {
-//   initializeDarkMode,
-//   toggleDarkMode,
-// } from "@/lib/store/slices/darkModeSlice";
+import { useTheme } from "next-themes";
 
 interface HeaderMainProps {
   collapsed?: boolean;
@@ -59,6 +56,13 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const dispatch = useDispatch<AppDispatch>();
 
   const [shipModalType, setShipModalType] = useState<string>("");
+
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleOpenShipModal = () => {
     setIsShipModalOpen(true);
@@ -1284,10 +1288,6 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
     };
   };
 
-  // useEffect(() => {
-  //   dispatch(initializeDarkMode());
-  // }, [dispatch]);
-
   useEffect(() => {
     const rays = document.querySelectorAll<SVGPathElement>(".rays path");
     rays.forEach((ray, i) => {
@@ -1335,6 +1335,8 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
     dispatch(updateShipData(selectedShip));
     setIsShipModalOpen(false);
   };
+
+  if (!mounted) return null;
 
   return (
     <>
@@ -1440,16 +1442,14 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                 <IoSettingsOutline size={20} className="icon-setting" />
               </Dropdown>
 
-              {/* Toggle dark mode
-              <div
-                className={`toggle-darkmode ${isDarkMode ? "darkmode" : ""}`}
-              >
+              {/* Toggle dark mode */}
+              <div className="toggle-darkmode">
                 <input
                   className="darkmode-checkbox"
                   id="darkMode"
                   type="checkbox"
-                  checked={isDarkMode}
-                  // onClick={() => dispatch(toggleDarkMode())}
+                  checked={theme === "dark"}
+                  onChange={() => setTheme(theme === "dark" ? "light" : "dark")}
                 />
                 <label
                   style={{
@@ -1470,7 +1470,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                       cx="60"
                       cy="32"
                       r="12"
-                      clip-path="url(#sun)"
+                      clipPath="url(#sun)"
                     />
                     <circle className="sun-stroke" cx="32" cy="32" r="12" />
                     <g className="rays">
@@ -1513,7 +1513,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
                     </g>
                   </svg>
                 </label>
-              </div> */}
+              </div>
 
               {/* Log out  */}
               <IoMdLogOut

@@ -29,3 +29,15 @@
     outline: none;
   }
 }
+
+html.dark .search {
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--bg-hover) !important;
+  input {
+    color: var(--text-primary) !important;
+    background-color: var(--bg-card) !important;
+  }
+  &__icon {
+    color: var(--text-primary) !important;
+  }
+}

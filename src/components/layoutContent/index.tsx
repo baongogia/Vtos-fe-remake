@@ -1,5 +1,6 @@
 import React from "react";
 import CloseOpenModal from "../closeOpenModal";
+import './index.scss'
 
 type sizeArray = [number, number];
 
@@ -29,6 +30,7 @@ function LayoutContent({
   if (layoutType === 1) {
     return (
       <section
+        className="content1"
         style={{
           width: "auto",
           height: "auto",

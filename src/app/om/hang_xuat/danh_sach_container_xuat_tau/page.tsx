@@ -58,7 +58,7 @@ function ContainerShippingList() {
     };
   }, []);
   return (
-    <div style={{ backgroundColor: "white", height: 150 }} className="">
+    <div style={{ backgroundColor: "white", height: 150 }} className="chuyen-tau-div">
       <Row className="gutter-row">
         <Col style={{ padding: 12 }} className="" span={5}>
           <InputShip

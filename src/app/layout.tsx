@@ -1,5 +1,7 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { ThemeProvider } from "next-themes";
+import AntdThemeProvider from "./AntdThemeProvider";
 import "@/app/globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ReduxProvider } from "./StoreProvider";
@@ -22,12 +24,18 @@ export default async function RootLayout({
     <html lang={locale}>
       <body>
         <NextIntlClientProvider messages={messages}>
-          <ReduxProvider>
-            <AntdRegistry>{children}</AntdRegistry>
-            <ToastContainer />
-          </ReduxProvider>
+          <ThemeProvider attribute="class" defaultTheme="system">
+            <ReduxProvider>
+              <AntdThemeProvider>
+                <AntdRegistry>{children}</AntdRegistry>
+              </AntdThemeProvider>
+              <ToastContainer/>
+            </ReduxProvider>
+          </ThemeProvider>
         </NextIntlClientProvider>
       </body>
     </html>
   );
 }
+
+
