@@ -24,6 +24,7 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 import { Image, message, Upload, UploadProps, Modal } from "antd";
 import { PrintPreview } from "./PrintPreview";
+import { createReportDesign } from "@/services/rp/api";
 
 const Size = Quill.import("attributors/style/size");
 Size.whitelist = ["12px", "14px", "16px", "18px", "20px"];
@@ -450,7 +451,7 @@ const TemplatePage: React.FC = () => {
   //#endregion
 
   // Apply data to print preview
-  const handleSave = () => {
+  const handleSave = async () => {
     const updatedElements = textElements.map((element) => {
       const htmlContent = element.content || "";
       const format = element.format || {};
@@ -479,6 +480,7 @@ const TemplatePage: React.FC = () => {
       };
     });
 
+    //#region Validate data
     // Lấy dữ liệu cho defaultTextBox và centerTitle
     const defaultTextBoxEditor = quillRefs.current["defaultTextBox"];
     const defaultTextBoxFormat = defaultTextBoxEditor?.getEditor()?.getFormat();
@@ -554,6 +556,7 @@ const TemplatePage: React.FC = () => {
       w: agGridLayout?.w || 12,
       h: agGridLayout?.h || 2,
     };
+    // #endregion
 
     const finalData = {
       elements: [
@@ -576,9 +579,36 @@ const TemplatePage: React.FC = () => {
     if (!finalData.elements || finalData.elements.length === 0) {
       toast.error("Error when get data");
       return;
+    } else {
+      setData(finalData);
     }
-    setData(finalData);
-    toast.success("Apply data successfully !");
+
+    // Payload
+    const contentElements = finalData.elements.map((element: any) => ({
+      templateCode: element.id || "",
+      templateName: element.id || "",
+      h: parseFloat(element.h) || 0,
+      w: parseFloat(element.w) || 0,
+      x: parseFloat(element.x) || 0,
+      y: parseFloat(element.y) || 0,
+      align: element.align || "",
+      background: element.background || "",
+      textDecoration: element.textDecoration || "",
+      size: element.size || "",
+      font: element.font || "",
+      color: element.color || "",
+      content: element.content || "",
+      lineHeight: element.lineHeight || "",
+      bold: element.bold || false,
+      italic: element.italic || false,
+      underline: element.underline || false,
+    }));
+    try {
+      await createReportDesign(contentElements);
+      toast.success("Apply data successfully !");
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
   return (
@@ -856,6 +886,7 @@ const TemplatePage: React.FC = () => {
           </div>
         </div>
       </AddTextElementContext.Provider>
+      {/* Print */}
       <div style={{ position: "fixed", bottom: 20, right: 20 }}>
         <PrintPreview
           printTemplateData={data}

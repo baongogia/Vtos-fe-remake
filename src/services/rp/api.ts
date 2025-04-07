@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
 import { SearchFilter } from "../search";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
@@ -1692,4 +1693,8 @@ export const getContainerThroughputReportPortDetail = (
     url += `&shipKey=${shipKey}`;
   }
   return api.get(url);
+};
+// Thiet ke mau bao cao
+export const createReportDesign = (data: any) => {
+  api.post("/v1/category/template-print", data);
 };

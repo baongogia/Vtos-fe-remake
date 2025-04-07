@@ -873,6 +873,7 @@ function LayoutContent({
               backgroundColor: "#fff",
               marginBottom: "12px",
               borderRadius: "10px",
+              padding: "8px",
             }}
           >
             {content1}
@@ -918,20 +919,6 @@ function LayoutContent({
                 }}
               >
                 {content3}
-              </section>
-
-              <section
-                className="content4"
-                style={{
-                  flex: 3,
-                  width: "30%",
-                  backgroundColor: "#fff",
-                  padding: "12px",
-                  border: "1px solid #e0e0e0",
-                  borderRadius: "10px",
-                }}
-              >
-                {content4}
               </section>
             </section>
           </section>

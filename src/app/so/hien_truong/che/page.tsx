@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useState } from "react";
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { Button, Card, Col, Form, Input, Row, Segmented, Tooltip } from "antd";
 import InputEquipment from "@/components/basicUI/CapiSelect/ChooseEquipment";
 import "./index.scss";
 import InputNumKeyboard from "@/components/basicUI/CapiSelect/SiteSearchCont";
 import LayoutContent from "@/components/layoutContent";
+import { toast } from "react-toastify";
 
 const mockData = {
   YARDJOB: [
@@ -93,7 +95,7 @@ const containerData = {
       cBlock: "A",
       cBay: "01",
       cRow: "01",
-      cTier: "2",
+      cTier: "1",
       TruckNo: "GDTW5343",
       CMDWeight: "4.00",
       POD: "VNNDV",
@@ -155,6 +157,7 @@ interface ContainerData {
   POD: string | null;
   CntrClass: string | null;
   contCode: string | null;
+  cYardJob?: string;
 }
 
 function CHE() {
@@ -162,6 +165,8 @@ function CHE() {
   // const t = useTranslations("CHE");
   const [yardJobs] = useState(mockData.YARDJOB);
   const [filteredJobs, setFilteredJobs] = useState(mockData.YARDJOB);
+  const [selectedContainer, setSelectedContainer] =
+    useState<ContainerData | null>(null);
   const [equip, setEquip] = useState("");
   const [block, setBlock] = useState("");
   const [bay, setBay] = useState("");
@@ -255,6 +260,27 @@ function CHE() {
                         <div
                           key={rowIndex}
                           className="grid-cell"
+                          onClick={() => {
+                            if (selectedContainer) {
+                              // Xoá container khỏi mọi ô cũ
+                              containerData.main = containerData.main.filter(
+                                (c) => c.ID !== selectedContainer.ID
+                              );
+
+                              // Gán container vào ô hiện tại
+                              containerData.main.push({
+                                ...selectedContainer,
+                                cTier: (tierIndex + 1).toString(),
+                                cRow: (rowIndex + 1).toString(),
+                                cYardJob: selectedContainer.cYardJob,
+                              });
+
+                              toast.success("Thay đổi công việc thành công");
+
+                              // Trigger cập nhật
+                              setFilteredJobs((prev) => [...prev]);
+                            }
+                          }}
                           style={{
                             width: "180px",
                             height: "80px",
@@ -303,6 +329,29 @@ function CHE() {
                                 >
                                   {mainData.CntrNo}
                                 </strong>
+                              </div>
+
+                              {/* Status */}
+                              <div
+                                style={{
+                                  backgroundColor: containerData.main.some(
+                                    (c) =>
+                                      parseInt(c.cTier) === tierIndex + 2 &&
+                                      parseInt(c.cRow) === rowIndex + 1 &&
+                                      c.ISO_SZTP !== mainData?.ISO_SZTP
+                                  )
+                                    ? "rgba(255, 0, 0, 0.5)"
+                                    : "rgba(0, 128, 0, 0.5)",
+                                }}
+                                className="che-icon"
+                              >
+                                {["LO", "GO", "YO"].includes(
+                                  mainData.cYardJob as string
+                                ) ? (
+                                  <FaChevronUp color="white" size={50} />
+                                ) : (
+                                  <FaChevronDown color="white" size={50} />
+                                )}
                               </div>
 
                               {/* Operator & ISO Code */}
@@ -410,7 +459,7 @@ function CHE() {
                               ></div>
                             </div>
                           ) : (
-                            ""
+                            <></>
                           )}
                         </div>
                       );
@@ -641,6 +690,13 @@ function CHE() {
                       <Card
                         key={index}
                         className="tally-container-card"
+                        onClick={() => setSelectedContainer(job)}
+                        style={{
+                          boxShadow:
+                            selectedContainer?.CntrNo === job.CntrNo
+                              ? "0 0 10px #0056b3"
+                              : "",
+                        }}
                         bordered={true}
                         hoverable
                       >
@@ -650,7 +706,15 @@ function CHE() {
                           placement="bottom"
                           overlayClassName="container-tooltip"
                         >
-                          <div className="job-type-badge badge">
+                          <div
+                            className="job-type-badge badge"
+                            style={{
+                              backgroundColor:
+                                selectedContainer?.CntrNo === job.CntrNo
+                                  ? "#0056b3"
+                                  : "",
+                            }}
+                          >
                             {job.cYardJob}
                           </div>
                         </Tooltip>
