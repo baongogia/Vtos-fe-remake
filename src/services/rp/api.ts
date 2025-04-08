@@ -1696,5 +1696,5 @@ export const getContainerThroughputReportPortDetail = (
 };
 // Thiet ke mau bao cao
 export const createReportDesign = (data: any) => {
-  api.post("/v1/category/template-print", data);
+  return api.post("/v1/category/report-template", data);
 };

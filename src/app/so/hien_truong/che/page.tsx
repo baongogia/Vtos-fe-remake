@@ -158,18 +158,23 @@ interface ContainerData {
   CntrClass: string | null;
   contCode: string | null;
   cYardJob?: string;
+  isFromCard?: boolean;
 }
 
 function CHE() {
   const [form] = Form.useForm();
   // const t = useTranslations("CHE");
   const [yardJobs] = useState(mockData.YARDJOB);
+  const bayList = Array.from(
+    new Set(yardJobs.map((job) => job.cBay).filter(Boolean))
+  ).sort((a, b) => parseInt(a) - parseInt(b));
   const [filteredJobs, setFilteredJobs] = useState(mockData.YARDJOB);
   const [selectedContainer, setSelectedContainer] =
     useState<ContainerData | null>(null);
   const [equip, setEquip] = useState("");
   const [block, setBlock] = useState("");
   const [bay, setBay] = useState("");
+  const [hasFetchedJob, setHasFetchedJob] = useState(false);
 
   const handleSelectEquip = (selectedEquip: string) => {
     form.setFieldsValue({ equip: selectedEquip });
@@ -262,22 +267,27 @@ function CHE() {
                           className="grid-cell"
                           onClick={() => {
                             if (selectedContainer) {
-                              // Xoá container khỏi mọi ô cũ
-                              containerData.main = containerData.main.filter(
-                                (c) => c.ID !== selectedContainer.ID
+                              // Kiểm tra xem container đã được gán chưa
+                              const hasAssigned = containerData.main.some(
+                                (c) => c.CntrNo === selectedContainer.CntrNo
                               );
 
-                              // Gán container vào ô hiện tại
+                              if (hasAssigned) {
+                                // Di chuyển container nếu đã gán trước đó
+                                containerData.main = containerData.main.filter(
+                                  (c) => c.CntrNo !== selectedContainer.CntrNo
+                                );
+                              }
+
                               containerData.main.push({
                                 ...selectedContainer,
                                 cTier: (tierIndex + 1).toString(),
                                 cRow: (rowIndex + 1).toString(),
                                 cYardJob: selectedContainer.cYardJob,
+                                isFromCard: true,
                               });
 
                               toast.success("Thay đổi công việc thành công");
-
-                              // Trigger cập nhật
                               setFilteredJobs((prev) => [...prev]);
                             }
                           }}
@@ -331,28 +341,29 @@ function CHE() {
                                 </strong>
                               </div>
 
-                              {/* Status */}
-                              <div
-                                style={{
-                                  backgroundColor: containerData.main.some(
-                                    (c) =>
-                                      parseInt(c.cTier) === tierIndex + 2 &&
-                                      parseInt(c.cRow) === rowIndex + 1 &&
-                                      c.ISO_SZTP !== mainData?.ISO_SZTP
-                                  )
-                                    ? "rgba(255, 0, 0, 0.5)"
-                                    : "rgba(0, 128, 0, 0.5)",
-                                }}
-                                className="che-icon"
-                              >
-                                {["LO", "GO", "YO"].includes(
-                                  mainData.cYardJob as string
-                                ) ? (
-                                  <FaChevronUp color="white" size={50} />
-                                ) : (
-                                  <FaChevronDown color="white" size={50} />
-                                )}
-                              </div>
+                              {mainData?.isFromCard ? (
+                                <div
+                                  style={{
+                                    backgroundColor: containerData.main.some(
+                                      (c) =>
+                                        parseInt(c.cTier) === tierIndex + 2 &&
+                                        parseInt(c.cRow) === rowIndex + 1 &&
+                                        c.ISO_SZTP !== mainData?.ISO_SZTP
+                                    )
+                                      ? "rgba(255, 0, 0, 0.5)"
+                                      : "rgba(0, 128, 0, 0.5)",
+                                  }}
+                                  className="che-icon"
+                                >
+                                  {["LO", "GO", "YO"].includes(
+                                    mainData.cYardJob as string
+                                  ) ? (
+                                    <FaChevronUp color="white" size={50} />
+                                  ) : (
+                                    <FaChevronDown color="white" size={50} />
+                                  )}
+                                </div>
+                              ) : null}
 
                               {/* Operator & ISO Code */}
                               <div
@@ -544,6 +555,15 @@ function CHE() {
                   }}
                 >
                   <button
+                    onClick={() => {
+                      const currentIndex = bayList.findIndex(
+                        (b) => `Bay ${b}` === bay
+                      );
+                      const prevIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+                      const newBay = `Bay ${bayList[prevIndex]}`;
+                      setBay(newBay);
+                      form.setFieldsValue({ bay: newBay });
+                    }}
                     style={{
                       background: "transparent",
                       border: "1px solid #fff",
@@ -628,6 +648,18 @@ function CHE() {
                     </Form.Item>
                   </div>
                   <button
+                    onClick={() => {
+                      const currentIndex = bayList.findIndex(
+                        (b) => `Bay ${b}` === bay
+                      );
+                      const nextIndex =
+                        currentIndex < bayList.length - 1
+                          ? currentIndex + 1
+                          : currentIndex;
+                      const newBay = `Bay ${bayList[nextIndex]}`;
+                      setBay(newBay);
+                      form.setFieldsValue({ bay: newBay });
+                    }}
                     style={{
                       background: "transparent",
                       border: "1px solid #fff",
@@ -678,6 +710,92 @@ function CHE() {
               {/* Ô tìm kiếm */}
               <Col span={24}>
                 <InputNumKeyboard onSearch={onSearch} />
+              </Col>
+              <Col span={24}>
+                <Button
+                  style={{
+                    height: 36,
+                    width: "100%",
+                    backgroundColor: "#0056b3",
+                    borderRadius: "8px",
+                    textAlign: "center",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "white",
+                    fontWeight: "bold",
+                  }}
+                  onClick={() => {
+                    if (hasFetchedJob) return;
+                    const newJobs = [
+                      {
+                        CntrNo: "UACM1212123",
+                        OprID: "VLC",
+                        ISO_SZTP: "45G0",
+                        cFE: "E",
+                        CJMode_CD: "Cấp Rỗng",
+                        CMDWeight: "4.00",
+                        ctractor: "12345",
+                        cBlock: "A",
+                        cBay: "02",
+                        cRow: "01",
+                        cTier: "1",
+                        cYardJob: "GO",
+                        POD: null,
+                        ContCondition: "A",
+                        cOldBlock: "B",
+                        cOldBay: "01",
+                        cOldRow: "01",
+                        cOldTier: "1",
+                      },
+                      {
+                        CntrNo: "VOSU8805043",
+                        OprID: "VOC",
+                        ISO_SZTP: "45G0",
+                        cFE: "E",
+                        CJMode_CD: "Đào chuyển",
+                        CMDWeight: "4.00",
+                        ctractor: "...",
+                        cBlock: "A",
+                        cBay: "42",
+                        cRow: "08",
+                        cTier: "2",
+                        cYardJob: "YY",
+                        POD: null,
+                        ContCondition: "A",
+                        cOldBlock: "B",
+                        cOldBay: "03",
+                        cOldRow: "02",
+                        cOldTier: "3",
+                      },
+                      {
+                        CntrNo: "VOSU8803170",
+                        OprID: "VOC",
+                        ISO_SZTP: "45G0",
+                        cFE: "E",
+                        CJMode_CD: "Đào chuyển",
+                        CMDWeight: "4.00",
+                        ctractor: "...",
+                        cBlock: "A",
+                        cBay: "36",
+                        cRow: "02",
+                        cTier: "3",
+                        cYardJob: "YO",
+                        POD: null,
+                        ContCondition: "A",
+                        cOldBlock: "C",
+                        cOldBay: "05",
+                        cOldRow: "04",
+                        cOldTier: "2",
+                      },
+                    ];
+                    setFilteredJobs((prev) => [...prev, ...newJobs]);
+                    setHasFetchedJob(true);
+                    toast.success("Lấy công việc thành công");
+                  }}
+                >
+                  Lấy công việc
+                </Button>
               </Col>
 
               {/* Danh sách công việc */}
@@ -883,13 +1001,13 @@ function CHE() {
               >
                 <div
                   style={{
-                    width: "76.2%",
+                    width: "67.3vw",
                     height: 140,
                   }}
                 ></div>
                 <div
                   style={{
-                    width: "76.2%",
+                    width: "67.3vw",
                     height: 140,
                     backgroundColor: "rgb(35, 85, 173)",
                     borderRadius: 8,

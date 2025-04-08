@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useContext, useRef, useEffect } from "react";
+import React, { useContext, useRef, useEffect, useState } from "react";
 import { Button, Select, Input } from "antd";
 import {
   BoldOutlined,
@@ -16,6 +16,7 @@ import { IoIosAddCircleOutline } from "react-icons/io";
 import { MdFormatColorText, MdOutlineDelete, MdSaveAlt } from "react-icons/md";
 import Cselect from "@/components/basicUI/Cselect";
 import { AiOutlineMergeCells } from "react-icons/ai";
+import { getMenu } from "@/services/sa/api";
 
 const { Option } = Select;
 
@@ -74,6 +75,27 @@ const Toolbar: React.FC<ToolbarProps> = ({
   printOrientation,
   setPrintOrientation,
 }) => {
+  const [reportScreen, setReportScreen] = useState([]);
+  // Get report menu
+  const getReportScreen = async () => {
+    try {
+      const response = await getMenu();
+      const allData = response.data;
+      const options = allData
+        .filter((item: any) => item.name?.startsWith("rp"))
+        .map((item: any) => ({
+          value: item.name,
+          label: item.displayName,
+        }));
+      setReportScreen(options);
+    } catch (error) {
+      console.error("Error fetching report screen:", error);
+    }
+  };
+
+  useEffect(() => {
+    getReportScreen();
+  }, []);
   // State to manage selected font and size
   const lastRangeRef = useRef<any>(null);
   useEffect(() => {
@@ -193,6 +215,8 @@ const Toolbar: React.FC<ToolbarProps> = ({
         <Cselect
           style={{ width: 245, height: 32 }}
           label="Print Screen"
+          options={reportScreen}
+          mode="multiple"
         ></Cselect>
         <Select
           style={{ width: 140, height: 32 }}

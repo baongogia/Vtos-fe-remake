@@ -62,7 +62,11 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
     if (onSelectBay && selectedBay) {
       onSelectBay(selectedBay);
     }
+    setInputValue(
+      `${selectedDevice || ""} - ${selectedBlock || ""} - ${selectedBay || ""}`
+    );
     setIsModalOpen(false);
+    toast.success(mes("successs"));
   };
 
   const handleCancel = () => {

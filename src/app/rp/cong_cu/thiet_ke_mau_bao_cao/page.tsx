@@ -652,7 +652,7 @@ const TemplatePage: React.FC = () => {
             >
               <Ruler
                 type="horizontal"
-                unit={35}
+                unit={50}
                 zoom={1}
                 scrollPos={0}
                 width={window.innerWidth - 45}
@@ -875,7 +875,7 @@ const TemplatePage: React.FC = () => {
           >
             <Ruler
               type="vertical"
-              unit={35}
+              unit={50}
               zoom={1}
               scrollPos={0}
               width={30}
