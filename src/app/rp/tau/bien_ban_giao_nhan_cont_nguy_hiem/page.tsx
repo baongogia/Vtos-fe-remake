@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import Cselect from "@/components/basicUI/Cselect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
@@ -40,188 +42,9 @@ function DangerousGoodsContainerHandoverRecord() {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData, setRowData] = useState<DangerousContainer[]>([
-    {
-      oprCD: "OP001",
-      cntrNo: "CNTR001",
-      localSize: "20FT",
-      isoSize: "22G1",
-      status: "Full",
-      cargoType: "Explosives",
-      weight: "20 Tons",
-      sealNo: "S001",
-      sealNo1: "S001A",
-      sealNo2: "S001B",
-      class: "1",
-      unno: "UN0012",
-      pod: "SGN",
-      yardPosition: "A01",
-      shipPosition: "Deck 3",
-      fDate: new Date("2024-12-01"),
-      cargo: "Dynamite",
-      note: "Handle with care",
-    },
-    {
-      oprCD: "OP002",
-      cntrNo: "CNTR002",
-      localSize: "40FT",
-      isoSize: "42G1",
-      status: "Empty",
-      cargoType: "Flammable Liquid",
-      weight: "15 Tons",
-      sealNo: "S002",
-      sealNo1: "S002A",
-      sealNo2: "S002B",
-      class: "3",
-      unno: "UN1203",
-      pod: "HPH",
-      yardPosition: "B12",
-      shipPosition: "Deck 5",
-      fDate: new Date("2024-12-02"),
-      cargo: "Petrol",
-      note: "Ventilation required",
-    },
-    {
-      oprCD: "OP003",
-      cntrNo: "CNTR003",
-      localSize: "20FT",
-      isoSize: "22R1",
-      status: "Full",
-      cargoType: "Toxic Gas",
-      weight: "18 Tons",
-      sealNo: "S003",
-      sealNo1: "S003A",
-      sealNo2: "S003B",
-      class: "2.3",
-      unno: "UN1005",
-      pod: "DAD",
-      yardPosition: "C03",
-      shipPosition: "Deck 2",
-      fDate: new Date("2024-12-03"),
-      cargo: "Ammonia",
-      note: "Keep away from water",
-    },
-    {
-      oprCD: "OP004",
-      cntrNo: "CNTR004",
-      localSize: "40FT",
-      isoSize: "42R1",
-      status: "Full",
-      cargoType: "Corrosive",
-      weight: "22 Tons",
-      sealNo: "S004",
-      sealNo1: "S004A",
-      sealNo2: "S004B",
-      class: "8",
-      unno: "UN1789",
-      pod: "VUT",
-      yardPosition: "D15",
-      shipPosition: "Deck 1",
-      fDate: new Date("2024-12-04"),
-      cargo: "Hydrochloric Acid",
-      note: "Avoid metal surfaces",
-    },
-    {
-      oprCD: "OP005",
-      cntrNo: "CNTR005",
-      localSize: "20FT",
-      isoSize: "22T1",
-      status: "Full",
-      cargoType: "Radioactive Material",
-      weight: "10 Tons",
-      sealNo: "S005",
-      sealNo1: "S005A",
-      sealNo2: "S005B",
-      class: "7",
-      unno: "UN2910",
-      pod: "SGN",
-      yardPosition: "E02",
-      shipPosition: "Deck 4",
-      fDate: new Date("2024-12-05"),
-      cargo: "Uranium Ore",
-      note: "Radiation shielding required",
-    },
-    {
-      oprCD: "OP006",
-      cntrNo: "CNTR006",
-      localSize: "40FT",
-      isoSize: "45G1",
-      status: "Empty",
-      cargoType: "Machinery Parts",
-      weight: "5 Tons",
-      sealNo: "S006",
-      sealNo1: "S006A",
-      sealNo2: "S006B",
-      class: "2",
-      unno: "UN1001",
-      pod: "NYC",
-      yardPosition: "A12",
-      shipPosition: "Deck 1",
-      fDate: new Date("2024-12-06"),
-      cargo: "Hydraulic Components",
-      note: "Handle with care",
-    },
-    {
-      oprCD: "OP007",
-      cntrNo: "CNTR007",
-      localSize: "20FT",
-      isoSize: "22P3",
-      status: "Full",
-      cargoType: "Chemicals",
-      weight: "15 Tons",
-      sealNo: "S007",
-      sealNo1: "S007A",
-      sealNo2: "S007B",
-      class: "3",
-      unno: "UN1263",
-      pod: "LON",
-      yardPosition: "B07",
-      shipPosition: "Deck 5",
-      fDate: new Date("2024-12-07"),
-      cargo: "Paint Thinner",
-      note: "Keep away from heat sources",
-    },
-    {
-      oprCD: "OP008",
-      cntrNo: "CNTR008",
-      localSize: "45FT",
-      isoSize: "45R1",
-      status: "Full",
-      cargoType: "Refrigerated Goods",
-      weight: "20 Tons",
-      sealNo: "S008",
-      sealNo1: "S008A",
-      sealNo2: "S008B",
-      class: "9",
-      unno: "UN1845",
-      pod: "TKY",
-      yardPosition: "C14",
-      shipPosition: "Deck 3",
-      fDate: new Date("2024-12-08"),
-      cargo: "Frozen Fish",
-      note: "Maintain temperature at -18°C",
-    },
-    {
-      oprCD: "OP009",
-      cntrNo: "CNTR009",
-      localSize: "40FT",
-      isoSize: "42G1",
-      status: "Empty",
-      cargoType: "General Cargo",
-      weight: "8 Tons",
-      sealNo: "S009",
-      sealNo1: "S009A",
-      sealNo2: "S009B",
-      class: "N/A",
-      unno: "N/A",
-      pod: "HKG",
-      yardPosition: "D21",
-      shipPosition: "Deck 2",
-      fDate: new Date("2024-12-09"),
-      cargo: "Assorted Goods",
-      note: "Ready for next loading",
-    },
-  ]);
+  const [rowData, setRowData] = useState<DangerousContainer[]>([]);
+    const [fullData, setFullData] = useState<any>();
+  
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "oprCD", headerName: t("operatorCode") },
@@ -267,6 +90,8 @@ function DangerousGoodsContainerHandoverRecord() {
         );
         const allData = response.data.data;
         setRowData(allData);
+        setFullData(response.data.sumCont);
+
         if (allData.length === 0) {
           toast.warning("Không có dữ liệu");
         } else {
@@ -318,7 +143,7 @@ function DangerousGoodsContainerHandoverRecord() {
               </Col>
               <Col className="gutter-row" span={6}>
                 <Form.Item name={"status"} style={{ marginBottom: 0 }}>
-                  <Cselect
+                  <CFESelect
                     label={t("status")}
                     style={{
                       width: "100%",
@@ -329,7 +154,7 @@ function DangerousGoodsContainerHandoverRecord() {
               </Col>
               <Col className="gutter-row" span={5}>
                 <Form.Item name={"contClass"} style={{ marginBottom: 0 }}>
-                  <Cselect
+                  <CntrClassSelect
                     label={t("class")}
                     style={{
                       width: "100%",
@@ -340,7 +165,7 @@ function DangerousGoodsContainerHandoverRecord() {
               </Col>
               <Col className="gutter-row" span={5}>
                 <Form.Item name={"operationCode"} style={{ marginBottom: 0 }}>
-                  <Cselect
+                  <CoperatorSelect
                     label={t("operatorCode")}
                     style={{
                       width: "100%",
@@ -387,7 +212,152 @@ function DangerousGoodsContainerHandoverRecord() {
           />
         </>
       }
-      // content3={<TotalComponent />}
+      content3={
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+                className=""
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "16px",
+                  }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "16px",
+                    }}>
+      
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <span><b>20F:</b></span>
+                      <span>
+                        <b>
+                          <Form.Item name="sum20f" initialValue={0} noStyle>
+                            <span>{fullData?.sum20f ?? 1}</span>
+                          </Form.Item>
+                        </b>
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <span><b>20E:</b></span>
+                      <span>
+                        <b>
+                          <Form.Item name="sum20e" initialValue={0} noStyle>
+                            <span>{fullData?.sum20e ?? 1}</span>
+                          </Form.Item>
+                        </b>
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "16px",
+                    }}>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <span><b>40F:</b></span>
+                      <span>
+                        <b>
+                          <Form.Item name="sum40f" initialValue={0} noStyle>
+                            <span>{fullData?.sum40f ?? 1}</span>
+                          </Form.Item>
+                        </b>
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <span><b>40E:</b></span>
+                      <span>
+                        <b>
+                          <Form.Item name="sum40e" initialValue={0} noStyle>
+                            <span>{fullData?.sum40e ?? 1}</span>
+                          </Form.Item>
+                        </b>
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "16px",
+                    }}>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <span><b>45F:</b></span>
+                      <span>
+                        <b>
+                          <Form.Item name="sum45f" initialValue={0} noStyle>
+                            <span>{fullData?.sum45f ?? 1}</span>
+                          </Form.Item>
+                        </b>
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <span><b>45E:</b></span>
+                      <span>
+                        <b>
+                          <Form.Item name="sum45e" initialValue={0} noStyle>
+                            <span>{fullData?.sum45e ?? 1}</span>
+                          </Form.Item>
+                        </b>
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "16px",
+                    }}>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <span><b>{t("totalcont")}:</b></span>
+                      <span>
+                        <b>
+                          <Form.Item name="totalContainers" initialValue={0} noStyle>
+                            <span>{fullData?.totalContainers ?? 1}</span>
+                          </Form.Item>
+                        </b>
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: "12px" }}>
+                      <span><b>{t("totalteu")}:</b></span>
+                      <span>
+                        <b>
+                          <Form.Item name="totalTeu" initialValue={0} noStyle>
+                            <span>{fullData?.totalTeu ?? 1}</span>
+                          </Form.Item>
+                        </b>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    gap: "2px",
+                  }}
+                  className=""
+                >
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>{t("totalweight")}:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="totalWeight" initialValue={0} noStyle>
+                          <span>{fullData?.totalWeight ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            }
     />
   );
 }

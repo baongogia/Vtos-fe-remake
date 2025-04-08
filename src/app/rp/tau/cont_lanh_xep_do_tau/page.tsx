@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import "./index.scss";
 interface FormValues {
   shipKey: string,
   cntrClass?: string,
@@ -78,8 +79,8 @@ function ColdContainerLoadingUnloadingReport() {
     { headerName: t("Cargo Type"), field: "cargoType" },
     { headerName: t("Weight"), field: "cmdWeight" },
     { headerName: t("Seal Number"), field: "sealNo" },
-    { headerName: t("Set Temp"), field: "temperature" },
-    { headerName: t("Actual Temp"), field: "actualTemp" }, // chua biet
+    { headerName: t("Set Temp"), field: "temperature_cntr" },
+    { headerName: t("Actual Temp"), field: "temperature_rf" }, 
     { headerName: t("Vent"), field: "vent" },
     { headerName: t("Vent Unit"), field: "ventUnit" },
     { headerName: t("Plug-In"), field: "datePlugIn" },
@@ -115,7 +116,7 @@ function ColdContainerLoadingUnloadingReport() {
           form={form}
           onFinish={onFinish}
         >
-          <Row gutter={12}>
+          <Row gutter={12} className="coldContainerLoadingUnloading_area">
             <Col span={6}>
               <Form.Item name="shipKey">
                 <InputShip onSelectShip={handleSelectShip} />

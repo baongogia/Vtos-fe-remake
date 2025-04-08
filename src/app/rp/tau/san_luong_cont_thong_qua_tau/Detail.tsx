@@ -7,6 +7,22 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
+
+interface SumCont {
+  sum20f: number;
+  sum20e: number;
+  sum40f: number;
+  sum40e: number;
+  sum45f: number;
+  sum45e: number;
+  sum20frf: number;
+  sum20erf: number;
+  sum40erf: number;
+  sum40frf: number;
+  totalContainers: number;
+  totalTeu: number;
+  totalWeight: number;
+}
 interface DetailProps {
   filter?: {
     fromDate: string;
@@ -16,14 +32,16 @@ interface DetailProps {
     oprCode: string;
   };
   count?: number;
+  setFullData: (data: SumCont) => void;
 }
-const Detail: React.FC<DetailProps> = ({ filter, count }) => {
+const Detail: React.FC<DetailProps> = ({ filter, count, setFullData }) => {
   const t = useTranslations("ContainerThroughputReportVesselDeatail");
   const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<any[]>([]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("Container"), editable: false }, // Container
+      { field: "cntrNo", headerName: t("cntrNo"), editable: false }, // Container
       {
         field: "oprCode",
         headerName: t("oprCode"), //Hãng KT
@@ -74,13 +92,13 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
       { field: "typeGoods", headerName: t("typeGoods"), editable: false }, //Loại hàng
       { field: "temperature", headerName: t("temperature"), editable: false }, //Nhiệt độ
       { field: "class", headerName: t("class"), editable: false }, //class
-      { field: "unno", headerName: t("unno"), editable: false }, //unno
+      { field: "unno", headerName: "UNNO", editable: false }, //unno
       { field: "pod", headerName: t("pod"), editable: false }, //Cảng dỡ
       { field: "fpod", headerName: t("fpod"), editable: false }, //Cảng đích
       { field: "weight", headerName: t("weight"), editable: false }, //Trọng lượng
       { field: "soniemchi", headerName: t("soniemchi"), editable: false }, //Số niêm chì
-      { field: "soniemchi1", headerName: t("soniemchi"), editable: false }, //Số niêm chì 1
-      { field: "soniemchi2", headerName: t("soniemchi"), editable: false }, //Số niêm chì 2
+      { field: "soniemchi1", headerName: t("soniemchi1"), editable: false }, //Số niêm chì 1
+      { field: "soniemchi2", headerName: t("soniemchi2"), editable: false }, //Số niêm chì 2
       {
         field: "yardLocation",
         headerName: t("yardPosition"), //Vị trí bãi
@@ -140,234 +158,7 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
     [t]
   );
 
-  const [rowData, setRowData] = useState([
-    {
-      cntrNo: "C12345",
-      oprCode: "MSC",
-      localSize: "40FT",
-      isoSztp: "40HC",
-      status: "F",
-      shipName: "Ship A",
-      dateIN: "2024-12-05T12:00:00Z",
-      voyImport: "V001",
-      voyExport: "V002",
-      typeGoods: "Electronics",
-      temperature: "Ambient",
-      class: "A",
-      unno: "1234",
-      pod: "SGP",
-      fpod: "HKG",
-      weight: "15000",
-      soniemchi: "SN001",
-      soniemchi1: "SN001-1",
-      soniemchi2: "SN001-2",
-      cBlock: "B1",
-      cBay: "A2",
-      cRow: "R3",
-      cTier: "T4",
-    },
-    {
-      cntrNo: "C23456",
-      oprCode: "CMA",
-      localSize: "20FT",
-      isoSztp: "20DC",
-      status: "E",
-      shipName: "Ship B",
-      dateIN: "2024-12-06T14:30:00Z",
-      voyImport: "V003",
-      voyExport: "V004",
-      typeGoods: "Furniture",
-      temperature: "Cold",
-      class: "B",
-      unno: "5678",
-      pod: "HKG",
-      fpod: "LAX",
-      weight: "5000",
-      soniemchi: "SN002",
-      soniemchi1: "SN002-1",
-      soniemchi2: "SN002-2",
-      cBlock: "B2",
-      cBay: "A3",
-      cRow: "R4",
-      cTier: "T5",
-    },
-    {
-      cntrNo: "C34567",
-      oprCode: "HAPAG",
-      localSize: "40FT",
-      isoSztp: "40HQ",
-      status: "F",
-      shipName: "Ship C",
-      dateIN: "2024-12-07T16:45:00Z",
-      voyImport: "V005",
-      voyExport: "V006",
-      typeGoods: "Clothing",
-      temperature: "Ambient",
-      class: "C",
-      unno: "2345",
-      pod: "LAX",
-      fpod: "NYC",
-      weight: "8000",
-      soniemchi: "SN003",
-      soniemchi1: "SN003-1",
-      soniemchi2: "SN003-2",
-      cBlock: "B3",
-      cBay: "A4",
-      cRow: "R5",
-      cTier: "T6",
-    },
-    {
-      cntrNo: "C45678",
-      oprCode: "APL",
-      localSize: "40FT",
-      isoSztp: "40HC",
-      status: "E",
-      shipName: "Ship D",
-      dateIN: "2024-12-08T18:00:00Z",
-      voyImport: "V007",
-      voyExport: "V008",
-      typeGoods: "Automotive Parts",
-      temperature: "Cold",
-      class: "D",
-      unno: "7890",
-      pod: "NYC",
-      fpod: "SGP",
-      weight: "10000",
-      soniemchi: "SN004",
-      soniemchi1: "SN004-1",
-      soniemchi2: "SN004-2",
-      cBlock: "B4",
-      cBay: "A5",
-      cRow: "R6",
-      cTier: "T7",
-    },
-    {
-      cntrNo: "C56789",
-      oprCode: "ONE",
-      localSize: "20FT",
-      isoSztp: "20DC",
-      status: "F",
-      shipName: "Ship E",
-      dateIN: "2024-12-09T19:15:00Z",
-      voyImport: "V009",
-      voyExport: "V010",
-      typeGoods: "Perishables",
-      temperature: "Frozen",
-      class: "E",
-      unno: "3456",
-      pod: "SGP",
-      fpod: "HKG",
-      weight: "2000",
-      soniemchi: "SN005",
-      soniemchi1: "SN005-1",
-      soniemchi2: "SN005-2",
-      cBlock: "B5",
-      cBay: "A6",
-      cRow: "R7",
-      cTier: "T8",
-    },
-    {
-      cntrNo: "C56789",
-      oprCode: "ONE",
-      localSize: "20FT",
-      isoSztp: "20DC",
-      status: "F",
-      shipName: "Ship E",
-      dateIN: "2024-12-09T19:15:00Z",
-      voyImport: "V009",
-      voyExport: "V010",
-      typeGoods: "Perishables",
-      temperature: "Frozen",
-      class: "E",
-      unno: "3456",
-      pod: "SGP",
-      fpod: "HKG",
-      weight: "2000",
-      soniemchi: "SN005",
-      soniemchi1: "SN005-1",
-      soniemchi2: "SN005-2",
-      cBlock: "B5",
-      cBay: "A6",
-      cRow: "R7",
-      cTier: "T8",
-    },
-    {
-      cntrNo: "C56789",
-      oprCode: "ONE",
-      localSize: "20FT",
-      isoSztp: "20DC",
-      status: "F",
-      shipName: "Ship E",
-      dateIN: "2024-12-09T19:15:00Z",
-      voyImport: "V009",
-      voyExport: "V010",
-      typeGoods: "Perishables",
-      temperature: "Frozen",
-      class: "E",
-      unno: "3456",
-      pod: "SGP",
-      fpod: "HKG",
-      weight: "2000",
-      soniemchi: "SN005",
-      soniemchi1: "SN005-1",
-      soniemchi2: "SN005-2",
-      cBlock: "B5",
-      cBay: "A6",
-      cRow: "R7",
-      cTier: "T8",
-    },
-    {
-      cntrNo: "C56789",
-      oprCode: "ONE",
-      localSize: "20FT",
-      isoSztp: "20DC",
-      status: "F",
-      shipName: "Ship E",
-      dateIN: "2024-12-09T19:15:00Z",
-      voyImport: "V009",
-      voyExport: "V010",
-      typeGoods: "Perishables",
-      temperature: "Frozen",
-      class: "E",
-      unno: "3456",
-      pod: "SGP",
-      fpod: "HKG",
-      weight: "2000",
-      soniemchi: "SN005",
-      soniemchi1: "SN005-1",
-      soniemchi2: "SN005-2",
-      cBlock: "B5",
-      cBay: "A6",
-      cRow: "R7",
-      cTier: "T8",
-    },
-    {
-      cntrNo: "C56789",
-      oprCode: "ONE",
-      localSize: "20FT",
-      isoSztp: "20DC",
-      status: "F",
-      shipName: "Ship E",
-      dateIN: "2024-12-09T19:15:00Z",
-      voyImport: "V009",
-      voyExport: "V010",
-      typeGoods: "Perishables",
-      temperature: "Frozen",
-      class: "E",
-      unno: "3456",
-      pod: "SGP",
-      fpod: "HKG",
-      weight: "2000",
-      soniemchi: "SN005",
-      soniemchi1: "SN005-1",
-      soniemchi2: "SN005-2",
-      cBlock: "B5",
-      cBay: "A6",
-      cRow: "R7",
-      cTier: "T8",
-    },
-  ]);
-
+  
   const fetchData = React.useCallback(async () => {
     if (!filter) return;
     try {
@@ -380,6 +171,8 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
       );
       const allData = response.data.data;
       setRowData(allData);
+      setFullData(response.data.sumCont);
+
       if (allData.length === 0) {
         toast.warning("Không có dữ liệu");
       } else {
