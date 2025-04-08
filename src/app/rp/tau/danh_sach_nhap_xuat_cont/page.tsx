@@ -113,8 +113,8 @@ function ContainerImportExportList() {
                                 height: "36px",
                               }}
                               options={[
-                                { value: "Nhập", label: t("import") },
-                                { value: "Xuất", label: t("export") },
+                                { value: "Im", label: t("import") },
+                                { value: "Ex", label: t("export") },
                               ]}
                               onChange={(val) =>
                                 console.log("Selected direction:", val)

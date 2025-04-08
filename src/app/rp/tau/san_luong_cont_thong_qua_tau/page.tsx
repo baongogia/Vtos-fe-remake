@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
@@ -16,8 +17,8 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import Detail from "./Detail";
 import "./style.scss";
 import Total from "./Total";
+import moment from "moment";
 dayjs.extend(utc);
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Define the SharedDirectory interface
 
@@ -26,6 +27,7 @@ function ContainerThroughputReportVessel() {
   const [form] = Form.useForm();
   const [selectedRadioDate, setSelectedRadioDate] = useState("month");
   const [count, setCount] = useState(0);
+  const [fullData, setFullData] = useState<any>({});
   const [allFilter, setAllFilter] = useState<any>({
     shipKey: "",
     oprCode: "",
@@ -57,16 +59,78 @@ function ContainerThroughputReportVessel() {
     {
       key: "2",
       label: t("Deatil"),
-      children: <Detail filter={allFilter} count={count} />,
+      children: <Detail filter={allFilter} count={count} setFullData={setFullData} />,
     },
   ];
+
+  const getRangeByDateType = (values: any, selectedRadioDate: string) => {
+    let fromDate: string | undefined;
+    let toDate: string | undefined;
+  
+    if (selectedRadioDate === "month") {
+      const fromMonth = values.monthForm;
+      const toMonth = values.monthTo;
+      const currentYear = dayjs().year(); // Hoặc lấy từ form nếu có chọn năm riêng
+  
+      if (fromMonth && toMonth) {
+        fromDate = dayjs(`${currentYear}-${fromMonth}-01`).startOf("month").format("YYYY-MM-DD");
+        toDate = dayjs(`${currentYear}-${toMonth}-01`).endOf("month").format("YYYY-MM-DD");
+      }
+    }
+  
+    if (selectedRadioDate === "quy") {
+      const quy = values.quy; // quý từ 1 đến 4
+      const year = values.yearQuy?.year(); // CdatePicker trả về dayjs
+  
+      const quyThang: Record<1 | 2 | 3 | 4, { from: number; to: number }> = {
+        1: { from: 1, to: 3 },
+        2: { from: 4, to: 6 },
+        3: { from: 7, to: 9 },
+        4: { from: 10, to: 12 },
+      };
+      
+      if (quy && year && [1, 2, 3, 4].includes(quy)) {
+        const quyKey = quy as 1 | 2 | 3 | 4; // 👈 ép kiểu rõ ràng
+        const fromMonth = quyThang[quyKey].from;
+        const toMonth = quyThang[quyKey].to;
+      
+        fromDate = dayjs(`${year}-${fromMonth}-01`).startOf("month").format("YYYY-MM-DD");
+        toDate = dayjs(`${year}-${toMonth}-01`).endOf("month").format("YYYY-MM-DD");
+      }      
+    }
+  
+    if (selectedRadioDate === "year") {
+      const yearFrom = values.yearFrom?.year();
+      const yearTo = values.yearTo?.year();
+  
+      if (yearFrom && yearTo) {
+        fromDate = dayjs(`${yearFrom}-01-01`).startOf("year").format("YYYY-MM-DD");
+        toDate = dayjs(`${yearTo}-12-31`).endOf("year").format("YYYY-MM-DD");
+      }
+    }
+
+    if (selectedRadioDate === "day") {
+      const fromDateValue = values.fromDate;
+      const toDateValue = values.toDate;
+  
+      if (fromDateValue && toDateValue) {
+        fromDate = dayjs(fromDateValue).format("YYYY-MM-DD HH:mm:ss");
+        toDate = dayjs(toDateValue).format("YYYY-MM-DD HH:mm:ss");
+      }
+    }
+  
+    return { fromDate, toDate };
+  };
+
   const onFinish = (values: any) => {
+    const { fromDate, toDate } = getRangeByDateType(values, selectedRadioDate);
+
     setAllFilter({
       shipKey: values.shipKey,
       oprCode: values.oprCode,
       cntrClass: values.cntrClass,
-      fromDate: values.fromDate.toISOString(),
-      toDate: values.toDate.toISOString(),
+      fromDate,
+      toDate,
       monthForm: values.monthForm,
       monthTo: values.monthTo,
       yearFrom: values.yearFrom,
@@ -75,6 +139,8 @@ function ContainerThroughputReportVessel() {
       quy: values.quy,
     });
     setCount((prev) => prev + 1);
+    console.log("hehe");
+    
   };
   return (
     <>
@@ -88,8 +154,8 @@ function ContainerThroughputReportVessel() {
               className="from-quey"
               layout="vertical"
               initialValues={{
-                fromDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
-                toDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
+                // fromDate: dayjs().startOf("day"), // Giá trị mặc định cho 'fromDate'
+                // toDate: dayjs().endOf("day"), // Giá trị mặc định cho 'toDate'
                 yearFrom: dayjs().utc(),
                 yearTo: dayjs().utc(),
                 yearQuy: dayjs().utc(),
@@ -290,6 +356,16 @@ function ContainerThroughputReportVessel() {
                                   showTime
                                   style={{ width: "100%", height: "36px" }}
                                   format="YYYY-MM-DD HH:mm:ss"
+                                  onChange={(dates) => {
+                                    if (dates) {
+                                      // const fromDate = dates.toISOString();
+                                      const fromDate = moment(dates.toISOString()).format("YYYY-MM-DD HH:mm:ss");
+                                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                                      form.setFieldsValue({
+                                        fromDate
+                                      });
+                                    }
+                                  }}
                                 />
                               </Form.Item>
                             </Col>
@@ -303,6 +379,15 @@ function ContainerThroughputReportVessel() {
                                   defaultValue={dayjs()}
                                   style={{ width: "100%", height: "36px" }}
                                   format="YYYY-MM-DD HH:mm:ss"
+                                  onChange={(dates) => {
+                                    if (dates) {
+                                      const toDate = moment(dates.toISOString()).format("YYYY-MM-DD HH:mm:ss");
+                                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                                      form.setFieldsValue({
+                                        toDate
+                                      });
+                                    }
+                                  }}
                                 />
                               </Form.Item>
                             </Col>
@@ -369,6 +454,208 @@ function ContainerThroughputReportVessel() {
               items={items}
               tabBarStyle={{ paddingLeft: 12 }}
             />
+          </div>
+        }
+        content3={
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+            className=""
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20f" initialValue={0} noStyle>
+                        <span>{fullData?.sum20f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20e" initialValue={0} noStyle>
+                        <span>{fullData?.sum20e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40f" initialValue={0} noStyle>
+                        <span>{fullData?.sum40f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40e" initialValue={0} noStyle>
+                        <span>{fullData?.sum40e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>45F:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum45f" initialValue={0} noStyle>
+                        <span>{fullData?.sum45f ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>45E:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum45e" initialValue={0} noStyle>
+                        <span>{fullData?.sum45e ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20F RF:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20frf" initialValue={0} noStyle>
+                        <span>{fullData?.sum20frf ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>20E RF:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum20erf" initialValue={0} noStyle>
+                        <span>{fullData?.sum20erf ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40F RF:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40frf" initialValue={0} noStyle>
+                        <span>{fullData?.sum40frf ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>40E RF:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="sum40erf" initialValue={0} noStyle>
+                        <span>{fullData?.sum40erf ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "16px",
+                }}>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{t("totalContainers")}:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalContainers" initialValue={0} noStyle>
+                        <span>{fullData?.totalContainers ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{t("totalTEU")}:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalTeu" initialValue={0} noStyle>
+                        <span>{fullData?.totalTeu ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: "2px",
+              }}
+              className=""
+            >
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalWeight")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalWeight" initialValue={0} noStyle>
+                      <span>{fullData?.totalWeight ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
           </div>
         }
       />

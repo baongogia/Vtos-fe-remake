@@ -5597,7 +5597,10 @@
     "yardPosition": "Vị trí bãi",
     "shipPosition": "Vị trí tàu",
     "finishDate": "Ngày hoàn thành",
-    "cargo": "Hàng hóa"
+    "cargo": "Hàng hóa",
+    "totalcont": "Tổng container",
+    "totalteu": "Tổng TEU",
+    "totalweight": "Tổng trọng lượng"
   },
   "OOGContainerHandoverRecord": {
     "containerNumber": "Số Container",
@@ -5871,7 +5874,10 @@
     "dateIN": "Ngày Vào",
     "dateOutYard": "Ngày Ra Bãi",
     "direction": "Hướng",
-    "query": "Truy Vấn"
+    "query": "Truy Vấn",
+    "totalContainers":"Tổng container",
+    "totalTEU":"Tổng TEU",
+    "totalWeight":"Tổng trọng lượng"
   },
   "ContainerThroughputReportVesselToTal": {
     "shipVoy": "Tàu chuyến",
@@ -6392,5 +6398,43 @@
     "searchPlaceholder": "Tìm kiếm...",
     "clear":"Xóa",
     "search": "Tìm"
+  },
+  "ContainerThroughputReportVesselDeatail": {
+    "cntrNo": "Số container",
+    "oprCode": "Hãng khai thác",
+    "localSize": "Kích thước nội bộ",
+    "isoSize": "Kích thước ISO",
+    "status":"Trạng thái",
+    "shipName":"Tên tàu",
+    "dateIN": "Ngày cập",
+    "voyImport":"Chuyến nhập",
+    "voyExport":"Chuyến xuất",
+    "typeGoods":"Loại hàng",
+    "temperature":"Nhiệt độ",
+    "class":"Class",
+    "pod":"Cảng dỡ",
+    "fpod":"Cảng đích",
+    "weight":"Trọng lượng (Tấn)",
+    "soniemchi":"Số niêm chì",
+    "soniemchi1": "Số niêm chì 1",
+    "soniemchi2": "Số niêm chì 2",
+    "yardPosition":"Vị trí bãi",
+    "shipLocation":"Vị trí tàu",
+    "dateINYard":"Ngày vào bãi",
+    "dateOutYard":"Ngày ra bãi",
+    "device":"Thiết bị",
+    "xedDauKeo":"Xe đầu kéo",
+    "methodIN":"Phương án vào",
+    "ptgn":"Phương thức giao nhận vào",
+    "methodOUT":"Phương án ra",
+    "ptgnOut":"Phương thức giao nhận ra",
+    "owner":"Chủ hàng",
+    "numberVandon":"Số vận đơn",
+    "numberBooking":"Số booking",
+    "thanhLyHQ":"Thanh lý HQ",
+    "noingoai":"Nội/ngoại",
+    "note":"Ghi chú",
+    "cangChuyen":"Cảng chuyển",
+    "canggiaonhan":"Cảng giao nhận"
   }
 }
