@@ -314,6 +314,7 @@ const Login = () => {
           </Form>
         </div>
       </div>
+      <div className="moon"></div>
     </div>
   );
 };

@@ -649,7 +649,8 @@
       font-size: 22px;
       margin-top: 2px;
     }
-    html, body {
+    html,
+    body {
       overflow-x: hidden;
       position: relative;
     }
@@ -660,19 +661,19 @@
     .antd-box__header-icon {
       left: -65px;
       top: 0px;
-      svg{
+      svg {
         height: 50px !important;
         width: 50px !important;
       }
     }
-    &__form-category{
+    &__form-category {
       width: 70%;
       height: 65vh;
       left: 50%;
       flex: 6.5;
       transform: translateX(-50%) !important;
     }
-    .ant-input-suffix{
+    .ant-input-suffix {
       width: 35px;
       padding-left: 5px;
       margin-right: 4px;
@@ -681,7 +682,7 @@
         height: 32px !important;
       }
     }
-    &__logo{
+    &__logo {
       width: 20vw;
       height: 8vh;
     }
@@ -699,16 +700,16 @@
       &__title {
         font-size: 32px;
       }
-      .ant-form{
+      .ant-form {
         flex: 7;
         font-size: 20px;
       }
       .antd-form {
-        &__submit{
+        &__submit {
           height: 68px !important;
           font-size: 22px;
         }
-        &__forgot-password{
+        &__forgot-password {
           width: 200px;
           font-size: 22px;
           font-weight: 500;
@@ -725,7 +726,7 @@
       padding-left: 5vw;
       height: 70px;
       font-size: 22px;
-  }
+    }
   }
   // .antd-box {
   //   &__title {
@@ -735,10 +736,87 @@
   //     margin-bottom: 10px;
   //   }
   // }
-
 }
 
 // @media (max-width: 1366px) {
 //   .page-container {
 //   }
 // }
+
+html.dark {
+  .page-container {
+    background: linear-gradient(to right, #1a1a1a, #000000);
+    .antd-form__input {
+      &--text {
+        color: #ffffff !important;
+      }
+    }
+    .antd-box__text {
+      color: #ffffff !important;
+    }
+    .wave-container use {
+      fill: rgba(0, 51, 102, 0.8); // Xanh đậm giống màu biển đêm
+    }
+    .wave-container use:nth-child(2) {
+      fill: rgba(0, 76, 153, 0.6); // Xanh biển nhạt hơn
+    }
+    .wave-container use:nth-child(3) {
+      fill: rgba(0, 102, 204, 0.4); // Xanh sáng hơn
+    }
+    .wave-container use:nth-child(4) {
+      fill: rgba(0, 0, 0, 0.7); // Màu đen để tạo chiều sâu
+    }
+  }
+}
+
+.moon {
+  position: absolute;
+  top: 10%;
+  right: -150px;
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(
+    circle,
+    #ffffff 50%,
+    #f0f0f0 70%,
+    transparent 100%
+  );
+  border-radius: 50%;
+  box-shadow: 0 0 30px 10px rgba(255, 255, 255, 0.6),
+    0 0 60px 20px rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  transform: scale(0.8) translateY(-10px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  z-index: 10;
+}
+
+html.dark .moon {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  animation: moon-fly-in 1.5s ease-out forwards, moon-glow 2s infinite alternate ease-in-out;
+}
+
+@keyframes moon-glow {
+  0% {
+    box-shadow: 0 0 30px 10px rgba(255, 255, 255, 0.6),
+      0 0 60px 20px rgba(255, 255, 255, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 40px 15px rgba(255, 255, 255, 0.8),
+      0 0 70px 30px rgba(255, 255, 255, 0.5);
+  }
+}
+
+@keyframes moon-fly-in {
+  0% {
+    right: -150px; 
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    right: 10%;
+    opacity: 1;
+  }
+}
