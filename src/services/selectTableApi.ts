@@ -8,11 +8,13 @@ export const getVesselName = () => {
 };
 // select by shipCD
 export const getVesseDetail = (shipCD: string, shipYear: string) => {
-  return api.get(`/v1/category/vessel-detail?shipCD=${shipCD}&shipYear=${shipYear}`);
+  return api.get(
+    `/v1/category/vessel-detail?shipCD=${shipCD}&shipYear=${shipYear}`
+  );
 };
-//Hãng khai thác
 export const getOPR = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
+
   return api.get(`/v1/category/customer?${queryString}`);
 };
 
@@ -77,7 +79,7 @@ export const getCargoTypeTable = () => {
 };
 //Phương án  (xài chung với phương án xuất)
 export const getModeTable = (searchFilter: SearchFilter[] = []) => {
-    const queryString = filterQueryString(searchFilter);
+  const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/category/delivery-mode?${queryString}`);
 };
 //Phương án giao nhận (xài chung với phương án ra)
@@ -175,8 +177,7 @@ export const getLane = () => {
   return api.get(`/v1/category/lane`);
 };
 
-
-//get Area 
+//get Area
 export const getAreaInfor = () => {
   return api.get(`/v1/om/distinct-area`);
-}
+};

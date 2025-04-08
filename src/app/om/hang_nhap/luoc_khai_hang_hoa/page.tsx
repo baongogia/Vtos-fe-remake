@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
@@ -11,7 +12,6 @@ import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
-import "./index.scss";
 import {
   createListContainerExport,
   deleteListContainerExport,
@@ -55,6 +55,8 @@ import {
   AiOutlineLoading3Quarters,
 } from "react-icons/ai";
 import { toast } from "react-toastify";
+import "./index.scss";
+
 const ProductManifest: React.FC = () => {
   // Translations
   const mes = useTranslations("HandleNotion");
@@ -804,8 +806,55 @@ const ProductManifest: React.FC = () => {
         headerName: t("CusID"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,
+        // cellEditor: AntdSelectCellEditor, // Use the custom AntdSelectCellEditor
         cellEditorParams: {
           values: ownerOptions,
+          // onScroll: (() => {
+          //   // Use debounce to prevent multiple calls
+          //   let timer: NodeJS.Timeout | null = null;
+          //   let lastProcessedIndex = -1; // Track the last processed index
+
+          //   return (itemIndex: number) => {
+          //     // Only process if we're near the end and haven't processed this index range recently
+          //     if (
+          //       ownerOptions &&
+          //       itemIndex >= ownerOptions.length - 9 &&
+          //       itemIndex > lastProcessedIndex
+          //     ) {
+          //       console.log("Near end of data, current item index:", itemIndex);
+          //       lastProcessedIndex = itemIndex; // Update the last processed index
+
+          //       // Clear any existing timer
+          //       if (timer) clearTimeout(timer);
+
+          //       // Set a new timer for 1 second delay
+          //       timer = setTimeout(() => {
+          //         // Generate 3 fake items
+          //         const fakeItems = Array(3)
+          //           .fill(null)
+          //           .map((_, idx) => {
+          //             const randomId = Math.floor(Math.random() * 1000)
+          //               .toString()
+          //               .padStart(3, "0");
+          //             return {
+          //               label: `FAKE${randomId}:New Customer ${randomId}`,
+          //               value: `FAKE${randomId}`,
+          //             };
+          //           });
+
+          //         // Update the state with new items
+          //         setOwnerOptions((prevOptions) => [
+          //           ...prevOptions,
+          //           ...fakeItems,
+          //         ]);
+          //         console.log("Added 3 more fake customers after 1s delay");
+
+          //         // Allow processing again after adding data
+          //         timer = null;
+          //       }, 1000); // 1 second delay
+          //     }
+          //   };
+          // })(),
         },
         valueFormatter: (params) => {
           const found = ownerOptions.find(
