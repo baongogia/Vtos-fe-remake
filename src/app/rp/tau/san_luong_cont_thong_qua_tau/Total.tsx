@@ -457,7 +457,7 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
       },
 
       // Tổng
-      { name: "Unit", value: totalData?.unit, category: "Tổng" },
+      { name: "Unit", value: (totalData?.ds_unit + totalData?.ld_unit), category: "Tổng" },
       { name: "Teu", value: totalData?.teu, category: "Tổng" },
       { name: "Ton", value: totalData?.ton, category: "Tổng" },
     ];
