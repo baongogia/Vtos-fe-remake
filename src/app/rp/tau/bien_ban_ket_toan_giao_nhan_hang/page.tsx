@@ -159,8 +159,8 @@ function CargoHandoverReconciliationRecord() {
       );
       const allData = res.data.data;
       setRowData(allData);
-            setFullData(res.data.sumCont);
-      
+      setFullData(res.data.sumCont);
+
       if (allData.length === 0) {
         toast.warning(mes("nofind"));
       } else {
@@ -262,94 +262,47 @@ function CargoHandoverReconciliationRecord() {
                           </Form.Item>
                         </div>
                       </Col>
-                      {/* <Col> */}
-                      {/* </Col> */}
-                      {/* <Col style={{ width: "19%" }}>
-                        <Form.Item name="atw">
-                          <CdatePicker
-                            label={t("dischargingCommenced")}
-                            disabled={false}
-                            style={{ width: "100%", height: "36px" }}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col style={{ width: "19%" }}>
-                        <Form.Item name="atcd">
-                          <CdatePicker
-                            label={t("dischargingCompleted")}
-                            disabled={false}
-                            style={{ width: "100%", height: "36px" }}
-                          />
-                        </Form.Item>
-                      </Col> */}
-<Col style={{ width: "23%" }}>
-                        <Form.Item name="">
-                          <CRangePicker
-                          label={t("dischargingDate")}
-                                            placeholder={[t("dateCommenced"), t("dateCompleted")]}
-                                            className="input-field"
-                                            onChange={(dates) => {
-                                              if (dates && dates[0] && dates[1]) {
-                                                const atw = dates[0].toISOString();
-                                                const atcd = dates[1].toISOString();
-                                                // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                                                form.setFieldsValue({
-                                                  atw,
-                                                  atcd,
-                                                });
-                                              }
-                                            }}
-                                            style={{ width: "100%", height: 36 }}
-                                          />
-                        </Form.Item>
-                      </Col>
-                      {/* <Col> */}
-                      {/* <Divider
-                        type="vertical"
-                        style={{
-                          height: "36px",
-                          marginTop: "1px",
-                        }}
-                      /> */}
-                      {/* </Col> */}
-                      {/* <Col style={{ width: "19%" }}>
-                        <Form.Item name="atwl">
-                          <CdatePicker
-                            label={t("loadingCommenced")}
-                            disabled={false}
-                            style={{ width: "100%", height: "36px" }}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col style={{ width: "19%" }}>
-                        <Form.Item name="atc">
-                          <CdatePicker
-                            label={t("loadingCompleted")}
-                            disabled={false}
-                            style={{ width: "100%", height: "36px" }}
-                          />
-                        </Form.Item>
-                      </Col> */}
                       <Col style={{ width: "23%" }}>
-                        <Form.Item name="">
+                        <Form.Item name="dischargingDate">
                           <CRangePicker
-                          label={t("loadingDate")}
-                                            placeholder={[t("dateCommenced"), t("dateCompleted")]}
-                                            className="input-field"
-                                            onChange={(dates) => {
-                                              if (dates && dates[0] && dates[1]) {
-                                                const atwl = dates[0].toISOString();
-                                                const atc = dates[1].toISOString();
-                                                // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                                                form.setFieldsValue({
-                                                  atwl,
-                                                  atc,
-                                                });
-                                              }
-                                            }}
-                                            style={{ width: "100%", height: 36 }}
-                                          />
-                                          </Form.Item>
+                            label={t("dischargingDate")}
+                            placeholder={[t("dateCommenced"), t("dateCompleted")]}
+                            className="input-field"
+                            onChange={(dates) => {
+                              if (dates && dates[0] && dates[1]) {
+                                const atw = dates[0].toISOString();
+                                const atcd = dates[1].toISOString();
+                                // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                                form.setFieldsValue({
+                                  atw,
+                                  atcd,
+                                });
+                              }
+                            }}
+                            style={{ width: "100%", height: 36 }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col style={{ width: "23%" }}>
+                        <Form.Item name="loadingDate">
+                          <CRangePicker
+                            label={t("loadingDate")}
+                            placeholder={[t("dateCommenced"), t("dateCompleted")]}
+                            className="input-field"
+                            onChange={(dates) => {
+                              if (dates && dates[0] && dates[1]) {
+                                const atwl = dates[0].toISOString();
+                                const atc = dates[1].toISOString();
+                                // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                                form.setFieldsValue({
+                                  atwl,
+                                  atc,
+                                });
+                              }
+                            }}
+                            style={{ width: "100%", height: 36 }}
+                          />
+                        </Form.Item>
                       </Col>
                       <Col style={{ width: "8%" }}>
                         <Form.Item name="">
@@ -399,177 +352,177 @@ function CargoHandoverReconciliationRecord() {
           }
           content3={
             <div
-                        style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-                        className=""
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            gap: "16px",
-                          }}>
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: "center",
-                              gap: "16px",
-                            }}>
-            
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>20F:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="sum20F"  noStyle>
-                                    <span>{fullData?.sum20F ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>20E:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="sum20E"  noStyle>
-                                    <span>{fullData?.sum20E ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                          </div>
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: "center",
-                              gap: "16px",
-                            }}>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>40F:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="sum40F"  noStyle>
-                                    <span>{fullData?.sum40F ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>40E:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="sum40E"  noStyle>
-                                    <span>{fullData?.sum40E ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                          </div>
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: "center",
-                              gap: "16px",
-                            }}>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>20RF:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="sum20RF"  noStyle>
-                                    <span>{fullData?.sum20RF ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>40RF:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="sum40RF"  noStyle>
-                                    <span>{fullData?.sum40RF ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                          </div>
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: "center",
-                              gap: "16px",
-                            }}>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>20DG:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="sum20DG"  noStyle>
-                                    <span>{fullData?.sum20DG ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>40DG:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="sum40DG"  noStyle>
-                                    <span>{fullData?.sum40DG ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                          </div>
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: "center",
-                              gap: "16px",
-                            }}>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>{t("totalcont")}:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="totalContainers"  noStyle>
-                                    <span>{fullData?.totalContainers ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                            <div style={{ display: "flex", gap: "12px" }}>
-                              <span><b>{t("totalteu")}:</b></span>
-                              <span>
-                                <b>
-                                  <Form.Item name="totalTeu"  noStyle>
-                                    <span>{fullData?.totalTeu ?? 1}</span>
-                                  </Form.Item>
-                                </b>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "center",
-                            gap: "2px",
-                          }}
-                          className=""
-                        >
-                          <div style={{ display: "flex", gap: "12px" }}>
-                            <span><b>{t("totalweight")}:</b></span>
-                            <span>
-                              <b>
-                                <Form.Item name="totalWeight"  noStyle>
-                                  <span>{fullData?.totalWeight ?? 1}</span>
-                                </Form.Item>
-                              </b>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+              style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+              className=""
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: "16px",
+                }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "16px",
+                  }}>
+
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>20F:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="sum20F" noStyle>
+                          <span>{fullData?.sum20F ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>20E:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="sum20E" noStyle>
+                          <span>{fullData?.sum20E ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "16px",
+                  }}>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>40F:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="sum40F" noStyle>
+                          <span>{fullData?.sum40F ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>40E:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="sum40E" noStyle>
+                          <span>{fullData?.sum40E ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "16px",
+                  }}>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>20RF:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="sum20RF" noStyle>
+                          <span>{fullData?.sum20RF ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>40RF:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="sum40RF" noStyle>
+                          <span>{fullData?.sum40RF ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "16px",
+                  }}>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>20DG:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="sum20DG" noStyle>
+                          <span>{fullData?.sum20DG ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>40DG:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="sum40DG" noStyle>
+                          <span>{fullData?.sum40DG ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "16px",
+                  }}>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>{t("totalcont")}:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="totalContainers" noStyle>
+                          <span>{fullData?.totalContainers ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <span><b>{t("totalteu")}:</b></span>
+                    <span>
+                      <b>
+                        <Form.Item name="totalTeu" noStyle>
+                          <span>{fullData?.totalTeu ?? 1}</span>
+                        </Form.Item>
+                      </b>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  gap: "2px",
+                }}
+                className=""
+              >
+                <div style={{ display: "flex", gap: "12px" }}>
+                  <span><b>{t("totalweight")}:</b></span>
+                  <span>
+                    <b>
+                      <Form.Item name="totalWeight" noStyle>
+                        <span>{fullData?.totalWeight ?? 1}</span>
+                      </Form.Item>
+                    </b>
+                  </span>
+                </div>
+              </div>
+            </div>
           }
         />
       </div>
