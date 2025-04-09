@@ -49,13 +49,18 @@ function InternalYardRelocation() {
       ),
     },
   ];
-  const onFinish = () => {
+  const onFinish = (values: any) => {
     const fromDate = form.getFieldValue("fromDate");
     const toDate = form.getFieldValue("toDate");
 
     setFilter({
       fromDate,
       toDate,
+      operationCode: values.operationCode,
+      isoSizeType: values.isoSizeType,
+      status: values.status,
+      equPre: values.equPre,
+      
     });
     setSubmitCount((prev) => prev + 1);
   };
