@@ -32,6 +32,10 @@ api.interceptors.request.use(
       const timeLeftInMinutes = Math.floor(timeLeft / 60);
       if (timeLeftInMinutes > 0 && timeLeftInMinutes < 8) {
         try {
+          console.log(
+            "Token is about to expire in less than 8 minutes. Refreshing token..."
+          );
+
           const res = await axios.post(
             `${process.env.NEXT_PUBLIC_HOST_API}/v1/auth/refresh-token`,
             { refreshToken: refreshToken }
@@ -46,13 +50,16 @@ api.interceptors.request.use(
     }
     config.headers.Authorization = `Bearer ${token}`;
     config.headers["X-Tenant-ID"] = "ITC";
-    // Check if it's a GET request and add default params
-    if (config.method?.toUpperCase() === "GET") {
-      config.params = {
-        ...config.params,
-        limit: process.env.NEXT_PUBLIC_LIMIT_QUERY, // Default limit for GET requests
-      };
-    }
+    // // Check if it's a GET request and add default params
+    // if (config.method?.toUpperCase() === "GET") {
+    //   // Only add the default limit if it's not already in the params
+    //   if (!config.params?.limit) {
+    //     config.params = {
+    //       ...config.params,
+    //       limit: process.env.NEXT_PUBLIC_LIMIT_QUERY, // Default limit for GET requests
+    //     };
+    //   }
+    // }
     return config;
   },
   function (error) {

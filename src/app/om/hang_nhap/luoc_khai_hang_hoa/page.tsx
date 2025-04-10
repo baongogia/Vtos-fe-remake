@@ -23,16 +23,17 @@ import {
   getCMD,
   getCntrClass,
   getDMGTable,
+  getDropdownShipper,
   getFPODTable,
   getLocalSZPT,
   getMethodTable,
   getModeTable,
-  getOPR,
   getOPRByShipKey,
   getPODTable,
   getPORTCDTable,
   getTransitMode,
 } from "@/services/selectTableApi";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { excelUtils } from "@/utils/client/excelUtils";
 import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import usePasteHandler from "@/utils/client/usePasteHandler";
@@ -56,6 +57,13 @@ import {
 } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "./index.scss";
+import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
+
+interface BoardCastChannelNew {
+  quickSearch: string; // Define the type of your bookingAssignItems here
+}
 
 const ProductManifest: React.FC = () => {
   // Translations
@@ -75,6 +83,7 @@ const ProductManifest: React.FC = () => {
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [form] = Form.useForm();
+
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
@@ -121,21 +130,33 @@ const ProductManifest: React.FC = () => {
   const [ownerOptions, setOwnerOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  const [isLoadingMoreOwners, setIsLoadingMoreOwners] =
+    useState<boolean>(false);
+  const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
+
+  // Get validation errors from Redux store
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
+
   // load dữ liệu khóa ngoại lên table
   const fetchAllOptions = useCallback(async () => {
     try {
       const searchOwnweFilter: any = [];
       searchOwnweFilter.push({
-        key: "isOwner",
+        key: "limit",
         type: "=",
-        value: true,
+        value: 15, // Add limit parameter with desired value
       });
-      const ownerOptions = await getOPR(searchOwnweFilter);
-      const ownerOptionss = ownerOptions.data.data.map((item: any) => ({
-        label: `${item.cusCD}:${item.cusName}`, // Hiển thị tên
-        value: item.cusCD, // Lưu mã
-      }));
-      setOwnerOptions(ownerOptionss);
+      searchOwnweFilter.push({
+        key: "offset",
+        type: "=",
+        value: 0, // Initial offset is always 0
+      });
+      const ownerOptions = await getDropdownShipper(
+        searchOwnweFilter,
+        undefined
+      );
+      setOwnerOptions(ownerOptions.data.data);
+      offsetRef.current = 15; // Set initial offset reference after first load
 
       const portCd = await getPORTCDTable();
       const ports = portCd.data.map((item: any) => item.portCD);
@@ -203,6 +224,117 @@ const ProductManifest: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+  const boardCastQuickSearch =
+    useBroadcastChannel<BoardCastChannelNew>("quickSearch");
+
+  // Store previous quickSearch value to detect changes
+  const prevQuickSearchRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (boardCastQuickSearch.message) {
+      const { quickSearch } = boardCastQuickSearch.message;
+      console.log(`Received quick search message: ${quickSearch}`);
+
+      // Only call API if quickSearch has actually changed
+      const trimmedQuickSearch = quickSearch ? quickSearch.trim() : "";
+      const prevTrimmedQuickSearch = prevQuickSearchRef.current
+        ? prevQuickSearchRef.current.trim()
+        : "";
+
+      if (trimmedQuickSearch !== prevTrimmedQuickSearch) {
+        prevQuickSearchRef.current = quickSearch; // Update reference for next comparison
+
+        // Reset owner options and fetch with new search term
+        const fetchOwnersBySearch = async () => {
+          try {
+            setIsLoadingMoreOwners(true);
+            const searchOwnweFilter: any = [];
+            searchOwnweFilter.push({
+              key: "limit",
+              type: "=",
+              value: 15,
+            });
+            searchOwnweFilter.push({
+              key: "offset",
+              type: "=",
+              value: 0, // Reset offset to 0 for new search
+            });
+
+            // Pass quickSearch as separate parameter only if it has value
+            const response = await getDropdownShipper(
+              searchOwnweFilter,
+              trimmedQuickSearch !== "" ? quickSearch : undefined
+            );
+
+            // Reset offset reference and set new owner options
+            offsetRef.current = 15;
+            setOwnerOptions(response.data.data);
+          } catch (error) {
+            console.error("Error fetching owners with search:", error);
+            toast.error("Failed to search owners");
+          } finally {
+            setIsLoadingMoreOwners(false);
+          }
+        };
+
+        fetchOwnersBySearch();
+      }
+    }
+  }, [boardCastQuickSearch.message]);
+
+  const loadMoreOwners = useCallback(async () => {
+    if (isLoadingMoreOwners) return; // Prevent multiple simultaneous calls
+
+    try {
+      setIsLoadingMoreOwners(true);
+      const nextOffset = offsetRef.current; // Use the ref value instead of state
+
+      const searchOwnweFilter: any = [];
+      searchOwnweFilter.push({
+        key: "limit",
+        type: "=",
+        value: 15,
+      });
+      searchOwnweFilter.push({
+        key: "offset",
+        type: "=",
+        value: nextOffset, // Use the ref value
+      });
+
+      // Extract quickSearch from broadcast channel if available
+      let currentQuickSearch: string | undefined;
+      if (
+        boardCastQuickSearch.message &&
+        boardCastQuickSearch.message.quickSearch
+      ) {
+        const { quickSearch } = boardCastQuickSearch.message;
+        if (quickSearch && quickSearch.trim() !== "") {
+          currentQuickSearch = quickSearch;
+        }
+      }
+
+      console.log(`Loading more owners with offset: ${nextOffset}`);
+      const response = await getDropdownShipper(
+        searchOwnweFilter,
+        currentQuickSearch
+      );
+      const newOwners = response.data.data;
+
+      if (newOwners.length > 0) {
+        setOwnerOptions((prevOptions) => [...prevOptions, ...newOwners]);
+        // Update both the state and the ref
+        const updatedOffset = nextOffset + 15;
+        offsetRef.current = updatedOffset;
+      } else {
+        console.log("No more customers to load");
+      }
+    } catch (error) {
+      console.error("Error loading more owners:", error);
+    } finally {
+      setIsLoadingMoreOwners(false);
+    }
+  }, [isLoadingMoreOwners, boardCastQuickSearch.message]); // Add boardCastQuickSearch.message dependency
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -314,6 +446,11 @@ const ProductManifest: React.FC = () => {
 
       let isValid = true;
       const newErrors: string[] = [];
+      // Apply validation checks
+      if (!validateField(t("blNumber"), data.blNo, true, "blNo")) {
+        newErrors.push("blNo");
+        isValid = false;
+      }
 
       // Apply validation checks
       if (!validateField(t("containerNumber"), data.cntrNo, true, "cntrNo")) {
@@ -321,29 +458,48 @@ const ProductManifest: React.FC = () => {
         isValid = false;
       }
       // Apply validation checks
-      if (!validateField(t("size"), data.localSztp, true)) {
+      if (!validateField(t("isLocal"), data.isLocal, true, "isLocal")) {
+        newErrors.push("isLocal");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (
+        !validateField(t("cargoTypeCD"), data.cargoTypeCD, true, "cargoTypeCD")
+      ) {
+        newErrors.push("cargoTypeCD");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField(t("operator"), data.oprCD, true, "oprCD")) {
+        newErrors.push("oprCD");
+        isValid = false;
+      }
+      // Apply validation checks
+      if (!validateField(t("size"), data.localSztp, true, "localSztp")) {
         newErrors.push("localSztp");
         isValid = false;
       }
       // Apply validation checks
-      if (!validateField(t("cargoWeight"), data.cWeight, true)) {
+      if (!validateField(t("cargoWeight"), data.cWeight, true, "cWeight")) {
         newErrors.push("cWeight");
         isValid = false;
       }
       // Apply validation checks
-      if (!validateField(t("dMethodCD"), data.dMethodCD, true)) {
+      if (!validateField(t("dMethodCD"), data.dMethodCD, true, "dMethodCD")) {
         newErrors.push("dMethodCD");
         isValid = false;
       } // Apply validation checks
-      if (!validateField(t("transistCD"), data.transistCD, true)) {
+      if (
+        !validateField(t("transistCD"), data.transistCD, true, "transistCD")
+      ) {
         newErrors.push("transistCD");
         isValid = false;
       }
-      if (!validateField(t("feType"), data.status, true)) {
+      if (!validateField(t("feType"), data.status, true, "status")) {
         newErrors.push("status");
         isValid = false;
       }
-      if (!validateField(t("cjModeCD"), data.cjModeCD, true)) {
+      if (!validateField(t("cjModeCD"), data.cjModeCD, true, "cjModeCD")) {
         newErrors.push("cjModeCD");
         isValid = false;
       }
@@ -616,8 +772,17 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "blNo",
-        headerName: t("blNumber"),
+        headerClass: "header-with-asterisk",
+        headerName:
+          t("blNumber") + (validationErrors.includes("blNo") ? " ⚠️" : ""),
         editable: true,
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("blNo")
+            ? { border: "1px solid orange" }
+            : null,
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "blNo")
+            ?.message || "",
       },
       {
         field: "cntrNo",
@@ -640,13 +805,17 @@ const ProductManifest: React.FC = () => {
           }
           return false;
         },
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cntrNo")
+            ?.message || "",
       },
       {
         field: "oprCD",
-        // headerClass: "header-with-asterisk",
-        headerName: t("operator"),
+        headerClass: "header-with-asterisk",
+        headerName:
+          t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
           // allowAddOption: true, // Cho phép thêm option mới
@@ -658,14 +827,22 @@ const ProductManifest: React.FC = () => {
             }
           },
         },
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("oprCD")
+            ? { border: "1px solid orange" }
+            : null,
         filter: true,
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "oprCD")
+            ?.message || "",
       },
       {
         field: "localSztp",
+        headerClass: "header-with-asterisk",
         headerName:
           t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: (params: any) => {
           // Lấy tùy chọn của hàng hiện tại
           const rowIndex = params.node.rowIndex;
@@ -681,6 +858,9 @@ const ProductManifest: React.FC = () => {
             },
           };
         },
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "localSztp")
+            ?.message || "",
         cellStyle: (params: any) =>
           params.data.isError && validationErrors.includes("localSztp")
             ? { border: "1px solid orange" }
@@ -701,7 +881,7 @@ const ProductManifest: React.FC = () => {
           t("feType") + (validationErrors.includes("status") ? " ⚠️" : ""),
         headerClass: "header-with-asterisk",
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fe,
         },
@@ -709,6 +889,9 @@ const ProductManifest: React.FC = () => {
           const found = fe.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "status")
+            ?.message || "",
         cellStyle: (params: any) =>
           params.data.isError && validationErrors.includes("status")
             ? { border: "1px solid orange" }
@@ -716,10 +899,14 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "cWeight",
+        headerClass: "header-with-asterisk",
         headerName:
           t("cargoWeight") +
           (validationErrors.includes("cWeight") ? " ⚠️" : ""),
         editable: true,
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cWeight")
+            ?.message || "",
         cellStyle: (params: any) =>
           params.data.isError && validationErrors.includes("cWeight")
             ? { border: "1px solid orange" }
@@ -727,7 +914,20 @@ const ProductManifest: React.FC = () => {
       },
       { field: "vgm", headerName: t("vgm"), editable: true },
       { field: "cmdWeight", headerName: t("category"), editable: true },
-      { field: "sealNo", headerName: t("sealNumber"), editable: true },
+      {
+        field: "sealNo",
+        headerClass: "header-with-asterisk",
+        headerName:
+          t("sealNumber") + (validationErrors.includes("sealNo") ? " ⚠️" : ""),
+        editable: true,
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "sealNo")
+            ?.message || "",
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("sealNo")
+            ? { border: "1px solid orange" }
+            : null,
+      },
       {
         field: "sealNo2",
         headerName: t("secondarySealNumber"),
@@ -737,7 +937,7 @@ const ProductManifest: React.FC = () => {
         field: "pol",
         headerName: t("portOfLoading"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
         },
@@ -745,7 +945,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "pod",
         headerName: t("pod"),
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
         },
@@ -753,7 +953,7 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "fpod",
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
         },
@@ -766,10 +966,13 @@ const ProductManifest: React.FC = () => {
         headerName:
           t("cjModeCD") + (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: modeOptions,
         },
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cjModeCD")
+            ?.message || "",
         cellStyle: (params: any) =>
           params.data.isError && validationErrors.includes("cjModeCD")
             ? { border: "1px solid orange" }
@@ -786,7 +989,7 @@ const ProductManifest: React.FC = () => {
           t("dMethodCD") +
           (validationErrors.includes("dMethodCD") ? " ⚠️" : ""),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: methodOptions,
         },
@@ -796,6 +999,9 @@ const ProductManifest: React.FC = () => {
           );
           return found ? found.label : params.value;
         },
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "dMethodCD")
+            ?.message || "",
         cellStyle: (params: any) =>
           params.data.isError && validationErrors.includes("dMethodCD")
             ? { border: "1px solid orange" }
@@ -805,56 +1011,27 @@ const ProductManifest: React.FC = () => {
         field: "cusCD",
         headerName: t("CusID"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
-        // cellEditor: AntdSelectCellEditor, // Use the custom AntdSelectCellEditor
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: ownerOptions,
-          // onScroll: (() => {
-          //   // Use debounce to prevent multiple calls
-          //   let timer: NodeJS.Timeout | null = null;
-          //   let lastProcessedIndex = -1; // Track the last processed index
+          onScroll: (() => {
+            let timer: NodeJS.Timeout | null = null;
+            return (itemIndex: number) => {
+              if (
+                ownerOptions &&
+                itemIndex === ownerOptions.length - 9 &&
+                // itemIndex > lastProcessedIndex &&
+                !isLoadingMoreOwners
+              ) {
+                if (timer) clearTimeout(timer);
 
-          //   return (itemIndex: number) => {
-          //     // Only process if we're near the end and haven't processed this index range recently
-          //     if (
-          //       ownerOptions &&
-          //       itemIndex >= ownerOptions.length - 9 &&
-          //       itemIndex > lastProcessedIndex
-          //     ) {
-          //       console.log("Near end of data, current item index:", itemIndex);
-          //       lastProcessedIndex = itemIndex; // Update the last processed index
-
-          //       // Clear any existing timer
-          //       if (timer) clearTimeout(timer);
-
-          //       // Set a new timer for 1 second delay
-          //       timer = setTimeout(() => {
-          //         // Generate 3 fake items
-          //         const fakeItems = Array(3)
-          //           .fill(null)
-          //           .map((_, idx) => {
-          //             const randomId = Math.floor(Math.random() * 1000)
-          //               .toString()
-          //               .padStart(3, "0");
-          //             return {
-          //               label: `FAKE${randomId}:New Customer ${randomId}`,
-          //               value: `FAKE${randomId}`,
-          //             };
-          //           });
-
-          //         // Update the state with new items
-          //         setOwnerOptions((prevOptions) => [
-          //           ...prevOptions,
-          //           ...fakeItems,
-          //         ]);
-          //         console.log("Added 3 more fake customers after 1s delay");
-
-          //         // Allow processing again after adding data
-          //         timer = null;
-          //       }, 1000); // 1 second delay
-          //     }
-          //   };
-          // })(),
+                timer = setTimeout(() => {
+                  loadMoreOwners();
+                  timer = null;
+                }, 300);
+              }
+            };
+          })(),
         },
         valueFormatter: (params) => {
           const found = ownerOptions.find(
@@ -865,10 +1042,12 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "cargoTypeCD",
-        // headerClass: "header-with-asterisk",
-        headerName: t("cargoTypeCD"),
+        headerClass: "header-with-asterisk",
+        headerName:
+          t("cargoTypeCD") +
+          (validationErrors.includes("cargoTypeCD") ? " ⚠️" : ""),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cargoOptions,
         },
@@ -878,13 +1057,20 @@ const ProductManifest: React.FC = () => {
           );
           return found ? found.label : params.value;
         },
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cargoTypeCD")
+            ?.message || "",
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("cargoTypeCD")
+            ? { border: "1px solid orange" }
+            : null,
       },
       {
         field: "cmdCD",
         // headerClass: "header-with-asterisk",
         headerName: t("cmdCD"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: commodity,
           allowAddOption: true, // Cho phép thêm option mới
@@ -894,8 +1080,16 @@ const ProductManifest: React.FC = () => {
           },
         },
       },
-      { field: "class", headerName: t("class"), editable: true },
-      { field: "unno", headerName: t("unno"), editable: true },
+      {
+        field: "class",
+        headerName: t("class"),
+        editable: true,
+      },
+      {
+        field: "unno",
+        headerName: t("unno"),
+        editable: true,
+      },
       { field: "temperature", headerName: t("temperature"), editable: true },
       { field: "vent", headerName: t("vent"), editable: true },
       { field: "ventUnit", headerName: t("ventUnit"), editable: true },
@@ -904,7 +1098,7 @@ const ProductManifest: React.FC = () => {
         // headerClass: "header-with-asterisk",
         headerName: t("cntrClass"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cntrClassOptions,
         },
@@ -917,8 +1111,8 @@ const ProductManifest: React.FC = () => {
       },
       {
         field: "isLocal",
-        // headerClass: "header-with-asterisk",
-        cellEditor: SearchableSelectCellEditor,
+        headerClass: "header-with-asterisk",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: hangNoiNgoaiOptions,
         },
@@ -928,8 +1122,16 @@ const ProductManifest: React.FC = () => {
           );
           return found ? found.label : params.value;
         },
-        headerName: t("isLocal"),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "isLocal")
+            ?.message || "",
+        headerName:
+          t("isLocal") + (validationErrors.includes("isLocal") ? " ⚠️" : ""),
         editable: true,
+        cellStyle: (params: any) =>
+          params.data.isError && validationErrors.includes("isLocal")
+            ? { border: "1px solid orange" }
+            : null,
       },
       { field: "note", headerName: t("note"), editable: true },
       { field: "oogTop", headerName: t("oogTop"), editable: true },
@@ -942,7 +1144,7 @@ const ProductManifest: React.FC = () => {
       {
         field: "transistCD",
         headerClass: "header-with-asterisk",
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: transitMode,
         },
@@ -950,6 +1152,9 @@ const ProductManifest: React.FC = () => {
           const found = transitMode.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "transistCD")
+            ?.message || "",
         headerName:
           t("transistCD") +
           (validationErrors.includes("transistCD") ? " ⚠️" : ""),
@@ -964,7 +1169,7 @@ const ProductManifest: React.FC = () => {
         // headerClass: "header-with-asterisk",
         headerName: t("terminalCD"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: dmgOptions,
         },
@@ -993,6 +1198,9 @@ const ProductManifest: React.FC = () => {
       oprOptions,
       cntrClassOptions,
       rowOptions,
+      isLoadingMoreOwners,
+      loadMoreOwners,
+      validationErrorsFromRedux,
     ]
   );
   useEffect(() => {
@@ -1351,6 +1559,24 @@ const ProductManifest: React.FC = () => {
       });
     }
   );
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
   if (!isClient) {
     return null;
   }

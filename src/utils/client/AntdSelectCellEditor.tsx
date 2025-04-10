@@ -9,13 +9,18 @@ import React, {
 import { Select, Spin } from "antd";
 import { ICellEditorParams } from "@ag-grid-community/core";
 import type { SelectProps } from "antd";
+import useDebounce from "../../hook/useDebounce";
+import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 
 interface AntdSelectCellEditorProps extends ICellEditorParams {
-  values?: { label: string; value: string }[];
+  values?: { label: string; value: string }[] | string[];
   onValueChange?: (newValue: string, oldValue: string) => any;
   onScroll?: (itemIndex: number) => void;
   allowAddOption?: boolean;
-  openOutside?: boolean; // New prop to control dropdown opening
+  openOutside?: boolean; // Controls if dropdown opens automatically (default: false)
+}
+interface BoardCastChannelNew {
+  quickSearch: string; // Define the type of your bookingAssignItems here
 }
 
 const AntdSelectCellEditor = forwardRef(
@@ -23,13 +28,51 @@ const AntdSelectCellEditor = forwardRef(
     // Make sure to handle the case where props.value might be undefined
     const [value, setValue] = useState<string | undefined>(props.value);
     const [options, setOptions] = useState<SelectProps["options"]>([]);
+    const [originalOptions, setOriginalOptions] = useState<
+      SelectProps["options"]
+    >([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [isOpen, setIsOpen] = useState<boolean>(false);
+    const [searchInput, setSearchInput] = useState<string>("");
+    const debouncedSearchInput = useDebounce(searchInput, 500);
     const selectRef = useRef<any>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+    const boardCastChannelAssign =
+      useBroadcastChannel<BoardCastChannelNew>("quickSearch");
+
+    // Normalize string[] to {label, value}[] format
+    const normalizeOptions = (
+      values: { label: string; value: string }[] | string[] | undefined
+    ): { label: string; value: string }[] => {
+      if (!values || !Array.isArray(values)) return [];
+
+      return values.map((item) => {
+        if (typeof item === "string") {
+          return { label: item, value: item };
+        }
+        // Make sure we always return an object with label and value properties
+        if (item && typeof item === "object" && "value" in item) {
+          return {
+            label: item.label || String(item.value),
+            value: String(item.value),
+          };
+        }
+        // Fallback for unexpected item types
+        return { label: String(item), value: String(item) };
+      });
+    };
+
+    const handleSendMessageBoardCastNew = async (
+      quickSearch: BoardCastChannelNew
+    ) => {
+      boardCastChannelAssign.sendMessage(quickSearch);
+    };
 
     // Initialize options
     useEffect(() => {
-      setOptions(props.values || []);
+      const normalizedOptions = normalizeOptions(props.values);
+      setOptions(normalizedOptions);
+      setOriginalOptions(normalizedOptions);
     }, [props.values]);
 
     // Handle change event
@@ -51,24 +94,55 @@ const AntdSelectCellEditor = forwardRef(
 
     // Handle search filtering
     const handleSearch = (input: string) => {
-      if (!input) {
-        setOptions(props.values || []);
-        return;
-      }
-
+      setSearchInput(input);
       setLoading(true);
 
-      // Simulate async search with timeout
-      setTimeout(() => {
-        const filtered = (props.values || []).filter(
+      // If onScroll is not provided, we can filter locally
+      if (!props.onScroll && originalOptions) {
+        const filteredOptions = originalOptions.filter(
           (option) =>
-            option.label.toLowerCase().includes(input.toLowerCase()) ||
-            option.value.toLowerCase().includes(input.toLowerCase())
+            option?.label
+              ?.toString()
+              .toLowerCase()
+              .includes(input.toLowerCase()) ||
+            option?.value
+              ?.toString()
+              .toLowerCase()
+              .includes(input.toLowerCase())
         );
-        setOptions(filtered);
+        setOptions(filteredOptions);
         setLoading(false);
-      }, 300);
+      }
+
+      // Still broadcast the search term
+      handleSendMessageBoardCastNew({ quickSearch: input });
     };
+
+    // Process the search when debouncedSearchInput changes
+    useEffect(() => {
+      const processSearch = () => {
+        if (!searchInput) {
+          setOptions(normalizeOptions(props.values));
+          setLoading(false);
+          handleSendMessageBoardCastNew({ quickSearch: "" });
+          return;
+        }
+
+        // Only use the timeout for remote search
+        if (props.onScroll) {
+          // Simulate async search with timeout
+          setTimeout(() => {
+            setOptions(normalizeOptions(props.values));
+            setLoading(false);
+          }, 300);
+        }
+      };
+
+      // Only process search for remote filtering
+      if (props.onScroll) {
+        processSearch();
+      }
+    }, [debouncedSearchInput, props.values]);
 
     // Handle dropdown scroll
     const handlePopupScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -83,6 +157,11 @@ const AntdSelectCellEditor = forwardRef(
       props.onScroll(currentItemIndex);
     };
 
+    // Handle dropdown toggle
+    const handleDropdownVisibleChange = (open: boolean) => {
+      setIsOpen(open);
+    };
+
     // Calculate dropdown position to avoid being cut off
     const calculatePosition = () => {
       if (!containerRef.current) return {};
@@ -93,11 +172,11 @@ const AntdSelectCellEditor = forwardRef(
       const spaceAbove = rect.top;
 
       // Check if there's more space above than below
-      const placement =
+      const verticalPlacement =
         spaceBelow < 200 && spaceAbove > spaceBelow ? "top" : "bottom";
 
       return {
-        placement,
+        verticalPlacement,
       };
     };
 
@@ -117,12 +196,10 @@ const AntdSelectCellEditor = forwardRef(
         afterGuiAttached() {
           if (selectRef.current) {
             selectRef.current.focus();
-            // Open dropdown immediately if openOutside is true or not specified
-            if (props.openOutside !== false) {
+            // Only open dropdown immediately if openOutside is explicitly true
+            if (props.openOutside === true) {
               setTimeout(() => {
-                if (selectRef.current?.select) {
-                  selectRef.current.select.open = true;
-                }
+                setIsOpen(true);
               }, 10);
             }
           }
@@ -133,16 +210,14 @@ const AntdSelectCellEditor = forwardRef(
     // Focus the select when the editor is mounted
     useEffect(() => {
       window.setTimeout(() => {
-        selectRef.current?.focus();
+        // selectRef.current?.focus();
+        // Only open dropdown if openOutside is explicitly true
+        setIsOpen(props.openOutside === true);
       }, 10);
-    }, []);
+    }, [props.openOutside]);
 
     // Position dropdown based on available space
     const dropdownProps = calculatePosition();
-
-    // Determine if the dropdown should be open initially
-    // If openOutside is explicitly false, don't open automatically
-    const initiallyOpen = props.openOutside !== false;
 
     return (
       <div ref={containerRef} style={{ width: "100%", height: "100%" }}>
@@ -156,8 +231,8 @@ const AntdSelectCellEditor = forwardRef(
           onSearch={handleSearch}
           onChange={handleChange}
           notFoundContent={loading ? <Spin size="small" /> : null}
-          style={{ width: "100%" }}
-          options={options}
+          style={{ width: "100%", height: "100%" }}
+          options={options || []}
           onPopupScroll={handlePopupScroll}
           virtual
           listHeight={256}
@@ -165,11 +240,15 @@ const AntdSelectCellEditor = forwardRef(
           dropdownStyle={{ minWidth: "200px" }}
           dropdownAlign={{
             points:
-              dropdownProps.placement === "top" ? ["tc", "bc"] : ["bc", "tc"],
-            offset: [0, 4],
+              dropdownProps.verticalPlacement === "top"
+                ? ["tl", "bl"] // If top, align dropdown's top-left with input's bottom-left
+                : ["bl", "tl"], // If bottom, align dropdown's bottom-left with input's top-left
+            offset: [0, dropdownProps.verticalPlacement === "top" ? -4 : 4],
+            overflow: { adjustX: true, adjustY: true },
           }}
           getPopupContainer={() => document.body}
-          open={initiallyOpen}
+          open={isOpen}
+          onDropdownVisibleChange={handleDropdownVisibleChange}
         />
       </div>
     );

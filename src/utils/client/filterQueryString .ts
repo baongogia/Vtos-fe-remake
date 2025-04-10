@@ -32,12 +32,15 @@ export const filterQueryString = (
   const order: ISingleOrder[] = [];
 
   listFilter.forEach((itemFilter) => {
-    const filterItem: ISingleFilter<any> = {
-      field: itemFilter.key,
-      type: itemFilter.type,
-      value: itemFilter.value,
-    };
-    filter.push(filterItem);
+    // Skip 'limit' and 'offset' keys as filter items since they're handled separately
+    if (itemFilter.key !== "limit" && itemFilter.key !== "offset") {
+      const filterItem: ISingleFilter<any> = {
+        field: itemFilter.key,
+        type: itemFilter.type,
+        value: itemFilter.value,
+      };
+      filter.push(filterItem);
+    }
 
     // Chỉ thêm order nếu có dir
     if (itemFilter.dir) {
@@ -49,13 +52,26 @@ export const filterQueryString = (
     }
   });
 
+  // Kiểm tra xem trong filter đã có limit chưa
+  const limitFilter = listFilter.find((item) => item.key === "limit");
+  // Luôn đảm bảo có giá trị limit từ NEXT_PUBLIC_LIMIT_QUERY nếu không được truyền
+  const limitValue = limitFilter
+    ? parseInt(limitFilter.value, 10)
+    : process.env.NEXT_PUBLIC_LIMIT_QUERY
+    ? parseInt(process.env.NEXT_PUBLIC_LIMIT_QUERY, 10)
+    : 10;
+
+  // Kiểm tra xem trong filter đã có offset chưa
+  const offsetFilter = listFilter.find((item) => item.key === "offset");
+  const offsetValue = offsetFilter
+    ? parseInt(offsetFilter.value, 10)
+    : process.env.NEXT_PUBLIC_OFFSET_QUERY
+    ? parseInt(process.env.NEXT_PUBLIC_OFFSET_QUERY, 10)
+    : 0;
+
   return FilterBuilder.buildFilterQueryString({
-    // limit: process.env.NEXT_PUBLIC_LIMIT_QUERY
-    //   ? parseInt(process.env.NEXT_PUBLIC_LIMIT_QUERY, 10)
-    //   : 10, // Chuyển đổi sang number hoặc dùng giá trị mặc định
-    offset: process.env.NEXT_PUBLIC_OFFSET_QUERY
-      ? parseInt(process.env.NEXT_PUBLIC_OFFSET_QUERY, 10)
-      : 0, // Chuyển đổi sang number hoặc dùng giá trị mặc định
+    limit: limitValue,
+    offset: offsetValue,
     filter,
     order: [...order, ...orderFilter],
   });
