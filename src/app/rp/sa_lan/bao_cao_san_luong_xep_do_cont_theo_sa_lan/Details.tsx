@@ -4,11 +4,29 @@ import { getBaoCaoSanLuongXepDoContTheoSaLan } from "@/services/rp/api";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+
+interface SumCont {
+  sum20f: number;
+  sum20e: number;
+  sum40f: number;
+  sum40e: number;
+  sum45f: number;
+  sum45e: number;
+  sum20frf: number;
+  sum20erf: number;
+  sum40erf: number;
+  sum40frf: number;
+  totalContainers: number;
+  totalTeu: number;
+  totalWeight: number;
+}
+
 interface DetailsProps {
   filter: any;
   onSubmit: number;
+  setFullData: (data: SumCont) => void;
 }
-export default function Details({ filter, onSubmit }: DetailsProps) {
+export default function Details({ filter, onSubmit, setFullData }: DetailsProps) {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
   const columnDefs = [
     { headerName: t("containerNumber"), field: "containerNo" },
@@ -78,6 +96,7 @@ export default function Details({ filter, onSubmit }: DetailsProps) {
         );
         const allData = res.data.data;
         setRowData(allData);
+      setFullData(res.data.sumCont);
         toast.success("Load data success !");
       } catch (error: any) {
         toast.error(error.message);
@@ -97,10 +116,10 @@ export default function Details({ filter, onSubmit }: DetailsProps) {
         filter.fe,
         filter.terminalCode,
         filter.deliverType,
-        filter.shipKey,
+        filter.selectedShip,
         filter.rdOin,
-        filter.startDate,
-        filter.endDate,
+        filter.fromDate,
+        filter.toDate,
         ""
       );
     }

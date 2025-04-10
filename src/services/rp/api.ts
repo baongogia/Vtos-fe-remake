@@ -721,7 +721,7 @@ export const getBaoCaoSanLuongXepDoContTheoSaLanAll = (
   if (operationCode) {
     url += `&operationCode=${operationCode}`;
   }
-  if (cntrClassCd) {
+  if (cntrClassCd !== '*' && cntrClassCd) {
     url += `&cntrClassCd=${cntrClassCd}`;
   }
   if (cargoTypeName) {

@@ -480,10 +480,10 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
         filter.fe,
         filter.terminalCode,
         filter.deliverType,
-        filter.shipKey,
+        filter.selectedShip,
         filter.rdOin,
-        filter.startDate,
-        filter.endDate,
+        filter.fromDate,
+        filter.toDate,
         ""
       );
     }
