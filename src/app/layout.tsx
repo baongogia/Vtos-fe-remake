@@ -7,7 +7,7 @@ import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ReduxProvider } from "./StoreProvider";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import BubbleCursor from "@/components/BubbleCursor";
+// import BubbleCursor from "@/components/BubbleCursor";
 
 export default async function RootLayout({
   children,
@@ -28,7 +28,7 @@ export default async function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="light">
             <ReduxProvider>
               <AntdThemeProvider>
-                <BubbleCursor />
+                {/* <BubbleCursor /> */}
                 <AntdRegistry>{children}</AntdRegistry>
               </AntdThemeProvider>
               <ToastContainer/>

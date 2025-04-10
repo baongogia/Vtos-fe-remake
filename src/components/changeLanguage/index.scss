@@ -25,3 +25,15 @@
     }
   }
 }
+html.dark {
+  .custom-dropdown {
+    .ant-select-item-option {
+      color: #fff; // Màu chữ sáng cho các item
+
+      &:hover {
+        color: #fff; // Màu chữ khi hover
+        background-color: #444 !important; // Đổi màu nền khi hover
+      }
+    }
+  }
+}
