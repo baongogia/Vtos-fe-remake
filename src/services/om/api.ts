@@ -26,18 +26,18 @@ console.log(limit);
 //5.6 Lịch sử giám sát container lạnh
 export const getReeferMonitorDetail = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/reefer-monitor-detail?${queryString}`);
+  return api.get(`/v1/om/reefer-monitor-detail${queryString}`);
 };
 //cắm rút container lạnh
 export const getRefeerOnOff = (
-  searchFilter = [],
+  searchFilter: SearchFilter[] = [],
   cboClass?: string,
   chkStore?: boolean,
   fromDate?: string,
   toDate?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/plugin-out-cont?${queryString}&cboClass=${cboClass}`;
+  let url = `/v1/om/plugin-out-cont${queryString}&cboClass=${cboClass}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -66,7 +66,7 @@ export const deteleRefeerOnOff = (id: string) => {
 //PRI
 export const getPRI = (searchFilter: SearchFilter[] = [], contSize: string) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/pti-list-cntr?${queryString}&contSize=${contSize}`);
+  return api.get(`/v1/om/pti-list-cntr${queryString}&contSize=${contSize}`);
 };
 //PRIRF
 export const getPRIRF = (
@@ -76,7 +76,7 @@ export const getPRIRF = (
 ) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(
-    `/v1/om/pti-list-rf-cntr?${queryString}&plugCondition=${plugCondition}&contSize=${contSize}`
+    `/v1/om/pti-list-rf-cntr${queryString}&plugCondition=${plugCondition}&contSize=${contSize}`
   );
 };
 //5.7 Xác nhận số giờ sử dụng điện của container lạnh
@@ -87,7 +87,7 @@ export const getReportReeferConfirm = (
 ) => {
   const queryString = filterQueryString(searchFilter);
 
-  let url = `/v1/om/report-reefer-confirm?${queryString}`;
+  let url = `/v1/om/report-reefer-confirm${queryString}`;
   if (month !== undefined) {
     url += `&month=${month}`;
   }
@@ -101,7 +101,7 @@ export const getReportReeferConfirm = (
 //Operation Management - Giám sát cont lạnh - Thiết lập thời gian
 export const getRFConfig = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/rf-config?${queryString}`);
+  return api.get(`/v1/om/rf-config${queryString}`);
 };
 export const updateRFConfig = (id: string, data: dtoRFConfig) => {
   return api.put(`/v1/om/rf-config/${id}`, data);
@@ -109,7 +109,7 @@ export const updateRFConfig = (id: string, data: dtoRFConfig) => {
 //Giám giát container lạnh
 export const getReeferContMonitor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/reefer-cont-monitor?${queryString}`);
+  return api.get(`/v1/om/reefer-cont-monitor${queryString}`);
 };
 //5.9 Sản lượng cắm rút container lạnh
 export const getReportReeferInYard = (
@@ -121,7 +121,7 @@ export const getReportReeferInYard = (
 ) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(
-    `/v1/om/report-reefer-in-yard?${queryString}&fromDate=${fromDate}&toDate=${toDate}&plugType=${plugType}&cntrSize=${encodeURIComponent(
+    `/v1/om/report-reefer-in-yard${queryString}&fromDate=${fromDate}&toDate=${toDate}&plugType=${plugType}&cntrSize=${encodeURIComponent(
       JSON.stringify(cntrSize)
     )}`
   );
@@ -146,7 +146,7 @@ export const getReportStorageReefer = (
   cntrSize?: number
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/report-storage-reefer?${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  let url = `/v1/om/report-storage-reefer${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
   if (cntrSize !== undefined) {
     url += `&cntrSize=${cntrSize}`;
   }
@@ -156,7 +156,7 @@ export const getReportStorageReefer = (
 //Cập nhật thông tin VGM
 export const getVermassInfo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/vermass-info?${queryString}`);
+  return api.get(`/v1/category/vermass-info${queryString}`);
 };
 
 export const updateVermassInfo = (id: string, data: dtoVermassInfoCommand) => {
@@ -168,7 +168,7 @@ export const getVGMInforUpdate = (
   cntrNo?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/cap-nhat-thong-tin-vgm?${queryString}`;
+  let url = `/v1/om/cap-nhat-thong-tin-vgm${queryString}`;
   if (cntrNo !== undefined) {
     url += `&cntrNo=${cntrNo}`;
   }
@@ -187,7 +187,7 @@ export const getVGMQuery = (
   cntrNo?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/tra-cuu?${queryString}`;
+  let url = `/v1/om/tra-cuu${queryString}`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
@@ -207,9 +207,9 @@ export const updateListContainerExport2 = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/mnf-ld/${id}`, data);
 };
 //container quá cảnh
-export const getCntrThru = (searchFilter = []) => {
+export const getCntrThru = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-cntr-thru?${queryString}`);
+  return api.get(`/v1/om/all-cntr-thru${queryString}`);
 };
 
 export const addCntrThru = (data: dtoCntrThru) => {
@@ -239,7 +239,7 @@ export const getListContainerExport = (
   const oprCDParam = oprCD ? `&oprCD=${oprCD}` : "";
   const statusParam = status ? `&status=${status}` : "";
   return api.get(
-    `/v1/om/manifest-sbp?${queryString}${optionParam}${matchOptionParam}${shipKeyParam}${oprCDParam}${statusParam}`
+    `/v1/om/manifest-sbp${queryString}${optionParam}${matchOptionParam}${shipKeyParam}${oprCDParam}${statusParam}`
   );
 };
 export const addListContainerExport = (data: dtoMnfLd) => {
@@ -272,14 +272,14 @@ export const deleteListContainerExport = (id: string) => {
 };
 
 //Chọn tàu
-export const getVesselSchedule = (searchFilter = []) => {
+export const getVesselSchedule = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/vessel-schedule?${queryString}`);
+  return api.get(`/v1/om/vessel-schedule${queryString}`);
 };
 
-export const getProductManifest = (searchFilter = []) => {
+export const getProductManifest = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-mnf-ld?${queryString}`);
+  return api.get(`/v1/om/all-mnf-ld${queryString}`);
 };
 
 // Sơ đồ hầm hàng + ds container xuất tàu - Tab3
@@ -290,7 +290,7 @@ export const getCntrDetails = (
   contType?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/all-cntr-detail?${queryString}`;
+  let url = `/v1/om/all-cntr-detail${queryString}`;
   if (contSize !== undefined) {
     url += `&contSize=${contSize}`;
   }
@@ -323,17 +323,17 @@ export const deleteListCntrDetailsExport = (id: string) => {
   return api.delete(`/v1/om/cntr-detail/${id}`);
 };
 
-export const getModalVessel = (searchFilter = []) => {
+export const getModalVessel = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-vessel-schedule?${queryString}`);
+  return api.get(`/v1/om/all-vessel-schedule${queryString}`);
 };
 export const getModalVessel2 = (
-  searchFilter = [],
+  searchFilter: SearchFilter[] = [],
   isBeforeArrive: boolean,
   shipYear?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/list-vessel-selected?${queryString}`;
+  let url = `/v1/om/list-vessel-selected${queryString}`;
   if (isBeforeArrive !== undefined) {
     url += `&isBeforeArrive=${isBeforeArrive}`;
   }
@@ -347,8 +347,9 @@ export const getOneCntrDetails = (id: string) => {
 };
 
 //Block
-export const getBlock = () => {
-  return api.get(`/v1/category/block`);
+export const getBlock = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/block${queryString}`);
 };
 
 export const addBlock = (data: dtoBlock) => {
@@ -362,14 +363,16 @@ export const deteleBlock = (id: string) => {
   return api.delete(`/v1/category/block/${id}`);
 };
 
-export const getDistinctBlock = () => {
-  return api.get(`/v1/om/distinct-block`);
+export const getDistinctBlock = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/distinct-block${queryString}`);
 };
 
 //Area
-export const getArea = () => {
-  return api.get(`/v1/om/area`);
-}; 
+export const getArea = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/area${queryString}`);
+};
 
 export const addArea = (data: dtoArea) => {
   return api.post("/v1/om/area", data);
@@ -388,7 +391,7 @@ export const getTKHQ = (
   cntrProperty?: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/find-to-khai-hq?${queryString}`;
+  let url = `/v1/om/find-to-khai-hq${queryString}`;
   if (cntrSize !== undefined) {
     url += `&cntrSize=${JSON.stringify(cntrSize)}`;
   }
@@ -401,38 +404,38 @@ export const getTKHQ = (
 // Chọn cảng
 export const getPort = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/lane-wg?${queryString}`);
+  return api.get(`/v1/om/lane-wg${queryString}`);
 };
 
 export const getFpodPort = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/lane-fpod?${queryString}`);
+  return api.get(`/v1/om/lane-fpod${queryString}`);
 };
 
 export const getDtlPort = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/lane-dtl?${queryString}`);
+  return api.get(`/v1/om/lane-dtl${queryString}`);
 };
 // Chọn hãng khai thác
 export const getOperator = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/lane-opr?${queryString}`);
+  return api.get(`/v1/om/lane-opr${queryString}`);
 };
 
 // Chọn loại hàng
 export const getCargoTypes = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/cargo-type?${queryString}`);
+  return api.get(`/v1/category/cargo-type${queryString}`);
 };
 //Chuyển tàu nhanh
-export const getGateMonitor = (searchFilter = []) => {
+export const getGateMonitor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-quick-vessel?${queryString}`);
+  return api.get(`/v1/om/all-quick-vessel${queryString}`);
 };
 
-export const getGateMonitor2 = (searchFilter = []) => {
+export const getGateMonitor2 = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/quick-vessel?${queryString}`);
+  return api.get(`/v1/om/quick-vessel${queryString}`);
 };
 
 export const updateGateMonitor = (id: string, data: any) => {
@@ -444,7 +447,7 @@ export const getContShipside = (
   contSize?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/all-confirm-cont-shipside?${queryString}`;
+  let url = `/v1/om/all-confirm-cont-shipside${queryString}`;
   if (contSize !== undefined) {
     url += `&contSize=${contSize}`;
   }
@@ -461,7 +464,7 @@ export const getListContainerExport2 = (
   const statusParam = statusSelected ? `&statusSelected=${statusSelected}` : "";
   const contSizeParam = contSize ? `&contSize=${contSize}` : "";
   return api.get(
-    `/v1/om/all-mnf-ld?${queryString}${statusParam}${contSizeParam}`
+    `/v1/om/all-mnf-ld${queryString}${statusParam}${contSizeParam}`
   );
 };
 //ds container xuất tàu tab1,2 param
@@ -473,7 +476,7 @@ export const getListContainerExportParams = (
   cjMode?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/all-mnf-ld?${queryString}`;
+  let url = `/v1/om/all-mnf-ld${queryString}`;
   if (contType !== undefined) {
     url += `&contType=${contType}`;
   }
@@ -496,7 +499,7 @@ export const getListContainerExportParams2 = (
   shipKey?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/reserved?${queryString}`;
+  let url = `/v1/om/reserved${queryString}`;
   if (contType !== undefined) {
     url += `&contType=${contType}`;
   }
@@ -511,12 +514,12 @@ export const getListContainerExportParams2 = (
 
 export const getEmptyToExport = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/empty-to-export?${queryString}`);
+  return api.get(`/v1/om/empty-to-export${queryString}`);
 };
 // Lược khai hàng hoá '
 export const getLkhh = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/lkhh?${queryString}`);
+  return api.get(`/v1/om/lkhh${queryString}`);
 };
 // truy van danh sach container - filter
 export const getContainerListQueryParams = (
@@ -526,7 +529,7 @@ export const getContainerListQueryParams = (
 ) => {
   const queryString = filterQueryString(searchFilter);
 
-  let url = `/v1/om/all-cont-list?${queryString}`;
+  let url = `/v1/om/all-cont-list${queryString}`;
   if (localSztp !== undefined) {
     url += `&contSize=${localSztp}`;
   }
@@ -542,7 +545,7 @@ export const getReeferList = (
   huongCam?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/reefer-cont-list?${queryString}`;
+  let url = `/v1/om/reefer-cont-list${queryString}`;
   if (luuBai !== undefined) {
     url += `&luuBai=${luuBai}`;
   }
@@ -575,7 +578,7 @@ export const reconcileExport = (
   searchFilter: SearchFilter[] = []
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/reconcile-export?${queryString}`;
+  let url = `/v1/om/reconcile-export${queryString}`;
   if (shipKey !== undefined) {
     url += `&shipKey=${shipKey}`;
   }
@@ -596,8 +599,9 @@ export const getSeq = (shipCD: string, shipYear: string) => {
   return api.get(url);
 };
 // Mã tàu mới
-export const getArr = () => {
-  return api.get(`/v1/om/get-arrange-vessel-name`);
+export const getArr = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/get-arrange-vessel-name${queryString}`);
 };
 
 export const updateExpcancel = (id: string, data: any) => {
@@ -607,12 +611,13 @@ export const updateTKHQ = (id: string, data: any) => {
   return api.put(`/v1/om/find-to-khai-hq/${id}`, data);
 };
 
-export const getMNF = () => {
-  return api.get(`/v1/om/mnf-ld`);
-};
-export const getCntrDetailsMain = (searchFilter = []) => {
+export const getMNF = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/cntr-detail?${queryString}`);
+  return api.get(`/v1/om/mnf-ld${queryString}`);
+};
+export const getCntrDetailsMain = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/cntr-detail${queryString}`);
 };
 export const updateReconcileExport = (id: string, data: any) => {
   return api.put(`/v1/om/reconcile-export/${id}`, data);
@@ -621,11 +626,10 @@ export const updateReconcileExport = (id: string, data: any) => {
 // Vessel
 export const getVessel = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/vessel?${queryString}`);
+  return api.get(`/v1/om/vessel${queryString}`);
 };
 
 //Đối chiếu hàng nhập
 export const updateImportReconcile = (data: any) => {
   return api.put(`/v1/om/manifest-sbp`, data);
 };
-

@@ -1,45 +1,89 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// import { toast } from "react-toastify";
-
 import { toast } from "react-toastify";
+import { store } from "@/lib/store";
+import {
+  addError,
+  removeError,
+} from "@/lib/store/slices/validationErrorsSlice";
+
 export const validateField = (
   field: string,
   value: any,
-  // maxLength: number,
   required: boolean,
   cntrNo?: string | undefined,
   type: "string" | "number" | "boolean" = "string"
 ): boolean => {
-  if (required && (!value || value.trim() === "")) {
-    // toast.error(`${field} không được để trống `);
-    return false;
+  let isValid = true;
+  let errorMessage = "";
+  // The field name to use in redux store
+  const fieldName = cntrNo || field;
+
+  // Check for required fields
+  if (
+    required &&
+    (!value || (typeof value === "string" && value.trim() === ""))
+  ) {
+    errorMessage = `${field} không được để trống`;
+    isValid = false;
+
+    // Add error to Redux store
+    store.dispatch(
+      addError({
+        field: fieldName,
+        message: errorMessage,
+      })
+    );
   }
 
-  // if (value && value.length > maxLength) {
-  //   toast.error(
-  //     `${field} must be shorter than or equal to ${maxLength} characters`
-  //   );
-  //   return false;
-  // }
-  // Kiểm tra điều kiện cntrNo phải có 4 chữ cái và 7 số
+  // Validate container number format
+  const cntrNoRegex = /^[A-Za-z]{4}\d{7}$/; // 4 letters followed by 7 digits
+  if (cntrNo === "cntrNo" && value && !cntrNoRegex.test(value)) {
+    const formatErrorMsg = `${field} phải có định dạng 4 chữ cái và 7 số`;
+    isValid = false;
 
-  const cntrNoRegex = /^[A-Za-z]{4}\d{7}$/; // Biểu thức regex cho 4 chữ cái và 7 số
-  if (cntrNo === "cntrNo" && !cntrNoRegex.test(value)) {
-    toast.error(`${field} phải có định dạng 4 chữ cái và 7 số`);
-    return false;
+    // Add another error message for the same field
+    store.dispatch(
+      addError({
+        field: fieldName,
+        message: formatErrorMsg,
+      })
+    );
+
+    // Show toast for container number errors
+    toast.error(formatErrorMsg);
   }
 
+  // Validate data types
   if (type === "boolean" && typeof value !== "boolean") {
-    // toast.error(`${field} must be a boolean value`);
-    return false;
+    const typeErrorMsg = `${field} phải là giá trị boolean`;
+    isValid = false;
+
+    // Add error to Redux store
+    store.dispatch(
+      addError({
+        field: fieldName,
+        message: typeErrorMsg,
+      })
+    );
   }
 
   if (type === "number" && typeof value !== "number") {
-    // toast.error(
-    //   `${field} must be a number conforming to the specified constraints`
-    // );
-    return false;
+    const typeErrorMsg = `${field} phải là số`;
+    isValid = false;
+
+    // Add error to Redux store
+    store.dispatch(
+      addError({
+        field: fieldName,
+        message: typeErrorMsg,
+      })
+    );
   }
 
-  return true;
+  // If field is valid, remove all errors for this field
+  if (isValid) {
+    store.dispatch(removeError(fieldName));
+  }
+
+  return isValid;
 };

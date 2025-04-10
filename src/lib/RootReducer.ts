@@ -6,6 +6,8 @@ import authReducer from "./store/slices/loginSlice";
 import permissionsReducer from "./store/slices/permissions";
 import siderReducer from "./store/slices/breadcrumb";
 import shipReducer from "./store/slices/shipDataSlice";
+import messagesReducer from "./store/slices/messagesSlice";
+import validationErrorsReducer from "./store/slices/validationErrorsSlice";
 // import darkModeReducer from "./store/slices/darkModeSlice";
 
 const rootReducer = combineReducers({
@@ -16,6 +18,8 @@ const rootReducer = combineReducers({
   permissions: permissionsReducer,
   sider: siderReducer,
   ship: shipReducer,
+  messages: messagesReducer,
+  validationErrors: validationErrorsReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
