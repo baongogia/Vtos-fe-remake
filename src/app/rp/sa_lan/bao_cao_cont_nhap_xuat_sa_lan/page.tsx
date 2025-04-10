@@ -1,16 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import DeliveryMethodSelect from "@/components/basicUI/CapiSelect/DeliveryMethod";
+import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { gerReportContExImBarge } from "@/services/rp/api";
-import { Button, Col, DatePicker, Form, Row } from "antd";
-import { RangePickerProps } from "antd/es/date-picker";
-import { DatePickerProps } from "antd/lib";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoPrint } from "react-icons/io5";
 import { toast } from "react-toastify";
@@ -18,16 +25,18 @@ import { toast } from "react-toastify";
 function BargeImportExportContainerReport() {
   const t = useTranslations("BargeImportExportContainerReport");
   const [selectedMethod, setSelectedMethod] = useState<"IN" | "OUT">("IN");
-  const mes = useTranslations("HandleNotion");
+  const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
-  const onOk = (
-    value: DatePickerProps["value"] | RangePickerProps["value"]
-  ) => {
-    console.log("onOk: ", value);
-  };
+  const [isClient, setIsClient] = useState(false);
+  const gridRef = useRef<AgGridReact>(null);
+  const [fullData, setFullData] = useState<any>();
+
   // Api tra ve thieu hoac sai !?
   const columnDefs = [
-    { headerName: t("in"), field: "in" },
+    {
+      headerName: t("in"), field: "in", editable: true,
+      cellEditor: "agCheckboxCellEditor",
+    },
     { headerName: t("containerNumber"), field: "containerNo" },
     { headerName: t("operator"), field: "operationCode" },
     { headerName: t("size"), field: "localSizeType" },
@@ -45,8 +54,12 @@ function BargeImportExportContainerReport() {
     { headerName: t("status"), field: "cmStatus" },
     { headerName: t("yardLocation"), field: "yardPosition" },
     { headerName: t("berthPosition"), field: "cXTier" },
-    { headerName: t("entryDate"), field: "dateIn" },
-    { headerName: t("exitDate"), field: "dateOut" },
+    {
+      headerName: t("entryDate"), field: "dateIn",
+    },
+    {
+      headerName: t("exitDate"), field: "dateOut",
+    },
     { headerName: t("equipment"), field: "cMaLoaiPT1" },
     { headerName: t("plan"), field: "cjModeOutCD" },
     { headerName: t("ptGn"), field: "dMethodOutCD" },
@@ -58,68 +71,110 @@ function BargeImportExportContainerReport() {
     { headerName: t("transferPort"), field: "transitName" },
     { headerName: t("receivingPort"), field: "terminalCD" },
   ];
-  const [rowData, setRowData] = useState([]);
-  const fetchData = async (
-    shipKey?: string,
-    operationCode?: string,
-    dMethodOutCode?: string,
-    jobStatus?: string,
-    cargoType?: string,
-    cjModeCode?: string,
-    isLocal?: string,
-    cmStatus?: string,
-    fe?: string,
-    isoSt?: string,
-    equipment?: string
-  ) => {
-    if (!shipKey) {
-      toast.warning("Please select a ship !");
-      return;
-    }
-    try {
-      const res = await gerReportContExImBarge(
-        shipKey,
-        operationCode,
-        dMethodOutCode,
-        jobStatus,
-        cargoType,
-        cjModeCode,
-        isLocal,
-        cmStatus,
-        fe,
-        isoSt,
-        equipment
-      );
-      const allData = res.data.data;
-      setRowData(allData);
-      if (allData.length <= 0) {
-        toast.warning(mes("nofind"));
-      } else {
-        toast.success(mes("successs"));
+
+  const handleSelectedShip = (ship: any) => {
+    form.setFieldsValue({
+      shipKey: ship.shipKey,
+    });
+  };
+
+  const fetchData = useCallback(
+    async (
+      shipKey?: string,
+      operationCode?: string,
+      dMethodOutCode?: string,
+      jobStatus?: string,
+      cargoType?: string,
+      cjModeCode?: string,
+      isLocal?: string,
+      cmStatus?: string,
+      fe?: string,
+      isoSt?: string,
+      equipment?: string
+    ) => {
+      try {
+        const res = await gerReportContExImBarge(
+          shipKey || "",
+          operationCode || "",
+          dMethodOutCode || "",
+          jobStatus || "",
+          cargoType || "",
+          cjModeCode || "",
+          isLocal || "",
+          cmStatus || "",
+          fe || "",
+          isoSt || "",
+          equipment || ""
+        );
+        const allData = res.data.data;
+        setRowData(allData);
+        setFullData(res.data.sumCont);
+
+        if (allData.length === 0) {
+          toast.warning("Không có dữ liệu");
+        } else {
+          toast.success("Lấy dữ liệu thành công");
+        }
+      } catch (error: any) {
+        toast.error(error.response?.data || "Error fetching worker data");
       }
-    } catch (error: any) {
-      toast.error(error.response?.data || "Error fetching worker data");
-    }
-  };
-  const handleSelectedShip = (values: any) => {
-    form.setFieldsValue({ selectedShip: values.shipKey });
-  };
+    },
+    []
+  );
+
   const onFinish = (values: any) => {
-    console.log({ values });
+    const shipKey = values.shipKey;
     fetchData(
-      values.selectedShip,
-      values.operationCode,
-      values.dMethodOutCode,
-      values.jobStatus,
-      values.cargoType,
-      values.cjModeCode,
-      values.isLocal,
-      values.cmStatus,
-      values.fe,
-      values.isoSt,
-      values.equipment
+      shipKey || "",
+      values.operationCode || "",
+      values.dMethodOutCode || "",
+      values.jobStatus || "",
+      values.cargoType || "",
+      values.cjModeCode || "",
+      values.isLocal || "",
+      values.cmStatus || "",
+      values.fe || "",
+      values.isoSt || "",
+      values.equipment || ""
     );
   };
+
+  // const onCellValueChanged = useCallback(
+  //     async (event: CellValueChangedEvent) => {
+  //       const priority = event.data.priority; // Lấy id của dòng
+  //       const { newValue } = event;
+  //       const fieldName: any = event.colDef.field; // Tên trường
+  //       console.log("fieldName", fieldName);
+  //       console.log("newValue", newValue);
+  //       console.log("priority", priority);
+  //       console.log(" event", event.data);
+  //       //kiểm tra nếu priority = true thì tăng seq lên 1 lưu seq max  ví dụ trong mãng seq max đang là 3 thì phải thăng lên 4
+  //       setPriorityRowData((prev) =>
+  //         prev.map((item) => {
+  //           if (fieldName === "priority" && newValue === true) {
+  //             const maxSeq = Math.max(...prev.map((x) => x.seq));
+  //             return { ...item, seq: maxSeq + 1 };
+  //           }
+  //           return item;
+  //         })
+  //       );
+  //     },
+  //     []
+  //   );
+
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+    }
+  }, [t]);
+
+  useEffect(() => {
+    setIsClient(true); // Xác định client-side rendering
+  }, []);
+
+  if (!isClient) {
+    return null; // Tránh render trên server
+  }
 
   return (
     <LayoutContent
@@ -129,7 +184,7 @@ function BargeImportExportContainerReport() {
           <Row gutter={12}>
             {/* Selected ship */}
             <Col span={7}>
-              <Form.Item style={{ margin: 0 }} name="selectedShip">
+              <Form.Item style={{ margin: 0 }} name="shipKey">
                 <InputShip onSelectShip={handleSelectedShip} />
               </Form.Item>
             </Col>
@@ -195,14 +250,20 @@ function BargeImportExportContainerReport() {
             {/* Date range */}
             <Col span={6}>
               <Form.Item style={{ margin: 0 }} name="dateRange">
-                <DatePicker.RangePicker
-                  showTime={{ format: "HH:mm" }}
-                  format="YYYY-MM-DD HH:mm"
-                  onChange={(dateString) => {
-                    console.log("Formatted Selected Time: ", dateString);
+                <CRangePicker
+                  placeholder={[t("fromDate"), t("toDate")]}
+                  className="input-field"
+                  disabled
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      const fromDate = dates[0].toISOString();
+                      const toDate = dates[1].toISOString();
+                      form.setFieldsValue({
+                        fromDate,
+                        toDate,
+                      });
+                    }
                   }}
-                  onOk={onOk}
-                  style={{ width: "100%", height: "36px" }}
                 />
               </Form.Item>
             </Col>
@@ -270,7 +331,7 @@ function BargeImportExportContainerReport() {
           >
             <Col span={24}>
               <Form.Item style={{ margin: 0 }} name="operationCode">
-                <Cselect
+                <CoperatorSelect
                   style={{ width: "100%", height: 36 }}
                   label={t("operator")}
                 />
@@ -278,7 +339,7 @@ function BargeImportExportContainerReport() {
             </Col>
             <Col span={24}>
               <Form.Item style={{ margin: 0 }} name="dMethodOutCode">
-                <Cselect
+                <DeliveryMethodSelect
                   style={{ width: "100%", height: 36 }}
                   label={t("deliveryMethod")}
                 />
@@ -289,12 +350,26 @@ function BargeImportExportContainerReport() {
                 <Cselect
                   style={{ width: "100%", height: 36 }}
                   label={t("jobStatus")}
+                  options={[
+                    {
+                      value: null,
+                      label: "*",
+                    },
+                    {
+                      value: "0",
+                      label: "Chưa hoàn tất",
+                    },
+                    {
+                      value: "1",
+                      label: "Đã hoàn tất",
+                    },
+                  ]}
                 />
               </Form.Item>
             </Col>
             <Col span={24}>
               <Form.Item style={{ margin: 0 }} name="cargoType">
-                <Cselect
+                <CcargoTypeSelect
                   style={{ width: "100%", height: 36 }}
                   label={t("cargoType")}
                 />
@@ -302,7 +377,7 @@ function BargeImportExportContainerReport() {
             </Col>
             <Col span={24}>
               <Form.Item style={{ margin: 0 }} name="cjModeCode">
-                <Cselect
+                <CSolutionSelect
                   style={{ width: "100%", height: 36 }}
                   label={t("plan")}
                 />
@@ -310,7 +385,7 @@ function BargeImportExportContainerReport() {
             </Col>
             <Col span={24}>
               <Form.Item style={{ margin: 0 }} name="isLocal">
-                <Cselect
+                <CLFSelect
                   style={{ width: "100%", height: 36 }}
                   label={t("domesticOrForeign")}
                 />
@@ -321,12 +396,42 @@ function BargeImportExportContainerReport() {
                 <Cselect
                   style={{ width: "100%", height: 36 }}
                   label={t("status")}
+                  options={[
+                    {
+                      value: "Reserved",
+                      label: "Reserved",
+                    },
+                    {
+                      value: "Baplie Reserved",
+                      label: "Baplie Reserved",
+                    },
+                    {
+                      value: "Stacking",
+                      label: "Stacking",
+                    },
+                    {
+                      value: "Outgoing",
+                      label: "Outgoing",
+                    },
+                    {
+                      value: "Incoming",
+                      label: "Incoming",
+                    },
+                    {
+                      value: "Delivery",
+                      label: "Delivery",
+                    },
+                    {
+                      value: "Remashalling",
+                      label: "Remashalling",
+                    },
+                  ]}
                 />
               </Form.Item>
             </Col>
             <Col span={24}>
               <Form.Item style={{ margin: 0 }} name="fe">
-                <Cselect
+                <CFESelect
                   style={{ width: "100%", height: 36 }}
                   label={t("fe")}
                 />
@@ -337,12 +442,30 @@ function BargeImportExportContainerReport() {
                 <Cselect
                   style={{ width: "100%", height: 36 }}
                   label={t("size")}
+                  options={[
+                    {
+                      value: null,
+                      label: "*",
+                    },
+                    {
+                      value: "20",
+                      label: "20",
+                    },
+                    {
+                      value: "40",
+                      label: "40",
+                    },
+                    {
+                      value: "45",
+                      label: "45",
+                    },
+                  ]}
                 />
               </Form.Item>
             </Col>
             <Col span={24}>
               <Form.Item style={{ margin: 0 }} name="equipment">
-                <Cselect
+                <CEquipmentSelect
                   style={{ width: "100%", height: 36 }}
                   label={t("equipment")}
                 />
@@ -358,46 +481,156 @@ function BargeImportExportContainerReport() {
             columnDefs={columnDefs}
             maxRowsVisible={8}
             columnFlex={0}
-            gridRef={React.createRef()}
+            gridRef={gridRef}
+            // onCellValueChanged={onCellValueChanged}
           />
         </>
       }
       content4={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 F: 0</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 F: 0</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: 4</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 E: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 E: 1</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 E: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: 4</p>
-          </Col>
-          <Col
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+          className=""
+        >
+          <div
             style={{
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "space-between",
+              gap: "16px",
+            }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20f" initialValue={0} noStyle>
+                      <span>{fullData?.sum20f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>20E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum20e" initialValue={0} noStyle>
+                      <span>{fullData?.sum20e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40f" initialValue={0} noStyle>
+                      <span>{fullData?.sum40f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>40E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum40e" initialValue={0} noStyle>
+                      <span>{fullData?.sum40e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45F:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45f" initialValue={0} noStyle>
+                      <span>{fullData?.sum45f ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>45E:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="sum45e" initialValue={0} noStyle>
+                      <span>{fullData?.sum45e ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "16px",
+              }}>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalContainers")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalContainers" initialValue={0} noStyle>
+                      <span>{fullData?.totalContainers ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <span><b>{t("totalTEU")}:</b></span>
+                <span>
+                  <b>
+                    <Form.Item name="totalTeu" initialValue={0} noStyle>
+                      <span>{fullData?.totalTeu ?? 1}</span>
+                    </Form.Item>
+                  </b>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: "2px",
             }}
-            span={24}
+            className=""
           >
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 88,0</p>
-          </Col>
-        </Row>
+            <div style={{ display: "flex", gap: "12px" }}>
+              <span><b>{t("totalWeight")}:</b></span>
+              <span>
+                <b>
+                  <Form.Item name="totalWeight" initialValue={0} noStyle>
+                    <span>{fullData?.totalWeight ?? 1}</span>
+                  </Form.Item>
+                </b>
+              </span>
+            </div>
+          </div>
+        </div>
       }
     />
   );

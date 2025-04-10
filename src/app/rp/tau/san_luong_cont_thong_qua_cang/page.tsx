@@ -162,9 +162,9 @@ function ContainerThroughputReportPort() {
                       style={{ width: "100%", height: "36px" }}
                       label={t("plugDirection")} //Nội/ Ngoại
                       options={[
-                        { value: null, label: "Chọn tất cả" },
-                        { value: 1, label: "Hướng Nội" },
-                        { value: 2, label: "Hướng Ngoại" },
+                        { value: null, label: "*" },
+                        { value: "L", label: "Hướng Nội" },
+                        { value: "F", label: "Hướng Ngoại" },
                       ]}
                     />
                   </Form.Item>

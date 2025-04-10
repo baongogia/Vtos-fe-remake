@@ -832,7 +832,7 @@ export const gerReportContExImBarge = (
 ) => {
   let url = `/v1/report/bao-cao-container-nhap-xuat-sa-lan?`;
   if (shipKey) {
-    url += `&shipKey=${shipKey}`;
+    url += `shipKey=${shipKey}`;
   }
   if (operationCode) {
     url += `&operationCode=${operationCode}`;
