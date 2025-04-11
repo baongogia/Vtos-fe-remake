@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Form, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Form, Button, Row, Col } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -14,6 +14,8 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import moment from "moment";
+import { getQuayJobHis } from "@/services/his/api";
+import { toast } from "react-toastify";
 
 // Định nghĩa interface CraneWork
 export interface CraneWork {
@@ -57,43 +59,7 @@ const CraneWork: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<CraneWork[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      ctnNo: `CTN${index + 1}`, // Số ctn
-      screen: `Screen ${index + 1}`, // Màn hình
-      updateAt: new Date().toISOString(), // Ngày cập nhật
-      changeBy: `User ${index + 1}`, // Thay đổi bởi
-      operation: `Operation ${index + 1}`, // Thao tác
-      ship: `Ship ${index + 1}`, // Tàu
-      year: 2023 + (index % 3), // Năm
-      voy: `Voy${index + 1}`, // Chuyến
-      imVoy: `IM-Voy${index + 1}`, // Chuyến nhập
-      exVoy: `EX-Voy${index + 1}`, // Chuyến xuất
-      direction: `Direction ${index + 1}`, // Hướng
-      shipPosition: `Position ${index + 1}`, // Vị trí tàu
-      fullEmpty: index % 2 === 0 ? "Full" : "Empty", // F/E
-      loadingPort: `Port ${index + 1}`, // Cảng xếp
-      dischargePort: `Discharge ${index + 1}`, // Cảng dỡ
-      destinationPort: `Destination ${index + 1}`, // Cảng đích
-      sizeIso: 20 + (index % 2) * 20, // Kích thước ISO
-      operator: `Operator ${index + 1}`, // Hãng khai thác
-      workType: `WorkType ${index + 1}`, // Loại công việc
-      workStatus: index % 2 === 0 ? "In Progress" : "Completed", // Tình trạng công việc
-      startDate: new Date().toISOString(), // Ngày bắt đầu
-      completionDate: index % 2 === 0 ? "" : new Date().toISOString(), // Ngày hoàn tất
-      equipment: `Equipment ${index + 1}`, // Thiết bị
-      tractorTruckTitle: `Truck ${index + 1}`, // Xe đầu kéo
-      note: `Note ${index + 1}`, // Ghi chú
-      solution: `Solution ${index + 1}`, // Phương án
-      exportSolution: `Export Solution ${index + 1}`, // Phương án ra
-      sealNumber: `SealNo${index + 1}`, // Số niêm chì
-      sealNumber1: `SealNo1-${index + 1}`, // Số niêm chì 1
-      sealNumber2: `SealNo2-${index + 1}`, // Số niêm chì 2
-      transferPort: `TransferPort ${index + 1}`, // Cảng chuyển
-      ctnCondition: index % 2 === 0 ? "Good" : "Damaged", // Điều kiện container
-      weight: `${500 + index * 100} KG`, // Trọng lượng
-    }))
-  );
+  const [rowData, setRowData] = useState<CraneWork[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
@@ -167,6 +133,40 @@ const CraneWork: React.FC = () => {
     { field: "weight", headerName: t("weight"), editable: false },
   ]);
 
+  const handleSelectedShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  const fetchData = async (
+    cntrNo?: string,
+    shipKey?: string,
+    fromDate?: string,
+    toDate?: string
+  ) => {
+    try {
+      const res = await getQuayJobHis(cntrNo, shipKey, fromDate, toDate);
+      const data = res.data.data;
+      setRowData(data);
+      if (data.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const { shipKey, cntrNo, DateRange } = values;
+    if (values.DateRange) {
+      const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+      const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
+      fetchData(cntrNo, shipKey, fromDate, toDate);
+    } else {
+      fetchData(cntrNo, shipKey);
+    }
+  };
   // Remove horizontal scrollbar
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -191,51 +191,48 @@ const CraneWork: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <>
-            <Form form={form} layout="vertical">
-              <div className="filter-container">
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="vslVoy">
-                    <InputShip />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="filterDateRange">
-                    <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
-                      className="input-field"
-                    />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="cntrNo">
-                    <CInputLabel label={t("ctnNo")} />
-                  </Form.Item>
-                </div>
-                <div style={{ display: "flex", justifyContent: "end" }}>
-                  <Form.Item name="block">
-                    <Button
-                      className="btn-query"
-                      htmlType="submit"
-                      type="default"
-                      style={{
-                        padding: "12px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        width: "100%",
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} />
-                      {t("query")}
-                    </Button>
-                  </Form.Item>
-                </div>
-              </div>
-            </Form>
-          </>
+          <Form onFinish={onFinish} form={form} layout="vertical">
+            <Row gutter={12}>
+              <Col span={8}>
+                <Form.Item name="shipKey">
+                  <InputShip onSelectShip={handleSelectedShip} />
+                </Form.Item>
+              </Col>
+              <Col span={7}>
+                <Form.Item name="cntrNo">
+                  <CInputLabel label={t("ctnNo")} />
+                </Form.Item>
+              </Col>
+              <Col span={7}>
+                <Form.Item name="DateRange">
+                  <CRangePicker
+                    placeholder={[t("fromDate"), t("toDate")]}
+                    style={{ width: "100%", height: 36 }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={2}>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  type="default"
+                  style={{
+                    padding: "12px",
+                    height: "36px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    width: "100%",
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} />
+                  {t("query")}
+                </Button>
+              </Col>
+            </Row>
+          </Form>
         }
         content2={
           <>

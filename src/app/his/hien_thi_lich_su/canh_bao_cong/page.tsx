@@ -13,6 +13,8 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import moment from "moment";
+import { toast } from "react-toastify";
+import { getHoldContainer } from "@/services/his/api";
 
 // Định nghĩa interface ContainerWarning
 export interface ContainerWarning {
@@ -31,22 +33,11 @@ const ContainerWarning: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<ContainerWarning[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      ctnNo: `CTN${index + 1}`, // Số container
-      operation: `Operation ${index + 1}`, // Thao tác
-      changeDate: new Date().toISOString(), // Ngày thay đổi
-      changedBy: `User ${index + 1}`, // Người thay đổi
-      operator: `Operator ${index + 1}`, // Hãng khai thác
-      fullEmpty: `F/E ${index + 1}`, // F/E
-      expirationDate: new Date().toISOString(), // Ngày hết hiệu lực
-      warningContent: `Warning content ${index + 1}`, // Nội dung cảnh cáo
-    }))
-  );
+  const [rowData, setRowData] = useState<ContainerWarning[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
-    { field: "operation", headerName: t("operation"), editable: false },
+    { field: "cntrNo", headerName: t("ctnNo"), editable: false },
+    { field: "holdReason", headerName: t("operation"), editable: false },
     {
       field: "changeDate",
       headerName: t("changeDate"),
@@ -57,10 +48,10 @@ const ContainerWarning: React.FC = () => {
       },
     },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
-    { field: "operator", headerName: t("operator"), editable: false },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
+    { field: "oprID", headerName: t("operator"), editable: false },
+    { field: "status", headerName: t("fullEmpty"), editable: false },
     {
-      field: "expirationDate",
+      field: "expDate",
       headerName: t("expirationDate"),
       editable: false,
       valueFormatter: (params) => {
@@ -69,11 +60,31 @@ const ContainerWarning: React.FC = () => {
       },
     },
     {
-      field: "warningContent",
+      field: "code",
       headerName: t("warningContent"),
       editable: false,
     },
   ]);
+
+  const fetchData = async (cntrNo?: string, opr_id?: string) => {
+    try {
+      const res = await getHoldContainer(cntrNo, opr_id);
+      const data = res.data;
+      setRowData(data);
+      if (data.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const { cntrNo, opr_id } = values;
+    fetchData(cntrNo, opr_id);
+  };
 
   // Remove horizontal scrollbar
   useEffect(() => {
@@ -99,47 +110,45 @@ const ContainerWarning: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <>
-            <Form form={form} layout="vertical">
-              <div className="filter-container">
-                <div style={{ width: "46%" }}>
-                  <Form.Item name="cntrNo">
-                    <CInputLabel label={t("ctnNo")} />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "46%" }}>
-                  <Form.Item name="filterDateRange">
-                    <CoperatorSelect
-                      isAll
-                      placeholder={t("operator")}
-                      style={{ width: "100%", height: "36px" }}
-                    />
-                  </Form.Item>
-                </div>
-                <div style={{ display: "flex", justifyContent: "end" }}>
-                  <Form.Item name="block">
-                    <Button
-                      className="btn-query"
-                      htmlType="submit"
-                      type="default"
-                      style={{
-                        padding: "12px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        width: "100%",
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} />
-                      {t("query")}
-                    </Button>
-                  </Form.Item>
-                </div>
+          <Form onFinish={onFinish} form={form} layout="vertical">
+            <div className="filter-container">
+              <div style={{ width: "46%" }}>
+                <Form.Item name="cntrNo">
+                  <CInputLabel label={t("ctnNo")} />
+                </Form.Item>
               </div>
-            </Form>
-          </>
+              <div style={{ width: "46%" }}>
+                <Form.Item name="opr_id">
+                  <CoperatorSelect
+                    isAll
+                    placeholder={t("operator")}
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Form.Item>
+              </div>
+              <div style={{ display: "flex", justifyContent: "end" }}>
+                <Form.Item name="block">
+                  <Button
+                    className="btn-query"
+                    htmlType="submit"
+                    type="default"
+                    style={{
+                      padding: "12px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      width: "100%",
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} />
+                    {t("query")}
+                  </Button>
+                </Form.Item>
+              </div>
+            </div>
+          </Form>
         }
         content2={
           <>

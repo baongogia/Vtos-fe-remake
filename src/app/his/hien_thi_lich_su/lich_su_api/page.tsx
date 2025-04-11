@@ -178,9 +178,8 @@ const ApiHistory: React.FC = () => {
   return (
     <div className="apiHistory-container">
       <LayoutContent
-        layoutType={3}
-        content1={null}
-        content2={
+        layoutType={1}
+        content1={
           <>
             <div
               style={{

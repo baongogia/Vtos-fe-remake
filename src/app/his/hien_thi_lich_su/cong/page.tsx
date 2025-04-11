@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Form, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Form, Button, Row, Col } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -14,6 +14,8 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import moment from "moment";
+import { toast } from "react-toastify";
+import { getHisCont } from "@/services/his/api";
 
 // Định nghĩa interface Container
 export interface Container {
@@ -73,67 +75,11 @@ export interface Container {
 }
 
 const Container: React.FC = () => {
-  const t = useTranslations("Container"); // Use translations for ContainerStatus
+  const t = useTranslations("Container");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<Container[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      ctnNo: `CTN${index + 1}`, // Số container
-      changedAt: `Location ${index + 1}`, // Thay đổi tại
-      changeDate: new Date().toISOString(), // Ngày thay đổi
-      changedBy: `User ${index + 1}`, // Người thay đổi
-      operation: "Operation Example", // Thao tác
-      operator: "Operator Example", // Hãng khai thác
-      direction: index % 2 === 0 ? "Import" : "Export", // Hướng
-      size: index % 3 === 0 ? 20 : 40, // Kích thước
-      sizeIso: 22, // Kích thước ISO
-      fullEmpty: index % 2 === 0 ? "Full" : "Empty", // F/E
-      ctnStatus: "Available", // Trạng thái container
-      shipYearVoy: `DH/2023/${String(index + 1).padStart(4, "0")}`, // Tàu/Năm/Chuyến
-      tripNX: `Trip ${index + 1}`, // Chuyến NX
-      enteredYardDate: new Date(), // Ngày vào bãi
-      exitedYardDate: new Date(), // Ngày ra bãi
-      exportSolution: "Solution Example", // Phương án xuất
-      exportMethod: "By Ship", // Phương thức ra
-      bookingNo: `BK${String(index + 1).padStart(4, "0")}`, // Số booking
-      commandNo: `CMD${String(index + 1).padStart(4, "0")}`, // Số lệnh
-      cargoWeight: `${1000 + index * 100} KG`, // Trọng lượng hàng
-      vgm: true, // Xác nhận VGM
-      weightGroup: "Light", // Nhóm trọng lượng
-      yardPosition: `Yard ${index + 1}`, // Vị trí bãi
-      shipPosition: `Position ${index + 1}`, // Vị trí tàu
-      sealNumber: `SN${index + 1}`, // Số niêm chì
-      sealNumber1: `SN1${index + 1}`, // Số niêm chì 1
-      loadingPort: "Port A", // Cảng xếp
-      dischargePort: "Port B", // Cảng dỡ
-      destinationPort: "Port C", // Cảng đích
-      solution: "Solution 1", // Phương án
-      deliverySolution: "Delivery Plan", // Phương án giao nhận
-      cargoOwner: "Owner Name", // Chủ hàng
-      cargoType: "Type A", // Loại hàng
-      cargo: "Goods A", // Hàng hóa
-      class: "Class 1", // Lớp
-      unNo: "UN1234", // UNNO
-      temperature: "20°C", // Nhiệt độ
-      domesticOrForeign: index % 2 === 0 ? "Domestic" : "Foreign", // Hàng nội/ngoại
-      note: "General note", // Ghi chú
-      internalNote: "Internal note", // Ghi chú nội bộ
-      oogTop: "0", // OOG Trên
-      oogLeft: "0", // OOG Trái
-      oogRight: "0", // OOG Phải
-      oogBack: "0", // OOG Sau
-      oogFront: "0", // OOG Trước
-      paymentTerms: "Payment on Delivery", // Điều khoản thanh toán
-      stt: "1", // STT
-      transit: "In Transit", // Vận chuyển
-      tlhq: "HQ1234", // TLHQ
-      hold: "No", // Giữ
-      shellStatus: "Good", // Tình trạng vỏ
-      loadUnloadGuide: "Follow Plan", // Hướng dẫn xếp dỡ
-      declaration: "Dec1234", // Tờ khai
-    }))
-  );
+  const [rowData, setRowData] = useState<Container[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
@@ -235,6 +181,35 @@ const Container: React.FC = () => {
     { field: "declaration", headerName: t("declaration"), editable: false },
   ]);
 
+  const handleSelectedShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  const fetchData = async (cntrNo?: string, shipKey?: string) => {
+    try {
+      const res = await getHisCont(cntrNo, shipKey);
+      const data = res.data.data;
+      setRowData(data);
+      if (data.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const { shipKey, cntrNo, DateRange } = values;
+    if (values.DateRange) {
+      const fromDate = DateRange[0] ? moment(DateRange[0]).toISOString() : "";
+      const toDate = DateRange[1] ? moment(DateRange[1]).toISOString() : "";
+      console.log(fromDate, toDate);
+    }
+    fetchData(cntrNo, shipKey);
+  };
+
   // Remove horizontal scrollbar
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -259,51 +234,53 @@ const Container: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <>
-            <Form form={form} layout="vertical">
-              <div className="filter-container">
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="vslVoy">
-                    <InputShip />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="filterDateRange">
-                    <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
-                      className="input-field"
-                    />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="cntrNo">
-                    <CInputLabel label={t("ctnNo")} />
-                  </Form.Item>
-                </div>
-                <div style={{ display: "flex", justifyContent: "end" }}>
-                  <Form.Item name="block">
-                    <Button
-                      className="btn-query"
-                      htmlType="submit"
-                      type="default"
-                      style={{
-                        padding: "12px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        width: "100%",
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} />
-                      {t("query")}
-                    </Button>
-                  </Form.Item>
-                </div>
-              </div>
-            </Form>
-          </>
+          <Form
+            onFinish={onFinish}
+            onFinishFailed={(e) => console.log("Form Failed", e)}
+            form={form}
+            layout="vertical"
+          >
+            <Row gutter={12}>
+              <Col span={8}>
+                <Form.Item name="shipKey">
+                  <InputShip onSelectShip={handleSelectedShip} />
+                </Form.Item>
+              </Col>
+              <Col span={7}>
+                <Form.Item name="cntrNo">
+                  <CInputLabel label={t("ctnNo")} />
+                </Form.Item>
+              </Col>
+              <Col span={7}>
+                <Form.Item name="DateRange">
+                  <CRangePicker
+                    placeholder={[t("fromDate"), t("toDate")]}
+                    style={{ width: "100%", height: 36 }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={2}>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  type="default"
+                  style={{
+                    padding: "12px",
+                    height: "36px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    width: "100%",
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} />
+                  {t("query")}
+                </Button>
+              </Col>
+            </Row>
+          </Form>
         }
         content2={
           <>
@@ -319,10 +296,8 @@ const Container: React.FC = () => {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-              // columnFlex={1}
             />
           </>
         }
