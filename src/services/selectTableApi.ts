@@ -23,17 +23,6 @@ export const getOPR = (searchFilter: SearchFilter[] = []) => {
 
   return api.get(`/v1/category/customer${queryString}`);
 };
-export const getDropdownShipper = (
-  searchFilter: SearchFilter[] = [],
-  quickSearch?: string
-) => {
-  const queryString = filterQueryString(searchFilter);
-
-  // Use the quickSearch parameter if provided, otherwise use empty string
-  const searchParam = quickSearch ? `&quickSearch=${quickSearch}` : "";
-
-  return api.get(`/v1/om/dropdown-shipper${queryString}${searchParam}`);
-};
 
 //Hãng khai thác by ShipKey
 export const getOPRByShipKey = (
@@ -109,6 +98,7 @@ export const getFPODTable = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/fpod${queryString}`);
 };
+
 //Loại hàng hóa
 export const getCargoTypeTable = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -249,4 +239,69 @@ export const getLane = (searchFilter: SearchFilter[] = []) => {
 export const getAreaInfor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/distinct-area${queryString}`);
+};
+
+//New slectTable
+
+//Chủ hàng
+export const getDropdownShipper = (
+  searchFilter: SearchFilter[] = [],
+  quickSearch?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+
+  // Use the quickSearch parameter if provided, otherwise use empty string
+  const searchParam = quickSearch ? `&quickSearch=${quickSearch}` : "";
+
+  return api.get(`/v1/om/dropdown-shipper${queryString}${searchParam}`);
+};
+
+//Hãng khai thác by ShipKey Mới có điều kiệu laneID
+export const getOPRShipKey = (
+  shipKey: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/dropdown-opr${queryString}&shipKey=${shipKey}`);
+};
+
+//Cáng xếp ,cảng dỡ, cảng đích by shipKey
+export const getPORTTableByShipKey = (
+  shipKey: string,
+  port: string, //POD, POL, FPOD
+  laneType: string, // 1:laneType (Lược khai hàng hóa) 2: laneType (Sơ đồ hầm hàng)
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/om/dropdown-port${queryString}&shipKey=${shipKey}&case=${port}&laneType=${laneType}`
+  );
+};
+
+//Cảng giao nhận mới
+export const getTerminal = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/dropdown-terminal${queryString}`);
+};
+//Quá cảnh ===> Cảng chuyển
+export const getTransitModeN = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/dropdown-transit${queryString}`);
+};
+
+//Hàng Hóa
+export const getCMDNew = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/dropdown-commodity${queryString}`);
+};
+//Phương thức giao nhận mới
+export const getDeliveryMethodNew = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/dropdown-delivery-method${queryString}`);
+};
+
+//Loại hàng hóa new
+export const getCargoTypeTableNew = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/dropdown-cargo-type${queryString}`);
 };

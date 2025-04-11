@@ -18,6 +18,7 @@ interface AntdSelectCellEditorProps extends ICellEditorParams {
   onScroll?: (itemIndex: number) => void;
   allowAddOption?: boolean;
   openOutside?: boolean; // Controls if dropdown opens automatically (default: false)
+  isLoading?: boolean; // Added isLoading prop to control loading state
 }
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -31,7 +32,8 @@ const AntdSelectCellEditor = forwardRef(
     const [originalOptions, setOriginalOptions] = useState<
       SelectProps["options"]
     >([]);
-    const [loading, setLoading] = useState<boolean>(false);
+    // Use external loading state if provided
+    const [loading, setLoading] = useState<boolean>(props.isLoading || false);
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [searchInput, setSearchInput] = useState<string>("");
     const debouncedSearchInput = useDebounce(searchInput, 500);
@@ -75,6 +77,13 @@ const AntdSelectCellEditor = forwardRef(
       setOriginalOptions(normalizedOptions);
     }, [props.values]);
 
+    // Update loading state when props.isLoading changes
+    useEffect(() => {
+      if (props.isLoading !== undefined) {
+        setLoading(props.isLoading);
+      }
+    }, [props.isLoading]);
+
     // Handle change event
     const handleChange = (newValue: string) => {
       setValue(newValue);
@@ -110,6 +119,22 @@ const AntdSelectCellEditor = forwardRef(
               .toLowerCase()
               .includes(input.toLowerCase())
         );
+
+        // Check if we need to add the input as a new option
+        if (props.allowAddOption && input.trim() !== "") {
+          // Check if the exact input already exists in original options
+          const inputExists = originalOptions.some(
+            (option) =>
+              option?.value?.toString().toLowerCase() === input.toLowerCase() ||
+              option?.label?.toString().toLowerCase() === input.toLowerCase()
+          );
+
+          // If input doesn't exist, add it as a new option
+          if (!inputExists) {
+            filteredOptions.unshift({ label: input, value: input });
+          }
+        }
+
         setOptions(filteredOptions);
         setLoading(false);
       }
@@ -230,7 +255,7 @@ const AntdSelectCellEditor = forwardRef(
           filterOption={false}
           onSearch={handleSearch}
           onChange={handleChange}
-          notFoundContent={loading ? <Spin size="small" /> : null}
+          notFoundContent={loading ? <Spin size="small" /> : "Không có dữ liệu"}
           style={{ width: "100%", height: "100%" }}
           options={options || []}
           onPopupScroll={handlePopupScroll}
@@ -249,6 +274,7 @@ const AntdSelectCellEditor = forwardRef(
           getPopupContainer={() => document.body}
           open={isOpen}
           onDropdownVisibleChange={handleDropdownVisibleChange}
+          loading={loading} // Pass loading state to Select component
         />
       </div>
     );
