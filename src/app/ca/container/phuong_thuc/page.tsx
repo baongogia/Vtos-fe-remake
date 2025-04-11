@@ -20,6 +20,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const Method = () => {
   const t = useTranslations("Method");
@@ -37,6 +39,7 @@ const Method = () => {
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
 
   const [rowSelected, setRowSelected] = useState<number>(0);
 
@@ -87,11 +90,13 @@ const Method = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("serviceCode"), data.dMethodCD, true)) {
+      if (!validateField(t("transportationCode"), data.dMethodCD, true, "dMethodCD")) {
         newErrors.push("dMethodCD");
         isValid = false;
       }
-      if (!validateField(t("serviceName"), data.dMethodName, true)) {
+      if (
+        !validateField(t("transportationName"), data.dMethodName, true, "dMethodName")
+      ) {
         newErrors.push("dMethodName");
         isValid = false;
       }
@@ -193,6 +198,10 @@ const Method = () => {
           t("transportationCode") +
           (validationErrors.includes("dMethodCD") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "dMethodCD")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -215,6 +224,9 @@ const Method = () => {
         headerName:
           t("transportationName") +
           (validationErrors.includes("dMethodName") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "dMethodName")
+            ?.message || "",
         editable: true,
         cellStyle: (params) => {
           return duplicateNames.includes(params.value)
@@ -223,8 +235,33 @@ const Method = () => {
         },
       },
     ],
-    [t, duplicateCusIDs, validationErrors, duplicateNames]
+    [
+      t,
+      duplicateCusIDs,
+      validationErrors,
+      duplicateNames,
+      validationErrorsFromRedux,
+    ]
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {

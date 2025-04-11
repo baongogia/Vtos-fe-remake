@@ -26,6 +26,8 @@ import React, {
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const WorkerTeam: React.FC = () => {
   const t = useTranslations("WorkerTeam");
@@ -38,6 +40,7 @@ const WorkerTeam: React.FC = () => {
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [editedRows, setEditedRows] = useState<dtoWGroup[]>([]); // Track các dòng đã được chỉnh sửa
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [duplicateWGroupCodes, setDuplicateWGroupCodes] = useState<string[]>(
     []
@@ -96,11 +99,13 @@ const WorkerTeam: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("wGroupCD"), data.wGroupCD, true)) {
+      if (!validateField(t("workerCode"), data.wGroupCD, true, "wGroupCD")) {
         newErrors.push("wGroupCD");
         isValid = false;
       }
-      if (!validateField(t("wGroupName"), data.wGroupName, true)) {
+      if (
+        !validateField(t("fullName"), data.wGroupName, true, "wGroupName")
+      ) {
         newErrors.push("wGroupName");
         isValid = false;
       }
@@ -190,6 +195,10 @@ const WorkerTeam: React.FC = () => {
         headerName:
           t("workerCode") +
           (validationErrors.includes("wGroupCD") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "wGroupCD")
+            ?.message || "",
+
         editable: (params) => !params.data.id,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -213,6 +222,10 @@ const WorkerTeam: React.FC = () => {
         headerName:
           t("fullName") +
           (validationErrors.includes("wGroupName") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "wGroupName")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("wGroupName")
@@ -242,8 +255,28 @@ const WorkerTeam: React.FC = () => {
         width: 230,
       },
     ],
-    [t, duplicateWGroupCodes, validationErrors]
+    [t, duplicateWGroupCodes, validationErrors, validationErrorsFromRedux]
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change

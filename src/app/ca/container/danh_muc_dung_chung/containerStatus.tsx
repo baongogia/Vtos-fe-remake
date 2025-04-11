@@ -26,6 +26,8 @@ import React, {
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const ContainerStatus: React.FC = () => {
   const t = useTranslations("ContainerStatus"); // Use translations for ContainerStatus
@@ -38,6 +40,7 @@ const ContainerStatus: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [rowDataTemp, setrowDataTemp] = useState<dtoDmgCode[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+ const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -92,11 +95,11 @@ const ContainerStatus: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noId"), data.gnrlCode, true)) {
+      if (!validateField(t("code"), data.gnrlCode, true, 'gnrlCode')) {
         newErrors.push("gnrlCode");
         isValid = false;
       }
-      if (!validateField(t("description"), data.gnrlNm, true)) {
+      if (!validateField(t("description"), data.gnrlNm, true, 'gnrlNm')) {
         newErrors.push("gnrlNm");
         isValid = false;
       }
@@ -194,6 +197,9 @@ const ContainerStatus: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("code") + (validationErrors.includes("gnrlCode") ? " ⚠️" : ""),
+          headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "gnrlCode")
+            ?.message || "",
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -215,6 +221,11 @@ const ContainerStatus: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("description") + (validationErrors.includes("gnrlNm") ? " ⚠️" : ""),
+          headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "gnrlNm")
+            ?.message || "",
+
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("gnrlNm")
@@ -229,8 +240,27 @@ const ContainerStatus: React.FC = () => {
         cellRenderer: "agCheckboxCellRenderer", // Ensure checkbox is rendered
       },
     ],
-    [t, validationErrors, duplicateCusIDs]
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux]
   );
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
+  
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change

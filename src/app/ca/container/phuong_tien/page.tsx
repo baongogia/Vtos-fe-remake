@@ -5,6 +5,7 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { dtoWeightCategory } from "@/model/ca/container/weightCategory";
 import { ChangedValue } from "@/model/dtoUpdate";
 import {
@@ -20,6 +21,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
 const Transportation = () => {
@@ -33,6 +35,7 @@ const Transportation = () => {
   const [rowData, setRowData] = useState<dtoWeightCategory[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoWeightCategory[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [loading, setLoading] = useState(false); // Thêm state loading
   const [rowStatus, setRowStatus] = useState<
@@ -122,11 +125,18 @@ const Transportation = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("transportNo"), data.licensePlate, true)) {
+      if (
+        !validateField(
+          t("transportNo"),
+          data.licensePlate,
+          true,
+          "licensePlate"
+        )
+      ) {
         newErrors.push("licensePlate");
         isValid = false;
       }
-      if (!validateField(t("remoocNo"), data.rmNo, true)) {
+      if (!validateField(t("remoocNo"), data.rmNo, true, "rmNo")) {
         newErrors.push("rmNo");
         isValid = false;
       }
@@ -168,6 +178,9 @@ const Transportation = () => {
         headerName:
           t("transportNo") +
           (validationErrors.includes("licensePlate") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "licensePlate")
+            ?.message || "",
         editable: (params) => !params.data.id,
         cellStyle: (params) => {
           const key = `${params.data.licensePlate}-${params.data.rmNo}`;
@@ -182,6 +195,9 @@ const Transportation = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("remoocNo") + (validationErrors.includes("rmNo") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "rmNo")
+            ?.message || "",
         editable: (params) => !params.data.id,
         cellStyle: (params) => {
           const key = `${params.data.licensePlate}-${params.data.rmNo}`;
@@ -197,6 +213,7 @@ const Transportation = () => {
         editable: true,
         valueParser: (params) => parseFloat(params.newValue) || 0,
         type: "numberColumn",
+        width: 230,
       },
       {
         field: "romoocWeight",
@@ -227,8 +244,27 @@ const Transportation = () => {
         editable: true,
       },
     ],
-    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {

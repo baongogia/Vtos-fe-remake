@@ -15,7 +15,6 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CcheckBox from "@/components/basicUI/CcheckBox";
-import Cbutton from "@/components/basicUI/Cbutton";
 import { IoPrintOutline } from "react-icons/io5";
 import "@/app/globals.css";
 
@@ -303,27 +302,23 @@ const Print: React.FC = () => {
             marginBottom: 12,
           }}
         >
-          <Cbutton origin={{ bgcolor: "white" }}>
-            <div
-              style={{
-                fontWeight: "600",
-                padding: "8px",
-                paddingLeft: "16px",
-                paddingRight: "16px",
-                borderRadius: "4px",
-                textTransform: "uppercase",
-                display: "flex",
-                gap: "8px",
-                color: "#5DC9EF",
-                border: "1px solid #5DC9EF",
-                marginRight: "-12px",
-              }}
-              className=""
-            >
-              <IoPrintOutline size={20} />
-              {t("printnow")}
-            </div>
-          </Cbutton>
+          <Button
+            style={{
+              padding: "18px",
+              border: "1px solid #5DC9EF",
+              borderRadius: "4px",
+              fontWeight: "bold",
+              backgroundColor: "white",
+              color: "#5DC9EF",
+              display: "flex",
+              alignItems: "center",
+            }}
+            
+            className="btn-add"
+          >
+            <IoPrintOutline size={20} />
+            {t("printnow")}
+          </Button>
 
           <Button
             className="btn-query"

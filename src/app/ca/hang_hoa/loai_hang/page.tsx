@@ -26,6 +26,8 @@ import React, {
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const CommodityType: React.FC = () => {
   const t = useTranslations("CommodityType");
@@ -38,6 +40,8 @@ const CommodityType: React.FC = () => {
   const [rowData, setRowData] = useState<dtoCargoType[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCargoType[]>([]);
+
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
@@ -79,7 +83,7 @@ const CommodityType: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks only for the `code` field
-      if (!validateField(t("commodityTypeCode"), data.code, true)) {
+      if (!validateField(t("commodityTypeCode"), data.code, true, "code")) {
         newErrors.push("code");
         isValid = false;
       }
@@ -184,6 +188,9 @@ const CommodityType: React.FC = () => {
         headerName:
           t("commodityTypeCode") +
           (validationErrors.includes("code") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "code")
+            ?.message || "",
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -209,8 +216,28 @@ const CommodityType: React.FC = () => {
         width: 230,
       },
     ],
-    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change

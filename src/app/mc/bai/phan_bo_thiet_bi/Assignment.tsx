@@ -275,7 +275,9 @@ const Assignment: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
+          marginBottom: '12px',
           gap: "12px",
+          width: "100%",
         }}
       >
         {/* Assign */}
@@ -391,7 +393,7 @@ const Assignment: React.FC = () => {
                     width: "100%",
                     flexWrap: "wrap",
                   }}
-                >
+                > 
                   <Form.Item style={{ flex: 0.5, padding: 0 }}>
                     <div style={{ height: 73 }} className="select_group">
                       <Form.Item
@@ -408,6 +410,7 @@ const Assignment: React.FC = () => {
                             display: "flex",
                             gap: 12,
                             textWrap: "nowrap",
+                            width: "100%",
                           }}
                         >
                           <CRadio value="rowFirst">
@@ -455,19 +458,19 @@ const Assignment: React.FC = () => {
         </Form>
 
         {/* Button */}
-        <div
+        {/* <div
           style={{
             display: "flex",
             justifyContent: "flex-end",
             gap: "12px",
             marginBottom: 12,
           }}
-        >
+        > */}
           {/* <ActionButtons
             onSave={onSave}
             rowSelected={1}
           /> */}
-        </div>
+        {/* </div> */}
       </div>
       {/* Table */}
       <AgGridComponent

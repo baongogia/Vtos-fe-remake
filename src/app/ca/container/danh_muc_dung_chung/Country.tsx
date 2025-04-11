@@ -26,6 +26,8 @@ import React, {
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const CountryStatus: React.FC = () => {
   const t = useTranslations("CountryStatus"); // Use translations for ContainerStatus
@@ -37,6 +39,7 @@ const CountryStatus: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
   const gridRef = useRef<AgGridReact>(null);
   const [rowDataTemp, setrowDataTemp] = useState<dtoDmgCode[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
@@ -92,11 +95,11 @@ const CountryStatus: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("nationNo"), data.gnrlCode, true)) {
+      if (!validateField(t("nationNo"), data.gnrlCode, true, 'gnrlCode')) {
         newErrors.push("gnrlCode");
         isValid = false;
       }
-      if (!validateField(t("nationName"), data.gnrlNm, true)) {
+      if (!validateField(t("nationName"), data.gnrlNm, true, 'gnrlNm')) {
         newErrors.push("gnrlNm");
         isValid = false;
       }
@@ -190,6 +193,10 @@ const CountryStatus: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("nationNo") + (validationErrors.includes("gnrlCode") ? " ⚠️" : ""),
+          headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "gnrlCode")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -211,6 +218,10 @@ const CountryStatus: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("nationName") + (validationErrors.includes("gnrlNm") ? " ⚠️" : ""),
+          headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "gnrlNm")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("gnrlNm")
@@ -218,8 +229,27 @@ const CountryStatus: React.FC = () => {
             : null, // Trả về null nếu không có lỗi
       },
     ],
-    [t, validationErrors, duplicateCusIDs]
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux]
   );
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
+  
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
