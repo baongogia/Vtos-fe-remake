@@ -2,13 +2,10 @@
 import api from "@/config/axios";
 import { dtoCallsignByOPR } from "@/model/edi/category/callSignByOPR";
 import { dtoCodeConversion } from "@/model/edi/category/codeConversion";
-// import { SearchFilter } from "../search";
-// import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { dtoPartnerSchedulesList, dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
 
 // Chuyển đổi mã
-export const getCodeConversion = (
-  codeType: string
-) => {
+export const getCodeConversion = (codeType: string) => {
   return api.get(`/v1/edi/convert-code?codeType=${codeType}`);
 };
 
@@ -24,9 +21,7 @@ export const deteleCodeConversion = (id: string) => {
 };
 
 // Callsign by OPR
-export const getCallsignByOPR = (
-  partner: string
-) => {
+export const getCallsignByOPR = (partner: string) => {
   return api.get(`/v1/edi/convert-call-sign?partner=${partner}`);
 };
 
@@ -39,4 +34,39 @@ export const updateCallsignByOPR = (id: string, data: dtoCallsignByOPR) => {
 
 export const deteleCallsignByOPR = (id: string) => {
   return api.delete(`/v1/edi/convert-call-sign/${id}`);
+};
+
+// Danh sách đối tác
+export const getPartnersList = () => {
+  return api.get(`/v1/edi/partner-list/partner`);
+};
+
+export const addPartnersList = (data: dtoPartnersList) => {
+  return api.post("/v1/edi/partner-list/partner", data);
+};
+
+export const updatePartnersList = (id: string, data: dtoPartnersList) => {
+  return api.put(`/v1/edi/partner-list/partner/${id}`, data);
+};
+
+export const detelePartnersList = (id: string) => {
+  return api.delete(`/v1/edi/partner-list/partner/${id}`);
+};
+
+export const getPartnerSchedulesList = (partnerCode: string) => {
+  return api.get(
+    `/v1/edi/partner-list/partner-schedule?partnerCode=${partnerCode}`
+  );
+};
+
+export const addPartnerSchedulesList = (data: dtoPartnerSchedulesList) => {
+  return api.post("/v1/edi/partner-list/partner-schedule", data);
+};
+
+export const updatePartnerSchedulesList = (id: string, data: dtoPartnerSchedulesList) => {
+  return api.put(`/v1/edi/partner-list/partner-schedule/${id}`, data);
+};
+
+export const detelePartnerSchedulesList = (id: string) => {
+  return api.delete(`/v1/edi/partner-list/partner-schedule/${id}`);
 };

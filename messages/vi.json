@@ -4361,7 +4361,8 @@
     "sentTime": "Gửi lúc (HH:mm:ss)",
     "subject": "Subject",
     "content": "Nội dung",
-    "dateFormat": "Định dạng ngày"
+    "dateFormat": "Định dạng ngày",
+    "relatedDateFormat": "Định dạng ngày liên quan"
   },
   "EDISubmissionSetup": {
     "resendInterval": "Khoảng thời gian gửi lại",
@@ -6436,5 +6437,11 @@
     "note":"Ghi chú",
     "cangChuyen":"Cảng chuyển",
     "canggiaonhan":"Cảng giao nhận"
+  },
+  "CallsignByOPR": {
+    "shipCode":"Mã tàu",
+    "shipName":"Tên tàu",
+    "callSign":"Call Sign",
+    "operator":"Hãng khai thác"
   }
 }

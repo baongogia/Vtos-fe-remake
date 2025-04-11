@@ -4336,7 +4336,8 @@
     "sentTime": "Sent Time (HH:mm:ss)",
     "subject": "Subject",
     "content": "Content",
-    "dateFormat": "Date Format"
+    "dateFormat": "Date Format",
+    "relatedDateFormat": "Related Date Format"
   },
   "EDISubmissionSetup": {
     "resendInterval": "Resend Interval",
