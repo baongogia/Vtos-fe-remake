@@ -20,6 +20,8 @@ import { validateField } from "@/utils/client/validateTable/validateField ";
 import { ChangedValue } from "@/model/dtoUpdate";
 import ActionButtons from "@/components/action-button";
 import { Modal } from "antd";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const Direction = () => {
   const t = useTranslations("Direction");
@@ -32,6 +34,7 @@ const Direction = () => {
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
   const [rowDataTemp, setrowDataTemp] = useState<dtoClassMode[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [duplicateNames, setDuplicateNames] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
@@ -83,11 +86,11 @@ const Direction = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("code"), data.classCode, true)) {
+      if (!validateField(t("code"), data.classCode, true, "classCode")) {
         newErrors.push("classCode");
         isValid = false;
       }
-      if (!validateField(t("name"), data.className, true)) {
+      if (!validateField(t("name"), data.className, true, "className")) {
         newErrors.push("className");
         isValid = false;
       }
@@ -190,6 +193,10 @@ const Direction = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("code") + (validationErrors.includes("classCode") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "classCode")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -211,6 +218,10 @@ const Direction = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("name") + (validationErrors.includes("className") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "className")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) => {
           return duplicateNames.includes(params.value)
@@ -219,8 +230,33 @@ const Direction = () => {
         },
       },
     ],
-    [t, duplicateCusIDs, validationErrors, duplicateNames]
+    [
+      t,
+      duplicateCusIDs,
+      validationErrors,
+      duplicateNames,
+      validationErrorsFromRedux,
+    ]
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {

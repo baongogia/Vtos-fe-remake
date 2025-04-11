@@ -6,6 +6,7 @@ import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { dtoCustomer } from "@/model/ca/danh_muc_chung/customer";
 import { ChangedValue } from "@/model/dtoUpdate";
 import {
@@ -27,6 +28,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
 const Operator: React.FC = () => {
@@ -66,7 +68,7 @@ const Operator: React.FC = () => {
       setRowData(res.data.data);
     } catch (error: any) {
       toast.error(error.response.data);
-    }finally {
+    } finally {
       setLoading(false);
     }
   };
@@ -79,6 +81,7 @@ const Operator: React.FC = () => {
   useEffect(() => {
     fetchDataCus();
   }, []);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const validateRowData = useCallback(
     (data: dtoCustomer): boolean => {
       // Retrieve or set default status
@@ -95,11 +98,11 @@ const Operator: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noID"), data.cusCD, true)) {
+      if (!validateField(t("noID"), data.cusCD, true, "cusCD")) {
         newErrors.push("cusCD");
         isValid = false;
       }
-      if (!validateField(t("Customer Name"), data.cusName, true)) {
+      if (!validateField(t("Customer Name"), data.cusName, true, "cusName")) {
         newErrors.push("cusName");
         isValid = false;
       }
@@ -149,12 +152,16 @@ const Operator: React.FC = () => {
           }
           return false;
         },
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cusCD")
+            ?.message || "",
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background
             : null;
         },
+        width: 210,
       },
       {
         field: "cusName",
@@ -163,10 +170,15 @@ const Operator: React.FC = () => {
           (validationErrors.includes("cusName") ? " ⚠️" : ""),
         editable: true,
         headerClass: "header-with-asterisk",
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cusName")
+            ?.message || "",
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cusName")
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
+        width: 210,
+
       },
       {
         field: "vatCD",
@@ -225,9 +237,26 @@ const Operator: React.FC = () => {
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs, data]
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux, data]
   );
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
 
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change

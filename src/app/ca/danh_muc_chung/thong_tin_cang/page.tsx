@@ -248,7 +248,7 @@ function TerminalInformation() {
         {/* Nút lưu */}
         <div style={{ textAlign: "right" }}>
           <Button
-            className="btn-save"
+            className="save-btn"
             onClick={handleSave}
             type="primary"
             style={{

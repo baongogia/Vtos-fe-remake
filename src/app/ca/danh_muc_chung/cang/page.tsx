@@ -28,6 +28,8 @@ import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
 import usePasteHandler from "../../../../utils/client/usePasteHandler";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const Port: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -40,6 +42,7 @@ const Port: React.FC = () => {
   const [rowData, setRowData] = useState<dtoTerminals[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoTerminals[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -90,15 +93,15 @@ const Port: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("CountryCode"), data.nationCD, true)) {
+      if (!validateField(t("CountryCode"), data.nationCD, true, "nationCD")) {
         newErrors.push("nationCD");
         isValid = false;
       }
-      if (!validateField(t("PortCode"), data.portCD, true)) {
+      if (!validateField(t("PortCode"), data.portCD, true, "portCD")) {
         newErrors.push("portCD");
         isValid = false;
       }
-      if (!validateField(t("PortName"), data.portName, true)) {
+      if (!validateField(t("PortName"), data.portName, true, "portName")) {
         newErrors.push("portName");
         isValid = false;
       }
@@ -139,6 +142,9 @@ const Port: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("PortCode") + (validationErrors.includes("portCD") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "portCD")
+            ?.message || "",
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -161,6 +167,9 @@ const Port: React.FC = () => {
         headerName:
           t("CountryCode") +
           (validationErrors.includes("nationCD") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "nationCD")
+            ?.message || "",
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("nationCD")
@@ -180,6 +189,9 @@ const Port: React.FC = () => {
         headerClass: "header-with-asterisk",
         headerName:
           t("PortName") + (validationErrors.includes("portName") ? " ⚠️" : ""),
+          headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "portName")
+            ?.message || "",
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("portName")
@@ -187,8 +199,28 @@ const Port: React.FC = () => {
             : null, // Trả về null nếu không có lỗi
       },
     ],
-    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
+  
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change

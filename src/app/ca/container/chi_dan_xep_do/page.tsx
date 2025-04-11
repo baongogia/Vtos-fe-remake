@@ -20,6 +20,8 @@ import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoHandlInst } from "@/model/ca/container/handlInst";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const LoadingGuidelines = () => {
   const t = useTranslations("LoadingGuidelines");
@@ -39,6 +41,7 @@ const LoadingGuidelines = () => {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
 
   const [rowSelected, setRowSelected] = useState<number>(0);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
 
   // Search function + getDeliveryMethod
   const fetchDataCus = async () => {
@@ -78,11 +81,11 @@ const LoadingGuidelines = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("code"), data.hInsCD, true)) {
+      if (!validateField(t("code"), data.hInsCD, true, "hInsCD")) {
         newErrors.push("hInsCD");
         isValid = false;
       }
-      if (!validateField(t("name"), data.hInsName, true)) {
+      if (!validateField(t("name"), data.hInsName, true, "hInsName")) {
         newErrors.push("hInsName");
         isValid = false;
       }
@@ -193,6 +196,9 @@ const LoadingGuidelines = () => {
         headerName:
           t("code") + (validationErrors.includes("hInsCD") ? " ⚠️" : ""),
         // editable: (params) => !params.data.cjModeCD,
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "hInsCD")
+            ?.message || "",
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -211,6 +217,9 @@ const LoadingGuidelines = () => {
       },
       {
         field: "hInsName",
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "hInsName")
+            ?.message || "",
         headerClass: "header-with-asterisk",
         headerName:
           t("name") + (validationErrors.includes("hInsName") ? " ⚠️" : ""),
@@ -222,8 +231,33 @@ const LoadingGuidelines = () => {
         },
       },
     ],
-    [t, duplicateCusIDs, validationErrors, duplicateNames]
+    [
+      t,
+      duplicateCusIDs,
+      validationErrors,
+      duplicateNames,
+      validationErrorsFromRedux,
+    ]
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {

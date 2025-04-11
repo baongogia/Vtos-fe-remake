@@ -27,6 +27,8 @@ import React, {
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const Chassis: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -39,6 +41,7 @@ const Chassis: React.FC = () => {
   const [rowData, setRowData] = useState<dtoChassis[]>([]);
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowDataTemp, setRowDataTmp] = useState<dtoChassis[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -93,11 +96,11 @@ const Chassis: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("group"), data.chzGroup, true)) {
+      if (!validateField(t("group"), data.chzGroup, true, "chzGroup")) {
         newErrors.push("chzGroup");
         isValid = false;
       }
-      if (!validateField(t("description"), data.groupDESC, true)) {
+      if (!validateField(t("description"), data.groupDESC, true, "groupDESC")) {
         newErrors.push("groupDESC");
         isValid = false;
       }
@@ -196,7 +199,12 @@ const Chassis: React.FC = () => {
     () => [
       {
         field: "chzGroup",
-        headerName: t("group"),
+        headerName:
+          t("group") + (validationErrors.includes("chzGroup") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux
+            .find((err) => err.field === "chzGroup")
+            ?.message?.toString() || undefined,
         editable: true,
         headerClass: "header-with-asterisk",
         cellStyle: (params) => {
@@ -208,7 +216,13 @@ const Chassis: React.FC = () => {
       },
       {
         field: "groupDESC",
-        headerName: t("description"),
+        headerName:
+          t("description") +
+          (validationErrors.includes("groupDESC") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux
+            .find((err) => err.field === "groupDESC")
+            ?.message?.toString() || undefined,
         headerClass: "header-with-asterisk",
         editable: true,
         cellStyle: (params) =>
@@ -232,8 +246,27 @@ const Chassis: React.FC = () => {
             : null,
       },
     ],
-    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {

@@ -26,6 +26,8 @@ import React, {
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const Commodity: React.FC = () => {
   const t = useTranslations("Commodity");
@@ -37,6 +39,7 @@ const Commodity: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<dtoCommodity[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCommodity[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [rowStatus, setRowStatus] = useState<
@@ -79,12 +82,12 @@ const Commodity: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("commodityCode"), data.cmdCD, true)) {
+      if (!validateField(t("commodityCode"), data.cmdCD, true, "cmdCD")) {
         newErrors.push("cmdCD");
         isValid = false;
       }
       // Apply validation checks
-      if (!validateField(t("commodityName"), data.cmdName, true)) {
+      if (!validateField(t("commodityName"), data.cmdName, true, "cmdName")) {
         newErrors.push("cmdName");
         isValid = false;
       }
@@ -192,6 +195,10 @@ const Commodity: React.FC = () => {
         headerName:
           t("commodityCode") +
           (validationErrors.includes("cmdCD") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cmdCD")
+            ?.message || "",
+
         editable: (params) => !params.data.id,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -215,6 +222,10 @@ const Commodity: React.FC = () => {
         headerName:
           t("commodityName") +
           (validationErrors.includes("cmdName") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cmdName")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cmdName")
@@ -230,8 +241,28 @@ const Commodity: React.FC = () => {
         width: 230,
       },
     ],
-    [t, validationErrors, duplicateCusIDs] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi);
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change

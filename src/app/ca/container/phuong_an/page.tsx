@@ -20,6 +20,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 // Define the interface for your dtoMethodDelivery data
 
@@ -34,6 +36,7 @@ function InfoMethod() {
   const [rowData, setRowData] = useState<dtoMethodDelivery[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoMethodDelivery[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -86,11 +89,13 @@ function InfoMethod() {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("serviceCode"), data.cjModeCD, true)) {
+      if (!validateField(t("serviceCode"), data.cjModeCD, true, "cjModeCD")) {
         newErrors.push("cjModeCD");
         isValid = false;
       }
-      if (!validateField(t("serviceName"), data.cjModeName, true)) {
+      if (
+        !validateField(t("serviceName"), data.cjModeName, true, "cjModeName")
+      ) {
         newErrors.push("cjModeName");
         isValid = false;
       }
@@ -189,6 +194,10 @@ function InfoMethod() {
         headerName:
           t("serviceCode") +
           (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cjModeCD")
+            ?.message || "",
+
         // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) => {
@@ -212,6 +221,10 @@ function InfoMethod() {
         headerName:
           t("serviceName") +
           (validationErrors.includes("cjModeName") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cjModeName")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cjModeName")
@@ -254,8 +267,27 @@ function InfoMethod() {
         },
       },
     ],
-    [t, duplicateCusIDs, validationErrors]
+    [t, duplicateCusIDs, validationErrors, validationErrorsFromRedux]
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {

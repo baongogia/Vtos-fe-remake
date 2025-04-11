@@ -26,6 +26,8 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "@/app/globals.css";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 // Define the new MapSize interface
 
@@ -41,6 +43,7 @@ function MapSize() {
   const [rowData, setRowData] = useState<dtoCntrSztpMap[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCntrSztpMap[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
   >(new Map());
@@ -112,27 +115,27 @@ function MapSize() {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("operator"), data.oprCD, true)) {
+      if (!validateField(t("operator"), data.oprCD, true, "oprCD")) {
         newErrors.push("oprCD");
         isValid = false;
       }
-      if (!validateField(t("size"), data.localSztp, true)) {
+      if (!validateField(t("size"), data.localSztp, true, "localSztp")) {
         newErrors.push("localSztp");
         isValid = false;
       }
-      if (!validateField(t("isoSize"), data.isoSztp, true)) {
+      if (!validateField(t("isoSize"), data.isoSztp, true, "isoSztp")) {
         newErrors.push("isoSztp");
         isValid = false;
       }
-      if (!validateField(t("SZ_CD"), data.szCD, true)) {
+      if (!validateField(t("SZ_CD"), data.szCD, true, "szCD")) {
         newErrors.push("szCD");
         isValid = false;
       }
-      if (!validateField(t("heigh_CD"), data.heighCD, true)) {
+      if (!validateField(t("heigh_CD"), data.heighCD, true, "heighCD")) {
         newErrors.push("heighCD");
         isValid = false;
       }
-      if (!validateField(t("cntrType_CD"), data.cntrType, true)) {
+      if (!validateField(t("cntrType_CD"), data.cntrType, true, "cntrType")) {
         newErrors.push("cntrType");
         isValid = false;
       }
@@ -236,6 +239,10 @@ function MapSize() {
         headerClass: "header-with-asterisk",
         headerName:
           t("operator") + (validationErrors.includes("oprCD") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "oprCD")
+            ?.message || "",
+
         editable: false,
         value: operator,
         // cellStyle: (params) =>
@@ -263,6 +270,10 @@ function MapSize() {
         headerClass: "header-with-asterisk",
         headerName:
           t("size") + (validationErrors.includes("localSztp") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "localSztp")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
@@ -285,6 +296,10 @@ function MapSize() {
         headerClass: "header-with-asterisk",
         headerName:
           t("isoSize") + (validationErrors.includes("isoSztp") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "isoSztp")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("isoSztp")
@@ -305,6 +320,10 @@ function MapSize() {
         headerClass: "header-with-asterisk",
         headerName:
           t("SZ_CD") + (validationErrors.includes("szCD") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "szCD")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("szCD")
@@ -325,6 +344,10 @@ function MapSize() {
         headerClass: "header-with-asterisk",
         headerName:
           t("heigh_CD") + (validationErrors.includes("heighCD") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "heighCD")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("heighCD")
@@ -346,6 +369,10 @@ function MapSize() {
         headerName:
           t("cntrType_CD") +
           (validationErrors.includes("cntrType") ? " ⚠️" : ""),
+        headerTooltip:
+          validationErrorsFromRedux.find((err) => err.field === "cntrType")
+            ?.message || "",
+
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cntrType")
@@ -362,8 +389,28 @@ function MapSize() {
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs, operator]
+    [t, validationErrors, duplicateCusIDs, operator, validationErrorsFromRedux]
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change

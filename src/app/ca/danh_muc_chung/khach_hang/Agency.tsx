@@ -29,6 +29,8 @@ import "@/app/globals.css";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { CheckboxCellEditor, CheckboxCellRenderer } from "ag-grid-community";
+import { useSelector } from "react-redux";
+import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 const Operator: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -50,6 +52,9 @@ const Operator: React.FC = () => {
     { code: "C", value: "Thanh toán ngay" },
     { code: "M", value: "Thanh toán saus" },
   ]);
+
+  const validationErrorsFromRedux = useSelector(selectAllErrors);
+
   const fetchDataCus = async () => {
     try {
       const searchFilter: any = [];
@@ -92,11 +97,11 @@ const Operator: React.FC = () => {
       const newErrors: string[] = [];
 
       // Apply validation checks
-      if (!validateField(t("noID"), data.cusCD, true)) {
+      if (!validateField(t("noID"), data.cusCD, true, 'cusCD')) {
         newErrors.push("cusCD");
         isValid = false;
       }
-      if (!validateField(t("Customer Name"), data.cusName, true)) {
+      if (!validateField(t("Customer Name"), data.cusName, true, "cusName")) {
         newErrors.push("cusName");
         isValid = false;
       }
@@ -191,10 +196,14 @@ const Operator: React.FC = () => {
     () => [
       {
         field: "cusCD",
+        width: 210,
         headerName:
           t("noID") + (validationErrors.includes("cusCD") ? " ⚠️" : ""),
         editable: true,
         headerClass: "header-with-asterisk",
+        headerTooltip:
+        validationErrorsFromRedux.find((err) => err.field === "cusCD")
+          ?.message || "",
         cellStyle: (params) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
@@ -212,11 +221,15 @@ const Operator: React.FC = () => {
       },
       {
         field: "cusName",
+        width: 210,
         headerName:
           t("Customer Name") +
           (validationErrors.includes("cusName") ? " ⚠️" : ""),
         editable: true,
         headerClass: "header-with-asterisk",
+        headerTooltip:
+        validationErrorsFromRedux.find((err) => err.field === "cusName")
+          ?.message || "",
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cusName")
             ? { border: "1px solid orange" }
@@ -273,8 +286,27 @@ const Operator: React.FC = () => {
         },
       },
     ],
-    [t, validationErrors, duplicateCusIDs, data]
+    [t, validationErrors, duplicateCusIDs, validationErrorsFromRedux, data]
   );
+
+  useEffect(() => {
+    // Apply custom CSS for tooltips
+    const styleElement = document.createElement("style");
+    styleElement.textContent = `
+      .ag-tooltip {
+        background-color: #ffeeee !important;
+        color: #d32f2f !important;
+        font-weight: bold !important;
+        border: 1px solid #d32f2f !important;
+        padding: 6px 10px !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   useEffect(() => {
     if (gridRef.current) {
