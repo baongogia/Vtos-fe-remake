@@ -26,11 +26,12 @@ import { toast } from "react-toastify";
 import "./index.scss";
 import { getModeTable } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+// import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { addNoticeVesselServiceDtl } from "@/services/ca/api";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import moment from "moment";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 function TrainService() {
   const t = useTranslations("TrainService");
@@ -44,7 +45,7 @@ function TrainService() {
   const gridRef = useRef<AgGridReact>(null);
   const [ship, setShip] = useState<dtoVesselService>();
   const [methodOptions, setMethodOptions] = useState<string[]>([]);
-  const [selectedValue, setSelectedValue] = useState<string>("");
+  // const [selectedValue, setSelectedValue] = useState<string>("");
   const [rowData, setRowData] = useState<any[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [newRowsCount, setNewRowsCount] = useState<number>(1);
@@ -62,26 +63,26 @@ function TrainService() {
     }
   }, []);
 
-  const fetchOptions = useCallback(
-    async (selectedValue: string) => {
-      try {
-        const searchFilter: any = [];
-        if (selectedValue)
-          searchFilter.push({
-            key: "cjModeName",
-            type: FilterOperationType.IContains,
-            value: selectedValue,
-          });
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    },
-    [selectedValue]
-  );
+  // const fetchOptions = useCallback(
+  //   async (selectedValue: string) => {
+  //     try {
+  //       const searchFilter: any = [];
+  //       if (selectedValue)
+  //         searchFilter.push({
+  //           key: "cjModeName",
+  //           type: FilterOperationType.IContains,
+  //           value: selectedValue,
+  //         });
+  //     } catch (error) {
+  //       console.error("Error fetching data:", error);
+  //     }
+  //   },
+  //   [selectedValue]
+  // );
 
-  useEffect(() => {
-    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
-  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
+  // useEffect(() => {
+  //   fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
+  // }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
 
   const fetchDataCus = useCallback(
     async (shipKey?: string, cjModeCD?: string) => {
@@ -215,17 +216,17 @@ function TrainService() {
         field: "cjModeName",
         sortable: true,
         editable: (params: any) => !params.data.id,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: methodOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue);
+          onValueChange: (newValue: string, params: any) => {
+            params.node.setDataValue('cjModeName', newValue); // cập nhật đúng hàng
             const focusedCell = gridRef.current?.api.getFocusedCell();
             if (focusedCell) {
               gridRef.current?.api.stopEditing();
             }
           },
-        },
+        },        
         filter: true,
       },
       {

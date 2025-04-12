@@ -1,120 +1,73 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
+import { addPartnersList, detelePartnersList, getPartnerSchedulesList, getPartnersList, updatePartnersList } from "@/services/edi/api";
+import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import { Modal } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
 
 function PartnersList() {
   const t = useTranslations("PartnersList");
-  const gridRef = useRef<AgGridReact>(null);
-  const rowData = [
-    {
-      customerCode: "KH001",
-      description: "Mô tả 1",
-      email: "kh001@example.com",
-      ccMail: "cc001@example.com",
-      senderId: "ID001",
-      areaCode: "KV001",
-      relationship: "Đối tác A",
-      operation: true,
-    },
-    {
-      customerCode: "KH002",
-      description: "Mô tả 2",
-      email: "kh002@example.com",
-      ccMail: "cc002@example.com",
-      senderId: "ID002",
-      areaCode: "KV002",
-      relationship: "Đối tác B",
-      operation: false,
-    },
-    {
-      customerCode: "KH003",
-      description: "Mô tả 3",
-      email: "kh003@example.com",
-      ccMail: "cc003@example.com",
-      senderId: "ID003",
-      areaCode: "KV003",
-      relationship: "Đối tác C",
-      operation: true,
-    },
-    {
-      customerCode: "KH004",
-      description: "Mô tả 4",
-      email: "kh004@example.com",
-      ccMail: "cc004@example.com",
-      senderId: "ID004",
-      areaCode: "KV004",
-      relationship: "Đối tác D",
-      operation: false,
-    },
-    {
-      customerCode: "KH005",
-      description: "Mô tả 5",
-      email: "kh005@example.com",
-      ccMail: "cc005@example.com",
-      senderId: "ID005",
-      areaCode: "KV005",
-      relationship: "Đối tác E",
-      operation: true,
-    },
-    {
-      customerCode: "KH006",
-      description: "Mô tả 6",
-      email: "kh006@example.com",
-      ccMail: "cc006@example.com",
-      senderId: "ID006",
-      areaCode: "KV006",
-      relationship: "Đối tác F",
-      operation: true,
-    },
-    {
-      customerCode: "KH007",
-      description: "Mô tả 7",
-      email: "kh007@example.com",
-      ccMail: "cc007@example.com",
-      senderId: "ID007",
-      areaCode: "KV007",
-      relationship: "Đối tác G",
-      operation: false,
-    },
-    {
-      customerCode: "KH008",
-      description: "Mô tả 8",
-      email: "kh008@example.com",
-      ccMail: "cc008@example.com",
-      senderId: "ID008",
-      areaCode: "KV008",
-      relationship: "Đối tác H",
-      operation: false,
-    },
-    {
-      customerCode: "KH009",
-      description: "Mô tả 9",
-      email: "kh009@example.com",
-      ccMail: "cc009@example.com",
-      senderId: "ID009",
-      areaCode: "KV009",
-      relationship: "Đối tác I",
-      operation: true,
-    },
-    {
-      customerCode: "KH010",
-      description: "Mô tả 10",
-      email: "kh010@example.com",
-      ccMail: "cc010@example.com",
-      senderId: "ID010",
-      areaCode: "KV010",
-      relationship: "Đối tác J",
-      operation: false,
-    },
-  ];
+  const mes = useTranslations("HandleNotion");
+  const partnerGridRef = useRef<AgGridReact>(null);
+  const partnerScheduleGridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [rowDataTemp, setRowDataTemp] = useState<any[]>([]);
+  const [rowData2, setRowData2] = useState<any[]>([]);
+  const [isClient, setIsClient] = useState(false);
+  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
+  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [editedRows, setEditedRows] = useState<dtoPartnersList[]>([]); // Track các dòng đã được chỉnh sửa
+
+  const fetchData = async () => {
+    try {
+      const res = await getPartnersList();
+      const allData = res.data.data; 
+      setRowDataTemp(allData);
+      setRowData(allData);
+    } catch (error: any) {
+      toast.error(error.response.data);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const onRowSelect = async () => {
+    const selectedRows = partnerGridRef.current?.api.getSelectedRows();
+    if (!selectedRows || selectedRows.length === 0) {
+      toast.warning("No row selected.");
+      return;
+    }
+
+    const rowData = selectedRows[0];
+    const partnerCode = rowData.partnerCode;
+
+    if (partnerCode) {
+      try {
+        const responseShipSchedule = await getPartnerSchedulesList(partnerCode);
+        const detailData = Array.isArray(responseShipSchedule.data.data) ? responseShipSchedule.data.data : [];
+        setRowData2(detailData);
+      } catch (error: any) {
+        console.error("Error fetching ship schedule:", error);
+        toast.error("Unable to fetch ship schedule data.");
+      }
+    }
+  };
+
   const columnDefs = [
     {
       headerName: t("customerCode"),
-      field: "customerCode",
+      field: "partnerCode",
       sortable: true,
       filter: true,
       flex: 1,
@@ -135,7 +88,7 @@ function PartnersList() {
     },
     {
       headerName: t("ccMail"),
-      field: "ccMail",
+      field: "ccEmail",
       sortable: true,
       filter: true,
       flex: 1,
@@ -149,72 +102,32 @@ function PartnersList() {
     },
     {
       headerName: t("areaCode"),
-      field: "areaCode",
+      field: "locationId",
       sortable: true,
       filter: true,
       flex: 1,
     },
     {
       headerName: t("relationship"),
-      field: "relationship",
+      field: "relatedString",
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+    {
+      headerName: t("relatedDateFormat"),
+      field: "relatedDateFormat",
       sortable: true,
       filter: true,
       flex: 1,
     },
     {
       headerName: t("operation"),
-      field: "operation",
+      field: "isSender",
       flex: 1,
     },
   ];
 
-  const rowData2 = [
-    {
-      messageId: "MSG001",
-      startTime: "08:00:00",
-      endTime: "10:00:00",
-      sentTime: "09:00:00",
-      subject: "Thông báo A",
-      content: "Nội dung A",
-      dateFormat: "2024-11-25",
-    },
-    {
-      messageId: "MSG002",
-      startTime: "10:00:00",
-      endTime: "12:00:00",
-      sentTime: "11:00:00",
-      subject: "Thông báo B",
-      content: "Nội dung B",
-      dateFormat: "2024-11-26",
-    },
-    {
-      messageId: "MSG003",
-      startTime: "12:00:00",
-      endTime: "14:00:00",
-      sentTime: "13:00:00",
-      subject: "Thông báo C",
-      content: "Nội dung C",
-      dateFormat: "2024-11-27",
-    },
-    {
-      messageId: "MSG004",
-      startTime: "14:00:00",
-      endTime: "16:00:00",
-      sentTime: "15:00:00",
-      subject: "Thông báo D",
-      content: "Nội dung D",
-      dateFormat: "2024-11-28",
-    },
-    {
-      messageId: "MSG005",
-      startTime: "16:00:00",
-      endTime: "18:00:00",
-      sentTime: "17:00:00",
-      subject: "Thông báo E",
-      content: "Nội dung E",
-      dateFormat: "2024-11-29",
-    },
-  ];
   const columnDefs2 = [
     {
       headerName: t("messageId"),
@@ -225,35 +138,35 @@ function PartnersList() {
     },
     {
       headerName: t("startTime"),
-      field: "startTime",
+      field: "timeFrom",
       sortable: true,
       filter: true,
       flex: 1,
     },
     {
       headerName: t("endTime"),
-      field: "endTime",
+      field: "timeTo",
       sortable: true,
       filter: true,
       flex: 1,
     },
     {
       headerName: t("sentTime"),
-      field: "sentTime",
+      field: "sendAt",
       sortable: true,
       filter: true,
       flex: 1,
     },
     {
       headerName: t("subject"),
-      field: "subject",
+      field: "strSubject",
       sortable: true,
       filter: true,
       flex: 1,
     },
     {
       headerName: t("content"),
-      field: "content",
+      field: "strBody",
       sortable: true,
       filter: true,
       flex: 1,
@@ -266,7 +179,237 @@ function PartnersList() {
       flex: 1,
     },
   ];
+
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); 
+    const onCellValueChanged = useCallback(
+      (event: CellValueChangedEvent) => {
+        const id = event.data.id; // Lấy id của dòng
+        const fieldName: any = event.colDef.field; // Tên trường
+        const newValue = event.newValue; // Giá trị mới
+        // Cập nhật mảng changedValues
+        setChangedValues((prevChangedValues) => {
+          const existingItemIndex = prevChangedValues.findIndex(
+            (item) => item.id === id
+          );
+  
+          if (existingItemIndex !== -1) {
+            const updatedChangedValues = [...prevChangedValues];
+            updatedChangedValues[existingItemIndex] = {
+              ...updatedChangedValues[existingItemIndex],
+              data: {
+                ...updatedChangedValues[existingItemIndex].data,
+                [fieldName]: newValue,
+              },
+            };
+            return updatedChangedValues;
+          } else {
+            return [
+              ...prevChangedValues,
+              { id, data: { [fieldName]: newValue } },
+            ];
+          }
+        });
+        setEditedRows((prev: any) => {
+          const updatedRows = prev.filter(
+            (row: any) => row.cjModeCD !== event.data.cjModeCD
+          );
+          updatedRows.push(event.data);
+
+  
+          if (partnerGridRef.current) {
+            partnerGridRef.current.api.refreshCells({ force: true });
+          }
+          return updatedRows;
+        });
+      },
+      [rowData]
+    );
+
+  const onSavePartnersList = useCallback(async () => {
+      const newRows = rowData.filter((row) => row.isNew); 
+      const updatedRows = editedRows.filter(() => {
+        // const isUpdated = rowDataTemp.some(
+        //   (existing) => existing.cjModeCD === row.cjModeCD
+        // );
+        // if (isUpdated && !updatedRowIds.has(row.cjModeCD || "")) {
+        //   updatedRowIds.add(row.cjModeCD || "");
+        //   return true;
+        // }
+        return false;
+      });
+      try {
+        // Xử lý thêm các hàng mới
+                if (newRows.length > 0) {
+                  await Promise.all(
+                    newRows.map(async (row) => {
+                      const filteredRow = Object.fromEntries(
+                        Object.entries(row).filter(([value]) => value !== "")
+                      ) as unknown as dtoPartnersList;
+                      // delete filteredRow.unitKey;
+                      await addPartnersList(filteredRow);
+                    })
+                  );
+                  toast.success(
+                    mes("success.newCustomersAdded", { count: newRows.length })
+                  );
+                }
+        
+                // Xử lý cập nhật các hàng đã có
+                if (updatedRows.length > 0) {
+                  await Promise.all(
+                    changedValues.map(async (row: any) => {
+                      const updateData: any = {
+                        ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+                      };
+                      await updatePartnersList(row.id, updateData);
+                    })
+                  );
+                  setChangedValues([]);
+                  toast.success(
+                    mes("success.customersUpdated", { count: changedValues.length })
+                  );
+                }
+  
+  
+        // Làm mới dữ liệu sau khi lưu
+        setRowData((prevRowData) =>
+          prevRowData.map((row) => ({
+            ...row,
+            isNew: false, // Xóa trạng thái isNew sau khi lưu
+          }))
+        );
+        fetchData(); // Làm mới dữ liệu từ API
+      } catch (error: any) {
+        toast.error(mes("error.saveChanges", { error: error.message }));
+      }
+    }, [rowData, mes, fetchData, rowDataTemp]);
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    partnerGridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+    partnerScheduleGridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
+  // Thêm Modal để nhập số dòng mới
+    const addRow = useCallback(() => {
+      setIsModalVisible(true); // Hiển thị modal
+    }, []);
+  
+    // Xử lý khi nhấn OK trên Modal
+    const handleModalOk = useCallback(() => {
+      if (newRowsCount > 0) {
+        const newRows: dtoPartnersList[] = [];
+  
+        for (let i = 0; i < newRowsCount; i++) {
+          newRows.push({
+            partnerCode: "",
+    partnerType: "",
+    description: null,
+    email: null,
+    isSender: null,
+    senderId: null,
+    locationId: null,
+    relatedString: null,
+    relatedDateFormat: null,
+    chkStuffUnStuff: false,
+    ccEmail: null,
+    prepartionDate: null,
+          });
+        }
+  
+        setRowData((prev) => [...newRows, ...prev]); // Thêm lên đầu danh sách
+        setIsModalVisible(false);
+        toast.success(mes("success.rowsAdded", { count: newRowsCount }));
+      } else {
+        toast.error(mes("error.invalidRowCount"));
+      }
+    }, [newRowsCount, mes]);
+  
+  
+    // Xử lý khi nhấn Cancel trên Modal
+    const handleModalCancel = useCallback(() => {
+      setIsModalVisible(false); // Đóng modal
+    }, []);
+  
+    // Xóa các dòng được chọn
+    const deleteRow = useCallback(async () => {
+      const selectedNodes = partnerGridRef.current?.api.getSelectedNodes();
+      if (!selectedNodes || selectedNodes.length === 0) {
+        toast.warning(mes("warning.noRowsSelected"));
+        return;
+      }
+  
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+  
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            await detelePartnersList(data.id);
+          }
+          const index = remainingRows.findIndex((r) => r.id === data.id);
+          if (index !== -1) remainingRows.splice(index, 1);
+        }
+        setRowData(remainingRows);
+        toast.success(mes("success.rowsDeleted"));
+        await fetchData();
+      } catch (error: any) {
+        toast.error(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    }, [rowData, mes]);
+
+  useEffect(() => {
+      if (partnerGridRef.current) {
+        partnerGridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      }
+    }, [t]);
+
+    useEffect(() => {
+      if (partnerScheduleGridRef.current) {
+        partnerScheduleGridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      }
+    }, [t]);
+  
+    useEffect(() => {
+      setIsClient(true); // Xác định client-side rendering
+    }, []);
+
+    if (!isClient) {
+      return null; // Tránh render trên server
+    }
+
   return (
+    <>
+    <Modal
+            title={t("title")}
+            visible={isModalVisible}
+            onOk={handleModalOk}
+            onCancel={handleModalCancel}
+          >
+            <label htmlFor="newRowsCount">{t("placeholder")}:</label>
+            <input
+              type="number"
+              id="newRowsCountt"
+              value={newRowsCount}
+              onChange={(e: any) => {
+                // Cho phép người dùng nhập bất kỳ giá trị nào
+                setNewRowsCount(e.target.value);
+              }}
+              onBlur={(e) => {
+                // Khi rời khỏi ô input, kiểm tra giá trị
+                const value = Number(e.target.value);
+                setNewRowsCount(value <= 0 || isNaN(value) ? 1 : value);
+              }}
+              style={{ marginLeft: "5px" }}
+            />
+          </Modal>
     <LayoutContent
       layoutType={3}
       content1={
@@ -274,22 +417,29 @@ function PartnersList() {
           <div
             style={{
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "space-between",
             }}
           >
+            <InputSearch
+              placeholder={t("search")}
+              id="filter-text-box"
+              onInput={onFilterTextBoxChanged}
+            />
             <ActionButtons
-              onAdd={() => console.log("add")}
-              onDelete={() => console.log("delete")}
-              onSave={() => console.log("save")}
+              onAdd={addRow}
+              onDelete={deleteRow}
+              onSave={onSavePartnersList}
             />
           </div>
 
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
-            gridRef={gridRef}
+            gridRef={partnerGridRef}
             maxRowsVisible={8}
             columnFlex={1}
+            onCellValueChanged={onCellValueChanged}
+            onSelectionChanged={onRowSelect} // Gọi hàm khi thay đổi dòng được chọn
           />
         </>
       }
@@ -298,9 +448,14 @@ function PartnersList() {
           <div
             style={{
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "space-between",
             }}
           >
+            <InputSearch
+              placeholder={t("search")}
+              id="filter-text-box"
+              onInput={onFilterTextBoxChanged}
+            />
             <ActionButtons
               onAdd={() => console.log("add")}
               onDelete={() => console.log("delete")}
@@ -311,13 +466,14 @@ function PartnersList() {
           <AgGridComponent
             rowData={rowData2}
             columnDefs={columnDefs2}
-            gridRef={gridRef}
+            gridRef={partnerScheduleGridRef}
             maxRowsVisible={6}
             columnFlex={1}
           />
         </>
       }
     />
+    </>
   );
 }
 
