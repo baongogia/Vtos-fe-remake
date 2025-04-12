@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Form, Button } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Form, Button, Row, Col } from "antd"; // Import Modal và InputNumber từ Ant Design
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -14,6 +14,8 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import moment from "moment";
+import { toast } from "react-toastify";
+import { getHisGateMonitor } from "@/services/his/api";
 
 // Định nghĩa interface GateWork
 export interface GateWork {
@@ -93,79 +95,7 @@ const GateWork: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<GateWork[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      ctnNo: `CTN${index + 1}`, // Số container
-      changedAt: `Location ${index + 1}`, // Thay đổi tại
-      changeDate: new Date().toISOString(), // Ngày thay đổi
-      changedBy: `User ${index + 1}`, // Người thay đổi
-      operation: "Operation Example", // Thao tác
-      ship: `Ship ${index + 1}`, // Tàu
-      imVoy: `IMVoy ${index + 1}`, // Chuyến nhập
-      exVoy: `EXVoy ${index + 1}`, // Chuyến xuất
-      operator: `Operator ${index + 1}`, // Hãng khai thác
-      direction: "North", // Hướng
-      size: 20, // Kích cỡ
-      sizeIso: 22, // Kích cỡ ISO
-      blNo: `BL${index + 100}`, // Số BL
-      bookingNo: `BK${index + 1}`, // Số booking
-      commandNo: `CMD${index + 1}`, // Số lệnh
-      vgm: index % 2 === 0, // VGM
-      sealNumber: `Seal${index + 1}`, // Số niêm chì
-      sealNumber1: `Seal1-${index + 1}`, // Số niêm chì 1
-      sealNumber2: `Seal2-${index + 1}`, // Số niêm chì 2
-      loadingPort: `Port ${index + 1}`, // Cảng xếp
-      dischargePort: `DischargePort ${index + 1}`, // Cảng dỡ
-      destinationPort: `DestinationPort ${index + 1}`, // Cảng đích
-      deliverySolution: "Direct", // Phương án giao nhận
-      deliveryMethod: "Truck", // Phương thức giao nhận
-      cargoType: "General", // Loại hàng
-      cargo: `Cargo ${index + 1}`, // Hàng hóa
-      unNo: `UN${index + 1}`, // UNNO
-      temperature: "22°C", // Nhiệt độ
-      ventilation: "Ventilated", // Hệ thống thông khí
-      dvt: "Unit", // ĐVT
-      domesticOrForeign: "Domestic", // Hàng nội/ngoại
-      note: "Sample Note", // Ghi chú
-      oogTop: "10cm", // OOG Trên
-      oogLeft: "5cm", // OOG Trái
-      oogRight: "5cm", // OOG Phải
-      oogBack: "10cm", // OOG Sau
-      oogFront: "10cm", // OOG Trước
-      deliveryPort: `DeliveryPort ${index + 1}`, // Cảng giao nhận
-      portTransfer: `TransferPort ${index + 1}`, // Chuyển cảng
-      ctnNo2: `CTN2-${index + 1}`, // Số ctn 2
-      importDate: new Date(), // Ngày cập
-      commandDate: new Date(), // Ngày lệnh
-      expiryDate: new Date(), // Ngày hạn lệnh
-      invNo: `INV${index + 1}`, // Hóa đơn
-      dgCD: `DGC${index + 1}`, // Mã nguy hiểm
-      emptyReturnLocation: `EmptyReturn ${index + 1}`, // Nơi trả rỗng
-      chkClear: "Yes", // ChkClear
-      chkRepair: "No", // ChkRepair
-      electricityExpDate: new Date().toISOString(), // Hạn điện
-      inOutbound: "In", // Vào/ra
-      gateIn: "GateIn1", // Cổng vào
-      incomingVehicle: `Vehicle ${index + 1}`, // Xe vào
-      gateOut: "GateOut1", // Cổng ra
-      entranceGate: "GateExit", // Xe ra
-      device: "Crane", // Phương tiện
-      transportNo: `TransNo ${index + 1}`, // Số xe
-      equNo: `EquipNo ${index + 1}`, // Số thiết bị
-      gateWorkType: "Load", // Loại công việc cổng
-      httt: "HTTT1", // HTTT
-      romoocNo: `Romooc ${index + 1}`, // Số rơ mooc
-      pinCode: `PIN${index + 1}`, // Mã pin
-      block: "BlockA", // Block
-      bay: "Bay1", // Bay
-      row: "Row2", // Row
-      tier: "Tier1", // Tier
-      yardPosition: "Position1", // Vị trí bãi
-      bargeCode: "Barge1", // Mã sà lan
-      bargeYear: "2024", // Năm
-      bargeVoy: `Voy${index + 1}`, // Chuyến
-    }))
-  );
+  const [rowData, setRowData] = useState<GateWork[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
@@ -295,6 +225,35 @@ const GateWork: React.FC = () => {
     { field: "bargeVoy", headerName: t("bargeVoy"), editable: false },
   ]);
 
+  const handleSelectedShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
+
+  const fetchData = async (cntrNo?: string, shipKey?: string) => {
+    try {
+      const res = await getHisGateMonitor(cntrNo, shipKey);
+      const data = res.data.data;
+      setRowData(data);
+      if (data.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const { shipKey, cntrNo, DateRange } = values;
+    if (values.DateRange) {
+      const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+      const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
+      console.log(fromDate, toDate);
+    }
+    fetchData(cntrNo, shipKey);
+  };
+
   // Remove horizontal scrollbar
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -319,51 +278,48 @@ const GateWork: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <>
-            <Form form={form} layout="vertical">
-              <div className="filter-container">
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="vslVoy">
-                    <InputShip />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="filterDateRange">
-                    <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
-                      className="input-field"
-                    />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="cntrNo">
-                    <CInputLabel label={t("ctnNo")} />
-                  </Form.Item>
-                </div>
-                <div style={{ display: "flex", justifyContent: "end" }}>
-                  <Form.Item name="block">
-                    <Button
-                      className="btn-query"
-                      htmlType="submit"
-                      type="default"
-                      style={{
-                        padding: "12px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        width: "100%",
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} />
-                      {t("query")}
-                    </Button>
-                  </Form.Item>
-                </div>
-              </div>
-            </Form>
-          </>
+          <Form onFinish={onFinish} form={form} layout="vertical">
+            <Row gutter={12}>
+              <Col span={8}>
+                <Form.Item name="shipKey">
+                  <InputShip onSelectShip={handleSelectedShip} />
+                </Form.Item>
+              </Col>
+              <Col span={7}>
+                <Form.Item name="cntrNo">
+                  <CInputLabel label={t("ctnNo")} />
+                </Form.Item>
+              </Col>
+              <Col span={7}>
+                <Form.Item name="DateRange">
+                  <CRangePicker
+                    placeholder={[t("fromDate"), t("toDate")]}
+                    style={{ width: "100%", height: 36 }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={2}>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  type="default"
+                  style={{
+                    padding: "12px",
+                    height: "36px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    width: "100%",
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} />
+                  {t("query")}
+                </Button>
+              </Col>
+            </Row>
+          </Form>
         }
         content2={
           <>

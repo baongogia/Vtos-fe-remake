@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
-import { Form, Button, Radio } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Form, Button, Radio, Row, Col } from "antd";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -15,6 +15,8 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CRadio from "@/components/basicUI/Cradio";
 import { RadioChangeEvent } from "antd/lib";
 import moment from "moment";
+import { toast } from "react-toastify";
+import { getContWeigh } from "@/services/his/api";
 
 // Định nghĩa interface WeightStationHistory
 export interface WeightStationHistory {
@@ -31,31 +33,18 @@ export interface WeightStationHistory {
 }
 
 const WeightStationHistory: React.FC = () => {
-  const t = useTranslations("WeightStationHistory"); // Use translations for WeightStationHistory
+  const t = useTranslations("WeightStationHistory");
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [value, setValue] = useState<string | undefined>();
-  const [rowData] = useState<WeightStationHistory[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      ctnNo: `CTN${index + 1}`, // Số ctn
-      ctnNo2: `CTN2_${index + 1}`, // Số ctn 2
-      weighingSolution: `Solution ${index + 1}`, // Phương án cân
-      weighingStartTime: new Date().toISOString(), // Thời gian bắt đầu cân
-      weighingEndTime: new Date().toISOString(), // Thời gian kết thúc cân
-      shellWeight: `${index * 100}kg`, // Trọng lượng vỏ
-      cargoNShellWeight: `${index * 200}kg`, // Trọng lượng hàng và vỏ
-      truckNo: `Truck_${index + 1}`, // Số xe
-      romoocNo: `Romooc_${index + 1}`, // Số romooc
-      note: `Note ${index + 1}`, // Ghi chú
-    }))
-  );
+  const [rowData, setRowData] = useState<WeightStationHistory[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
-    { field: "ctnNo2", headerName: t("ctnNo2"), editable: false },
+    { field: "cntrNo", headerName: t("ctnNo"), editable: false },
+    { field: "cntrNo2", headerName: t("ctnNo2"), editable: false },
     {
-      field: "weighingSolution",
+      field: "phuongAnCan",
       headerName: t("weighingSolution"),
       editable: false,
     },
@@ -77,19 +66,63 @@ const WeightStationHistory: React.FC = () => {
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
-    { field: "shellWeight", headerName: t("shellWeight"), editable: false },
+    { field: "trongLuongVo", headerName: t("shellWeight"), editable: false },
     {
-      field: "cargoNShellWeight",
+      field: "commodityWeight",
       headerName: t("cargoNShellWeight"),
       editable: false,
     },
     { field: "truckNo", headerName: t("truckNo"), editable: false },
-    { field: "romoocNo", headerName: t("romoocNo"), editable: false },
+    { field: "remoocNo", headerName: t("romoocNo"), editable: false },
     { field: "note", headerName: t("note"), editable: false },
   ]);
 
   const onChangeRadio = (e: RadioChangeEvent) => {
     setValue(e.target.value);
+  };
+
+  const fetchData = async (
+    fromDate: string,
+    toDate: string,
+    optionWeight?: number,
+    cntrNo?: string
+  ) => {
+    try {
+      const res = await getContWeigh(fromDate, toDate, optionWeight, cntrNo);
+      const data = res.data;
+      setRowData(data);
+      if (data.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const { cntrNo, DateRange } = values;
+    console.log("DateRange", DateRange);
+
+    const optionWeight = form.getFieldValue("vesselSchedule");
+
+    if (!values.DateRange) {
+      toast.warning("Vui lòng chọn khoảng thời gian");
+      return;
+    } else {
+      const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+      const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
+      console.log("fromDate", fromDate);
+      console.log("toDate", toDate);
+
+      fetchData(
+        fromDate,
+        toDate,
+        optionWeight === "yardDropContainerWeighing" ? 0 : 1,
+        cntrNo
+      );
+    }
   };
 
   useEffect(() => {
@@ -117,11 +150,15 @@ const WeightStationHistory: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form form={form} layout="vertical">
-              <div className="filter-container">
-                <div style={{ width: "31%" }}>
+            <Form
+              onFinish={onFinish}
+              onFinishFailed={(e) => console.log("Form Failed", e)}
+              form={form}
+              layout="vertical"
+            >
+              <Row gutter={12}>
+                <Col span={8}>
                   <div className="vessel-schedule">
-                    {/* <h4>{t("vesselSchedule")}</h4> */}
                     <Form.Item name="vesselSchedule">
                       <Radio.Group
                         onChange={onChangeRadio}
@@ -141,43 +178,41 @@ const WeightStationHistory: React.FC = () => {
                       </Radio.Group>
                     </Form.Item>
                   </div>
-                </div>
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="filterDateRange">
-                    <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
-                      className="input-field"
-                    />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "31%" }}>
+                </Col>
+                <Col span={7}>
                   <Form.Item name="cntrNo">
                     <CInputLabel label={t("ctnNo")} />
                   </Form.Item>
-                </div>
-
-                <div style={{ display: "flex", justifyContent: "end" }}>
-                  <Form.Item name="block">
-                    <Button
-                      className="btn-query"
-                      htmlType="submit"
-                      type="default"
-                      style={{
-                        padding: "12px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                        width: "100%",
-                      }}
-                    >
-                      <AiOutlineLoading3Quarters size={20} />
-                      {t("query")}
-                    </Button>
+                </Col>
+                <Col span={7}>
+                  <Form.Item name="DateRange">
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      style={{ width: "100%", height: 36 }}
+                    />
                   </Form.Item>
-                </div>
-              </div>
+                </Col>
+                <Col span={2}>
+                  <Button
+                    className="btn-query"
+                    htmlType="submit"
+                    type="default"
+                    style={{
+                      padding: "12px",
+                      height: "36px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      width: "100%",
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} />
+                    {t("query")}
+                  </Button>
+                </Col>
+              </Row>
             </Form>
           </>
         }
@@ -195,10 +230,8 @@ const WeightStationHistory: React.FC = () => {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-              // columnFlex={1}
             />
           </>
         }

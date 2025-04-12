@@ -6,3 +6,106 @@ export const getApiLog = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/api-logs?${queryString}`);
 };
+// Cong
+export const getHisCont = (cntrNo?: string, shipKey?: string) => {
+  let url = `/v1/his/his-container?`;
+  if (cntrNo) {
+    url += `cntrNo=${cntrNo}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+// Cong viec cau
+export const getQuayJobHis = (
+  cntrNo?: string,
+  shipKey?: string,
+  fromDate?: string,
+  toDate?: string
+) => {
+  let url = `/v1/his/quay-job-his?`;
+  if (cntrNo) {
+    url += `cntrNo=${cntrNo}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+// Cong viec cong
+export const getHisGateMonitor = (cntrNo?: string, shipKey?: string) => {
+  let url = `/v1/his/his-gate-monitor?`;
+  if (cntrNo) {
+    url += `cntrNo=${cntrNo}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
+// Canh bao cong
+export const getHoldContainer = (cntrNo?: string, opr_id?: string) => {
+  let url = `/v1/his/hold-container?`;
+  if (cntrNo) {
+    url += `cntrNo=${cntrNo}`;
+  }
+  if (opr_id) {
+    url += `&opr_id=${opr_id}`;
+  }
+  return api.get(url);
+};
+// Lich su trong luong can tram
+export const getContWeigh = (
+  fromDate: string,
+  toDate: string,
+  optionWeight?: number,
+  cntrNo?: string
+) => {
+  let url = `/v1/his/his-cntr-weight?`;
+  if (fromDate) {
+    url += `fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (optionWeight) {
+    url += `&optionWeight=${optionWeight}`;
+  }
+  if (cntrNo) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  return api.get(url);
+};
+// Lich su lenh dich vu
+export const getHisServiceOrder = (
+  fromDate: string,
+  toDate: string,
+  ssOrderNo?: string,
+  cntrNo?: string,
+  shipKey?: string
+) => {
+  let url = `/v1/his/his-service-order?`;
+  if (fromDate) {
+    url += `fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (ssOrderNo) {
+    url += `&ssOrderNo=${ssOrderNo}`;
+  }
+  if (cntrNo) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  return api.get(url);
+};
