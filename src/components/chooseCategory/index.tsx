@@ -1,11 +1,12 @@
 import { Col, Row, Spin } from "antd";
-import { BiSolidCategory } from "react-icons/bi"; 
+import { BiSolidCategory } from "react-icons/bi";
 import { MdManageAccounts } from "react-icons/md";
 import "./index.scss";
 import { useEffect, useState } from "react";
 import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
+import { clearErrors } from "@/lib/store/slices/validationErrorsSlice";
 
 interface Module {
   moduleCode: string;
@@ -38,6 +39,7 @@ const ChooseCategory = () => {
     localStorage.removeItem("selectedData");
     localStorage.removeItem("categoriesData");
     dispatch(clearShipData());
+    dispatch(clearErrors());
     Object.keys(localStorage).forEach((key) => {
       if (key.startsWith("activeIndex_")) {
         localStorage.removeItem(key);
@@ -120,11 +122,11 @@ const ChooseCategory = () => {
       case "SO":
         return "📝";
       case "SA":
-        return <MdManageAccounts/>;
+        return <MdManageAccounts />;
       default:
         return "";
     }
-  }
+  };
 
   useEffect(() => {
     setLoadingModule(null);
@@ -143,7 +145,9 @@ const ChooseCategory = () => {
               {loadingModule === module?.moduleCode ? (
                 <Spin />
               ) : (
-                <div style={{textAlign: "center", lineHeight: "100%"}}>{icon(module?.moduleCode)} {module?.moduleName}</div>
+                <div style={{ textAlign: "center", lineHeight: "100%" }}>
+                  {icon(module?.moduleCode)} {module?.moduleName}
+                </div>
               )}
             </div>
           </Col>

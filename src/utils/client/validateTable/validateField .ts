@@ -17,7 +17,6 @@ export const validateField = (
   let errorMessage = "";
   // The field name to use in redux store
   const fieldName = cntrNo || field;
-
   // Check for required fields
   if (
     required &&
