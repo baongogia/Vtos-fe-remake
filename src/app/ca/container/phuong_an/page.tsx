@@ -195,7 +195,7 @@ function InfoMethod() {
           t("serviceCode") +
           (validationErrors.includes("cjModeCD") ? " ⚠️" : ""),
         headerTooltip:
-          validationErrorsFromRedux.find((err) => err.field === "cjModeCD")
+          validationErrorsFromRedux.find((err: any) => err.field === "cjModeCD")
             ?.message || "",
 
         // editable: (params) => !params.data.cjModeCD,
