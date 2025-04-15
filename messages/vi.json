@@ -2269,7 +2269,8 @@
       "updateInfor": "Cập nhật thông tin thành công!",
       "saveData": "Lưu thông tin thành công!",
       "enterValidRowsCount": "Hàng đã được thêm thành công!",
-      "registerVoyage": "Đã đăng ký chuyến thành công!"
+      "registerVoyage": "Đã đăng ký chuyến thành công!",
+      "rowsDataAdded": "Đã thêm dữ liệu thành công!"
     },
     "info": {
       "noChanges": "Không có dữ liệu bị thay đổi"
@@ -4362,7 +4363,9 @@
     "subject": "Subject",
     "content": "Nội dung",
     "dateFormat": "Định dạng ngày",
-    "relatedDateFormat": "Định dạng ngày liên quan"
+    "relatedDateFormat": "Định dạng ngày liên quan",
+    "duplicateEntries": "ID message đang trùng lặp, vui lòng thay đổi trước khi lưu.",
+    "search":"Tìm kiếm..."
   },
   "EDISubmissionSetup": {
     "resendInterval": "Khoảng thời gian gửi lại",

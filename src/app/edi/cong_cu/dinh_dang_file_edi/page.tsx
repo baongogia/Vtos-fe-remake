@@ -1,61 +1,70 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import ActionButtons from "@/components/action-button";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
+import { getEDIFileFormat, getEDIFileName } from "@/services/edi/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Col } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { toast } from "react-toastify";
 
 function EDIFileFormat() {
   const t = useTranslations("EDIFileFormat");
-  const gridRef = useRef<AgGridReact>(null);
-  const rowData = [
-    {
-      partnerType: "*",
-      customerCode: "DYS",
-      description: "DYS",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "Table Body",
-    },
-    {
-      partnerType: "*",
-      customerCode: "DYS",
-      description: "DYS",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "Table Body",
-    },
-    {
-      partnerType: "*",
-      customerCode: "DYS",
-      description: "DYS",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "Table Body",
-    },
-    {
-      partnerType: "*",
-      customerCode: "DYS",
-      description: "DYS",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "Table Body",
-    },
-    {
-      partnerType: "*",
-      customerCode: "DYS",
-      description: "DYS",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "Table Body",
-    },
-    {
-      partnerType: "*",
-      customerCode: "DYS",
-      description: "DYS",
-      email: "khuong.lv@haiants.vn",
-      ccMail: "Table Body",
-    },
-  ];
+  const fileFormatGridRef = useRef<AgGridReact>(null);
+  const fileNameGridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [rowData2, setRowData2] = useState<any[]>([]);
+// const [rowDataTempFileFormat, setRowDataTempFileFormat] = useState<any[]>([]);
+  // const [rowDataTempFileName, setRowDataTempFileName] = useState<any[]>([]);
+  const [customerValue, setCustomerValue] = useState("");
+
+  const fetchData = useCallback(async (customerValue: string) => {
+      try {
+        const res = await getEDIFileFormat(customerValue);
+        const allData = res.data.data;
+        // setRowDataTempFileFormat(allData);
+        setRowData(allData);
+      } catch (error: any) {
+        toast.error(error.response.data);
+      }
+    }, []);
+
+      useEffect(() => {
+        if (customerValue) {
+          fetchData(customerValue);
+        }
+      }, [fetchData, customerValue]);
+
+        const onRowSelect = async () => {
+          const selectedRows = fileFormatGridRef.current?.api.getSelectedRows();
+          if (!selectedRows || selectedRows.length === 0) {
+            toast.warning("No row selected.");
+            return;
+          }
+      
+          const rowData = selectedRows[0];
+          const partnerCode = rowData.partnerCode;
+          // setPartnerCode(partnerCode);
+          // setPartnerType(rowData.partnerType);
+      
+          if (partnerCode) {
+            try {
+              const responseShipSchedule = await getEDIFileName(partnerCode);
+              const detailData = Array.isArray(responseShipSchedule.data.data) ? responseShipSchedule.data.data : [];
+              // setRowDataTempSchedule(detailData);
+              setRowData2(detailData);
+            } catch (error: any) {
+              console.error("Error fetching ship schedule:", error);
+              toast.error("Unable to fetch ship schedule data.");
+            }
+          }
+        };
+    
+
   const columnDefs = [
     {
       headerName: t("partnerType"),
@@ -66,7 +75,7 @@ function EDIFileFormat() {
     },
     {
       headerName: t("customerCode"),
-      field: "customerCode",
+      field: "partnerCode",
       sortable: true,
       filter: true,
       flex: 1,
@@ -87,34 +96,10 @@ function EDIFileFormat() {
     },
     {
       headerName: t("ccMail"),
-      field: "ccMail",
+      field: "ccEmail",
       sortable: true,
       filter: true,
       flex: 1,
-    },
-  ];
-
-  const rowData2 = [
-    {
-      msgId: "MSG001",
-      beginString: "Start1",
-      fromDateFormat: "YYYY-MM-DD",
-      toDateFormat: "DD-MM-YYYY",
-      fileFormat: "CSV",
-    },
-    {
-      msgId: "MSG002",
-      beginString: "Start2",
-      fromDateFormat: "MM-DD-YYYY",
-      toDateFormat: "YYYY/MM/DD",
-      fileFormat: "JSON",
-    },
-    {
-      msgId: "MSG003",
-      beginString: "Start3",
-      fromDateFormat: "DD/MM/YYYY",
-      toDateFormat: "MM-DD-YYYY",
-      fileFormat: "XML",
     },
   ];
 
@@ -170,6 +155,11 @@ function EDIFileFormat() {
               <Cselect
                 style={{ width: "100%", height: 36 }}
                 placeholder={t("customerType")}
+                options={[
+                  { value: "*", label: "*" },
+                  { value: "opr", label: "Hãng tàu/Hãng khai thác" },
+                ]}
+                onChange={(value) => setCustomerValue(value)}
               />
             </Col>
             <div
@@ -205,9 +195,13 @@ function EDIFileFormat() {
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
-            gridRef={gridRef}
+            gridRef={fileFormatGridRef}
             maxRowsVisible={14.35}
             columnFlex={1}
+            onSelectionChanged={() => {
+              onRowSelect();
+              // onSelectionChanged();
+            }}
           />
         </>
       }
@@ -245,7 +239,7 @@ function EDIFileFormat() {
           <AgGridComponent
             rowData={rowData2}
             columnDefs={columnDefs2}
-            gridRef={gridRef}
+            gridRef={fileNameGridRef}
             maxRowsVisible={14.35}
             columnFlex={1}
           />

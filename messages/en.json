@@ -4337,7 +4337,9 @@
     "subject": "Subject",
     "content": "Content",
     "dateFormat": "Date Format",
-    "relatedDateFormat": "Related Date Format"
+    "relatedDateFormat": "Related Date Format",
+    "duplicateEntries": "The message ID is duplicated. Please change it before saving.",
+    "search":"Search..."
   },
   "EDISubmissionSetup": {
     "resendInterval": "Resend Interval",

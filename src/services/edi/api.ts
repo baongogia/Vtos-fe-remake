@@ -70,3 +70,12 @@ export const updatePartnerSchedulesList = (id: string, data: dtoPartnerSchedules
 export const detelePartnerSchedulesList = (id: string) => {
   return api.delete(`/v1/edi/partner-list/partner-schedule/${id}`);
 };
+
+// Định dạng file EDI
+export const getEDIFileFormat = (partnerType: string) => {
+  return api.get(`/v1/edi/file-format-list?partnerType=${partnerType}`);
+};
+
+export const getEDIFileName = (partnerCode: string) => {
+  return api.get(`/v1/edi/file-name-list?partnerCode=${partnerCode}`);
+};

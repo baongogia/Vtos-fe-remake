@@ -21,7 +21,7 @@ import { ChangedValue } from '@/model/dtoUpdate';
 
 function CallsignByOPR() {
   const t = useTranslations("CallsignByOPR");
-  const mes = useTranslations("YardConfigure");
+  const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoCallsignByOPR[]>([]);
@@ -29,17 +29,11 @@ function CallsignByOPR() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [rowData, setRowData] = useState<dtoCallsignByOPR[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowDataTemp, setrowDataTemp] = useState<dtoCallsignByOPR[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
-  // Trong phiên bản này ta không sử dụng duplicateRows để highlight – có thể bổ sung sau nếu cần.
   const [partnerValue, setPartnerValue] = useState("");
 
-  // Lấy dữ liệu từ API dựa trên partner (đây là tham số gửi đến API getCallsignByOPR)
-  const fetchData = async (partner: string) => {
+  const fetchData = useCallback(async (partner: string) => {
     try {
       const res = await getCallsignByOPR(partner);
       if (res.data && res.data.data) {
@@ -52,7 +46,7 @@ function CallsignByOPR() {
     } catch (error: any) {
       toast.error(error.response.data);
     }
-  };
+  }, []);
 
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -63,28 +57,14 @@ function CallsignByOPR() {
     if (partnerValue) {
       fetchData(partnerValue);
     }
-  }, [partnerValue]);
+  }, [fetchData, partnerValue]);
 
-  // Cột hiển thị trong AgGrid – sử dụng các trường: partner, vtos, member
   const columnDefs = [
-    {
-      field: "partner",
-      sortable: true,
-      filter: true,
-      headerName: t("shipCode") + (validationErrors.includes("partner") ? " ⚠️" : ""),
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          params.data.partner = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
-      },
-    },
     {
       field: "vtos",
       sortable: true,
       filter: true,
-      headerName: t("shipName") + (validationErrors.includes("vtos") ? " ⚠️" : ""),
+      headerName: t("shipCode"),
       valueSetter: (params: any) => {
         if (params.newValue) {
           params.data.vtos = params.newValue.toUpperCase();
@@ -94,10 +74,23 @@ function CallsignByOPR() {
       },
     },
     {
+      field: "partner",
+      sortable: true,
+      filter: true,
+      headerName: t("shipName"),
+      valueSetter: (params: any) => {
+        if (params.newValue) {
+          params.data.partner = params.newValue.toUpperCase();
+          return true;
+        }
+        return false;
+      },
+    },
+    {
       field: "member",
       sortable: true,
       filter: true,
-      headerName: t("callSign") + (validationErrors.includes("member") ? " ⚠️" : ""),
+      headerName: t("callSign"),
       valueSetter: (params: any) => {
         if (params.newValue) {
           params.data.member = params.newValue.toUpperCase();
@@ -108,52 +101,6 @@ function CallsignByOPR() {
     },
   ];
 
-  // Hàm kiểm tra dữ liệu của từng dòng
-  const validateRowData = useCallback((data: dtoCallsignByOPR): boolean => {
-    const currentStatus = rowStatus.get(data.id || data.partner) || {
-      isSaved: false,
-      isError: false,
-    };
-
-    if (currentStatus.isSaved) return true;
-    let isValid = true;
-    const newErrors: string[] = [];
-
-    if (!data.partner || data.partner.trim() === "") {
-      newErrors.push("partner");
-      isValid = false;
-    }
-    // Giả sử trường vtos bắt buộc phải có
-    if (!data.vtos || data.vtos.trim() === "") {
-      newErrors.push("vtos");
-      isValid = false;
-    }
-    if (!data.member || data.member.trim() === "") {
-      newErrors.push("member");
-      isValid = false;
-    }
-
-    setValidationErrors(newErrors);
-
-    setRowStatus((prev) =>
-      new Map(prev).set(data.partner || data.member || "", {
-        isSaved: isValid,
-        isError: !isValid,
-      })
-    );
-
-    // Cập nhật lại rowData nếu cần (ở đây bạn có thể xử lý thêm flag isError, isSaved nếu muốn)
-    setRowData((prev) =>
-      prev.map((row) =>
-        row.id === data.id
-          ? { ...row }
-          : row
-      )
-    );
-
-    return isValid;
-  }, [rowStatus]);
-
   // Khi giá trị cell thay đổi, cập nhật changedValues và editedRows
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
@@ -161,103 +108,95 @@ function CallsignByOPR() {
       const id = event.data.id;
       const fieldName: keyof dtoCallsignByOPR = event.colDef.field as any;
 
-      setChangedValues((prev) => {
-        if (!id) return prev;
-        const index = prev.findIndex((item) => item.id === id);
-        if (index !== -1) {
-          const updated = [...prev];
-          updated[index] = {
-            ...updated[index],
+      setChangedValues((prevChangedValues) => {
+        const existingItemIndex = prevChangedValues.findIndex(
+          (item) => item.id === id
+        );
+
+        if (existingItemIndex !== -1) {
+          const updatedChangedValues = [...prevChangedValues];
+          updatedChangedValues[existingItemIndex] = {
+            ...updatedChangedValues[existingItemIndex],
             data: {
-              ...updated[index].data,
+              ...updatedChangedValues[existingItemIndex].data,
               [fieldName]: newValue,
             },
           };
-          return updated;
+          return updatedChangedValues;
+        } else {
+          return [
+            ...prevChangedValues,
+            { id, data: { [fieldName]: newValue } },
+          ];
         }
-        return [...prev, { id, data: { [fieldName]: newValue } }];
       });
 
       setEditedRows((prev) => {
-        const updated = prev.filter((row) => row.id !== id);
-        const updatedRow = { ...event.data, [fieldName]: newValue };
-        updated.push(updatedRow);
-        return updated;
+        const updatedRows = prev.filter((row) => row.id !== event.data.id);
+        updatedRows.push(event.data);
+
+        if (gridRef.current) {
+          gridRef.current.api.refreshCells({ force: true });
+        }
+        return updatedRows;
       });
     },
-    [rowData]
+    []
   );
 
   // Hàm onSave để lưu dữ liệu thay đổi
   const onSave = useCallback(async () => {
-    if (editedRows.length === 0) {
-      toast.info(mes("info.noChanges"));
-      return;
-    }
-
-    // Lọc các dòng đã chỉnh sửa, chỉ lấy các dòng duy nhất dựa trên id
-    const uniqueEditedRows = editedRows.reduce((acc, row) => {
-      if (!acc.some((r) => r.id === row.id)) acc.push(row);
-      return acc;
-    }, [] as dtoCallsignByOPR[]);
-
-    // Kiểm tra trùng lặp: duplicate nếu partner, vtos và member giống nhau
-    const duplicateRows = uniqueEditedRows.filter((row) =>
-      rowDataTemp.some(
-        (r) =>
-          r.partner === row.partner &&
-          r.vtos === row.vtos &&
-          r.member === row.member
-      )
-    );
-
-    if (duplicateRows.length > 0) {
-      setValidationErrors(
-        duplicateRows.map((row) =>
-          mes("duplicateEntry", {
-            partner: row.partner,
-            vtos: row.vtos,
-            member: row.member || "null",
-          })
-        )
+    if (editedRows.length > 0) {
+      const newRows = editedRows.filter(
+        (row: any) => !rowDataTemp.some((existing) =>
+          existing.id === row.id
+        ));
+      const updatedRows = editedRows.filter((row) =>
+        rowDataTemp.some((existing) => existing.id === row.id)
       );
-      toast.error(mes("error.duplicateEntries"));
-      return;
-    }
+      try {
+        if (newRows.length > 0) {
+          await Promise.all(
+            newRows.map(async (row: any) => {
+              const filteredRow = Object.fromEntries(
+                Object.entries(row).filter(([value]) => value !== "")
+              ) as unknown as dtoCallsignByOPR;
+              await addCallsignByOPR(filteredRow);
+            })
+          );
+          toast.success(mes("success.newCustomersAdded", { count: newRows.length }));
+        }
 
-    const newRows = editedRows.filter((row) => !row.id);
-    const updatedRows = editedRows.filter((row) => row.id);
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data,
+              };
+              await updateCallsignByOPR(row.id || "", updateData);
+            })
+          );
+          setChangedValues([]);
+          toast.success(mes("success.customersUpdated", { count: changedValues.length }));
+        }
 
-    const invalidRows = editedRows.filter((row) => !validateRowData(row));
-    if (invalidRows.length > 0) {
-      toast.error(mes("error.invalidData"));
-      return;
-    }
-
-    try {
-      if (newRows.length > 0) {
-        await Promise.all(newRows.map((row) => addCallsignByOPR(row)));
-        toast.success(mes("success.newEntriesAdded", { count: newRows.length }));
-      }
-
-      if (updatedRows.length > 0) {
-        await Promise.all(
-          changedValues.map(async (row: any) => {
-            const updateData = { ...row.data };
-            await updateCallsignByOPR(row.id, updateData);
-          })
+        // Làm mới dữ liệu sau khi lưu
+        setRowData((prevRowData) =>
+          prevRowData.map((row) => ({
+            ...row,
+            isNew: false, // Xóa trạng thái isNew sau khi lưu
+          }))
         );
-        toast.success(mes("success.entriesUpdated", { count: changedValues.length }));
-      }
 
-      setEditedRows([]);
-      await fetchData(partnerValue);
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || error.message || "Unknown error";
-      toast.error(mes("error.processingRows", { error: errorMessage }));
+        setEditedRows([]);
+        fetchData(partnerValue);
+      } catch (error: any) {
+        toast.error(mes("save.error", { error: error.message }));
+      }
+    } else {
+      toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, changedValues, validateRowData, mes, partnerValue]);
+  }, [editedRows, rowDataTemp, changedValues, mes, partnerValue, fetchData]);
 
   // Modal để nhập số dòng mới
   const addRow = useCallback(() => {
@@ -269,9 +208,10 @@ function CallsignByOPR() {
       const newRows: dtoCallsignByOPR[] = [];
       for (let i = 0; i < newRowsCount; i++) {
         newRows.push({
-          partner: "",
+          partner: partnerValue,
           vtos: "",
           member: "",
+          // shipName: null,
         });
       }
       setRowData((prev) => [...newRows, ...prev]);
@@ -280,7 +220,7 @@ function CallsignByOPR() {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes]);
+  }, [newRowsCount, mes, partnerValue]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
@@ -312,7 +252,7 @@ function CallsignByOPR() {
         mes("error.deletingRows", { error: error.response?.data?.message })
       );
     }
-  }, [rowData, mes, partnerValue]);
+  }, [rowData, mes, partnerValue, fetchData]);
 
   useEffect(() => {
     if (gridRef.current) {
