@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, ReactNode, useEffect, useRef } from "react";
 import "./style.scss";
 import FloatButton from "../floatButton";
@@ -23,20 +24,24 @@ export default function CloseOpenModal({
   const [contentClasses, setContentClasses] = useState<string[]>([]); // Mảng chứa danh sách class hợp lệ
   const [toggleInput, setToggleInput] = useState<boolean[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
-  
+
   useEffect(() => {
     setToggleInput(new Array(contentClasses.length).fill(false));
   }, [contentClasses]);
 
   useEffect(() => {
     if (containerRef.current) {
-      const elements = containerRef.current.querySelectorAll<HTMLElement>("[class*='content']");
-  
+      const elements =
+        containerRef.current.querySelectorAll<HTMLElement>(
+          "[class*='content']"
+        );
+
       elements.forEach((el, index) => {
         const className = el.className;
-  
+
         if (/\bcontent\d+\b/.test(className)) {
-          const contentIndex = parseInt(className.replace('content', ''), 10) - 1;
+          const contentIndex =
+            parseInt(className.replace("content", ""), 10) - 1;
           console.log(contentIndex);
           if (toggleInput[contentIndex]) {
             console.log("hided");
@@ -47,14 +52,10 @@ export default function CloseOpenModal({
           }
         }
       });
-  
+
       console.log("toggleInput", toggleInput); // Debugging the state
     }
   }, [toggleInput]); // Run when toggleInput changes
-  
-  
-  
-
 
   useEffect(() => {
     if ([2, 5, 6, 7, 8, 10, 13].includes(layoutType)) {
@@ -63,17 +64,21 @@ export default function CloseOpenModal({
     if ([3, 4, 6, 7, 8, 9, 10, 11, 13].includes(layoutType)) {
       setFullScreenEnabled(true);
     }
-  }, [layoutType]); 
+  }, [layoutType]);
 
   // Lấy danh sách class hợp lệ (content + số)
   useEffect(() => {
     if (containerRef.current) {
-      const elements = containerRef.current.querySelectorAll("[class*='content']");
+      const elements =
+        containerRef.current.querySelectorAll("[class*='content']");
       const classList: string[] = [];
 
       elements.forEach((el) => {
         el.classList.forEach((className) => {
-          if (/^content\d+$/.test(className) && !classList.includes(className)) {
+          if (
+            /^content\d+$/.test(className) &&
+            !classList.includes(className)
+          ) {
             classList.push(className);
           }
         });
@@ -99,23 +104,21 @@ export default function CloseOpenModal({
         }`}
       >
         <div className="close-open-modal__content">{children}</div>
-        <FloatButton 
+        <FloatButton
           setToggleInput={setToggleInput}
           toggleInput={toggleInput}
-          pushPanel={pushPanel} 
-          fullScreenEnabled={fullScreenEnabled} 
-          handleFullScreenToggle={handleFullScreenToggle} 
-          handleToggle={handleToggle} 
-          layoutType={layoutType} 
-          isOpen={isOpen} 
+          pushPanel={pushPanel}
+          fullScreenEnabled={fullScreenEnabled}
+          handleFullScreenToggle={handleFullScreenToggle}
+          handleToggle={handleToggle}
+          layoutType={layoutType}
+          isOpen={isOpen}
           key={1}
           fullScreen={fullScreenMode}
         />
       </div>
     </div>
   ) : (
-    <div>
-      {children}
-    </div>
+    <div>{children}</div>
   );
 }

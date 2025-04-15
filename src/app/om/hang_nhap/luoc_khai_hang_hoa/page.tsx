@@ -1279,7 +1279,6 @@ const ProductManifest: React.FC = () => {
   }, []);
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      console.log("duplicateRows", duplicateCusIDs);
       if (duplicateCusIDs.length > 0) {
         setValidationErrors(
           (prev) => [...prev, "duplicateCusIDs"] // Thêm lỗi vào danh sách lỗi
@@ -1300,8 +1299,6 @@ const ProductManifest: React.FC = () => {
         return false; // Không phải hàng cập nhật
       });
       try {
-        console.log("editedRows", editedRows);
-
         // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
         let allRowsToValidate: any[] = [];
 

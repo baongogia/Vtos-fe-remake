@@ -52,7 +52,7 @@ export default function Tally() {
 
   const [api, contextHolder] = notification.useNotification();
 
-  const [jobData, setJobData] = useState<any>([
+  const [jobData] = useState<any>([
     {
       rowguid: "09E4A096-8279-4934-81D1-3FF2248C636A",
       ID: "10435",
@@ -388,7 +388,7 @@ export default function Tally() {
     },
   ]);
 
-  const [ships, setShips] = useState<dtoShipSchedule[]>([
+  const [ships] = useState<dtoShipSchedule[]>([
     {
       id: "1",
       shipKey: "CONC20250102145118",
@@ -436,12 +436,12 @@ export default function Tally() {
     },
   ]);
 
-  const [workerTeams, setWorkerTeams] = useState([
+  const [workerTeams] = useState([
     { id: 1, name: "Tổ Bốc xếp A", code: "TBX001" },
     { id: 2, name: "Tổ Bốc xếp B", code: "TBX002" },
   ]);
 
-  const [equipments, setEquipments] = useState([
+  const [equipments] = useState([
     { id: 1, name: "Cẩu RTG 01", code: "RTG001" },
     { id: 2, name: "Cẩu RTG 02", code: "RTG002" },
     { id: 3, name: "Cẩu QC 01", code: "QC001" },
@@ -454,7 +454,7 @@ export default function Tally() {
     { id: 10, name: "Cẩu khung 02", code: "CK002" },
   ]);
 
-  const [bays, setBays] = useState([
+  const [bays] = useState([
     { id: "1", bayAmount: "01", hatchAmount: 1, maxHoldTier: 5 },
     { id: "2", bayAmount: "02", hatchAmount: 1, maxHoldTier: 5 },
     { id: "3", bayAmount: "03", hatchAmount: 1, maxHoldTier: 5 },

@@ -55,7 +55,7 @@ interface AgGridComponentProps {
 }
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
-  rowData = [],
+  rowData,
   columnDefs,
   onCellValueChanged,
   onCellEditingStarted,
@@ -186,70 +186,121 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       const gridApi = gridRef.current?.api;
       if (!gridApi) return;
 
-      // Lấy danh sách các cột theo thứ tự trong columnDefs
-      const columnDefs = gridApi.getColumnDefs();
-      if (!columnDefs) {
-        console.error("Column definitions are undefined.");
-        return;
-      }
-
-      // Lọc và lấy `field` từ các đối tượng ColDef
-      const columnOrder = columnDefs
-        .filter(
-          (colDef): colDef is ColDef => "field" in colDef && !!colDef.field
-        ) // Kiểm tra và lọc `ColDef` có `field`
-        .map((colDef) => colDef.field);
-
-      // Parse và sắp xếp các ô đã chọn
-      const sortedCells = Array.from(selectedCells).sort((a, b) => {
-        const [rowA, colFieldA] = a.split("-");
-        const [rowB, colFieldB] = b.split("-");
-        return rowA === rowB
-          ? columnOrder.indexOf(colFieldA) - columnOrder.indexOf(colFieldB)
-          : parseInt(rowA) - parseInt(rowB);
-      });
-
-      // Tạo cấu trúc dữ liệu clipboard
-      const rowData: { [key: number]: { [key: string]: string } } = {};
-      sortedCells.forEach((cellId) => {
-        const [rowIndexString, colField] = cellId.split("-");
-        const rowIndex = parseInt(rowIndexString, 10);
-        const rowNode = gridApi.getDisplayedRowAtIndex(rowIndex);
-
-        if (!rowData[rowIndex]) {
-          rowData[rowIndex] = {};
+      try {
+        // Lấy danh sách các cột theo thứ tự trong columnDefs
+        const columnDefs = gridApi.getColumnDefs();
+        if (!columnDefs) {
+          console.error("Column definitions are undefined.");
+          return;
         }
 
-        if (rowNode) {
-          // Loại bỏ \r và khoảng trắng thừa trước khi thêm vào clipboard
-          rowData[rowIndex][colField] = rowNode.data[colField] || "";
-          // .replace(/\r/g, "") // Loại bỏ ký tự \r
-          // .trim(); // Loại bỏ khoảng trắng thừa
+        // Lọc và lấy `field` từ các đối tượng ColDef
+        const columnOrder = (columnDefs as ColDef[])
+          .filter(
+            (colDef) =>
+              colDef &&
+              typeof colDef === "object" &&
+              "field" in colDef &&
+              !!colDef.field
+          )
+          .map((colDef) => colDef.field as string);
+
+        if (columnOrder.length === 0) {
+          console.warn("No valid column fields found in columnDefs");
+          return;
         }
-      });
 
-      // Chỉ xây dựng dữ liệu cho các ô đã chọn
-      const rowKeys = Object.keys(rowData)
-        .map(Number)
-        .sort((a, b) => a - b);
+        // Parse và sắp xếp các ô đã chọn
+        const sortedCells = Array.from(selectedCells).sort((a, b) => {
+          const [rowA, colFieldA] = a.split("-");
+          const [rowB, colFieldB] = b.split("-");
 
-      rowKeys.forEach((rowKey) => {
-        const row = rowData[rowKey];
-        const rowValues = sortedCells
-          .filter((cellId) => cellId.startsWith(`${rowKey}-`)) // Chỉ lấy các ô thuộc dòng này
-          .map((cellId) => {
-            const [, colField] = cellId.split("-");
-            return row[colField] || "";
+          // Kiểm tra giá trị hợp lệ
+          if (!rowA || !rowB || !colFieldA || !colFieldB) return 0;
+
+          const colIndexA = columnOrder.indexOf(colFieldA);
+          const colIndexB = columnOrder.indexOf(colFieldB);
+
+          // Xử lý trường hợp không tìm thấy cột
+          if (colIndexA === -1 || colIndexB === -1) {
+            return colIndexA === -1 ? 1 : -1; // Đẩy cột không tìm thấy xuống cuối
+          }
+
+          return rowA === rowB
+            ? colIndexA - colIndexB
+            : parseInt(rowA, 10) - parseInt(rowB, 10);
+        });
+
+        // Tạo cấu trúc dữ liệu clipboard
+        const rowDataMap: { [key: number]: { [key: string]: string } } = {};
+
+        sortedCells.forEach((cellId) => {
+          const parts = cellId.split("-");
+          if (parts.length !== 2) return;
+
+          const [rowIndexString, colField] = parts;
+          const rowIndex = parseInt(rowIndexString, 10);
+
+          if (isNaN(rowIndex)) return;
+
+          const rowNode = gridApi.getDisplayedRowAtIndex(rowIndex);
+          if (!rowNode || !rowNode.data) return;
+
+          if (!rowDataMap[rowIndex]) {
+            rowDataMap[rowIndex] = {};
+          }
+
+          // Xử lý dữ liệu của ô an toàn
+          let cellValue = "";
+          try {
+            cellValue =
+              rowNode.data[colField] !== undefined &&
+              rowNode.data[colField] !== null
+                ? String(rowNode.data[colField]).replace(/\r/g, "").trim()
+                : "";
+          } catch (err) {
+            console.warn(
+              `Error processing cell value at ${rowIndex}-${colField}:`,
+              err
+            );
+          }
+
+          rowDataMap[rowIndex][colField] = cellValue;
+        });
+
+        // Chỉ xây dựng dữ liệu cho các ô đã chọn
+        const rowKeys = Object.keys(rowDataMap)
+          .map(Number)
+          .sort((a, b) => a - b);
+
+        rowKeys.forEach((rowKey) => {
+          const row = rowDataMap[rowKey];
+          const rowValues: string[] = [];
+
+          // Đảm bảo sử dụng đúng thứ tự cột theo bảng hiện tại
+          columnOrder.forEach((colField) => {
+            if (
+              sortedCells.some((cellId) => cellId === `${rowKey}-${colField}`)
+            ) {
+              rowValues.push(row[colField] || "");
+            }
           });
 
-        clipboardData.push(rowValues.join("\t")); // Kết hợp các ô trong hàng bằng tab
-      });
+          if (rowValues.length > 0) {
+            clipboardData.push(rowValues.join("\t")); // Kết hợp các ô trong hàng bằng tab
+          }
+        });
 
-      // Ghi dữ liệu vào clipboard
-      navigator.clipboard
-        .writeText(clipboardData.join("\n")) // Kết hợp các hàng bằng xuống dòng
-        .then(() => console.log("Copied successfully!"))
-        .catch((err) => console.error("Copy failed!", err));
+        // Ghi dữ liệu vào clipboard
+        if (clipboardData.length > 0) {
+          navigator.clipboard
+            .writeText(clipboardData.join("\n")) // Kết hợp các hàng bằng xuống dòng
+            .then(() => console.log("Copied successfully!"))
+            .catch((err) => console.error("Copy failed!", err));
+        }
+      } catch (error) {
+        console.error("Error processing clipboard data:", error);
+      }
     }
   };
 
@@ -374,7 +425,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           overflowY: rowData.length > maxRowsVisible ? "auto" : "hidden",
           overflowX: "auto",
         }}
-        className={theme === "dark" ? "ag-theme-quartz-dark" : "ag-theme-quartz"} // Áp dụng theme dựa trên trạng thái
+        className={
+          theme === "dark" ? "ag-theme-quartz-dark" : "ag-theme-quartz"
+        } // Áp dụng theme dựa trên trạng thái
       >
         <AgGridReact
           ref={gridRef}

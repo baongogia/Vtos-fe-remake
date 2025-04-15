@@ -160,6 +160,7 @@ export interface dtoCntrDetails {
   blNo?: string | null;
   sealNo?: string | null;
   portCD?: string | null;
+  cCangXD?: string | null;
   oprCD1?: string | null;
   oprCD?: string | null;
   cmdCD?: string | null;
@@ -177,6 +178,7 @@ export interface dtoCntrDetails {
   imVoy?: string | null;
   exVoy?: string | null;
   pod?: string | null;
+  fpod?: string | null;
   fPod?: string | null;
   isImLocal?: string | null;
   isExLocal?: string | null;
@@ -341,7 +343,8 @@ export interface dtoAddSoDoHamHang {
   shipVoy?: string | null;
   etb?: Date | null;
   vBerthDate?: Date | null;
-  pol: string;
+  pol?: string | null;
+  cCangXD: string;
   class?: string | null;
   unno?: string | null;
   oogTop?: string | null;
