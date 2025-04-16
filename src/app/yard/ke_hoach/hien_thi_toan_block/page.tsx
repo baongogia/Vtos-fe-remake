@@ -14,8 +14,8 @@ import YBayDetail from "./YBayDetail";
 import "./index.scss";
 import Draggable, { DraggableData, DraggableEvent } from "react-draggable";
 import Cbutton from "@/components/basicUI/Cbutton";
-import { BlockData } from "@/model/yard/ke-hoach/blockdata";
-import { geBlockAllData } from "@/services/yard/api";
+import { BlockData, ContainerData } from "@/model/yard/ke-hoach/blockdata";
+import { geBlockAllData, geBlockDetail } from "@/services/yard/api";
 import { toast } from "react-toastify";
 type Color = Extract<
   GetProp<ColorPickerProps, "value">,
@@ -64,6 +64,215 @@ const sizeSmall = {
   type: "sizeSmall",
 };
 
+const dataDetail2: ContainerData[] = [
+  {
+    id: "3803",
+    cntrNo: "NTAU0000002",
+    cntrClass: "1",
+    cmStatus: "O",
+    block: "A3",
+    cArea: null,
+    bay: "05",
+    row: "03",
+    tier: "2",
+    position: "A3-05-03-2",
+    oprCd: "HAC",
+    isoSztp: "20DC",
+    status: "F",
+    vesselInfo: "HABL/2023/0010",
+    imExVoy: "HABL20230922043825",
+    portCd: "VNDAD",
+    pod: "",
+    fpod: "",
+    cargoType: "",
+    weight: "1.0",
+    cmdCd: "214",
+    dateIn: "2023-10-11 09:44:40.103",
+    ngayTonBai: "",
+    cusCd: "",
+    temperature: "",
+    classUnno: "",
+    oog: "",
+    jobStatus: "A",
+  },
+  {
+    id: "912",
+    cntrNo: "HLBU3336251",
+    cntrClass: "1",
+    cmStatus: "S",
+    block: "A3",
+    cArea: null,
+    bay: "06",
+    row: "04",
+    tier: "1",
+    position: "A3-06-04-1",
+    oprCd: "HAL",
+    isoSztp: "40HC",
+    status: "F",
+    vesselInfo: "HAWT/2023/0005",
+    imExVoy: "HAWT20230905090742",
+    portCd: "HKHKG",
+    pod: "",
+    fpod: "",
+    cargoType: "",
+    weight: "30.11",
+    cmdCd: "SOBE",
+    dateIn: "2023-09-26 21:57:29.427",
+    ngayTonBai: "",
+    cusCd: "KHL26568",
+    temperature: "",
+    classUnno: "",
+    oog: "",
+    jobStatus: "B",
+  },
+  {
+    id: "1530",
+    cntrNo: "TCNU8709364",
+    cntrClass: "1",
+    cmStatus: "S",
+    block: "A3",
+    cArea: null,
+    bay: "06",
+    row: "02",
+    tier: "1",
+    position: "A3-06-02-1",
+    oprCd: "HAC",
+    isoSztp: "40HC",
+    status: "F",
+    vesselInfo: "HALI/2023/0022",
+    imExVoy: "HALI20230915222950",
+    portCd: "VNSGN",
+    pod: "",
+    fpod: "",
+    cargoType: "",
+    weight: "22.32",
+    cmdCd: "THEPTICHE",
+    dateIn: "2023-09-28 21:28:53.953",
+    ngayTonBai: "",
+    cusCd: "0108111428",
+    temperature: "",
+    classUnno: "",
+    oog: "",
+    jobStatus: "A",
+  },
+  {
+    id: "1646",
+    cntrNo: "HLBU1133548",
+    cntrClass: "1",
+    cmStatus: "S",
+    block: "A3",
+    cArea: null,
+    bay: "06",
+    row: "01",
+    tier: "2",
+    position: "A3-06-01-2",
+    oprCd: "HAL",
+    isoSztp: "40DC",
+    status: "F",
+    vesselInfo: "HAWT/2023/0005",
+    imExVoy: "HAWT20230905090742",
+    portCd: "HKHKG",
+    pod: "",
+    fpod: "",
+    cargoType: "",
+    weight: "30.24",
+    cmdCd: "SOBE",
+    dateIn: "2023-09-26 22:00:23.130",
+    ngayTonBai: "",
+    cusCd: "KHL26568",
+    temperature: "",
+    classUnno: "",
+    oog: "",
+  },
+  {
+    id: "2280",
+    cntrNo: "CAIU9616030",
+    cntrClass: "1",
+    cmStatus: "S",
+    block: "A3",
+    cArea: null,
+    bay: "06",
+    row: "03",
+    tier: "1",
+    position: "A3-06-03-1",
+    oprCd: "SOC",
+    isoSztp: "40HC",
+    status: "F",
+    vesselInfo: "HALI/2023/0021",
+    imExVoy: "HALI20230905080642",
+    portCd: "VNSGN",
+    pod: "",
+    fpod: "",
+    cargoType: "",
+    weight: "28.0",
+    cmdCd: "BOGI",
+    dateIn: "2023-09-21 15:44:57.120",
+    ngayTonBai: "",
+    cusCd: "0106812107",
+    temperature: "",
+    classUnno: "",
+    oog: "",
+  },
+  {
+    id: "2746",
+    cntrNo: "SEGU5473807",
+    cntrClass: "1",
+    cmStatus: "S",
+    block: "A3",
+    cArea: null,
+    bay: "06",
+    row: "02",
+    tier: "2",
+    position: "A3-06-02-2",
+    oprCd: "DYS",
+    isoSztp: "40HC",
+    status: "F",
+    vesselInfo: "DYTR/2023/0017",
+    imExVoy: "DYTR20230824013330",
+    portCd: "KRKAN",
+    pod: "",
+    fpod: "",
+    cargoType: "",
+    weight: "25.3",
+    cmdCd: "SAC",
+    dateIn: "2023-09-20 01:52:29.053",
+    ngayTonBai: "",
+    cusCd: "KH20210222084849",
+    temperature: "",
+    classUnno: "",
+    oog: "",
+  },
+  {
+    id: "2216",
+    cntrNo: "HLXU8557756",
+    cntrClass: "1",
+    cmStatus: "S",
+    block: "A3",
+    cArea: null,
+    bay: "06",
+    row: "01",
+    tier: "1",
+    position: "A3-06-01-1",
+    oprCd: "HAL",
+    isoSztp: "40HC",
+    status: "F",
+    vesselInfo: "HABL/2023/0008",
+    imExVoy: "HABL20230915221820",
+    portCd: "VNVUT",
+    pod: "",
+    fpod: "",
+    cargoType: "",
+    weight: "29.75",
+    cmdCd: "DDGWS",
+    dateIn: "2023-09-23 15:58:52.297",
+    ngayTonBai: "",
+    cusCd: "KHL156656",
+    temperature: "",
+    classUnno: "",
+    oog: "",
+    jobStatus: "A",
+  },
+];
 export default function DisplayEntireBlock() {
   const [color, setColor] = useState<Color>();
   const [selectedBlock, setSelectedBlock] = useState<string | null>(null);
@@ -71,6 +280,8 @@ export default function DisplayEntireBlock() {
   const [isDraggable, setIsDraggable] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isSelectDetail, setIsSelectDetail] = useState(false);
+  // const [dataDetail, setDataDetail] = useState<ContainerData[]>([]);
+  const [combinedData, setCombinedData] = useState<ContainerData[]>([]);
   const dragStartPosition = useRef({ x: 0, y: 0 });
 
   const [viewMode, setViewMode] = useState<"blocks" | "bays" | "bayDetail">(
@@ -81,6 +292,14 @@ export default function DisplayEntireBlock() {
     Record<string, Record<number, boolean>>
   >({});
   const [isLoading, setIsLoading] = useState(true);
+
+  const [isLoadingContainers, setIsLoadingContainers] = useState(false);
+  const [containerPagination, setContainerPagination] = useState({
+    offset: 0,
+    limit: 15,
+    totalCount: 0,
+    hasMore: true,
+  });
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -105,13 +324,53 @@ export default function DisplayEntireBlock() {
   };
 
   const [dataAllBlock, setDataAllBlock] = useState<BlockData[]>();
+  const fetchContainerData = async (offset = 0, limit = 15) => {
+    try {
+      setIsLoadingContainers(true);
+      const response = await geBlockDetail({
+        limit: limit,
+        offset: offset,
+      });
+      // Update pagination info
+      setContainerPagination({
+        offset: offset,
+        limit: limit,
+        totalCount: response.data.count || 0,
+        hasMore: offset + response.data.data.length < response.data.count,
+      });
+
+      // Merge data
+      if (offset === 0) {
+        // First batch: Replace existing data
+        // setDataDetail(response.data.data);
+        setCombinedData([...dataDetail2, ...response.data.data]);
+      } else {
+        // Subsequent batches: Append to existing data
+        // setDataDetail((prevData) => [...prevData, ...response.data.data]);
+        setCombinedData((prevData) => [
+          ...dataDetail2,
+          ...prevData,
+          ...response.data.data,
+        ]);
+      }
+
+      return response.data.data;
+    } catch (error) {
+      console.error("Error fetching container data:", error);
+      toast.error("Failed to load container data");
+      return [];
+    } finally {
+      setIsLoadingContainers(false);
+    }
+  };
+
   const fetchDataAllBlock = async () => {
-    // Fetch data
     setIsLoading(true);
     try {
       const res = await geBlockAllData();
       const data = res.data;
-      //chuyển x y thành number
+
+      // Transform block data
       data.forEach((item: any) => {
         item.mxbay = Number(item.mxbay);
         item.mxrow = Number(item.mxrow);
@@ -135,6 +394,9 @@ export default function DisplayEntireBlock() {
       setLoadedBlocks(blockLoadState);
       setLoadedBays(bayLoadState);
       setDataAllBlock(data);
+
+      // Load initial container data (offset 0)
+      await fetchContainerData(0, containerPagination.limit);
 
       // Load blocks gradually
       data.forEach((block: BlockData, blockIndex: number) => {
@@ -161,8 +423,36 @@ export default function DisplayEntireBlock() {
     } catch (error) {
       console.log(error);
       setIsLoading(false);
+      toast.error("Failed to load data");
     }
   };
+
+  const loadMoreContainers = () => {
+    if (!isLoadingContainers && containerPagination.hasMore) {
+      // Calculate the next offset based on current offset and limit
+      const nextOffset = containerPagination.offset + containerPagination.limit;
+      fetchContainerData(nextOffset, containerPagination.limit);
+    }
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + document.documentElement.scrollTop >=
+        document.documentElement.offsetHeight - 100
+      ) {
+        loadMoreContainers();
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [
+    containerPagination.offset,
+    isLoadingContainers,
+    containerPagination.hasMore,
+  ]);
+
   useEffect(() => {
     fetchDataAllBlock();
   }, []);
@@ -417,6 +707,7 @@ export default function DisplayEntireBlock() {
                                   BLOCK={block.block}
                                   SIZE={sizeSmall}
                                   oprData={oprData}
+                                  combinedData={combinedData}
                                 />
                               ) : (
                                 <div
@@ -529,6 +820,7 @@ export default function DisplayEntireBlock() {
                         index={index + 1}
                         key={index}
                         isSelectDetail={isSelectDetail}
+                        combinedData={combinedData}
                       />
                     </div>
                   ))}
@@ -576,6 +868,7 @@ export default function DisplayEntireBlock() {
                 index={selectedBay}
                 key={selectedBay}
                 isSelectDetail={isSelectDetail}
+                combinedData={combinedData}
               />
             )}
             <div

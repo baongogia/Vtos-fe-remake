@@ -14,18 +14,15 @@ import {
   updateImportReconcile,
 } from "@/services/om/api";
 import {
-  getCargoTypeTable,
+  getCargoTypeTableNew,
   getCntrClass,
-  getDeliveryMethod,
-  getFPODTable,
+  getDeliveryMethodNew,
   getLocalSZPT,
-  getModeTable,
-  getOPR,
-  getPODTable,
-  getPORTCDTable,
-  getTransitMode,
+  getOPRShipKey,
+  getPORTTableByShipKey,
+  getTransitModeN,
 } from "@/services/selectTableApi";
-import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -69,6 +66,10 @@ const Reconcile: React.FC = () => {
     { value: "L", label: "Hàng nội" },
     { value: "F", label: "Hàng ngoại" },
   ]);
+  const [modeOptions] = useState([
+    { value: "NTAU", label: "Nhập tàu" },
+    { value: "NGTH", label: "Nhập giao thẳng" },
+  ]);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
@@ -76,9 +77,6 @@ const Reconcile: React.FC = () => {
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [modeOptions, setModeOptions] = useState<
-    { label: string; value: string }[]
-  >([]); //Phương án
   const [methodOptions, setMethodOptions] = useState<
     { label: string; value: string }[]
   >([]); //Phương án giao nhận
@@ -91,47 +89,11 @@ const Reconcile: React.FC = () => {
   // load dữ liệu khóa ngoại lên table
   const fetchAllOptions = useCallback(async () => {
     try {
-      const searchOprFilter: any = [];
-      searchOprFilter.push({
-        key: "isOpr",
-        type: "=",
-        value: true,
-      });
-      const oprCd = await getOPR(searchOprFilter);
-      const options = oprCd.data.data.map((item: any) => item.cusCD);
-      // Ensure the special item is always included
-      setOprOptions(options);
-      const portCd = await getPORTCDTable();
-      const ports = portCd.data.map((item: any) => item.portCD);
-      setPortCDOptions(ports);
+      const cargoType = await getCargoTypeTableNew();
+      setCargoOptions(cargoType.data);
 
-      const pod = await getPODTable();
-      const pods = pod.data.map((item: any) => item.portCD);
-      setPodOptions(pods);
-
-      const fPod = await getFPODTable();
-      const fPods = fPod.data.map((item: any) => item.portCD);
-      setFPodOptions(fPods);
-
-      const cargoType = await getCargoTypeTable();
-      const cargoTypes = cargoType.data.data.map((item: any) => ({
-        label: item.description, // Hiển thị tên
-        value: item.code, // Lưu mã
-      }));
-      setCargoOptions(cargoTypes);
-      const mode = await getModeTable();
-      const modes = mode.data.data.map((item: any) => ({
-        label: item.cjModeName, // Hiển thị tên
-        value: item.cjModeCD, // Lưu mã
-      }));
-      setModeOptions(modes);
-
-      const method = await getDeliveryMethod();
-      const methods = method.data.data.map((item: any) => ({
-        label: item.dMethodName, // Hiển thị tên
-        value: item.dMethodCD, // Lưu mã
-      }));
-      setMethodOptions(methods);
+      const method = await getDeliveryMethodNew();
+      setMethodOptions(method.data);
 
       const cntrClass = await getCntrClass();
       const cntrClasss = cntrClass.data.data.map((item: any) => ({
@@ -140,12 +102,8 @@ const Reconcile: React.FC = () => {
       }));
       setCntrClassOptions(cntrClasss);
 
-      const transitMode = await getTransitMode();
-      const transitModes = transitMode.data.data.map((item: any) => ({
-        label: item.transitName, // Hiển thị tên
-        value: item.transitCD, // Lưu mã
-      }));
-      setTransitModes(transitModes);
+      const transitMode = await getTransitModeN();
+      setTransitModes(transitMode.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -175,6 +133,19 @@ const Reconcile: React.FC = () => {
         );
         const allData = res.data.data;
         setRowData(allData);
+        const oprCd = await getOPRShipKey(shipKeyFromForm);
+        setOprOptions(oprCd.data.data);
+        const portCd = await getPORTTableByShipKey(shipKeyFromForm, "POL", "1");
+        setPortCDOptions(portCd.data.data);
+        const pod = await await getPORTTableByShipKey(
+          shipKeyFromForm,
+          "POD",
+          "1"
+        );
+        setPodOptions(pod.data.data);
+        const fpod = await getPORTTableByShipKey(shipKeyFromForm, "FPOD", "1");
+        setFPodOptions(fpod.data.data);
+
         if (isActionRef.current !== "action") {
           if (allData.length <= 0) {
             toast.warning(mes("nofind")); // Không tìm thấy
@@ -263,7 +234,8 @@ const Reconcile: React.FC = () => {
           if (index !== -1) {
             const updatedChanges = [...prev];
             updatedChanges[index].data = {
-              mId, data: mergedData
+              mId,
+              data: mergedData,
             };
             return updatedChanges;
           } else {
@@ -508,7 +480,6 @@ const Reconcile: React.FC = () => {
         field: "hasCompared",
         headerName: t("reconcile"),
         cellStyle: { display: "flex", justifyContent: "center" },
-
       },
       {
         editable: false,
@@ -540,17 +511,9 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
-          // allowAddOption: true, // Cho phép thêm option mới
-          onValueChange: () => {
-            // Dừng chế độ chỉnh sửa khi giá trị được chọn
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
-            }
-          },
         },
       },
       {
@@ -566,7 +529,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: (params: any) => {
           // Lấy tùy chọn của hàng hiện tại
           const rowIndex = params.node.rowIndex;
@@ -614,7 +577,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fe,
         },
@@ -650,7 +613,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
         },
@@ -662,7 +625,7 @@ const Reconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(params, "mPod", "cPod", matchOption, option);
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
         },
@@ -674,7 +637,7 @@ const Reconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(params, "mFpod", "cFpod", matchOption, option);
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
         },
@@ -692,7 +655,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cntrClassOptions,
         },
@@ -716,7 +679,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: methodOptions,
         },
@@ -740,7 +703,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: modeOptions,
         },
@@ -762,7 +725,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cargoOptions,
         },
@@ -786,7 +749,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: hangNoiNgoaiOptions,
         },
@@ -846,7 +809,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: transitMode,
         },
@@ -890,7 +853,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
           // allowAddOption: true, // Cho phép thêm option mới
@@ -921,7 +884,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: (params: any) => {
           // Lấy tùy chọn của hàng hiện tại
           const rowIndex = params.node.rowIndex;
@@ -974,7 +937,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fe,
         },
@@ -1020,7 +983,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
         },
@@ -1037,7 +1000,7 @@ const Reconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(params, "mPod", "cPod", matchOption, option);
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
         },
@@ -1054,7 +1017,7 @@ const Reconcile: React.FC = () => {
         cellStyle: (params) => {
           return applyTextColor(params, "mFpod", "cFpod", matchOption, option);
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
         },
@@ -1077,7 +1040,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cntrClassOptions,
         },
@@ -1106,7 +1069,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: methodOptions,
         },
@@ -1135,7 +1098,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: modeOptions,
         },
@@ -1162,7 +1125,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cargoOptions,
         },
@@ -1191,7 +1154,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: hangNoiNgoaiOptions,
         },
@@ -1271,7 +1234,7 @@ const Reconcile: React.FC = () => {
             option
           );
         },
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: transitMode,
         },
@@ -1313,7 +1276,6 @@ const Reconcile: React.FC = () => {
             ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
           };
 
-
           // // Kiểm tra nếu không có bất kỳ thuộc tính nào bắt đầu bằng "m"
           // const hasMKeys = Object.keys(row.data).some(
           //   (key) => key.startsWith("m") && key !== "mId"
@@ -1351,24 +1313,24 @@ const Reconcile: React.FC = () => {
   const isRowValid = (row: any): boolean => {
     // Danh sách các cặp field cần so sánh
     const fieldPairs: [string, string][] = [
-      ['mCntrNo', 'cCntrNo'],
-      ['mOprCD', 'cOprCD'],
-      ['mLocalSztp', 'cLocalSztp'],
-      ['mIsoSztp', 'cIsoSztp'],
-      ['mStatus', 'cStatus'],
-      ['mCmdWeight', 'cCmdWeight'],
-      ['mCCangXD', 'cPortCD'],
-      ['mPod', 'cPod'],
-      ['mFpod', 'cFpod'],
-      ['mCntrClass', 'cCntrClass'],
-      ['mDMethodCD', 'cDMethodCD'],
-      ['mCJModeCD', 'cCJModeCD'],
-      ['mCargoTypeCD', 'cCargoTypeCD'],
-      ['mIsLocal', 'cIsLocal'],
-      ['mClass', 'cClass'],
-      ['mUnno', 'cUnno'],
-      ['mTemperature', 'cTemperature'],
-      ['mTransist', 'cTransist'],
+      ["mCntrNo", "cCntrNo"],
+      ["mOprCD", "cOprCD"],
+      ["mLocalSztp", "cLocalSztp"],
+      ["mIsoSztp", "cIsoSztp"],
+      ["mStatus", "cStatus"],
+      ["mCmdWeight", "cCmdWeight"],
+      ["mCCangXD", "cPortCD"],
+      ["mPod", "cPod"],
+      ["mFpod", "cFpod"],
+      ["mCntrClass", "cCntrClass"],
+      ["mDMethodCD", "cDMethodCD"],
+      ["mCJModeCD", "cCJModeCD"],
+      ["mCargoTypeCD", "cCargoTypeCD"],
+      ["mIsLocal", "cIsLocal"],
+      ["mClass", "cClass"],
+      ["mUnno", "cUnno"],
+      ["mTemperature", "cTemperature"],
+      ["mTransist", "cTransist"],
     ];
 
     // Nếu có bất kỳ cặp nào mà giá trị không khớp thì hàng đó được coi là có lỗi (sẽ hiển thị màu đỏ)
@@ -1520,8 +1482,8 @@ const Reconcile: React.FC = () => {
                 onInput={onFilterTextBoxChanged}
               />
               <ActionButtons
-                onAdd={() => { }}
-                onDelete={() => { }}
+                onAdd={() => {}}
+                onDelete={() => {}}
                 onSave={onSave}
               />
             </div>

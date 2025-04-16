@@ -290,7 +290,7 @@ export const getCntrDetails = (
   contType?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/all-cntr-detail${queryString}`;
+  let url = `/v1/om/sbp${queryString}`;
   if (contSize !== undefined) {
     url += `&contSize=${contSize}`;
   }
