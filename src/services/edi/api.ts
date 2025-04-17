@@ -3,6 +3,7 @@ import api from "@/config/axios";
 import { dtoCallsignByOPR } from "@/model/edi/category/callSignByOPR";
 import { dtoCodeConversion } from "@/model/edi/category/codeConversion";
 import { dtoPartnerSchedulesList, dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
+import { dtoFileNameList } from "@/model/edi/tool/fileFormat";
 
 // Chuyển đổi mã
 export const getCodeConversion = (codeType: string) => {
@@ -78,4 +79,16 @@ export const getEDIFileFormat = (partnerType: string) => {
 
 export const getEDIFileName = (partnerCode: string) => {
   return api.get(`/v1/edi/file-name-list?partnerCode=${partnerCode}`);
+};
+
+export const addEDIFileName = (data: dtoFileNameList) => {
+  return api.post("/v1/edi/file-name-list", data);
+};
+
+export const updateEDIFileName = (id: string, data: dtoFileNameList) => {
+  return api.put(`/v1/edi/file-name-list/${id}`, data);
+};
+
+export const deteleEDIFileName = (id: string) => {
+  return api.delete(`/v1/edi/file-name-list/${id}`);
 };
