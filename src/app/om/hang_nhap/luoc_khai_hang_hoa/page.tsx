@@ -102,9 +102,6 @@ const ProductManifest: React.FC = () => {
     { value: "1", label: "Import" },
     { value: "2", label: "Import Storage" },
   ]);
-  const [rowStatus, setRowStatus] = useState<
-    Map<string, { isSaved: boolean; isError: boolean }>
-  >(new Map());
 
   interface FormValues {
     blNo?: string;
@@ -160,7 +157,6 @@ const ProductManifest: React.FC = () => {
 
       const cargoType = await getCargoTypeTableNew();
       setCargoOptions(cargoType.data);
-      console.log("cargoTypes", keyCago);
 
       const commodity = await getCMDNew();
       setCommodity(commodity.data);
@@ -273,8 +269,8 @@ const ProductManifest: React.FC = () => {
           "1"
         );
         setPodOptions(pod.data.data);
-        const fPod = await getPORTTableByShipKey(selectedShipKey, "FPOD", "1");
-        setFPodOptions(fPod.data.data);
+        const fpol = await getPORTTableByShipKey(selectedShipKey, "FPOD", "1");
+        setFPodOptions(fpol.data.data);
 
         // Tính toán quantity dựa trên blNo
         const blNoCounts: Record<string, number> = {};
@@ -473,13 +469,6 @@ const ProductManifest: React.FC = () => {
       }
 
       setValidationErrors(newErrors);
-
-      setRowStatus((prevStatus) =>
-        new Map(prevStatus).set(data.cntrNo || "", {
-          isSaved: isValid,
-          isError: !isValid,
-        })
-      );
 
       // Update rowData with validation result
       setRowData((prevRowData) =>
@@ -785,7 +774,7 @@ const ProductManifest: React.FC = () => {
           t("containerNumber") +
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
         editable: true,
-        cellStyle: (params) => {
+        cellStyle: (params: { value: string }) => {
           // Check if the current cusCDis in the duplicateCusIDs array and apply red border if so
           return duplicateCusIDs.includes(params.value)
             ? { border: "1px solid red", backgroundColor: "#ffe6e6" } // Highlight cell with red border and light red background

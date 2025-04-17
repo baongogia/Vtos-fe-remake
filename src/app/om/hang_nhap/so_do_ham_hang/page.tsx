@@ -11,6 +11,8 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputSearch from "@/components/basicUI/InputSearch";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
+import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
 import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
@@ -27,24 +29,16 @@ import {
   updateCntrDetailsExport,
 } from "@/services/om/api";
 import {
-  getCargoTypeTable,
   getCargoTypeTableNew,
   getContainerStatus,
   getDeliveryMethodNew,
   getDropdownShipper,
-  getFPODTable,
   getLocalSZPT,
-  getMethodTable,
-  getModeTable,
-  getOPR,
-  getOPRByShipKey,
   getOPRShipKey,
-  getPODTable,
-  getPORTCDTable,
   getPORTTableByShipKey,
-  getTransitMode,
   getTransitModeN,
 } from "@/services/selectTableApi";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { excelUtils } from "@/utils/client/excelUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { validateField } from "@/utils/client/validateTable/validateField ";
@@ -68,14 +62,11 @@ import {
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import "./index.scss";
-import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
-import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
 
 interface FormValues {
   cargoTypeCD?: string;
   oprCD?: string;
-  fPod?: string;
+  fpol?: string;
   dMethodCD?: string;
 }
 interface BoardCastChannelNew {
@@ -250,7 +241,7 @@ const StowageBayPlan: React.FC = () => {
     async (
       cargoTypeCD?: string,
       oprCD?: string,
-      fPod?: string,
+      fpol?: string,
       dMethodCD?: string
     ) => {
       if (!selectedShipKey?.shipKey) {
@@ -282,11 +273,11 @@ const StowageBayPlan: React.FC = () => {
             type: FilterOperationType.IContains,
             value: oprCD,
           });
-        if (fPod)
+        if (fpol)
           searchFilter.push({
             key: "fpod",
             type: FilterOperationType.IContains,
-            value: fPod,
+            value: fpol,
           });
         if (dMethodCD)
           searchFilter.push({
@@ -375,7 +366,7 @@ const StowageBayPlan: React.FC = () => {
     fetchDataCus(
       values.cargoTypeCD,
       values.oprCD,
-      values.fPod,
+      values.fpol,
       values.dMethodCD
     );
   };
@@ -1092,7 +1083,7 @@ const StowageBayPlan: React.FC = () => {
         field: "fpod",
         headerClass: "header-with-asterisk",
         headerName:
-          t("fPod") + (validationErrors.includes("fpod") ? " ⚠️" : ""),
+          t("fpol") + (validationErrors.includes("fpod") ? " ⚠️" : ""),
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
@@ -1869,7 +1860,7 @@ const StowageBayPlan: React.FC = () => {
                 </Form.Item>
               </Col>
               <Col className="gutter-row" xs={12} sm={12} md={12} lg={4}>
-                <Form.Item style={{ height: 0 }} name="fPod">
+                <Form.Item style={{ height: 0 }} name="fpol">
                   <CportFpodSelect
                     style={{ width: "100%", height: "36px" }}
                     label={`${t("target")}`}

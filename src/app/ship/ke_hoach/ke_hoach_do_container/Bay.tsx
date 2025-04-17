@@ -403,15 +403,12 @@ const BayContainer: React.FC<BayContainerProps> = ({
     ) => {
       // Logic kéo chuột
       if (selectedAction === "Sequence") {
-
         const coupleBay: any[] = findArrayContainingValue(bayPairs, bay) || [];
         const counterSeq: number =
           findMaxCntrSeqDo(GC_WORK, coupleBay)?.maxCntrSeq ?? 0;
         setIsDragging(true);
         setDragStart({ bay, tier, row, type });
-        setTemporarySelection([
-          { bay, tier, row, counterSeq, type },
-        ]); // Khởi tạo vùng tạm
+        setTemporarySelection([{ bay, tier, row, counterSeq, type }]); // Khởi tạo vùng tạm
       }
     },
     [selectedAction, GC_WORK, bayPairs]
@@ -468,11 +465,9 @@ const BayContainer: React.FC<BayContainerProps> = ({
       setIsDragging(false);
       const isScan = temporarySelection.length > 1 ? true : false;
       // Áp dụng logic của `handleCellClick` lên các ô đã chọn
-      temporarySelection.forEach(
-        ({ bay, tier, row, counterSeq, type }) => {
-          handleCellClick(bay, tier, row, counterSeq, isScan, type);
-        }
-      );
+      temporarySelection.forEach(({ bay, tier, row, counterSeq, type }) => {
+        handleCellClick(bay, tier, row, counterSeq, isScan, type);
+      });
       // Reset vùng tạm
       setTemporarySelection([]);
     }
@@ -703,17 +698,16 @@ const BayContainer: React.FC<BayContainerProps> = ({
           foundItem?.cntrSeq === undefined ||
           foundItem?.cntrSeq === null
         ) {
-
           if (isScan) {
             // countSum.current = 0;
             if (countSeqMain === 0) {
               countSeqMain = 1;
-              tmpcountSeqMain =1
+              tmpcountSeqMain = 1;
               // console.log("countArry", countSeqMain);
               countSum.current += countSeqMain;
               // console.log("countSum", countSum.current);
             } else {
-              tmpcountSeqMain=0
+              tmpcountSeqMain = 0;
               // console.log("countArry", countSeqMain);
               countSum.current += countSeqMain;
               // console.log("countSum", countSum.current);
@@ -722,25 +716,27 @@ const BayContainer: React.FC<BayContainerProps> = ({
             if (countSeqMain === 0) {
               countSeqMain = 1;
               countSum.current = 0;
-              tmpcountSeqMain =1
+              tmpcountSeqMain = 1;
               // console.log("countSum", countSum.current);
               // console.log("countArry", countSeqMain);
               countSum.current += countSeqMain;
               // console.log("countSum", countSum.current);
             } else {
-              tmpcountSeqMain = 0
+              tmpcountSeqMain = 0;
               countSum.current = 0;
               // console.log("countSum", countSum.current);
               // console.log("countArry", countSeqMain);
               countSum.current += countSeqMain;
               // console.log("countSum", countSum.current);
-              
             }
           }
 
           const updatedItem: any = {
             ...foundItem,
-            cntrSeq: tmpcountSeqMain === 1 ? Number(countSum.current) : Number(countSum.current + 1), // Đảm bảo counter luôn là số
+            cntrSeq:
+              tmpcountSeqMain === 1
+                ? Number(countSum.current)
+                : Number(countSum.current + 1), // Đảm bảo counter luôn là số
           };
           // console.log("updatedItem", updatedItem);
 
@@ -752,7 +748,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                 item.cVRow === cRow &&
                 item.cVTier === cTier
               ) {
-                return { ...item, cntrSeq: updatedItem.cntrSeq}; // Chỉ cập nhật cntrSeq
+                return { ...item, cntrSeq: updatedItem.cntrSeq }; // Chỉ cập nhật cntrSeq
               }
               return item; // Giữ nguyên các item khác
             });
@@ -761,7 +757,8 @@ const BayContainer: React.FC<BayContainerProps> = ({
           // Trả về phần tử đã được cập nhật cntrSeq
           return {
             ...foundItem,
-            cntrSeq: tmpcountSeqMain === 1 ? countSum.current :countSum.current + 1,
+            cntrSeq:
+              tmpcountSeqMain === 1 ? countSum.current : countSum.current + 1,
           };
         }
 
@@ -1190,7 +1187,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                 "",
               cntrClassCD: matchedDetail.cntrClassCD,
               portCD: matchedDetail.portCD,
-              fPod: matchedDetail.fPod,
+              fpol: matchedDetail.fpol,
               pod: matchedDetail.pod,
               isoSztp: matchedDetail.isoSztp,
               position:
@@ -1212,7 +1209,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                 "",
               cntrClassCD: matchedGCWork.cntrClass,
               portCD: matchedGCWork.poLoading,
-              fPod: matchedGCWork.fpoDischarge,
+              fpol: matchedGCWork.fpoDischarge,
               pod: matchedGCWork.poDischarge,
               isoSztp: matchedGCWork.isoSztp,
               position:
@@ -1489,7 +1486,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="fPod">
+            <Form.Item name="fpol">
               <CportFpodSelect
                 label="Cảng đích"
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}

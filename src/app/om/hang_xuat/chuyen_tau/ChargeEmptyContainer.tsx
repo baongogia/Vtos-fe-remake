@@ -362,7 +362,7 @@ const ChargeEmptyContainer: React.FC = () => {
       },
       { field: "portCD", headerName: t("cCangXD2"), editable: false },
       { field: "pod", headerName: t("pod2"), editable: false },
-      { field: "fPod", headerName: t("fpod2"), editable: false },
+      { field: "fpol", headerName: t("fpod2"), editable: false },
       {
         headerName: t("yardPosition"),
         valueGetter: (params: any) => {

@@ -81,7 +81,7 @@ const QueryContainerByList: React.FC = () => {
       { field: "status", headerName: t("fullEmpty"), editable: false },
       { field: "portCD", headerName: t("loadingPort"), editable: false },
       { field: "pod", headerName: t("dischargePort"), editable: false },
-      { field: "fPod", headerName: t("destinationPort"), editable: false },
+      { field: "fpol", headerName: t("destinationPort"), editable: false },
       { field: "cargoTypeCD", headerName: t("cargoType"), editable: false },
       { field: "class", headerName: t("class"), editable: false },
       { field: "cmStatus", headerName: t("ctnStatus"), editable: false },

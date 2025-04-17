@@ -40,7 +40,7 @@ interface FormValues {
   cntrProperty?: string[];
   portCD?: string;
   pod?: string;
-  fPod?: string;
+  fpol?: string;
   cntrNo?: string;
   cBlock?: string;
   class?: string;
@@ -95,7 +95,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
       cntrProperty?: string[],
       portCD?: string,
       pod?: string,
-      fPod?: string,
+      fpol?: string,
       cntrNo?: string,
       cBlock?: string,
       direction?: string,
@@ -133,11 +133,11 @@ const CustomsDeclarationUpdate: React.FC = () => {
             type: FilterOperationType.IContains,
             value: pod,
           });
-        if (fPod)
+        if (fpol)
           searchFilter.push({
-            key: "fPod",
+            key: "fpol",
             type: FilterOperationType.IContains,
-            value: fPod,
+            value: fpol,
           });
         if (cntrNo) {
           searchFilter.push({
@@ -217,7 +217,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
       checkedValues2,
       values.portCD,
       values.pod,
-      values.fPod,
+      values.fpol,
       values.cntrNo,
       values.cBlock,
       values.class,
@@ -346,7 +346,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
         editable: false,
       },
       {
-        field: "fPod",
+        field: "fpol",
         headerName: t("destinationPort"),
         editable: false,
       },
@@ -535,7 +535,7 @@ const CustomsDeclarationUpdate: React.FC = () => {
                 >
                   <CportDtlSelect label={t("dischargePort")} />
                 </Form.Item>
-                <Form.Item name="fPod" style={{ width: "100%" }}>
+                <Form.Item name="fpol" style={{ width: "100%" }}>
                   <CportFpodSelect label={`${t("destinationPort")}`} />
                 </Form.Item>
               </div>

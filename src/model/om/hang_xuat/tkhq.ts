@@ -44,7 +44,7 @@ export interface dtoTkhq {
   imVoy?: string | null;
   exVoy?: string | null;
   pod?: string | null;
-  fPod?: string | null;
+  fpol?: string | null;
   isImLocal?: string | null;
   isExLocal?: string | null;
   cmStatus?: string | null;

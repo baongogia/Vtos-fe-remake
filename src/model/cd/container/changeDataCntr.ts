@@ -47,7 +47,7 @@ export interface ChangeListDataContainer {
   cTLHQ?: string | null;
   portCD?: string | null;
   pod?: string | null;
-  fPod?: string | null;
+  fpol?: string | null;
   note?: string | null;
   isLocal?: string | null;
   vent?: number | null;

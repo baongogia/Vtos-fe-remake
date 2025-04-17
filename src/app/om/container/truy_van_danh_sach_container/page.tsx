@@ -40,7 +40,7 @@ interface FormValues {
   // shipKeyFromForm?: string;
   pod?: string;
   portCD?: string;
-  fPod?: string;
+  fpol?: string;
   cntrNo?: string;
   eirNo?: string;
   oprCD?: string;
@@ -70,7 +70,7 @@ const ContainerListQuery: React.FC = () => {
       shipKeyFromForm?: string,
       pod?: string,
       portCD?: string,
-      fPod?: string,
+      fpol?: string,
       cntrNo?: string,
       eirNo?: string,
       oprCD?: string,
@@ -115,11 +115,11 @@ const ContainerListQuery: React.FC = () => {
             type: FilterOperationType.IContains,
             value: portCD,
           });
-        if (fPod)
+        if (fpol)
           searchFilter.push({
-            key: "fPod",
+            key: "fpol",
             type: FilterOperationType.IContains,
-            value: fPod,
+            value: fpol,
           });
         if (cntrNo)
           searchFilter.push({
@@ -233,7 +233,7 @@ const ContainerListQuery: React.FC = () => {
       shipKeyFromForm,
       values.pod,
       values.portCD,
-      values.fPod,
+      values.fpol,
       values.cntrNo,
       values.eirNo,
       values.oprCD,
@@ -276,7 +276,7 @@ const ContainerListQuery: React.FC = () => {
       { field: "cArea", headerName: t("Region"), editable: false },
       { field: "pod", headerName: t("portOfLoading"), editable: false },
       { field: "portCD", headerName: t("dischargePort"), editable: false },
-      { field: "fPod", headerName: t("destinationPort"), editable: false },
+      { field: "fpol", headerName: t("destinationPort"), editable: false },
       {
         field: "dateIn",
         headerName: t("enteredYardDate"),
@@ -465,7 +465,7 @@ const ContainerListQuery: React.FC = () => {
                   label={`${t("dischargePort")}`}
                 />
               </Form.Item>
-              <Form.Item style={{ width: "100%" }} name="fPod">
+              <Form.Item style={{ width: "100%" }} name="fpol">
                 <CportFpodSelect
                   style={{ width: "100%", height: "36px" }}
                   label={`${t("destinationPort")}`}

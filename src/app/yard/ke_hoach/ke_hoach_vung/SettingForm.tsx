@@ -24,7 +24,7 @@ interface ShipData {
   fe: string;
   sz: string;
   pod: string;
-  fPod: string;
+  fpol: string;
   typeCD: string;
   cargoType: string;
   dmgCond: string;
@@ -52,7 +52,6 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
       }));
       setVoyOptions(blockDropdownOptions);
       console.log("vessel", blockDropdownOptions);
-      
     } catch (error) {
       console.error("Error fetching cargo type data:", error);
     }
@@ -64,7 +63,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         toast.error("Vui lòng chọn tàu!");
         return;
       }
-  
+
       const payload = {
         shipCD: values.shipCD,
         shipYear: values.shipYear,
@@ -74,7 +73,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         fe: values.fe,
         sz: values.sz,
         pod: values.pod,
-        fPod: values.fPod,
+        fpol: values.fpol,
         typeCD: values.typeCD,
         cargoType: values.cargoType,
         dmgCond: shipData.dmgCond,
@@ -84,34 +83,37 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
       };
 
       console.log(payload);
-      
+
       await createSetting(payload);
       toast.success(`Tạo mới vùng phụ ${values.block} thành công!`);
-  
+
       form.resetFields();
       await fetchVesselOptions(); // Cập nhật danh sách tàu
-  
     } catch (error: any) {
       console.error("Chi tiết lỗi:", error);
-      console.log("Lỗi chi tiết:", error.response?.status, error.response?.data);
+      console.log(
+        "Lỗi chi tiết:",
+        error.response?.status,
+        error.response?.data
+      );
 
       let errorMessage = "Lỗi không xác định khi lưu vùng phụ";
       if (error.response?.data) {
-        errorMessage = typeof error.response.data === "string"
-          ? error.response.data
-          : JSON.stringify(error.response.data, null, 2); // Chuyển object thành JSON để dễ đọc
+        errorMessage =
+          typeof error.response.data === "string"
+            ? error.response.data
+            : JSON.stringify(error.response.data, null, 2); // Chuyển object thành JSON để dễ đọc
       } else if (error.message) {
         errorMessage = error.message;
       }
-  
+
       toast.error("Lỗi khi lưu vùng phụ: " + errorMessage);
     }
   };
-  
+
   useEffect(() => {
     fetchVesselOptions();
   }, []);
-  
 
   useEffect(() => {
     if (shipData && shipData.shipCD) {
@@ -120,15 +122,11 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
       form.resetFields();
     }
   }, [shipData, form]);
-  
 
   return (
     <>
-      <Form
-        form={form}
-        onFinish={onSave}
-      >
-        <div style={{display: "flex", flexDirection: "column", gap: "12px"}}>
+      <Form form={form} onFinish={onSave}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <h4 className="title-t">{t("setting")}</h4>
           <div className="vessel-schedule">
             <Row gutter={12} className="filter-area">
@@ -137,7 +135,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                   <AutoCompleteWithLabel
                     label={t("shipCode")}
                     value={form.getFieldValue("shipCD") || ""}
-                    // defaultValue={form.getFieldValue("shipCD")} 
+                    // defaultValue={form.getFieldValue("shipCD")}
 
                     options={voyOptions} // Dữ liệu dropdown
                     onChange={(value) => {
@@ -155,12 +153,20 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                     showSearch
                     options={[
                       { value: "*", label: "*" },
-                      { value: (new Date().getFullYear() - 1).toString(), label: (new Date().getFullYear() - 1).toString() },
-                      { value: new Date().getFullYear().toString(), label: new Date().getFullYear().toString() },
-                      { value: (new Date().getFullYear() + 1).toString(), label: (new Date().getFullYear() + 1).toString() },
+                      {
+                        value: (new Date().getFullYear() - 1).toString(),
+                        label: (new Date().getFullYear() - 1).toString(),
+                      },
+                      {
+                        value: new Date().getFullYear().toString(),
+                        label: new Date().getFullYear().toString(),
+                      },
+                      {
+                        value: (new Date().getFullYear() + 1).toString(),
+                        label: (new Date().getFullYear() + 1).toString(),
+                      },
                     ]}
                   />
-
                 </Form.Item>
               </Col>
               <Col span={8}>
@@ -222,7 +228,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 </Form.Item>
               </Col>
               <Col span={24}>
-                <Form.Item name="fPod">
+                <Form.Item name="fpol">
                   <CportFpodSelect
                     style={{ width: "100%", height: "36px" }}
                     label={`${t("fpod")}`}
@@ -283,7 +289,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                   height: "36px",
                   margin: "0px",
                 }}
-                >
+              >
                 <FaRegSave size={20} />
                 {t("save")}
               </Button>
@@ -293,5 +299,5 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
       </Form>
     </>
   );
-}
+};
 export default SettingForm;

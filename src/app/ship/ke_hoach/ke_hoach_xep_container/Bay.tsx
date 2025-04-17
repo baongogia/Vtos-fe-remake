@@ -1344,7 +1344,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                 "",
               cntrClassCD: matchedDetail.cntrClassCD,
               portCD: matchedDetail.portCD,
-              fPod: matchedDetail.fPod,
+              fpol: matchedDetail.fpol,
               pod: matchedDetail.pod,
               isoSztp: matchedDetail.isoSztp,
               position:
@@ -1366,7 +1366,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
                 "",
               cntrClassCD: matchedGCWork.cntrClass,
               portCD: matchedGCWork.poLoading,
-              fPod: matchedGCWork.fpoDischarge,
+              fpol: matchedGCWork.fpoDischarge,
               pod: matchedGCWork.poDischarge,
               isoSztp: matchedGCWork.isoSztp,
               position:
@@ -1553,7 +1553,7 @@ const BayContainer: React.FC<BayContainerProps> = ({
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="fPod">
+            <Form.Item name="fpol">
               <CportFpodSelect
                 label="Cảng đích"
                 disabled={cntrdetailsHaveSeq !== "" ? true : false}
@@ -1801,20 +1801,21 @@ const BayContainer: React.FC<BayContainerProps> = ({
     }
   };
   //SAVE PROFILE
-  const updateProfile = async (UPDATEPROFILE20: any[], UPDATEPROFILE40: any[]) => {
+  const updateProfile = async (
+    UPDATEPROFILE20: any[],
+    UPDATEPROFILE40: any[]
+  ) => {
     // console.log("Gọi saveProfile:", PROFILE20, PROFILE40);
     try {
       if (UPDATEPROFILE20.length > 0) {
-        await updateGCWork(
-          shipData.shipData?.shipCD || "",
-          { weights: UPDATEPROFILE20 }
-        );
+        await updateGCWork(shipData.shipData?.shipCD || "", {
+          weights: UPDATEPROFILE20,
+        });
       }
       if (UPDATEPROFILE40.length > 0) {
-        await updateGCWork(
-          shipData.shipData?.shipCD || "",
-          { weights: UPDATEPROFILE40 }
-        );
+        await updateGCWork(shipData.shipData?.shipCD || "", {
+          weights: UPDATEPROFILE40,
+        });
       }
       // console.log("20", container20);
       firstContainer20.current = [...container20]; // Lưu giá trị lần đầu
@@ -1929,14 +1930,14 @@ const BayContainer: React.FC<BayContainerProps> = ({
       cBay: item.cBay,
       cRow: item.cRow,
       cTier: item.cTier,
-      weight: parseFloat(item.weight).toFixed(2),// Giữ 2 chữ số thập phân,
+      weight: parseFloat(item.weight).toFixed(2), // Giữ 2 chữ số thập phân,
     }));
 
     const UPDATEPROFILE40 = tmpPROFILE40.map((item) => ({
       cBay: item.cBay,
       cRow: item.cRow,
       cTier: item.cTier,
-      weight: parseFloat(item.weight).toFixed(2),// Giữ 2 chữ số thập phân,
+      weight: parseFloat(item.weight).toFixed(2), // Giữ 2 chữ số thập phân,
     }));
     // console.log("UPDATEPROFILE20", UPDATEPROFILE20);
     // console.log("UPDATEPROFILE40", UPDATEPROFILE40);

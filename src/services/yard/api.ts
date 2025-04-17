@@ -227,7 +227,7 @@ export const createSetting = (data: any) => {
 //   sz: string,
 //   hcChk: string,
 //   pod: string,
-//   fPod: string,
+//   fpol: string,
 //   fe: string,
 //   cntrClass: string,
 //   data: any
@@ -263,8 +263,8 @@ export const createSetting = (data: any) => {
 //   if (pod !== undefined) {
 //     url += `&pod=${pod}`;
 //   }
-//   if (fPod !== undefined) {
-//     url += `&fPod=${fPod}`;
+//   if (fpol !== undefined) {
+//     url += `&fpol=${fpol}`;
 //   }
 //   if (fe !== undefined) {
 //     url += `&fe=${fe}`;

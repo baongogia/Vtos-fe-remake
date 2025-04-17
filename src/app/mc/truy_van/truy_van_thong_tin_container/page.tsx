@@ -98,7 +98,7 @@ interface ContainerInfo {
   blNo?: string;
   cTLHQ?: string;
   pod?: string;
-  fPod?: string;
+  fpol?: string;
   issueDate?: string;
   expDate?: string;
   updatedAt?: string;
@@ -209,7 +209,7 @@ const Query = () => {
           liquidationCustomDutiy: data?.cTLHQ,
           loadingPort: data?.portCD,
           dischargePort: data?.pod,
-          destinationPort: data?.fPod,
+          destinationPort: data?.fpol,
           receivingOrder: data?.eirNo,
           deliveryOrder: data?.eirNoOut,
           orderDate: data?.issueDate,

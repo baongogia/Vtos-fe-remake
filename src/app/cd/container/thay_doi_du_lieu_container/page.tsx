@@ -591,7 +591,7 @@ const ContainerDataChange = () => {
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="fPod">
+                      <Form.Item required={false} name="fpol">
                         <CportFpodSelect
                           style={{
                             width: "100%",

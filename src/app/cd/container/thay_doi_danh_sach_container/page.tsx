@@ -229,8 +229,8 @@ const ContainerListChange: React.FC = () => {
       setPortCDOptions(portCd.data.map((item: any) => item.portCD));
       const pod = await getPODTable();
       setPodOptions(pod.data.map((item: any) => item.portCD));
-      const fPod = await getFPODTable();
-      setFPodOptions(fPod.data.map((item: any) => item.portCD));
+      const fpol = await getFPODTable();
+      setFPodOptions(fpol.data.map((item: any) => item.portCD));
       const cargoType = await getCargoTypeTable();
       setCargoOptions(
         cargoType.data.data.map((item: any) => ({
@@ -354,7 +354,7 @@ const ContainerListChange: React.FC = () => {
           });
         if (fpod)
           searchFilter.push({
-            key: "fPod",
+            key: "fpol",
             type: FilterOperationType.IContains,
             value: fpod,
           });
@@ -868,7 +868,7 @@ const ContainerListChange: React.FC = () => {
         },
       },
       {
-        field: "fPod",
+        field: "fpol",
         headerName: t("destinationPort"),
         editable: true,
         cellEditor: SearchableSelectCellEditor,

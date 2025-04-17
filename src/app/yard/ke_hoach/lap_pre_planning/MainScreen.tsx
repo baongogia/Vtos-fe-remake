@@ -819,7 +819,7 @@ const MainScreen: React.FC = () => {
                       label={`${t("portOfLoading")}`}
                     />
                   </Form.Item>
-                  <Form.Item name="fPod" style={{ width: "50%" }}>
+                  <Form.Item name="fpol" style={{ width: "50%" }}>
                     <CportFpodSelect
                       style={{ width: "100%", height: "36px" }}
                       label={`${t("destinationPort")}`}
