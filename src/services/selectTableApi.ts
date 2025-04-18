@@ -305,3 +305,37 @@ export const getCargoTypeTableNew = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/dropdown-cargo-type${queryString}`);
 };
+
+//Trạng thái all Block neww
+export const getBlockAll = (searchFilter: SearchFilter[] = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/om/dropdown-block${queryString}`);
+};
+
+//Trạng thái Bay by Block neww
+export const getBayByBlock = (
+  block: string,
+  localSztp: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(
+    `/v1/category/bay-by-block${queryString}&block=${block}&localSztp=${localSztp}`
+  );
+};
+//Trạng thái Row by Block neww
+export const getRowByBlock = (
+  block: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/row-by-block${queryString}&block=${block}`);
+};
+//Trạng thái Tier by Block neww
+export const getTierByBlock = (
+  block: string,
+  searchFilter: SearchFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/tier-by-block${queryString}&block=${block}`);
+};

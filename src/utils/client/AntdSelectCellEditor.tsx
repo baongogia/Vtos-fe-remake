@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, {
   forwardRef,
@@ -5,6 +6,7 @@ import React, {
   useImperativeHandle,
   useRef,
   useState,
+  useCallback,
 } from "react";
 import { Select, Spin } from "antd";
 import { ICellEditorParams } from "@ag-grid-community/core";
@@ -36,46 +38,63 @@ const AntdSelectCellEditor = forwardRef(
     const [loading, setLoading] = useState<boolean>(props.isLoading || false);
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [searchInput, setSearchInput] = useState<string>("");
-    const debouncedSearchInput = useDebounce(searchInput, 500);
+    const debouncedSearchInput = useDebounce(searchInput, 1000);
     const selectRef = useRef<any>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const boardCastChannelAssign =
       useBroadcastChannel<BoardCastChannelNew>("quickSearch");
 
-    // Normalize string[] to {label, value}[] format
-    const normalizeOptions = (
-      values: { label: string; value: string }[] | string[] | undefined
-    ): { label: string; value: string }[] => {
-      if (!values || !Array.isArray(values)) return [];
+    // Memoize normalizeOptions to prevent recreation on each render
+    const normalizeOptions = useCallback(
+      (
+        values: { label: string; value: string }[] | string[] | undefined
+      ): { label: string; value: string; key: string }[] => {
+        if (!values || !Array.isArray(values)) return [];
 
-      return values.map((item) => {
-        if (typeof item === "string") {
-          return { label: item, value: item };
-        }
-        // Make sure we always return an object with label and value properties
-        if (item && typeof item === "object" && "value" in item) {
+        // Map to add a unique key
+        return values.map((item, index) => {
+          if (typeof item === "string") {
+            return {
+              label: item,
+              value: item,
+              // Add a unique key based on value and index
+              key: `${item}_${index}`,
+            };
+          }
+          // Make sure we always return an object with label, value and key properties
+          if (item && typeof item === "object" && "value" in item) {
+            return {
+              label: item.label || String(item.value),
+              value: String(item.value),
+              // Add a unique key based on value and index
+              key: `${item.value}_${index}`,
+            };
+          }
+          // Fallback for unexpected item types
           return {
-            label: item.label || String(item.value),
-            value: String(item.value),
+            label: String(item),
+            value: String(item),
+            // Add a unique key for fallback case
+            key: `option_${index}`,
           };
-        }
-        // Fallback for unexpected item types
-        return { label: String(item), value: String(item) };
-      });
-    };
+        });
+      },
+      []
+    );
 
-    const handleSendMessageBoardCastNew = async (
-      quickSearch: BoardCastChannelNew
-    ) => {
-      boardCastChannelAssign.sendMessage(quickSearch);
-    };
+    const handleSendMessageBoardCastNew = useCallback(
+      (quickSearch: BoardCastChannelNew) => {
+        boardCastChannelAssign.sendMessage(quickSearch);
+      },
+      [boardCastChannelAssign]
+    );
 
     // Initialize options
     useEffect(() => {
       const normalizedOptions = normalizeOptions(props.values);
       setOptions(normalizedOptions);
       setOriginalOptions(normalizedOptions);
-    }, [props.values]);
+    }, [props.values, normalizeOptions]);
 
     // Update loading state when props.isLoading changes
     useEffect(() => {
@@ -131,7 +150,12 @@ const AntdSelectCellEditor = forwardRef(
 
           // If input doesn't exist, add it as a new option
           if (!inputExists) {
-            filteredOptions.unshift({ label: input, value: input });
+            // Add a unique key for the new option
+            filteredOptions.unshift({
+              label: input,
+              value: input,
+              key: `new_${input}`,
+            });
           }
         }
 
@@ -145,6 +169,10 @@ const AntdSelectCellEditor = forwardRef(
 
     // Process the search when debouncedSearchInput changes
     useEffect(() => {
+      // Only process when debouncedSearchInput changes
+      // Skip this effect if no onScroll is provided
+      if (!props.onScroll) return;
+
       const processSearch = () => {
         if (!searchInput) {
           setOptions(normalizeOptions(props.values));
@@ -153,21 +181,21 @@ const AntdSelectCellEditor = forwardRef(
           return;
         }
 
-        // Only use the timeout for remote search
-        if (props.onScroll) {
-          // Simulate async search with timeout
-          setTimeout(() => {
-            setOptions(normalizeOptions(props.values));
-            setLoading(false);
-          }, 300);
-        }
+        // Simulate async search with timeout
+        setTimeout(() => {
+          setOptions(normalizeOptions(props.values));
+          setLoading(false);
+        }, 300);
       };
 
-      // Only process search for remote filtering
-      if (props.onScroll) {
-        processSearch();
-      }
-    }, [debouncedSearchInput, props.values]);
+      processSearch();
+    }, [
+      debouncedSearchInput,
+      props.values,
+      props.onScroll,
+      handleSendMessageBoardCastNew,
+      normalizeOptions,
+    ]);
 
     // Handle dropdown scroll
     const handlePopupScroll = (e: React.UIEvent<HTMLDivElement>) => {

@@ -4,6 +4,8 @@ import { store } from "@/lib/store";
 import {
   addError,
   removeError,
+  addItemError,
+  removeItemError,
 } from "@/lib/store/slices/validationErrorsSlice";
 
 export const validateField = (
@@ -11,12 +13,14 @@ export const validateField = (
   value: any,
   required: boolean,
   cntrNo?: string | undefined,
-  type: "string" | "number" | "boolean" = "string"
+  type: "string" | "number" | "boolean" = "string",
+  itemId?: string // Add optional itemId parameter
 ): boolean => {
   let isValid = true;
   let errorMessage = "";
   // The field name to use in redux store
   const fieldName = cntrNo || field;
+
   // Check for required fields
   if (
     required &&
@@ -26,12 +30,26 @@ export const validateField = (
     isValid = false;
 
     // Add error to Redux store
-    store.dispatch(
-      addError({
-        field: fieldName,
-        message: errorMessage,
-      })
-    );
+    if (itemId) {
+      // If itemId is provided, store as item-specific error
+      store.dispatch(
+        addItemError({
+          itemId,
+          error: {
+            field: fieldName,
+            message: errorMessage,
+          },
+        })
+      );
+    } else {
+      // Otherwise store as global error
+      store.dispatch(
+        addError({
+          field: fieldName,
+          message: errorMessage,
+        })
+      );
+    }
   }
 
   // Validate container number format
@@ -41,12 +59,26 @@ export const validateField = (
     isValid = false;
 
     // Add another error message for the same field
-    store.dispatch(
-      addError({
-        field: fieldName,
-        message: formatErrorMsg,
-      })
-    );
+    if (itemId) {
+      // Item-specific error
+      store.dispatch(
+        addItemError({
+          itemId,
+          error: {
+            field: fieldName,
+            message: formatErrorMsg,
+          },
+        })
+      );
+    } else {
+      // Global error
+      store.dispatch(
+        addError({
+          field: fieldName,
+          message: formatErrorMsg,
+        })
+      );
+    }
 
     // Show toast for container number errors
     toast.error(formatErrorMsg);
@@ -58,12 +90,24 @@ export const validateField = (
     isValid = false;
 
     // Add error to Redux store
-    store.dispatch(
-      addError({
-        field: fieldName,
-        message: typeErrorMsg,
-      })
-    );
+    if (itemId) {
+      store.dispatch(
+        addItemError({
+          itemId,
+          error: {
+            field: fieldName,
+            message: typeErrorMsg,
+          },
+        })
+      );
+    } else {
+      store.dispatch(
+        addError({
+          field: fieldName,
+          message: typeErrorMsg,
+        })
+      );
+    }
   }
 
   if (type === "number" && typeof value !== "number") {
@@ -71,17 +115,33 @@ export const validateField = (
     isValid = false;
 
     // Add error to Redux store
-    store.dispatch(
-      addError({
-        field: fieldName,
-        message: typeErrorMsg,
-      })
-    );
+    if (itemId) {
+      store.dispatch(
+        addItemError({
+          itemId,
+          error: {
+            field: fieldName,
+            message: typeErrorMsg,
+          },
+        })
+      );
+    } else {
+      store.dispatch(
+        addError({
+          field: fieldName,
+          message: typeErrorMsg,
+        })
+      );
+    }
   }
 
   // If field is valid, remove all errors for this field
   if (isValid) {
-    store.dispatch(removeError(fieldName));
+    if (itemId) {
+      store.dispatch(removeItemError({ itemId, field: fieldName }));
+    } else {
+      store.dispatch(removeError(fieldName));
+    }
   }
 
   return isValid;
