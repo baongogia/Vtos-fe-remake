@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { ClientSideRowModelModule } from "@ag-grid-community/client-side-row-model";
@@ -311,7 +312,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedCells]);
+  }, [selectedCells, handleKeyDown]);
 
   const defaultColDef = useMemo<ColDef>(
     () => ({
@@ -343,7 +344,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         return selectedCells.has(cellId) ? "selected-cell" : "";
       },
     }),
-    [selectedCells, columnFlex]
+    [selectedCells, columnFlex, enableFilter]
   );
 
   const extendedColumnDefs: ColDef[] = useMemo(() => {
@@ -371,11 +372,13 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           return {
             backgroundColor: "#8bd8f4",
             textAlign: "center",
+            cursor: "pointer",
           };
         } else if (params.data.isError) {
           return {
             backgroundColor: "#efb008",
             textAlign: "center",
+            cursor: "pointer",
           };
         }
         return {
@@ -383,12 +386,63 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
           textAlign: "center",
         };
       },
-      //headerClass: "stt-header-class", // Custom header class if needed
+      tooltipValueGetter: (params) => {
+        // Display error messages when hovering over the STT cell
+        if (params.data?.errorMessages) {
+          // Process the error messages for proper formatting
+          const formattedMessage = params.data.errorMessages
+            .split("\n") // Split by newline characters first
+            .map((line: string) => {
+              // For lines that start with dash, replace dash with bullet point
+              if (line.trim().startsWith("-")) {
+                return line.trim().replace(/^-/, "• ");
+              }
+              return line.trim(); // Keep other lines as is
+            })
+            .join("\n"); // Join back with newline characters
+
+          return formattedMessage;
+        }
+        return "";
+      },
+      // Make tooltip larger and more readable
+      tooltipComponent: "CustomTooltip",
       getQuickFilterText: () => "",
     };
 
     return [sttColumn, ...columnDefs];
   }, [columnDefs, showSTT]);
+
+  // Create a custom tooltip component with better styling
+  const CustomTooltip = (props: any) => {
+    if (!props.value) return null;
+
+    return (
+      <div
+        style={{
+          padding: "12px",
+          backgroundColor: "#ffeeee",
+          color: "#d32f2f",
+          border: "1px solid #d32f2f",
+          maxWidth: "400px",
+          whiteSpace: "pre-line", // This preserves line breaks
+          fontWeight: "bold",
+          fontSize: "14px",
+          lineHeight: "2.0", // Increased line height for better spacing
+          borderRadius: "4px",
+          boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+        }}
+      >
+        {props.value}
+      </div>
+    );
+  };
+
+  // Register the custom tooltip component
+  gridOptions.components = {
+    ...gridOptions.components,
+    CustomTooltip: CustomTooltip,
+  };
 
   const overlayLoadingTemplate = `
   <div class="containerr">

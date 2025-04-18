@@ -10,10 +10,10 @@ import { useBroadcastChannel } from "@/hook/useBroadcastChannel";
 import { useSearchWithInfiniteScroll } from "@/hook/useInfiniteScroll";
 import { store } from "@/lib/store";
 import {
-  addError,
-  clearErrors,
-  removeError,
-  selectAllErrors,
+  addItemError,
+  clearAllItemErrors,
+  removeItemError,
+  selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
@@ -26,22 +26,23 @@ import {
   updateCntrThru,
 } from "@/services/om/api";
 import {
-  getAreaTable,
-  getBlockBayRowTier,
-  getCargoTypeTableNew,
-  getDeliveryMethodNew,
+  getBayByBlock,
   getDropdownShipper,
   getLocalSZPT,
   getOPRShipKey,
   getPORTTableByShipKey,
+  getRowByBlock,
+  getTierByBlock,
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import usePasteHandler from "@/utils/client/usePasteHandler";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
-  useHasFieldError,
-  useGetFieldErrorMessage,
-  useErrorCellStyle,
-  useGetHeaderWithErrorIndicator,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+  getRowIdentifier,
 } from "@/utils/client/validationHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -72,17 +73,18 @@ const TransitContainer: React.FC = () => {
   const [duplicateVPos, setDuplicateVPos] = useState<string[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  // Get validation errors from Redux store
-  const validationErrorsFromRedux = useSelector(selectAllErrors);
 
-  // Use the imported helper functions
-  const hasFieldError = useHasFieldError(validationErrorsFromRedux);
-  const getFieldErrorMessage = useGetFieldErrorMessage(
-    validationErrorsFromRedux
-  );
-  const errorCellStyle = useErrorCellStyle(hasFieldError);
-  const getHeaderWithErrorIndicator =
-    useGetHeaderWithErrorIndicator(hasFieldError);
+  // Get item-specific validation errors from Redux store
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+
+  // // Helper function to get a unique row identifier (uses unitKey first, then id)
+  // const getRowIdentifier = useCallback((data: dtoCntrThru): string => {
+  //   return data.unitKey || data.id || "";
+  // }, []);
+
+  // Use the imported helper functions for item-specific validation
+  const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
+  const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
 
   const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
@@ -106,7 +108,9 @@ const TransitContainer: React.FC = () => {
   const [methodOptions, setMethodOptions] = useState<
     { label: string; value: string }[]
   >([]); //Phương án giao nhận
-  const [cBlockOptions, setcBlockOptions] = useState<string[]>([]);
+  const [cBlockOptions, setcBlockOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [cBayOptions, setCBayOptions] = useState<string[]>([]);
   const [cRowOptions, setCRowOptions] = useState<string[]>([]);
   const [cTierOptions, setCTierOptions] = useState<string[]>([]);
@@ -137,38 +141,14 @@ const TransitContainer: React.FC = () => {
   }, []);
   const fetchAllOptions = useCallback(async () => {
     try {
-      const searchOwnweFilter: any = [];
-      searchOwnweFilter.push({
-        key: "limit",
-        type: "=",
-        value: 15, // Add limit parameter with desired value
-      });
-      searchOwnweFilter.push({
-        key: "offset",
-        type: "=",
-        value: 0, // Initial offset is always 0
-      });
-      const ownerOptions = await getDropdownShipper(
-        searchOwnweFilter,
-        undefined
+      await fetchAllDropdownOptions(
+        setOwnerOptions,
+        setCargoOptions,
+        setMethodOptions,
+        setcBlockOptions,
+        setCAreaOptions,
+        offsetRef
       );
-      setOwnerOptions(ownerOptions.data.data);
-      offsetRef.current = 15; // Set initial offset reference after first load
-
-      const cargoType = await getCargoTypeTableNew();
-      setCargoOptions(cargoType.data);
-      const method = await getDeliveryMethodNew();
-      setMethodOptions(method.data);
-      const cBlock = await getBlockBayRowTier();
-      setcBlockOptions(cBlock.data.data.map((item: any) => item.block));
-      const cBay = await getBlockBayRowTier();
-      setCBayOptions(cBay.data.data.map((item: any) => item.mxbay));
-      const cRow = await getBlockBayRowTier();
-      setCRowOptions(cRow.data.data.map((item: any) => item.mxrow));
-      const cTier = await getBlockBayRowTier();
-      setCTierOptions(cTier.data.data.map((item: any) => item.mxtier));
-      const cArea = await getAreaTable();
-      setCAreaOptions(cArea.data.data.map((item: any) => item.area));
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -268,7 +248,7 @@ const TransitContainer: React.FC = () => {
         "1"
       );
       setFPodOptions(fpol.data.data);
-      store.dispatch(clearErrors());
+      store.dispatch(clearAllItemErrors());
       setRowData(allData);
       setEditedRows([]);
       setDuplicateCusIDs([]);
@@ -306,9 +286,29 @@ const TransitContainer: React.FC = () => {
     setSelectedShipKey(selectedShip);
   };
 
+  // Add a function to collect all error messages for a specific item
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    // Update the rowData to include error messages for tooltips
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getRowIdentifier(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        return {
+          ...row,
+          errorMessages: errorMessages,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
+
   const validateRowData = useCallback(
     (data: dtoCntrThru): boolean => {
       let isValid = true;
+      const itemId = getRowIdentifier(data);
+      const errorMessages: string[] = [];
 
       const requiredFields: Array<{ field: keyof dtoCntrThru; label: string }> =
         [
@@ -323,8 +323,12 @@ const TransitContainer: React.FC = () => {
         ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field)) {
+        if (!validateField(label, data[field], true, field, "string", itemId)) {
           isValid = false;
+          const errorMsg = `${label}không được để trống`;
+          if (!errorMessages.includes(errorMsg)) {
+            errorMessages.push(errorMsg);
+          }
         }
       });
 
@@ -339,16 +343,29 @@ const TransitContainer: React.FC = () => {
         ];
 
         dangerousFields.forEach(({ field, label }) => {
-          if (!validateField(label, data[field], true, field)) {
+          if (
+            !validateField(label, data[field], true, field, "string", itemId)
+          ) {
             isValid = false;
+            const errorMsg = `${label}không được để trống`;
+            if (!errorMessages.includes(errorMsg)) {
+              errorMessages.push(errorMsg);
+            }
           }
         });
       }
 
+      const rowIdentifier = getRowIdentifier(data);
+
       setRowData((prevRowData) =>
         prevRowData.map((row) =>
-          row.cntrNo === data.cntrNo
-            ? { ...row, isError: !isValid, isSaved: isValid }
+          getRowIdentifier(row) === rowIdentifier
+            ? {
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -358,11 +375,6 @@ const TransitContainer: React.FC = () => {
     [t, keyCago]
   );
 
-  useEffect(() => {
-    if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
-    }
-  }, [validationErrorsFromRedux]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
   const fetchFilteredLocalSZPTOptions = useCallback(
@@ -377,17 +389,32 @@ const TransitContainer: React.FC = () => {
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
       const id = event.data.id; // Lấy id của dòng
-      const unitKey = event.data.unitKey; // Lấy unitKey của dòng
+      const itemId = getRowIdentifier(event.data);
+      const rowIdentifier = getRowIdentifier(event.data);
       const { newValue, api, node } = event;
       const fieldName: any = event.colDef.field; // Tên trường
       if (fieldName === "cargoTypeCD" && newValue) {
         setKeyCago(newValue);
       }
+      if (fieldName === "cBlock" && newValue) {
+        if (!event.data.localSztp) {
+          toast.warning("Vui lòng chọn kích cỡ trước khi chọn Block");
+          return;
+        }
+        const cBay = await getBayByBlock(newValue, event.data.localSztp);
+        setCBayOptions(cBay.data);
+        const cRow = await getRowByBlock(newValue);
+        setCRowOptions(cRow.data);
+        const cTier = await getTierByBlock(newValue);
+        setCTierOptions(cTier.data);
+      }
 
       const updateRowChanges = (updatedData: Partial<any>) => {
         setRowData((prev) =>
           prev.map((row) =>
-            row.cntrNo === event.data.cntrNo ? { ...row, ...updatedData } : row
+            getRowIdentifier(row) === rowIdentifier
+              ? { ...row, ...updatedData }
+              : row
           )
         );
         setChangedValues((prev: any) => {
@@ -409,11 +436,7 @@ const TransitContainer: React.FC = () => {
 
         setEditedRows((prev) => {
           const existingRowIndex = prev.findIndex(
-            (row) => row.unitKey === unitKey
-          );
-
-          const existingRowIndexById = prev.findIndex(
-            (row) => row.id === event.data.id
+            (row) => getRowIdentifier(row) === rowIdentifier
           );
 
           const updatedRow = { ...event.data, ...updatedData };
@@ -422,18 +445,16 @@ const TransitContainer: React.FC = () => {
             const updatedRows = [...prev];
             updatedRows[existingRowIndex] = updatedRow;
             return updatedRows;
-          } else if (existingRowIndexById !== -1) {
-            const updatedRows = [...prev];
-            updatedRows[existingRowIndexById] = updatedRow;
-            return updatedRows;
           }
 
           return [...prev, updatedRow];
         });
-        api.refreshCells({
-          rowNodes: [node],
-          columns: Object.keys(updatedData),
-        });
+        if (gridRef.current && gridRef.current.api) {
+          api.refreshCells({
+            rowNodes: [node],
+            columns: Object.keys(updatedData),
+          });
+        }
       };
 
       const validateBayNumberAndContainerSize = () => {
@@ -462,21 +483,24 @@ const TransitContainer: React.FC = () => {
           toast.warning("Cont 40 nhập bay chẵn, cont 20 nhập bay lẻ");
 
           store.dispatch(
-            addError({
-              field: "vPos",
-              message: errorMessage,
+            addItemError({
+              itemId,
+              error: {
+                field: "vPos",
+                message: errorMessage,
+              },
             })
           );
 
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              row.cntrNo === event.data.cntrNo
+              getRowIdentifier(row) === rowIdentifier
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
 
-          if (gridRef.current) {
+          if (gridRef.current && gridRef.current.api) {
             gridRef.current.api.refreshCells({
               force: true,
               rowNodes: [node],
@@ -484,15 +508,20 @@ const TransitContainer: React.FC = () => {
             });
           }
         } else {
-          const otherVPosErrors = validationErrorsFromRedux.filter(
-            (err) =>
-              err.field === "vPos" &&
-              !err.message.includes("20") &&
-              !err.message.includes("40")
+          // If valid, remove any bay number related errors
+          const hasOtherErrors = itemErrorsFromRedux.some(
+            (item) =>
+              item.itemId === itemId &&
+              item.errors.some(
+                (err) =>
+                  err.field === "vPos" &&
+                  !err.message.includes("20") &&
+                  !err.message.includes("40")
+              )
           );
 
-          if (otherVPosErrors.length === 0) {
-            store.dispatch(removeError("vPos"));
+          if (!hasOtherErrors) {
+            store.dispatch(removeItemError({ itemId, field: "vPos" }));
           }
         }
 
@@ -505,21 +534,24 @@ const TransitContainer: React.FC = () => {
         if (newValue && newValue.length !== 6) {
           toast.warning("Vị trí (vPos) phải có đúng 6 ký tự");
           store.dispatch(
-            addError({
-              field: "vPos",
-              message: "Vị trí phải có đúng 6 ký tự",
+            addItemError({
+              itemId,
+              error: {
+                field: "vPos",
+                message: "Vị trí phải có đúng 6 ký tự",
+              },
             })
           );
 
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              row.cntrNo === event.data.cntrNo
+              getRowIdentifier(row) === rowIdentifier
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
 
-          if (gridRef.current) {
+          if (gridRef.current && gridRef.current.api) {
             gridRef.current.api.refreshCells({
               rowNodes: [node],
               columns: ["vPos"],
@@ -531,15 +563,20 @@ const TransitContainer: React.FC = () => {
         // Check for duplicate vPos
         if (newValue) {
           const allVPos = rowData
-            .filter((row) => row.cntrNo !== event.data.cntrNo && row.vPos) // exclude current row
+            .filter(
+              (row) => getRowIdentifier(row) !== rowIdentifier && row.vPos
+            ) // exclude current row
             .map((row) => row.vPos);
 
           if (allVPos.includes(newValue)) {
             toast.warning("Vị trí (vPos) đã tồn tại");
             store.dispatch(
-              addError({
-                field: "vPos",
-                message: "Vị trí đã tồn tại",
+              addItemError({
+                itemId,
+                error: {
+                  field: "vPos",
+                  message: "Vị trí đã tồn tại",
+                },
               })
             );
 
@@ -550,13 +587,13 @@ const TransitContainer: React.FC = () => {
 
             setRowData((prevRowData) =>
               prevRowData.map((row) =>
-                row.cntrNo === event.data.cntrNo || row.vPos === newValue
+                getRowIdentifier(row) === rowIdentifier || row.vPos === newValue
                   ? { ...row, isError: true, isSaved: false }
                   : row
               )
             );
 
-            if (gridRef.current) {
+            if (gridRef.current && gridRef.current.api) {
               gridRef.current.api.refreshCells({
                 force: true,
                 columns: ["vPos"],
@@ -572,7 +609,7 @@ const TransitContainer: React.FC = () => {
         if (!validateBayNumberAndContainerSize()) {
           return;
         }
-        store.dispatch(removeError("vPos"));
+        store.dispatch(removeItemError({ itemId, field: "vPos" }));
       }
 
       if (fieldName === "oprCD" && event.oldValue !== newValue) {
@@ -663,19 +700,16 @@ const TransitContainer: React.FC = () => {
         }
       });
       setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => {
-          if (unitKey && row.unitKey) {
-            return row.unitKey !== unitKey;
-          } else if (event.data.id && row.id) {
-            return row.id !== event.data.id;
-          }
-          return true;
-        });
+        const updatedRows = prev.filter(
+          (row) => getRowIdentifier(row) !== rowIdentifier
+        );
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
-        const allCusIDs = rowData.map((row) => row.cntrNo);
-        const duplicates = allCusIDs.filter(
-          (id, index) => allCusIDs.indexOf(id) !== index
+        // Check for duplicate container numbers
+        const allCntrNos = rowData.map((row) => row.cntrNo);
+        const duplicates = allCntrNos.filter(
+          (cntrNo, index) =>
+            cntrNo !== null && allCntrNos.indexOf(cntrNo) !== index
         );
 
         setDuplicateCusIDs(
@@ -696,7 +730,7 @@ const TransitContainer: React.FC = () => {
           ) || []
         );
 
-        if (gridRef.current) {
+        if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
             rowNodes: [event.node],
@@ -705,7 +739,7 @@ const TransitContainer: React.FC = () => {
         return updatedRows;
       });
     },
-    [fetchFilteredLocalSZPTOptions, rowData, validationErrorsFromRedux]
+    [fetchFilteredLocalSZPTOptions, rowData, itemErrorsFromRedux]
   );
 
   useEffect(() => {
@@ -733,7 +767,7 @@ const TransitContainer: React.FC = () => {
       {
         field: "vPos",
         headerClass: "header-with-asterisk",
-        headerName: getHeaderWithErrorIndicator(t("position"), "vPos"),
+        headerName: t("position"),
         editable: true,
         cellStyle: (params) => {
           // Check for duplicate vPos first
@@ -741,9 +775,9 @@ const TransitContainer: React.FC = () => {
             return { border: "1px solid red", backgroundColor: "#ffe6e6" };
           }
           // Then check for validation errors
-          return errorCellStyle("vPos", params);
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "vPos", params);
         },
-        headerTooltip: getFieldErrorMessage("vPos"),
       },
       {
         field: "cntrNo",
@@ -756,33 +790,35 @@ const TransitContainer: React.FC = () => {
           }
           return false;
         },
-        headerTooltip: getFieldErrorMessage("cntrNo"),
         cellStyle: (params) => {
           // Check for duplicate container numbers first
           if (duplicateCusIDs.includes(params.value)) {
             return { border: "1px solid red", backgroundColor: "#ffe6e6" };
           }
           // Then check for validation errors
-          return errorCellStyle("cntrNo", params);
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "cntrNo", params);
         },
-        headerName: getHeaderWithErrorIndicator(t("containerNumber"), "cntrNo"),
+        headerName: t("containerNumber"),
       },
       {
         field: "oprCD",
         headerClass: "header-with-asterisk",
-        headerName: getHeaderWithErrorIndicator(t("operator"), "oprCD"),
+        headerName: t("operator"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
         },
-        headerTooltip: getFieldErrorMessage("oprCD"),
-        cellStyle: (params) => errorCellStyle("oprCD", params),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "oprCD", params);
+        },
       },
       {
         field: "localSztp",
         headerClass: "header-with-asterisk",
-        headerName: getHeaderWithErrorIndicator(t("size"), "localSztp"),
+        headerName: t("size"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: (params: any) => {
@@ -791,8 +827,10 @@ const TransitContainer: React.FC = () => {
             values: rowOptions[rowIndex] || [],
           };
         },
-        headerTooltip: getFieldErrorMessage("localSztp"),
-        cellStyle: (params) => errorCellStyle("localSztp", params),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "localSztp", params);
+        },
       },
       {
         field: "isoSztp",
@@ -805,18 +843,20 @@ const TransitContainer: React.FC = () => {
       {
         field: "status",
         headerClass: "header-with-asterisk",
-        headerName: getHeaderWithErrorIndicator(t("feType"), "status"),
+        headerName: t("feType"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fe,
         },
-        headerTooltip: getFieldErrorMessage("status"),
         valueFormatter: (params) => {
           const found = fe.find((item) => item.value === params.value);
           return found ? found.label : params.value;
         },
-        cellStyle: (params) => errorCellStyle("status", params),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "status", params);
+        },
       },
       { field: "sealNo", headerName: t("sealNumber"), editable: true },
       {
@@ -840,14 +880,16 @@ const TransitContainer: React.FC = () => {
       {
         field: "fpod",
         headerClass: "header-with-asterisk",
-        headerName: getHeaderWithErrorIndicator(t("destinationPort"), "fpod"),
+        headerName: t("destinationPort"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
         },
-        headerTooltip: getFieldErrorMessage("fpod"),
-        cellStyle: (params) => errorCellStyle("fpod", params),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "fpod", params);
+        },
       },
       {
         field: "cusCD",
@@ -898,21 +940,26 @@ const TransitContainer: React.FC = () => {
       {
         field: "cWeight",
         headerClass: "header-with-asterisk",
-        headerName: getHeaderWithErrorIndicator(t("cargoWeight"), "cWeight"),
+        headerName: t("cargoWeight"),
         editable: true,
-        cellStyle: (params) => errorCellStyle("cWeight", params),
-        headerTooltip: getFieldErrorMessage("cWeight"),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "cWeight", params);
+        },
       },
       {
         field: "cargoTypeCD",
-        headerName: getHeaderWithErrorIndicator(t("cargoType"), "cargoTypeCD"),
+        headerClass: "header-with-asterisk",
+        headerName: t("cargoType"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: cargoOptions,
         },
-        cellStyle: (params) => errorCellStyle("cargoTypeCD", params),
-        headerTooltip: getFieldErrorMessage("cargoTypeCD"),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "cargoTypeCD", params);
+        },
         valueFormatter: (params) => {
           const found = cargoOptions.find(
             (item) => item.value === params.value
@@ -922,34 +969,39 @@ const TransitContainer: React.FC = () => {
       },
       {
         field: "class",
-        headerName: getHeaderWithErrorIndicator(t("class"), "class"),
+        headerName: t("class"),
         editable: true,
-        cellStyle: (params) => errorCellStyle("class", params),
-        headerTooltip: getFieldErrorMessage("class"),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "class", params);
+        },
       },
       {
         field: "unno",
-        headerName: getHeaderWithErrorIndicator(t("unno"), "unno"),
+        headerName: t("unno"),
         editable: true,
-        cellStyle: (params) => errorCellStyle("unno", params),
-        headerTooltip: getFieldErrorMessage("unno"),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "unno", params);
+        },
       },
       {
         field: "temperature",
-        headerName: getHeaderWithErrorIndicator(
-          t("temperature"),
-          "temperature"
-        ),
+        headerName: t("temperature"),
         editable: true,
-        cellStyle: (params) => errorCellStyle("temperature", params),
-        headerTooltip: getFieldErrorMessage("temperature"),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "temperature", params);
+        },
       },
       {
         field: "oogTop",
-        headerName: getHeaderWithErrorIndicator(t("oogTop"), "oogTop"),
+        headerName: t("oogTop"),
         editable: true,
-        cellStyle: (params) => errorCellStyle("oogTop", params),
-        headerTooltip: getFieldErrorMessage("oogTop"),
+        cellStyle: (params) => {
+          const itemId = params.data ? getRowIdentifier(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogTop", params);
+        },
       },
       { field: "shiftTime", headerName: t("shifting"), editable: true },
       { field: "cVBayNext", headerName: t("newPosition"), editable: true },
@@ -1030,20 +1082,18 @@ const TransitContainer: React.FC = () => {
       isLoadingOwnerOptions,
       handleOwnerScroll,
       oprOptions,
-      getHeaderWithErrorIndicator,
-      errorCellStyle,
-      getFieldErrorMessage,
+      itemErrorCellStyle,
     ]
   );
 
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader();
     }
   }, [t]);
 
   useEffect(() => {
-    if (gridRef.current) {
+    if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.redrawRows();
     }
   }, [duplicateCusIDs, duplicateVPos, rowData, editedRows, changedValues]);
@@ -1075,16 +1125,24 @@ const TransitContainer: React.FC = () => {
         );
         return;
       }
-      if (validationErrorsFromRedux.find((err) => err.field === "vPos")) {
-        toast.error("Có lỗi trong dữ liệu. Vui lòng kiểm tra lại.");
+
+      // Check for specific item errors related to vPos
+      const hasVPosErrors = itemErrorsFromRedux.some((item) =>
+        item.errors.some((err) => err.field === "vPos")
+      );
+
+      if (hasVPosErrors) {
+        toast.error("Có lỗi trong dữ liệu vị trí. Vui lòng kiểm tra lại.");
         return;
       }
 
       const updatedRowIds = new Set<string>();
-      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
+      const newRows = editedRows.filter(
+        (row) => !row.id && row.unitKey !== undefined
+      );
 
       const updatedRows = editedRows.filter((row) => {
-        if (row.id && row.unitKey === undefined) {
+        if (row.id) {
           updatedRowIds.add(row.id);
           return true;
         }
@@ -1101,6 +1159,7 @@ const TransitContainer: React.FC = () => {
         if (updatedRows.length > 0) {
           allRowsToValidate = [...allRowsToValidate, ...updatedRows];
         }
+
         const invalidRows = allRowsToValidate.filter(
           (row) => !validateRowData(row)
         );
@@ -1108,15 +1167,23 @@ const TransitContainer: React.FC = () => {
         if (invalidRows.length > 0) {
           setRowData((prevRowData) =>
             prevRowData.map((row) =>
-              invalidRows.some((invalidRow) => invalidRow.cntrNo === row.cntrNo)
+              invalidRows.some(
+                (invalidRow) =>
+                  getRowIdentifier(invalidRow) === getRowIdentifier(row)
+              )
                 ? { ...row, isError: true, isSaved: false }
                 : row
             )
           );
 
-          if (gridRef.current && invalidRows.length > 0) {
+          if (
+            gridRef.current &&
+            gridRef.current.api &&
+            invalidRows.length > 0
+          ) {
             const firstInvalidRowIndex = rowData.findIndex(
-              (row) => row.cntrNo === invalidRows[0].cntrNo
+              (row) =>
+                getRowIdentifier(row) === getRowIdentifier(invalidRows[0])
             );
             if (firstInvalidRowIndex >= 0) {
               gridRef.current.api.ensureIndexVisible(
@@ -1128,6 +1195,9 @@ const TransitContainer: React.FC = () => {
 
           return;
         }
+        console.log("editedRows", editedRows);
+        console.log("changedValues", changedValues);
+        console.log("newRows", newRows);
 
         if (newRows.length > 0) {
           await Promise.all(
@@ -1143,7 +1213,6 @@ const TransitContainer: React.FC = () => {
           toast.success(
             mes("success.newCustomersAdded", { count: newRows.length })
           );
-          store.dispatch(clearErrors());
         }
         if (changedValues.length > 0) {
           await Promise.all(
@@ -1157,12 +1226,14 @@ const TransitContainer: React.FC = () => {
           toast.success(
             mes("success.customersUpdated", { count: changedValues.length })
           );
-          store.dispatch(clearErrors());
         }
 
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some((editedRow) => editedRow.shipKey === row.shipKey)
+            editedRows.some(
+              (editedRow) =>
+                getRowIdentifier(editedRow) === getRowIdentifier(row)
+            )
               ? { ...row, isError: false, isSaved: true }
               : row
           )
@@ -1173,6 +1244,9 @@ const TransitContainer: React.FC = () => {
         setDuplicateVPos([]);
         setChangedValues([]);
         fetchDataCus();
+
+        // Clear item errors on successful save
+        store.dispatch(clearAllItemErrors());
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -1189,7 +1263,7 @@ const TransitContainer: React.FC = () => {
     changedValues,
     duplicateCusIDs,
     duplicateVPos,
-    validationErrorsFromRedux,
+    itemErrorsFromRedux,
     rowData,
   ]);
 
@@ -1274,14 +1348,16 @@ const TransitContainer: React.FC = () => {
             await deleteCntrThru(data.id);
           }
           const index = remainingRows.findIndex(
-            (row) => row.unitKey === data.unitKey
+            (row) => getRowIdentifier(row) === getRowIdentifier(data)
           );
           if (index !== -1) {
             remainingRows.splice(index, 1);
           }
 
           setEditedRows((prevEditedRows) =>
-            prevEditedRows.filter((row) => row.unitKey !== data.unitKey)
+            prevEditedRows.filter(
+              (row) => getRowIdentifier(row) !== getRowIdentifier(data)
+            )
           );
         }
         isActionRef.current = "action";
@@ -1295,13 +1371,80 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, getRowIdentifier]);
+
   const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
+    if (gridRef.current && gridRef.current.api) {
+      gridRef.current.api.setGridOption(
+        "quickFilterText",
+        (document.getElementById("filter-text-box") as HTMLInputElement).value
+      );
+    }
   }, []);
+
+  usePasteHandler(
+    () => rowData, // Hàm lấy dữ liệu hiện tại
+    (newData) => {
+      setRowData(newData); // Cập nhật dữ liệu mới
+      // console.log("Dữ liệu sau khi paste:", newData);
+      // Kiểm tra và thêm vào `editedRows`
+      setEditedRows((prevEditedRows) => {
+        const updatedEditedRows = [...prevEditedRows];
+
+        newData.forEach((newItem) => {
+          const existingIndex = updatedEditedRows.findIndex(
+            (editedItem) =>
+              getRowIdentifier(editedItem) === getRowIdentifier(newItem)
+          );
+
+          if (existingIndex !== -1) {
+            // Nếu mục đã tồn tại, cập nhật
+            updatedEditedRows[existingIndex] = {
+              ...updatedEditedRows[existingIndex],
+              ...newItem,
+            };
+          } else {
+            // Nếu mục chưa tồn tại, thêm vào
+            updatedEditedRows.push(newItem);
+          }
+        });
+
+        // console.log("editedRows sau khi cập nhật:", updatedEditedRows);
+        return updatedEditedRows;
+      });
+    }, // Hàm cập nhật dữ liệu
+    gridRef, // Tham chiếu tới bảng
+    (changes) => {
+      // console.log("Danh sách các thay đổi khi paste:", changes);
+      setChangedValues((prevChangedValues) => {
+        const updatedChanges = [...prevChangedValues];
+
+        changes.forEach((newChange) => {
+          // Bỏ qua các mục không có id
+          if (!newChange.id) return;
+          const existingIndex = updatedChanges.findIndex(
+            (change) => change.id === newChange.id
+          );
+
+          if (existingIndex !== -1) {
+            // Nếu id đã tồn tại, cập nhật data
+            updatedChanges[existingIndex] = {
+              ...updatedChanges[existingIndex],
+              data: {
+                ...updatedChanges[existingIndex].data,
+                ...newChange.data,
+              },
+            };
+          } else {
+            // Nếu id chưa tồn tại, thêm vào danh sách
+            updatedChanges.push(newChange);
+          }
+        });
+
+        return updatedChanges;
+      });
+    }
+  );
   useEffect(() => {
     const styleElement = document.createElement("style");
     styleElement.textContent = `
