@@ -142,7 +142,7 @@ function PlugUnPlugReeferContainer() {
         toast.error(error.response?.data || "Error fetching data");
       }
     },
-    []
+    [mes]
   );
   useEffect(() => {
     document.body.style.overflowX = "hidden";

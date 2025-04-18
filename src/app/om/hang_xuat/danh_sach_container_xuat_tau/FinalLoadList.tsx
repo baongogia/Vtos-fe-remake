@@ -195,105 +195,108 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
   }, [selectedValue, fetchOptions]);
 
   // Search function
-  const fetchData = async (
-    shipKey?: string,
-    contType?: string,
-    contSize?: string,
-    statusSelected?: number,
-    cjMode?: string,
-    cntrNo?: string,
-    pod?: string,
-    cargoTypeCD?: string,
-    oprCD?: string,
-    isLocal?: string,
-    status?: string
-  ) => {
-    if (!shipKey) {
-      toast.warning(mes("warning.selectShipFirst"));
-      return;
-    }
-    try {
-      const searchFilter: any = [];
-      if (shipKey)
-        searchFilter.push({
-          key: "shipKey",
-          type: "ilike",
-          value: shipKey,
-        });
-      if (cntrNo) {
-        searchFilter.push({
-          key: "cntrNo",
-          type: FilterOperationType.IContains,
-          value: cntrNo,
-        });
+  const fetchData = useCallback(
+    async (
+      shipKey?: string,
+      contType?: string,
+      contSize?: string,
+      statusSelected?: number,
+      cjMode?: string,
+      cntrNo?: string,
+      pod?: string,
+      cargoTypeCD?: string,
+      oprCD?: string,
+      isLocal?: string,
+      status?: string
+    ) => {
+      if (!shipKey) {
+        toast.warning(mes("warning.selectShipFirst"));
+        return;
       }
-      if (pod) {
-        searchFilter.push({
-          key: "pod",
-          type: FilterOperationType.IContains,
-          value: pod,
-        });
-      }
-      if (cargoTypeCD) {
-        searchFilter.push({
-          key: "cargoTypeCD",
-          type: FilterOperationType.IContains,
-          value: cargoTypeCD,
-        });
-      }
-      if (oprCD) {
-        searchFilter.push({
-          key: "oprCD",
-          type: FilterOperationType.IContains,
-          value: oprCD,
-        });
-      }
-      if (isLocal) {
-        searchFilter.push({
-          key: "isLocal",
-          type: FilterOperationType.IContains,
-          value: isLocal,
-        });
-      }
-      if (status) {
-        searchFilter.push({
-          key: "status",
-          type: FilterOperationType.IContains,
-          value: status,
-        });
-      }
-      if (statusSelected) {
-        searchFilter.push({
-          key: "statusSelected",
-          type: FilterOperationType.IContains,
-          value: statusSelected,
-        });
-      }
-      const res = await getCntrDetails(
-        searchFilter,
-        contSize,
-        cjMode,
-        contType
-      );
-      const data = res.data.data.data;
-      if (isActionRef.current !== "action") {
-        if (data.length <= 0) {
-          toast.warning(mes("nofind")); // Không tìm thấy
-        } else {
-          toast.success(mes("successs")); // Tải dữ liệu thành công
+      try {
+        const searchFilter: any = [];
+        if (shipKey)
+          searchFilter.push({
+            key: "shipKey",
+            type: "ilike",
+            value: shipKey,
+          });
+        if (cntrNo) {
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.IContains,
+            value: cntrNo,
+          });
         }
+        if (pod) {
+          searchFilter.push({
+            key: "pod",
+            type: FilterOperationType.IContains,
+            value: pod,
+          });
+        }
+        if (cargoTypeCD) {
+          searchFilter.push({
+            key: "cargoTypeCD",
+            type: FilterOperationType.IContains,
+            value: cargoTypeCD,
+          });
+        }
+        if (oprCD) {
+          searchFilter.push({
+            key: "oprCD",
+            type: FilterOperationType.IContains,
+            value: oprCD,
+          });
+        }
+        if (isLocal) {
+          searchFilter.push({
+            key: "isLocal",
+            type: FilterOperationType.IContains,
+            value: isLocal,
+          });
+        }
+        if (status) {
+          searchFilter.push({
+            key: "status",
+            type: FilterOperationType.IContains,
+            value: status,
+          });
+        }
+        if (statusSelected) {
+          searchFilter.push({
+            key: "statusSelected",
+            type: FilterOperationType.IContains,
+            value: statusSelected,
+          });
+        }
+        const res = await getCntrDetails(
+          searchFilter,
+          contSize,
+          cjMode,
+          contType
+        );
+        const data = res.data.data.data;
+        if (isActionRef.current !== "action") {
+          if (data.length <= 0) {
+            toast.warning(mes("nofind")); // Không tìm thấy
+          } else {
+            toast.success(mes("successs")); // Tải dữ liệu thành công
+          }
+        }
+        const oprCd = await getOPRByShipKey(shipKey);
+        const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
+        // Ensure the special item is always included
+        setOprOptions(options);
+        setRowData(data);
+        setrowDataTemp(data);
+        setContCount(res.data.sumCont);
+      } catch (error: any) {
+        toast.error("Error fetching data" + error);
       }
-      const oprCd = await getOPRByShipKey(shipKey);
-      const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
-      // Ensure the special item is always included
-      setOprOptions(options);
-      setRowData(data);
-      setrowDataTemp(data);
-      setContCount(res.data.sumCont);
-    } catch (error: any) {
-      toast.error("Error fetching data" + error);
-    }
-  };
+    },
+    [mes]
+  );
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -476,7 +479,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
         return updatedRows;
       });
     },
-    [rowData]
+    [rowData, validationErrors]
   );
 
   const columnDefs: ColDef[] = useMemo(
@@ -684,6 +687,10 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       portCDOptions,
       podOptions,
       fPodOptions,
+      duplicateCusIDs,
+      localSZPTOptions,
+      oprOptions,
+      validationErrors,
     ]
   );
   useEffect(() => {
@@ -875,7 +882,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [newRowsCount, mes, rowData]);
+  }, [newRowsCount, mes]);
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
@@ -907,7 +914,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, shipKey]);
+  }, [rowData, mes, shipKey, fetchData]);
+
   const handleExport = () => {
     excelUtils.exportToExcelSimple({
       columns: columnDefs, // Pass column definitions
