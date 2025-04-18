@@ -109,7 +109,7 @@ const InternalNote: React.FC = () => {
         editable: false,
       },
       {
-        field: "fPod",
+        field: "fpol",
         headerName: t("destinationPort"),
         editable: false,
       },

@@ -14,7 +14,7 @@ export interface dtoInternalNote {
   status?: string | null;
   portCD?: string | null;
   pod?: string | null;
-  fPod?: string | null;
+  fpol?: string | null;
   cBlock?: string | null;
   cBay?: string | null;
   cRow?: string | null;

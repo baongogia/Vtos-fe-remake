@@ -273,7 +273,7 @@ const CancelVesselTransfer: React.FC = () => {
       cChuyen_new: selectedRow.newTrip || "DefaultValue",
       cCangDi_new: selectedRow.portCD || "DefaultValue",
       cCangDen_new: selectedRow.pod || "DefaultValue",
-      cMaCang_new: selectedRow.fPod || "DefaultValue",
+      cMaCang_new: selectedRow.fpol || "DefaultValue",
       bookingNo: selectedRow.bookingNo || "DefaultValue",
       imExVoy: selectedRow.tripExOut || "DefaultValue",
     };
@@ -380,7 +380,7 @@ const CancelVesselTransfer: React.FC = () => {
       },
       { field: "portCD", headerName: t("cCangXD2"), editable: false },
       { field: "pod", headerName: t("pod2"), editable: false },
-      { field: "fPod", headerName: t("fpod2"), editable: false },
+      { field: "fpol", headerName: t("fpod2"), editable: false },
       {
         headerName: t("yardPosition"),
         field: "vPos",
@@ -462,7 +462,7 @@ const CancelVesselTransfer: React.FC = () => {
                   </Col>
                   <Col>
                     <Cbutton
-                    className="btn-add"
+                      className="btn-add"
                       origin={{
                         bgcolor: "#FFF",
                         color: "#5DC9EF",

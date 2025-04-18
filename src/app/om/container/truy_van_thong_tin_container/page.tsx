@@ -1152,8 +1152,8 @@ const ContainerInforQuery = () => {
                               <Form.Item
                                 className="antd-form__item"
                                 required={false}
-                                id="fPod"
-                                name="fPod"
+                                id="fpol"
+                                name="fpol"
                                 rules={[
                                   {
                                     required: true,

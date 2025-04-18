@@ -190,13 +190,21 @@ function UnloadingCargo() {
       },
       { field: "blNo", headerName: t("blNo"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      { field: "cargoType.description", headerName: t("productType"), editable: true },
+      {
+        field: "cargoType.description",
+        headerName: t("productType"),
+        editable: true,
+      },
       { field: "cmdCD", headerName: t("product"), editable: true },
-      { field: "classMode.className", headerName: t("direction"), editable: true },
+      {
+        field: "classMode.className",
+        headerName: t("direction"),
+        editable: true,
+      },
       { field: "cTLHQ", headerName: t("tlhq"), editable: true },
       { field: "portCD", headerName: t("loadPort"), editable: true },
       { field: "pod", headerName: t("unloadPort"), editable: true },
-      { field: "fPod", headerName: t("arrivalPort"), editable: true },
+      { field: "fpol", headerName: t("arrivalPort"), editable: true },
       {
         field: "cmdWeight",
         headerName: t("productWeight"),
@@ -252,10 +260,7 @@ function UnloadingCargo() {
                 <CInputLabel label={t("pinCodeNo")} />
               </Form.Item>
             </Col>
-            <Col
-              className="gutter-row"
-              span={2}
-            >
+            <Col className="gutter-row" span={2}>
               <Button
                 className="query-button"
                 icon={<AiOutlineLoading3Quarters />}
@@ -266,7 +271,7 @@ function UnloadingCargo() {
                   backgroundColor: "white",
                   color: "#EFB008",
                   height: "36px",
-                  width: "100%"
+                  width: "100%",
                 }}
                 onClick={fetchData}
               >

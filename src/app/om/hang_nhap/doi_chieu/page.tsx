@@ -1307,7 +1307,7 @@ const Reconcile: React.FC = () => {
         error.response?.data?.message || error.message || "Unknown error";
       toast.error(mes("error.processingRows", { error: errorMessage }));
     }
-  }, [mes, fetchDataCus, changedValues]);
+  }, [mes, fetchDataCus, changedValues, form]);
 
   // Hàm kiểm tra một hàng có hợp lệ hay không
   const isRowValid = (row: any): boolean => {

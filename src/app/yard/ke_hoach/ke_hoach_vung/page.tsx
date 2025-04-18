@@ -100,7 +100,7 @@ const RegionalPlan: React.FC = () => {
     { field: "sz", headerName: t("size"), editable: true },
     { field: "hcChk", headerName: t("hcCHK"), editable: true },
     { field: "pod", headerName: t("pod"), editable: true },
-    { field: "fPod", headerName: t("fpod"), editable: true },
+    { field: "fpol", headerName: t("fpod"), editable: true },
     { field: "fe", headerName: t("fullEmpty"), editable: true },
     { field: "cntrClass", headerName: t("cntrClass"), editable: true },
   ]);

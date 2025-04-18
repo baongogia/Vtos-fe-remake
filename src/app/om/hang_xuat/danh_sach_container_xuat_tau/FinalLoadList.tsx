@@ -159,8 +159,8 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       const enhancedPod = ["", ...pods];
       setPodOptions(enhancedPod);
 
-      const fPod = await getFPODTable();
-      const fPods = fPod.data.map((item: any) => item.portCD);
+      const fpol = await getFPODTable();
+      const fPods = fpol.data.map((item: any) => item.portCD);
       const enhancedfPod = ["", ...fPods];
       setFPodOptions(enhancedfPod);
     } catch (error) {
@@ -581,7 +581,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
       },
       {
         headerName: t("destinationPort"),
-        field: "fPod",
+        field: "fpol",
         editable: false,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: {
@@ -851,7 +851,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           cjModeOutCD: "",
           portCD: "",
           pod: "",
-          fPod: "",
+          fpol: "",
           cWeight: "",
           vgm: false,
           cntrClassCD: "",

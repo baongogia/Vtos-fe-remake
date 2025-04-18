@@ -366,7 +366,7 @@ const TemporaryImportForReExport: React.FC = () => {
       { field: "fpod2", headerName: t("fpod2"), editable: true },
       { field: "portCD", headerName: t("cCang"), editable: true },
       { field: "pod", headerName: t("pod"), editable: true },
-      { field: "fPod", headerName: t("fpod"), editable: true },
+      { field: "fpol", headerName: t("fpod"), editable: true },
       {
         valueGetter: (params: any) => {
           const { cBlock, cBay, cRow, cTier } = params.data;

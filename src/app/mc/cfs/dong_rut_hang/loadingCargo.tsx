@@ -187,7 +187,7 @@ function LoadingCargo() {
       { field: "print", headerName: t("print"), editable: true },
       { field: "cntrNo", headerName: t("containerNo"), editable: true },
       { field: "ssOderNo", headerName: t("commandNo"), editable: true },
-      { field: "pinCodeNo", headerName: t("pinCodeNo"), editable: true },  // chưa có
+      { field: "pinCodeNo", headerName: t("pinCodeNo"), editable: true }, // chưa có
       { field: "fDate", headerName: t("finishDate"), editable: true }, // chưa có
       { field: "oprCD", headerName: t("operator"), editable: true },
       { field: "localSztp", headerName: t("size"), editable: true },
@@ -195,16 +195,24 @@ function LoadingCargo() {
       { field: "status", headerName: t("fe"), editable: true },
       { field: "cusCD", headerName: t("owner"), editable: true },
       { field: "cViTri", headerName: t("yardPosition"), editable: true },
-      { field: "dateIn", headerName: t("yardArrivalDate"), editable: true, },
+      { field: "dateIn", headerName: t("yardArrivalDate"), editable: true },
       { field: "blNo", headerName: t("blNo"), editable: true },
       { field: "bookingNo", headerName: t("bookingNo"), editable: true },
-      { field: "cargoType.description", headerName: t("productType"), editable: true },
+      {
+        field: "cargoType.description",
+        headerName: t("productType"),
+        editable: true,
+      },
       { field: "cmdCD", headerName: t("product"), editable: true },
-      { field: "classMode.className", headerName: t("direction"), editable: true },
+      {
+        field: "classMode.className",
+        headerName: t("direction"),
+        editable: true,
+      },
       { field: "cTLHQ", headerName: t("tlhq"), editable: true },
       { field: "portCD", headerName: t("loadPort"), editable: true },
       { field: "pod", headerName: t("unloadPort"), editable: true },
-      { field: "fPod", headerName: t("arrivalPort"), editable: true },
+      { field: "fpol", headerName: t("arrivalPort"), editable: true },
       {
         field: "cmdWeight",
         headerName: t("productWeight"),
@@ -277,7 +285,7 @@ function LoadingCargo() {
                   backgroundColor: "white",
                   color: "#EFB008",
                   height: "36px",
-                  width: "100%"
+                  width: "100%",
                 }}
                 onClick={form.submit}
               >

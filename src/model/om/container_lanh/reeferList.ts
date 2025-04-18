@@ -65,7 +65,7 @@ export interface dtoReeferList {
   imVoy: string | null;
   exVoy: string | null;
   pod: string | null;
-  fPod: string | null;
+  fpol: string | null;
   isImLocal: string | null;
   isExLocal: string | null;
   cXBay: string | null;

@@ -19,7 +19,7 @@ export interface dtoContainerListChange {
   cArea?: string | null;
   note?: string | null;
   pod?: string | null;
-  fPod?: string | null;
+  fpol?: string | null;
   cXBay?: string | null;
   cXRow?: string | null;
   cXTier?: string | null;
@@ -121,7 +121,7 @@ export interface dtoUpdateContainerListChange {
   imVoy?: string | null;
   exVoy?: string | null;
   pod?: string | null;
-  fPod?: string | null;
+  fpol?: string | null;
   cXBay?: string | null;
   cXRow?: string | null;
   cXTier?: string | null;

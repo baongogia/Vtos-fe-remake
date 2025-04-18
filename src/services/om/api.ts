@@ -209,18 +209,18 @@ export const updateListContainerExport2 = (id: string, data: dtoMnfLd) => {
 //container quá cảnh
 export const getCntrThru = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-cntr-thru${queryString}`);
+  return api.get(`/v1/om/container-qua-canh${queryString}`);
 };
 
 export const addCntrThru = (data: dtoCntrThru) => {
-  return api.post("/v1/om/cntr-thru", data);
+  return api.post("/v1/om/container-qua-canh", data);
 };
 export const updateCntrThru = (id: string, data: dtoCntrThru) => {
-  return api.put(`/v1/om/cntr-thru/${id}`, data);
+  return api.put(`/v1/om/container-qua-canh/${id}`, data);
 };
 
 export const deleteCntrThru = (id: string) => {
-  return api.delete(`/v1/om/cntr-thru/${id}`);
+  return api.delete(`/v1/om/container-qua-canh/${id}`);
 };
 
 //ds container xuất tàu - Tab 1 - 2
@@ -279,7 +279,7 @@ export const getVesselSchedule = (searchFilter: SearchFilter[] = []) => {
 
 export const getProductManifest = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/om/all-mnf-ld${queryString}`);
+  return api.get(`/v1/om/tentative-loading-list${queryString}`);
 };
 
 // Sơ đồ hầm hàng + ds container xuất tàu - Tab3
@@ -464,7 +464,7 @@ export const getListContainerExport2 = (
   const statusParam = statusSelected ? `&statusSelected=${statusSelected}` : "";
   const contSizeParam = contSize ? `&contSize=${contSize}` : "";
   return api.get(
-    `/v1/om/all-mnf-ld${queryString}${statusParam}${contSizeParam}`
+    `/v1/om/tentative-loading-list${queryString}${statusParam}${contSizeParam}`
   );
 };
 //ds container xuất tàu tab1,2 param
@@ -476,7 +476,7 @@ export const getListContainerExportParams = (
   cjMode?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/all-mnf-ld${queryString}`;
+  let url = `/v1/om/tentative-loading-list${queryString}`;
   if (contType !== undefined) {
     url += `&contType=${contType}`;
   }

@@ -127,7 +127,7 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
         editable: true,
       },
       { field: "portCD", headerName: t("loadingPort"), editable: true },
-      { field: "fPod", headerName: t("pol"), editable: true },
+      { field: "fpol", headerName: t("pol"), editable: true },
       { field: "pod", headerName: t("pod"), editable: true },
       { field: "cargoType", headerName: t("cargoType"), editable: true },
       { field: "shipperName", headerName: t("cargoOwner"), editable: true },

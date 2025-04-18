@@ -196,7 +196,7 @@ function OrderIssuance() {
     { headerName: t("orderHandler"), field: "nameDd" },
     { headerName: t("phoneNumber"), field: "personalCode" },
     { headerName: t("dischargePort"), field: "pod" },
-    { headerName: t("destinationPort"), field: "fPod" },
+    { headerName: t("destinationPort"), field: "fpol" },
   ];
 
   // Tabs

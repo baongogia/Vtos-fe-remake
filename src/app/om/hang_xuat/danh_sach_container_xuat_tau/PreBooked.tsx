@@ -136,8 +136,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       const enhancedPod = ["", ...pods];
       setPodOptions(enhancedPod);
 
-      const fPod = await getFPODTable();
-      const fPods = fPod.data.map((item: any) => item.portCD);
+      const fpol = await getFPODTable();
+      const fPods = fpol.data.map((item: any) => item.portCD);
       const enhancedfPod = ["", ...fPods];
       setFPodOptions(enhancedfPod);
     } catch (error) {

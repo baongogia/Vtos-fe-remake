@@ -22,7 +22,7 @@ interface ShipData {
   fe: string;
   sz: string;
   pod: string;
-  fPod: string;
+  fpol: string;
   typeCD: string;
   cargoType: string;
   code: string;
