@@ -229,9 +229,14 @@ const GateWork: React.FC = () => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
-  const fetchData = async (cntrNo?: string, shipKey?: string) => {
+  const fetchData = async (
+    cntrNo?: string, 
+    shipKey?: string,
+    fromDate?: string,
+    toDate?: string
+  ) => {
     try {
-      const res = await getHisGateMonitor(cntrNo, shipKey);
+      const res = await getHisGateMonitor(cntrNo, shipKey, fromDate, toDate);
       const data = res.data.data;
       setRowData(data);
       if (data.length === 0) {
@@ -249,9 +254,10 @@ const GateWork: React.FC = () => {
     if (values.DateRange) {
       const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
       const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
-      console.log(fromDate, toDate);
+      fetchData(cntrNo, shipKey, fromDate, toDate);
+    } else {
+      fetchData(cntrNo, shipKey);
     }
-    fetchData(cntrNo, shipKey);
   };
 
   // Remove horizontal scrollbar

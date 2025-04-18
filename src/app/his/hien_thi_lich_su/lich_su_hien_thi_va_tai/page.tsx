@@ -13,6 +13,9 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import { getDisplaynDownloadHistory } from "@/services/his/api";
+import { toast } from "react-toastify";
+import InputShip from "@/components/chooseShip";
 
 // Định nghĩa interface DisplaynDownloadHistory
 export interface DisplaynDownloadHistory {
@@ -62,49 +65,45 @@ const DisplaynDownloadHistory: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<DisplaynDownloadHistory[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      ctnNo: `CTN${index + 1}`, // Số container
-      changedAt: `Location ${index + 1}`, // Thay đổi tại
-      changedBy: `User ${index + 1}`, // Người thay đổi
-      operation: `Operation ${index + 1}`, // Thao tác
-      confirm: `Confirm ${index + 1}`, // Xác nhận
-      contractNum: `Contract ${index + 1}`, // Số hợp đồng
-      operator: `Operator ${index + 1}`, // Hãng khai thác
-      direction: `Direction ${index + 1}`, // Hướng
-      size: index + 1, // Kích cỡ nội bộ
-      fullEmpty: `Full/Empty ${index + 1}`, // F/E
-      blNum: `BL${index + 1}`, // Số vận đơn
-      bookingNo: `Booking ${index + 1}`, // Số booking
-      cargoOwner: `Cargo Owner ${index + 1}`, // Chủ hàng
-      cargoType: `Cargo Type ${index + 1}`, // Loại hàng
-      cargo: `Cargo ${index + 1}`, // Hàng hóa
-      shipCode: `Ship Code ${index + 1}`, // Mã tàu
-      solution: `Solution ${index + 1}`, // Phương án
-      method: `Method ${index + 1}`, // Phương thức
-      weight: `Weight ${index + 1}`, // Trọng lượng
-      vgm: true, // VGM
-      sealNumber: `Seal Number ${index + 1}`, // Số niêm chì
-      sealNumber1: `Seal Number 1 ${index + 1}`, // Số niêm chì 1
-      sealNumber2: `Seal Number 2 ${index + 1}`, // Số niêm chì 2
-      loadingPort: `Loading Port ${index + 1}`, // Cảng xếp
-      dischargePort: `Discharge Port ${index + 1}`, // Cảng dỡ
-      destinationPort: `Destination Port ${index + 1}`, // Cảng đích
-      domesticOrForeign: `Domestic/Foreign ${index + 1}`, // Hàng nội/ngoại
-      transferPort: `Transfer Port ${index + 1}`, // Cảng chuyển
-      deliveryPort: `Delivery Port ${index + 1}`, // Cảng giao nhận
-      temperature: `Temperature ${index + 1}`, // Nhiệt độ
-      ventilation: `Ventilation ${index + 1}`, // Hệ thống thông khí
-      class: `Class ${index + 1}`,
-      unNo: `UNNO ${index + 1}`, // UNNO
-      oogTop: `OOG Top ${index + 1}`, // OOG Trên
-      oogLeft: `OOG Left ${index + 1}`, // OOG Trái
-      oogRight: `OOG Right ${index + 1}`, // OOG Phải
-      oogBack: `OOG Back ${index + 1}`, // OOG Sau
-      oogFront: `OOG Front ${index + 1}`, // OOG Trước
-      note: `Note ${index + 1}`, // Ghi chú
-    }))
-  );
+    const [rowData, setRowData] = useState<DisplaynDownloadHistory[]>([]);
+  
+    const fetchData = async (
+      fromDate: string,
+  toDate: string,
+  shipKey?: string,
+  blNo?: string,
+  bookNo?: string,
+  cntrNo?: string,
+  cntrClass?: string,
+    ) => {
+      try {
+        const res = await getDisplaynDownloadHistory(fromDate, toDate, shipKey, blNo, bookNo, cntrNo, cntrClass);
+        const data = res.data.data;
+        setRowData(data);
+        if (data.length === 0) {
+          toast.warning("Không có dữ liệu");
+        } else {
+          toast.success("Lấy dữ liệu thành công");
+        }
+      } catch (error: any) {
+        toast.error(error.message);
+      }
+    };
+  
+    const onFinish = (values: any) => {
+      const { shipKey, blNo, bookNo, cntrNo, cntrClass, DateRange } = values;
+      if (values.DateRange) {
+        const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+        const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
+        fetchData(shipKey, blNo, bookNo, cntrNo, cntrClass, fromDate, toDate);
+      } else {
+        fetchData(shipKey, blNo, bookNo, cntrNo, cntrClass,);
+      }
+    };
+
+    const handleSelectedShip = (selectedShip: any) => {
+      form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    };
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
@@ -181,9 +180,9 @@ const DisplaynDownloadHistory: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form form={form} layout="vertical">
+            <Form onFinish={onFinish} form={form} layout="vertical">
               <div className="filter-container">
-                <div style={{ width: "31%" }}>
+                <div style={{ width: "15%" }}>
                   <Form.Item name="filterDateRange">
                     <CRangePicker
                       placeholder={[t("fromDate"), t("toDate")]}
@@ -192,22 +191,27 @@ const DisplaynDownloadHistory: React.FC = () => {
                   </Form.Item>
                 </div>
                 <div style={{ width: "15%" }}>
-                  <Form.Item name="ctnNo">
-                    <CInputLabel label={t("ctnNo")} />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "15%" }}>
-                  <Form.Item name="bookingNo">
-                    <CInputLabel label={t("blNum")} />
+                  <Form.Item name="shipKey">
+                     <InputShip onSelectShip={handleSelectedShip} />
                   </Form.Item>
                 </div>
                 <div style={{ width: "15%" }}>
                   <Form.Item name="cntrNo">
+                    <CInputLabel label={t("ctnNo")} />
+                  </Form.Item>
+                </div>
+                <div style={{ width: "15%" }}>
+                  <Form.Item name="blNo">
+                    <CInputLabel label={t("blNum")} />
+                  </Form.Item>
+                </div>
+                <div style={{ width: "15%" }}>
+                  <Form.Item name="bookNo">
                     <CInputLabel label={t("bookingNo")} />
                   </Form.Item>
                 </div>
                 <div style={{ width: "15%" }}>
-                  <Form.Item name="classMode">
+                  <Form.Item name="cntrClass">
                     <CntrClassSelect
                       style={{ width: "100%", height: "36px" }}
                       placeholder={`${t("direction")}`}
@@ -215,7 +219,7 @@ const DisplaynDownloadHistory: React.FC = () => {
                   </Form.Item>
                 </div>
                 <div style={{ display: "flex", justifyContent: "end" }}>
-                  <Form.Item name="block">
+                  <Form.Item name="">
                     <Button
                       className="btn-query"
                       htmlType="submit"

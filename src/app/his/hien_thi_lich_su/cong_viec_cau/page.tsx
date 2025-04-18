@@ -248,7 +248,6 @@ const CraneWork: React.FC = () => {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
               // columnFlex={1}

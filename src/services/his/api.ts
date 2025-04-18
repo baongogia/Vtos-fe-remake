@@ -40,13 +40,24 @@ export const getQuayJobHis = (
   return api.get(url);
 };
 // Cong viec cong
-export const getHisGateMonitor = (cntrNo?: string, shipKey?: string) => {
+export const getHisGateMonitor = (
+  cntrNo?: string, 
+  shipKey?: string,
+  fromDate?: string,
+  toDate?: string
+) => {
   let url = `/v1/his/his-gate-monitor?`;
   if (cntrNo) {
     url += `cntrNo=${cntrNo}`;
   }
   if (shipKey) {
     url += `&shipKey=${shipKey}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
   }
   return api.get(url);
 };
@@ -109,3 +120,61 @@ export const getHisServiceOrder = (
   }
   return api.get(url);
 };
+
+// Công việc tại bãi 
+export const getYardWork = (
+  cntrNo?: string,
+  shipKey?: string,
+  fromDate?: string,
+  toDate?: string
+) => {
+  let url = `/v1/his/his-yard-job?`;
+  if (cntrNo) {
+    url += `cntrNo=${cntrNo}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  return api.get(url);
+};
+
+// Lịch sử Manifest & Loading
+export const getDisplaynDownloadHistory = (
+  fromDate: string,
+  toDate: string,
+  shipKey?: string,
+  blNo?: string,
+  bookNo?: string,
+  cntrNo?: string,
+  cntrClass?: string,
+) => {
+  let url = `/v1/his/his-yard-job?`;
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (blNo) {
+    url += `&blNo=${blNo}`;
+  }
+  if (bookNo) {
+    url += `&bookNo=${bookNo}`;
+  }
+  if (cntrNo) {
+    url += `cntrNo=${cntrNo}`;
+  }
+  if (cntrClass) {
+    url += `cntrClass=${cntrClass}`;
+  }
+  return api.get(url);
+}

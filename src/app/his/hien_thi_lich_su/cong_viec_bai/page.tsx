@@ -14,6 +14,8 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import moment from "moment";
+import { toast } from "react-toastify";
+import { getYardWork } from "@/services/his/api";
 
 // Định nghĩa interface YardWork
 export interface YardWork {
@@ -58,44 +60,42 @@ const YardWork: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData] = useState<YardWork[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      ctnNo: `CTN${index + 1}`, // Số container
-      changedAt: `Location ${index + 1}`, // Thay đổi tại
-      changeDate: new Date().toISOString(), // Ngày thay đổi
-      changedBy: `User ${index + 1}`, // Người thay đổi
-      operation: "Operation Example", // Thao tác
-      shipYearVoy: `Ship/2024/Voy${index + 1}`, // Tàu/Năm/Chuyến
-      tripNX: index % 2 === 0 ? "Nhập" : "Xuất", // Chuyến nhập/xuất
-      workType: "Work Type Example", // Loại công việc
-      operator: `Operator ${index + 1}`, // Hãng khai thác
-      direction: index % 2 === 0 ? "North" : "South", // Hướng
-      sizeIso: 40, // Kích thước ISO
-      fullEmpty: index % 2 === 0 ? "Full" : "Empty", // F/E
-      workStatus: "In Progress", // Trạng thái công việc
-      weight: `${1000 + index * 100} kg`, // Trọng lượng
-      dischargePort: `DischargePort ${index + 1}`, // Cảng dỡ
-      destinationPort: `DestinationPort ${index + 1}`, // Cảng đích
-      solution: "Solution Example", // Phương án
-      deliveryMethod: "Delivery Method Example", // Phương thức giao nhận
-      note: "Note Example", // Ghi chú
-      oogTop: `${index + 1} cm`, // OOG Trên
-      oogLeft: `${index + 2} cm`, // OOG Trái
-      oogRight: `${index + 3} cm`, // OOG Phải
-      oogBack: `${index + 4} cm`, // OOG Sau
-      oogFront: `${index + 5} cm`, // OOG Trước
-      transit: "Transit Example", // Vận chuyển
-      commandNo: `CMD${index + 1}`, // Số lệnh
-      yardCrane: `Yard Crane ${index + 1}`, // Cẩu bãi
-      vesselCrane: `Vessel Crane ${index + 1}`, // Cẩu tàu
-      loadingPort: `LoadingPort ${index + 1}`, // Cảng xếp
-      yardPosition: `Position ${index + 1}`, // Vị trí bãi
-      dtttCode: `DTTT${index + 1}`, // Mã DTTT
-      httt: "HTTT Example", // HTTT
-      trailer: `Trailer ${index + 1}`, // Xe kéo
-      remark: "Remark Example", // Nhận xét
-    }))
-  );
+  const [rowData, setRowData] = useState<YardWork[]>([]);
+
+  const fetchData = async (
+    cntrNo?: string,
+    shipKey?: string,
+    fromDate?: string,
+    toDate?: string
+  ) => {
+    try {
+      const res = await getYardWork(cntrNo, shipKey, fromDate, toDate);
+      const data = res.data.data;
+      setRowData(data);
+      if (data.length === 0) {
+        toast.warning("Không có dữ liệu");
+      } else {
+        toast.success("Lấy dữ liệu thành công");
+      }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const { shipKey, cntrNo, DateRange } = values;
+    if (values.DateRange) {
+      const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+      const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
+      fetchData(cntrNo, shipKey, fromDate, toDate);
+    } else {
+      fetchData(cntrNo, shipKey);
+    }
+  };
+
+  const handleSelectedShip = (selectedShip: any) => {
+    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+  };
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
@@ -175,24 +175,24 @@ const YardWork: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form form={form} layout="vertical">
+            <Form onFinish={onFinish} form={form} layout="vertical">
               <div className="filter-container">
                 <div style={{ width: "31%" }}>
-                  <Form.Item name="vslVoy">
-                    <InputShip />
-                  </Form.Item>
-                </div>
-                <div style={{ width: "31%" }}>
-                  <Form.Item name="filterDateRange">
-                    <CRangePicker
-                      placeholder={[t("fromDate"), t("toDate")]}
-                      className="input-field"
-                    />
+                  <Form.Item name="shipKey">
+                    <InputShip onSelectShip={handleSelectedShip} />
                   </Form.Item>
                 </div>
                 <div style={{ width: "31%" }}>
                   <Form.Item name="cntrNo">
                     <CInputLabel label={t("ctnNo")} />
+                  </Form.Item>
+                </div>
+                <div style={{ width: "31%" }}>
+                  <Form.Item name="DateRange">
+                    <CRangePicker
+                      placeholder={[t("fromDate"), t("toDate")]}
+                      style={{ width: "100%", height: 36 }}
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ display: "flex", justifyContent: "end" }}>
@@ -234,10 +234,9 @@ const YardWork: React.FC = () => {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-              // columnFlex={1}
+            // columnFlex={1}
             />
           </>
         }
