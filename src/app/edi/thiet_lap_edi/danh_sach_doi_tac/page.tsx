@@ -8,10 +8,12 @@ import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoPartnerSchedulesList, dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
 import { addPartnerSchedulesList, addPartnersList, detelePartnerSchedulesList, detelePartnersList, getPartnerSchedulesList, getPartnersList, updatePartnerSchedulesList, updatePartnersList } from "@/services/edi/api";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Modal } from "antd";
+import moment from "moment";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -27,8 +29,8 @@ function PartnersList() {
   const [rowDataTempSchedule, setRowDataTempSchedule] = useState<any[]>([]);
   const [rowData2, setRowData2] = useState<any[]>([]);
   const [isClient, setIsClient] = useState(false);
-  const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-  const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [newRowsCount, setNewRowsCount] = useState<number>(1);
   const [editedPartnerRows, setEditedPartnerRows] = useState<dtoPartnersList[]>([]);
   const [editedScheduleRows, setEditedScheduleRows] = useState<dtoPartnerSchedulesList[]>([]);
   const [rowPartnerSelected, setRowPartnerSelected] = useState<number>(0);
@@ -194,10 +196,20 @@ function PartnersList() {
       sortable: true,
       filter: true,
       flex: 1,
+      // type: "date",
+      // cellEditor: DatepickerCellEditor,
+      // cellEditorParams: {
+      //   // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+      //   format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
+      // },
+      // valueFormatter: (params: any) => {
+      //   const date = moment(params.value);
+      //   return date.isValid() ? date.utc().format("DD/MM/YYYY hh:mm:ss") : "";
+      // },
     },
     {
       headerName: t("operation"),
-      field: "isSender",
+      field: "chkStuffUnStuff",
       flex: 1,
     },
   ];
@@ -211,7 +223,7 @@ function PartnersList() {
       filter: true,
       flex: 1,
       headerTooltip:
-        validationErrorsFromRedux.find((err) => err.field === "messageId")
+        validationErrorsFromRedux.find((err: any) => err.field === "messageId")
           ?.message || "",
       cellStyle: (params: any) => {
         return duplicateMessageId.includes(params.value)
@@ -233,14 +245,16 @@ function PartnersList() {
       sortable: true,
       filter: true,
       flex: 1,
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.timeFrom = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
-      },
+      type: "time",
+      cellEditor: DatepickerCellEditor,
+      // cellEditorParams: {
+      //   // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+      //   format: "HH:mm:ss", // Định dạng ngày và giờ
+      // },
+      valueFormatter: (params: any) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.format("HH:mm:ss") : "";
+      },      
     },
     {
       headerName: t("endTime"),
@@ -248,6 +262,16 @@ function PartnersList() {
       sortable: true,
       filter: true,
       flex: 1,
+      type: "time",
+      cellEditor: DatepickerCellEditor,
+      cellEditorParams: {
+        // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+        format: "HH:mm:ss", // Định dạng ngày và giờ
+      },
+      valueFormatter: (params: any) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("hh:mm:ss") : "";
+      },
       valueSetter: (params: any) => {
         if (params.newValue) {
           // Chuyển đổi giá trị thành chữ in hoa
@@ -263,6 +287,16 @@ function PartnersList() {
       sortable: true,
       filter: true,
       flex: 1,
+      type: "time",
+      cellEditor: DatepickerCellEditor,
+      cellEditorParams: {
+        // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
+        format: "HH:mm:ss", // Định dạng ngày và giờ
+      },
+      valueFormatter: (params: any) => {
+        const date = moment(params.value);
+        return date.isValid() ? date.utc().format("hh:mm:ss") : "";
+      },
       valueSetter: (params: any) => {
         if (params.newValue) {
           // Chuyển đổi giá trị thành chữ in hoa
@@ -508,7 +542,10 @@ function PartnersList() {
       // Kiểm tra trùng lặp: duplicate nếu messageId giống nhau
       const duplicateRows = uniqueEditedRows.filter((row: any) =>
         rowDataTempSchedule.some(
-          (r) => r.messageId === row.messageId
+          (existingRow) =>
+            existingRow.messageId === row.messageId &&
+            !row.id &&
+            existingRow !== row
         )
       );
 
@@ -597,16 +634,15 @@ function PartnersList() {
           )
         );
         setEditedScheduleRows([]);
-        // setChangedScheduleValues([]);
         setDuplicateMessageId([]);
-        fetchData(); // Làm mới dữ liệu từ API
+        fetchData();
       } catch (error: any) {
         toast.error(mes("error.saveChanges", { error: error.message }));
       }
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [t, editedScheduleRows, rowDataTempSchedule, mes, validateRowData2, changedScheduleValues]);
+  }, [t, editedScheduleRows, rowDataTempSchedule, mes, validateRowData2, changedScheduleValues, fetchData]);
 
 
   // Thêm Modal để nhập số dòng mới
