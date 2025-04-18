@@ -12,13 +12,7 @@ import InputSearch from "@/components/basicUI/InputSearch";
 import LayoutContent from "@/components/layoutContent";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
-import "./PreBooked.scss";
-import {
-  getCntrSztpMap,
-  getDeliveryMethod,
-  getMethodDelivery,
-  getTransit,
-} from "@/services/ca/api";
+import { getCntrSztpMap } from "@/services/ca/api";
 import {
   addListContExportTab2,
   deleteListContainerExport,
@@ -26,15 +20,14 @@ import {
   updateListContainerExport,
 } from "@/services/om/api";
 import {
-  getCargoTypeTable,
-  getFPODTable,
+  getCargoTypeTableNew,
+  getCMDNew,
   getLocalSZPT,
-  getOPRByShipKey,
-  getPODTable,
-  getPORTCDTable,
+  getOPRShipKey,
+  getPORTTableByShipKey,
 } from "@/services/selectTableApi";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { excelUtils } from "@/utils/client/excelUtils";
-import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -50,6 +43,7 @@ import React, {
 } from "react";
 import { AiOutlineExport, AiOutlineLoading3Quarters } from "react-icons/ai";
 import { toast } from "react-toastify";
+import "./PreBooked.scss";
 
 interface PreBookedProps {
   shipKey: string;
@@ -80,7 +74,6 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
   const [rowDataTemp, setrowDataTemp] = useState<dtoMnfLd[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedValue, setSelectedValue] = useState<string>("");
-  const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [rowStatus, setRowStatus] = useState<
     Map<string, { isSaved: boolean; isError: boolean }>
@@ -90,7 +83,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
   const [localSZPTOptions, setLocalSZPTOptions] = useState<string[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [data] = useState([
+  const [fe] = useState([
     { code: "F", value: "Full" },
     { code: "E", value: "Empty" },
   ]);
@@ -98,48 +91,29 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
     { value: "L", label: "Hàng nội" },
     { value: "F", label: "Hàng ngoại" },
   ]);
-  const [methodOptions, setMethodOptions] = useState<string[]>([]);
+  const [cntrClassOptions] = useState([
+    { value: "3", label: "Export" },
+    { value: "5", label: "Export Storage" },
+  ]);
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [transitOptions, setTransitOptions] = useState<string[]>([]);
-  const [modeOptions, setModeOptions] = useState<string[]>([]);
+  const [commodityOptions, setCommodityOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [contCount, setContCount] = useState<dataTotal | undefined>();
+  const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [fPodOptions, setFPodOptions] = useState<string[]>([]);
 
   const fetchAllOptions = useCallback(async () => {
     try {
-      const deliRes = await getDeliveryMethod();
-      setMethodOptions(deliRes.data.data.map((item: any) => item.dMethodCD));
-      const cargoType = await getCargoTypeTable();
-      const cargoTypes = cargoType.data.data.map((item: any) => ({
-        label: item.description, // Hiển thị tên
-        value: item.code, // Lưu mã
-      }));
-      const enhancedCargoTypess = [{ value: null, lable: "" }, ...cargoTypes];
-      setCargoOptions(enhancedCargoTypess);
-      const methodRes = await getMethodDelivery();
-      setModeOptions(methodRes.data.data.map((item: any) => item.cjModeCD));
-      const transitRes = await getTransit();
-      setTransitOptions(
-        transitRes.data.data.map((item: any) => item.transitCD)
-      );
-      const portCd = await getPORTCDTable();
-      const ports = portCd.data.map((item: any) => item.portCD);
-      const enhancedPort = ["", ...ports];
-      setPortCDOptions(enhancedPort);
+      const cargoType = await getCargoTypeTableNew();
+      setCargoOptions(cargoType.data);
 
-      const pod = await getPODTable();
-      const pods = pod.data.map((item: any) => item.portCD);
-      const enhancedPod = ["", ...pods];
-      setPodOptions(enhancedPod);
-
-      const fpol = await getFPODTable();
-      const fPods = fpol.data.map((item: any) => item.portCD);
-      const enhancedfPod = ["", ...fPods];
-      setFPodOptions(enhancedfPod);
+      const commodity = await getCMDNew();
+      setCommodityOptions(commodity.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -179,7 +153,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       oprCD?: string,
       contType?: string,
       cargoTypeCD?: string,
-      fpod?: string,
+      fpodFilter?: string,
       contSize?: string,
       isLocal?: string,
       status?: string
@@ -197,11 +171,11 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
             value: bookingNo,
           });
         }
-        if (fpod) {
+        if (fpodFilter) {
           searchFilter.push({
             key: "fpod",
             type: FilterOperationType.IContains,
-            value: fpod,
+            value: fpodFilter,
           });
         }
         if (cargoTypeCD) {
@@ -244,11 +218,15 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         } else {
           toast.success(mes("successs"));
         }
+        const oprCd = await getOPRShipKey(shipKey);
+        setOprOptions(oprCd.data.data);
+        const portCd = await getPORTTableByShipKey(shipKey, "POL", "2");
+        setPortCDOptions(portCd.data.data);
+        const pod = await getPORTTableByShipKey(shipKey, "POD", "2");
+        setPodOptions(pod.data.data);
+        const fpod = await getPORTTableByShipKey(shipKey, "FPOD", "2");
+        setFPodOptions(fpod.data.data);
         setRowData(data);
-        const oprCd = await getOPRByShipKey(shipKey);
-        const options = oprCd.data.map((item: any) => item); // Giữ nguyên cấu trúc hoặc chuyển đổi
-        // Ensure the special item is always included
-        setOprOptions(options);
         setrowDataTemp(data);
         setContCount(res.data.sumCont);
       } catch (error: any) {
@@ -429,7 +407,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         return updatedRows;
       });
     },
-    [rowData]
+    [rowData, validationErrors]
   );
 
   const columnDefs: ColDef[] = useMemo(
@@ -438,20 +416,18 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         headerName:
           t("containerNumber") +
           (validationErrors.includes("cntrNo") ? " ⚠️" : ""),
-        // editable: (params) => !params.data.cjModeCD,
         editable: true,
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("cntrNo")
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         field: "cntrNo",
-        headerClass: "header-with-asterisk",
       },
       {
         headerName: t("operator"),
         field: "oprCD",
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
           onValueChange: (newValue: string) => {
@@ -473,7 +449,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         headerName: t("size"),
         field: "localSztp",
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: localSZPTOptions,
         },
@@ -483,12 +459,12 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         headerName: t("feType"),
         field: "status",
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: data.map((item) => item.code),
+          values: fe,
         },
         valueFormatter: (params) => {
-          const found = data.find((item) => item.code === params.value);
+          const found = fe.find((item) => item.code === params.value);
           return found ? found.value : params.value;
         },
       },
@@ -496,7 +472,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         headerName: t("loadingPort"),
         field: "cCangXD",
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: portCDOptions,
         },
@@ -505,7 +481,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         headerName: t("dischargePort"),
         field: "pod",
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: podOptions,
         },
@@ -514,7 +490,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         headerName: t("destinationPort"),
         field: "fpod",
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: fPodOptions,
         },
@@ -540,9 +516,9 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
         headerName: t("cargoType"),
         field: "cargoTypeCD",
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: cargoOptions.map((item) => item.value),
+          values: cargoOptions,
         },
         valueFormatter: (params) => {
           const found = cargoOptions.find(
@@ -551,15 +527,28 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
           return found ? found.label : params.value;
         },
       },
-      // Hàng hóa
-      { headerName: t("cargoClass"), field: "cmdCD", editable: true },
+      {
+        headerName: t("cargoClass"),
+        field: "cmdCD",
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: commodityOptions,
+        },
+        valueFormatter: (params) => {
+          const found = commodityOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
+      },
       {
         headerName: t("domesticForeign"),
         field: "isLocal",
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: hangNoiNgoaiOptions.map((item) => item.value),
+          values: hangNoiNgoaiOptions,
         },
         valueFormatter: (params) => {
           const found = hangNoiNgoaiOptions.find(
@@ -571,7 +560,17 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       {
         headerName: t("containerClass"),
         field: "cntrClass",
-        editable: false,
+        editable: true,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: cntrClassOptions,
+        },
+        valueFormatter: (params) => {
+          const found = cntrClassOptions.find(
+            (item) => item.value === params.value
+          );
+          return found ? found.label : params.value;
+        },
       },
       {
         headerName: t("commandNo"),
@@ -581,19 +580,18 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
     ],
     [
       t,
-      data,
+      fe,
       fPodOptions,
       hangNoiNgoaiOptions,
       oprOptions,
       podOptions,
       portCDOptions,
       validationErrors,
-      methodOptions,
-      modeOptions,
-      transitOptions,
       cargoOptions,
       localSZPTOptions,
-    ] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+      cntrClassOptions,
+      commodityOptions,
+    ]
   );
 
   const onFilterTextBoxChanged = useCallback(() => {
@@ -725,7 +723,15 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
     } else {
       toast.info(mes("info.noChanges"));
     }
-  }, [editedRows, rowDataTemp, validateRowData, mes, fetchData]);
+  }, [
+    editedRows,
+    rowDataTemp,
+    validateRowData,
+    mes,
+    fetchData,
+    changedValues,
+    shipKey,
+  ]);
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -821,7 +827,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
     } else {
       toast.warning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchData]);
 
   const handleExport = () => {
     excelUtils.exportToExcelSimple({
