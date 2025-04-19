@@ -79,11 +79,11 @@ const Container: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
-  const [rowData, setRowData] = useState<Container[]>([]);
+  const [rowData, setRowData] = useState<any[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "ctnNo", headerName: t("ctnNo"), editable: false },
-    { field: "changedAt", headerName: t("changedAt"), editable: false },
+    { field: "updatedAt", headerName: t("changedAt"), editable: false },
     {
       field: "changeDate",
       headerName: t("changeDate"),
@@ -94,17 +94,17 @@ const Container: React.FC = () => {
       },
     },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
-    { field: "operation", headerName: t("operation"), editable: false },
-    { field: "operator", headerName: t("operator"), editable: false },
-    { field: "direction", headerName: t("direction"), editable: false },
-    { field: "size", headerName: t("size"), editable: false },
-    { field: "sizeIso", headerName: t("sizeIso"), editable: false },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
-    { field: "ctnStatus", headerName: t("ctnStatus"), editable: false },
-    { field: "shipYearVoy", headerName: t("shipYearVoy"), editable: false },
-    { field: "tripNX", headerName: t("tripNX"), editable: false },
+    { field: "modifiedType", headerName: t("operation"), editable: false },  // chưa biết
+    { field: "oprCD", headerName: t("operator"), editable: false },
+    { field: "cntrClass", headerName: t("direction"), editable: false },
+    { field: "localSztp", headerName: t("size"), editable: false },
+    { field: "isoSztp", headerName: t("sizeIso"), editable: false },
+    { field: "status", headerName: t("fullEmpty"), editable: false },
+    { field: "cmStatus", headerName: t("ctnStatus"), editable: false },
+    { field: "viTriBai", headerName: t("shipYearVoy"), editable: false },   // chưa biết
+    { field: "imExVoy", headerName: t("tripNX"), editable: false },
     {
-      field: "enteredYardDate",
+      field: "dateIn",
       headerName: t("enteredYardDate"),
       editable: false,
       valueFormatter: (params) => {
@@ -113,7 +113,7 @@ const Container: React.FC = () => {
       },
     },
     {
-      field: "exitedYardDate",
+      field: "dateOut",
       headerName: t("exitedYardDate"),
       editable: false,
       valueFormatter: (params) => {
@@ -121,73 +121,58 @@ const Container: React.FC = () => {
         return date.isValid() ? date.utc().format("DD/MM/YYYY") : "";
       },
     },
-    {
-      field: "exportSolution",
-      headerName: t("exportSolution"),
-      editable: false,
-    },
-    { field: "exportMethod", headerName: t("exportMethod"), editable: false },
+    { field: "cjModeOutCD", headerName: t("exportSolution"), editable: false, },
+    { field: "dMethodOutCD", headerName: t("exportMethod"), editable: false },
     { field: "bookingNo", headerName: t("bookingNo"), editable: false },
-    { field: "commandNo", headerName: t("commandNo"), editable: false },
-    { field: "cargoWeight", headerName: t("cargoWeight"), editable: false },
+    { field: "cmdCD", headerName: t("commandNo"), editable: false },
+    { field: "cWeight", headerName: t("cargoWeight"), editable: false },
     { field: "vgm", headerName: t("vgm"), editable: false },
-    { field: "weightGroup", headerName: t("weightGroup"), editable: false },
-    { field: "yardPosition", headerName: t("yardPosition"), editable: false },
-    { field: "shipPosition", headerName: t("shipPosition"), editable: false },
-    { field: "sealNumber", headerName: t("sealNumber"), editable: false },
-    { field: "sealNumber1", headerName: t("sealNumber1"), editable: false },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: false },
-    { field: "dischargePort", headerName: t("dischargePort"), editable: false },
-    {
-      field: "destinationPort",
-      headerName: t("destinationPort"),
-      editable: false,
-    },
-    { field: "solution", headerName: t("solution"), editable: false },
-    {
-      field: "deliverySolution",
-      headerName: t("deliverySolution"),
-      editable: false,
-    },
-    { field: "cargoOwner", headerName: t("cargoOwner"), editable: false },
+    { field: "wgtGrp", headerName: t("weightGroup"), editable: false },
+    { field: "viTriBai", headerName: t("yardPosition"), editable: false },   // chưa biết
+    { field: "vPos", headerName: t("shipPosition"), editable: false },   // chưa biết
+    { field: "sealNo", headerName: t("sealNumber"), editable: false },
+    { field: "sealNo1", headerName: t("sealNumber1"), editable: false },
+    { field: "portCD", headerName: t("loadingPort"), editable: false },
+    { field: "pod", headerName: t("dischargePort"), editable: false },
+    { field: "fpod", headerName: t("destinationPort"), editable: false, },
+    { field: "cjModeCD", headerName: t("solution"), editable: false },
+    { field: "dMethodCD", headerName: t("deliverySolution"), editable: false, },
+    { field: "cusCD", headerName: t("cargoOwner"), editable: false },
     { field: "cargoType", headerName: t("cargoType"), editable: false },
-    { field: "cargo", headerName: t("cargo"), editable: false },
+    { field: "cmdCD", headerName: t("cargo"), editable: false },
     { field: "class", headerName: t("class"), editable: false },
-    { field: "unNo", headerName: t("unNo"), editable: false },
+    { field: "unno", headerName: t("unNo"), editable: false },
     { field: "temperature", headerName: t("temperature"), editable: false },
-    {
-      field: "domesticOrForeign",
-      headerName: t("domesticOrForeign"),
-      editable: false,
-    },
+    { field: "isLocal", headerName: t("domesticOrForeign"), editable: false, },
     { field: "note", headerName: t("note"), editable: false },
-    { field: "internalNote", headerName: t("internalNote"), editable: false },
+    { field: "internalNote", headerName: t("internalNote"), editable: false }, // chưa biết
     { field: "oogTop", headerName: t("oogTop"), editable: false },
     { field: "oogLeft", headerName: t("oogLeft"), editable: false },
     { field: "oogRight", headerName: t("oogRight"), editable: false },
     { field: "oogBack", headerName: t("oogBack"), editable: false },
     { field: "oogFront", headerName: t("oogFront"), editable: false },
-    { field: "paymentTerms", headerName: t("paymentTerms"), editable: false },
+    { field: "term", headerName: t("paymentTerms"), editable: false },
     { field: "stt", headerName: t("stt"), editable: false },
-    { field: "transit", headerName: t("transit"), editable: false },
-    { field: "tlhq", headerName: t("tlhq"), editable: false },
-    { field: "hold", headerName: t("hold"), editable: false },
-    { field: "shellStatus", headerName: t("shellStatus"), editable: false },
-    {
-      field: "loadUnloadGuide",
-      headerName: t("loadUnloadGuide"),
-      editable: false,
-    },
-    { field: "declaration", headerName: t("declaration"), editable: false },
+    { field: "sttMnf", headerName: t("transit"), editable: false },
+    { field: "cTLHQ", headerName: t("tlhq"), editable: false },
+    { field: "terHoldCHK", headerName: t("hold"), editable: false },
+    { field: "shellStatus", headerName: t("shellStatus"), editable: false }, // chưa biết
+    { field: "loadUnloadGuide", headerName: t("loadUnloadGuide"), editable: false, },  // chưa biết
+    { field: "declaration", headerName: t("declaration"), editable: false }, // chưa biết
   ]);
 
   const handleSelectedShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
   };
 
-  const fetchData = async (cntrNo?: string, shipKey?: string) => {
+  const fetchData = async (
+    cntrNo?: string, 
+    shipKey?: string, 
+    fromDate?: string,
+    toDate?: string
+  ) => {
     try {
-      const res = await getHisCont(cntrNo, shipKey);
+      const res = await getHisCont(cntrNo, shipKey, fromDate, toDate);
       const data = res.data.data;
       setRowData(data);
       if (data.length === 0) {
