@@ -11,7 +11,7 @@ import {
  * @param data Object containing unitKey and/or id
  * @returns A string identifier
  */
-export const getRowIdentifier = (data: any): string => {
+export const getItemId = (data: any): string => {
   return data.unitKey || data.id || "";
 };
 
