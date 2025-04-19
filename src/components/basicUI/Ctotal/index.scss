@@ -1,0 +1,54 @@
+.containerTotal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background-color: #f9fafb;
+  padding: 10px;
+  border-radius: 16px;
+}
+
+.boxGroupTotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.boxTotal {
+  text-align: center;
+  flex: 1;
+  min-width: 120px;
+  background-color: #ffffff;
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.titleTotal {
+  font-weight: 600;
+  color: #555;
+  font-size: 15px;
+}
+
+.valueTotal {
+  font-weight: 700;
+  color: #111;
+  font-size: 15px;
+}
+
+html.dark .containerTotal {
+  background-color: #1f2937;
+}
+
+html.dark .boxTotal {
+  background-color: #374151;
+  box-shadow: 0 1px 4px rgba(255, 255, 255, 0.05);
+}
+
+html.dark .titleTotal {
+  color: #d1d5db;
+}
+
+html.dark .valueTotal {
+  color: #ffffff;
+}

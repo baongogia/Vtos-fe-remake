@@ -1448,10 +1448,10 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
           await Promise.all(
             changedValues.map(async (row: any) => {
               const updateData: any = {
-                ...row.data, // Phải đảm bảo row.data khớp với kiểu UpdateRefeerOnOff
+                ...row.data,
               };
               updateData.shipCD = shipCD;
-              updateData.shipYear = shipYear;
+              updateData.shipYear = Number(shipYear);
               updateData.shipVoy = shipVoy;
               await updateListContExportTab1(row.id, updateData as dtoMnfLd);
             })
