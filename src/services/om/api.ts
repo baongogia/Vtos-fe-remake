@@ -212,8 +212,11 @@ export const getCntrThru = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/om/container-qua-canh${queryString}`);
 };
 
-export const addCntrThru = (data: dtoCntrThru) => {
-  return api.post("/v1/om/container-qua-canh", data);
+export const addCntrThru = (data: dtoCntrThru[]) => {
+  const addData = {
+    containers: data,
+  };
+  return api.post("/v1/om/container-qua-canh", addData);
 };
 export const updateCntrThru = (id: string, data: dtoCntrThru) => {
   return api.put(`/v1/om/container-qua-canh/${id}`, data);

@@ -98,6 +98,12 @@ const validationErrorsSlice = createSlice({
     ) => {
       const { itemId, field } = action.payload;
 
+      // Check if itemErrors exists
+      if (!state.itemErrors) {
+        state.itemErrors = [];
+        return;
+      }
+
       const itemIndex = state.itemErrors.findIndex(
         (item) => item.itemId === itemId
       );
@@ -148,7 +154,7 @@ export const selectErrorByField = (state: RootState, field: string) =>
 
 // Selectors for item-specific errors
 export const selectAllItemErrors = (state: RootState) =>
-  state.validationErrors.itemErrors;
+  state.validationErrors.itemErrors || [];
 export const selectItemErrors = (state: RootState, itemId: string) =>
   state.validationErrors.itemErrors.find((item) => item.itemId === itemId)
     ?.errors || [];
