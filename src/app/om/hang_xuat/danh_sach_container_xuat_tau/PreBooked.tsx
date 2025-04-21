@@ -84,8 +84,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [fe] = useState([
-    { code: "F", value: "Full" },
-    { code: "E", value: "Empty" },
+    { value: "F", label: "Full" },
+    { value: "E", label: "Empty" },
   ]);
   const [hangNoiNgoaiOptions] = useState([
     { value: "L", label: "Hàng nội" },
@@ -141,6 +141,7 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
       console.error("Error fetching data:", error);
     }
   }, []);
+  
   useEffect(() => {
     fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
   }, [selectedValue, fetchOptions]);
@@ -464,8 +465,8 @@ const PreBooked: React.FC<PreBookedProps> = ({ shipKey }) => {
           values: fe,
         },
         valueFormatter: (params) => {
-          const found = fe.find((item) => item.code === params.value);
-          return found ? found.value : params.value;
+          const found = fe.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
         },
       },
       {

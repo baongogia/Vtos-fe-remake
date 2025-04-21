@@ -23,18 +23,14 @@ import {
   updateListContExportTab1,
 } from "@/services/om/api";
 import {
-  getCargoTypeTableNew,
-  getCMDNew,
-  getDeliveryMethodNew,
-  getDMGTable,
   getDropdownShipper,
   getLocalSZPT,
   getOPRShipKey,
-  getPORTTableByShipKey,
-  getTransitModeN,
+  getPORTTableByShipKey
 } from "@/services/selectTableApi";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { excelUtils } from "@/utils/client/excelUtils";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -131,7 +127,7 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
     { value: "XTAU", label: "Xuất tàu" },
     { value: "XGTH", label: "Xuất  giao thẳng" },
   ]);
-  const [dmgOptions, setDmgOptions] = useState<
+  const [dmgOptions, setTerminalOptions] = useState<
     { label: string; value: string }[]
   >([]); //Cảng giao nhận
   const [methodOptions, setMethodOptions] = useState<
@@ -141,13 +137,13 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [transitMode, setTransitModes] = useState<
+  const [transitMode, setTransitModeOptions] = useState<
     { label: string; value: string }[]
   >([]);
   const [ownerOptions, setOwnerOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [commodity, setCommodity] = useState<
+  const [commodity, setCommodityOptions] = useState<
     { label: string; value: string }[]
   >([]);
   const [localSztpOptions, setLocalSztpOptions] = useState<
@@ -161,59 +157,32 @@ const TemporaryLoadList: React.FC<TemporaryLoadListProps> = ({
   const validationErrorsFromRedux = useSelector(selectAllErrors);
   const offsetRef = useRef<number>(0);
 
-  const fetchAllOptions = useCallback(async () => {
-    try {
-      // chủ hàng
-      const searchOwnweFilter: any = [];
-      searchOwnweFilter.push({
-        key: "limit",
-        type: "=",
-        value: 15, // Add limit parameter with desired value
-      });
-      searchOwnweFilter.push({
-        key: "offset",
-        type: "=",
-        value: 0, // Initial offset is always 0
-      });
-      const ownerOptions = await getDropdownShipper(
-        searchOwnweFilter,
-        undefined
-      );
-      setOwnerOptions(ownerOptions.data.data);
-      offsetRef.current = 15;
-
-      // Phương án giao nhận
-      const method = await getDeliveryMethodNew();
-      setMethodOptions(method.data);
-
-      // Loại hàng
-      const cargoType = await getCargoTypeTableNew();
-      setCargoOptions(cargoType.data);
-
-      // hàng hóa
-      const commodity = await getCMDNew();
-      setCommodity(commodity.data);
-
-      const transitMode = await getTransitModeN();
-      setTransitModes(transitMode.data);
-
-      const searchFilter: any = [];
-      searchFilter.push({
-        key: "gnrlType",
-        type: "ilike",
-        value: "REP",
-      });
-      const dmg = await getDMGTable(searchFilter);
-      const dmgs = dmg.data.data.map((item: any) => ({
-        label: item.gnrlNm, // Hiển thị tên
-        value: item.gnrlCode, // Lưu mã
-      }));
-      const enhancedDmgs = [...dmgs];
-      setDmgOptions(enhancedDmgs);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
+  // load dữ liệu khóa ngoại lên table
+    const fetchAllOptions = useCallback(async () => {
+      try {
+        await fetchAllDropdownOptions(
+          {
+            setOwnerOptions,
+            setCargoOptions,
+            setMethodOptions,
+            setTransitModeOptions,
+            setTerminalOptions,
+            setCommodityOptions,
+          },
+          offsetRef,
+          {
+            owner: true,
+            cargo: true,
+            method: true,
+            transit: true,
+            terminal: true,
+            commodity: true,
+          }
+        );
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    }, []);
 
   const boardCastQuickSearch =
     useBroadcastChannel<BoardCastChannelNew>("quickSearch");

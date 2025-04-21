@@ -289,6 +289,15 @@ export const getTransitModeN = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/om/dropdown-transit${queryString}`);
 };
 
+//Xe kéo
+export const getTractor = (equType1: string[]) => {
+  const queryParams = equType1
+    .map((type) => `equType1=${encodeURIComponent(type)}`)
+    .join("&");
+  const url = `/v1/category/tractor-by-type?${queryParams}`;
+  return fetch(url);
+};
+
 //Hàng Hóa
 export const getCMDNew = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
