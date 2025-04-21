@@ -98,8 +98,8 @@ const YardWork: React.FC = () => {
   };
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
-    { field: "changedAt", headerName: t("changedAt"), editable: false },
+    { field: "cntrNo", headerName: t("ctnNo"), editable: false },
+    { field: "changedAt", headerName: t("changedAt"), editable: false },  // chưa biết
     {
       field: "changeDate",
       headerName: t("changeDate"),
@@ -110,25 +110,25 @@ const YardWork: React.FC = () => {
       },
     },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
-    { field: "operation", headerName: t("operation"), editable: false },
-    { field: "shipYearVoy", headerName: t("shipYearVoy"), editable: false },
-    { field: "tripNX", headerName: t("tripNX"), editable: false },
-    { field: "workType", headerName: t("workType"), editable: false },
-    { field: "operator", headerName: t("operator"), editable: false },
+    { field: "oprCD", headerName: t("operation"), editable: false },
+    { field: "shipCD" + "-" + "shipYear" + "-" + "shipVoy", headerName: t("shipYearVoy"), editable: false },
+    { field: "imVoy" + "-" + "exVoy", headerName: t("tripNX"), editable: false },
+    { field: "modifiedType", headerName: t("workType"), editable: false }, // chưa biết
+    { field: "oprCD", headerName: t("operator"), editable: false },
     { field: "direction", headerName: t("direction"), editable: false },
     { field: "sizeIso", headerName: t("sizeIso"), editable: false },
     { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
-    { field: "workStatus", headerName: t("workStatus"), editable: false },
-    { field: "weight", headerName: t("weight"), editable: false },
-    { field: "dischargePort", headerName: t("dischargePort"), editable: false },
+    { field: "cJobStatus", headerName: t("workStatus"), editable: false },
+    { field: "cWeight", headerName: t("weight"), editable: false },
+    { field: "pod", headerName: t("dischargePort"), editable: false },
     {
-      field: "destinationPort",
+      field: "fpod",
       headerName: t("destinationPort"),
       editable: false,
     },
-    { field: "solution", headerName: t("solution"), editable: false },
+    { field: "cjModeCD", headerName: t("solution"), editable: false },
     {
-      field: "deliveryMethod",
+      field: "dMethodCD",
       headerName: t("deliveryMethod"),
       editable: false,
     },
@@ -138,15 +138,15 @@ const YardWork: React.FC = () => {
     { field: "oogRight", headerName: t("oogRight"), editable: false },
     { field: "oogBack", headerName: t("oogBack"), editable: false },
     { field: "oogFront", headerName: t("oogFront"), editable: false },
-    { field: "transit", headerName: t("transit"), editable: false },
-    { field: "commandNo", headerName: t("commandNo"), editable: false },
-    { field: "yardCrane", headerName: t("yardCrane"), editable: false },
-    { field: "vesselCrane", headerName: t("vesselCrane"), editable: false },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: false },
-    { field: "yardPosition", headerName: t("yardPosition"), editable: false },
-    { field: "dtttCode", headerName: t("dtttCode"), editable: false },
-    { field: "httt", headerName: t("httt"), editable: false },
-    { field: "trailer", headerName: t("trailer"), editable: false },
+    { field: "transit", headerName: t("transit"), editable: false }, // chưa biết
+    { field: "cmdCD", headerName: t("commandNo"), editable: false },
+    { field: "yardCrane", headerName: t("yardCrane"), editable: false }, // chưa biết
+    { field: "vesselCrane", headerName: t("vesselCrane"), editable: false }, // chưa biết
+    { field: "portCD", headerName: t("loadingPort"), editable: false },
+    { field: "yardPosition", headerName: t("yardPosition"), editable: false }, // chưa biết
+    { field: "dtttCode", headerName: t("dtttCode"), editable: false }, // chưa biết
+    { field: "httt", headerName: t("httt"), editable: false }, // chưa biết
+    { field: "ctractor", headerName: t("trailer"), editable: false },
     { field: "remark", headerName: t("remark"), editable: false },
   ]);
 

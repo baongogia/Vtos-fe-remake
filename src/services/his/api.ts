@@ -7,13 +7,24 @@ export const getApiLog = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/api-logs?${queryString}`);
 };
 // Cong
-export const getHisCont = (cntrNo?: string, shipKey?: string) => {
+export const getHisCont = (
+  cntrNo?: string, 
+  shipKey?: string,
+  fromDate?: string,
+  toDate?: string
+) => {
   let url = `/v1/his/his-container?`;
   if (cntrNo) {
     url += `cntrNo=${cntrNo}`;
   }
   if (shipKey) {
     url += `&shipKey=${shipKey}`;
+  }
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
   }
   return api.get(url);
 };

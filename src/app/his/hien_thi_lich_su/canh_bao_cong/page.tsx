@@ -47,7 +47,7 @@ const ContainerWarning: React.FC = () => {
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
-    { field: "changedBy", headerName: t("changedBy"), editable: false },
+    { field: "updatedBy", headerName: t("changedBy"), editable: false },
     { field: "oprID", headerName: t("operator"), editable: false },
     { field: "status", headerName: t("fullEmpty"), editable: false },
     {
@@ -120,7 +120,7 @@ const ContainerWarning: React.FC = () => {
               <div style={{ width: "46%" }}>
                 <Form.Item name="opr_id">
                   <CoperatorSelect
-                    isAll
+                    isOpr
                     placeholder={t("operator")}
                     style={{ width: "100%", height: "36px" }}
                   />
@@ -140,6 +140,7 @@ const ContainerWarning: React.FC = () => {
                       backgroundColor: "white",
                       color: "#EFB008",
                       width: "100%",
+                      height: "36px",
                     }}
                   >
                     <AiOutlineLoading3Quarters size={20} />
