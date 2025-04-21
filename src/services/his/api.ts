@@ -6,6 +6,7 @@ export const getApiLog = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/api-logs?${queryString}`);
 };
+
 // Cong
 export const getHisCont = (
   cntrNo?: string, 
@@ -28,6 +29,7 @@ export const getHisCont = (
   }
   return api.get(url);
 };
+
 // Cong viec cau
 export const getQuayJobHis = (
   cntrNo?: string,
@@ -50,6 +52,7 @@ export const getQuayJobHis = (
   }
   return api.get(url);
 };
+
 // Cong viec cong
 export const getHisGateMonitor = (
   cntrNo?: string, 
@@ -72,6 +75,7 @@ export const getHisGateMonitor = (
   }
   return api.get(url);
 };
+
 // Canh bao cong
 export const getHoldContainer = (cntrNo?: string, opr_id?: string) => {
   let url = `/v1/his/hold-container?`;
@@ -83,6 +87,7 @@ export const getHoldContainer = (cntrNo?: string, opr_id?: string) => {
   }
   return api.get(url);
 };
+
 // Lich su trong luong can tram
 export const getContWeigh = (
   fromDate: string,
@@ -105,6 +110,7 @@ export const getContWeigh = (
   }
   return api.get(url);
 };
+
 // Lich su lenh dich vu
 export const getHisServiceOrder = (
   fromDate: string,
@@ -165,7 +171,7 @@ export const getDisplaynDownloadHistory = (
   cntrNo?: string,
   cntrClass?: string,
 ) => {
-  let url = `/v1/his/his-yard-job?`;
+  let url = `/v1/his/his-mnf-ld?`;
   if (fromDate) {
     url += `&fromDate=${fromDate}`;
   }
@@ -182,10 +188,37 @@ export const getDisplaynDownloadHistory = (
     url += `&bookNo=${bookNo}`;
   }
   if (cntrNo) {
-    url += `cntrNo=${cntrNo}`;
+    url += `&cntrNo=${cntrNo}`;
   }
   if (cntrClass) {
-    url += `cntrClass=${cntrClass}`;
+    url += `&cntrClass=${cntrClass}`;
+  }
+  return api.get(url);
+}
+
+// Lịch sử thay đổi cont trong lệnh 
+export const getContainerChangeHistoryInOrder = (
+  fromDate: string,
+  toDate: string,
+  cntrNo: string,
+  IsChecked: string,
+  eirNo: string,
+) => {
+  let url = `/v1/his/his-manifest-loading?`;
+  if (fromDate) {
+    url += `&fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
+  if (cntrNo) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (IsChecked) {
+    url += `&IsChecked=${IsChecked}`;
+  }
+  if (eirNo) {
+    url += `&eirNo=${eirNo}`;
   }
   return api.get(url);
 }

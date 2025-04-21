@@ -19,39 +19,42 @@ import { getYardWork } from "@/services/his/api";
 
 // Định nghĩa interface YardWork
 export interface YardWork {
-  ctnNo: string; // Số ctn
+  cntrNo: string; // Số ctn
   changedAt: string; // thay đổi tại
   changeDate: string; // Ngày thay đổi
   changedBy: string; // Người thay đổi
-  operation: string; // Thao tác
-  shipYearVoy: string; // Tàu/Năm/Chuyến
-  tripNX: string; // Chuyến nhập / xuất
-  workType: string; // Loại công việc
-  operator: string; // Hãng khai thác
-  direction: string; // Hướng
-  sizeIso: number; // Kích thước ISO
-  fullEmpty: string; // F/E
-  workStatus: string; //Trạng thái công việc
-  weight: string; // Trọng lượng
-  dischargePort: string; // Cảng dỡ
-  destinationPort: string; // Cảng đích
-  solution: string; // Phương án
-  deliveryMethod: string; // Phương thức giao nhận
+  operation: string; // Thao tác   -- chưa biết
+  shipCD: string; // Tàu
+  shipYear: string; // Năm
+  shipVoy: string; // Chuyến
+  imVoy: string; // Chuyến nhập
+  exVoy: string; // Chuyến xuất
+  workType: string; // Loại công việc   -- chưa biết
+  oprCD: string; // Hãng khai thác
+  cntrClass: string; // Hướng
+  isoSztp: number; // Kích thước ISO
+  fullEmpty: string; // F/E     -- chưa biết
+  cJobStatus: string; //Trạng thái công việc
+  cWeight: string; // Trọng lượng
+  cPOD: string; // Cảng dỡ
+  cFPOD: string; // Cảng đích
+  cjModeCD: string; // Phương án
+  dMethodCD: string; // Phương thức giao nhận
   note: string; // Ghi chú
   oogTop: string; // OOG Trên
   oogLeft: string; // OOG Trái
   oogRight: string; // OOG Phải
   oogBack: string; // OOG Sau
   oogFront: string; // OOG Trước
-  transit: string; // Vận chuyển
-  commandNo: string; // Số lệnh
-  yardCrane: string; // Cẩu bãi
-  vesselCrane: string; // Cẩu tàu
-  loadingPort: string; // Cảng xếp
-  yardPosition: string; // Vị trí bãi
+  transist: string; // Vận chuyển
+  terminalCD: string; // Số lệnh  -- chưa biết 
+  yardCrane: string; // Cẩu bãi  -- chưa biết 
+  vesselCrane: string; // Cẩu tàu  -- chưa biết 
+  cPOL: string; // Cảng xếp
+  yardPosition: string; // Vị trí bãi  -- chưa biết 
   dtttCode: string; // Mã DTTT
   httt: string; // HTTT
-  trailer: string; // Xe kéo
+  ctractor: string; // Xe kéo
   remark: string; // Nhận xét
 }
 
@@ -99,7 +102,7 @@ const YardWork: React.FC = () => {
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "cntrNo", headerName: t("ctnNo"), editable: false },
-    { field: "changedAt", headerName: t("changedAt"), editable: false },  // chưa biết
+    { field: "changedBy", headerName: t("changedAt"), editable: false }, 
     {
       field: "changeDate",
       headerName: t("changeDate"),
@@ -109,20 +112,20 @@ const YardWork: React.FC = () => {
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
-    { field: "changedBy", headerName: t("changedBy"), editable: false },
-    { field: "oprCD", headerName: t("operation"), editable: false },
-    { field: "shipCD" + "-" + "shipYear" + "-" + "shipVoy", headerName: t("shipYearVoy"), editable: false },
-    { field: "imVoy" + "-" + "exVoy", headerName: t("tripNX"), editable: false },
-    { field: "modifiedType", headerName: t("workType"), editable: false }, // chưa biết
+    { field: "iModifiedBy", headerName: t("changedBy"), editable: false },
+    { field: "modifiedType", headerName: t("operation"), editable: false }, 
+    { field: "vsif", headerName: t("shipYearVoy"), editable: false },
+    { field: "imExVoy", headerName: t("tripNX"), editable: false },
+    { field: "cYardJob", headerName: t("workType"), editable: false }, 
     { field: "oprCD", headerName: t("operator"), editable: false },
-    { field: "direction", headerName: t("direction"), editable: false },
-    { field: "sizeIso", headerName: t("sizeIso"), editable: false },
-    { field: "fullEmpty", headerName: t("fullEmpty"), editable: false },
+    { field: "cntrClass", headerName: t("direction"), editable: false },
+    { field: "isoSztp", headerName: t("sizeIso"), editable: false },
+    { field: "cFE", headerName: t("fullEmpty"), editable: false }, 
     { field: "cJobStatus", headerName: t("workStatus"), editable: false },
     { field: "cWeight", headerName: t("weight"), editable: false },
-    { field: "pod", headerName: t("dischargePort"), editable: false },
+    { field: "cPOD", headerName: t("dischargePort"), editable: false },
     {
-      field: "fpod",
+      field: "cFPOD",
       headerName: t("destinationPort"),
       editable: false,
     },
@@ -138,14 +141,14 @@ const YardWork: React.FC = () => {
     { field: "oogRight", headerName: t("oogRight"), editable: false },
     { field: "oogBack", headerName: t("oogBack"), editable: false },
     { field: "oogFront", headerName: t("oogFront"), editable: false },
-    { field: "transit", headerName: t("transit"), editable: false }, // chưa biết
-    { field: "cmdCD", headerName: t("commandNo"), editable: false },
-    { field: "yardCrane", headerName: t("yardCrane"), editable: false }, // chưa biết
-    { field: "vesselCrane", headerName: t("vesselCrane"), editable: false }, // chưa biết
-    { field: "portCD", headerName: t("loadingPort"), editable: false },
-    { field: "yardPosition", headerName: t("yardPosition"), editable: false }, // chưa biết
-    { field: "dtttCode", headerName: t("dtttCode"), editable: false }, // chưa biết
-    { field: "httt", headerName: t("httt"), editable: false }, // chưa biết
+    { field: "transist", headerName: t("transit"), editable: false },
+    { field: "terminalCD", headerName: t("commandNo"), editable: false },
+    { field: "equPre", headerName: t("yardCrane"), editable: false },
+    { field: "equ", headerName: t("vesselCrane"), editable: false },
+    { field: "cPOL", headerName: t("loadingPort"), editable: false },
+    { field: "yardPosition", headerName: t("yardPosition"), editable: false }, // thiếu trường 
+    { field: "payer", headerName: t("dtttCode"), editable: false }, 
+    { field: "paymentType", headerName: t("httt"), editable: false }, 
     { field: "ctractor", headerName: t("trailer"), editable: false },
     { field: "remark", headerName: t("remark"), editable: false },
   ]);

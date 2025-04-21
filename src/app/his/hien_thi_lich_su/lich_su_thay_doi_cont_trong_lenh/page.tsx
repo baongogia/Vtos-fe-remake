@@ -14,6 +14,8 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CRadio from "@/components/basicUI/Cradio";
 import { RadioChangeEvent } from "antd/lib";
+import { getContainerChangeHistoryInOrder } from "@/services/his/api";
+import { toast } from "react-toastify";
 
 // Định nghĩa interface ContainerChangeHistoryInOrder
 export interface ContainerChangeHistoryInOrder {
@@ -70,115 +72,95 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
   const [value, setValue] = useState<string | undefined>();
-  const [rowData] = useState<ContainerChangeHistoryInOrder[]>(
-    Array.from({ length: 10 }, (_, index) => ({
-      oldCtnNo: `OLD_CTN${index + 1}`, // Số container cũ
-      ctnNo: `CTN${index + 1}`, // Số ctn
-      changedAt: `Location ${index + 1}`, // Thay đổi tại
-      changedBy: `User ${index + 1}`, // Người thay đổi
-      operation: "Load", // Thao tác
-      commandNo: `CMD${index + 1}`, // Số lệnh
-      ship: `Ship ${index + 1}`, // Tàu
-      direction: "Forward", // Hướng
-      operator: "Operator A", // Hãng khai thác
-      internalCode: `INT${index + 1}`, // Mã nội bộ
-      isoCode: `ISO${index + 1}`, // Mã ISO
-      bookingNo: `BOOK${index + 1}`, // Số booking
-      status: "Active", // Trạng thái
-      loadingPort: "Port A", // Cảng xếp
-      pod: "POD B", // POD
-      pol: "POL C", // POL
-      temperature: "25°C", // Nhiệt độ
-      class: "Class 1", // Class
-      unNo: "UN1234", // UNNO
-      cargoType: "Type A", // Loại hàng
-      cargo: "Cargo X", // Hàng hóa
-      shellWeight: "1000kg", // Trọng lượng vỏ
-      cargoWeight: "2000kg", // Trọng lượng hàng
-      sealNumber: "SN123", // Số niêm chì
-      sealNumber1: "SN124", // Số niêm chì 1
-      sealNumber2: "SN125", // Số niêm chì 2
-      domesticOrForeign: "Domestic", // Hàng nội/ngoại
-      solution: "Solution 1", // Phương án
-      deliveryMethod: "Direct", // Phương thức giao nhận
-      transportVehicle: "Truck", // Phương tiện vận chuyển
-      bargeCode: "BARGE001", // Mã sà lan
-      bargeYear: 2024, // Năm
-      bargeVoy: "Voy1", // Chuyến
-      oogTop: "10cm", // OOG Trên
-      oogLeft: "5cm", // OOG Trái
-      oogRight: "5cm", // OOG Phải
-      oogBack: "2cm", // OOG Sau
-      oogFront: "3cm", // OOG Trước
-      customerType: "Retail", // Loại khách hàng
-      paymentType: "Credit", // Loại thanh toán
-      orderNote: "Note X", // Ghi chú lệnh
-      blNum: `BL${index + 1}`, // Số vận đơn
-      transit: "Transit A", // Vận chuyển
-      ventilation: "System A", // Hệ thống thông khí
-      ventilationUnit: "Unit A", // Bộ phận hệ thống thông khí
-    }))
-  );
+  const [rowData, setRowData] = useState<any[]>([]);
+
+  const fetchData = async (
+    fromDate: string,
+    toDate: string,
+    cntrNo: string,
+    IsChecked: string,
+    eirNo: string,
+  ) => {
+    try {
+      const res = await getContainerChangeHistoryInOrder(fromDate, toDate, cntrNo, IsChecked, eirNo);
+      const data = res.data;
+      setRowData(data);
+      // if (data.length === 0) {
+      //   toast.warning("Không có dữ liệu");
+      // } else {
+      //   toast.success("Lấy dữ liệu thành công");
+      // }
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
+
+  const onFinish = (values: any) => {
+    const { DateRange, cntrNo, IsChecked, eirNo } = values;
+    const fromDate = DateRange[0] ? DateRange[0].toISOString() : "";
+    const toDate = DateRange[1] ? DateRange[1].toISOString() : "";
+    fetchData(fromDate, toDate, cntrNo, IsChecked, eirNo);
+  };
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "oldCtnNo", headerName: t("oldCtnNo"), editable: true },
-    { field: "ctnNo", headerName: t("ctnNo"), editable: true },
-    { field: "changedAt", headerName: t("changedAt"), editable: true },
+    { field: "oldCtnNo", headerName: t("oldCtnNo"), editable: true },  // chưa biết 
+    { field: "cntrNo", headerName: t("ctnNo"), editable: true },
+    { field: "changeDate", headerName: t("changedAt"), editable: true },
     { field: "changedBy", headerName: t("changedBy"), editable: true },
-    { field: "operation", headerName: t("operation"), editable: true },
-    { field: "commandNo", headerName: t("commandNo"), editable: true },
-    { field: "ship", headerName: t("ship"), editable: true },
-    { field: "direction", headerName: t("direction"), editable: true },
-    { field: "operator", headerName: t("operator"), editable: true },
-    { field: "internalCode", headerName: t("internalCode"), editable: true },
-    { field: "isoCode", headerName: t("isoCode"), editable: true },
+    { field: "modifiedType", headerName: t("operation"), editable: true },  
+    { field: "eirNo", headerName: t("commandNo"), editable: true },
+    { field: "shipCD", headerName: t("ship"), editable: true },
+    { field: "cntrClass", headerName: t("direction"), editable: true },
+    { field: "oprCD", headerName: t("operator"), editable: true },
+    { field: "localSztp", headerName: t("internalCode"), editable: true },
+    { field: "isoSztp", headerName: t("isoCode"), editable: true },
     { field: "bookingNo", headerName: t("bookingNo"), editable: true },
     { field: "status", headerName: t("status"), editable: true },
-    { field: "loadingPort", headerName: t("loadingPort"), editable: true },
+    { field: "portCD", headerName: t("loadingPort"), editable: true },
     { field: "pod", headerName: t("pod"), editable: true },
-    { field: "pol", headerName: t("pol"), editable: true },
+    { field: "fpod", headerName: t("pol"), editable: true },
     { field: "temperature", headerName: t("temperature"), editable: true },
-    { field: "class", headerName: t("class"), editable: true },
-    { field: "unNo", headerName: t("unNo"), editable: true },
+    { field: "cntrClass", headerName: t("class"), editable: true },
+    { field: "unno", headerName: t("unNo"), editable: true },
     { field: "cargoType", headerName: t("cargoType"), editable: true },
-    { field: "cargo", headerName: t("cargo"), editable: true },
-    { field: "shellWeight", headerName: t("shellWeight"), editable: true },
-    { field: "cargoWeight", headerName: t("cargoWeight"), editable: true },
-    { field: "sealNumber", headerName: t("sealNumber"), editable: true },
-    { field: "sealNumber1", headerName: t("sealNumber1"), editable: true },
-    { field: "sealNumber2", headerName: t("sealNumber2"), editable: true },
+    { field: "cmdCD", headerName: t("cargo"), editable: true },
+    { field: "cWeight", headerName: t("shellWeight"), editable: true },
+    { field: "cmdWeight", headerName: t("cargoWeight"), editable: true },
+    { field: "sealNo", headerName: t("sealNumber"), editable: true },
+    { field: "sealNo1", headerName: t("sealNumber1"), editable: true },
+    { field: "sealNo2", headerName: t("sealNumber2"), editable: true },
     {
-      field: "domesticOrForeign",
+      field: "isLocal",
       headerName: t("domesticOrForeign"),
       editable: true,
     },
-    { field: "solution", headerName: t("solution"), editable: true },
+    { field: "cjModeCD", headerName: t("solution"), editable: true },
     {
-      field: "deliveryMethod",
+      field: "dMethodCD",
       headerName: t("deliveryMethod"),
       editable: true,
     },
     {
-      field: "transportVehicle",
+      field: "isTruckBarge",
       headerName: t("transportVehicle"),
       editable: true,
     },
-    { field: "bargeCode", headerName: t("bargeCode"), editable: true },
+    { field: "bargeCD", headerName: t("bargeCode"), editable: true },
     { field: "bargeYear", headerName: t("bargeYear"), editable: true },
-    { field: "bargeVoy", headerName: t("bargeVoy"), editable: true },
+    { field: "bargeCallSeq", headerName: t("bargeVoy"), editable: true },
     { field: "oogTop", headerName: t("oogTop"), editable: true },
     { field: "oogLeft", headerName: t("oogLeft"), editable: true },
     { field: "oogRight", headerName: t("oogRight"), editable: true },
     { field: "oogBack", headerName: t("oogBack"), editable: true },
     { field: "oogFront", headerName: t("oogFront"), editable: true },
-    { field: "customerType", headerName: t("customerType"), editable: true },
+    { field: "payerType", headerName: t("customerType"), editable: true },  // chưa biết
     { field: "paymentType", headerName: t("paymentType"), editable: true },
-    { field: "orderNote", headerName: t("orderNote"), editable: true },
-    { field: "blNum", headerName: t("blNum"), editable: true },
-    { field: "transit", headerName: t("transit"), editable: true },
-    { field: "ventilation", headerName: t("ventilation"), editable: true },
+    { field: "note", headerName: t("orderNote"), editable: true },   // chưa biết
+    { field: "blNo", headerName: t("blNum"), editable: true },
+    { field: "transist", headerName: t("transit"), editable: true },
+    { field: "vent", headerName: t("ventilation"), editable: true },
     {
-      field: "ventilationUnit",
+      field: "ventUnit",
       headerName: t("ventilationUnit"),
       editable: true,
     },
@@ -213,30 +195,31 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
         layoutType={3}
         content1={
           <>
-            <Form form={form} layout="vertical">
+            <Form onFinish={onFinish} form={form} layout="vertical">
               <div className="filter-container">
-                <div style={{ width: "25%" }}>
-                  <Form.Item name="filterDateRange">
+                <div style={{ width: "22.75%" }}>
+                  <Form.Item name="DateRange">
                     <CRangePicker
                       placeholder={[t("fromDate"), t("toDate")]}
                       className="input-field"
+                      style={{ width: "100%", height: "36px" }}
                     />
                   </Form.Item>
                 </div>
-                <div style={{ width: "22%" }}>
-                  <Form.Item name="commandNo">
+                <div style={{ width: "22.75%" }}>
+                  <Form.Item name="eirNo">
                     <CInputLabel label={t("commandNo")} />
                   </Form.Item>
                 </div>
-                <div style={{ width: "22%" }}>
+                <div style={{ width: "22.75%" }}>
                   <Form.Item name="cntrNo">
                     <CInputLabel label={t("ctnNo")} />
                   </Form.Item>
                 </div>
-                <div style={{ width: "22%" }}>
+                <div style={{ width: "22.75%" }}>
                   <div className="vessel-schedule">
                     {/* <h4>{t("vesselSchedule")}</h4> */}
-                    <Form.Item name="vesselSchedule">
+                    <Form.Item name="IsChecked">
                       <Radio.Group
                         onChange={onChangeRadio}
                         value={value}
@@ -245,18 +228,18 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                       >
                         <CRadio
                           className="radioFirst"
-                          value={"emptyReleaseOrder"}
+                          value="True"
                         >
                           {t("emptyReleaseOrder")}
                         </CRadio>
-                        <CRadio value={"stuffingOrder"}>
+                        <CRadio value="False">
                           {t("stuffingOrder")}
                         </CRadio>
                       </Radio.Group>
                     </Form.Item>
                   </div>
                 </div>
-                <div style={{ display: "flex", justifyContent: "end" }}>
+                <div style={{ width: "9%" }}>
                   <Form.Item name="block">
                     <Button
                       className="btn-query"
@@ -270,6 +253,7 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
                         backgroundColor: "white",
                         color: "#EFB008",
                         width: "100%",
+                        height: "36px"
                       }}
                     >
                       <AiOutlineLoading3Quarters size={20} />
@@ -295,10 +279,9 @@ const ContainerChangeHistoryInOrder: React.FC = () => {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
-              // onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               maxRowsVisible={13}
-              // columnFlex={1}
+            // columnFlex={1}
             />
           </>
         }

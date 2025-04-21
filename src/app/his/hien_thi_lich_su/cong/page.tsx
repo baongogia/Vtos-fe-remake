@@ -82,7 +82,7 @@ const Container: React.FC = () => {
   const [rowData, setRowData] = useState<any[]>([]);
 
   const [columnDefs] = useState<ColDef[]>([
-    { field: "ctnNo", headerName: t("ctnNo"), editable: false },
+    { field: "cntrNo", headerName: t("ctnNo"), editable: false },
     { field: "updatedAt", headerName: t("changedAt"), editable: false },
     {
       field: "changeDate",
@@ -94,14 +94,14 @@ const Container: React.FC = () => {
       },
     },
     { field: "changedBy", headerName: t("changedBy"), editable: false },
-    { field: "modifiedType", headerName: t("operation"), editable: false },  // chưa biết
+    { field: "modifiedType", headerName: t("operation"), editable: false },  
     { field: "oprCD", headerName: t("operator"), editable: false },
     { field: "cntrClass", headerName: t("direction"), editable: false },
     { field: "localSztp", headerName: t("size"), editable: false },
     { field: "isoSztp", headerName: t("sizeIso"), editable: false },
     { field: "status", headerName: t("fullEmpty"), editable: false },
     { field: "cmStatus", headerName: t("ctnStatus"), editable: false },
-    { field: "viTriBai", headerName: t("shipYearVoy"), editable: false },   // chưa biết
+    { field: "vsif", headerName: t("shipYearVoy"), editable: false },   // chưa biết
     { field: "imExVoy", headerName: t("tripNX"), editable: false },
     {
       field: "dateIn",
@@ -128,8 +128,8 @@ const Container: React.FC = () => {
     { field: "cWeight", headerName: t("cargoWeight"), editable: false },
     { field: "vgm", headerName: t("vgm"), editable: false },
     { field: "wgtGrp", headerName: t("weightGroup"), editable: false },
-    { field: "viTriBai", headerName: t("yardPosition"), editable: false },   // chưa biết
-    { field: "vPos", headerName: t("shipPosition"), editable: false },   // chưa biết
+    { field: "viTriBai", headerName: t("yardPosition"), editable: false },  
+    { field: "vPos", headerName: t("shipPosition"), editable: false },   
     { field: "sealNo", headerName: t("sealNumber"), editable: false },
     { field: "sealNo1", headerName: t("sealNumber1"), editable: false },
     { field: "portCD", headerName: t("loadingPort"), editable: false },
@@ -145,7 +145,7 @@ const Container: React.FC = () => {
     { field: "temperature", headerName: t("temperature"), editable: false },
     { field: "isLocal", headerName: t("domesticOrForeign"), editable: false, },
     { field: "note", headerName: t("note"), editable: false },
-    { field: "internalNote", headerName: t("internalNote"), editable: false }, // chưa biết
+    { field: "specialWarnMsg", headerName: t("internalNote"), editable: false }, 
     { field: "oogTop", headerName: t("oogTop"), editable: false },
     { field: "oogLeft", headerName: t("oogLeft"), editable: false },
     { field: "oogRight", headerName: t("oogRight"), editable: false },
@@ -156,9 +156,9 @@ const Container: React.FC = () => {
     { field: "sttMnf", headerName: t("transit"), editable: false },
     { field: "cTLHQ", headerName: t("tlhq"), editable: false },
     { field: "terHoldCHK", headerName: t("hold"), editable: false },
-    { field: "shellStatus", headerName: t("shellStatus"), editable: false }, // chưa biết
-    { field: "loadUnloadGuide", headerName: t("loadUnloadGuide"), editable: false, },  // chưa biết
-    { field: "declaration", headerName: t("declaration"), editable: false }, // chưa biết
+    { field: "contCondition", headerName: t("shellStatus"), editable: false }, 
+    { field: "hInsCD", headerName: t("loadUnloadGuide"), editable: false, },  
+    { field: "tKHXNo", headerName: t("declaration"), editable: false }, 
   ]);
 
   const handleSelectedShip = (selectedShip: any) => {

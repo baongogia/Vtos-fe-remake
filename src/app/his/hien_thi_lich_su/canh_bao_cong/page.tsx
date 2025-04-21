@@ -37,9 +37,9 @@ const ContainerWarning: React.FC = () => {
 
   const [columnDefs] = useState<ColDef[]>([
     { field: "cntrNo", headerName: t("ctnNo"), editable: false },
-    { field: "holdReason", headerName: t("operation"), editable: false },
+    { field: "modifiedType", headerName: t("operation"), editable: false },
     {
-      field: "changeDate",
+      field: "changeDate",  // thiếu trường 
       headerName: t("changeDate"),
       editable: false,
       valueFormatter: (params) => {
@@ -47,7 +47,7 @@ const ContainerWarning: React.FC = () => {
         return date.isValid() ? date.utc().format("DD/MM/YYYY HH:MM") : "";
       },
     },
-    { field: "updatedBy", headerName: t("changedBy"), editable: false },
+    { field: "changedBy", headerName: t("changedBy"), editable: false },  // thiếu trường 
     { field: "oprID", headerName: t("operator"), editable: false },
     { field: "status", headerName: t("fullEmpty"), editable: false },
     {
