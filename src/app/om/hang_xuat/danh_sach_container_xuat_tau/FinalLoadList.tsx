@@ -276,7 +276,7 @@ const FinalLoadList: React.FC<FinalLoadListProps> = ({ shipKey }) => {
           cjMode,
           contType
         );
-        const data = res.data.data.data;
+        const data = res.data.data;
         if (isActionRef.current !== "action") {
           if (data.length <= 0) {
             toast.warning(mes("nofind")); // Không tìm thấy

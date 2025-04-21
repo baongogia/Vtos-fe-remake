@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-"use client";
 import { useTranslations } from "next-intl";
 import React from "react";
+import "./index.scss";
 
 export interface dataTotal {
   sum20e?: number | 0;
@@ -22,98 +21,65 @@ interface totalComponentProps {
 export const TotalComponent: React.FC<totalComponentProps> = React.memo(
   ({ data }) => {
     const t = useTranslations("TotalComponent");
+
     return (
-      <div
-        style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-        className=""
-      >
-        <div
-          className=""
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: "16px",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: "16px",
-            }}
-          >
-            <span>
-              <b>20F: </b> {data.sum20f}
-            </span>
-            <span>
-              <b>20E: </b> {data.sum20e}
-            </span>
+      <div className="containerTotal">
+        <div className="boxGroupTotal">
+          <div className="boxTotal">
+            <div className="titleTotal">
+              20F: <span className="valueTotal">{data.sum20f}</span>
+            </div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: "16px",
-            }}
-          >
-            <span>
-              <b>40F: </b> {data.sum40f}
-            </span>
-            <span>
-              <b>40E: </b> {data.sum40e}
-            </span>
+          <div className="boxTotal">
+            <div className="titleTotal">
+              20E: <span className="valueTotal">{data.sum20e}</span>
+            </div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: "16px",
-            }}
-          >
-            <span>
-              <b>45F: </b> {data.sum45f}
-            </span>
-            <span>
-              <b>45E: </b> {data.sum45e}
-            </span>
+          <div className="boxTotal">
+            <div className="titleTotal">
+              40F: <span className="valueTotal">{data.sum40f}</span>
+            </div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "flex-start",
-              textAlign: "left",
-              gap: "16px",
-            }}
-          >
-            <span>
-              <b>{t("totalcont")}: </b> {data.totalContainers}
-            </span>
-            <span
-              style={{
-                textAlign: "left",
-              }}
-            >
-              <b>{t("totalteu")}: </b> {data.totalTeu}
-            </span>
+          <div className="boxTotal">
+            <div className="titleTotal">
+              40E: <span className="valueTotal">{data.sum40e}</span>
+            </div>
+          </div>
+          <div className="boxTotal">
+            <div className="titleTotal">
+              45F: <span className="valueTotal">{data.sum45f}</span>
+            </div>
+          </div>
+          <div className="boxTotal">
+            <div className="titleTotal">
+              45E: <span className="valueTotal">{data.sum45e}</span>
+            </div>
           </div>
         </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: "2px",
-          }}
-          className=""
-        >
-          <b> {t("totalweight")}: </b> {data.totalWeight}
+
+        <div className="boxGroupTotal">
+          <div className="boxTotal">
+            <div className="titleTotal">
+              {t("totalcont")}:{" "}
+              <span className="valueTotal">{data.totalContainers}</span>
+            </div>
+          </div>
+          <div className="boxTotal">
+            <div className="titleTotal">
+              {t("totalteu")}:{" "}
+              <span className="valueTotal">{data.totalTeu}</span>
+            </div>
+          </div>
+          <div className="boxTotal">
+            <div className="titleTotal">
+              {t("totalweight")}:{" "}
+              <span className="valueTotal">{data.totalWeight}</span>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 );
+
 TotalComponent.displayName = "TotalComponent";

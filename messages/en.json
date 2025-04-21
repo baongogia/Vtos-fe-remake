@@ -504,7 +504,12 @@
     "norowdel": "No rows selected to delete.",
     "unno": "UNNO",
     "xuatTau": "Export",
-    "xuatGThang": "Straight Export"
+    "xuatGThang": "Straight Export",
+    "all": "All",
+    "inYard": "Already in yard",
+    "notReturn": "Ordered but not returned",
+    "notRegister": "Not yet registered",
+    "exported": "Exported"
   },
   "SettingContInspectionTime": {
     "usage": "Usage",
