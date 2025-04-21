@@ -3,91 +3,193 @@ import {
   getAreaTable,
   getBlockAll,
   getCargoTypeTableNew,
+  getCMDNew,
   getDeliveryMethodNew,
   getDropdownShipper,
+  getTerminal,
+  getTransitModeN,
 } from "@/services/selectTableApi";
 import { Dispatch, SetStateAction, MutableRefObject } from "react";
 
-interface DropdownOptions {
-  ownerOptions: { label: string; value: string }[];
-  cargoOptions: { label: string; value: string }[];
-  methodOptions: { label: string; value: string }[];
-  blockOptions: { label: string; value: string }[];
-  areaOptions: string[];
+// Define options for fetching dropdown data
+export interface DropdownFetchOptions {
+  owner?: boolean;
+  cargo?: boolean;
+  method?: boolean;
+  block?: boolean;
+  area?: boolean;
+  transit?: boolean;
+  terminal?: boolean;
+  commodity?: boolean;
+}
+
+// Define the state setters interface
+export interface DropdownStateSetters {
+  setOwnerOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setCargoOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setMethodOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setBlockOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setAreaOptions?: Dispatch<SetStateAction<string[]>>;
+  setTransitModeOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setTerminalOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setCommodityOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+}
+
+// Define the result interface
+export interface DropdownOptions {
+  ownerOptions?: { label: string; value: string }[];
+  cargoOptions?: { label: string; value: string }[];
+  methodOptions?: { label: string; value: string }[];
+  blockOptions?: { label: string; value: string }[];
+  areaOptions?: string[];
+  transitModeOptions?: { label: string; value: string }[];
+  terminalOptions?: { label: string; value: string }[];
+  commodityOptions?: { label: string; value: string }[];
 }
 
 /**
- * Fetches all dropdown options data and sets the state values
+ * Fetches selected dropdown options data and sets the corresponding state values
  *
- * @param setOwnerOptions State setter for owner options
- * @param setCargoOptions State setter for cargo options
- * @param setMethodOptions State setter for method options
- * @param setBlockOptions State setter for block options
- * @param setAreaOptions State setter for area options
+ * @param stateSetters Object containing state setters for different dropdown options
  * @param offsetRef Reference to track offset for pagination
+ * @param options Options specifying which dropdown data to fetch
  * @returns A promise containing all fetched dropdown options
  */
 export const fetchAllDropdownOptions = async (
-  setOwnerOptions: Dispatch<SetStateAction<{ label: string; value: string }[]>>,
-  setCargoOptions: Dispatch<SetStateAction<{ label: string; value: string }[]>>,
-  setMethodOptions: Dispatch<
-    SetStateAction<{ label: string; value: string }[]>
-  >,
-  setBlockOptions: Dispatch<SetStateAction<{ label: string; value: string }[]>>,
-  setAreaOptions: Dispatch<SetStateAction<string[]>>,
-  offsetRef: MutableRefObject<number>
+  stateSetters: DropdownStateSetters,
+  offsetRef: MutableRefObject<number>,
+  options: DropdownFetchOptions = {
+    owner: true,
+    cargo: true,
+    method: true,
+    block: true,
+    area: true,
+    transit: false,
+    terminal: false,
+    commodity: false,
+  }
 ): Promise<DropdownOptions> => {
   try {
+    const apiCalls: Promise<any>[] = [];
+    const result: DropdownOptions = {};
+
     // Set up search filter for owner options
     const searchOwnerFilter: any = [
-      {
-        key: "limit",
-        type: "=",
-        value: 15, // Add limit parameter with desired value
-      },
-      {
-        key: "offset",
-        type: "=",
-        value: 0, // Initial offset is always 0
-      },
+      { key: "limit", type: "=", value: 15 },
+      { key: "offset", type: "=", value: 0 },
     ];
 
-    // Fetch all data in parallel
-    const [ownerResponse, cargoType, method, cBlock, cArea] = await Promise.all(
-      [
-        getDropdownShipper(searchOwnerFilter, undefined),
-        getCargoTypeTableNew(),
-        getDeliveryMethodNew(),
-        getBlockAll(),
-        getAreaTable(),
-      ]
-    );
+    // Add API calls based on options and available state setters
+    if (options.owner && stateSetters.setOwnerOptions) {
+      apiCalls.push(getDropdownShipper(searchOwnerFilter, undefined));
+    }
 
-    // Extract the data
-    const ownerOptions = ownerResponse.data.data;
-    const cargoOptions = cargoType.data;
-    const methodOptions = method.data;
-    const blockOptions = cBlock.data.data;
-    const areaOptions = cArea.data.data.map((item: any) => item.area);
+    if (options.cargo && stateSetters.setCargoOptions) {
+      apiCalls.push(getCargoTypeTableNew());
+    }
 
-    // Set state values
-    setOwnerOptions(ownerOptions);
-    setCargoOptions(cargoOptions);
-    setMethodOptions(methodOptions);
-    setBlockOptions(blockOptions);
-    setAreaOptions(areaOptions);
+    if (options.method && stateSetters.setMethodOptions) {
+      apiCalls.push(getDeliveryMethodNew());
+    }
 
-    // Set initial offset reference after first load
-    offsetRef.current = 15;
+    if (options.block && stateSetters.setBlockOptions) {
+      apiCalls.push(getBlockAll());
+    }
 
-    // Return all options
-    return {
-      ownerOptions,
-      cargoOptions,
-      methodOptions,
-      blockOptions,
-      areaOptions,
-    };
+    if (options.area && stateSetters.setAreaOptions) {
+      apiCalls.push(getAreaTable());
+    }
+
+    if (options.transit && stateSetters.setTransitModeOptions) {
+      apiCalls.push(getTransitModeN());
+    }
+
+    if (options.terminal && stateSetters.setTerminalOptions) {
+      apiCalls.push(getTerminal());
+    }
+
+    if (options.commodity && stateSetters.setCommodityOptions) {
+      apiCalls.push(getCMDNew());
+    }
+
+    // If no API calls are needed, return empty result
+    if (apiCalls.length === 0) {
+      return result;
+    }
+
+    // Execute all API calls in parallel
+    const responses = await Promise.all(apiCalls);
+
+    // Process API responses and update state based on which options were requested
+    let responseIndex = 0;
+
+    if (options.owner && stateSetters.setOwnerOptions) {
+      const ownerOptions = responses[responseIndex++].data.data;
+      result.ownerOptions = ownerOptions;
+      stateSetters.setOwnerOptions(ownerOptions);
+
+      // Set initial offset reference after first load
+      offsetRef.current = 15;
+    }
+
+    if (options.cargo && stateSetters.setCargoOptions) {
+      const cargoOptions = responses[responseIndex++].data;
+      result.cargoOptions = cargoOptions;
+      stateSetters.setCargoOptions(cargoOptions);
+    }
+
+    if (options.method && stateSetters.setMethodOptions) {
+      const methodOptions = responses[responseIndex++].data;
+      result.methodOptions = methodOptions;
+      stateSetters.setMethodOptions(methodOptions);
+    }
+
+    if (options.block && stateSetters.setBlockOptions) {
+      const blockOptions = responses[responseIndex++].data.data;
+      result.blockOptions = blockOptions;
+      stateSetters.setBlockOptions(blockOptions);
+    }
+
+    if (options.area && stateSetters.setAreaOptions) {
+      const areaData = responses[responseIndex++].data.data;
+      const areaOptions = areaData.map((item: any) => item.area);
+      result.areaOptions = areaOptions;
+      stateSetters.setAreaOptions(areaOptions);
+    }
+
+    if (options.transit && stateSetters.setTransitModeOptions) {
+      const transitModeOptions = responses[responseIndex++].data;
+      result.transitModeOptions = transitModeOptions;
+      stateSetters.setTransitModeOptions(transitModeOptions);
+    }
+
+    if (options.terminal && stateSetters.setTerminalOptions) {
+      const terminalOptions = responses[responseIndex++].data;
+      result.terminalOptions = terminalOptions;
+      stateSetters.setTerminalOptions(terminalOptions);
+    }
+
+    if (options.commodity && stateSetters.setCommodityOptions) {
+      const commodityOptions = responses[responseIndex++].data;
+      result.commodityOptions = commodityOptions;
+      stateSetters.setCommodityOptions(commodityOptions);
+    }
+
+    return result;
   } catch (error) {
     console.error("Error fetching dropdown options:", error);
     throw error;
