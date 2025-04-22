@@ -1,3 +1,4 @@
+import { OrderFilter } from "./../search";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
 import { dtoArea } from "@/model/om/area/area";
@@ -30,22 +31,26 @@ export const getReeferMonitorDetail = (searchFilter: SearchFilter[] = []) => {
 };
 //cắm rút container lạnh
 export const getRefeerOnOff = (
-  searchFilter: SearchFilter[] = [],
-  cboClass?: string,
-  chkStore?: boolean,
+  shipKey: string,
+  tinhTrang: string,
+  store: boolean,
   fromDate?: string,
-  toDate?: string
+  toDate?: string,
+  cntrNo?: string,
+  cntrClass?: string
 ) => {
-  const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/plugin-out-cont${queryString}&cboClass=${cboClass}`;
+  let url = `/v1/om/plugin-out-cont?shipKey=${shipKey}&tinhTrang=${tinhTrang}&store=${store}&offset=0&limit=500000`;
   if (fromDate !== undefined) {
     url += `&fromDate=${fromDate}`;
   }
   if (toDate !== undefined) {
     url += `&toDate=${toDate}`;
   }
-  if (chkStore) {
-    url += `&chkStore=${chkStore}`;
+  if (cntrNo) {
+    url += `&cntrNo=${cntrNo}`;
+  }
+  if (cntrClass) {
+    url += `&cntrClass=${cntrClass}`;
   }
 
   return api.get(url);
@@ -207,8 +212,11 @@ export const updateListContainerExport2 = (id: string, data: dtoMnfLd) => {
   return api.put(`/v1/om/mnf-ld/${id}`, data);
 };
 //container quá cảnh
-export const getCntrThru = (searchFilter: SearchFilter[] = []) => {
-  const queryString = filterQueryString(searchFilter);
+export const getCntrThru = (
+  searchFilter: SearchFilter[] = [],
+  orderFilter: OrderFilter[] = []
+) => {
+  const queryString = filterQueryString(searchFilter, orderFilter);
   return api.get(`/v1/om/container-qua-canh${queryString}`);
 };
 
@@ -218,8 +226,12 @@ export const addCntrThru = (data: dtoCntrThru[]) => {
   };
   return api.post("/v1/om/container-qua-canh", addData);
 };
-export const updateCntrThru = (id: string, data: dtoCntrThru) => {
-  return api.put(`/v1/om/container-qua-canh/${id}`, data);
+
+export const updateCntrThru = (data: dtoCntrThru[]) => {
+  const updateData = {
+    containers: data,
+  };
+  return api.put("/v1/om/container-qua-canh", updateData);
 };
 
 export const deleteCntrThru = (id: string) => {

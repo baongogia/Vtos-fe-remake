@@ -38,6 +38,7 @@ import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import usePasteHandler from "@/utils/client/usePasteHandler";
+import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
@@ -59,6 +60,7 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import CustomInvalidCntrNoISORenderer from "../../../../components/checkContainerISO/CustomInvalidCntrISO";
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
 }
@@ -73,14 +75,9 @@ const TransitContainer: React.FC = () => {
   const [duplicateVPos, setDuplicateVPos] = useState<string[]>([]);
   const [newRowsCount, setNewRowsCount] = useState<number>(1); // Số dòng muốn thêm
   const [isModalVisible, setIsModalVisible] = useState(false); // Hiển thị Modal
-
-  // Get item-specific validation errors from Redux store
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
-
-  // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-
   const [rowSelected, setRowSelected] = useState<number>(0);
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
@@ -223,13 +220,19 @@ const TransitContainer: React.FC = () => {
     }
     try {
       const searchFilter: any = [];
-      if (selectedShipKey?.shipKey)
+      const orderFilter: any = [];
+      if (selectedShipKey?.shipKey) {
         searchFilter.push({
           key: "shipKey",
           type: "ilike",
           value: selectedShipKey?.shipKey,
         });
-      const res = await getCntrThru(searchFilter);
+        orderFilter.push({
+          field: "createdAt",
+          dir: "desc",
+        });
+      }
+      const res = await getCntrThru(searchFilter, orderFilter);
       const allData = res.data.data;
       const oprCd = await getOPRShipKey(selectedShipKey?.shipKey);
       setOprOptions(oprCd.data.data);
@@ -283,7 +286,7 @@ const TransitContainer: React.FC = () => {
 
     fetchAllOptions();
     fetchInitialLocalSztp();
-  }, []); // Chỉ gọi một lần khi component được mount
+  }, [fetchAllOptions]); // Chỉ gọi một lần khi component được mount
   const handleSelectShip = (selectedShip: dtoVesselSchedule) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
     setSelectedShipKey(selectedShip);
@@ -340,7 +343,7 @@ const TransitContainer: React.FC = () => {
           field: keyof dtoCntrThru;
           label: string;
         }> = [
-          { field: "class", label: t("class") },
+          { field: "dgCD", label: t("Class") },
           { field: "unno", label: t("unno") },
           { field: "temperature", label: t("temperature") },
         ];
@@ -737,7 +740,10 @@ const TransitContainer: React.FC = () => {
         editable: true,
         cellStyle: (params) => {
           if (duplicateVPos.includes(params.value)) {
-            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+            return {
+              border: "1px solid red",
+              backgroundColor: "#ffe6e6",
+            };
           }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "vPos", params);
@@ -760,6 +766,18 @@ const TransitContainer: React.FC = () => {
           }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cntrNo", params);
+        },
+        cellRendererSelector: (params: any) => {
+          if (!isValidISOContainerNo(params.value)) {
+            return {
+              component: CustomInvalidCntrNoISORenderer,
+              params: {
+                style: { color: "red" },
+              },
+            };
+          } else {
+            return undefined;
+          }
         },
         headerName: t("containerNumber"),
       },
@@ -930,12 +948,12 @@ const TransitContainer: React.FC = () => {
         },
       },
       {
-        field: "class",
-        headerName: t("class"),
+        field: "dgCD",
+        headerName: "CLASS",
         editable: true,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "class", params);
+          return itemErrorCellStyle(itemId, "dgCD", params);
         },
       },
       {
@@ -965,8 +983,44 @@ const TransitContainer: React.FC = () => {
           return itemErrorCellStyle(itemId, "oogTop", params);
         },
       },
-      { field: "shiftTime", headerName: t("shifting"), editable: true },
-      { field: "cVBayNext", headerName: t("newPosition"), editable: true },
+      {
+        field: "oogLeft",
+        headerName: "OOG_LEFT",
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogLeft", params);
+        },
+      },
+      {
+        field: "oogRight",
+        headerName: "OOG_RIGHT",
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogRight", params);
+        },
+      },
+      {
+        field: "oogBack",
+        headerName: "OOG_BACK",
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogBack", params);
+        },
+      },
+      {
+        field: "oogFront",
+        headerName: "OOG_FRONT",
+        editable: true,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "oogFront", params);
+        },
+      },
+      { field: "shiftTime", headerName: "Shifting", editable: true },
+      { field: "vNewPos", headerName: t("newPosition"), editable: true },
       {
         field: "tractor",
         headerName: t("towingVehicle"),
@@ -1150,9 +1204,6 @@ const TransitContainer: React.FC = () => {
 
           return;
         }
-        console.log("editedRows", editedRows);
-        console.log("changedValues", changedValues);
-        console.log("newRows", newRows);
         if (newRows.length > 0) {
           const dataNew = newRows.map(async (row) => {
             const filteredRow = Object.fromEntries(
@@ -1160,12 +1211,14 @@ const TransitContainer: React.FC = () => {
                 ([, value]) => value !== null && value !== ""
               )
             ) as dtoCntrThru;
+            if (filteredRow.cargoTypeCD) {
+              filteredRow.cargoType = filteredRow.cargoTypeCD;
+              delete filteredRow.cargoTypeCD;
+            }
             return filteredRow;
           });
-          console.log("dataNew", dataNew);
           const resolvedDataNew = await Promise.all(dataNew);
           const erro = await addCntrThru(resolvedDataNew);
-          console.log("errreeo", erro.data);
           if (erro.data.length > 0) {
             // Update rowData to mark rows with errors
             setRowData((prevRowData) =>
@@ -1211,10 +1264,13 @@ const TransitContainer: React.FC = () => {
         if (changedValues.length > 0) {
           await Promise.all(
             changedValues.map(async (row: any) => {
+              const { cargoTypeCD, ...restData } = row.data;
               const updateData: any = {
-                ...row.data,
+                cntrThruId: row.id,
+                cargoType: cargoTypeCD,
+                ...restData,
               };
-              await updateCntrThru(row.id, updateData);
+              await updateCntrThru([updateData]);
             })
           );
           toast.success(
@@ -1266,47 +1322,45 @@ const TransitContainer: React.FC = () => {
     if (newRowsCount > 0) {
       const newRows: dtoCntrThru[] = [];
       for (let i = 0; i < newRowsCount; i++) {
-        newRows.push({
+        const payload = {
           unitKey: `${Date.now()}_${i}`,
           shipKey: selectedShipKey?.shipKey || "",
-          shipCD: selectedShipKey?.shipCD || "",
-          shipYear: selectedShipKey?.shipYear || "",
-          shipVoy: selectedShipKey?.shipVoy || "",
-          cntrClass: "1",
           vPos: "",
+          vNewPos: "",
           cntrNo: "",
           oprCD: null,
+          cusCD: null,
+          status: null,
           localSztp: null,
           isoSztp: null,
-          status: null,
           sealNo: null,
-          portCD: null,
-          pod: null,
-          fpod: null,
-          cusCD: null,
-          cjModeCD: null,
-          dMethodCD: null,
           cmdWeight: null,
-          cargoTypeCD: null,
+          dMethodCD: null,
           temperature: null,
-          unno: null,
-          class: null,
-          oogTop: "0",
-          oogLeft: "0",
-          oogRight: "0",
-          oogBack: "0",
-          oogFront: "0",
+          dgCD: null,
+          fpod: null,
+          pod: null,
+          portCD: null,
+          cjModeCD: null,
+          note: null,
           shiftTime: null,
-          cVBayNext: null,
+          cargoTypeCD: null,
+          term: null,
+          oogTop: null,
+          oogLeft: null,
+          oogRight: null,
+          oogBack: null,
+          oogFront: null,
           tractor: null,
           cBlock: null,
           cBay: null,
           cRow: null,
           cTier: null,
           cArea: null,
-          term: null,
-          note: null,
-        });
+          unno: null,
+          class: null,
+        };
+        newRows.push(payload);
       }
       setRowData((prev) => [...newRows, ...prev]);
       setIsModalVisible(false);
@@ -1314,14 +1368,7 @@ const TransitContainer: React.FC = () => {
     } else {
       toast.error(mes("error.invalidRowCount"));
     }
-  }, [
-    newRowsCount,
-    mes,
-    selectedShipKey?.shipKey,
-    selectedShipKey?.shipCD,
-    selectedShipKey?.shipYear,
-    selectedShipKey?.shipVoy,
-  ]);
+  }, [newRowsCount, mes, selectedShipKey?.shipKey]);
 
   const handleModalCancel = useCallback(() => {
     setIsModalVisible(false);
