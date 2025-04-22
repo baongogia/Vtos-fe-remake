@@ -13,7 +13,6 @@ import CRangePicker from "@/components/basicUI/CrangePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CRadio from "@/components/basicUI/Cradio";
-import { RadioChangeEvent } from "antd/lib";
 import moment from "moment";
 import { toast } from "react-toastify";
 import { getContWeigh } from "@/services/his/api";
@@ -101,31 +100,8 @@ const WeightStationHistory: React.FC = () => {
     }
   };
 
-  // const onFinish = (values: any) => {
-  //   const { DateRange, optionWeightString, cntrNo } = values;
-  //   const optionWeight = Number(optionWeightString); // 👈 chuyển sang number
-  
-  //   console.log("optionWeight", optionWeight);
-  
-  //   if (!DateRange) {
-  //     toast.warning("Vui lòng chọn khoảng thời gian");
-  //     return;
-  //   } else {
-  //     const fromDate = DateRange[0]?.toISOString() ?? "";
-  //     const toDate = DateRange[1]?.toISOString() ?? "";
-  
-  //     fetchData(
-  //       fromDate,
-  //       toDate,
-  //       optionWeight,
-  //       cntrNo
-  //     );
-  //   }
-  // };
-
   const onFinish = (values: any) => {
-    const { DateRange, optionWeight, cntrNo } = values;
-    console.log("optionWeight", optionWeight); // sẽ là 0 hoặc 1
+    const { DateRange, cntrNo } = values;
   
     if (!DateRange) {
       toast.warning("Vui lòng chọn khoảng thời gian");
@@ -134,6 +110,8 @@ const WeightStationHistory: React.FC = () => {
   
     const fromDate = DateRange[0]?.toISOString() ?? "";
     const toDate = DateRange[1]?.toISOString() ?? "";
+    const optionWeight = values.optionWeight !== undefined ? values.optionWeight : 0;
+
   
     fetchData(fromDate, toDate, optionWeight, cntrNo);
   };
@@ -173,17 +151,7 @@ const WeightStationHistory: React.FC = () => {
               <Row gutter={12}>
                 <Col span={8}>
                   <div className="vessel-schedule">
-                  {/* <Form.Item name="optionWeightString" initialValue={0} > 
-  <Radio.Group className="radioGroup" onChange={onChangeRadio} value={value}>
-    <CRadio className="radioFirst" value="0" >
-      {t("yardDropContainerWeighing")}
-    </CRadio>
-    <CRadio value="1">
-      {t("serviceWeighing")}
-    </CRadio>
-  </Radio.Group>
-</Form.Item> */}
-<Form.Item name="optionWeight" >
+                  <Form.Item name="optionWeight" initialValue={0}>
   <Radio.Group className="radioGroup">
     <CRadio className="radioFirst" value={0}>
       {t("yardDropContainerWeighing")}
@@ -193,6 +161,7 @@ const WeightStationHistory: React.FC = () => {
     </CRadio>
   </Radio.Group>
 </Form.Item>
+
 
                   </div>
                 </Col>

@@ -29,9 +29,7 @@ function TerminalInformation() {
   const [form] = Form.useForm();
   const [terminalData, setTerminalData] =
     useState<dtoTerminalInformation | null>(null);
-  const [loading, setLoading] = useState(true);
-  console.log(loading);
-
+  // const [loading, setLoading] = useState(true);
   const t = useTranslations("TerminalInformation");
   const mes = useTranslations("HandleNotion");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -65,6 +63,7 @@ function TerminalInformation() {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
   // Upload
   type FileType = Parameters<GetProp<UploadProps, "beforeUpload">>[0];
   const getBase64 = (file: FileType): Promise<string> =>
@@ -87,6 +86,7 @@ function TerminalInformation() {
       })
     );
   };
+
   const handlePreview = async (file: UploadFile) => {
     if (!file.url && !file.preview) {
       file.preview = await getBase64(file.originFileObj as FileType);
@@ -95,6 +95,7 @@ function TerminalInformation() {
     setPreviewImage(file.url || (file.preview as string));
     setPreviewOpen(true);
   };
+
   const customRequest = async ({ file, onSuccess, onError }: any) => {
     try {
       setTimeout(() => {
@@ -104,12 +105,14 @@ function TerminalInformation() {
       onError(error);
     }
   };
+
   const uploadButton = (
     <button style={{ border: 0, background: "none" }} type="button">
       <PlusOutlined />
       <div style={{ marginTop: 8 }}>Upload</div>
     </button>
   );
+
   // Save
   const handleSave = async () => {
     try {
@@ -137,7 +140,7 @@ function TerminalInformation() {
 
   useEffect(() => {
     const fetchTerminalData = async () => {
-      setLoading(true);
+      // setLoading(true);
       try {
         const response = await getTerminalInformation();
         const snsData: dtoTerminalInformation | undefined =
@@ -156,7 +159,7 @@ function TerminalInformation() {
 
         toast.error(mes("error.fetchingData"));
       } finally {
-        setLoading(false);
+        // setLoading(false);
       }
     };
 
